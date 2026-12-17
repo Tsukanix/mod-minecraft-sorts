@@ -94,6 +94,7 @@ Progression (plus tard, phase D) : la mana max pourra monter avec des objets. En
 
 ## 4. Choix et obtention des sorts
 
+- **État actuel (PR #15, API v0)** : un livre `arcanum:<id>_book` par sort, donné au premier spawn ; clic droit avec le livre = lance le sort tout de suite. C'est un **outil de test**. Quand le bâton et la roue arrivent (#4), ces livres deviennent les **tomes** décrits plus bas : clic droit = apprendre le sort, et on lance avec le bâton.
 - **Grimoire** : chaque joueur a une liste de **sorts connus** et un **équipement de 8 emplacements** (la roue). Stockés en Data Attachment.
 - **v0.1 (phases A à C) :** tous les sorts sont connus et les 8 premiers sont équipés. Commande `/arcanum learn <spell|all>`.
 - **Phase D :** un « Tome » par sort (`arcanum:tome_<id>`), à lire avec clic droit pour apprendre le sort. Obtention : coffres de structures (vague 1 et 2), craft avancé (vague 3). Le Cataclysme ne s'obtient jamais en survie.
@@ -279,7 +280,9 @@ Chaque sort = un fichier `spell/impl/<Nom>Spell.java`. Les chiffres sont des val
 
 ## 8. Contrat de l'API des sorts (issue #2, équipe T)
 
-Proposition pour que les deux équipes codent pareil. L'équipe T peut changer les détails, mais doit garder ces capacités.
+**Déjà fusionné (PR #15)** : `Spell` v0 avec `cast(ServerLevel, ServerPlayer)`, `SpellRegistry`, `Spells` (une ligne par sort), et les livres de test. Les sorts de la vague 1 peuvent commencer dessus.
+
+Ci-dessous, la **cible v1** pour que les deux équipes codent pareil. L'équipe T peut changer les détails, mais doit garder ces capacités. Pour rester compatible, un sort v0 qui n'a que `cast(...)` peut être traité comme un sort `TAP`.
 
 ```java
 public abstract class Spell {
@@ -306,20 +309,20 @@ public record SpellStats(
 
 Le **moteur** (pas les sorts) gère : vérification de mana et cooldown, calcul de la charge, paiement selon le mode (section 3), arrêt à mana vide, synchronisation HUD.
 
-`SpellRegistry.register(Spell)` est appelé une fois par sort dans `Arcanum.onInitialize` (une ligne par sort, ajout seulement).
+Chaque sort est enregistré par une ligne dans `spell/Spells.java` (`SpellRegistry.register(new XSpell())`), ajout seulement.
 
-**Version minimale à fusionner tôt** (débloque l'équipe J) : `Spell`, `CastMode`, `SpellStats`, `SpellContext` (même avec `edits()` qui écrit directement), `SpellRegistry`, et la commande `/arcanum cast <id>` pour tester un sort sans HUD.
+**Prochaine étape de #2** : ajouter `CastMode`, `SpellStats`, `SpellContext` (même avec `edits()` qui écrit directement), puis la commande `/arcanum cast <id>`. En attendant, l'équipe J écrit la vague 1 sur `cast(...)` et range ses chiffres dans des constantes regroupées en haut de chaque fichier, pour les déplacer facilement dans `SpellStats`.
 
 ---
 
 ## 9. Définition de « fini » pour un sort
 
-- [ ] Fichier `spell/impl/<Nom>Spell.java`, enregistré dans `SpellRegistry`, chiffres dans son `SpellStats`, identiques à la section 7.
+- [ ] Fichier `spell/impl/<Nom>Spell.java`, enregistré dans `Spells.java`, modèle de livre `assets/arcanum/items/<id>_book.json`, chiffres dans son `SpellStats`, identiques à la section 7.
 - [ ] Toutes les modifications de blocs passent par `SpellWorldEdits` ; le sort marche avec `blockEffects` = `FULL`, `TEMPORARY` et `NONE`.
 - [ ] Aucun code client dans `src/main` ; particules et sons envoyés par le serveur.
 - [ ] Particules et son provisoire (section 7), couleur du sort respectée.
-- [ ] Clés de traduction (nom + description) en `en_us`, `fr_fr`, `fr_ca`. Icône 16×16 `textures/spell/<id>.png`.
-- [ ] `./gradlew build` passe. Testé avec `/arcanum cast <id>` en solo, et sur serveur dédié (`runServer`) si possible.
+- [ ] Clés de traduction (`spell.arcanum.<id>`, `spell.arcanum.<id>.desc`, `item.arcanum.<id>_book`) en `en_us`, `fr_fr`, `fr_ca`. Icône 16×16 `textures/spell/<id>.png`.
+- [ ] `./gradlew build` passe. Testé avec son livre (ou `/arcanum cast <id>`) en solo, et sur serveur dédié (`runServer`) si possible.
 - [ ] Ligne ajoutée dans la PR : « à tester en jeu par un humain : … » (ce qu'il faut regarder).
 
 ---
