@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p><b>Coupe</b> (relâchement du clic droit) : pour chaque trait, une lame rouge pleine jaillit du corps du lanceur
  * jusqu'à {@value #REACH} blocs, puis balaie le trait. Tout ce qu'elle traverse dans ce secteur est tranché :
- * une fente d'environ 2 blocs d'épaisseur, de 2 à {@value #REACH} blocs du lanceur (arbres, montagnes, ciel…),
+ * une fente de 3 blocs de large, de 2 à {@value #REACH} blocs du lanceur (arbres, montagnes, ciel…),
  * entités 14 dégâts (×2,5) par coupe qui les traverse. Le trait reste dessiné en rouge à {@value #REACH} blocs
  * (la coupe « dans le ciel ») un moment après la fin.
  */
@@ -58,8 +58,10 @@ public class RiftSpell extends Spell {
 	static final double REACH = 100;
 	/** Rien n'est coupé à moins de 2 blocs des yeux. */
 	static final double MIN_REACH = 2.0;
-	/** Demi-épaisseur de la fente : environ 2 blocs d'épaisseur. */
-	static final double HALF_THICKNESS = 0.75;
+	/** Demi-épaisseur de la fente et de la zone de dégâts : 3 blocs de large (demande de Tommy-Jean). */
+	static final double HALF_THICKNESS = 1.5;
+	/** Pas des échantillons à travers l'épaisseur (moins d'un bloc : aucun bloc sauté). */
+	static final double THICKNESS_STEP = 0.75;
 	/** Pas d'échantillonnage du secteur coupé (blocs). */
 	static final double STEP = 0.6;
 	static final float CUT_DAMAGE = 14;
@@ -516,7 +518,7 @@ public class RiftSpell extends Spell {
 	}
 
 	/**
-	 * Tranche le secteur du trait entre les angles {@code p0} et {@code p1} : chaque bloc à moins de 0,75 bloc du plan
+	 * Tranche le secteur du trait entre les angles {@code p0} et {@code p1} : chaque bloc à moins de 1,5 bloc du plan
 	 * de coupe, de 2 à 100 blocs du lanceur, est détruit (sans objets, via le budget). Puis les entités du secteur.
 	 */
 	private static void cutRange(SpellContext ctx, State s, Cut cut, double p0, double p1) {
@@ -535,8 +537,7 @@ public class RiftSpell extends Spell {
 			double dy = cut.a.y * c + cut.side.y * sn;
 			double dz = cut.a.z * c + cut.side.z * sn;
 			for (double r = MIN_REACH; r <= REACH; r += STEP) {
-				for (int k = -1; k <= 1; k++) {
-					double off = k * HALF_THICKNESS;
+				for (double off = -HALF_THICKNESS; off <= HALF_THICKNESS + 1.0E-6; off += THICKNESS_STEP) {
 					int bx = Mth.floor(o.x + dx * r + n.x * off);
 					int by = Mth.floor(o.y + dy * r + n.y * off);
 					int bz = Mth.floor(o.z + dz * r + n.z * off);
