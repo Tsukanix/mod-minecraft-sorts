@@ -4,12 +4,16 @@ import com.tsukanix.arcanum.mana.Mana;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.HitResult;
 
 /** Ce qu'un sort reçoit pendant qu'il est actif. Un contexte par lancement. */
 public final class SpellContext {
 	private final Spell spell;
 	private final ServerPlayer caster;
+	/** Monde où le sort a été lancé. Si le lanceur change de dimension, le sort est annulé (SpellCaster). */
+	private final ServerLevel level;
 	private final SpellWorldEdits edits;
 	int heldTicks;
 	int activeTicks;
@@ -23,6 +27,7 @@ public final class SpellContext {
 	SpellContext(Spell spell, ServerPlayer caster) {
 		this.spell = spell;
 		this.caster = caster;
+		this.level = caster.level();
 		this.edits = new SpellWorldEdits(caster);
 	}
 
@@ -35,7 +40,24 @@ public final class SpellContext {
 	}
 
 	public ServerLevel level() {
-		return caster.level();
+		return level;
+	}
+
+	/**
+	 * Le sort a-t-il le droit d'agir sur cette entité (dégâts, poussée, aspiration, gel…) ?
+	 * Refuse : le lanceur lui-même, les entités mortes ou retirées, les spectateurs,
+	 * les joueurs quand le JcJ est désactivé (règle « pvp ») ou que les équipes l'interdisent,
+	 * les entités d'un autre monde. À appeler dans chaque boucle sur des entités.
+	 */
+	public boolean canAffect(Entity entity) {
+		if (entity == null || entity == caster || !entity.isAlive() || entity.isRemoved() || entity.isSpectator()
+				|| entity.level() != level) {
+			return false;
+		}
+		if (entity instanceof Player target) {
+			return caster.canHarmPlayer(target);
+		}
+		return true;
 	}
 
 	/** Nombre de ticks pendant lesquels le clic est maintenu. */

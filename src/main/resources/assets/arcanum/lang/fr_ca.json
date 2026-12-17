@@ -66,6 +66,7 @@
   "key.arcanum.spell_wheel": "Roue des sorts",
   "key.arcanum.grimoire": "Grimoire",
   "message.arcanum.no_mana": "Pas assez de mana",
+  "message.arcanum.spell_error": "%s a échoué et a été arrêté (voir le journal)",
   "message.arcanum.cooldown": "%s se recharge",
   "message.arcanum.learned": "Sort appris : %s",
   "message.arcanum.already_known": "Vous connaissez déjà %s",

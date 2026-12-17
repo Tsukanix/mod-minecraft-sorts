@@ -22,6 +22,17 @@ loom {
 	}
 }
 
+// Tests automatiques en jeu (#35) : src/gametest, lancés par `gradlew runGameTest`
+// (serveur de test sans fenêtre, fourni par Fabric API ; aucun monde du joueur n'est touché).
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "arcanum-gametest"
+		enableGameTests = true
+		enableClientGameTests = false
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"

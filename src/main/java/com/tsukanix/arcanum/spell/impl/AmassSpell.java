@@ -86,10 +86,12 @@ public class AmassSpell extends Spell {
 				BlockPos p = caster.blockPosition().offset(level.getRandom().nextInt(2 * RADIUS + 1) - RADIUS,
 					level.getRandom().nextInt(5) - 3, level.getRandom().nextInt(2 * RADIUS + 1) - RADIUS);
 				BlockState state = level.getBlockState(p);
-				if (state.isAir() || !state.getFluidState().isEmpty() || !ctx.edits().canEdit(p, MAX_HARDNESS)) {
+				// Blocs pleins seulement : une moitié de porte ou de lit casserait l'autre moitié (objet en plus).
+				if (state.isAir() || !state.getFluidState().isEmpty() || !state.isCollisionShapeFullBlock(level, p)) {
 					continue;
 				}
-				if (ctx.edits().destroy(p)) {
+				// take() : jamais mis en file ni rembobiné par la Stase (sinon bloc dupliqué).
+				if (ctx.edits().take(p, MAX_HARDNESS) != null) {
 					s.blocks.add(state);
 					level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
 						6, 0.3, 0.3, 0.3, 0.1);
@@ -133,7 +135,7 @@ public class AmassSpell extends Spell {
 		SpellFx.sound(level, at, "entity.generic.explode", 1.5F, 0.6F);
 		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(IMPACT_RADIUS),
-				e -> e != caster && e.isAlive() && e.position().distanceTo(at) <= IMPACT_RADIUS)) {
+				e -> ctx.canAffect(e) && e.position().distanceTo(at) <= IMPACT_RADIUS)) {
 			e.hurtServer(level, source, damage);
 			SpellFx.push(e, e.position().subtract(at).add(0, 0.5, 0).normalize().scale(1.0));
 		}

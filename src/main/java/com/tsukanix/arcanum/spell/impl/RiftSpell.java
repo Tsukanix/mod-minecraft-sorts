@@ -80,7 +80,7 @@ public class RiftSpell extends Spell {
 		caster.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 9, false, false));
 		if (ctx.heldTicks() % 10 == 1) {
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(SLOW_RADIUS),
-					e -> e != caster && e.isAlive())) {
+					e -> ctx.canAffect(e))) {
 				e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 15, 3, false, false));
 			}
 		}
@@ -148,7 +148,7 @@ public class RiftSpell extends Spell {
 					level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, baseY + CUT_HEIGHT / 2.0, p.z, 3, 0.1, CUT_HEIGHT / 3.0, 0.1, 0);
 				}
 				hit.addAll(level.getEntitiesOfClass(LivingEntity.class,
-					new AABB(p.x - 0.6, baseY, p.z - 0.6, p.x + 0.6, baseY + CUT_HEIGHT, p.z + 0.6), e -> e != caster && e.isAlive()));
+					new AABB(p.x - 0.6, baseY, p.z - 0.6, p.x + 0.6, baseY + CUT_HEIGHT, p.z + 0.6), e -> ctx.canAffect(e)));
 			}
 		}
 		for (LivingEntity e : hit) {

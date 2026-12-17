@@ -66,6 +66,7 @@
   "key.arcanum.spell_wheel": "Spell wheel",
   "key.arcanum.grimoire": "Grimoire",
   "message.arcanum.no_mana": "Not enough mana",
+  "message.arcanum.spell_error": "%s failed and was stopped (see the log)",
   "message.arcanum.cooldown": "%s is recharging",
   "message.arcanum.learned": "Spell learned: %s",
   "message.arcanum.already_known": "You already know %s",

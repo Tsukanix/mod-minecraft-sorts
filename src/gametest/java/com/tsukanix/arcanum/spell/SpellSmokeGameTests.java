@@ -1,0 +1,181 @@
+package com.tsukanix.arcanum.spell;
+
+import java.util.List;
+import java.util.Set;
+
+import com.tsukanix.arcanum.Arcanum;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Tests « fumée » : chaque sort est lancé par un joueur de test, maintenu, clic gauche deux fois, relâché,
+ * puis on attend qu'il se termine. Le test échoue si le sort lance une exception ou ne se termine jamais.
+ *
+ * <p><b>Nouveau sort = une ligne ici</b> (méthode + nom dans {@link #COVERED}), sinon {@link #everySpellIsCovered} échoue.
+ */
+public class SpellSmokeGameTests {
+	/** Sorts qui ont un test fumée ci-dessous (chemin de l'identifiant, espace de noms « arcanum »). */
+	static final Set<String> COVERED = Set.of(
+		"test",
+		// Vague 1 (équipe J)
+		"ember", "rime", "gust", "bloom",
+		// Vague 2 (équipe T)
+		"starfall", "void_maw", "cyclone", "abyss_orb",
+		// Vague 3 (équipe T)
+		"stasis", "rift", "blade_dome", "plunge", "amass",
+		// Ultime (équipe J)
+		"stolen_sun");
+
+	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
+	private static final int LINGER = 400;
+	private static final int MAX = 520;
+
+	@GameTest
+	public void everySpellIsCovered(GameTestHelper helper) {
+		List<String> missing = SpellRegistry.all().stream()
+			.map(Spell::id)
+			.filter(id -> !id.getNamespace().equals(Arcanum.MOD_ID) || !COVERED.contains(id.getPath()))
+			.map(Identifier::toString)
+			.toList();
+		helper.assertTrue(missing.isEmpty(), "Sorts sans test fumée (ajouter une méthode dans SpellSmokeGameTests) : " + missing);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void test(GameTestHelper helper) {
+		run(helper, "test", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void ember(GameTestHelper helper) {
+		run(helper, "ember", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void rime(GameTestHelper helper) {
+		run(helper, "rime", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void gust(GameTestHelper helper) {
+		run(helper, "gust", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void bloom(GameTestHelper helper) {
+		run(helper, "bloom", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void starfall(GameTestHelper helper) {
+		run(helper, "starfall", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void voidMaw(GameTestHelper helper) {
+		run(helper, "void_maw", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void cyclone(GameTestHelper helper) {
+		run(helper, "cyclone", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void abyssOrb(GameTestHelper helper) {
+		run(helper, "abyss_orb", -1, 30);
+	}
+
+	/** Maintien : rembobinage. */
+	@GameTest(maxTicks = MAX)
+	public void stasisHold(GameTestHelper helper) {
+		run(helper, "stasis", 40, 30);
+	}
+
+	/** Appui bref : gel. */
+	@GameTest(maxTicks = MAX)
+	public void stasisTap(GameTestHelper helper) {
+		run(helper, "stasis", 2, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void rift(GameTestHelper helper) {
+		run(helper, "rift", 40, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void bladeDome(GameTestHelper helper) {
+		run(helper, "blade_dome", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void plunge(GameTestHelper helper) {
+		run(helper, "plunge", -1, 30);
+	}
+
+	/** Regard vers le ciel : condition du sort (s'il fait nuit dans le monde de test, le sort s'annule proprement). */
+	@GameTest(maxTicks = MAX)
+	public void amass(GameTestHelper helper) {
+		run(helper, "amass", -1, -60);
+	}
+
+	/** Sans viser le soleil, le sort doit s'annuler proprement (mana rendue, pas d'erreur). */
+	@GameTest(maxTicks = MAX)
+	public void stolenSun(GameTestHelper helper) {
+		run(helper, "stolen_sun", -1, 30);
+	}
+
+	/**
+	 * @param hold  ticks de maintien avant le relâchement ; -1 = selon les stats du sort (charge, incantation), 40 au moins
+	 * @param pitch inclinaison du regard (positif = vers le bas)
+	 */
+	static void run(GameTestHelper helper, String path, int hold, float pitch) {
+		Spell spell = SpellRegistry.get(Arcanum.id(path));
+		helper.assertTrue(spell != null, "Sort introuvable : arcanum:" + path);
+		GameTestSupport.floor(helper);
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 4.5), pitch);
+
+		SpellStats s = spell.stats();
+		int holdTicks = hold > 0 ? hold
+			: Math.min(100, Math.max(40, Math.max(s.chargeTicks(), Math.max(s.castTicks(), s.minChargeTicks())) + 5));
+		int errorsBefore = SpellCaster.errorCount(spell.id());
+
+		helper.assertTrue(SpellCaster.press(player, spell), "press() refusé pour " + path);
+		int[] tick = {0};
+		int[] activeTicks = {0};
+		boolean[] done = {false};
+		helper.onEachTick(() -> {
+			if (done[0]) {
+				return;
+			}
+			tick[0]++;
+			if (SpellCaster.isActive(player)) {
+				activeTicks[0]++;
+			}
+			if (tick[0] == 10 || tick[0] == 15) {
+				SpellCaster.secondary(player);
+			}
+			if (tick[0] == holdTicks) {
+				SpellCaster.release(player, false);
+			}
+			if (SpellCaster.errorCount(spell.id()) != errorsBefore) {
+				done[0] = true;
+				GameTestSupport.remove(helper, player);
+				helper.fail("Exception dans le sort " + path + " (voir le log)");
+			} else if (tick[0] > holdTicks && !SpellCaster.isActive(player)) {
+				done[0] = true;
+				GameTestSupport.remove(helper, player);
+				Arcanum.LOGGER.info("Test fumée {} : actif {} ticks (relâché à {})", path, activeTicks[0], holdTicks);
+				helper.succeed();
+			} else if (tick[0] > holdTicks + LINGER) {
+				done[0] = true;
+				GameTestSupport.remove(helper, player);
+				helper.fail("Le sort " + path + " ne se termine pas " + LINGER + " ticks après le relâchement");
+			}
+		});
+	}
+}

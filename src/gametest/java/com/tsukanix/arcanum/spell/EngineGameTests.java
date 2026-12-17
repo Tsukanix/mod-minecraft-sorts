@@ -1,0 +1,298 @@
+package com.tsukanix.arcanum.spell;
+
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.mana.Mana;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.Vec3;
+
+/** Tests du moteur : mana, cooldowns, robustesse, SpellWorldEdits, SpellBudget, EntityHold, canAffect, commandes. */
+public class EngineGameTests {
+	// ---------- Mana ----------
+
+	@GameTest(maxTicks = 100)
+	public void manaSpendAndRegen(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		Mana.setInfinite(player, false);
+		Mana.set(player, 50);
+		helper.assertTrue(Mana.trySpend(player, 30), "30 sur 50 doit passer");
+		helper.assertValueEqual(Mana.get(player).current(), 20f, "mana après dépense");
+		helper.assertFalse(Mana.trySpend(player, 30), "30 sur 20 doit être refusé");
+		helper.assertValueEqual(Mana.get(player).current(), 20f, "mana après refus (rien dépensé)");
+		Mana.set(player, 500);
+		helper.assertValueEqual(Mana.get(player).current(), 100f, "mana plafonnée au max");
+		Mana.set(player, 20);
+		Mana.trySpend(player, 1);
+		helper.runAfterDelay(60, () -> {
+			float now = Mana.get(player).current();
+			GameTestSupport.remove(helper, player);
+			helper.assertTrue(now > 19 && now <= 100, "la mana doit remonter après 1 s sans dépense (valeur : " + now + ")");
+			helper.succeed();
+		});
+	}
+
+	// ---------- Moteur de lancement ----------
+
+	@GameTest
+	public void cooldownBlocksRecast(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		Spell spell = new Spell(Arcanum.id("gametest_cooldown")) {
+			@Override
+			public SpellStats stats() {
+				return SpellStats.tap(5, 100, 8);
+			}
+		};
+		helper.assertTrue(SpellCaster.castInstant(player, spell), "premier lancement");
+		helper.assertTrue(SpellCaster.cooldownLeft(player, spell) > 0, "cooldown après lancement");
+		helper.assertFalse(SpellCaster.press(player, spell), "relance refusée pendant le cooldown");
+		GameTestSupport.remove(helper, player);
+		helper.succeed();
+	}
+
+	/** Un sort TAP sans keepAlive se termine dans le même appel ; un seul sort actif à la fois. */
+	@GameTest
+	public void tapEndsAtOnceAndOneSpellAtATime(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		Spell tap = new Spell(Arcanum.id("gametest_tap")) {
+		};
+		helper.assertTrue(SpellCaster.press(player, tap), "lancement TAP");
+		helper.assertFalse(SpellCaster.isActive(player), "TAP terminé tout de suite");
+
+		Spell lasting = new Spell(Arcanum.id("gametest_lasting")) {
+			@Override
+			public void onPress(SpellContext ctx) {
+				ctx.keepAlive();
+			}
+		};
+		helper.assertTrue(SpellCaster.press(player, lasting), "lancement d'un sort qui dure");
+		helper.assertFalse(SpellCaster.press(player, tap), "deuxième sort refusé pendant le premier");
+		SpellCaster.release(player, true);
+		helper.assertFalse(SpellCaster.isActive(player), "annulé");
+		GameTestSupport.remove(helper, player);
+		helper.succeed();
+	}
+
+	/** Une exception dans un sort arrête le sort, appelle onEnd, et le serveur continue. */
+	@GameTest(maxTicks = 40)
+	public void crashingSpellIsIsolated(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		boolean[] ended = {false};
+		Spell spell = new Spell(Arcanum.id("gametest_crash")) {
+			@Override
+			public void onPress(SpellContext ctx) {
+				ctx.keepAlive();
+			}
+
+			@Override
+			public void onTick(SpellContext ctx) {
+				if (ctx.activeTicks() == 3) {
+					throw new IllegalStateException("exception volontaire (test automatique)");
+				}
+			}
+
+			@Override
+			public void onEnd(SpellContext ctx, EndReason reason) {
+				ended[0] = true;
+			}
+		};
+		int before = SpellCaster.errorCount(spell.id());
+		helper.assertTrue(SpellCaster.press(player, spell), "lancement");
+		helper.runAfterDelay(10, () -> {
+			helper.assertFalse(SpellCaster.isActive(player), "le sort doit être arrêté");
+			helper.assertValueEqual(SpellCaster.errorCount(spell.id()), before + 1, "exceptions comptées");
+			helper.assertTrue(ended[0], "onEnd doit être appelé après l'exception");
+			GameTestSupport.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
+	// ---------- SpellWorldEdits ----------
+
+	@GameTest
+	public void worldEditsRespectRules(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		SpellWorldEdits edits = new SpellWorldEdits(player);
+		BlockPos stone = helper.absolutePos(new BlockPos(1, 1, 1));
+		BlockPos bedrock = helper.absolutePos(new BlockPos(2, 1, 1));
+		BlockPos obsidian = helper.absolutePos(new BlockPos(3, 1, 1));
+		BlockPos chest = helper.absolutePos(new BlockPos(4, 1, 1));
+		BlockPos ironBlock = helper.absolutePos(new BlockPos(5, 1, 1));
+		helper.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
+		helper.setBlock(new BlockPos(2, 1, 1), Blocks.BEDROCK);
+		helper.setBlock(new BlockPos(3, 1, 1), Blocks.OBSIDIAN);
+		helper.setBlock(new BlockPos(4, 1, 1), Blocks.CHEST);
+		helper.setBlock(new BlockPos(5, 1, 1), Blocks.IRON_BLOCK);
+
+		helper.assertTrue(edits.destroy(stone), "la pierre peut être détruite");
+		helper.assertFalse(edits.destroy(bedrock), "liste noire : bedrock");
+		helper.assertFalse(edits.destroy(obsidian), "liste noire : obsidienne");
+		helper.assertFalse(edits.destroy(chest), "bloc avec contenu (coffre) protégé");
+		helper.assertFalse(edits.canEdit(ironBlock, 3), "dureté 5 > max 3");
+		helper.assertTrue(edits.canEdit(ironBlock), "dureté 5 <= max par défaut");
+		helper.assertTrue(helper.getLevel().getBlockState(stone).isAir(), "pierre détruite");
+		helper.assertTrue(helper.getLevel().getBlockState(bedrock).is(Blocks.BEDROCK), "bedrock intacte");
+
+		helper.assertFalse(edits.canEdit(new BlockPos(stone.getX(), helper.getLevel().getMaxY() + 10, stone.getZ())), "hors du monde");
+		GameTestSupport.remove(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void journalRewindRestoresBlocks(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		SpellWorldEdits edits = new SpellWorldEdits(player);
+		BlockPos rel = new BlockPos(3, 1, 3);
+		BlockPos pos = helper.absolutePos(rel);
+		helper.setBlock(rel, Blocks.COBBLESTONE);
+		helper.assertTrue(edits.destroy(pos), "destruction");
+		int restored = SpellWorldEdits.rewind(helper.getLevel(), Vec3.atCenterOf(pos), 1.5, 10);
+		helper.assertValueEqual(restored, 1, "blocs restaurés");
+		helper.assertBlockPresent(Blocks.COBBLESTONE, rel);
+
+		// take() n'est pas rembobiné : le bloc « pris » existe déjà ailleurs (sinon duplication).
+		helper.assertTrue(edits.take(pos, 5) != null, "take");
+		helper.assertValueEqual(SpellWorldEdits.rewind(helper.getLevel(), Vec3.atCenterOf(pos), 1.5, 10), 0, "take() pas rembobiné");
+		GameTestSupport.remove(helper, player);
+		helper.succeed();
+	}
+
+	// ---------- SpellBudget ----------
+
+	/** Au-delà de 256 blocs dans le même tick, le reste passe par la file et est appliqué ensuite. */
+	@GameTest(maxTicks = 40)
+	public void budgetQueuesOverflow(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		SpellWorldEdits edits = new SpellWorldEdits(player);
+		int total = 0;
+		for (int x = 0; x < 10; x++) {
+			for (int y = 1; y <= 3; y++) {
+				for (int z = 0; z < 10; z++) {
+					helper.setBlock(new BlockPos(x, y, z), Blocks.DIRT);
+					total++;
+				}
+			}
+		}
+		int immediate = 0;
+		BlockPos queued = null;
+		for (int x = 0; x < 10; x++) {
+			for (int y = 1; y <= 3; y++) {
+				for (int z = 0; z < 10; z++) {
+					BlockPos p = helper.absolutePos(new BlockPos(x, y, z));
+					helper.assertTrue(edits.destroy(p), "destroy accepté (immédiat ou en file)");
+					if (helper.getLevel().getBlockState(p).isAir()) {
+						immediate++;
+					} else {
+						queued = p;
+					}
+				}
+			}
+		}
+		helper.assertValueEqual(total, 300, "blocs posés");
+		helper.assertValueEqual(immediate, SpellBudget.PLAYER_BLOCKS_PER_TICK, "blocs appliqués tout de suite");
+		helper.assertTrue(queued != null, "il reste des blocs en file");
+		// Un bloc en file ne peut pas être « pris » une deuxième fois (duplication).
+		helper.assertTrue(edits.take(queued, 5) == null, "bloc en file : take() refusé");
+		helper.runAfterDelay(3, () -> {
+			for (int x = 0; x < 10; x++) {
+				for (int y = 1; y <= 3; y++) {
+					for (int z = 0; z < 10; z++) {
+						helper.assertBlockNotPresent(Blocks.DIRT, new BlockPos(x, y, z));
+					}
+				}
+			}
+			GameTestSupport.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
+	// ---------- EntityHold ----------
+
+	@GameTest
+	public void entityHoldRestoresOnlyWhatItChanged(GameTestHelper helper) {
+		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(2, 1, 2));
+		Pig mapPig = helper.spawn(EntityTypes.PIG, new BlockPos(5, 1, 5));
+		mapPig.setNoAi(true); // cochon d'une carte d'aventure : déjà sans IA
+
+		EntityHold.freezeAi(pig);
+		EntityHold.noGravity(pig);
+		EntityHold.hide(pig);
+		EntityHold.freezeAi(mapPig);
+		helper.assertTrue(pig.isNoAi() && pig.isNoGravity() && pig.isInvisible(), "effets posés");
+
+		EntityHold.release(pig);
+		EntityHold.release(mapPig);
+		helper.assertFalse(pig.isNoAi() || pig.isNoGravity() || pig.isInvisible(), "effets retirés");
+		helper.assertTrue(pig.entityTags().stream().noneMatch(t -> t.startsWith("arcanum.hold")), "tags retirés");
+		helper.assertTrue(mapPig.isNoAi(), "un mob déjà sans IA le reste");
+
+		ServerPlayer player = GameTestSupport.player(helper);
+		EntityHold.noGravity(player);
+		helper.assertFalse(player.isNoGravity(), "jamais de « sans gravité » sur un joueur (sauvegardé à la déconnexion)");
+		GameTestSupport.remove(helper, player);
+		helper.succeed();
+	}
+
+	// ---------- canAffect (JcJ) ----------
+
+	@GameTest
+	public void canAffectRespectsPvpRule(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		MinecraftServer server = level.getServer();
+		ServerPlayer caster = GameTestSupport.player(helper);
+		ServerPlayer other = GameTestSupport.player(helper, new Vec3(1.5, 1, 1.5), 0);
+		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(6, 1, 6));
+		Spell spell = new Spell(Arcanum.id("gametest_affect")) {
+			@Override
+			public void onPress(SpellContext ctx) {
+				ctx.keepAlive();
+			}
+		};
+		helper.assertTrue(SpellCaster.press(caster, spell), "lancement");
+		SpellContext ctx = SpellCaster.active(caster);
+		boolean pvpBefore = level.getGameRules().get(GameRules.PVP);
+		try {
+			helper.assertFalse(ctx.canAffect(caster), "jamais le lanceur lui-même");
+			helper.assertTrue(ctx.canAffect(pig), "un cochon");
+			level.getGameRules().set(GameRules.PVP, false, server);
+			helper.assertFalse(ctx.canAffect(other), "JcJ désactivé : pas d'effet sur un autre joueur");
+			level.getGameRules().set(GameRules.PVP, true, server);
+			helper.assertTrue(ctx.canAffect(other), "JcJ activé : effet sur un autre joueur");
+			pig.discard();
+			helper.assertFalse(ctx.canAffect(pig), "entité retirée");
+		} finally {
+			level.getGameRules().set(GameRules.PVP, pvpBefore, server);
+			SpellCaster.release(caster, true);
+			GameTestSupport.remove(helper, caster);
+			GameTestSupport.remove(helper, other);
+		}
+		helper.succeed();
+	}
+
+	// ---------- Commandes ----------
+
+	/** Les commandes sont enregistrées, s'exécutent, et l'arbre envoyé aux clients se construit (#33, #34). */
+	@GameTest
+	public void commandsWork(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerPlayer player = GameTestSupport.player(helper);
+		Mana.setInfinite(player, false);
+		var source = server.createCommandSourceStack(helper.getLevel()).withEntity(player).withSuppressedOutput();
+		server.getCommands().performPrefixedCommand(source, "arcanum mana set 42");
+		helper.assertValueEqual(Mana.get(player).current(), 42f, "mana après /arcanum mana set 42 (sinon /arcanum n'est pas enregistrée : voir le log)");
+		server.getCommands().performPrefixedCommand(source, "arcanum mana empty");
+		helper.assertValueEqual(Mana.get(player).current(), 0f, "mana après /arcanum mana empty");
+		// Construit et envoie l'arbre des commandes au client (types d'arguments et suggestions 26.4).
+		server.getCommands().sendCommands(player);
+		GameTestSupport.remove(helper, player);
+		helper.succeed();
+	}
+}

@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
 
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -53,12 +54,21 @@ public final class SpellWorldEdits {
 		if (!level.isInWorldBounds(pos) || !level.isLoaded(pos) || !caster.mayBuild() || !level.mayInteract(caster, pos)) {
 			return false;
 		}
+		// Déjà en file d'attente : on ne le compte pas deux fois (sinon un bloc « pris » serait dupliqué).
+		if (SpellBudget.isPending(level, pos)) {
+			return false;
+		}
 		BlockState current = level.getBlockState(pos);
 		if (current.hasBlockEntity() || isBlacklisted(current.getBlock())) {
 			return false;
 		}
 		float hardness = current.getDestroySpeed(level, pos);
-		return hardness >= 0 && hardness <= maxHardness;
+		if (hardness < 0 || hardness > maxHardness) {
+			return false;
+		}
+		// Compatibilité : les mods de protection de terrain (claims) écoutent cet événement Fabric.
+		// S'ils refusent que le lanceur casse ce bloc, le sort ne le touche pas non plus.
+		return current.isAir() || PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, caster, pos, current, null);
 	}
 
 	/**
@@ -91,21 +101,39 @@ public final class SpellWorldEdits {
 		return true;
 	}
 
-	/** Casse un bloc comme un joueur : l'objet tombe (ex. herbes arrachées par Bourrasque). */
+	/**
+	 * Casse un bloc comme un joueur : l'objet tombe (ex. herbes arrachées par Bourrasque).
+	 * Jamais mis en file (false si le budget du tick est épuisé). Pas noté au journal : la Stase ne doit pas
+	 * restaurer un bloc dont l'objet existe déjà (duplication).
+	 */
 	public boolean breakWithDrops(BlockPos pos) {
-		if (!canEdit(pos)) {
+		if (!canEdit(pos) || !SpellBudget.tryUse(caster, 1)) {
 			return false;
+		}
+		return caster.level().destroyBlock(pos, true, caster);
+	}
+
+	/**
+	 * Retire un bloc tout de suite et le renvoie, pour les sorts qui « prennent » des blocs
+	 * (Gueule du vide, Amas). null si refusé ou si le budget du tick est épuisé ; jamais mis en file.
+	 * Pas noté au journal (même raison que {@link #breakWithDrops}).
+	 */
+	public BlockState take(BlockPos pos, float maxHardness) {
+		if (!canEdit(pos, maxHardness) || !SpellBudget.tryUse(caster, 1)) {
+			return null;
 		}
 		ServerLevel level = caster.level();
 		BlockState before = level.getBlockState(pos);
-		if (!level.destroyBlock(pos, true, caster)) {
-			return false;
+		if (before.isAir() || !level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL)) {
+			return null;
 		}
-		record(level, pos, before, level.getBlockState(pos));
-		return true;
+		return before;
 	}
 
-	/** Fait tomber un bloc existant (FallingBlockEntity), ex. un bloc qui ne repose plus sur rien. */
+	/**
+	 * Fait tomber un bloc existant (FallingBlockEntity), ex. un bloc qui ne repose plus sur rien.
+	 * Pas noté au journal (le bloc qui tombe existe déjà ailleurs).
+	 */
 	public boolean fall(BlockPos pos) {
 		ServerLevel level = caster.level();
 		BlockState before = level.getBlockState(pos);
@@ -113,7 +141,6 @@ public final class SpellWorldEdits {
 			return false;
 		}
 		FallingBlockEntity.fall(level, pos, before);
-		record(level, pos, before, level.getBlockState(pos));
 		return true;
 	}
 

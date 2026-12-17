@@ -1,0 +1,40 @@
+# Tests automatiques (GameTest)
+
+Les tests tournent dans un **vrai serveur Minecraft de test**, sans fenêtre, avec un monde temporaire dans `build/run/gameTest`. Aucun monde de joueur n'est touché.
+
+```powershell
+.\gradlew.bat runGameTest
+```
+
+Le résultat apparaît à la fin du log : `All N required tests passed :)` ou la liste des tests échoués.
+La CI GitHub les lance à chaque push et à chaque PR, après `build`.
+
+## Ce qui est testé
+
+| Fichier | Contenu |
+|---|---|
+| `src/gametest/java/.../spell/SpellSmokeGameTests.java` | **Chaque sort** est lancé par un joueur de test, maintenu, reçoit deux clics gauches, puis est relâché. Le test échoue si le sort lance une exception ou ne se termine pas. |
+| `src/gametest/java/.../spell/EngineGameTests.java` | Moteur : mana (dépense, plafond, régénération), cooldown, un seul sort à la fois, isolation des exceptions, `SpellWorldEdits` (liste noire, dureté, coffres, journal, `take`), `SpellBudget` (256 blocs/tick puis file), `EntityHold`, `canAffect` (règle JcJ), commandes `/arcanum`. |
+
+## Règle : nouveau sort = nouveau test fumée
+
+Dans `SpellSmokeGameTests` :
+
+1. ajouter le nom du sort dans `COVERED` ;
+2. ajouter une méthode :
+
+```java
+@GameTest(maxTicks = MAX)
+public void monSort(GameTestHelper helper) {
+	run(helper, "mon_sort", -1, 30); // -1 = durée de maintien selon les stats ; 30 = regard vers le bas
+}
+```
+
+Sinon, le test `everySpellIsCovered` échoue et la CI devient rouge.
+
+Pour tester un comportement précis (bloc gelé, dégâts infligés…), ajouter une méthode `@GameTest` dans un nouveau fichier de `src/gametest/java/com/tsukanix/arcanum/spell/` et le déclarer dans `src/gametest/resources/fabric.mod.json` (`fabric-gametest`). `EngineGameTests` sert d'exemple.
+
+## Limites
+
+- Le joueur de test est un faux joueur, en mode créatif : rien côté client n'est testé (rendu, particules affichées, touches, molette).
+- Les tests vérifient que le jeu ne plante pas et que les règles du moteur sont respectées, pas que le sort est amusant. **Le test en jeu par un humain reste nécessaire.**

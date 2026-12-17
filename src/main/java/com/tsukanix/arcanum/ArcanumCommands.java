@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.mana.ManaData;
 import com.tsukanix.arcanum.spell.Spell;
@@ -11,13 +12,23 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Commandes de test (op seulement) : /arcanum cast &lt;sort&gt; */
 public final class ArcanumCommands {
+	/**
+	 * Auto-complétion des sorts. En 26.4, une suggestion en lambda brute est refusée (#33) :
+	 * il faut passer par SuggestionProviders.serverOnly, comme les commandes vanilla.
+	 */
+	private static final SuggestionProvider<CommandSourceStack> SUGGEST_SPELLS = SuggestionProviders.serverOnly(
+		(server, context, builder) -> SuggestionContext.suggestResource(SpellRegistry.all().stream().map(Spell::id), builder));
+
 	private ArcanumCommands() {
 	}
 
@@ -30,6 +41,7 @@ public final class ArcanumCommands {
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("cast")
 					.then(Commands.argument("spell", IdentifierArgument.id())
+						.suggests(SUGGEST_SPELLS)
 						.executes(c -> cast(c.getSource(), IdentifierArgument.getId(c, "spell")))))
 				.then(Commands.literal("books")
 					.executes(c -> {
@@ -38,7 +50,10 @@ public final class ArcanumCommands {
 					}))
 				.then(Commands.literal("mana")
 					.executes(c -> showMana(c.getSource()))
-					// 26.4 refuse les arguments Brigadier bruts (FloatArgumentType) : valeurs fixes en attendant.
+					// 26.4 refuse les types Brigadier bruts (FloatArgumentType) : il faut ceux de Minecraft (FloatArgument).
+					.then(Commands.literal("set")
+						.then(Commands.argument("amount", FloatArgument.floatArg(0))
+							.executes(c -> setMana(c.getSource(), FloatArgument.getFloat(c, "amount")))))
 					.then(Commands.literal("full")
 						.executes(c -> setMana(c.getSource(), ManaData.DEFAULT_MAX)))
 					.then(Commands.literal("half")
