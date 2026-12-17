@@ -67,6 +67,9 @@ STYLES = {
     # Ultimes
     "cataclysm":     dict(figure=(11, 4), motif="fissures", graduations=66, runes=22),
     "stolen_sun":    dict(figure=(12, 5), motif="soleil", graduations=72, runes=24),
+    # Idées de Tommy-Jean
+    "annihilation":  dict(figure=(8, 3), motif="neant", graduations=56, runes=20),
+    "golden_stream": dict(figure=(4, 1), motif="goutte", graduations=40, runes=16),
 }
 
 
@@ -420,11 +423,39 @@ def m_soleil(t, s):
     t.disque(C, C, 5)
 
 
+def m_neant(t, s):
+    # Sphère qui se referme : cercles concentriques de plus en plus serrés, deux orbites croisées.
+    for i, r in enumerate((46, 34, 25, 18, 13, 9)):
+        t.cercle(C, C, r, 1.6 if i % 2 == 0 else 1.0)
+    for sgn in (-1, 1):
+        pts = []
+        for j in range(61):
+            u = 2 * math.pi * j / 60
+            x, y = 50 * math.cos(u), 16 * math.sin(u)
+            a = sgn * math.pi / 4
+            pts.append((C + x * math.cos(a) - y * math.sin(a), C + x * math.sin(a) + y * math.cos(a)))
+        t.ligne(pts, 1.2)
+    t.disque(C, C, 4)
+
+
+def m_goutte(t, s):
+    # Goutte centrale et vaguelettes.
+    pts = []
+    for j in range(61):
+        u = 2 * math.pi * j / 60
+        r = 20 * (1 - math.sin(u)) ** 0.9 / 1.6
+        pts.append((C + r * math.cos(u) * 1.1, C + 6 - r * math.sin(u) * 1.0 - 4))
+    t.ligne(pts, 1.6)
+    for r in (32, 42, 52):
+        arc(t, r, math.pi * 0.15, math.pi * 0.85, 1.2)
+    t.disque(C, C + 4, 3)
+
+
 MOTIFS = {
     "noeud": m_noeud, "flamme": m_flamme, "flocon": m_flocon, "spirale": m_spirale, "petales": m_petales,
     "etoile": m_etoile, "tourbillon": m_tourbillon, "orbites": m_orbites, "cadran": m_cadran, "faille": m_faille,
     "lames": m_lames, "oeil": m_oeil, "eclair": m_eclair, "chevrons": m_chevrons, "sceaux": m_sceaux,
-    "viseur": m_viseur, "fissures": m_fissures, "soleil": m_soleil,
+    "viseur": m_viseur, "fissures": m_fissures, "soleil": m_soleil, "neant": m_neant, "goutte": m_goutte,
 }
 
 DESSINS = {"ring": couche_ring, "runes": couche_runes, "core": couche_core}

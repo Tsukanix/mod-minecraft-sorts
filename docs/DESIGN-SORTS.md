@@ -159,6 +159,8 @@ Chaque sort = un fichier `spell/impl/<Nom>Spell.java`. Les chiffres sont des val
 | 18 | `amass` | Amass / Amas | Gather | `CHARGE` | 3 | à réclamer (#13) | `#5A4A3A` |
 | 19 | `cataclysm` | Cataclysm / Cataclysme | Doom | `TAP` | 4 (option) | à réclamer | `#000000` |
 | 20 | `stolen_sun` | Stolen Sun / Soleil volé | idée de Tommy-Jean | `CHARGE` | ultime | J | `#FFB000` |
+| 21 | `annihilation` | Annihilation / Annihilation | idée de Tommy-Jean | `CHARGE` | 4 | J | `#9B30FF` |
+| 22 | `golden_stream` | Golden Stream / Jet doré | idée de Tommy-Jean | `CHARGE` | 2 | J | `#F5DC3C` |
 
 ### 7.1 Vague 1 : élémentaires (équipe J, issue #12)
 

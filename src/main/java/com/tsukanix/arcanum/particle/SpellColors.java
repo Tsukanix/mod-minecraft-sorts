@@ -32,7 +32,9 @@ public final class SpellColors {
 		Map.entry("scarlet_shot", 0xE0203A),
 		Map.entry("amass", 0x5A4A3A),
 		Map.entry("cataclysm", 0x000000),
-		Map.entry("stolen_sun", 0xFFB000));
+		Map.entry("stolen_sun", 0xFFB000),
+		Map.entry("annihilation", 0x9B30FF),
+		Map.entry("golden_stream", 0xF5DC3C));
 
 	private SpellColors() {
 	}
