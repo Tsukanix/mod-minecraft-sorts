@@ -50,6 +50,14 @@ public final class SpellWorldEdits {
 		return caster.level().setBlock(pos, state, Block.UPDATE_ALL);
 	}
 
+	/** Casse un bloc comme un joueur : l'objet tombe (ex. herbes arrachées par Bourrasque). */
+	public boolean breakWithDrops(BlockPos pos) {
+		if (!canEdit(pos)) {
+			return false;
+		}
+		return caster.level().destroyBlock(pos, true, caster);
+	}
+
 	/** Détruit un bloc (devient de l'air), sans objets. */
 	public boolean destroy(BlockPos pos) {
 		return set(pos, Blocks.AIR.defaultBlockState());
