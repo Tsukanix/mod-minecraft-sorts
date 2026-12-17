@@ -9,10 +9,13 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.clock.WorldClock;
+import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -69,7 +72,7 @@ public class StolenSunSpell extends Spell {
 
 	/** Direction du soleil, calculée comme le jeu (heure du jour → angle). */
 	static Vec3 sunDirection(ServerLevel level) {
-		double t = (level.getDayTime() % 24000L) / 24000.0 - 0.25;
+		double t = Math.floorMod(level.getOverworldClockTime(), 24000L) / 24000.0 - 0.25;
 		t = t - Math.floor(t);
 		double smooth = 0.5 - Math.cos(t * Math.PI) / 2.0;
 		double timeOfDay = (t * 2.0 + smooth) / 3.0;
@@ -193,8 +196,10 @@ public class StolenSunSpell extends Spell {
 		st.shell = 0;
 
 		// Plus de soleil : il fait nuit.
-		long day = level.getDayTime() - Math.floorMod(level.getDayTime(), 24000L);
-		level.setDayTime(day + MIDNIGHT);
+		// Depuis la 26.1, l'heure est une « horloge du monde » (WorldClocks.OVERWORLD).
+		Holder<WorldClock> clock = level.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
+		long now = level.getServer().clockManager().getTotalTicks(clock);
+		level.getServer().clockManager().setTotalTicks(clock, now - Math.floorMod(now, 24000L) + MIDNIGHT);
 
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 6, 4.0, 4.0, 4.0, 0.0);
 		SpellFx.sound(level, at, "entity.generic.explode", 16.0F, 0.5F);
