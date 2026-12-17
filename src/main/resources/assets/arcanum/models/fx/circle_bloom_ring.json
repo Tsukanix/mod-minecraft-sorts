@@ -1,0 +1,6 @@
+{
+	"parent": "arcanum:fx/plane",
+	"textures": {
+		"layer": "arcanum:item/fx/circle/bloom_ring"
+	}
+}
