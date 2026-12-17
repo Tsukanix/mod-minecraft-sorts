@@ -1,8 +1,10 @@
-﻿# Musique du Soleil volé (vague 9) : découpe « Caelum Ruens » (piste de Tsukanix, générée par IA) en deux pistes OGG.
-#   montée : 0 à 31 s (fondu de sortie 0,5 s)  -> sounds/music/stolen_sun_rise.ogg (jouée pendant qu'on arrache le soleil)
-#   chute  : 38 s à la fin (reprise forte à 0,15 s, dernier coup à 16,18 s) -> sounds/music/stolen_sun_fall.ogg (à l'impact)
+﻿# Musique de la Lune volée : découpe « L'Astre de Givre » (piste de Tsukanix, générée par IA) en deux pistes OGG.
+#   montée : 0 à 25,6 s (fondu de sortie 0,3 s) -> sounds/music/stolen_moon_rise.ogg (pendant qu'on arrache la lune et qu'elle vole)
+#   chute  : 25,65 s à la fin (36 s)            -> sounds/music/stolen_moon_fall.ogg (à l'impact)
+# La piste a un court creux à 25,6 s puis l'entrée du final à 25,7 s (plateau fort jusqu'à 32 s, extinction vers 35,5 s) :
+# cette entrée ouvre la piste de chute, elle tombe donc pile sur l'impact. Pour une nouvelle chanson, revoir ces bornes.
 # Volume ×0,8, stéréo 44,1 kHz (une piste stéréo n'est pas placée dans l'espace par le jeu : elle s'entend partout).
-# Il faut VLC (décodage du MP3 et encodage Vorbis). Si la piste change, mettre à jour SpellMusic.FALL_FINAL_HIT_TICKS.
+# Il faut VLC (décodage du MP3 et encodage Vorbis).
 param(
 	[Parameter(Mandatory = $true)][string]$Mp3,
 	[string]$Vlc = 'C:\Program Files\VideoLAN\VLC\vlc.exe'
@@ -54,8 +56,8 @@ public static class MusicCut {
 "@
 
 Invoke-Vlc $Mp3 'transcode{acodec=s16l,channels=2,samplerate=44100}' "$work\piste.wav"
-[MusicCut]::Run("$work\piste.wav", "$work\rise.wav", 0.0, 30.0, 0.8, 0.0, 0.5)
-[MusicCut]::Run("$work\piste.wav", "$work\fall.wav", 29.95, 38.5, 0.8, 0.02, 1.5)
+[MusicCut]::Run("$work\piste.wav", "$work\rise.wav", 0.0, 25.6, 0.8, 0.0, 0.3)
+[MusicCut]::Run("$work\piste.wav", "$work\fall.wav", 25.65, 36.0, 0.8, 0.01, 0.5)
 Invoke-Vlc "$work\rise.wav" 'transcode{acodec=vorb,ab=128,channels=2,samplerate=44100}' "$work\rise.ogg"
 Invoke-Vlc "$work\fall.wav" 'transcode{acodec=vorb,ab=128,channels=2,samplerate=44100}' "$work\fall.ogg"
 Copy-Item "$work\rise.ogg" "$assets\sounds\music\stolen_moon_rise.ogg" -Force

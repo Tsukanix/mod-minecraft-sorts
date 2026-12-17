@@ -35,9 +35,9 @@ public final class SpellMusic {
 	/** Le dernier coup de la chute (54,18 s de la piste, soit 16,18 s après son début). */
 	public static final int FALL_FINAL_HIT_TICKS = 324;
 	/**
-	 * Lune volée (vague 13) : « Lune dérobée », piste fournie par Tsukanix (générée par IA, à lui), coupée en deux
-	 * (tools/audio/lune_volee_musique.ps1). Montée : de 0 à 30 s (on arrache la lune, on la jette). Chute : de 30 s à
-	 * 38,5 s, le temps fort de la piste tombe sur l'impact et la fin s'éteint avec le retour du jour.
+	 * Lune volée (vague 13) : « L'Astre de Givre », piste fournie par Tsukanix (générée par IA, à lui), coupée en deux
+	 * (tools/audio/lune_volee_musique.ps1). Montée : de 0 à 25,6 s (on arrache la lune, on la jette). Chute : de 25,65 s
+	 * à la fin ; l'entrée du final tombe sur l'impact et la musique s'éteint avec le retour du jour.
 	 */
 	public static final Holder<SoundEvent> STOLEN_MOON_RISE = register("music.stolen_moon.rise");
 	public static final Holder<SoundEvent> STOLEN_MOON_FALL = register("music.stolen_moon.fall");
