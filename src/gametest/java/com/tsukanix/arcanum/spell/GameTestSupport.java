@@ -18,6 +18,9 @@ final class GameTestSupport {
 	 */
 	static ServerPlayer player(GameTestHelper helper, Vec3 relative, float pitch) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		// Le joueur de test est créé en créatif ; en vague 6, la mana ignore les joueurs créatifs (toujours 100 %).
+		// On lui retire les pouvoirs de construction du créatif pour que la mana se comporte comme pour un joueur normal.
+		player.getAbilities().instabuild = false;
 		player.snapTo(helper.absoluteVec(relative));
 		player.setYRot(0);
 		player.setXRot(pitch);

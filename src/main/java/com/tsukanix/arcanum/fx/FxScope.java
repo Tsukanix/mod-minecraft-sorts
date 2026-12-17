@@ -89,6 +89,17 @@ public final class FxScope {
 		return register(BlockDebris.orbit(level, this, state, center, radius, height, degPerTick, scale));
 	}
 
+	/**
+	 * Épée lumineuse ({@link SpectralBlade}) : centre, direction de la pointe, échelle (≈ 1,2 bloc de long par unité).
+	 * null si le plafond d'effets est atteint.
+	 */
+	public SpectralBlade blade(Vec3 center, Vec3 pointing, float scale, int color) {
+		if (closed || !Fx.canSpawn(this, 1)) {
+			return null;
+		}
+		return register(new SpectralBlade(level, this, center, pointing, scale, color));
+	}
+
 	// ---------- Cycle de vie ----------
 
 	private <T extends FxObject> T register(T fx) {

@@ -82,12 +82,12 @@ public class SpellSmokeGameTests {
 
 	@GameTest(maxTicks = MAX)
 	public void voidMaw(GameTestHelper helper) {
-		run(helper, "void_maw", -1, 30);
+		run(helper, "void_maw", -1, 90); // vague 6 : droit vers le bas, l'effet reste dans la zone du test (pas d'effet sur les tests voisins)
 	}
 
 	@GameTest(maxTicks = MAX)
 	public void cyclone(GameTestHelper helper) {
-		run(helper, "cyclone", -1, 30);
+		run(helper, "cyclone", -1, 90); // vague 6 : droit vers le bas, l'effet reste dans la zone du test (pas d'effet sur les tests voisins)
 	}
 
 	@GameTest(maxTicks = MAX)

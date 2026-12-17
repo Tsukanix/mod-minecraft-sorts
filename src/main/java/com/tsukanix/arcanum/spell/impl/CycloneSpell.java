@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.Lightning;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
@@ -42,6 +43,9 @@ import net.minecraft.world.phys.Vec3;
  * <p>Vague 5 : la tornade <b>arrache les blocs de surface</b> (terre, herbe, sable, gravier, bûches, feuilles, neige, argile ;
  * la pierre résiste) dans un rayon de 2,5. Ils tournent dans la tornade puis sont éjectés en vrais blocs qui retombent.
  * Comme pour l'Amas, ces blocs ne sont pas rembobinés par la Stase (sinon ils seraient dupliqués).
+ *
+ * <p>Vague 6 : <b>orage dans le vortex</b>. Des arcs électriques courent dans l'entonnoir, et un éclair tombe du ciel
+ * près de la tornade toutes les 1,5 s ({@link #STRIKE_DAMAGE} dégâts autour du point d'impact, via ctx.damage).
  */
 public class CycloneSpell extends Spell {
 	private static final SpellStats STATS = new SpellStats(12, 12, 0.3F, 160, 0, 0, 0, 0, 24);
@@ -55,6 +59,9 @@ public class CycloneSpell extends Spell {
 	static final double TEAR_RADIUS = 2.5;
 	static final int MAX_CARRIED = 20;
 	static final float TEAR_MAX_HARDNESS = 2.5F;
+	static final int STRIKE_EVERY = 30;
+	static final float STRIKE_DAMAGE = 4;
+	static final double STRIKE_RADIUS = 2.0;
 
 	/** Bloc arraché qui tourne dans la tornade jusqu'à son éjection. */
 	private static final class Carried {
@@ -107,6 +114,33 @@ public class CycloneSpell extends Spell {
 			t.heading = new Vec3(look.x, 0, look.z).normalize().scale(SPEED);
 		}
 		ctx.keepAlive();
+	}
+
+	/** Orage dans le vortex (vague 6) : arcs dans l'entonnoir + éclair du ciel régulier. */
+	private static void storm(SpellContext ctx, Twister t, boolean fiery) {
+		ServerLevel level = ctx.level();
+		var random = level.getRandom();
+		int color = fiery ? 0xFFB040 : 0xD8ECFF;
+		if (ctx.activeTicks() % 4 == 0) {
+			double y1 = random.nextDouble() * HEIGHT;
+			double y2 = Math.min(HEIGHT, y1 + 1.5 + random.nextDouble() * 3);
+			double a1 = random.nextDouble() * Math.PI * 2;
+			double a2 = a1 + 1 + random.nextDouble() * 2;
+			double r1 = 0.3 + RADIUS * (y1 / HEIGHT) * 1.2;
+			double r2 = 0.3 + RADIUS * (y2 / HEIGHT) * 1.2;
+			Lightning.arc(level, t.pos.add(Math.cos(a1) * r1, y1, Math.sin(a1) * r1), t.pos.add(Math.cos(a2) * r2, y2, Math.sin(a2) * r2),
+				random.nextInt(3) == 0 ? ctx.color() : color, 1.2F);
+		}
+		if (ctx.activeTicks() % STRIKE_EVERY == STRIKE_EVERY / 2) {
+			Vec3 hit = ground(level, t.pos.add((random.nextDouble() - 0.5) * 6, 0, (random.nextDouble() - 0.5) * 6));
+			Lightning.strike(level, hit);
+			Lightning.arc(level, t.pos.add(0, HEIGHT, 0), hit.add(0, 0.2, 0), color, 2F); // l'éclair part du haut de l'entonnoir
+			ScreenFx.flash(level, hit, 24, 0.25F, 0xE8F0FF);
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(hit, hit).inflate(STRIKE_RADIUS),
+					e -> ctx.canAffect(e) && e.position().distanceTo(hit) <= STRIKE_RADIUS + 0.5)) {
+				ctx.damage(e, STRIKE_DAMAGE);
+			}
+		}
 	}
 
 	@Override
@@ -164,6 +198,7 @@ public class CycloneSpell extends Spell {
 		if (ctx.activeTicks() % 10 == 1) {
 			ScreenFx.shake(level, t.pos, 10, 0.35F, 12); // le vent fait trembler la vue de près
 		}
+		storm(ctx, t, fiery);
 		if (ctx.activeTicks() % 20 == 1) {
 			SpellFx.sound(level, t.pos, "item.elytra.flying", 0.6F, 0.5F);
 		}

@@ -35,6 +35,8 @@ public final class ArcanumParticles {
 	public static final ParticleType<ArcanumParticleOptions> PETAL = register("petal");
 	/** Anneau plat qui s'élargit au sol (la vitesse x donnée = rayon final en blocs). */
 	public static final ParticleType<ArcanumParticleOptions> SHOCKWAVE = register("shockwave");
+	/** Arc électrique (vague 6) : envoyé avec count = 0, la vitesse est le vecteur jusqu'à la fin de l'arc (voir fx.Lightning). */
+	public static final ParticleType<ArcanumParticleOptions> ARC = register("arc");
 
 	private ArcanumParticles() {
 	}

@@ -1,9 +1,13 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.Lightning;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
@@ -19,11 +23,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -36,15 +40,24 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Mise en scène (#37) : deux cercles verticaux face au lanceur tournent en sens opposés et s'élargissent avec la force ;
  * les blocs arrachés tournent en spirale vers le centre avant de disparaître.
+ *
+ * <p>Vague 6 : le trou noir <b>capture tous les blocs des environs</b>, couche par couche depuis le centre, dans un rayon
+ * qui grandit jusqu'à {@link #BLOCK_RADIUS} (seuls les blocs protégés résistent : bedrock, obsidienne, coffres…, voir
+ * SpellWorldEdits). Des éclairs crépitent autour de l'horizon. À la fermeture, il recrache tout, regroupé en piles d'objets.
  */
 public class VoidMawSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.channel(10, 0.6F, 160, 120, 6);
 	static final double PULL_RADIUS = 10;
 	static final double SWALLOW_RADIUS = 1.3;
-	static final int BLOCK_RADIUS = 5;
-	static final int MAX_SWALLOWED_BLOCKS = 96;
-	/** Vague 5 : avale tout bloc tendre (terre, sable, bois, feuilles, pierre…), pas seulement la végétation. */
-	static final float SWALLOW_MAX_HARDNESS = 2.0F;
+	/** Rayon de capture final (atteint en {@link #GROW_TICKS}). */
+	static final int BLOCK_RADIUS = 7;
+	static final int GROW_TICKS = 60;
+	/** Blocs capturés par tick au plus (budget #29 : 256 / joueur / tick). */
+	static final int CAPTURE_PER_TICK = 24;
+	/** Tout bloc cassable (la liste noire et les blocs à contenu restent refusés par SpellWorldEdits). */
+	static final float CAPTURE_MAX_HARDNESS = 60F;
+	/** Décalages de la sphère de capture, du centre vers l'extérieur. */
+	private static final List<BlockPos> SHELLS = shells(BLOCK_RADIUS);
 	static final int MAX_SWALLOWED_ENTITIES = 48;
 	static final double SPIT_FORCE = 2.0;
 	static final float SPIT_DAMAGE = 6;
@@ -66,7 +79,11 @@ public class VoidMawSpell extends Spell {
 	private static final class Maw {
 		Vec3 center;
 		final List<Entity> swallowed = new ArrayList<>();
-		final List<BlockState> blocks = new ArrayList<>();
+		/** Blocs capturés, regroupés par objet (recrachés en piles). */
+		final Map<Item, Integer> captured = new LinkedHashMap<>();
+		int capturedCount;
+		/** Prochain décalage de {@link #SHELLS} à examiner. */
+		int cursor;
 		MagicCircle inner;
 		MagicCircle outer;
 	}
@@ -112,6 +129,18 @@ public class VoidMawSpell extends Spell {
 			SpellFx.sound(level, c, "block.portal.ambient", 0.8F, 0.5F);
 		}
 
+		// Éclairs autour de l'horizon (vague 6) : arcs vers le cœur, et de temps en temps un grand arc vers le décor.
+		RandomSource random = level.getRandom();
+		if (ctx.heldTicks() % 3 == 0) {
+			double horizon = 1.6 + 2.6 * t;
+			Lightning.arc(level, c.add(randomUnit(random).scale(horizon)), c.add(randomUnit(random).scale(horizon * 0.3)),
+				random.nextBoolean() ? ctx.color() : 0xE8D8FF, 1F + t);
+		}
+		if (ctx.heldTicks() % 20 == 10 && t > 0.5F) {
+			Lightning.arc(level, c, c.add(randomUnit(random).scale(BLOCK_RADIUS + 2)), 0xF0E4FF, 2F);
+			SpellFx.sound(level, c, "entity.lightning_bolt.impact", 0.5F, 1.6F);
+		}
+
 		// Attirer, puis avaler.
 		for (Entity e : level.getEntities(caster, new AABB(c, c).inflate(PULL_RADIUS),
 				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e) && !maw.swallowed.contains(e))) {
@@ -149,29 +178,39 @@ public class VoidMawSpell extends Spell {
 			}
 		}
 
-		// Blocs non solides arrachés et avalés.
-		if (ctx.heldTicks() % 5 == 0 && maw.blocks.size() < MAX_SWALLOWED_BLOCKS) {
-			BlockPos center = BlockPos.containing(c);
-			for (BlockPos pos : BlockPos.betweenClosed(center.offset(-BLOCK_RADIUS, -BLOCK_RADIUS, -BLOCK_RADIUS),
-					center.offset(BLOCK_RADIUS, BLOCK_RADIUS, BLOCK_RADIUS))) {
-				if (maw.blocks.size() >= MAX_SWALLOWED_BLOCKS || pos.distSqr(center) > BLOCK_RADIUS * BLOCK_RADIUS) {
-					continue;
-				}
-				BlockState state = level.getBlockState(pos);
-				if (state.isAir() || !state.getFluidState().isEmpty()
-						|| !(state.canBeReplaced() || state.is(BlockTags.LEAVES) || state.isCollisionShapeFullBlock(level, pos))) {
-					continue;
-				}
-				BlockPos p = pos.immutable();
-				if (level.getRandom().nextInt(4) == 0 && ctx.edits().take(p, SWALLOW_MAX_HARDNESS) != null) {
-					maw.blocks.add(state);
-					BlockDebris debris = ctx.fx().debrisTo(state, Vec3.atCenterOf(p), c, 14 + level.getRandom().nextInt(8), 0.8F);
-					if (debris != null) {
-						debris.shrink().swirl(240F + level.getRandom().nextFloat() * 180F);
-					}
-					level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 0.8F), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.05);
+		// Capture de TOUS les blocs des environs (vague 6) : couche par couche depuis le centre, rayon qui grandit.
+		double reach = 1.5 + (BLOCK_RADIUS - 1.5) * Math.min(1.0, ctx.heldTicks() / (double) GROW_TICKS);
+		BlockPos center = BlockPos.containing(c);
+		int done = 0;
+		int scanned = 0;
+		while (maw.cursor < SHELLS.size() && done < CAPTURE_PER_TICK && scanned < 600) {
+			BlockPos offset = SHELLS.get(maw.cursor);
+			if (offset.distSqr(BlockPos.ZERO) > reach * reach) {
+				break; // la suite attend que le trou grandisse
+			}
+			maw.cursor++;
+			scanned++;
+			BlockPos p = center.offset(offset);
+			BlockState state = level.getBlockState(p);
+			if (state.isAir() || ctx.edits().take(p, CAPTURE_MAX_HARDNESS) == null) {
+				continue;
+			}
+			done++;
+			maw.capturedCount++;
+			Item item = state.getBlock().asItem();
+			if (item != null && !new ItemStack(item).isEmpty()) {
+				maw.captured.merge(item, 1, Integer::sum);
+			}
+			if (state.getFluidState().isEmpty() && random.nextInt(3) == 0) {
+				BlockDebris debris = ctx.fx().debrisTo(state, Vec3.atCenterOf(p), c, 12 + random.nextInt(8), 0.8F);
+				if (debris != null) {
+					debris.shrink().swirl(240F + random.nextFloat() * 180F);
+					level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 0.8F), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 2, 0.2, 0.2, 0.2, 0.05);
 				}
 			}
+		}
+		if (done > 0 && ctx.heldTicks() % 6 == 0) {
+			SpellFx.sound(level, c, "block.sculk.break", 0.7F, 0.5F);
 		}
 	}
 
@@ -196,15 +235,20 @@ public class VoidMawSpell extends Spell {
 				ctx.damage(living, SPIT_DAMAGE);
 			}
 		}
-		// Écart avec le §7.2 : les blocs avalés ressortent en objets (pas en FallingBlockEntity).
-		for (BlockState state : maw.blocks) {
-			ItemStack stack = new ItemStack(state.getBlock());
-			if (stack.isEmpty()) {
-				continue;
+		// Écart avec le §7.2 : les blocs avalés ressortent en objets, regroupés en piles (pas des milliers d'entités).
+		for (Map.Entry<Item, Integer> entry : maw.captured.entrySet()) {
+			int left = entry.getValue();
+			int max = Math.max(1, new ItemStack(entry.getKey()).getMaxStackSize());
+			while (left > 0) {
+				int n = Math.min(max, left);
+				left -= n;
+				ItemEntity item = new ItemEntity(level, c.x, c.y, c.z, new ItemStack(entry.getKey(), n));
+				item.setDeltaMovement(randomDirection(random).scale(0.6));
+				level.addFreshEntity(item);
 			}
-			ItemEntity item = new ItemEntity(level, c.x, c.y, c.z, stack);
-			item.setDeltaMovement(randomDirection(random).scale(0.6));
-			level.addFreshEntity(item);
+		}
+		if (maw.capturedCount > 0) {
+			Lightning.arc(level, c, c.add(0, 6, 0), 0xF0E4FF, 2F);
 		}
 		if (maw.inner != null) {
 			maw.inner.flash().close(6);
@@ -215,6 +259,27 @@ public class VoidMawSpell extends Spell {
 		level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 3, 0.5, 0.5, 0.5, 0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1.3F), c.x, c.y, c.z, 80, 0.2, 0.2, 0.2, 1.2);
 		SpellFx.sound(level, c, "entity.wither.shoot", 1.0F, 0.6F);
+	}
+
+	private static Vec3 randomUnit(RandomSource random) {
+		Vec3 v = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian());
+		return v.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : v.normalize();
+	}
+
+	/** Décalages entiers dans une sphère de rayon {@code r}, triés du centre vers l'extérieur. */
+	private static List<BlockPos> shells(int r) {
+		List<BlockPos> list = new ArrayList<>();
+		for (int x = -r; x <= r; x++) {
+			for (int y = -r; y <= r; y++) {
+				for (int z = -r; z <= r; z++) {
+					if (x * x + y * y + z * z <= r * r) {
+						list.add(new BlockPos(x, y, z));
+					}
+				}
+			}
+		}
+		list.sort(Comparator.comparingInt(p -> p.getX() * p.getX() + p.getY() * p.getY() + p.getZ() * p.getZ()));
+		return List.copyOf(list);
 	}
 
 	private static Vec3 randomDirection(RandomSource random) {

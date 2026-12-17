@@ -56,11 +56,53 @@ public class EngineGameTests {
 				return SpellStats.tap(5, 100, 8);
 			}
 		};
+		// Recharges coupées par défaut (vague 6) : on les active le temps de ce test (même tick, sans effet sur les autres).
+		boolean before = SpellCaster.cooldownsEnabled();
+		SpellCaster.setCooldownsEnabled(true);
+		try {
+			helper.assertTrue(SpellCaster.castInstant(player, spell), "premier lancement");
+			helper.assertTrue(SpellCaster.cooldownLeft(player, spell) > 0, "cooldown après lancement");
+			helper.assertFalse(SpellCaster.press(player, spell), "relance refusée pendant le cooldown");
+		} finally {
+			SpellCaster.setCooldownsEnabled(before);
+			SpellCaster.clearCooldowns(player);
+			GameTestSupport.remove(helper, player);
+		}
+		helper.succeed();
+	}
+
+	/** Vague 6 : sans recharge, un sort se relance tout de suite. */
+	@GameTest
+	public void noCooldownByDefault(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		Spell spell = new Spell(Arcanum.id("gametest_nocooldown")) {
+			@Override
+			public SpellStats stats() {
+				return SpellStats.tap(5, 100, 8);
+			}
+		};
 		helper.assertTrue(SpellCaster.castInstant(player, spell), "premier lancement");
-		helper.assertTrue(SpellCaster.cooldownLeft(player, spell) > 0, "cooldown après lancement");
-		helper.assertFalse(SpellCaster.press(player, spell), "relance refusée pendant le cooldown");
+		helper.assertValueEqual(SpellCaster.cooldownLeft(player, spell), 0L, "aucune recharge");
+		helper.assertTrue(SpellCaster.castInstant(player, spell), "relance immédiate");
 		GameTestSupport.remove(helper, player);
 		helper.succeed();
+	}
+
+	/** Vague 6 : en créatif, les sorts ne coûtent rien et la mana remonte à 100 %. */
+	@GameTest
+	public void creativeKeepsFullMana(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		Mana.setInfinite(player, false);
+		// Le joueur de test annonce toujours « créatif » mais a les pouvoirs de la survie : on lui donne ceux du créatif.
+		player.getAbilities().instabuild = true;
+		Mana.set(player, 10);
+		helper.assertTrue(Mana.has(player, 50), "créatif : assez de mana");
+		helper.assertTrue(Mana.trySpend(player, 50), "créatif : dépense acceptée");
+		helper.runAfterDelay(6, () -> {
+			helper.assertValueEqual(Mana.get(player).current(), Mana.get(player).max(), "créatif : mana à 100 %");
+			GameTestSupport.remove(helper, player);
+			helper.succeed();
+		});
 	}
 
 	/** Un sort TAP sans keepAlive se termine dans le même appel ; un seul sort actif à la fois. */
