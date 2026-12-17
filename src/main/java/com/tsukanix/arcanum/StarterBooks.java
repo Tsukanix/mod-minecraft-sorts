@@ -25,6 +25,11 @@ public final class StarterBooks {
 		if (player.entityTags().contains(GIVEN_TAG)) {
 			return;
 		}
+		giveAll(player);
+	}
+
+	/** Donne le bâton et un livre par sort (aussi utilisé par /arcanum books). */
+	public static void giveAll(ServerPlayer player) {
 		player.getInventory().add(new ItemStack(ModItems.STAFF));
 		for (SpellBookItem book : ModItems.spellBooks()) {
 			ItemStack stack = new ItemStack(book);

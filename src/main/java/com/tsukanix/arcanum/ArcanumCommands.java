@@ -31,6 +31,11 @@ public final class ArcanumCommands {
 					.then(Commands.argument("spell", IdentifierArgument.id())
 						.suggests((c, b) -> SuggestionContext.suggestResource(SpellRegistry.all().stream().map(Spell::id), b))
 						.executes(c -> cast(c.getSource(), IdentifierArgument.getId(c, "spell")))))
+				.then(Commands.literal("books")
+					.executes(c -> {
+						StarterBooks.giveAll(c.getSource().getPlayerOrException());
+						return 1;
+					}))
 				.then(Commands.literal("mana")
 					.executes(c -> showMana(c.getSource()))
 					.then(Commands.literal("set")
