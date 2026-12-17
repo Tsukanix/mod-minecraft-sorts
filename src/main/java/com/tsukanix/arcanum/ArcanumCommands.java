@@ -1,6 +1,5 @@
 package com.tsukanix.arcanum;
 
-import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.mana.ManaData;
@@ -23,7 +22,10 @@ public final class ArcanumCommands {
 	}
 
 	public static void init() {
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+			// Une commande refusée par le jeu ne doit jamais bloquer l'ouverture du monde.
+			try {
+				dispatcher.register(
 			Commands.literal(Arcanum.MOD_ID)
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("cast")
@@ -36,11 +38,19 @@ public final class ArcanumCommands {
 					}))
 				.then(Commands.literal("mana")
 					.executes(c -> showMana(c.getSource()))
-					.then(Commands.literal("set")
-						.then(Commands.argument("amount", FloatArgumentType.floatArg(0))
-							.executes(c -> setMana(c.getSource(), FloatArgumentType.getFloat(c, "amount")))))
+					// 26.4 refuse les arguments Brigadier bruts (FloatArgumentType) : valeurs fixes en attendant.
+					.then(Commands.literal("full")
+						.executes(c -> setMana(c.getSource(), ManaData.DEFAULT_MAX)))
+					.then(Commands.literal("half")
+						.executes(c -> setMana(c.getSource(), ManaData.DEFAULT_MAX / 2)))
+					.then(Commands.literal("empty")
+						.executes(c -> setMana(c.getSource(), 0f)))
 					.then(Commands.literal("infinite")
-						.executes(c -> toggleInfinite(c.getSource()))))));
+						.executes(c -> toggleInfinite(c.getSource())))));
+			} catch (RuntimeException e) {
+				Arcanum.LOGGER.error("Commandes /arcanum non enregistrées", e);
+			}
+		});
 	}
 
 	private static int showMana(CommandSourceStack source) throws CommandSyntaxException {
