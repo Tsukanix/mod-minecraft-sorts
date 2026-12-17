@@ -42,6 +42,7 @@ public final class BlockDebris extends FxObject {
 	private Vec3 from;
 	private Vec3 to;
 	private int flyTicks;
+	private float swirlDeg;
 	// THROWN
 	private Vec3 velocity = Vec3.ZERO;
 	// ORBIT
@@ -112,6 +113,12 @@ public final class BlockDebris extends FxObject {
 		return this;
 	}
 
+	/** Vol vers un point : tourne autour de la cible en se rapprochant (spirale), de {@code totalDegrees} au total. */
+	public BlockDebris swirl(float totalDegrees) {
+		this.swirlDeg = totalDegrees;
+		return this;
+	}
+
 	/** Orbite : déplace le centre (suit l'orbe, la tornade…). */
 	public BlockDebris setCenter(Vec3 center) {
 		this.center = center;
@@ -160,7 +167,13 @@ public final class BlockDebris extends FxObject {
 			case FLY_TO -> {
 				float t = Math.min(1F, age / (float) flyTicks);
 				float eased = t * t * (3 - 2 * t);
-				pos = from.lerp(to, eased);
+				if (swirlDeg != 0) {
+					// Spirale : le décalage par rapport à la cible tourne (axe vertical) et rétrécit.
+					Vec3 rel = from.subtract(to).yRot((float) Math.toRadians(swirlDeg * eased));
+					pos = to.add(rel.scale(1 - eased));
+				} else {
+					pos = from.lerp(to, eased);
+				}
 				if (shrink) {
 					scale = startScale * Math.max(0.05F, 1F - t);
 				}

@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.BlockDebris;
+import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
 import com.tsukanix.arcanum.spell.EntityHold;
@@ -24,6 +26,9 @@ import net.minecraft.world.phys.Vec3;
  * Appui bref (&lt; 6 ticks) : fige toutes les entités dans un rayon de 16 pendant 6 s (le lanceur bouge librement).
  * Maintien : rembobine les changements de blocs faits par les sorts (journal de SpellWorldEdits), rayon 32.
  *
+ * <p>Mise en scène (#37) : gel = immense cadran au sol (rayon 16) qui tourne à peine, et un petit cercle figé
+ * au-dessus de chaque entité gelée ; rembobinage = cadran qui tourne à l'envers et blocs qui reviennent en volant.
+ *
  * <p>Techniquement en mode SEQUENCE (actif tant qu'on maintient) : le sort paie lui-même selon le cas.
  */
 public class StasisSpell extends Spell {
@@ -35,6 +40,8 @@ public class StasisSpell extends Spell {
 	static final float REWIND_MANA_PER_TICK = 2;
 	static final double REWIND_RADIUS = 32;
 	static final int REWIND_BLOCKS_PER_TICK = 64;
+	static final int MAX_HALOS = 8;
+	static final int MAX_RETURNING_PER_TICK = 4;
 
 	public StasisSpell() {
 		super(Arcanum.id("stasis"));
@@ -57,6 +64,8 @@ public class StasisSpell extends Spell {
 		final List<Frozen> frozen = new ArrayList<>();
 		int freezeLeft = -1;
 		boolean rewound;
+		MagicCircle dial;
+		final List<MagicCircle> halos = new ArrayList<>();
 	}
 
 	@Override
@@ -80,7 +89,27 @@ public class StasisSpell extends Spell {
 				return;
 			}
 			s.rewound = true;
-			int n = SpellWorldEdits.rewind(level, caster.position(), REWIND_RADIUS, REWIND_BLOCKS_PER_TICK);
+			if (s.dial == null) {
+				s.dial = ctx.fx().groundCircle(caster.position().add(0, 0.08, 0), 6F, ctx.color());
+				if (s.dial != null) {
+					s.dial.setSpin(-6F).setCharge(1F); // le temps recule
+				}
+			} else {
+				s.dial.moveTo(caster.position().add(0, 0.08, 0));
+			}
+			int[] returning = {0};
+			int n = SpellWorldEdits.rewind(level, caster.position(), REWIND_RADIUS, REWIND_BLOCKS_PER_TICK, (pos, state) -> {
+				if (returning[0]++ < MAX_RETURNING_PER_TICK && !state.isAir()) {
+					// Le bloc restauré « revient » : une image du bloc vole jusqu'à sa place.
+					Vec3 to = Vec3.atCenterOf(pos);
+					Vec3 from = to.add((level.getRandom().nextDouble() - 0.5) * 6, 3 + level.getRandom().nextDouble() * 3,
+						(level.getRandom().nextDouble() - 0.5) * 6);
+					BlockDebris d = ctx.fx().debrisTo(state, from, to, 10, 0.95F);
+					if (d != null) {
+						d.swirl(-180F);
+					}
+				}
+			});
 			level.sendParticles(ParticleTypes.REVERSE_PORTAL, caster.getX(), caster.getY() + 1, caster.getZ(), 10 + n, 3, 1.5, 3, 0.05);
 			if (ctx.heldTicks() % 10 == 0) {
 				SpellFx.sound(level, caster.position(), "block.beacon.ambient", 0.8F, 2.0F);
@@ -103,6 +132,11 @@ public class StasisSpell extends Spell {
 				player.teleportTo(f.pos().x, f.pos().y, f.pos().z);
 			} else {
 				e.setPos(f.pos());
+			}
+			if (s.freezeLeft == 20) {
+				for (MagicCircle halo : s.halos) {
+					halo.setSpin(4F); // le temps reprend : les cercles se remettent à tourner
+				}
 			}
 			if (s.freezeLeft % 10 == 0) {
 				level.sendParticles(ParticleTypes.END_ROD, e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 2, 0.3, 0.3, 0.3, 0);
@@ -136,6 +170,21 @@ public class StasisSpell extends Spell {
 		}
 		s.freezeLeft = FREEZE_TICKS;
 		ctx.keepAlive();
+		// Cadran géant au sol, quasi immobile : le temps est arrêté.
+		s.dial = ctx.fx().groundCircle(caster.position().add(0, 0.08, 0), (float) FREEZE_RADIUS, ctx.color());
+		if (s.dial != null) {
+			s.dial.setSpin(0.4F).flash();
+		}
+		for (Frozen f : s.frozen) {
+			if (s.halos.size() >= MAX_HALOS) {
+				break;
+			}
+			Entity e = f.entity();
+			MagicCircle halo = ctx.fx().groundCircle(e.position().add(0, e.getBbHeight() + 0.4, 0), 0.6F, ctx.color());
+			if (halo != null) {
+				s.halos.add(halo.setSpin(0F));
+			}
+		}
 		level.sendParticles(ParticleTypes.END_ROD, caster.getX(), caster.getY() + 1, caster.getZ(), 120, 6, 2, 6, 0.02);
 		SpellFx.sound(level, caster.position(), "block.bell.resonate", 1.2F, 0.6F);
 	}

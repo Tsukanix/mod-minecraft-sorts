@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.BlockDebris;
+import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
 import com.tsukanix.arcanum.spell.EntityHold;
@@ -30,6 +32,9 @@ import net.minecraft.world.phys.Vec3;
  * Gueule du vide (docs/DESIGN-SORTS.md §7.2, n° 6) — CHANNEL. Inspiré de « Singularity ».
  * Un trou noir fixe s'ouvre 6 blocs devant le lanceur, attire et avale entités et petits blocs,
  * puis recrache tout à la fermeture.
+ *
+ * <p>Mise en scène (#37) : deux cercles verticaux face au lanceur tournent en sens opposés et s'élargissent avec la force ;
+ * les blocs arrachés tournent en spirale vers le centre avant de disparaître.
  */
 public class VoidMawSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.channel(10, 0.6F, 160, 120, 6);
@@ -59,6 +64,8 @@ public class VoidMawSpell extends Spell {
 		Vec3 center;
 		final List<Entity> swallowed = new ArrayList<>();
 		final List<BlockState> blocks = new ArrayList<>();
+		MagicCircle inner;
+		MagicCircle outer;
 	}
 
 	@Override
@@ -66,6 +73,15 @@ public class VoidMawSpell extends Spell {
 		Maw maw = new Maw();
 		ServerPlayer caster = ctx.caster();
 		maw.center = caster.getEyePosition().add(caster.getLookAngle().normalize().scale(STATS.range()));
+		Vec3 facing = caster.getEyePosition().subtract(maw.center);
+		maw.inner = ctx.fx().circle(maw.center, facing, 1.2F, ctx.color());
+		maw.outer = ctx.fx().circle(maw.center.subtract(facing.normalize().scale(0.3)), facing, 2.0F, ctx.color());
+		if (maw.inner != null) {
+			maw.inner.setSpin(7F);
+		}
+		if (maw.outer != null) {
+			maw.outer.setSpin(-2.5F);
+		}
 		ctx.setState(maw);
 	}
 
@@ -76,6 +92,12 @@ public class VoidMawSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		Vec3 c = maw.center;
 		float t = Math.min(1F, ctx.heldTicks() / 40F); // la force monte pendant 2 s
+		if (maw.inner != null) {
+			maw.inner.setCharge(t).setRadius(1.2F + 1.0F * t);
+		}
+		if (maw.outer != null) {
+			maw.outer.setCharge(t).setRadius(2.0F + 2.2F * t);
+		}
 
 		level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.0);
 		level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y, c.z, 20, 2.5, 2.5, 2.5, 0.0);
@@ -137,6 +159,10 @@ public class VoidMawSpell extends Spell {
 				BlockPos p = pos.immutable();
 				if (level.getRandom().nextInt(4) == 0 && ctx.edits().take(p, SpellWorldEdits.DEFAULT_MAX_HARDNESS) != null) {
 					maw.blocks.add(state);
+					BlockDebris debris = ctx.fx().debrisTo(state, Vec3.atCenterOf(p), c, 14 + level.getRandom().nextInt(8), 0.8F);
+					if (debris != null) {
+						debris.shrink().swirl(240F + level.getRandom().nextFloat() * 180F);
+					}
 					level.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.05);
 				}
 			}
@@ -174,6 +200,12 @@ public class VoidMawSpell extends Spell {
 			ItemEntity item = new ItemEntity(level, c.x, c.y, c.z, stack);
 			item.setDeltaMovement(randomDirection(random).scale(0.6));
 			level.addFreshEntity(item);
+		}
+		if (maw.inner != null) {
+			maw.inner.flash().close(6);
+		}
+		if (maw.outer != null) {
+			maw.outer.setRadius(6F).close(10);
 		}
 		level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 3, 0.5, 0.5, 0.5, 0);
 		level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y, c.z, 80, 0.2, 0.2, 0.2, 1.2);

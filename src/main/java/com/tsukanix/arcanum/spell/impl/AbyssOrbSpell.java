@@ -1,6 +1,11 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.BlockDebris;
+import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
 import com.tsukanix.arcanum.spell.Spell;
@@ -14,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -21,6 +27,9 @@ import net.minecraft.world.phys.Vec3;
  * Orbe abyssal (docs/DESIGN-SORTS.md §7.2, n° 8) — STEER. Inspiré de « Blue ».
  * Un orbe suit le regard à 8 blocs, absorbe les blocs tendres et attire les entités ;
  * au relâchement, il explose d'autant plus fort qu'il a absorbé de blocs.
+ *
+ * <p>Mise en scène (#37) : un cercle tourne autour de l'orbe face au lanceur ; les blocs absorbés restent visibles
+ * en orbite (anneau de débris qui grossit), et l'explosion les projette dans toutes les directions.
  */
 public class AbyssOrbSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.channel(15, 0.5F, 200, 200, 8);
@@ -30,6 +39,7 @@ public class AbyssOrbSpell extends Spell {
 	static final int MAX_BLOCKS = 400;
 	static final int BLOCKS_PER_TICK = 12;
 	static final double PULL_RADIUS = 6;
+	static final int MAX_ORBITING = 18;
 
 	public AbyssOrbSpell() {
 		super(Arcanum.id("abyss_orb"));
@@ -49,12 +59,18 @@ public class AbyssOrbSpell extends Spell {
 		Vec3 pos;
 		int absorbed;
 		boolean exploded;
+		MagicCircle ring;
+		final List<BlockDebris> orbiting = new ArrayList<>();
 	}
 
 	@Override
 	public void onPress(SpellContext ctx) {
 		Orb orb = new Orb();
 		orb.pos = target(ctx.caster());
+		orb.ring = ctx.fx().circle(orb.pos, ctx.caster().getLookAngle(), 0.9F, ctx.color());
+		if (orb.ring != null) {
+			orb.ring.setSpin(6F);
+		}
 		ctx.setState(orb);
 	}
 
@@ -71,6 +87,13 @@ public class AbyssOrbSpell extends Spell {
 		orb.pos = orb.pos.add(to);
 		Vec3 c = orb.pos;
 		double size = 0.4 + Math.min(1.5, orb.absorbed / 150.0);
+		if (orb.ring != null) {
+			orb.ring.moveTo(c).setRadius((float) (size + 0.6)).setCharge(Math.min(1F, orb.absorbed / (float) MAX_BLOCKS));
+		}
+		for (int i = 0; i < orb.orbiting.size(); i++) {
+			// Anneau de débris incliné qui s'élargit avec la taille de l'orbe.
+			orb.orbiting.get(i).setCenter(c).setOrbit(size + 0.9 + (i % 3) * 0.35, ((i % 5) - 2) * 0.22 * size);
+		}
 
 		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y, c.z, 8, size * 0.4, size * 0.4, size * 0.4, 0.0);
 		level.sendParticles(ParticleTypes.GLOW, c.x, c.y, c.z, 3, size * 0.3, size * 0.3, size * 0.3, 0.0);
@@ -92,9 +115,11 @@ public class AbyssOrbSpell extends Spell {
 					continue;
 				}
 				BlockPos p = pos.immutable();
+				BlockState state = level.getBlockState(p);
 				if (ctx.edits().canEdit(p, MAX_HARDNESS) && ctx.edits().destroy(p)) {
 					orb.absorbed++;
 					thisTick++;
+					absorbFx(ctx, orb, state, Vec3.atCenterOf(p));
 					level.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 2, 0.2, 0.2, 0.2, 0.1);
 				}
 			}
@@ -124,6 +149,16 @@ public class AbyssOrbSpell extends Spell {
 		double radius = Math.min(10, 2 + orb.absorbed / 40.0);
 		float damage = Math.min(24, 8 + orb.absorbed / 20F);
 
+		// Les débris en orbite sont projetés par l'explosion, le cercle éclate.
+		var random = level.getRandom();
+		for (BlockDebris d : orb.orbiting) {
+			Vec3 out = d.position().subtract(c);
+			Vec3 dir = out.lengthSqr() < 1.0E-4 ? new Vec3(random.nextDouble() - 0.5, 1, random.nextDouble() - 0.5) : out;
+			d.launch(dir.normalize().scale(0.6 + random.nextDouble() * 0.5).add(0, 0.35, 0), 45);
+		}
+		if (orb.ring != null) {
+			orb.ring.setRadius((float) radius).flash().close(8);
+		}
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
 		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y, c.z, 60, radius * 0.4, radius * 0.4, radius * 0.4, 0.2);
 		SpellFx.sound(level, c, "entity.generic.explode", 2.0F, 0.6F);
@@ -136,6 +171,21 @@ public class AbyssOrbSpell extends Spell {
 				float falloff = (float) (1 - dist / radius);
 				e.hurtServer(level, source, damage * Math.max(0.3F, falloff));
 				SpellFx.push(e, e.position().subtract(c).add(0, 0.5, 0).normalize().scale(0.5 + falloff * 1.5));
+			}
+		}
+	}
+
+	/** Bloc absorbé : il rejoint l'anneau en orbite (les premiers), sinon il est aspiré et disparaît dans l'orbe. */
+	private static void absorbFx(SpellContext ctx, Orb orb, BlockState state, Vec3 from) {
+		if (orb.orbiting.size() < MAX_ORBITING) {
+			BlockDebris d = ctx.fx().debrisOrbit(state, orb.pos, 1.2, 0, 10F + orb.orbiting.size() % 4 * 3F, 0.4F);
+			if (d != null) {
+				orb.orbiting.add(d);
+			}
+		} else if (orb.absorbed % 3 == 0) {
+			BlockDebris d = ctx.fx().debrisTo(state, from, orb.pos, 8, 0.5F);
+			if (d != null) {
+				d.shrink();
 			}
 		}
 	}
