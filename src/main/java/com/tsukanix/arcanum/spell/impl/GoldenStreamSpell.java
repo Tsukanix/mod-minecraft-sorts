@@ -108,7 +108,6 @@ public class GoldenStreamSpell extends Spell {
 		Vec3 start = SpellFx.staffTip(caster);
 		var random = level.getRandom();
 		float push = SpellFx.lerp(s.charge, 0.25F, 0.6F);
-		var source = level.damageSources().indirectMagic(caster, caster);
 
 		Vec3 prev = start;
 		Vec3 end = null;
@@ -137,7 +136,7 @@ public class GoldenStreamSpell extends Spell {
 					e.clearFire();
 					e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), caster);
 					if (s.ticks % 10 == 0) {
-						e.hurtServer(level, source, 1.0F);
+						ctx.damage(e, 1.0F);
 						e.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 80, 0), caster);
 					}
 				}

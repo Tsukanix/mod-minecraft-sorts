@@ -144,7 +144,6 @@ public class AnnihilationSpell extends Spell {
 		}
 
 		// Tout ce que la sphère touche est effacé : créatures (une fois chacune) puis blocs.
-		var source = level.damageSources().indirectMagic(caster, caster);
 		double r = s.radius + 0.5;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(s.pos, next).inflate(r),
 				e -> ctx.canAffect(e) && !s.hit.contains(e.getUUID()))) {
@@ -152,7 +151,7 @@ public class AnnihilationSpell extends Spell {
 				continue;
 			}
 			s.hit.add(e.getUUID());
-			e.hurtServer(level, source, s.damage);
+			ctx.damage(e, s.damage);
 			SpellFx.push(e, s.dir.scale(1.2).add(0, 0.4, 0));
 			ParticleShapes.burst(level, SpellColors.dust(ctx.color(), 1.5F), e.getBoundingBox().getCenter(), 30, 0.3);
 		}
