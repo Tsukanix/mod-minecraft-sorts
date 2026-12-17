@@ -16,7 +16,7 @@ public final class SpellContext {
 	boolean held = true;
 	boolean keepAlive;
 	boolean ended;
-	boolean whileUsingItem;
+	java.util.function.Predicate<ServerPlayer> holdCondition;
 	private Object state;
 
 	SpellContext(Spell spell, ServerPlayer caster) {

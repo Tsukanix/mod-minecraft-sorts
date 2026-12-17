@@ -1,0 +1,82 @@
+package com.tsukanix.arcanum.client.input;
+
+import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.network.CastInputPayload;
+import com.tsukanix.arcanum.network.CastInputPayload.Action;
+import com.tsukanix.arcanum.network.SelectSpellPayload;
+import com.tsukanix.arcanum.spell.Loadout;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Lit les entrées du bâton côté client et les envoie au serveur (docs/DESIGN-SORTS.md §2.2).
+ * Utilise les touches vanilla « Utiliser » (clic droit) et « Attaquer » (clic gauche) : configurables dans Contrôles.
+ * Lu au DÉBUT du tick client, avant que Minecraft ne traite lui-même ces touches.
+ */
+public final class StaffInput {
+	private static boolean useWasDown;
+
+	private StaffInput() {
+	}
+
+	public static void init() {
+		ClientTickEvents.START_CLIENT_TICK.register(StaffInput::tick);
+	}
+
+	public static boolean holdsStaff(LocalPlayer player) {
+		return player != null && player.getMainHandItem().is(ModItems.STAFF);
+	}
+
+	private static void tick(Minecraft mc) {
+		LocalPlayer player = mc.player;
+		boolean active = holdsStaff(player) && mc.gui.screen() == null;
+		if (!active) {
+			if (useWasDown) {
+				send(Action.CANCEL);
+				useWasDown = false;
+			}
+			return;
+		}
+
+		boolean useDown = mc.options.keyUse.isDown();
+		if (useDown && !useWasDown) {
+			send(Action.PRESS);
+		} else if (!useDown && useWasDown) {
+			send(Action.RELEASE);
+		}
+		useWasDown = useDown;
+
+		// Clic droit : on avale les clics pour que Minecraft n'utilise pas le bâton en plus.
+		while (mc.options.keyUse.consumeClick()) {
+			// rien
+		}
+		// Clic gauche pendant le maintien = action secondaire (au lieu d'attaquer).
+		if (useDown) {
+			while (mc.options.keyAttack.consumeClick()) {
+				send(Action.SECONDARY);
+			}
+		}
+	}
+
+	/** Appelé par la molette (mixin) quand le joueur est accroupi avec le bâton. Retourne true si consommé. */
+	public static boolean onScroll(double delta) {
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+		if (delta == 0 || mc.gui.screen() != null || !holdsStaff(player) || !player.isShiftKeyDown()) {
+			return false;
+		}
+		Identifier next = Loadout.of(player).offset(delta > 0 ? -1 : 1);
+		if (next != null) {
+			ClientPlayNetworking.send(new SelectSpellPayload(next));
+		}
+		return true;
+	}
+
+	private static void send(Action action) {
+		ClientPlayNetworking.send(new CastInputPayload(action));
+	}
+}
