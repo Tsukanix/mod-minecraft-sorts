@@ -154,6 +154,22 @@ public static class Hd {
 		seg.Add(sx); seg.Add(Rn(seed, 91, 3) > 0.5 ? 0.0 : 1.0); seg.Add(Math.Min(1, sx + 0.5)); seg.Add(Rn(seed, 91, 3) > 0.5 ? 0.0 : 1.0);
 		return seg.ToArray();
 	}
+	/** Glyphe assez chargé pour être lisible seul (particule) : on ajoute des traits tant qu'il est trop court ou trop plat. */
+	public static double[] RichGlyph(int seed) {
+		var seg = new List<double>();
+		for (int extra = 0; extra < 6; extra++) {
+			var g = Glyph(seed + extra * 131);
+			for (int i = 0; i + 3 < g.Length; i += 4) if (Len(g[i] - g[i + 2], g[i + 1] - g[i + 3]) > 1e-6) for (int j = 0; j < 4; j++) seg.Add(g[i + j]);
+			double len = 0, minX = 9, maxX = -9, minY = 9, maxY = -9;
+			for (int i = 0; i + 3 < seg.Count; i += 4) {
+				len += Len(seg[i] - seg[i + 2], seg[i + 1] - seg[i + 3]);
+				minX = Math.Min(minX, Math.Min(seg[i], seg[i + 2])); maxX = Math.Max(maxX, Math.Max(seg[i], seg[i + 2]));
+				minY = Math.Min(minY, Math.Min(seg[i + 1], seg[i + 3])); maxY = Math.Max(maxY, Math.Max(seg[i + 1], seg[i + 3]));
+			}
+			if (len >= 2.6 && maxX - minX >= 0.99 && maxY - minY >= 0.99) break;
+		}
+		return seg.ToArray();
+	}
 	public static double GlyphDist(double u, double v, double[] g) {
 		double d = 9;
 		for (int i = 0; i + 3 < g.Length; i += 4) d = Math.Min(d, Seg(u, v, g[i], g[i + 1], g[i + 2], g[i + 3]));
@@ -471,6 +487,98 @@ public static class Hd {
 
 	// ------------------------------------------------------------------ cercles magiques (3 couches, comme en jeu)
 	public static Img[] Circle(int s, int c1, int c2, int seed, int star, int stepK, int glyphs, int inner) {
+		return Circle(s, c1, c2, seed, star, stepK, glyphs, inner, null);
+	}
+
+	// Motifs du cœur, propres à chaque sort (lot 2) : polylignes et cercles, en coordonnées -1..1 (dans r < 0,5).
+	static void Chev(List<double[]> L, double cx, double cy, double ang, double sz) {
+		double dx = Math.Cos(ang), dy = Math.Sin(ang), px = -dy, py = dx;
+		L.Add(new double[] { cx - dx * sz * 0.5 + px * sz * 0.6, cy - dy * sz * 0.5 + py * sz * 0.6, cx + dx * sz * 0.5, cy + dy * sz * 0.5,
+			cx - dx * sz * 0.5 - px * sz * 0.6, cy - dy * sz * 0.5 - py * sz * 0.6 });
+	}
+	static void StarPoly(List<double[]> L, int n, int step, double r, double rot) {
+		for (int k = 0; k < n; k++) {
+			double a = rot + 2 * Math.PI * k / n, b = rot + 2 * Math.PI * ((k + step) % n) / n;
+			L.Add(new double[] { r * Math.Cos(a), r * Math.Sin(a), r * Math.Cos(b), r * Math.Sin(b) });
+		}
+	}
+	static double[] Closed(Func<double, double[]> f, int n) {
+		var p = new double[(n + 1) * 2];
+		for (int i = 0; i <= n; i++) { var q = f(i / (double)n); p[2 * i] = q[0]; p[2 * i + 1] = q[1]; }
+		return p;
+	}
+	static double[] Turned(double[] p, double a, double ox, double oy) {
+		var q = new double[p.Length]; double c = Math.Cos(a), s = Math.Sin(a);
+		for (int i = 0; i < p.Length; i += 2) { q[i] = ox + p[i] * c - p[i + 1] * s; q[i + 1] = oy + p[i] * s + p[i + 1] * c; }
+		return q;
+	}
+	public static void MotifShapes(string m, List<double[]> L, List<double[]> R) {
+		switch (m) {
+			case "arrows":
+				for (int d = 0; d < 4; d++) { double a = d * Math.PI / 2; foreach (double rr in new double[] { 0.2, 0.3, 0.4 }) Chev(L, Math.Cos(a) * rr, Math.Sin(a) * rr, a, 0.09); }
+				R.Add(new double[] { 0, 0, 0.07 }); R.Add(new double[] { 0, 0, 0.025 }); break;
+			case "septagram": StarPoly(L, 5, 2, 0.24, -Math.PI / 2); R.Add(new double[] { 0, 0, 0.27 }); R.Add(new double[] { 0, 0, 0.06 }); break;
+			case "hexdots":
+				foreach (double rr in new double[] { 0.07, 0.15, 0.23 }) R.Add(new double[] { 0, 0, rr });
+				for (int k = 0; k < 12; k++) { double a = 2 * Math.PI * k / 12; R.Add(new double[] { 0.36 * Math.Cos(a), 0.36 * Math.Sin(a), 0.025 }); }
+				break;
+			case "twelve": StarPoly(L, 12, 5, 0.42, -Math.PI / 2); R.Add(new double[] { 0, 0, 0.12 }); R.Add(new double[] { 0, 0, 0.05 }); break;
+			case "rosette":
+				for (int k = 0; k < 6; k++) { double a = 2 * Math.PI * k / 6; R.Add(new double[] { 0.13 * Math.Cos(a), 0.13 * Math.Sin(a), 0.13 }); }
+				R.Add(new double[] { 0, 0, 0.27 }); R.Add(new double[] { 0, 0, 0.02 });
+				for (int k = 0; k < 8; k++) L.Add(Turned(new double[] { 0.3, 0, 0.33, -0.025, 0.48, 0, 0.33, 0.025, 0.3, 0 }, 2 * Math.PI * k / 8 + Math.PI / 8, 0, 0));
+				break;
+			case "petals":
+				for (int k = 0; k < 5; k++) L.Add(Turned(Closed(t => { double u = t < 0.5 ? t * 2 : 2 - t * 2, side = t < 0.5 ? 1 : -1; return new double[] { 0.06 + u * 0.36, side * 0.09 * Math.Sin(Math.PI * u) }; }, 40), -Math.PI / 2 + 2 * Math.PI * k / 5, 0, 0));
+				R.Add(new double[] { 0, 0, 0.07 }); break;
+			case "cracks":
+				for (int k = 0; k < 9; k++) { double a = 2 * Math.PI * k / 9; L.Add(Bolt(900 + k, 0.08 * Math.Cos(a), 0.08 * Math.Sin(a), 0.48 * Math.Cos(a), 0.48 * Math.Sin(a), 4, 0.12)); }
+				R.Add(new double[] { 0, 0, 0.08 }); R.Add(new double[] { 0, 0, 0.03 }); break;
+			case "orbits":
+				for (int k = 0; k < 3; k++) L.Add(Turned(Closed(t => new double[] { 0.42 * Math.Cos(t * 2 * Math.PI), 0.14 * Math.Sin(t * 2 * Math.PI) }, 72), k * Math.PI / 3, 0, 0));
+				R.Add(new double[] { 0, 0, 0.04 }); break;
+			case "flames":
+				for (int k = 0; k < 3; k++) L.Add(Turned(Closed(t => { double a = t * 2 * Math.PI; return new double[] { -Math.Cos(a) * 0.15, Math.Sin(a) * Math.Pow(Math.Sin(a / 2), 1.6) * 0.09 }; }, 60), -Math.PI / 2 + 2 * Math.PI * k / 3, 0.2 * Math.Cos(-Math.PI / 2 + 2 * Math.PI * k / 3), 0.2 * Math.Sin(-Math.PI / 2 + 2 * Math.PI * k / 3)));
+				R.Add(new double[] { 0, 0, 0.06 }); break;
+			case "waves":
+				L.Add(Closed(t => { double a = t * 2 * Math.PI; return new double[] { Math.Sin(a) * Math.Pow(Math.Sin(a / 2), 1.4) * 0.11, -0.05 + Math.Cos(a) * 0.17 }; }, 60));
+				foreach (double rr in new double[] { 0.24, 0.32, 0.4 }) L.Add(Closed(t => { double a = 0.35 + t * (Math.PI - 0.7); return new double[] { Math.Cos(a) * rr, 0.06 + Math.Sin(a) * rr * 0.6 }; }, 30));
+				break;
+			case "spiral3":
+				for (int k = 0; k < 3; k++) L.Add(Closed(t => { double a = 2 * Math.PI * k / 3 + t * 3.6, rr = 0.05 + t * 0.4; return new double[] { Math.Cos(a) * rr, Math.Sin(a) * rr }; }, 50));
+				R.Add(new double[] { 0, 0, 0.04 }); break;
+			case "chevrons_down":
+				foreach (double cy in new double[] { -0.24, -0.04, 0.16 }) Chev(L, 0, cy, Math.PI / 2, 0.2);
+				L.Add(new double[] { 0, -0.44, 0, 0.42 }); R.Add(new double[] { 0, 0.42, 0.03 }); break;
+			case "crosshair":
+				R.Add(new double[] { 0, 0, 0.22 }); R.Add(new double[] { 0, 0, 0.04 });
+				for (int k = 0; k < 4; k++) { double a = k * Math.PI / 2; L.Add(new double[] { 0.1 * Math.Cos(a), 0.1 * Math.Sin(a), 0.46 * Math.Cos(a), 0.46 * Math.Sin(a) }); double b = a + Math.PI / 4; L.Add(new double[] { 0.18 * Math.Cos(b), 0.18 * Math.Sin(b), 0.27 * Math.Cos(b), 0.27 * Math.Sin(b) }); }
+				break;
+			case "sigils":
+				StarPoly(L, 5, 2, 0.2, -Math.PI / 2);
+				for (int k = 0; k < 4; k++) { double a = Math.PI / 4 + k * Math.PI / 2, cx = 0.36 * Math.Cos(a), cy = 0.36 * Math.Sin(a); R.Add(new double[] { cx, cy, 0.07 }); L.Add(new double[] { cx - 0.045, cy, cx + 0.045, cy }); L.Add(new double[] { cx, cy - 0.045, cx, cy + 0.045 }); }
+				break;
+			case "star8": StarPoly(L, 8, 3, 0.32, -Math.PI / 2); R.Add(new double[] { 0, 0, 0.09 }); R.Add(new double[] { 0, 0, 0.03 }); break;
+			case "clock":
+				for (int k = 0; k < 12; k++) { double a = 2 * Math.PI * k / 12, r0 = k % 3 == 0 ? 0.34 : 0.39; L.Add(new double[] { r0 * Math.Cos(a), r0 * Math.Sin(a), 0.46 * Math.Cos(a), 0.46 * Math.Sin(a) }); }
+				L.Add(new double[] { 0, 0, 0, -0.3 }); L.Add(new double[] { 0, 0, 0.2, 0.08 }); R.Add(new double[] { 0, 0, 0.035 }); break;
+			case "bolt":
+				L.Add(new double[] { 0.06, -0.45, -0.16, 0.04, -0.01, 0.04, -0.1, 0.45, 0.17, -0.08, 0.02, -0.08, 0.14, -0.45, 0.06, -0.45 }); break;
+			case "vortex":
+				L.Add(Closed(t => { double a = t * 2.3 * 2 * Math.PI, rr = 0.03 * Math.Pow(0.45 / 0.03, t); return new double[] { Math.Cos(a) * rr, Math.Sin(a) * rr }; }, 120));
+				R.Add(new double[] { 0, 0, 0.03 }); break;
+			case "eye":
+				L.Add(Closed(t => { double x = -0.4 + 0.8 * t; return new double[] { x, 0.42 - Math.Sqrt(0.3364 - x * x) }; }, 40));
+				L.Add(Closed(t => { double x = -0.4 + 0.8 * t; return new double[] { x, -0.42 + Math.Sqrt(0.3364 - x * x) }; }, 40));
+				R.Add(new double[] { 0, 0, 0.12 });
+				L.Add(Closed(t => new double[] { 0.03 * Math.Cos(t * 2 * Math.PI), 0.1 * Math.Sin(t * 2 * Math.PI) }, 40));
+				break;
+		}
+	}
+
+	public static Img[] Circle(int s, int c1, int c2, int seed, int star, int stepK, int glyphs, int inner, string motif) {
+		var mL = new List<double[]>(); var mR = new List<double[]>();
+		if (motif != null) MotifShapes(motif, mL, mR);
 		var lines = new double[3][];
 		for (int l = 0; l < 3; l++) lines[l] = new double[s * s];
 		double px2 = 2.0 / s;
@@ -514,13 +622,19 @@ public static class Hd {
 				d2 = Math.Min(d2, Seg(dx, dy, inPts[2 * k], inPts[2 * k + 1], inPts[2 * j], inPts[2 * j + 1]) - 0.0035);
 			}
 			d2 = Math.Min(d2, Math.Abs(r - 0.52) - 0.003);
-			d2 = Math.Min(d2, Math.Abs(r - 0.30) - 0.006);
-			d2 = Math.Min(d2, Math.Abs(r - 0.27) - 0.002);
-			for (int k = 0; k < 8; k++) {
-				double th = 2 * Math.PI * k / 8 + Math.PI / 8;
-				d2 = Math.Min(d2, Math.Abs(Len(dx - 0.41 * Math.Cos(th), dy - 0.41 * Math.Sin(th)) - 0.045) - 0.0025);
+			if (motif == null) {
+				d2 = Math.Min(d2, Math.Abs(r - 0.30) - 0.006);
+				d2 = Math.Min(d2, Math.Abs(r - 0.27) - 0.002);
+				for (int k = 0; k < 8; k++) {
+					double th = 2 * Math.PI * k / 8 + Math.PI / 8;
+					d2 = Math.Min(d2, Math.Abs(Len(dx - 0.41 * Math.Cos(th), dy - 0.41 * Math.Sin(th)) - 0.045) - 0.0025);
+				}
+				if (r < 0.25) d2 = Math.Min(d2, GlyphDist((dx + 0.16) / 0.32, (dy + 0.16) / 0.32, center) * 0.32 - 0.006);
+			} else if (r < 0.52) {
+				double tt;
+				foreach (var pl in mL) d2 = Math.Min(d2, Line(dx, dy, pl, out tt) - 0.0045);
+				foreach (var rc in mR) d2 = Math.Min(d2, Math.Abs(Len(dx - rc[0], dy - rc[1]) - rc[2]) - 0.004);
 			}
-			if (r < 0.25) d2 = Math.Min(d2, GlyphDist((dx + 0.16) / 0.32, (dy + 0.16) / 0.32, center) * 0.32 - 0.006);
 			lines[0][i] = Cl(0.5 - d0 / px2);
 			lines[1][i] = Cl(0.5 - d1 / px2);
 			lines[2][i] = Cl(0.5 - d2 / px2);
@@ -540,6 +654,63 @@ public static class Hd {
 			res[l] = im;
 		}
 		return res;
+	}
+
+	// ------------------------------------------------------------------ couches autour des disques du ciel
+	/** Soleil volé, couche « ring » : couronne blanche (teintée en jeu), filaments, derrière le disque. */
+	public static Img SunCorona(int s) {
+		var im = new Img(s, s); double c = s / 2.0;
+		for (int y = 0; y < s; y++) for (int x = 0; x < s; x++) {
+			double dx = (x + 0.5 - c) / c, dy = (y + 0.5 - c) / c, r = Len(dx, dy), ang = Math.Atan2(dy, dx);
+			double fil = Ridge(Math.Cos(ang) * 3 + 11, Math.Sin(ang) * 3 + r * 1.5, 4, 801);
+			double a = r < 0.62 ? 0.6 : Math.Exp(-(r - 0.62) * 6) * (0.45 + 0.55 * fil) * 0.75;
+			im.Set(x, y, 1, 1, 1, Cl(a * SS(1.0, 0.9, r)));
+		}
+		return im;
+	}
+	/** Soleil volé, couche « runes » : rayons fins de longueurs variées (teintés en jeu). */
+	public static Img SunRays(int s) {
+		var im = new Img(s, s); double c = s / 2.0; int n = 28;
+		for (int y = 0; y < s; y++) for (int x = 0; x < s; x++) {
+			double dx = (x + 0.5 - c) / c, dy = (y + 0.5 - c) / c, r = Len(dx, dy), ang = Math.Atan2(dy, dx) + Math.PI;
+			double seg = 2 * Math.PI / n; int k = (int)Math.Floor(ang / seg); double la = ang - (k + 0.5) * seg;
+			double len = 0.74 + 0.22 * Rn(k, 0, 811), wid = 0.004 + 0.004 * Rn(k, 1, 811);
+			double ray = Math.Exp(-Math.Pow(la * r / wid, 2)) * SS(0.6, 0.68, r) * SS(len, len - 0.2, r);
+			double ring = Math.Exp(-Math.Pow((r - 0.67) / 0.006, 2)) * 0.5;
+			im.Set(x, y, 1, 1, 1, Cl(ray + ring));
+		}
+		return im;
+	}
+	/** Lune volée, couche « ring » : halo froid et anneau de halo (comme le halo de 22° autour de la vraie lune). */
+	public static Img MoonHalo(int s) {
+		var im = new Img(s, s); double c = s / 2.0; var cold = C(0xBFD8FF); var warm = C(0xFFE6D6);
+		for (int y = 0; y < s; y++) for (int x = 0; x < s; x++) {
+			double dx = (x + 0.5 - c) / c, dy = (y + 0.5 - c) / c, r = Len(dx, dy);
+			double glow = 0.42 * SS(1.0, 0.55, r), ring = Math.Exp(-Math.Pow((r - 0.965) / 0.014, 2)) * 0.55;
+			double inner = Math.Exp(-Math.Pow((r - 0.952) / 0.008, 2)) * 0.25;
+			double a = Cl(glow + ring + inner);
+			var col = MixC(cold, warm, Cl(inner / Math.Max(1e-3, a)));
+			im.Set(x, y, col[0], col[1], col[2], a);
+		}
+		return im;
+	}
+	/** Lune volée, couche « runes » : paillettes de givre en couronne. */
+	public static Img MoonSparkles(int s) {
+		var im = new Img(s, s); double c = s / 2.0; var col = C(0xE8F4FF);
+		for (int y = 0; y < s; y++) for (int x = 0; x < s; x++) {
+			double dx = (x + 0.5 - c) / c, dy = (y + 0.5 - c) / c, r = Len(dx, dy);
+			double f1, f2; int id; Wor(dx * 16 + 40, dy * 16 + 40, 821, 1, out f1, out f2, out id);
+			double a = 0;
+			if (r > 0.7 && r < 0.99 && Rn(id, 1, 823) > 0.72) {
+				double px = dx * 16 + 40, py = dy * 16 + 40; double cx = Math.Floor(px), cy = Math.Floor(py);
+				double ox = px - (cx + 0.5 + (Rn((int)cx, (int)cy, 821) - 0.5)), oy = py - (cy + 0.5 + (Rn((int)cx, (int)cy, 828) - 0.5));
+				double size = 0.5 + Rn(id, 2, 823);
+				a = Math.Exp(-(ox * ox + oy * oy) / (0.004 * size)) + (Math.Exp(-Math.Abs(oy) / 0.02) * Math.Exp(-Math.Abs(ox) * 6 / size) + Math.Exp(-Math.Abs(ox) / 0.02) * Math.Exp(-Math.Abs(oy) * 6 / size)) * 0.6;
+				a *= SS(0.7, 0.76, r) * SS(0.99, 0.94, r);
+			}
+			im.Set(x, y, col[0], col[1], col[2], Cl(a));
+		}
+		return im;
 	}
 
 	// ------------------------------------------------------------------ particules (fond transparent, lumière additive)
@@ -609,6 +780,75 @@ public static class Hd {
 					double arm = Math.Cos(3 * (ang - 2.4 * Math.Log(Math.Max(1e-3, r * 2))));
 					I = Cl(Math.Pow(Math.Max(0, arm), 5) * SS(0.48, 0.18, r) * SS(0.02, 0.1, r) * 1.3 + Math.Exp(-r * r / 0.004) * 0.8);
 					white = Math.Pow(Math.Max(0, arm), 18) * SS(0.4, 0.15, r); break;
+				}
+				case "arc": {
+					double t, fil = 9;
+					for (int k = 0; k < 3; k++) {
+						double ak0 = k * 2.1 + frame;
+						fil = Math.Min(fil, Line(u, v, Bolt(300 + k + fs, 0.5, 0.5, 0.5 + Math.Cos(ak0) * 0.4, 0.5 + Math.Sin(ak0) * 0.4, 3, 0.25), out t));
+					}
+					white = Math.Exp(-r * r / 0.004);
+					I = Cl(Math.Exp(-r * r / 0.03) * 0.7 + Math.Exp(-fil / 0.012) * 0.6 * SS(0.45, 0.1, r));
+					break;
+				}
+				case "slash": {
+					double outer = Len(dx, v - 0.66) - 0.44, inner = Len(dx, v - 0.84) - 0.43;
+					double band = Cl(0.5 - outer * s) * Cl(0.5 + inner * s) * SS(0.62, 0.5, v);
+					double lead = Math.Exp(-Math.Abs(outer) * s * 0.35);
+					double streak = 0.75 + 0.25 * Math.Sin(Len(dx, v - 0.72) * 160);
+					I = Cl(band * (0.8 + 0.6 * lead) * streak * SS(0.48, 0.3, Math.Abs(dx)) * 2.4);
+					white = band * lead * 0.9 * SS(0.4, 0.1, Math.Abs(dx)); break;
+				}
+				case "scale": {
+					double hw = frame == 0 ? 0.4 : 0.32;
+					double d = Poly(u, v, new double[] { 0.5, 0.06, 0.5 + hw, 0.5, 0.5, 0.94, 0.5 - hw, 0.5 });
+					double cov = Cl(0.5 - d * s);
+					double keel = Math.Exp(-Math.Abs(dx) * s * 0.25) * 0.35;
+					double light = Cl(0.55 - dx * 0.8 - dy * 0.9) + Math.Exp(-Len(dx + 0.12, dy + 0.18) * 9) * 0.6;
+					double rim = Math.Exp(-Math.Abs(d) * s * 0.4) * 0.5;
+					col = Ramp(Cl(light * 0.7 + keel + rim + Fbm(u * 12, v * 12, 3, 331) * 0.15), 0x3A3A3A, 0x9A9A9A, 0xE0E0E0, 0xFFFFFF);
+					I = cov; break;
+				}
+				case "drill": {
+					double t; double d = Line(u, v, new double[] { 0.14, 0.86, 0.86, 0.14 }, out t);
+					double w = 0.012 + 0.05 * Math.Pow(t, 2);
+					double f = Math.Exp(-Math.Pow(d / w, 2)) * SS(0.0, 0.3, t);
+					col = Ramp(t, 0x5A0A00, 0xD83A00, 0xFF9A2A, 0xFFE8A0);
+					I = Cl(f * 1.2); white = f * SS(0.75, 0.95, t); break;
+				}
+				case "rune": {
+					var g = RichGlyph(frame * 17 + 3);
+					double d = GlyphDist((u - 0.15) / 0.7, (v - 0.15) / 0.7, g) * 0.7;
+					white = Math.Exp(-Math.Pow(d / 0.02, 2));
+					I = Cl(Math.Exp(-d / 0.05) * 0.55 + white); break;
+				}
+				case "rock": {
+					var pts = new double[14];
+					for (int k = 0; k < 7; k++) { double ak = 2 * Math.PI * k / 7 + frame, rr = 0.3 + 0.12 * Rn(k, frame, 341); pts[2 * k] = 0.5 + Math.Cos(ak) * rr; pts[2 * k + 1] = 0.5 + Math.Sin(ak) * rr; }
+					double d = Poly(u, v, pts);
+					double cov = Cl(0.5 - d * s);
+					double facet = Rn((int)Math.Floor((ang + Math.PI) / (2 * Math.PI) * 5 + frame), frame, 343);
+					double tex = Fbm(u * 10 + frame, v * 10, 4, 345);
+					double crack = Math.Exp(-Math.Abs(Fbm(u * 4 + frame, v * 4, 3, 347) - 0.5) * 60) * 0.5;
+					col = Ramp(Cl(0.25 + facet * 0.35 + tex * 0.35 - crack + Cl(-dx - dy) * 0.4), 0x202020, 0x707070, 0xB8B8B8, 0xF0F0F0);
+					I = cov; break;
+				}
+				case "wisp": {
+					double ten = Fbm(Math.Cos(ang) * 2 + 5, Math.Sin(ang) * 2 + r * 4, 4, 351);
+					double rim = Math.Exp(-Math.Pow((r - 0.2) / 0.035, 2));
+					double halo = Math.Exp(-(r - 0.2) / (0.04 + 0.2 * ten * ten)) * SS(0.18, 0.22, r) * (0.5 + ten);
+					double coreA = SS(0.2, 0.17, r);
+					I = Cl(rim + halo * 0.7); white = rim * 0.6;
+					a = Cl(Math.Max(Math.Max(I, white), coreA));
+					double kk2 = a > 0 ? 1 / a : 0;
+					im.Set(x, y, Cl((col[0] * I + white) * kk2), Cl((col[1] * I + white) * kk2), Cl((col[2] * I + white) * kk2), a);
+					continue;
+				}
+				case "wind": {
+					double cy2 = 0.5 + 0.06 * Math.Sin(Math.PI * u) - 0.03;
+					double w = 0.055 * Math.Sin(Math.PI * Cl(u * 1.05 - 0.02));
+					double f = Math.Exp(-Math.Pow((v - cy2) / Math.Max(0.004, w), 2)) * (0.55 + 0.45 * Fbm(u * 6 + frame, 1, 3, 361));
+					I = Cl(f * 1.4 * SS(0.0, 0.25, u) * SS(1.0, 0.7, u)); white = I * 0.5; break;
 				}
 				case "shockwave": {
 					double ring = Math.Exp(-Math.Pow((r - 0.4) / 0.035, 2)) * (0.6 + 0.4 * Fbm(Math.Cos(ang) * 3, Math.Sin(ang) * 3, 4, 171));

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# NB (HD lot 2) : les textures écrites ici sont remplacées en HD par tools/textures/hd/appliquer_hd_lot2.ps1 (et appliquer_hd.ps1) : relancer ceux-ci après.
 """Génère les cercles magiques d'Arcanum (issue #37, équipe J).
 
 Chaque style produit 3 couches PNG 256 × 256, blanches sur fond transparent

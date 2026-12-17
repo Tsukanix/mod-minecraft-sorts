@@ -1,3 +1,4 @@
+# NB (HD lot 2) : les textures écrites ici sont remplacées en HD par tools/textures/hd/appliquer_hd_lot2.ps1 (et appliquer_hd.ps1) : relancer ceux-ci après.
 # Tornade géante d'Arcanum (vague 7) : les petits morceaux qui forment l'entonnoir du Cyclone.
 #   textures/particle/twister_0..3.png  8 x 8  petits cubes et éclats en tons de gris (le jeu les teinte : cœur sombre,
 #                                              bords clairs, nuages blancs ; tornade de feu en orange)

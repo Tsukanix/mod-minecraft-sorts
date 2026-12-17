@@ -69,11 +69,16 @@ public final class MagicCircle extends FxObject {
 		"stolen_moon", "moon_disc");
 
 	/**
-	 * Styles en haute définition (vague 8b, tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
-	 * halo coloré), donc pas de teinte ; les autres styles sont blancs et prennent la couleur du sort.
+	 * Styles en haute définition (tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
+	 * halo coloré), donc pas de teinte. Les autres (sun_disc, moon_disc, et tout nouveau style aux textures blanches)
+	 * prennent la couleur passée au cercle.
 	 */
-	static final java.util.Set<String> HD = java.util.Set.of("stolen_sun", "stolen_moon", "thunder_dragon", "spectral_colossus",
-		"titan_drill", "annihilation", "rime", "rift");
+	static final java.util.Set<String> HD = java.util.Set.of(
+		// vague 8b
+		"stolen_sun", "stolen_moon", "thunder_dragon", "spectral_colossus", "titan_drill", "annihilation", "rime", "rift",
+		// lot 2 (tools/textures/hd/appliquer_hd_lot2.ps1)
+		"arcane", "abyss_orb", "amass", "apogee", "blade_dome", "bloom", "cataclysm", "cyclone", "ember", "gust", "plunge",
+		"scarlet_shot", "starfall", "star_sigils", "stasis", "thunder_lance", "void_maw", "watchers", "golden_stream");
 
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;

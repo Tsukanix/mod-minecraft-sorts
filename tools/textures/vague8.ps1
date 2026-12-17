@@ -1,3 +1,4 @@
+# NB (HD lot 2) : les textures écrites ici sont remplacées en HD par tools/textures/hd/appliquer_hd_lot2.ps1 (et appliquer_hd.ps1) : relancer ceux-ci après.
 # NB (vague 8b) : certaines textures écrites ici sont remplacées en HD par tools/textures/hd/appliquer_hd.ps1 : relancer celui-ci après.
 # Vague 8 (docs/PROMPT-VAGUE8.md) : toutes les textures des trois sorts, dessin original et procédural.
 #   particle/  lightning_spark_0..3, dragon_scale_0..1, spectral_flame_0..5, spiral_energy_0..3 (32 x 32), drill_spark (16)
