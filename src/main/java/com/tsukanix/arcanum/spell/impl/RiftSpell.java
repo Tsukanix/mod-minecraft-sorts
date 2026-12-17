@@ -142,7 +142,10 @@ public class RiftSpell extends Spell {
 					if (columns.add(pos.asLong())) {
 						ctx.edits().destroy(pos);
 					}
-					level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, y + 0.5, p.z, 1, 0, 0, 0, 0);
+				}
+				// Un seul paquet de particules par bloc de ligne (pas un par bloc coupé).
+				if (t % 1.0 == 0) {
+					level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, baseY + CUT_HEIGHT / 2.0, p.z, 3, 0.1, CUT_HEIGHT / 3.0, 0.1, 0);
 				}
 				hit.addAll(level.getEntitiesOfClass(LivingEntity.class,
 					new AABB(p.x - 0.6, baseY, p.z - 0.6, p.x + 0.6, baseY + CUT_HEIGHT, p.z + 0.6), e -> e != caster && e.isAlive()));

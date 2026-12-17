@@ -107,12 +107,12 @@ public class CycloneSpell extends Spell {
 		}
 
 		// Rendu : spirale.
-		for (int i = 0; i < 12; i++) {
+		for (int i = 0; i < 6; i++) { // 6 paquets/tick max (anti-lag, #29)
 			double y = level.getRandom().nextDouble() * HEIGHT;
 			double r = 0.3 + RADIUS * (y / HEIGHT) * 1.2;
 			double a = ctx.activeTicks() * 0.6 + y * 1.3 + i * 0.5;
 			level.sendParticles(fiery ? ParticleTypes.FLAME : ParticleTypes.CLOUD, t.pos.x + Math.cos(a) * r, t.pos.y + y,
-				t.pos.z + Math.sin(a) * r, 1, 0, 0.05, 0, 0.01);
+				t.pos.z + Math.sin(a) * r, 2, 0.1, 0.1, 0.1, 0.01);
 		}
 		if (ctx.activeTicks() % 20 == 1) {
 			SpellFx.sound(level, t.pos, "item.elytra.flying", 0.6F, 0.5F);
@@ -130,7 +130,7 @@ public class CycloneSpell extends Spell {
 				: rel.normalize().scale(1.2).add(0, 0.4, 0); // éjection
 			e.setDeltaMovement(motion.add(t.heading));
 			e.fallDistance = 0;
-			if (e instanceof ServerPlayer player) {
+			if (e instanceof ServerPlayer player && ctx.activeTicks() % 2 == 0) { // un paquet tous les 2 ticks suffit
 				player.connection.send(new ClientboundSetEntityMotionPacket(player));
 			}
 			if (e instanceof LivingEntity living) {
