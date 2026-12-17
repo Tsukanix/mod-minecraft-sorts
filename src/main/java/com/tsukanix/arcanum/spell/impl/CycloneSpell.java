@@ -52,6 +52,12 @@ import net.minecraft.world.phys.Vec3;
  * petits morceaux (particules {@code twister}, textures tools/textures/tornade.ps1) : cœur sombre, bords clairs, plafond de
  * nuages blancs, poussière de terre au pied. Le serveur n'envoie que 5 émetteurs par tick ; chaque client fabrique l'entonnoir.
  * Débris et arbres arrachés tournent plus haut et plus large ; le sillon est plus large.
+ *
+ * <p>Vague 7b (demande de Tsukanix) : elle <b>emporte beaucoup plus de blocs</b>. Rayon {@link #TEAR_RADIUS}, jusqu'à
+ * {@link #TEAR_PER_PASS} blocs tous les 2 ticks, {@link #MAX_CARRIED} en l'air en même temps (plafond d'effets relevé à
+ * {@link #FX_LIMIT} pour ce sort), plus de matériaux (planches, laine, boue, mousse, foin, citrouilles, melons). Un sixième
+ * émetteur montre la matière arrachée, à la couleur du dernier bloc pris. En fin de course elle n'arrache plus et relâche
+ * ses blocs peu à peu ({@link #DYING_TICKS} derniers ticks), pour rester sous le budget de blocs qui tombent.
  */
 public class CycloneSpell extends Spell {
 	private static final SpellStats STATS = new SpellStats(12, 12, 0.3F, 160, 0, 0, 0, 0, 24);
@@ -68,9 +74,17 @@ public class CycloneSpell extends Spell {
 	static final int FREE_TICKS = 160;
 	static final int FIRE_TICKS = 80;
 	static final float DAMAGE_PER_SECOND = 2;
-	static final int MAX_ORBITING = 16;
-	static final double TEAR_RADIUS = 3.0;
-	static final int MAX_CARRIED = 24;
+	static final int MAX_ORBITING = 24;
+	/** Vague 7b : rayon d'arrachage, essais et blocs pris par passe (une passe tous les 2 ticks), blocs en l'air au plus. */
+	static final double TEAR_RADIUS = 4.0;
+	static final int TEAR_TRIES = 10;
+	static final int TEAR_PER_PASS = 4;
+	static final int MAX_CARRIED = 80;
+	/** Plafond d'entités d'effet de la tornade : cercle + végétation + blocs en l'air. */
+	static final int FX_LIMIT = 112;
+	/** Fin de course : plus d'arrachage, et les blocs en l'air sont relâchés peu à peu (au plus 4 par tick). */
+	static final int DYING_TICKS = 40;
+	static final int DYING_EJECT_PER_TICK = 4;
 	static final float TEAR_MAX_HARDNESS = 2.5F;
 	static final int STRIKE_EVERY = 30;
 	static final float STRIKE_DAMAGE = 4;
@@ -105,11 +119,19 @@ public class CycloneSpell extends Spell {
 		MagicCircle base;
 		final List<BlockDebris> debris = new ArrayList<>();
 		final List<Carried> carried = new ArrayList<>();
+		/** Couleur du dernier bloc arraché (sixième émetteur de l'entonnoir). */
+		int lastColor = 0x6B5638;
+
+		/** Derniers ticks de la course libre : la tornade s'essouffle. */
+		boolean dying() {
+			return freeTicks >= 0 && freeTicks <= DYING_TICKS;
+		}
 	}
 
 	@Override
 	public void onPress(SpellContext ctx) {
 		Twister t = new Twister();
+		ctx.fx().allowUpTo(FX_LIMIT); // vague 7b : beaucoup de blocs en l'air
 		t.pos = ground(ctx.level(), ctx.aimHit(STATS.range()).getLocation());
 		t.base = ctx.fx().groundCircle(t.pos.add(0, 0.08, 0), (float) RADIUS + 0.6F, ctx.color());
 		if (t.base != null) {
@@ -188,6 +210,12 @@ public class CycloneSpell extends Spell {
 			}
 		}
 		tearSurface(ctx, t);
+		if (t.dying()) {
+			// La tornade s'essouffle : les plus anciens blocs en l'air sont relâchés, quelques-uns par tick.
+			for (int i = 0; i < Math.min(DYING_EJECT_PER_TICK, t.carried.size()); i++) {
+				t.carried.get(i).ejectAt = Math.min(t.carried.get(i).ejectAt, ctx.activeTicks());
+			}
+		}
 		ejectCarried(ctx, t, false);
 
 		// Feu traversé → tornade de feu.
@@ -200,8 +228,8 @@ public class CycloneSpell extends Spell {
 			t.fireTicks--;
 		}
 
-		// Rendu (vague 7) : l'entonnoir géant, 5 paquets par tick (anti-lag #29 : 6 au plus).
-		funnel(level, t.pos, fiery);
+		// Rendu (vague 7) : l'entonnoir géant, 5 ou 6 paquets par tick (anti-lag #29 : 6 au plus).
+		funnel(level, t, fiery);
 		if (ctx.activeTicks() % 10 == 1) {
 			ScreenFx.shake(level, t.pos, 24, 0.45F, 12); // le vent fait trembler la vue de près
 		}
@@ -267,21 +295,24 @@ public class CycloneSpell extends Spell {
 		}
 	}
 
-	/** Blocs que la tornade peut arracher : sol meuble et bois ; la pierre résiste. */
+	/** Blocs que la tornade peut arracher : sol meuble, bois et matières légères ; la pierre résiste. */
 	private static boolean tearable(BlockState state) {
 		return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)
+			|| state.is(BlockTags.PLANKS) || state.is(BlockTags.WOOL)
 			|| state.is(Blocks.GRAVEL) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.CLAY) || state.is(Blocks.FARMLAND)
-			|| state.is(Blocks.DIRT_PATH);
+			|| state.is(Blocks.DIRT_PATH) || state.is(Blocks.MUD) || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.HAY_BLOCK)
+			|| state.is(Blocks.PUMPKIN) || state.is(Blocks.MELON);
 	}
 
-	/** Arrache des blocs de surface autour de la base (2 tous les 3 ticks au plus). */
+	/** Arrache des blocs de surface autour de la base (vague 7b : jusqu'à 4 tous les 2 ticks, 80 en l'air au plus). */
 	private static void tearSurface(SpellContext ctx, Twister t) {
-		if (ctx.activeTicks() % 3 != 0) {
+		if (ctx.activeTicks() % 2 != 0 || t.dying()) {
 			return;
 		}
 		ServerLevel level = ctx.level();
 		var random = level.getRandom();
-		for (int i = 0; i < 3 && t.carried.size() < MAX_CARRIED; i++) {
+		int got = 0;
+		for (int i = 0; i < TEAR_TRIES && got < TEAR_PER_PASS && t.carried.size() < MAX_CARRIED; i++) {
 			double a = random.nextDouble() * Math.PI * 2;
 			double r = Math.sqrt(random.nextDouble()) * TEAR_RADIUS;
 			int x = (int) Math.floor(t.pos.x + Math.cos(a) * r);
@@ -297,10 +328,12 @@ public class CycloneSpell extends Spell {
 			}
 			Carried c = new Carried();
 			c.state = taken;
-			c.ejectAt = ctx.activeTicks() + 30 + random.nextInt(30);
-			double h = 1 + random.nextDouble() * FUNNEL_HEIGHT * 0.4;
+			c.ejectAt = ctx.activeTicks() + 40 + random.nextInt(50); // plus longtemps en l'air : plus de blocs visibles
+			double h = 1 + random.nextDouble() * FUNNEL_HEIGHT * 0.55;
 			c.debris = ctx.fx().debrisOrbit(taken, t.pos, funnelRadius(h) * 0.8, h, 12F + random.nextFloat() * 10F, 0.8F);
 			t.carried.add(c);
+			t.lastColor = state.getMapColor(level, top).col;
+			got++;
 		}
 	}
 
@@ -347,9 +380,14 @@ public class CycloneSpell extends Spell {
 
 	/**
 	 * L'entonnoir (vague 7) : 5 émetteurs {@code twister} au pied de l'axe ; chacun donne au client une tranche de petits
-	 * morceaux qui tournent : cœur sombre, corps, bords clairs, plafond de nuages, poussière de terre au pied.
+	 * morceaux qui tournent : cœur sombre, corps, bords clairs, plafond de nuages, poussière de terre au pied. Vague 7b :
+	 * un sixième, tant que la tornade porte des blocs, à la couleur du dernier bloc arraché (6 paquets/tick au plus, #29).
 	 */
-	private static void funnel(ServerLevel level, Vec3 base, boolean fiery) {
+	private static void funnel(ServerLevel level, Twister t, boolean fiery) {
+		Vec3 base = t.pos;
+		if (!t.carried.isEmpty()) {
+			emit(level, base.add(0, 1, 0), t.lastColor, 1.7F, TIP_RADIUS * 1.5, TOP_RADIUS * 0.7, FUNNEL_HEIGHT * 0.6);
+		}
 		emit(level, base, fiery ? 0x5A1A08 : 0x3C4146, 1.3F, 0.4, TOP_RADIUS * 0.45, FUNNEL_HEIGHT * 0.92);
 		emit(level, base, fiery ? 0xC2410F : 0x737A81, 1.5F, TIP_RADIUS, TOP_RADIUS * 0.8, FUNNEL_HEIGHT);
 		emit(level, base, fiery ? 0xFF8A2A : 0xAEB4BA, 1.8F, TIP_RADIUS * 1.3, TOP_RADIUS, FUNNEL_HEIGHT);

@@ -33,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Fx {
 	public static final String TAG = "arcanum.fx";
 	public static final int MAX_PER_SCOPE = 48;
+	/** Plafond qu'un sort peut demander pour lui seul ({@link FxScope#allowUpTo}), ex. la tornade géante et ses blocs. */
+	public static final int MAX_PER_SCOPE_BIG = 128;
 	public static final int MAX_TOTAL = 400;
 	/** Les animations envoient une nouvelle transformation toutes les N ticks, interpolée par le client. */
 	public static final int UPDATE_INTERVAL = 3;
@@ -84,7 +86,7 @@ public final class Fx {
 	}
 
 	static boolean canSpawn(FxScope scope, int count) {
-		return TRACKED.size() + count <= MAX_TOTAL && (scope == null || scope.entityCount() + count <= MAX_PER_SCOPE);
+		return TRACKED.size() + count <= MAX_TOTAL && (scope == null || scope.entityCount() + count <= scope.limit());
 	}
 
 	/** Crée une entité d'affichage suivie (pleine lumière, sans ombre), ajoutée au monde. */
