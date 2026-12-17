@@ -148,7 +148,7 @@ Chaque sort = un fichier `spell/impl/<Nom>Spell.java`. Les chiffres sont des val
 | 7 | `cyclone` | Cyclone / Cyclone | Tornado | `STEER` | 2 | T (#6) | `#B8C7CC` |
 | 8 | `abyss_orb` | Abyss Orb / Orbe abyssal | Blue | `STEER` | 2 | T (#6) | `#2F6BFF` |
 | 9 | `stasis` | Stasis / Stase | Time | `TAP` + maintien | 3 | à réclamer (#13) | `#E8E0C8` |
-| 10 | `rift` | Rift / Faille | Cleave | `SEQUENCE` | 3 | à réclamer (#13) | `#FFFFFF` |
+| 10 | `rift` | Rift / Faille | Cleave | `SEQUENCE` | 3 | à réclamer (#13) | `#D0101C` |
 | 11 | `blade_dome` | Blade Dome / Dôme des lames | Shrine | `SEQUENCE` | 3 | à réclamer (#13) | `#7A0F1E` |
 | 12 | `watchers` | Watchers / Veilleurs | Gaze | `CHANNEL` (appui bref = 1 coup) | 3 | à réclamer (#13) | `#C9A6FF` |
 | 13 | `thunder_lance` | Thunder Lance / Lance-tonnerre | Zeus's Spear | `CHARGE` | 3 | à réclamer (#13) | `#F4F07A` |
@@ -229,8 +229,8 @@ Chaque sort = un fichier `spell/impl/<Nom>Spell.java`. Les chiffres sont des val
 
 **10. Faille (`rift`)** — `SEQUENCE`
 - Mana 40, cooldown 300 ticks.
-- Appui : le lanceur entre en phase de tracé (5 s max ; il ne peut plus bouger, les entités dans un rayon de 24 sont ralenties à Lenteur IV). Chaque clic gauche pose un point visé ; deux points font une ligne ; **3 lignes max**.
-- Relâchement : chaque ligne devient un plan vertical fin (hauteur 6, épaisseur 1). Entités traversées : 14 dégâts. Blocs traversés (dureté ≤ 5) : détruits (sans objets) ; tout bloc au-dessus d'une coupe qui ne repose plus sur rien tombe (`FallingBlockEntity`, max 200).
+- Appui : le lanceur entre en phase de tracé (8 s max ; il ne peut plus bouger, les entités dans un rayon de 24 sont ralenties à Lenteur IV). Clic gauche enfoncé = début d'une ligne, relâché = fin (on trace en glissant ; deux clics marchent aussi) ; **3 lignes max**. Les lignes sont dessinées en rouge pendant le tracé.
+- Relâchement : une ligne rouge part du lanceur et parcourt chaque ligne tracée, l'une après l'autre, en tranchant au passage. Chaque ligne devient un plan vertical fin (6 blocs au-dessus du sol, **50 blocs de profondeur**, épaisseur 1). Entités traversées : 14 dégâts. Blocs traversés (dureté ≤ 5) : détruits (sans objets) ; tout bloc au-dessus d'une coupe qui ne repose plus sur rien tombe (`FallingBlockEntity`, max 200).
 
 **11. Dôme des lames (`blade_dome`)** — `SEQUENCE`
 - Maintien 20 ticks pour élever un dôme rouge sombre de rayon 12 centré sur le lanceur. Pendant qu'on maintient : clic gauche = rythme **rapide**, sinon rythme **lent**. Relâcher = valider.
@@ -372,5 +372,6 @@ Chaque sort est enregistré par une ligne dans `spell/Spells.java` (`SpellRegist
 | 2026-12-17 | Demande de Tommy-Jean : au premier spawn, **seulement le bâton** (plus de livre par sort ; `/arcanum books` les donne toujours) ; bâton en main, touche **R** = écran de choix des sorts (tous les sorts sauf `test`, clic = sort choisi) ; la molette accroupi parcourt tous les sorts | Tommy-Jean (équipe J) |
 | 2026-12-17 | Vague 7 (#51), demande de Tsukanix : nouveau sort **Singularité** (`singularity`, CHANNEL, équipe T), le « grand trou noir ». Il s'ouvre 8 blocs au-dessus du point visé (portée 40) ; disque noir + 2 anneaux toujours face au joueur (`BlackHoleDisc`) ; attire à 26 blocs ; arrache tous les blocs d'une sphère qui grandit jusqu'à r16 en 6 s (96 blocs/tick ; blocs protégés et sol sous les pieds du lanceur épargnés). **Rien ne ressort** (blocs détruits, objets avalés supprimés), contrairement à la Gueule du vide. Effondrement au relâchement : 12 dégâts (×2,5) à r22. Mana : 30 + 0,5/tick, 20 s max. |
 | 2026-12-17 | Soleil volé, vague 7 (#51) : à l'impact, **voile de lumière** plein écran (`ScreenFx.veil`), au moins 2 s, puis tenu tant que le jeu du joueur reconstruit l'affichage des blocs (8 s de plus au plus) ; onde de choc (1,8 bloc/tick) et anneau au sol (2,4) plus lents, champignon 11 s au lieu de 8, joués après le voile. |
+| 2026-12-17 | Faille, demande de Tommy-Jean : coupe de 6 blocs au-dessus du sol jusqu'à **50 blocs de profondeur** ; tracé en glissant (clic gauche enfoncé = début, relâché = fin ; le clic-clic marche toujours ; nouvelle entrée moteur `SECONDARY_RELEASE` / `Spell.onSecondaryRelease`) ; coupes visibles en rouge pendant le tracé ; tracé 8 s au lieu de 5 ; au relâchement, une ligne rouge part du lanceur et parcourt chaque coupe en tranchant au passage (1,2 bloc/tick) ; couleur `#FFFFFF` → rouge `#D0101C` | Tommy-Jean (équipe J) |
 
 Toute modification d'un chiffre, d'un nom ou d'un mode passe par une ligne ici, dans la même PR.

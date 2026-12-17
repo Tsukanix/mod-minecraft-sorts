@@ -37,6 +37,7 @@ public final class ArcanumNetwork {
 				case RELEASE -> SpellCaster.release(player, false);
 				case CANCEL -> SpellCaster.release(player, true);
 				case SECONDARY -> SpellCaster.secondary(player);
+				case SECONDARY_RELEASE -> SpellCaster.secondaryRelease(player);
 			}
 		});
 
