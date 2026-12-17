@@ -12,7 +12,6 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -29,7 +28,6 @@ public final class ArcanumCommands {
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("cast")
 					.then(Commands.argument("spell", IdentifierArgument.id())
-						.suggests((c, b) -> SuggestionContext.suggestResource(SpellRegistry.all().stream().map(Spell::id), b))
 						.executes(c -> cast(c.getSource(), IdentifierArgument.getId(c, "spell")))))
 				.then(Commands.literal("books")
 					.executes(c -> {
