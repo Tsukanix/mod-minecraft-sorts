@@ -1,0 +1,12 @@
+﻿# Gradle / build
+.gradle/
+build/
+out/
+run/
+bin/
+# IDE
+.idea/
+*.iml
+# OS
+Thumbs.db
+desktop.ini
