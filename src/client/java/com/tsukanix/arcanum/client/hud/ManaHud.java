@@ -10,11 +10,11 @@ import com.tsukanix.arcanum.network.CooldownPayload;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.Spell;
-import com.tsukanix.arcanum.spell.SpellRegistry;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudStatusBarHeightRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -24,17 +24,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Barre de mana (#5, vague 5) : à droite, au-dessus de la faim (et de l'air), largeur d'une rangée vanilla.
- * Au-dessus de la barre : le sort choisi, à sa couleur, et son temps de recharge.
- * Lit la mana et l'équipement synchronisés par le serveur (attachements) ; les recharges arrivent par {@link CooldownPayload}.
+ * Barre de mana (vague 6) : collée au-dessus de la barre d'expérience, sur toute sa largeur (182 px).
+ * Elle est déclarée des deux côtés dans {@link HudStatusBarHeightRegistry} : les cœurs, l'armure, la nourriture
+ * et l'air remontent d'autant, sans chevauchement. Le sort choisi (à sa couleur) s'affiche à droite de la barre d'objets.
  */
 public final class ManaHud {
 	public static final Identifier ID = Arcanum.id("mana_bar");
-	private static final int WIDTH = 81;
-	/** Rangée du nom du sort (9) + rangée de la barre (10). */
-	private static final int HEIGHT = 20;
+	private static final int WIDTH = 182;
+	/** Hauteur de la barre (comme la barre d'expérience). */
+	private static final int HEIGHT = 5;
 
-	/** Fin de recharge par sort, en temps de jeu du client. */
+	/** Fin de recharge par sort, en temps de jeu du client (recharges coupées en vague 6, gardé pour plus tard). */
 	private static final Map<Identifier, Long> COOLDOWN_END = new HashMap<>();
 	/** Affichage lissé (la mana arrive par paquets de +1 toutes les 5 ticks). */
 	private static float shown = -1;
@@ -43,7 +43,8 @@ public final class ManaHud {
 	}
 
 	public static void init() {
-		HudElementRegistry.addLast(ID, ManaHud::extract);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR, ID, ManaHud::extract);
+		HudStatusBarHeightRegistry.addLeft(ID, player -> visible(player) ? HEIGHT : 0);
 		HudStatusBarHeightRegistry.addRight(ID, player -> visible(player) ? HEIGHT : 0);
 		ClientPlayNetworking.registerGlobalReceiver(CooldownPayload.TYPE, (payload, context) -> {
 			var level = context.client().level;
@@ -71,57 +72,58 @@ public final class ManaHud {
 		ManaData mana = player.getAttachedOrElse(Mana.DATA, ManaData.DEFAULT);
 		Loadout loadout = player.getAttached(Loadout.DATA);
 		Spell spell = loadout == null ? null : loadout.selectedSpell();
-
-		int base;
-		try {
-			base = g.guiHeight() - HudStatusBarHeightRegistry.getHeight(ID);
-		} catch (RuntimeException e) {
-			base = g.guiHeight() - 49;
-		}
-		int x1 = g.guiWidth() / 2 + 91;
-		int x0 = x1 - WIDTH;
+		boolean full = mana.infinite() || player.isCreative();
 		Font font = mc.font;
 
+		// Bas de la barre = haut de la barre d'expérience (24 + 5 px du bas de l'écran en vanilla).
+		int bottom;
+		try {
+			bottom = g.guiHeight() - HudStatusBarHeightRegistry.getHeight(ID);
+		} catch (RuntimeException e) {
+			bottom = g.guiHeight() - 29;
+		}
+		int top = bottom - HEIGHT;
+		int x0 = g.guiWidth() / 2 - 91;
+		int x1 = x0 + WIDTH;
+
 		// ---- Barre ----
-		float target = mana.infinite() ? mana.max() : mana.current();
+		float target = full ? mana.max() : mana.current();
 		shown = shown < 0 ? target : Mth.lerp(0.25F, shown, target);
 		float ratio = mana.max() <= 0 ? 0 : Math.clamp(shown / mana.max(), 0F, 1F);
-		boolean lacking = spell != null && !mana.infinite() && mana.current() < spell.stats().manaMin();
-		int y0 = base + 1;
-		int y1 = base + 8;
-		g.fill(x0, y0, x1, y1, 0xC0100C1C);
-		g.outline(x0, y0, WIDTH, y1 - y0, lacking ? 0xFF8A2A3A : 0xFF4A3A78);
+		boolean lacking = spell != null && !full && mana.current() < spell.stats().manaMin();
+		g.fill(x0, top, x1, bottom, 0xD0100C1C);
+		g.outline(x0, top, WIDTH, HEIGHT, lacking ? 0xFF8A2A3A : 0xFF3A2C66);
 		int fillW = Math.round((WIDTH - 2) * ratio);
 		if (fillW > 0) {
-			int top = lacking ? 0xFFE0506A : 0xFF9B7BFF;
-			int bottom = lacking ? 0xFF8A1E30 : 0xFF4B2BC8;
-			g.fillGradient(x0 + 1, y0 + 1, x0 + 1 + fillW, y1 - 1, top, bottom);
-			g.fill(x0 + 1, y0 + 1, x0 + 1 + fillW, y0 + 2, 0x70FFFFFF); // reflet
-			// Petit éclat qui parcourt la barre.
-			int glint = x0 + 1 + (int) ((mc.level.getGameTime() % 60) / 60F * fillW);
-			g.fill(glint, y0 + 1, Math.min(glint + 2, x0 + 1 + fillW), y1 - 1, 0x50FFFFFF);
+			int hi = lacking ? 0xFFE0506A : 0xFFA88CFF;
+			int lo = lacking ? 0xFF8A1E30 : 0xFF5A36D8;
+			g.fillGradient(x0 + 1, top + 1, x0 + 1 + fillW, bottom - 1, hi, lo);
+			g.fill(x0 + 1, top + 1, x0 + 1 + fillW, top + 2, 0x60FFFFFF); // reflet
+			// Éclat qui parcourt la barre.
+			int glint = x0 + 1 + (int) ((mc.level.getGameTime() % 80) / 80F * fillW);
+			g.fill(glint, top + 1, Math.min(glint + 3, x0 + 1 + fillW), bottom - 1, 0x55FFFFFF);
 		}
-		String value = mana.infinite() ? "∞" : Mth.floor(mana.current()) + " / " + Mth.floor(mana.max());
+		// Valeur, petite, juste après la fin de la barre.
+		String value = full ? "∞" : String.valueOf(Mth.floor(mana.current()));
 		g.pose().pushMatrix();
-		g.pose().translate(x0 + WIDTH / 2F, y0 + 1.5F);
-		g.pose().scale(0.5F, 0.5F);
-		g.centeredText(font, value, 0, 0, 0xFFFFFFFF);
+		g.pose().translate(x1 + 3, top - 0.5F);
+		g.pose().scale(0.75F, 0.75F);
+		g.text(font, value, 0, 0, lacking ? 0xFFFF8A9A : 0xFFC8B8FF, true);
 		g.pose().popMatrix();
 
-		// ---- Sort choisi + recharge ----
+		// ---- Sort choisi (+ recharge s'il y en a) : à droite de la barre d'objets ----
 		if (spell == null) {
 			return;
 		}
 		int color = 0xFF000000 | SpellColors.of(spell.id().getPath());
 		Component name = Component.translatable(spell.translationKey());
-		int textY = base - 9;
-		int nameW = font.width(name);
-		g.text(font, name, x1 - nameW, textY, color, true);
+		int nameX = g.guiWidth() / 2 + 91 + 8;
+		int nameY = g.guiHeight() - 15;
+		g.text(font, name, nameX, nameY, color, true);
 		Long end = COOLDOWN_END.get(spell.id());
 		long left = end == null ? 0 : end - mc.level.getGameTime();
 		if (left > 0) {
-			String cd = String.format("%.1f s", left / 20F);
-			g.text(font, cd, x1 - nameW - 4 - font.width(cd), textY, 0xFFA0A0B0, true);
+			g.text(font, String.format("%.1f s", left / 20F), nameX + font.width(name) + 4, nameY, 0xFFA0A0B0, true);
 		} else if (end != null) {
 			COOLDOWN_END.remove(spell.id());
 		}

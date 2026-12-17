@@ -33,6 +33,11 @@ public final class SpellCaster {
 
 	private static final Map<UUID, SpellContext> ACTIVE = new HashMap<>();
 	private static final Map<UUID, Map<Identifier, Long>> COOLDOWNS = new HashMap<>();
+	/**
+	 * Temps de recharge des sorts (vague 6 : retirés à la demande de Tsukanix). Les stats {@code cooldownTicks}
+	 * restent dans chaque sort pour un futur équilibrage : il suffira de repasser ceci à true.
+	 */
+	private static boolean cooldownsEnabled = false;
 	private static long now;
 	/** Exceptions attrapées, par sort. */
 	private static final Map<Identifier, Integer> ERRORS = new HashMap<>();
@@ -76,6 +81,14 @@ public final class SpellCaster {
 	/** Nombre d'exceptions attrapées dans ce sort. */
 	public static int errorCount(Identifier spellId) {
 		return ERRORS.getOrDefault(spellId, 0);
+	}
+
+	public static boolean cooldownsEnabled() {
+		return cooldownsEnabled;
+	}
+
+	public static void setCooldownsEnabled(boolean enabled) {
+		cooldownsEnabled = enabled;
 	}
 
 	/** Remet à zéro les cooldowns d'un joueur (tests, commandes). */
@@ -312,7 +325,7 @@ public final class SpellCaster {
 		ServerPlayer player = ctx.caster();
 		if (ACTIVE.remove(player.getUUID(), ctx)) {
 			int cd = ctx.spell().stats().cooldownTicks();
-			if (cd > 0 && reason != EndReason.CANCELLED) {
+			if (cooldownsEnabled && cd > 0 && reason != EndReason.CANCELLED) {
 				setCooldown(player, ctx.spell().id(), cd);
 			}
 			try {
@@ -332,8 +345,7 @@ public final class SpellCaster {
 		ctx.caster().sendSystemMessage(Component.translatable("message.arcanum.spell_error",
 			Component.translatable(ctx.spell().translationKey())), true);
 		finish(ctx, EndReason.CANCELLED);
-		// Petit cooldown quand même, pour ne pas inonder le log si le joueur insiste.
-		int cd = Math.max(40, ctx.spell().stats().cooldownTicks());
-		setCooldown(ctx.caster(), ctx.spell().id(), cd);
+		// Petite pause de sécurité (même sans recharges) : ne pas inonder le log si le joueur insiste sur un sort cassé.
+		setCooldown(ctx.caster(), ctx.spell().id(), 40);
 	}
 }

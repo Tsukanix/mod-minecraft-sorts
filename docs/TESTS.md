@@ -14,7 +14,7 @@ La CI GitHub les lance à chaque push et à chaque PR, après `build`.
 | Fichier | Contenu |
 |---|---|
 | `src/gametest/java/.../spell/SpellSmokeGameTests.java` | **Chaque sort** est lancé par un joueur de test, maintenu, reçoit deux clics gauches, puis est relâché. Le test échoue si le sort lance une exception ou ne se termine pas. |
-| `src/gametest/java/.../spell/EngineGameTests.java` | Moteur : mana (dépense, plafond, régénération), cooldown, un seul sort à la fois, isolation des exceptions, `SpellWorldEdits` (liste noire, dureté, coffres, journal, `take`), `SpellBudget` (256 blocs/tick puis file), `EntityHold`, `canAffect` (règle JcJ), commandes `/arcanum`. |
+| `src/gametest/java/.../spell/EngineGameTests.java` | Moteur : mana (dépense, plafond, régénération, toujours 100 % en créatif), recharge (coupée par défaut en vague 6, mais le mécanisme est encore testé), dégâts ×2,5, un seul sort à la fois, isolation des exceptions, `SpellWorldEdits` (liste noire, dureté, coffres, journal, `take`), `SpellBudget` (256 blocs/tick puis file), `EntityHold`, `canAffect` (règle JcJ), commandes `/arcanum`. |
 | `src/gametest/java/.../spell/TeamJSpellGameTests.java` | Effets précis des sorts de l'équipe J : Braise touche sa cible, Frimas gèle l'eau, Rafale repousse, Floraison donne Régénération, Soleil volé raté rend la mana sans cooldown. |
 
 - **Effets** (#37) : chaque test fumée vérifie que le sort affiche son cercle de lancement et qu'aucune entité d'effet (`arcanum.fx`) ne reste 60 ticks après sa fin. `fxScopeCleansUp` vérifie les plafonds et la fermeture ; `orphanFxEntityIsRemoved` vérifie le nettoyage après un arrêt brutal.
@@ -34,6 +34,8 @@ public void monSort(GameTestHelper helper) {
 ```
 
 Sinon, le test `everySpellIsCovered` échoue et la CI devient rouge.
+
+Les joueurs de test (`GameTestSupport.player`) sont créés en créatif par Minecraft ; on leur retire les pouvoirs de construction du créatif (`instabuild`) pour que la mana se comporte comme pour un joueur normal. Les tests fumée de la Gueule du vide, du Cyclone et d'Annihilation visent droit vers le bas : leurs effets doivent rester dans la zone de leur test (les tests tournent en même temps, côte à côte).
 
 Pour tester un comportement précis (bloc gelé, dégâts infligés…), ajouter une méthode `@GameTest` dans un nouveau fichier de `src/gametest/java/com/tsukanix/arcanum/spell/` et le déclarer dans `src/gametest/resources/fabric.mod.json` (`fabric-gametest`). `EngineGameTests` sert d'exemple.
 

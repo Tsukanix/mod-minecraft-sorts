@@ -22,7 +22,7 @@ public final class ArcanumParticle extends SingleQuadParticle {
 	private static final int FULL_BRIGHT = 0xF000F0;
 
 	private enum Kind {
-		RUNE, STAR_SPARK, EMBER, ICE_SHARD, VOID_WISP, BLADE_SLASH, WIND_STREAK, PETAL, SHOCKWAVE
+		RUNE, STAR_SPARK, EMBER, ICE_SHARD, VOID_WISP, BLADE_SLASH, WIND_STREAK, PETAL, SHOCKWAVE, ARC
 	}
 
 	private final Kind kind;
@@ -110,6 +110,18 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				friction = 0F;
 				quadSize = 0.3F;
 			}
+			case ARC -> {
+				lifetime = 3 + random.nextInt(3);
+				quadSize = 0.075F * s;
+				xd = yd = zd = 0;
+				friction = 0F;
+				double len = Math.sqrt(xa * xa + ya * ya + za * za);
+				if (len > 0.3) {
+					// Particule « émettrice » : trace l'arc en points, puis disparaît.
+					emitArc(level, options, x, y, z, xa, ya, za, len);
+					remove();
+				}
+			}
 		}
 		this.animated = anim;
 		this.baseSize = quadSize;
@@ -145,6 +157,7 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				quadSize = baseSize * (0.8F + 0.5F * t);
 				alpha = 1F - t;
 			}
+			case ARC -> alpha = (age & 1) == 0 ? 1F : 0.55F; // grésille
 			case SHOCKWAVE -> {
 				float eased = 1F - (1F - t) * (1F - t);
 				quadSize = 0.3F + waveRadius * eased;
@@ -174,6 +187,46 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		return FULL_BRIGHT;
 	}
 
+	/** Zigzag de {@code (x, y, z)} à {@code (x, y, z) + v}, plus une petite branche. Points = particules ARC immobiles. */
+	private void emitArc(ClientLevel level, ArcanumParticleOptions options, double x, double y, double z,
+			double vx, double vy, double vz, double len) {
+		int segments = Math.max(3, (int) (len / 0.7));
+		double jitter = Math.min(1.2, 0.18 * Math.sqrt(len) + 0.1);
+		double px = x;
+		double py = y;
+		double pz = z;
+		boolean branched = false;
+		for (int i = 1; i <= segments; i++) {
+			double f = i / (double) segments;
+			double env = i == segments ? 0 : Math.sin(Math.PI * f);
+			double nx = x + vx * f + (random.nextDouble() - 0.5) * 2 * jitter * env;
+			double ny = y + vy * f + (random.nextDouble() - 0.5) * 2 * jitter * env;
+			double nz = z + vz * f + (random.nextDouble() - 0.5) * 2 * jitter * env;
+			dots(level, options, px, py, pz, nx, ny, nz);
+			if (!branched && i > 1 && i < segments - 1 && random.nextInt(3) == 0) {
+				branched = true;
+				double bl = len * 0.3;
+				double bx = (random.nextDouble() - 0.5) * bl;
+				double by = (random.nextDouble() - 0.5) * bl;
+				double bz = (random.nextDouble() - 0.5) * bl;
+				dots(level, options, nx, ny, nz, nx + bx, ny + by, nz + bz);
+			}
+			px = nx;
+			py = ny;
+			pz = nz;
+		}
+	}
+
+	private static void dots(ClientLevel level, ArcanumParticleOptions options, double ax, double ay, double az,
+			double bx, double by, double bz) {
+		double d = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az));
+		int n = Math.max(1, (int) (d / 0.16));
+		for (int k = 0; k < n; k++) {
+			double f = k / (double) n;
+			level.addParticle(options, ax + (bx - ax) * f, ay + (by - ay) * f, az + (bz - az) * f, 0, 0, 0);
+		}
+	}
+
 	// ---------- Enregistrement ----------
 
 	public static void init() {
@@ -186,6 +239,7 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		register(ArcanumParticles.WIND_STREAK, Kind.WIND_STREAK);
 		register(ArcanumParticles.PETAL, Kind.PETAL);
 		register(ArcanumParticles.SHOCKWAVE, Kind.SHOCKWAVE);
+		register(ArcanumParticles.ARC, Kind.ARC);
 	}
 
 	private static void register(ParticleType<ArcanumParticleOptions> type, Kind kind) {

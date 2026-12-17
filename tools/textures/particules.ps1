@@ -146,4 +146,11 @@ foreach ($pass in @(@(50, 7.0), @(120, 3.5), @(255, 1.5))) {
 Save $bmp $g 'shockwave'
 Def 'shockwave' @('shockwave')
 
+# --- Arc électrique (vague 6) : point très lumineux, bord doux ---
+$bmp, $g = New-Canvas 8
+Glow $g 4 4 4 170
+Glow $g 4 4 2 255
+Save $bmp $g 'arc'
+Def 'arc' @('arc')
+
 Write-Output "Particules écrites dans $tex et $defs"

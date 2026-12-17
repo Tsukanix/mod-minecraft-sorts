@@ -6,6 +6,7 @@ import java.util.List;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.MagicCircle;
+import com.tsukanix.arcanum.fx.SpectralBlade;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
@@ -29,6 +30,14 @@ import net.minecraft.world.phys.Vec3;
 public class BladeDomeSpell extends Spell {
 	/** Mise en scène (#37) : anneaux empilés en dôme (angle depuis l'horizon, degrés). */
 	private static final double[] RING_ANGLES = {0, 28, 52, 72};
+	/** Vague 6 : couronnes d'épées lumineuses sur le dôme : {angle depuis l'horizon (°), nombre d'épées}. */
+	private static final double[][] BLADE_TIERS = {{12, 10}, {38, 7}, {64, 3}};
+	static final float BLADE_SCALE = 2.6F;
+	/** Durée d'un coup d'épée (aller-retour vers la cible). */
+	static final int STRIKE_TICKS = 12;
+	static final int MAX_STRIKES = 8;
+	/** Inclinaison des épées vers le bas pendant qu'elles tournent (degrés). */
+	private static final double BLADE_TILT = 25;
 	private static final SpellStats STATS = new SpellStats(35, 50, 0, 600, 20, 20, 0, 0, 12);
 	static final double RADIUS = 12;
 	static final float SLOW_MANA = 35;
@@ -58,6 +67,10 @@ public class BladeDomeSpell extends Spell {
 		int left = -1;
 		final List<MagicCircle> rings = new ArrayList<>();
 		int flashIndex;
+		final List<SpectralBlade> blades = new ArrayList<>();
+		/** Rotation des couronnes d'épées (degrés). */
+		float spin;
+		int strikeIndex;
 	}
 
 	@Override
@@ -68,6 +81,16 @@ public class BladeDomeSpell extends Spell {
 			MagicCircle ring = ctx.fx().groundCircle(d.center, 0.5F, ctx.color());
 			if (ring != null) {
 				d.rings.add(ring.setSpin(i % 2 == 0 ? 3F : -3F));
+			}
+		}
+		int bladeCount = 0;
+		for (double[] tier : BLADE_TIERS) {
+			bladeCount += (int) tier[1];
+		}
+		for (int i = 0; i < bladeCount; i++) {
+			SpectralBlade blade = ctx.fx().blade(d.center.add(0, 1, 0), new Vec3(0, 1, 0), 0.3F, ctx.color());
+			if (blade != null) {
+				d.blades.add(blade);
 			}
 		}
 		ctx.setState(d);
@@ -116,6 +139,8 @@ public class BladeDomeSpell extends Spell {
 			// Le dôme monte pendant la première seconde.
 			d.center = caster.position();
 			placeRings(d, RADIUS * Math.max(0.1, ctx.charge()));
+			d.spin += 2.5F;
+			placeBlades(d, RADIUS * Math.max(0.15, ctx.charge()), BLADE_SCALE * (float) Math.max(0.3, ctx.charge()));
 			drawDome(level, d.center, RADIUS * ctx.charge(), 30, d.fast);
 			return;
 		}
@@ -123,7 +148,9 @@ public class BladeDomeSpell extends Spell {
 			ctx.end();
 			return;
 		}
-		drawDome(level, d.center, RADIUS, 40, d.fast);
+		drawDome(level, d.center, RADIUS, 20, d.fast);
+		d.spin += d.fast ? 3.5F : 1.5F;
+		placeBlades(d, RADIUS, BLADE_SCALE);
 		if (d.left % (d.fast ? FAST_INTERVAL : SLOW_INTERVAL) != 0) {
 			return;
 		}
@@ -136,6 +163,7 @@ public class BladeDomeSpell extends Spell {
 				e -> ctx.canAffect(e) && e.position().distanceTo(d.center) <= RADIUS)) {
 			e.setInvulnerableTime(0); // le rythme rapide doit vraiment toucher toutes les 6 ticks
 			ctx.damage(e, CUT_DAMAGE);
+			strike(d, e.position().add(0, e.getBbHeight() / 2, 0)); // une épée fond sur la cible
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.2F), e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 1, 0, 0, 0, 0);
 		}
 		BlockPos c = BlockPos.containing(d.center);
@@ -146,10 +174,55 @@ public class BladeDomeSpell extends Spell {
 			if (!state.isAir() && (state.canBeReplaced() || state.is(BlockTags.LEAVES) || state.is(BlockTags.CROPS) || state.is(BlockTags.FLOWERS)
 						|| state.is(BlockTags.LOGS) || state.is(BlockTags.WOOL) || state.is(BlockTags.IMPERMEABLE))
 					&& state.getFluidState().isEmpty() && Vec3.atCenterOf(p).distanceTo(d.center) <= RADIUS) {
-				ctx.edits().destroy(p);
+				if (ctx.edits().destroy(p) && level.getRandom().nextInt(6) == 0) {
+					strike(d, Vec3.atCenterOf(p)); // quelques épées tranchent aussi le décor
+				}
 			}
 		}
 		SpellFx.sound(level, d.center, "entity.player.attack.sweep", 1.0F, d.fast ? 1.6F : 0.9F);
+	}
+
+	/**
+	 * Couronnes d'épées : elles tournent autour du dôme, pointe dans le sens de la rotation et un peu vers le bas,
+	 * plat tourné vers le centre (on voit toute la lame, de l'intérieur comme de l'extérieur).
+	 */
+	private static void placeBlades(Dome d, double radius, float scale) {
+		int i = 0;
+		double tilt = Math.toRadians(BLADE_TILT);
+		for (int tier = 0; tier < BLADE_TIERS.length; tier++) {
+			double phi = Math.toRadians(BLADE_TIERS[tier][0]);
+			int n = (int) BLADE_TIERS[tier][1];
+			double ringR = radius * Math.cos(phi) * 0.9;
+			double h = radius * Math.sin(phi) * 0.9 + 0.8;
+			int sense = tier % 2 == 0 ? 1 : -1;
+			double base = sense * d.spin + tier * 17;
+			for (int k = 0; k < n && i < d.blades.size(); k++, i++) {
+				double a = Math.toRadians(base + k * 360.0 / n);
+				double cos = Math.cos(a);
+				double sin = Math.sin(a);
+				Vec3 p = d.center.add(cos * ringR, h, sin * ringR);
+				Vec3 tangent = new Vec3(-sin * sense, 0, cos * sense);
+				Vec3 pointing = tangent.scale(Math.cos(tilt)).add(0, -Math.sin(tilt), 0);
+				d.blades.get(i).aim(p, pointing).face(new Vec3(-cos, 0, -sin)).setScale(scale);
+			}
+		}
+	}
+
+	/** La prochaine épée libre fond sur {@code target} puis revient (au plus {@link #MAX_STRIKES} en vol). */
+	private static void strike(Dome d, Vec3 target) {
+		int flying = 0;
+		for (SpectralBlade b : d.blades) {
+			if (b.isStriking()) {
+				flying++;
+			}
+		}
+		for (int tries = 0; tries < d.blades.size() && flying < MAX_STRIKES; tries++) {
+			SpectralBlade b = d.blades.get(d.strikeIndex++ % d.blades.size());
+			if (!b.isStriking() && !b.isRemoved()) {
+				b.strike(target, STRIKE_TICKS);
+				return;
+			}
+		}
 	}
 
 	private static void placeRings(Dome d, double radius) {

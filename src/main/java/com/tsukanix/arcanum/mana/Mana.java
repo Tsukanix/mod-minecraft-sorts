@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Point d'accès unique à la mana (docs/DESIGN-SORTS.md §3).
  * Max 100, régénération 4 / s après 1 s sans dépense. Côté serveur uniquement.
+ * En créatif (vague 6) : la mana reste à 100 % et les sorts ne coûtent rien.
  */
 public final class Mana {
 	/** Ticks sans dépense avant que la régénération reprenne. */
@@ -49,7 +50,7 @@ public final class Mana {
 
 	public static boolean has(ServerPlayer player, float amount) {
 		ManaData data = get(player);
-		return data.infinite() || data.current() >= amount;
+		return data.infinite() || creative(player) || data.current() >= amount;
 	}
 
 	/** Dépense {@code amount} si possible. Retourne false (et ne dépense rien) sinon. */
@@ -58,7 +59,7 @@ public final class Mana {
 			return true;
 		}
 		ManaData data = get(player);
-		if (data.infinite()) {
+		if (data.infinite() || creative(player)) {
 			return true;
 		}
 		if (data.current() < amount) {
@@ -85,6 +86,11 @@ public final class Mana {
 		player.setAttached(DATA, (infinite ? data.withCurrent(data.max()) : data).withInfinite(infinite));
 	}
 
+	/** Pouvoirs du créatif (construction instantanée) : vrai en mode créatif. */
+	public static boolean creative(ServerPlayer player) {
+		return player.getAbilities().instabuild;
+	}
+
 	private static void tick(MinecraftServer server) {
 		REGEN_DELAY.replaceAll((uuid, ticks) -> ticks - 1);
 		REGEN_DELAY.values().removeIf(ticks -> ticks <= 0);
@@ -93,6 +99,13 @@ public final class Mana {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (creative(player)) {
+				ManaData data = get(player);
+				if (data.current() < data.max()) {
+					player.setAttached(DATA, data.withCurrent(data.max())); // créatif : toujours 100 %
+				}
+				continue;
+			}
 			if (REGEN_DELAY.containsKey(player.getUUID()) || !player.isAlive()) {
 				continue;
 			}
