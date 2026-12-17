@@ -87,5 +87,7 @@
   "item.arcanum.annihilation_book": "Spell Book: Annihilation",
   "spell.arcanum.golden_stream": "Golden Stream",
   "spell.arcanum.golden_stream.desc": "Hold while yellow particles gather around you, then release a continuous yellow stream that arcs up to 50 blocks. It follows your aim, pushes and soaks everything it hits, and puts out fires.",
-  "item.arcanum.golden_stream_book": "Spell Book: Golden Stream"
+  "item.arcanum.golden_stream_book": "Spell Book: Golden Stream",
+  "key.category.arcanum.main": "Arcanum",
+  "screen.arcanum.spells": "Spells"
 }

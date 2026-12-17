@@ -14,8 +14,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Équipement de sorts du joueur (docs/DESIGN-SORTS.md §4) : 8 emplacements + le sort choisi.
- * v0.1 : tous les sorts sont connus, les 8 premiers enregistrés sont équipés (recalculé à chaque connexion,
+ * Équipement de sorts du joueur (docs/DESIGN-SORTS.md §4) : les sorts choisissables + le sort choisi.
+ * v0.1 : tous les sorts sont connus et équipés (ancienne limite de {@link #SIZE} retirée) (recalculé à chaque connexion,
  * donc pas sauvegardé). Synchronisé vers le client pour la molette et le HUD.
  */
 public record Loadout(List<Identifier> slots, int selected) {
@@ -30,8 +30,13 @@ public record Loadout(List<Identifier> slots, int selected) {
 		.initializer(Loadout::defaultLoadout)
 		.syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
+	/**
+	 * Tous les sorts enregistrés, sauf le sort de debug (demande de Tommy-Jean : tous choisissables dans l'écran des sorts).
+	 * La molette (accroupi) les parcourt tous.
+	 */
 	public static Loadout defaultLoadout() {
-		return new Loadout(SpellRegistry.all().stream().limit(SIZE).map(Spell::id).toList(), 0);
+		return new Loadout(SpellRegistry.all().stream().map(Spell::id)
+			.filter(id -> !id.getPath().equals("test")).toList(), 0);
 	}
 
 	public static Loadout of(Player player) {
