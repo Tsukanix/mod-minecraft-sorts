@@ -57,6 +57,21 @@ public abstract class Spell {
 	public void onSecondaryRelease(SpellContext ctx) {
 	}
 
+	/**
+	 * Sort « à contrôles » ({@link SpellContext#useControls()}) : clic droit appuyé pendant que le sort dure, après le
+	 * lancement (ex. Colosse spectral : garde). Vide par défaut.
+	 */
+	public void onUse(SpellContext ctx) {
+	}
+
+	/** Clic droit relâché après {@link #onUse}. Vide par défaut. */
+	public void onUseRelease(SpellContext ctx) {
+	}
+
+	/** Sort « à contrôles » : touche Q (jeter) avec le bâton (ex. Colosse spectral : souffle de feu). Vide par défaut. */
+	public void onAbility(SpellContext ctx) {
+	}
+
 	/** Relâchement (ou fin de préparation pour PRIMED). {@code ctx.charge()} est entre 0 et 1. */
 	public void onRelease(SpellContext ctx) {
 	}

@@ -28,6 +28,10 @@ public final class SpellContext {
 	boolean keepAlive;
 	boolean ended;
 	boolean cancelled;
+	/** Vague 8b : clic gauche, clic droit et Q vont au sort tant qu'il dure (voir {@link #useControls()}). */
+	boolean controls;
+	/** Clic droit maintenu après le lancement (sort à contrôles). */
+	boolean using;
 	java.util.function.Predicate<ServerPlayer> holdCondition;
 	private Object state;
 	private FxScope fx;
@@ -86,6 +90,24 @@ public final class SpellContext {
 	/** Nombre de ticks depuis le début du sort (continue après le relâchement). */
 	public int activeTicks() {
 		return activeTicks;
+	}
+
+	/**
+	 * Le sort prend les commandes tant qu'il dure, même après le relâchement : clic gauche = {@link Spell#onSecondary},
+	 * clic droit = {@link Spell#onUse} / {@link Spell#onUseRelease}, Q = {@link Spell#onAbility} (bâton en main). Le
+	 * client est prévenu par {@link SpellControls} ; Minecraft n'attaque, ne casse et ne jette plus rien avec le bâton.
+	 */
+	public void useControls() {
+		controls = true;
+	}
+
+	public boolean hasControls() {
+		return controls;
+	}
+
+	/** Clic droit maintenu après le lancement (sort à contrôles) ? */
+	public boolean isUsing() {
+		return using;
 	}
 
 	/** Le clic est-il encore maintenu ? */

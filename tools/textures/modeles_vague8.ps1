@@ -18,6 +18,10 @@ $script:els = New-Object System.Collections.Generic.List[string]
 # Un cube. $rot : @{o=@(x,y,z); x=..; y=..; z=..} (degrés). $uv : 'full' (la texture entière sur chaque face, pour les
 # plaques), 'prop' (proportionnel à la taille de la face : les motifs gardent leur taille). $faces : faces à garder.
 function Box($from, $to, [string]$tex, $rot = $null, [string]$uv = 'full', [string[]]$faces = @('north', 'south', 'east', 'west', 'up', 'down')) {
+	foreach ($c in @($from + $to)) {
+		# Le jeu refuse tout le modèle (texture manquante) si un coin sort de -16..32.
+		if ($c -lt -16 -or $c -gt 32) { throw "cube hors limites (-16..32) : from $(V $from) to $(V $to)" }
+	}
 	$dx = $to[0] - $from[0]; $dy = $to[1] - $from[1]; $dz = $to[2] - $from[2]
 	$fs = foreach ($f in $faces) {
 		switch ($f) {
@@ -29,6 +33,8 @@ function Box($from, $to, [string]$tex, $rot = $null, [string]$uv = 'full', [stri
 			$uw = [Math]::Min(16, [Math]::Max(1, $w)); $vh = [Math]::Min(16, [Math]::Max(1, $h))
 			$ou = [Math]::Abs(($from[0] * 3 + $from[2] * 5 + $from[1])) % (16 - $uw + 0.001)
 			$ov = [Math]::Abs(($from[1] * 7 + $from[2] * 3)) % (16 - $vh + 0.001)
+			# Jamais au-delà de 16 (16,001 suffit pour que le jeu refuse de cuire le modèle)
+			$ou = [Math]::Floor([Math]::Min($ou, 16 - $uw) * 8) / 8; $ov = [Math]::Floor([Math]::Min($ov, 16 - $vh) * 8) / 8
 			$uvs = V @($ou, $ov, ($ou + $uw), ($ov + $vh))
 		} else {
 			$uvs = '[0, 0, 16, 16]'
@@ -110,7 +116,7 @@ Pair @(4, 14.5, -16) @(6.5, 17, 3) 'horn' @{ o = @(5.25, 15.75, 2); x = 22; y = 
 Pair @(2, 12, -10) @(3.6, 13.6, 2) 'horn' @{ o = @(2.8, 12.8, 1.5); x = 10; y = -25 } # cornes secondaires
 Pair @(0, 7, 2) @(2, 8.6, 9) 'horn' @{ o = @(2, 7.8, 8); y = -35 }                    # collerette
 Pair @(0.5, 9.5, 1) @(2.2, 11, 8) 'horn' @{ o = @(2.2, 10.2, 7); y = -28; z = 15 }
-foreach ($zz in 0, -5, -10, -15) {                                                   # crinière
+foreach ($zz in 0, -4.5, -9, -13.5) {                                                   # crinière
 	Box @(7, 13.5, ($zz - 1.5)) @(9, 19.5, ($zz + 1)) 'horn' @{ o = @(8, 14, $zz); x = -28 }
 }
 Pair @(1.5, 9, 22) @(2.3, 9.8, 32) 'horn' @{ o = @(2, 9.4, 22); y = -28; x = 10 }     # barbillons
@@ -230,6 +236,80 @@ Model 'colossus_sword' @{ sword = 'spectral_sword'; armor = 'spectral_armor'; bo
 Box @(-8, -8, 7.2) @(24, 24, 8.8) 'shield' $null 'full' @('north', 'south')
 Box @(4, 4, 6.2) @(12, 12, 7.2) 'armor'                                                # poignée (dos)
 Model 'colossus_shield' @{ shield = 'spectral_shield'; armor = 'spectral_armor' }
+
+
+# =====================================================================================================================
+# Colosse spectral, vague 8b : un géant aux proportions d'un personnage de Minecraft (×6 dans le sort : 12 blocs).
+# Chaque morceau tourne autour de son point d'attache, au centre (8, 8, 8) : haut du buste, bas de la tête, haut des
+# bras et des jambes. Le lanceur flotte dans la poitrine : le buste n'a que des coques qui contiennent son œil (vues de
+# l'intérieur, leurs faces ne sont pas dessinées), rien devant lui.
+# =====================================================================================================================
+$giant = @{ flesh = 'spectral_flesh'; aura = 'giant_aura'; armor = 'spectral_armor'; horn = 'spectral_horn'; eye = 'spectral_eye' }
+
+Box @(4, 8, 4) @(12, 16, 12) 'flesh'                                                    # crâne
+Box @(3.5, 7.5, 3.5) @(12.5, 16.5, 12.5) 'aura'                                         # coque de flammes
+Pair @(4.7, 11.2, 12) @(7.3, 12.9, 12.85) 'eye'                                         # yeux (devant la coque)
+Box @(4.2, 12.9, 12) @(11.8, 14.1, 12.95) 'armor'                                         # arcade
+Box @(5, 8.4, 12) @(11, 10.6, 12.7) 'armor'                                              # mâchoire
+Box @(6, 9.1, 12.6) @(10, 9.9, 12.85) 'eye'                                             # gueule qui brûle
+Pair @(3.0, 8.6, 7.5) @(3.6, 12.4, 12.4) 'armor'                                        # joues
+Pair @(2.4, 12.6, 7) @(4, 14.6, 9) 'horn'                                               # cornes : base
+Pair @(1.6, 14.2, 7.3) @(2.9, 19.5, 8.7) 'horn' @{ o = @(2.25, 14.6, 8); z = 18 }       # cornes : pointe
+Box @(7.3, 16, 4.5) @(8.7, 18.4, 11.5) 'armor'                                          # crête
+Model 'giant_head' $giant
+
+Box @(4, -4, 6) @(12, 8, 10) 'flesh'                                                    # buste
+Box @(3.5, -4.5, 5.5) @(12.5, 8.5, 10.5) 'aura'                                         # coque de flammes
+Box @(4.5, -2.5, 4.7) @(11.5, 7, 5.5) 'armor'                                           # dossière
+foreach ($yy in -1.5, 1.5, 4.5) { Box @(7.2, $yy, 4.1) @(8.8, ($yy + 1.8), 4.7) 'horn' } # épine dorsale
+Box @(3, 7, 5) @(13, 9.2, 11) 'armor'                                                   # col
+Model 'giant_body' $giant
+
+Box @(6, -4, 6) @(10, 8, 10) 'flesh'                                                    # bras
+Box @(5.6, -4.4, 5.6) @(10.4, 8.4, 10.4) 'aura'                                         # coque de flammes
+Box @(5, 4.5, 5) @(11, 9.2, 11) 'armor'                                                 # épaulière
+Box @(7.2, 9.2, 7.2) @(8.8, 11.4, 8.8) 'horn'                                           # pointe d'épaule
+Box @(5.4, -4.6, 5.4) @(10.6, -0.4, 10.6) 'armor'                                       # gantelet
+Box @(6.2, -5.2, 6.2) @(9.8, -4.6, 9.8) 'flesh'                                         # poing
+Model 'giant_arm' $giant
+
+Box @(6, -4, 6) @(10, 8, 10) 'flesh'                                                    # jambe
+Box @(5.6, -4.4, 5.6) @(10.4, 8.4, 10.4) 'aura'                                         # coque de flammes
+Box @(5.8, 0, 10.2) @(10.2, 3.2, 11) 'armor'                                            # genouillère
+Box @(5.4, -4.6, 5.4) @(10.6, -1, 11.4) 'armor'                                         # botte
+Box @(7.2, 1, 10.9) @(8.8, 2.2, 11.6) 'horn'                                            # pointe du genou
+Model 'giant_leg' $giant
+
+# Épée du géant (lame vers +Y, poignée au centre, lame de 18 px).
+Box @(7, 3, 7) @(9, 12, 9) 'bone' $null 'prop'                                          # poignée
+Box @(6.3, 1.5, 6.3) @(9.7, 3, 9.7) 'armor'                                             # pommeau
+Box @(2, 12, 6.2) @(14, 14, 9.8) 'armor'                                                # garde
+Pair @(0.6, 12.4, 6.7) @(2.4, 16, 9.3) 'horn' @{ o = @(2.4, 13, 8); z = 25 }            # quillons
+Box @(7, 12.3, 9.8) @(9, 13.7, 10.3) 'eye'                                              # gemme
+Box @(5.6, 14, 7.25) @(10.4, 28, 8.75) 'sword'                                          # lame
+Box @(6.4, 28, 7.35) @(9.6, 30.5, 8.65) 'sword'
+Box @(7.3, 30.5, 7.45) @(8.7, 32, 8.55) 'sword'                                         # pointe
+Box @(7.6, 15, 8.75) @(8.4, 27, 8.9) 'eye'                                              # gorge lumineuse
+Box @(7.6, 15, 7.1) @(8.4, 27, 7.25) 'eye'
+Model 'giant_sword' @{ sword = 'spectral_sword'; armor = 'spectral_armor'; bone = 'spectral_bone'; horn = 'spectral_horn'; eye = 'spectral_eye' }
+
+
+# =====================================================================================================================
+# Lune volée (vague 8b) : pilier de glace qui tombe, pointe en bas (centre au milieu, ×4,5 dans le sort : ~12 blocs).
+# Glace translucide (ice_crystal) autour d'un cœur lumineux (ice_core) ; deux prismes croisés font un octogone.
+# =====================================================================================================================
+Box @(6.6, -12, 6.6) @(9.4, 28, 9.4) 'core'                                             # cœur
+Box @(3, -10, 3) @(13, 26, 13) 'ice'                                                    # prisme
+Box @(3.4, -10, 3.4) @(12.6, 26, 12.6) 'ice' @{ o = @(8, 8, 8); y = 45 }                # prisme tourné (octogone)
+Box @(4.5, -14, 4.5) @(11.5, -10, 11.5) 'ice' @{ o = @(8, 8, 8); y = 22 }               # pointe
+Box @(6.3, -16, 6.3) @(9.7, -14, 9.7) 'ice'
+Box @(4, 26, 4) @(9, 31, 9) 'ice' @{ o = @(6.5, 26, 6.5); y = 20; x = -8 }              # couronne d'éclats
+Box @(8, 26, 6) @(12.5, 29.5, 11) 'ice' @{ o = @(10, 26, 8.5); y = -15; z = -10 }
+Box @(6, 26, 9) @(10, 32, 12.5) 'ice' @{ o = @(8, 26, 10.5); x = 9 }
+Pair @(0.6, 3, 6) @(3.4, 14, 10) 'ice' @{ o = @(3.4, 8.5, 8); z = -14 }                 # éclats sur les flancs
+Box @(6, 12, 0.4) @(10, 22, 3.2) 'ice' @{ o = @(8, 17, 3.2); x = 12 }
+Box @(6, 0, 12.8) @(10, 9, 15.6) 'ice' @{ o = @(8, 4.5, 12.8); x = -12 }
+Model 'ice_pillar' @{ ice = 'ice_crystal'; core = 'ice_core' }
 
 # =====================================================================================================================
 # Foreuse titan : notre mecha (avant = +Z, pieds à y = -16, ~4 blocs à l'échelle 1,35). +X = sa gauche (poing) ;

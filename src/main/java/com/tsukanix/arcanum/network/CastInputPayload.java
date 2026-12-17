@@ -9,7 +9,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Client → serveur : une entrée du bâton (docs/DESIGN-SORTS.md §2.2). Le serveur décide de tout le reste. */
 public record CastInputPayload(Action action) implements CustomPacketPayload {
-	public enum Action { PRESS, RELEASE, CANCEL, SECONDARY, SECONDARY_RELEASE }
+	/** ABILITY = touche Q (jeter) avec le bâton, quand le serveur l'a demandée (SpellControls). Toujours à la fin (ordinal). */
+	public enum Action { PRESS, RELEASE, CANCEL, SECONDARY, SECONDARY_RELEASE, ABILITY }
 
 	public static final CustomPacketPayload.Type<CastInputPayload> TYPE = new CustomPacketPayload.Type<>(Arcanum.id("cast_input"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, CastInputPayload> CODEC = ByteBufCodecs.VAR_INT.map(
