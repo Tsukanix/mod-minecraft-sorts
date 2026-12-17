@@ -256,7 +256,7 @@ public class StarSigilsSpell extends Spell {
 
 			if (hit != null) {
 				ctx.damage(hit, DAMAGE);
-				hit.invulnerableTime = 0; // les 5 étoiles doivent toutes toucher
+				hit.setInvulnerableTime(0); // les 5 étoiles doivent toutes toucher
 				burst(ctx, hit.getBoundingBox().getCenter(), null);
 				star.done = true;
 			} else if (blockHit.getType() != HitResult.Type.MISS) {

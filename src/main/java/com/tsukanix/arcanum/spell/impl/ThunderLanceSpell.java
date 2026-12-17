@@ -21,7 +21,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -187,7 +187,7 @@ public class ThunderLanceSpell extends Spell {
 
 		if (target != null) {
 			ctx.damage(target, LANCE_DAMAGE);
-			target.invulnerableTime = 0; // la foudre frappe juste après
+			target.setInvulnerableTime(0); // la foudre frappe juste après
 			plant(ctx, s, target.getBoundingBox().getCenter());
 			return;
 		}
@@ -239,7 +239,7 @@ public class ThunderLanceSpell extends Spell {
 		}
 		Vec3 ground = first ? s.pos : groundBelow(level, along);
 
-		LightningBolt bolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
+		LightningBolt bolt = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
 		bolt.snapTo(ground);
 		bolt.setVisualOnly(true);
 		bolt.setCause(caster);
@@ -258,7 +258,7 @@ public class ThunderLanceSpell extends Spell {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(ground, ground).inflate(BOLT_RADIUS, 4, BOLT_RADIUS),
 				e -> ctx.canAffect(e) && horizontalDistSqr(e.position(), ground) <= BOLT_RADIUS * BOLT_RADIUS)) {
 			ctx.damage(e, BOLT_DAMAGE);
-			e.invulnerableTime = 0; // chaque éclair compte, même 5 ticks après le précédent
+			e.setInvulnerableTime(0); // chaque éclair compte, même 5 ticks après le précédent
 			e.igniteForSeconds(5F);
 		}
 		scorch(ctx, BlockPos.containing(ground));
