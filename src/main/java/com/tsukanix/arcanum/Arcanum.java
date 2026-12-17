@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum;
 
 import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.Spells;
@@ -26,6 +27,7 @@ public class Arcanum implements ModInitializer {
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
 
+		Mana.init();
 		Spells.init();
 		ModItems.init();
 		StarterBooks.init();

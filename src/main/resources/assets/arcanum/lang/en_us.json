@@ -74,5 +74,8 @@
   "gui.arcanum.grimoire": "Grimoire",
   "spell.arcanum.test.desc": "Particles and a message, to check that spells work.",
   "commands.arcanum.unknown_spell": "Unknown spell: %s",
-  "commands.arcanum.cast_failed": "Cannot cast %s (spell already active or on cooldown)"
+  "commands.arcanum.cast_failed": "Cannot cast %s (spell already active or on cooldown)",
+  "commands.arcanum.mana.show": "Mana: %s / %s %s",
+  "commands.arcanum.mana.infinite_on": "Infinite mana: on",
+  "commands.arcanum.mana.infinite_off": "Infinite mana: off"
 }

@@ -1,6 +1,9 @@
 package com.tsukanix.arcanum;
 
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.mana.ManaData;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellRegistry;
@@ -27,7 +30,34 @@ public final class ArcanumCommands {
 				.then(Commands.literal("cast")
 					.then(Commands.argument("spell", IdentifierArgument.id())
 						.suggests((c, b) -> SuggestionContext.suggestResource(SpellRegistry.all().stream().map(Spell::id), b))
-						.executes(c -> cast(c.getSource(), IdentifierArgument.getId(c, "spell")))))));
+						.executes(c -> cast(c.getSource(), IdentifierArgument.getId(c, "spell")))))
+				.then(Commands.literal("mana")
+					.executes(c -> showMana(c.getSource()))
+					.then(Commands.literal("set")
+						.then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+							.executes(c -> setMana(c.getSource(), FloatArgumentType.getFloat(c, "amount")))))
+					.then(Commands.literal("infinite")
+						.executes(c -> toggleInfinite(c.getSource()))))));
+	}
+
+	private static int showMana(CommandSourceStack source) throws CommandSyntaxException {
+		ManaData data = Mana.get(source.getPlayerOrException());
+		source.sendSuccess(() -> Component.translatable("commands.arcanum.mana.show",
+			Math.round(data.current()), Math.round(data.max()), data.infinite() ? "∞" : ""), false);
+		return Math.round(data.current());
+	}
+
+	private static int setMana(CommandSourceStack source, float amount) throws CommandSyntaxException {
+		Mana.set(source.getPlayerOrException(), amount);
+		return showMana(source);
+	}
+
+	private static int toggleInfinite(CommandSourceStack source) throws CommandSyntaxException {
+		ServerPlayer player = source.getPlayerOrException();
+		boolean infinite = !Mana.get(player).infinite();
+		Mana.setInfinite(player, infinite);
+		source.sendSuccess(() -> Component.translatable(infinite ? "commands.arcanum.mana.infinite_on" : "commands.arcanum.mana.infinite_off"), false);
+		return 1;
 	}
 
 	private static int cast(CommandSourceStack source, Identifier id) throws CommandSyntaxException {

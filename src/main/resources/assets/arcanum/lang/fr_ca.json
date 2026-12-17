@@ -74,5 +74,8 @@
   "gui.arcanum.grimoire": "Grimoire",
   "spell.arcanum.test.desc": "Des particules et un message, pour vérifier que les sorts marchent.",
   "commands.arcanum.unknown_spell": "Sort inconnu : %s",
-  "commands.arcanum.cast_failed": "Impossible de lancer %s (sort déjà actif ou en recharge)"
+  "commands.arcanum.cast_failed": "Impossible de lancer %s (sort déjà actif ou en recharge)",
+  "commands.arcanum.mana.show": "Mana : %s / %s %s",
+  "commands.arcanum.mana.infinite_on": "Mana infinie : activée",
+  "commands.arcanum.mana.infinite_off": "Mana infinie : désactivée"
 }
