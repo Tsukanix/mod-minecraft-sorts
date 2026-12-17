@@ -100,7 +100,8 @@ public final class SpellSelectScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g) {
-		extractBackground(g);
+		// Pas d'extractBackground ici : Screen l'appelle déjà avant extractRenderState (flou),
+		// un 2e appel plante le jeu (« Can only blur once per frame »).
 		super.extractRenderState(g);
 		int top = buttons.isEmpty() ? height / 2 : buttons.get(0).getY();
 		g.centeredText(font, title, width / 2, top - 16, 0xFFFFFFFF);
