@@ -33,7 +33,7 @@
   "spell.arcanum.stasis.desc": "Appui bref : tout se fige autour de vous. Maintien : rembobine ce que les sorts ont détruit.",
   "item.arcanum.stasis_book": "Livre de sort : Stase",
   "spell.arcanum.rift": "Faille",
-  "spell.arcanum.rift.desc": "Figez le temps et tracez jusqu'à trois lignes au clic gauche. Relâchez pour tout trancher.",
+  "spell.arcanum.rift.desc": "Figez le temps et tracez jusqu'à trois traits du regard (clic gauche maintenu). Relâchez pour tout trancher jusqu'à 100 blocs.",
   "item.arcanum.rift_book": "Livre de sort : Faille",
   "spell.arcanum.blade_dome": "Dôme des lames",
   "spell.arcanum.blade_dome.desc": "Élevez un dôme rouge sombre qui tranche tout ce qu'il contient, encore et encore. Clic gauche : rythme rapide.",
