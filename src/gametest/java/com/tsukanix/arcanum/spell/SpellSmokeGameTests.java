@@ -28,6 +28,8 @@ public class SpellSmokeGameTests {
 		"starfall", "void_maw", "cyclone", "abyss_orb",
 		// Vague 3 (équipe T)
 		"stasis", "rift", "blade_dome", "plunge", "amass",
+		// Vague 3 (équipe J)
+		"scarlet_shot", "star_sigils", "thunder_lance", "apogee", "watchers",
 		// Ultime (équipe J)
 		"stolen_sun",
 		// Idées de Tommy-Jean (équipe J)
@@ -146,6 +148,33 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX)
 	public void goldenStream(GameTestHelper helper) {
 		run(helper, "golden_stream", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void scarletShot(GameTestHelper helper) {
+		run(helper, "scarlet_shot", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void starSigils(GameTestHelper helper) {
+		run(helper, "star_sigils", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void thunderLance(GameTestHelper helper) {
+		run(helper, "thunder_lance", -1, 30);
+	}
+
+	/** Visée vers le bas : le lanceur monte puis plonge dans sa propre zone, sans toucher les tests voisins. */
+	@GameTest(maxTicks = MAX)
+	public void apogee(GameTestHelper helper) {
+		run(helper, "apogee", -1, 90);
+	}
+
+	/** Maintien de 40 ticks : un écrasement pendant le maintien (à 30 ticks). */
+	@GameTest(maxTicks = MAX)
+	public void watchers(GameTestHelper helper) {
+		run(helper, "watchers", -1, 30);
 	}
 
 	/**

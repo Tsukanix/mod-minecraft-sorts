@@ -8,8 +8,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Version de test : à la première connexion dans un monde, le joueur reçoit un livre par sort.
- * Un tag sur le joueur évite de les redonner à chaque connexion.
+ * À la première connexion dans un monde, le joueur reçoit le bâton (demande de Tommy-Jean : plus de pile de livres ;
+ * le sort se choisit dans l'écran des sorts, touche R). Un tag sur le joueur évite de le redonner à chaque connexion.
+ * Les livres de test restent disponibles avec /arcanum books.
  */
 public final class StarterBooks {
 	private static final String GIVEN_TAG = Arcanum.MOD_ID + ".starter_books_given";
@@ -25,7 +26,8 @@ public final class StarterBooks {
 		if (player.entityTags().contains(GIVEN_TAG)) {
 			return;
 		}
-		giveAll(player);
+		player.getInventory().add(new ItemStack(ModItems.STAFF));
+		player.addTag(GIVEN_TAG);
 	}
 
 	/** Donne le bâton et un livre par sort (aussi utilisé par /arcanum books). */
