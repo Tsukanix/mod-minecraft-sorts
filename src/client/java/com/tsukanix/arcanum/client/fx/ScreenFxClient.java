@@ -14,16 +14,24 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 /**
- * Effets à l'écran reçus du serveur : secousse (appliquée à la caméra par CameraMixin), flash et bords assombris (HUD).
+ * Effets à l'écran reçus du serveur : secousse (appliquée à la caméra par CameraMixin), flash, bords assombris et voile (HUD).
+ *
+ * <p>Voile (vague 7) : il couvre l'écran au moins le temps demandé, puis tant que le jeu reconstruit l'affichage des
+ * blocs (file de compilation des sections non vide, ou vide depuis moins de {@link #VEIL_QUIET} ticks), au plus
+ * {@link #VEIL_MAX_WAIT} ticks de plus, puis il se lève en {@link #VEIL_FADE} ticks.
  * Réglage d'accessibilité : {@code config/arcanum-client.properties}, {@code screenEffects=1.0} (0 = coupés).
  */
 public final class ScreenFxClient {
 	private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("arcanum-client.properties");
 	private static float intensity = 1F;
+	static final int VEIL_QUIET = 10;
+	static final int VEIL_MAX_WAIT = 160;
+	static final int VEIL_FADE = 30;
 
 	private static float shakeDegrees;
 	private static int shakeLeft;
@@ -33,6 +41,12 @@ public final class ScreenFxClient {
 	private static float vignetteStrength;
 	private static int vignetteLeft;
 	private static int vignetteColor;
+	private static float veilAlpha;
+	private static float veilTarget;
+	private static int veilColor = 0xFFFFFF;
+	private static int veilHold;
+	private static int veilWait;
+	private static int veilQuiet;
 	private static int clock;
 
 	private ScreenFxClient() {
@@ -41,7 +55,7 @@ public final class ScreenFxClient {
 	public static void init() {
 		loadConfig();
 		ClientPlayNetworking.registerGlobalReceiver(ScreenFxPayload.TYPE, (payload, context) -> receive(payload));
-		ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
+		ClientTickEvents.END_CLIENT_TICK.register(ScreenFxClient::tick);
 		HudElementRegistry.addFirst(Arcanum.id("screen_fx"), ScreenFxClient::extract);
 	}
 
@@ -66,13 +80,21 @@ public final class ScreenFxClient {
 				vignetteColor = p.color();
 				vignetteLeft = Math.max(vignetteLeft, p.ticks());
 			}
+			case ScreenFxPayload.VEIL -> {
+				veilTarget = Math.min(0.97F, Math.max(veilTarget, s));
+				veilColor = p.color();
+				veilHold = Math.max(veilHold, p.ticks());
+				veilWait = 0;
+				veilQuiet = 0;
+			}
 			default -> {
 			}
 		}
 	}
 
-	private static void tick() {
+	private static void tick(Minecraft client) {
 		clock++;
+		tickVeil(client);
 		if (shakeLeft > 0) {
 			shakeLeft--;
 		}
@@ -81,6 +103,31 @@ public final class ScreenFxClient {
 			vignetteLeft--;
 		} else {
 			vignetteStrength = Math.max(0F, vignetteStrength - 0.05F);
+		}
+	}
+
+	/** Le voile tient tant que le jeu reconstruit l'affichage des blocs, puis se lève. */
+	private static void tickVeil(Minecraft client) {
+		if (veilTarget <= 0F) {
+			return;
+		}
+		boolean queueEmpty = client.levelRenderer == null || client.levelRenderer.hasRenderedAllSections();
+		veilQuiet = queueEmpty ? veilQuiet + 1 : 0;
+		boolean hold = veilHold > 0;
+		if (hold) {
+			veilHold--;
+		} else if (veilQuiet < VEIL_QUIET && veilWait < VEIL_MAX_WAIT) {
+			veilWait++;
+			hold = true; // les blocs ne sont pas encore tous affichés
+		}
+		if (hold) {
+			veilAlpha = Math.min(veilTarget, veilAlpha + 0.34F);
+			return;
+		}
+		veilAlpha -= veilTarget / VEIL_FADE;
+		if (veilAlpha <= 0F) {
+			veilAlpha = 0F;
+			veilTarget = 0F;
 		}
 	}
 
@@ -122,6 +169,9 @@ public final class ScreenFxClient {
 				g.fill(dx, dy + sy, dx + sx, h - dy - sy, col); // gauche
 				g.fill(w - dx - sx, dy + sy, w - dx, h - dy - sy, col); // droite
 			}
+		}
+		if (veilAlpha > 0.01F) {
+			g.fill(0, 0, w, h, ((int) (veilAlpha * 255) << 24) | (veilColor & 0xFFFFFF));
 		}
 		if (flashAlpha > 0.01F) {
 			g.fill(0, 0, w, h, ((int) (flashAlpha * 255) << 24) | (flashColor & 0xFFFFFF));

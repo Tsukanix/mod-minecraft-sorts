@@ -15,6 +15,7 @@ import com.tsukanix.arcanum.spell.impl.VoidMawSpell;
 import com.tsukanix.arcanum.spell.impl.EmberSpell;
 import com.tsukanix.arcanum.spell.impl.GustSpell;
 import com.tsukanix.arcanum.spell.impl.RimeSpell;
+import com.tsukanix.arcanum.spell.impl.SingularitySpell;
 import com.tsukanix.arcanum.spell.impl.StolenSunSpell;
 import com.tsukanix.arcanum.spell.impl.TestSpell;
 import com.tsukanix.arcanum.spell.impl.ScarletShotSpell;
@@ -54,6 +55,8 @@ public final class Spells {
 	public static final Spell BLADE_DOME = SpellRegistry.register(new BladeDomeSpell());
 	public static final Spell PLUNGE = SpellRegistry.register(new PlungeSpell());
 	public static final Spell AMASS = SpellRegistry.register(new AmassSpell());
+	// Vague 7 (#51) : le grand trou noir
+	public static final Spell SINGULARITY = SpellRegistry.register(new SingularitySpell());
 
 	// Ultime : idée de Tommy-Jean (équipe J)
 	public static final Spell STOLEN_SUN = SpellRegistry.register(new StolenSunSpell());

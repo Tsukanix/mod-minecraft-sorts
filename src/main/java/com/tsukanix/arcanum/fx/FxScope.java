@@ -100,6 +100,17 @@ public final class FxScope {
 		return register(new SpectralBlade(level, this, center, pointing, scale, color));
 	}
 
+	/**
+	 * Trou noir vu de face ({@link BlackHoleDisc}, vague 7) : disque noir de rayon {@code radius} et deux anneaux de lumière,
+	 * toujours tournés vers chaque joueur. null si le plafond d'effets est atteint.
+	 */
+	public BlackHoleDisc blackHole(Vec3 center, float radius, int color) {
+		if (closed || !Fx.canSpawn(this, BlackHoleDisc.LAYERS)) {
+			return null;
+		}
+		return register(new BlackHoleDisc(level, this, center, radius, color));
+	}
+
 	// ---------- Cycle de vie ----------
 
 	private <T extends FxObject> T register(T fx) {

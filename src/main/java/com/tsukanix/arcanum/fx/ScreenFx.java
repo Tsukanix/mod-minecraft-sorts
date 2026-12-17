@@ -31,6 +31,22 @@ public final class ScreenFx {
 		send(level, at, radius, ScreenFxPayload.VIGNETTE, strength, color, ticks);
 	}
 
+	/**
+	 * Voile de lumière plein écran (vague 7, Soleil volé) : il couvre l'écran au moins {@code ticks}, puis reste tant que
+	 * le jeu du joueur reconstruit l'affichage des blocs (gros cratère), et se lève doucement. Le renvoyer le prolonge.
+	 * Pleine force jusqu'à la moitié de {@code radius}, puis de moins en moins (30 % au bord).
+	 */
+	public static void veil(ServerLevel level, Vec3 at, double radius, float strength, int color, int ticks) {
+		for (ServerPlayer player : level.players()) {
+			double d = player.position().distanceTo(at);
+			if (d > radius || !ServerPlayNetworking.canSend(player, ScreenFxPayload.TYPE)) {
+				continue;
+			}
+			float k = d <= radius / 2 ? 1F : (float) (1.0 - 0.7 * (d - radius / 2) / (radius / 2));
+			ServerPlayNetworking.send(player, new ScreenFxPayload(ScreenFxPayload.VEIL, strength * k, color & 0xFFFFFF, ticks));
+		}
+	}
+
 	private static void send(ServerLevel level, Vec3 at, double radius, int kind, float strength, int color, int ticks) {
 		for (ServerPlayer player : level.players()) {
 			double d = player.position().distanceTo(at);

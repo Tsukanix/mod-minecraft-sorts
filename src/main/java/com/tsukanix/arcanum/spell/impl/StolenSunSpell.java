@@ -33,6 +33,10 @@ import net.minecraft.world.phys.Vec3;
  * Face au soleil pendant 1,5 s : on l'arrache du ciel. Au relâchement on le jette ; à l'impact, onde de choc en
  * sphère qui grandit, cratère de rayon 68 (≈ 5000 TNT) creusé d'un seul coup, et il fait nuit tout de suite.
  * Vague 5 (docs/PROMPT-SPECTACLE.md) : charge 1,5 s, vol 5 s max plus rapide, recharge 20 s.
+ *
+ * <p>Vague 7 (docs/PROMPT-VAGUE7.md) : à l'impact, un <b>voile de lumière</b> couvre l'écran des joueurs proches pendant
+ * au moins {@link #VEIL_TICKS} ticks, et reste tant que leur jeu reconstruit l'affichage des blocs du cratère (voir
+ * ScreenFxClient). Quand il se lève, il fait nuit, et l'onde de choc et le champignon (plus lents, plus longs) se jouent.
  */
 public class StolenSunSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(100, 100, 30, 30, 400, 160);
@@ -45,16 +49,20 @@ public class StolenSunSpell extends Spell {
 	static final float CORE_DAMAGE = 400.0F;
 	static final long MIDNIGHT = 18000L;
 	/** Onde de choc visible : vitesse d'ouverture (blocs par tick) jusqu'à {@link #SHOCK_RADIUS}. */
-	static final double WAVE_SPEED = 3.4;
+	static final double WAVE_SPEED = 2.4;
 	/** Sphère de choc : vitesse d'ouverture (blocs par tick) et points au plus par tick. */
-	static final double SPHERE_SPEED = 2.6;
+	static final double SPHERE_SPEED = 1.8;
 	static final int SPHERE_POINTS = 140;
 	/** Disque du soleil (vague 6) : distance au lanceur et rayon final (≈ 70° de demi-angle : tout l'écran). */
 	static final double DISC_DISTANCE = 90.0;
 	static final float DISC_MAX_RADIUS = 260F;
 	static final int DISC_COLOR = 0xFFF0C8;
 	/** Durée du champignon de fumée après l'impact (ticks). */
-	static final int CLOUD_TICKS = 160;
+	static final int CLOUD_TICKS = 220;
+	/** Voile de lumière à l'impact (vague 7) : durée minimale côté serveur, couleur, portée. */
+	static final int VEIL_TICKS = 40;
+	static final int VEIL_COLOR = 0xFFF4D6;
+	static final double VEIL_RADIUS = SHOCK_RADIUS * 3;
 	static final double CLOUD_HEIGHT = 70.0;
 
 	public StolenSunSpell() {
@@ -88,6 +96,8 @@ public class StolenSunSpell extends Spell {
 		MagicCircle sun;
 		Vec3 impact;
 		int afterTicks;
+		/** Ticks de voile écoulés depuis l'impact (vague 7). */
+		int veilTicks;
 	}
 
 	// ------------------------------------------------------------------ le soleil dans le ciel
@@ -323,11 +333,29 @@ public class StolenSunSpell extends Spell {
 			SpellFx.push(e, new Vec3(out.x * (0.5 + 3.0 * falloff), 0.6 + 1.5 * falloff, out.z * (0.5 + 3.0 * falloff)));
 		}
 
+		// Vague 7 : le voile part avant le creusement (le paquet est envoyé tout de suite, même si le serveur peine ensuite).
+		ScreenFx.veil(level, at, VEIL_RADIUS, 1F, VEIL_COLOR, VEIL_TICKS);
 		carveAll(ctx, level, st.center);
 	}
 
-	/** Après l'impact : il ne reste que la mise en scène (le cratère est déjà creusé). */
+	/**
+	 * Après l'impact : il ne reste que la mise en scène (le cratère est déjà creusé). D'abord le voile (vague 7), renvoyé
+	 * tous les 5 ticks : ces envois partent après les blocs changés, donc le jeu de chaque joueur garde le voile jusqu'à
+	 * avoir reçu et affiché tout le cratère. Puis l'onde de choc et le champignon.
+	 */
 	private void tickCrater(SpellContext ctx, State st) {
+		if (st.veilTicks < VEIL_TICKS) {
+			ServerLevel level = ctx.level();
+			if (st.veilTicks % 5 == 0) {
+				ScreenFx.veil(level, st.impact, VEIL_RADIUS, 1F, VEIL_COLOR, 8);
+				ScreenFx.shake(level, st.impact, SHOCK_RADIUS * 2, 1.2F, 8);
+			}
+			if (st.veilTicks % 10 == 0) {
+				SpellFx.sound(level, st.impact, "entity.warden.sonic_boom", 10.0F, 0.3F + st.veilTicks * 0.004F);
+			}
+			st.veilTicks++;
+			return;
+		}
 		stageAftermath(ctx, st);
 		if (st.afterTicks >= CLOUD_TICKS) {
 			ctx.end();
