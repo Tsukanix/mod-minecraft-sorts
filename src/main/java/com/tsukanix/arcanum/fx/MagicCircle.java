@@ -64,7 +64,9 @@ public final class MagicCircle extends FxObject {
 		// Idées de Tommy-Jean, et le disque du soleil qui grandit (vague 6)
 		"annihilation", "golden_stream", "sun_disc",
 		// Vague 8 : éclairs, croissants, engrenage
-		"thunder_dragon", "spectral_colossus", "titan_drill");
+		"thunder_dragon", "spectral_colossus", "titan_drill",
+		// Vague 8b : la lune volée (croissants et flocons) et son disque qui couvre le ciel
+		"stolen_moon", "moon_disc");
 
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;

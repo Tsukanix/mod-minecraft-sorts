@@ -37,7 +37,7 @@ public class SpellSmokeGameTests {
 		// Idées de Tommy-Jean (équipe J)
 		"annihilation", "golden_stream",
 		// Vague 8 (équipe T)
-		"thunder_dragon", "spectral_colossus", "titan_drill");
+		"thunder_dragon", "spectral_colossus", "titan_drill", "stolen_moon");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -223,6 +223,20 @@ public class SpellSmokeGameTests {
 	}
 
 	private static void run(GameTestHelper helper, String path, int hold, float pitch, float secondPitch, int[] clicks) {
+		run(helper, path, hold, pitch, secondPitch, clicks, LINGER, null);
+	}
+
+	/**
+	 * Sort piloté pas à pas : {@code script} reçoit le joueur et le numéro du tick (clics, clic droit, touche Q…) ;
+	 * {@code linger} : temps laissé au sort pour finir après le relâchement.
+	 */
+	static void scripted(GameTestHelper helper, String path, int hold, float pitch, int linger,
+			java.util.function.ObjIntConsumer<ServerPlayer> script) {
+		run(helper, path, hold, pitch, pitch, new int[0], linger, script);
+	}
+
+	private static void run(GameTestHelper helper, String path, int hold, float pitch, float secondPitch, int[] clicks, int linger,
+			java.util.function.ObjIntConsumer<ServerPlayer> script) {
 		Spell spell = SpellRegistry.get(Arcanum.id(path));
 		helper.assertTrue(spell != null, "Sort introuvable : arcanum:" + path);
 		GameTestSupport.floor(helper);
@@ -257,6 +271,9 @@ public class SpellSmokeGameTests {
 			if (tick[0] == holdTicks) {
 				SpellCaster.release(player, false);
 			}
+			if (script != null) {
+				script.accept(player, tick[0]);
+			}
 			if (SpellCaster.errorCount(spell.id()) != errorsBefore) {
 				done[0] = true;
 				GameTestSupport.remove(helper, player);
@@ -283,10 +300,10 @@ public class SpellSmokeGameTests {
 						helper.succeed();
 					}
 				}
-			} else if (tick[0] > holdTicks + LINGER) {
+			} else if (tick[0] > holdTicks + linger) {
 				done[0] = true;
 				GameTestSupport.remove(helper, player);
-				helper.fail("Le sort " + path + " ne se termine pas " + LINGER + " ticks après le relâchement");
+				helper.fail("Le sort " + path + " ne se termine pas " + linger + " ticks après le relâchement");
 			}
 		});
 	}
@@ -299,16 +316,52 @@ public class SpellSmokeGameTests {
 		run(helper, "thunder_dragon", -1, 90);
 	}
 
-	/** Maintenu jusqu'au niveau 3, avec des clics gauches au niveau 1 (rien), 2 (coups de poing) et 3 (coup d'épée). */
-	@GameTest(maxTicks = MAX)
+	/**
+	 * Les 30 s complètes : deux coups d'épée, la garde (clic droit maintenu puis relâché), deux souffles de feu (Q), puis
+	 * la fin naturelle (le joueur doit retrouver ses capacités : plus de vol).
+	 */
+	@GameTest(maxTicks = 900)
 	public void spectralColossus(GameTestHelper helper) {
-		run(helper, "spectral_colossus", 175, 0, 10, 70, 95, 150);
+		scripted(helper, "spectral_colossus", 5, 0, 700, (player, t) -> {
+			switch (t) {
+				case 30, 60 -> SpellCaster.secondary(player);
+				case 80 -> helper.assertTrue(SpellCaster.use(player), "La garde du colosse est refusée");
+				case 110 -> SpellCaster.release(player, false);
+				case 120, 200 -> SpellCaster.ability(player);
+				default -> {
+				}
+			}
+			if (t > 10 && !SpellCaster.isActive(player) && !player.isCreative()) {
+				helper.assertFalse(player.getAbilities().mayfly, "Le colosse fini laisse le joueur voler");
+			}
+		});
 	}
 
-	/** Le tunnel part vers le bas (40° au plus) : à part, comme la tornade, car il creuse 30 blocs. */
+	/** La perceuse géante part vers le bas (40° au plus) : à part, comme la tornade, car elle creuse un énorme entonnoir. */
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void titanDrill(GameTestHelper helper) {
 		run(helper, "titan_drill", 5, 90);
+	}
+
+	/**
+	 * Regard droit vers le haut : la nuit tombe, la lune (au zénith à minuit) est arrachée puis jetée vers le ciel ;
+	 * l'impact a lieu en l'air (donc pas de glace au sol ici). Le lanceur doit avoir Pas lunaire, et Q fait tomber deux
+	 * piliers de glace. À part : la nuit tombe pour tout le monde et l'onde de froid porte loin.
+	 */
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void stolenMoon(GameTestHelper helper) {
+		boolean[] stride = {false};
+		scripted(helper, "stolen_moon", -1, -90, LINGER, (player, t) -> {
+			if (!stride[0] && player.hasEffect(com.tsukanix.arcanum.effect.ArcanumEffects.MOON_STRIDE)) {
+				stride[0] = true;
+				SpellCaster.ability(player);
+			} else if (stride[0] && t % 20 == 0) {
+				SpellCaster.ability(player);
+			}
+			if (t > 50 && !SpellCaster.isActive(player)) {
+				helper.assertTrue(stride[0], "La Lune volée n'a pas donné Pas lunaire");
+			}
+		});
 	}
 	/** Des blocs qui tombent (lancés par un sort) près du test ? */
 	private static boolean blocksInFlight(GameTestHelper helper) {

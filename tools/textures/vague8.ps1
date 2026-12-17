@@ -443,6 +443,25 @@ public static class T {
 		return im;
 	}
 	/** Chair de flammes (128 x 128) : intérieur sombre translucide, langues de flammes violettes qui montent. */
+	/** Coque de flammes du géant (64 x 64, translucide) : langues de feu violettes qui montent, voile plus clair. */
+	public static Img GiantAura() {
+		Img im = new Img(64, 64);
+		for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
+			double n = Fbm(x / 9.0, y / 15.0, 11, 211, 4);
+			double tongue = Math.Sin(x / 64.0 * Math.PI * 8 + n * 7 + y / 64.0 * 2) * 0.5 + 0.5;
+			double v = tongue * 0.55 + n * 0.65 - y / 63.0 * 0.2;
+			int c; double a;
+			if (v > 0.95) { c = 0xF6EEFF; a = 0.75; }
+			else if (v > 0.82) { c = 0xE6D2FF; a = 0.55; }
+			else if (v > 0.66) { c = 0xB57BFF; a = 0.38; }
+			else if (v > 0.5) { c = 0x8A3FD6; a = 0.24; }
+			else { c = 0x5A1F9A; a = 0.12; }
+			im.Set(x, y, c, a);
+		}
+		for (int i = 0; i < 64; i++) { im.Blend(i, 0, 0xE6D2FF, 0.5); im.Blend(i, 63, 0xE6D2FF, 0.5); im.Blend(0, i, 0xE6D2FF, 0.5); im.Blend(63, i, 0xE6D2FF, 0.5); }
+		return im;
+	}
+
 	public static Img SpectralFlesh() {
 		Img im = new Img(128, 128);
 		for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) {
@@ -711,6 +730,7 @@ Save-Img ([T]::KatanaGrip()) "$fx\katana_grip.png"
 Save-Img ([T]::BurnMark()) "$fx\burn_mark.png"
 Save-Img ([T]::SpectralBone()) "$fx\spectral_bone.png"
 Save-Img ([T]::SpectralFlesh()) "$fx\spectral_flesh.png"
+Save-Img ([T]::GiantAura()) "$fx\giant_aura.png"
 Save-Img ([T]::SpectralEye()) "$fx\spectral_eye.png"
 Save-Img ([T]::SpectralArmor()) "$fx\spectral_armor.png"
 Save-Img ([T]::SpectralHorn()) "$fx\spectral_horn.png"

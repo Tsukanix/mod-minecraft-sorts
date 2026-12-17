@@ -162,7 +162,22 @@ public final class SpellCaster {
 	/** Relâchement. {@code cancel} = changement d'objet en main. */
 	public static void release(ServerPlayer player, boolean cancel) {
 		SpellContext ctx = ACTIVE.get(player.getUUID());
-		if (ctx == null || !ctx.held) {
+		if (ctx == null) {
+			return;
+		}
+		if (!ctx.held) {
+			// Sort à contrôles : fin du clic droit maintenu après le lancement (garde du Colosse).
+			if (ctx.using) {
+				ctx.using = false;
+				try {
+					ctx.spell().onUseRelease(ctx);
+					if (ctx.ended) {
+						finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
+					}
+				} catch (RuntimeException e) {
+					crash(ctx, "onUseRelease", e);
+				}
+			}
 			return;
 		}
 		ctx.held = false;
@@ -194,6 +209,44 @@ public final class SpellCaster {
 		} catch (RuntimeException e) {
 			crash(ctx, "onRelease", e);
 		}
+	}
+
+	/**
+	 * Clic droit pendant un sort déjà lancé. Seuls les sorts à contrôles ({@link SpellContext#useControls()}) le
+	 * reçoivent ; retourne true si un sort l'a pris (le clic ne lance alors rien d'autre).
+	 */
+	public static boolean use(ServerPlayer player) {
+		SpellContext ctx = ACTIVE.get(player.getUUID());
+		if (ctx == null || ctx.held || !ctx.controls) {
+			return ctx != null;
+		}
+		ctx.using = true;
+		try {
+			ctx.spell().onUse(ctx);
+			if (ctx.ended) {
+				finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
+			}
+		} catch (RuntimeException e) {
+			crash(ctx, "onUse", e);
+		}
+		return true;
+	}
+
+	/** Touche Q avec le bâton : d'abord le sort à contrôles en cours, sinon un pouvoir actif (SpellControls). */
+	public static void ability(ServerPlayer player) {
+		SpellContext ctx = ACTIVE.get(player.getUUID());
+		if (ctx != null && ctx.controls) {
+			try {
+				ctx.spell().onAbility(ctx);
+				if (ctx.ended) {
+					finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
+				}
+			} catch (RuntimeException e) {
+				crash(ctx, "onAbility", e);
+			}
+			return;
+		}
+		SpellControls.useAbility(player);
 	}
 
 	/** Clic gauche pendant un sort. */

@@ -118,20 +118,27 @@ public class ThunderDragonSpell extends Spell {
 		RandomSource r = level.getRandom();
 		float k = ctx.charge();
 		Vec3 feet = caster.position();
-		// Arcs qui sautent d'un point à l'autre autour des jambes, de plus en plus nombreux.
-		for (int i = 0; i < 1 + (int) (k * 2.5F); i++) {
+		// Visibilité pendant la charge : peu d'effets, tous au ras du sol et à distance du lanceur (rien à hauteur
+		// des yeux ni juste devant). Un arc tous les 2 ticks (2 à pleine charge) qui court sur le sol autour de lui.
+		if (ctx.heldTicks() % 2 == 0) {
+			for (int i = 0; i < (k >= 1 ? 2 : 1); i++) {
+				double a = r.nextDouble() * Math.PI * 2;
+				double b = a + 0.6 + r.nextDouble() * 1.2;
+				double ra = 1.0 + r.nextDouble() * 0.6 * (1 + k);
+				double rb = 1.0 + r.nextDouble() * 0.6 * (1 + k);
+				Vec3 from = feet.add(Math.cos(a) * ra, 0.05 + r.nextDouble() * 0.25, Math.sin(a) * ra);
+				Vec3 to = feet.add(Math.cos(b) * rb, 0.05 + r.nextDouble() * 0.2, Math.sin(b) * rb);
+				Lightning.arc(level, from, to, i % 2 == 0 ? ctx.color() : 0xFFF4A3, 0.5F + 0.4F * k);
+			}
 			double a = r.nextDouble() * Math.PI * 2;
-			double b = a + 0.8 + r.nextDouble() * 1.8;
-			double ra = 0.45 + r.nextDouble() * 0.5 * (1 + k);
-			double rb = 0.45 + r.nextDouble() * 0.5 * (1 + k);
-			Vec3 from = feet.add(Math.cos(a) * ra, 0.1 + r.nextDouble() * 1.1, Math.sin(a) * ra);
-			Vec3 to = feet.add(Math.cos(b) * rb, 0.05 + r.nextDouble() * 0.9, Math.sin(b) * rb);
-			Lightning.arc(level, from, to, i % 2 == 0 ? ctx.color() : 0xFFF4A3, 0.7F + 0.5F * k);
+			double ra = 1.1 + r.nextDouble() * 0.8;
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.LIGHTNING_SPARK, 0xFFFFFF, 0.5F + 0.4F * k),
+				feet.x + Math.cos(a) * ra, feet.y + 0.1, feet.z + Math.sin(a) * ra, 1, 0.1, 0.02, 0.1, 0.02);
 		}
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.LIGHTNING_SPARK, 0xFFFFFF, 0.6F + 0.6F * k),
-			feet.x, feet.y + 0.15, feet.z, 1 + (int) (k * 3), 0.7, 0.05, 0.7, 0.05);
-		if (ctx.heldTicks() % 3 == 0) {
-			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, feet.x, feet.y + 0.8, feet.z, 4, 0.4, 0.6, 0.4, 0.15);
+		if (ctx.heldTicks() % 6 == 0) {
+			double a = r.nextDouble() * Math.PI * 2;
+			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, feet.x + Math.cos(a) * 1.3, feet.y + 0.1,
+				feet.z + Math.sin(a) * 1.3, 2, 0.2, 0.05, 0.2, 0.1);
 		}
 		if (ctx.heldTicks() % 4 == 0) {
 			SpellFx.sound(level, feet, "block.redstone_torch.burnout", 0.3F + 0.3F * k, 1.3F + 0.7F * k);

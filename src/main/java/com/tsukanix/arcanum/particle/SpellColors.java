@@ -39,7 +39,8 @@ public final class SpellColors {
 		// Vague 8
 		Map.entry("thunder_dragon", 0xFFD700),
 		Map.entry("spectral_colossus", 0xB57BFF),
-		Map.entry("titan_drill", 0x3CFF7A));
+		Map.entry("titan_drill", 0x3CFF7A),
+		Map.entry("stolen_moon", 0x9CC8FF));
 
 	private SpellColors() {
 	}

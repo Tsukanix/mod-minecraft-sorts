@@ -26,11 +26,17 @@ public final class ArcanumNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(SelectSpellPayload.TYPE, SelectSpellPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SpellControlsPayload.TYPE, SpellControlsPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(CastInputPayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
 			switch (payload.action()) {
 				case PRESS -> {
+					// Un sort déjà lancé garde la main (sort à contrôles : clic droit = garde, etc.).
+					if (SpellCaster.isActive(player)) {
+						SpellCaster.use(player);
+						return;
+					}
 					Spell spell = Loadout.of(player).selectedSpell();
 					if (spell != null && holdsStaff(player)) {
 						SpellCaster.press(player, spell, ArcanumNetwork::holdsStaff);
@@ -40,6 +46,11 @@ public final class ArcanumNetwork {
 				case CANCEL -> SpellCaster.release(player, true);
 				case SECONDARY -> SpellCaster.secondary(player);
 				case SECONDARY_RELEASE -> SpellCaster.secondaryRelease(player);
+				case ABILITY -> {
+					if (holdsStaff(player)) {
+						SpellCaster.ability(player);
+					}
+				}
 			}
 		});
 

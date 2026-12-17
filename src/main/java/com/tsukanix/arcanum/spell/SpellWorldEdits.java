@@ -43,6 +43,11 @@ public final class SpellWorldEdits {
 
 	private final ServerPlayer caster;
 
+	/** Pour un effet qui survit à son sort (ex. pilier de glace de la Lune volée) : mêmes règles et même budget. */
+	public static SpellWorldEdits of(ServerPlayer caster) {
+		return new SpellWorldEdits(caster);
+	}
+
 	SpellWorldEdits(ServerPlayer caster) {
 		this.caster = caster;
 	}
@@ -242,7 +247,7 @@ public final class SpellWorldEdits {
 		return set(pos, Blocks.AIR.defaultBlockState());
 	}
 
-	private static boolean isBlacklisted(Block block) {
+	static boolean isBlacklisted(Block block) {
 		return block == Blocks.BEDROCK
 			|| block == Blocks.OBSIDIAN
 			|| block == Blocks.CRYING_OBSIDIAN

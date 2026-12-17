@@ -31,6 +31,7 @@ public class Arcanum implements ModInitializer {
 		// Proceed with mild caution.
 
 		ArcanumConfig.load(); // config/arcanum.properties (vague 8)
+		com.tsukanix.arcanum.effect.ArcanumEffects.init(); // vague 8b
 		Mana.init();
 		Spells.init();
 		SpellBudget.init();
@@ -40,6 +41,9 @@ public class Arcanum implements ModInitializer {
 		ModItems.init();
 		StarterBooks.init();
 		SpellCaster.init();
+		com.tsukanix.arcanum.spell.SpellControls.init(); // vague 8b
+		com.tsukanix.arcanum.spell.BulkEdits.init(); // vague 8b
+		com.tsukanix.arcanum.spell.impl.StolenMoonSpell.init(); // vague 8b : touche Q du Pas lunaire
 		ArcanumCommands.init();
 		ArcanumNetwork.init();
 

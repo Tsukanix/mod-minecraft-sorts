@@ -19,9 +19,11 @@ import net.fabricmc.loader.api.FabricLoader;
  * <ul>
  * <li>{@code damageMultiplier} : multiplicateur de tous les dégâts des sorts (2,5) ;</li>
  * <li>{@code terrain} : les sorts peuvent-ils modifier le terrain (casser, geler, creuser…) ? (true) ;</li>
- * <li>{@code thunderDragon.damage}, {@code spectralColossus.punchDamage}, {@code spectralColossus.slashDamage},
+ * <li>{@code thunderDragon.damage}, {@code spectralColossus.slashDamage}, {@code spectralColossus.breathDamage},
  * {@code titanDrill.damage} : dégâts de base de la vague 8 ;</li>
- * <li>{@code titanDrill.terrain} : la Foreuse titan creuse-t-elle son tunnel ? (true).</li>
+ * <li>{@code titanDrill.terrain} : la Foreuse titan creuse-t-elle son tunnel ? (true) ;</li>
+ * <li>{@code stolenMoon.damage}, {@code stolenMoon.pillarDamage} : Lune volée (impact, pilier de glace de la touche Q) ;</li>
+ * <li>{@code stolenMoon.terrain} : la Lune volée change-t-elle la surface en glace ? (true).</li>
  * </ul>
  */
 public final class ArcanumConfig {
@@ -32,10 +34,13 @@ public final class ArcanumConfig {
 		DEFAULTS.put("damageMultiplier", Float.toString(SpellDamage.DEFAULT_MULTIPLIER));
 		DEFAULTS.put("terrain", "true");
 		DEFAULTS.put("thunderDragon.damage", "18");
-		DEFAULTS.put("spectralColossus.punchDamage", "8");
+		DEFAULTS.put("spectralColossus.breathDamage", "6");
 		DEFAULTS.put("spectralColossus.slashDamage", "20");
 		DEFAULTS.put("titanDrill.damage", "40");
 		DEFAULTS.put("titanDrill.terrain", "true");
+		DEFAULTS.put("stolenMoon.damage", "40");
+		DEFAULTS.put("stolenMoon.pillarDamage", "24");
+		DEFAULTS.put("stolenMoon.terrain", "true");
 	}
 
 	private static final Properties VALUES = new Properties();
@@ -81,8 +86,8 @@ public final class ArcanumConfig {
 		return number("thunderDragon.damage");
 	}
 
-	public static float colossusPunchDamage() {
-		return number("spectralColossus.punchDamage");
+	public static float colossusBreathDamage() {
+		return number("spectralColossus.breathDamage");
 	}
 
 	public static float colossusSlashDamage() {
@@ -95,6 +100,18 @@ public final class ArcanumConfig {
 
 	public static boolean titanDrillTerrain() {
 		return flag("titanDrill.terrain") && terrain();
+	}
+
+	public static float stolenMoonDamage() {
+		return number("stolenMoon.damage");
+	}
+
+	public static float moonPillarDamage() {
+		return number("stolenMoon.pillarDamage");
+	}
+
+	public static boolean stolenMoonTerrain() {
+		return flag("stolenMoon.terrain") && terrain();
 	}
 
 	private static float number(String key) {

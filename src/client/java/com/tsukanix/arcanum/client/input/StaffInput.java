@@ -4,9 +4,12 @@ import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.network.CastInputPayload;
 import com.tsukanix.arcanum.network.CastInputPayload.Action;
 import com.tsukanix.arcanum.network.SelectSpellPayload;
+import com.tsukanix.arcanum.network.SpellControlsPayload;
 import com.tsukanix.arcanum.spell.Loadout;
+import com.tsukanix.arcanum.spell.SpellControls;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -20,12 +23,16 @@ import net.minecraft.resources.Identifier;
 public final class StaffInput {
 	private static boolean useWasDown;
 	private static boolean attackWasDown;
+	/** Commandes prises par le sort en cours ou un pouvoir (SpellControls), envoyées par le serveur. */
+	private static int controls;
 
 	private StaffInput() {
 	}
 
 	public static void init() {
 		ClientTickEvents.START_CLIENT_TICK.register(StaffInput::tick);
+		ClientPlayNetworking.registerGlobalReceiver(SpellControlsPayload.TYPE, (payload, context) -> controls = payload.flags());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> controls = 0);
 	}
 
 	public static boolean holdsStaff(LocalPlayer player) {
@@ -58,7 +65,8 @@ public final class StaffInput {
 		// Clic gauche pendant le maintien = action secondaire (au lieu d'attaquer).
 		// Relâché pendant le maintien = SECONDARY_RELEASE (Faille : fin du trait tracé en glissant).
 		boolean attackDown = mc.options.keyAttack.isDown();
-		if (useDown) {
+		boolean sustain = (controls & SpellControls.SUSTAIN) != 0;
+		if (useDown || sustain) {
 			while (mc.options.keyAttack.consumeClick()) {
 				send(Action.SECONDARY);
 			}
@@ -67,6 +75,16 @@ public final class StaffInput {
 			}
 		}
 		attackWasDown = attackDown;
+		if (sustain) {
+			// Le sort a la main sur le clic gauche : pas de frappe ni de minage continus pendant qu'il est maintenu.
+			mc.options.keyAttack.setDown(false);
+		}
+		// Touche Q (jeter) : pouvoir du sort ou de l'effet actif, au lieu de jeter le bâton.
+		if ((controls & SpellControls.ABILITY) != 0) {
+			while (mc.options.keyDrop.consumeClick()) {
+				send(Action.ABILITY);
+			}
+		}
 	}
 
 	/** Appelé par la molette (mixin) quand le joueur est accroupi avec le bâton. Retourne true si consommé. */
