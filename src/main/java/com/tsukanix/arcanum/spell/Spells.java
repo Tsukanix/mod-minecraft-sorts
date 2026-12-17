@@ -1,5 +1,9 @@
 package com.tsukanix.arcanum.spell;
 
+import com.tsukanix.arcanum.spell.impl.BloomSpell;
+import com.tsukanix.arcanum.spell.impl.EmberSpell;
+import com.tsukanix.arcanum.spell.impl.GustSpell;
+import com.tsukanix.arcanum.spell.impl.RimeSpell;
 import com.tsukanix.arcanum.spell.impl.TestSpell;
 
 /**
@@ -8,6 +12,12 @@ import com.tsukanix.arcanum.spell.impl.TestSpell;
  */
 public final class Spells {
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
+
+	// Vague 1 : élémentaires (équipe J, #12)
+	public static final Spell EMBER = SpellRegistry.register(new EmberSpell());
+	public static final Spell RIME = SpellRegistry.register(new RimeSpell());
+	public static final Spell GUST = SpellRegistry.register(new GustSpell());
+	public static final Spell BLOOM = SpellRegistry.register(new BloomSpell());
 
 	private Spells() {
 	}
