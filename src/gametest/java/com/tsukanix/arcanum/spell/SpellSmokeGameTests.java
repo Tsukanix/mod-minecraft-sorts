@@ -10,6 +10,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -40,6 +42,14 @@ public class SpellSmokeGameTests {
 	/** Après la fin du sort, ses effets (cercles qui se referment, débris) doivent avoir disparu en moins de ce temps. */
 	private static final int FX_LINGER = 60;
 	private static final int MAX = 600;
+	/**
+	 * Sorts qui lancent de vrais blocs très loin (tornade) : après leur fin, le test attend que ces blocs soient tous
+	 * retombés (rayon {@link #SETTLE_RADIUS}, au plus {@link #SETTLE_MAX} ticks). Sinon le lot de tests suivant démarre
+	 * pendant qu'ils sont encore en l'air, et ils tombent chez lui (l'eau du test Frimas remplacée par de la terre, #56).
+	 */
+	private static final Set<String> SETTLE = Set.of("cyclone");
+	private static final double SETTLE_RADIUS = 96;
+	private static final int SETTLE_MAX = 200;
 
 	@GameTest
 	public void everySpellIsCovered(GameTestHelper helper) {
@@ -95,7 +105,8 @@ public class SpellSmokeGameTests {
 	/**
 	 * Vague 7b : la tornade lance des dizaines de vrais blocs à plus de 20 blocs (éjection depuis le haut de l'entonnoir).
 	 * Elle passe donc seule, dans son propre environnement (data/arcanum/test_environment/isolated.json) : les tests d'un
-	 * même environnement tournent ensemble, les environnements l'un après l'autre. Ses blocs ne tombent plus chez les voisins.
+	 * même environnement tournent ensemble, les environnements l'un après l'autre. Et le test attend que ses blocs soient
+	 * retombés ({@link #SETTLE}) : sinon ils tombent sur le lot suivant, qui démarre aussitôt.
 	 */
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void cyclone(GameTestHelper helper) {
@@ -233,6 +244,9 @@ public class SpellSmokeGameTests {
 					endedAt[0] = tick[0];
 				}
 				int left = Fx.entityCount(player.getUUID());
+				if (left == 0 && SETTLE.contains(path) && tick[0] - endedAt[0] < SETTLE_MAX && blocksInFlight(helper)) {
+					return; // des blocs lancés par le sort sont encore en l'air
+				}
 				if (left == 0 || tick[0] - endedAt[0] > FX_LINGER) {
 					done[0] = true;
 					GameTestSupport.remove(helper, player);
@@ -241,8 +255,8 @@ public class SpellSmokeGameTests {
 					} else if (maxFx[0] == 0) {
 						helper.fail("Le sort " + path + " n'a affiché aucun cercle de lancement");
 					} else {
-						Arcanum.LOGGER.info("Test fumée {} : actif {} ticks (relâché à {}), {} entité(s) d'effet au plus",
-							path, activeTicks[0], holdTicks, maxFx[0]);
+						Arcanum.LOGGER.info("Test fumée {} : actif {} ticks (relâché à {}), {} entité(s) d'effet au plus, fini {} ticks après le sort",
+							path, activeTicks[0], holdTicks, maxFx[0], tick[0] - endedAt[0]);
 						helper.succeed();
 					}
 				}
@@ -252,5 +266,11 @@ public class SpellSmokeGameTests {
 				helper.fail("Le sort " + path + " ne se termine pas " + LINGER + " ticks après le relâchement");
 			}
 		});
+	}
+
+	/** Des blocs qui tombent (lancés par un sort) près du test ? */
+	private static boolean blocksInFlight(GameTestHelper helper) {
+		Vec3 c = helper.absoluteVec(new Vec3(4, 1, 4));
+		return !helper.getLevel().getEntitiesOfClass(FallingBlockEntity.class, new AABB(c, c).inflate(SETTLE_RADIUS)).isEmpty();
 	}
 }
