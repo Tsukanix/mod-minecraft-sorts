@@ -1,0 +1,15 @@
+{
+	"textures": {
+		"particle": "arcanum:item/fx/mecha_energy",
+		"energy": "arcanum:item/fx/mecha_energy",
+		"metal": "arcanum:item/fx/mecha_metal",
+		"plate": "arcanum:item/fx/mecha_plate"
+	},
+	"elements": [
+		{"from": [5, -2, 5], "to": [11, 9, 11], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}, "south": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}, "east": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}, "west": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}, "up": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}, "down": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}}},
+		{"from": [4.6, -1, 7], "to": [5.1, 8, 9], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}, "south": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}, "east": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}, "west": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}, "up": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}, "down": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}}},
+		{"from": [10.9, -1, 7], "to": [11.4, 8, 9], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}, "south": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}, "east": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}, "west": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}, "up": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}, "down": {"uv": [0, 0, 16, 16], "texture": "#energy", "tintindex": 0}}},
+		{"from": [4.5, -12, 4.5], "to": [11.5, -2, 11.5], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#plate", "tintindex": 0}, "south": {"uv": [0, 0, 16, 16], "texture": "#plate", "tintindex": 0}, "east": {"uv": [0, 0, 16, 16], "texture": "#plate", "tintindex": 0}, "west": {"uv": [0, 0, 16, 16], "texture": "#plate", "tintindex": 0}, "up": {"uv": [0, 0, 16, 16], "texture": "#plate", "tintindex": 0}, "down": {"uv": [0, 0, 16, 16], "texture": "#plate", "tintindex": 0}}},
+		{"from": [5, -16, 5], "to": [11, -12, 11], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}, "south": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}, "east": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}, "west": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}, "up": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}, "down": {"uv": [0, 0, 16, 16], "texture": "#metal", "tintindex": 0}}}
+	]
+}

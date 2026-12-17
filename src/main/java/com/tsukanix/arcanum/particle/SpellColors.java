@@ -35,7 +35,11 @@ public final class SpellColors {
 		Map.entry("cataclysm", 0x000000),
 		Map.entry("stolen_sun", 0xFFB000),
 		Map.entry("annihilation", 0x9B30FF),
-		Map.entry("golden_stream", 0xF5DC3C));
+		Map.entry("golden_stream", 0xF5DC3C),
+		// Vague 8
+		Map.entry("thunder_dragon", 0xFFD700),
+		Map.entry("spectral_colossus", 0xB57BFF),
+		Map.entry("titan_drill", 0x3CFF7A));
 
 	private SpellColors() {
 	}

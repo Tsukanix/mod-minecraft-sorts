@@ -35,7 +35,9 @@ public class SpellSmokeGameTests {
 		// Ultime (équipe J)
 		"stolen_sun",
 		// Idées de Tommy-Jean (équipe J)
-		"annihilation", "golden_stream");
+		"annihilation", "golden_stream",
+		// Vague 8 (équipe T)
+		"thunder_dragon", "spectral_colossus", "titan_drill");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -212,6 +214,15 @@ public class SpellSmokeGameTests {
 	 * clics gauches (ticks 10 et 15) : un glissé, pour les sorts qui tracent avec le regard (Faille).
 	 */
 	static void run(GameTestHelper helper, String path, int hold, float pitch, float secondPitch) {
+		run(helper, path, hold, pitch, secondPitch, new int[] { 10, 15 });
+	}
+
+	/** Comme {@link #run(GameTestHelper, String, int, float)}, avec des clics gauches aux ticks donnés. */
+	static void run(GameTestHelper helper, String path, int hold, float pitch, int... clicks) {
+		run(helper, path, hold, pitch, pitch, clicks);
+	}
+
+	private static void run(GameTestHelper helper, String path, int hold, float pitch, float secondPitch, int[] clicks) {
 		Spell spell = SpellRegistry.get(Arcanum.id(path));
 		helper.assertTrue(spell != null, "Sort introuvable : arcanum:" + path);
 		GameTestSupport.floor(helper);
@@ -240,7 +251,7 @@ public class SpellSmokeGameTests {
 			if (tick[0] == 12 && secondPitch != pitch) {
 				player.setXRot(secondPitch);
 			}
-			if (tick[0] == 10 || tick[0] == 15) {
+			if (java.util.Arrays.stream(clicks).anyMatch(c -> c == tick[0])) {
 				SpellCaster.secondary(player);
 			}
 			if (tick[0] == holdTicks) {
@@ -280,6 +291,25 @@ public class SpellSmokeGameTests {
 		});
 	}
 
+	// ---------- Vague 8 (équipe T) ----------
+
+	/** Regard vers le bas : la ruée s'arrête sur place (le test ne part pas chez les voisins) ; dragon, katana et clac quand même. */
+	@GameTest(maxTicks = MAX)
+	public void thunderDragon(GameTestHelper helper) {
+		run(helper, "thunder_dragon", -1, 90);
+	}
+
+	/** Maintenu jusqu'au niveau 3, avec des clics gauches au niveau 1 (rien), 2 (coups de poing) et 3 (coup d'épée). */
+	@GameTest(maxTicks = MAX)
+	public void spectralColossus(GameTestHelper helper) {
+		run(helper, "spectral_colossus", 175, 0, 10, 70, 95, 150);
+	}
+
+	/** Le tunnel part vers le bas (40° au plus) : à part, comme la tornade, car il creuse 30 blocs. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void titanDrill(GameTestHelper helper) {
+		run(helper, "titan_drill", 5, 90);
+	}
 	/** Des blocs qui tombent (lancés par un sort) près du test ? */
 	private static boolean blocksInFlight(GameTestHelper helper) {
 		Vec3 c = helper.absoluteVec(new Vec3(4, 1, 4));

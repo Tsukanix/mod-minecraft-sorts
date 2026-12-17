@@ -1,0 +1,9 @@
+{
+	"textures": {
+		"particle": "arcanum:item/fx/burn_mark",
+		"b": "arcanum:item/fx/burn_mark"
+	},
+	"elements": [
+		{"from": [-8, 0, -8], "to": [24, 0.02, 24], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#b", "tintindex": 0}, "down": {"uv": [0, 0, 16, 16], "texture": "#b", "tintindex": 0}}}
+	]
+}

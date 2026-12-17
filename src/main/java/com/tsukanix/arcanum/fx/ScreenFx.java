@@ -47,6 +47,11 @@ public final class ScreenFx {
 		}
 	}
 
+	/** Lignes de vitesse (« flou de vitesse ») pendant {@code ticks} : traits radiaux depuis les bords, {@code strength} de 0 à 1. */
+	public static void speed(ServerLevel level, Vec3 at, double radius, float strength, int color, int ticks) {
+		send(level, at, radius, ScreenFxPayload.SPEED, strength, color, ticks);
+	}
+
 	private static void send(ServerLevel level, Vec3 at, double radius, int kind, float strength, int color, int ticks) {
 		for (ServerPlayer player : level.players()) {
 			double d = player.position().distanceTo(at);
