@@ -29,7 +29,9 @@ public class SpellSmokeGameTests {
 		// Vague 3 (équipe T)
 		"stasis", "rift", "blade_dome", "plunge", "amass",
 		// Ultime (équipe J)
-		"stolen_sun");
+		"stolen_sun",
+		// Idées de Tommy-Jean (équipe J)
+		"annihilation", "golden_stream");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -130,6 +132,16 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX)
 	public void stolenSun(GameTestHelper helper) {
 		run(helper, "stolen_sun", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void annihilation(GameTestHelper helper) {
+		run(helper, "annihilation", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void goldenStream(GameTestHelper helper) {
+		run(helper, "golden_stream", -1, 30);
 	}
 
 	/**

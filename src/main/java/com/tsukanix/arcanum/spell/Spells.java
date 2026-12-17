@@ -1,6 +1,8 @@
 package com.tsukanix.arcanum.spell;
 
 import com.tsukanix.arcanum.spell.impl.AbyssOrbSpell;
+import com.tsukanix.arcanum.spell.impl.AnnihilationSpell;
+import com.tsukanix.arcanum.spell.impl.GoldenStreamSpell;
 import com.tsukanix.arcanum.spell.impl.AmassSpell;
 import com.tsukanix.arcanum.spell.impl.BladeDomeSpell;
 import com.tsukanix.arcanum.spell.impl.PlungeSpell;
@@ -45,6 +47,8 @@ public final class Spells {
 
 	// Ultime : idée de Tommy-Jean (équipe J)
 	public static final Spell STOLEN_SUN = SpellRegistry.register(new StolenSunSpell());
+	public static final Spell ANNIHILATION = SpellRegistry.register(new AnnihilationSpell());
+	public static final Spell GOLDEN_STREAM = SpellRegistry.register(new GoldenStreamSpell());
 
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
