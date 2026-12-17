@@ -64,7 +64,7 @@ public class RimeSpell extends Spell {
 		double range = STATS.range();
 
 		SpellFx.coneParticles(level, caster, ParticleTypes.SNOWFLAKE, 14, range, HALF_ANGLE, 0.3);
-		SpellFx.coneParticles(level, caster, ParticleTypes.ITEM_SNOWBALL, 4, range, HALF_ANGLE, 0.2);
+		SpellFx.coneParticles(level, caster, SpellColors.dust(0xFFFFFF, 0.8F), 6, range, HALF_ANGLE, 0.2); // flocons blancs
 		if (ctx.heldTicks() % 2 == 0) {
 			SpellFx.coneParticles(level, caster, SpellColors.dust(ctx.color(), 1.3F), 6, range, HALF_ANGLE, 0.1);
 		}
