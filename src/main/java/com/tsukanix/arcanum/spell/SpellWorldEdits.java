@@ -3,6 +3,9 @@ package com.tsukanix.arcanum.spell;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
+import java.util.function.BiConsumer;
+
+import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -168,6 +171,12 @@ public final class SpellWorldEdits {
 	 * Un bloc modifié depuis par autre chose n'est pas touché. Retourne le nombre de blocs restaurés.
 	 */
 	public static int rewind(ServerLevel level, Vec3 center, double radius, int max) {
+		return rewind(level, center, radius, max, null);
+	}
+
+	/** Comme {@link #rewind(ServerLevel, Vec3, double, int)}, en signalant chaque bloc restauré (effets visuels). */
+	public static int rewind(ServerLevel level, Vec3 center, double radius, int max,
+			@Nullable BiConsumer<BlockPos, BlockState> onRestore) {
 		long now = level.getGameTime();
 		int restored = 0;
 		Iterator<Entry> it = JOURNAL.descendingIterator();
@@ -186,6 +195,9 @@ public final class SpellWorldEdits {
 			if (level.getBlockState(e.pos()).equals(e.after())) {
 				level.setBlock(e.pos(), e.before(), Block.UPDATE_ALL);
 				restored++;
+				if (onRestore != null) {
+					onRestore.accept(e.pos(), e.before());
+				}
 			}
 		}
 		return restored;

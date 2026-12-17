@@ -1,6 +1,11 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.BlockDebris;
+import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
@@ -26,6 +31,9 @@ import net.minecraft.world.phys.Vec3;
  * Cyclone (docs/DESIGN-SORTS.md §7.2, n° 7) — STEER. Inspiré de « Tornado ».
  * Une tornade naît au point visé et le suit tant qu'on maintient ; relâchée, elle file tout droit 8 s.
  * Soulève et fait tourner les entités, arrache la végétation. Traverser du feu la change en tornade de feu (4 s).
+ *
+ * <p>Mise en scène (#37) : un cercle au sol suit la tornade ; la végétation arrachée reste visible en orbite
+ * à différentes hauteurs, puis est lâchée quand la tornade s'éteint.
  */
 public class CycloneSpell extends Spell {
 	private static final SpellStats STATS = new SpellStats(12, 12, 0.3F, 160, 0, 0, 0, 0, 24);
@@ -35,6 +43,7 @@ public class CycloneSpell extends Spell {
 	static final int FREE_TICKS = 160;
 	static final int FIRE_TICKS = 80;
 	static final float DAMAGE_PER_SECOND = 2;
+	static final int MAX_ORBITING = 16;
 
 	public CycloneSpell() {
 		super(Arcanum.id("cyclone"));
@@ -55,12 +64,18 @@ public class CycloneSpell extends Spell {
 		Vec3 heading = Vec3.ZERO;
 		int freeTicks = -1;
 		int fireTicks;
+		MagicCircle base;
+		final List<BlockDebris> debris = new ArrayList<>();
 	}
 
 	@Override
 	public void onPress(SpellContext ctx) {
 		Twister t = new Twister();
 		t.pos = ground(ctx.level(), ctx.aimHit(STATS.range()).getLocation());
+		t.base = ctx.fx().groundCircle(t.pos.add(0, 0.08, 0), (float) RADIUS + 0.6F, ctx.color());
+		if (t.base != null) {
+			t.base.setSpin(8F);
+		}
 		ctx.setState(t);
 	}
 
@@ -95,6 +110,12 @@ public class CycloneSpell extends Spell {
 			return;
 		}
 		t.pos = ground(level, t.pos.add(t.heading));
+		if (t.base != null) {
+			t.base.moveTo(t.pos.add(0, 0.08, 0)).setCharge(t.fireTicks > 0 ? 1F : 0.4F);
+		}
+		for (BlockDebris d : t.debris) {
+			d.setCenter(t.pos);
+		}
 
 		// Feu traversé → tornade de feu.
 		BlockPos base = BlockPos.containing(t.pos);
@@ -154,7 +175,15 @@ public class CycloneSpell extends Spell {
 					}
 				} else if (state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS) || state.is(Blocks.SHORT_GRASS)
 						|| state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN) || state.is(Blocks.SNOW)) {
-					ctx.edits().destroy(p);
+					if (ctx.edits().destroy(p) && t.debris.size() < MAX_ORBITING) {
+						// La végétation arrachée tourne dans la tornade, plus large en haut.
+						double h = 1 + level.getRandom().nextDouble() * (HEIGHT - 2);
+						BlockDebris d = ctx.fx().debrisOrbit(state, t.pos, 0.6 + RADIUS * (h / HEIGHT) * 1.2, h,
+							16F + level.getRandom().nextFloat() * 10F, 0.5F);
+						if (d != null) {
+							t.debris.add(d);
+						}
+					}
 				}
 			}
 		}
