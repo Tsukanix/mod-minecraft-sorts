@@ -526,8 +526,8 @@ public class StolenMoonSpell extends Spell {
 	 * les blocs à inventaire et les blocs incassables restent.
 	 */
 	static final class IceSheet implements BulkEdits.Job {
-		/** Vague 14 (demande de Tsukanix) : la glace couvre 1000 blocs de rayon autour de l'impact. */
-		static final int ICE_RADIUS = 1000;
+		/** Vague 14 (demande de Tsukanix) : la glace couvre 250 blocs de rayon autour de l'impact. */
+		static final int ICE_RADIUS = 250;
 		/**
 		 * Les tronçons qui se chargent dans le disque pendant ce temps après l'impact (on s'en approche) gèlent à leur
 		 * tour : au-delà de la distance d'affichage, le monde n'est pas chargé au moment du sort.

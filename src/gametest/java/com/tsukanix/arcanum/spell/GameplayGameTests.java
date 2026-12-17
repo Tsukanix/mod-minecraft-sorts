@@ -135,16 +135,17 @@ public class GameplayGameTests {
 	/** Métropole du Royaume médiéval : une case contient une grappe d'environ 40 quartiers (≈ 50 cités en surface). */
 	@GameTest(maxTicks = 20)
 	public void cityCluster(GameTestHelper helper) {
-		var p = new com.tsukanix.arcanum.world.CityClusterPlacement(200, 52, 15, 41813371);
+		var p = new com.tsukanix.arcanum.world.CityClusterPlacement(200, 52, 15, 41813371, true);
 		int n = 0;
-		for (int x = 0; x < 200; x++) {
-			for (int z = 0; z < 200; z++) {
+		for (int x = -300; x < 300; x++) {
+			for (int z = -300; z < 300; z++) {
 				if (p.isCityChunk(1234L, x, z)) {
 					n++;
 				}
 			}
 		}
-		helper.assertTrue(n >= 30 && n <= 50, n + " quartiers dans la métropole (attendu : 30 à 50)");
+		helper.assertTrue(n >= 30 && n <= 50, n + " quartiers dans la métropole (attendu : 30 à 50, une seule métropole)");
+		helper.assertTrue(p.isCityChunk(1234L, 0, 0) && !p.isCityChunk(98765L, 300, 300), "La métropole unique doit être centrée sur l'origine");
 		helper.succeed();
 	}
 }

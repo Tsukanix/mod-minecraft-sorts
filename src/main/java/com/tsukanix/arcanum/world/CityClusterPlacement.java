@@ -20,14 +20,18 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  *
  * <p>Réglage du pack « Royaume médiéval » : rayon 52 tronçons (environ 830 blocs), un quartier tous les 15 tronçons (240
  * blocs, juste plus que le diamètre d'une cité) : une quarantaine de quartiers, soit environ 50 fois la surface d'une
- * cité seule. Les quartiers hors des biomes permis (montagnes, eau…) ne sont pas posés.
+ * cité seule.
+ *
+ * <p>Vague 15 : avec {@code single}, il n'y a qu'<b>une</b> métropole par monde, centrée sur l'origine ; le point
+ * d'apparition du monde est placé en son centre à la création ({@link MedievalRealm}).
  */
-public record CityClusterPlacement(int cell, int radius, int step, int salt) implements StructurePlacement {
+public record CityClusterPlacement(int cell, int radius, int step, int salt, boolean single) implements StructurePlacement {
 	public static final MapCodec<CityClusterPlacement> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 		Codec.intRange(8, 4096).fieldOf("cell").forGetter(CityClusterPlacement::cell),
 		Codec.intRange(0, 2048).fieldOf("radius").forGetter(CityClusterPlacement::radius),
 		Codec.intRange(1, 256).fieldOf("step").forGetter(CityClusterPlacement::step),
-		Codec.INT.fieldOf("salt").forGetter(CityClusterPlacement::salt)).apply(i, CityClusterPlacement::new));
+		Codec.INT.fieldOf("salt").forGetter(CityClusterPlacement::salt),
+		Codec.BOOL.optionalFieldOf("single", false).forGetter(CityClusterPlacement::single)).apply(i, CityClusterPlacement::new));
 
 	public static void init() {
 		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, Arcanum.id("city_cluster"), CODEC);
@@ -40,8 +44,8 @@ public record CityClusterPlacement(int cell, int radius, int step, int salt) imp
 
 	/** Un quartier de métropole commence-t-il dans ce tronçon ? */
 	public boolean isCityChunk(long seed, int chunkX, int chunkZ) {
-		int cellX = Math.floorDiv(chunkX, cell);
-		int cellZ = Math.floorDiv(chunkZ, cell);
+		int cellX = single ? 0 : Math.floorDiv(chunkX, cell);
+		int cellZ = single ? 0 : Math.floorDiv(chunkZ, cell);
 		int[] c = center(seed, cellX, cellZ);
 		int dx = chunkX - c[0];
 		int dz = chunkZ - c[1];
@@ -53,6 +57,10 @@ public record CityClusterPlacement(int cell, int radius, int step, int salt) imp
 
 	/** Centre de la métropole de cette case (en tronçons), assez loin du bord pour qu'elle tienne dans la case. */
 	int[] center(long seed, int cellX, int cellZ) {
+		if (single) {
+			// Vague 15 : une seule métropole par monde, centrée sur l'origine (le point d'apparition y est placé).
+			return new int[] { 0, 0 };
+		}
 		WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
 		random.setLargeFeatureWithSalt(seed, cellX, cellZ, salt);
 		int margin = Math.min(radius, cell / 2 - 1);

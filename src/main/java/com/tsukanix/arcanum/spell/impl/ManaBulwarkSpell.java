@@ -61,7 +61,7 @@ public class ManaBulwarkSpell extends Spell {
 	public void onPress(SpellContext ctx) {
 		ServerPlayer caster = ctx.caster();
 		ACTIVE.put(caster.getUUID(), ctx.level().getGameTime());
-		MagicCircle circle = ctx.fx().circle("ward", caster.position().add(0, 0.06, 0), new Vec3(0, 1, 0), 1.6F, ctx.color());
+		MagicCircle circle = ctx.fx().circle("mana_bulwark", caster.position().add(0, 0.06, 0), new Vec3(0, 1, 0), 1.6F, ctx.color());
 		if (circle != null) {
 			circle.flash().setSpin(3F);
 		}
@@ -88,6 +88,9 @@ public class ManaBulwarkSpell extends Spell {
 			ParticleShapes.ring(level, SpellColors.dust(ctx.color(), 0.9F), caster.position().add(0, 0.1 + h, 0), 0.9, 14,
 				ctx.heldTicks() * 0.1);
 		}
+		if (ctx.heldTicks() % 3 == 0) {
+			shell(level, caster, ctx.color());
+		}
 		if (ctx.heldTicks() % 20 == 0) {
 			SpellFx.sound(level, caster.position(), "block.beacon.ambient", 0.5F, 1.8F);
 		}
@@ -100,6 +103,32 @@ public class ManaBulwarkSpell extends Spell {
 		if (circle != null && !circle.isRemoved()) {
 			circle.close(8);
 		}
+	}
+
+	/**
+	 * Carapace : quelques alvéoles hexagonales (celles de l'Égide, teintées bleu mana) qui scintillent sur une sphère
+	 * de 1,4 bloc autour du lanceur. Jamais dans le cône du regard, pour garder la vue dégagée.
+	 */
+	private static void shell(ServerLevel level, ServerPlayer caster, int color) {
+		var random = level.getRandom();
+		Vec3 center = caster.position().add(0, 1.0, 0);
+		Vec3 look = caster.getLookAngle();
+		for (int i = 0; i < 4; i++) {
+			Vec3 d = new Vec3(random.nextGaussian(), random.nextGaussian() * 0.8, random.nextGaussian()).normalize();
+			if (d.dot(look) > 0.55) {
+				continue;
+			}
+			Vec3 p = center.add(d.scale(1.4));
+			level.sendParticles(com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.WARD, color, 0.8F),
+				p.x, p.y, p.z, 1, 0, 0, 0, 0);
+		}
+	}
+
+	/** Coup absorbé : la carapace s'illumine (éclat d'alvéoles là où le coup arrive, tintement). */
+	private static void flare(ServerLevel level, ServerPlayer player) {
+		Vec3 c = player.position().add(0, 1.0, 0);
+		ParticleShapes.burst(level, com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.WARD, 0x7AA8FF, 1.0F), c, 14, 0.25);
+		SpellFx.sound(level, player.position(), "block.amethyst_block.hit", 0.9F, 1.4F);
 	}
 
 	public static boolean guarded(LivingEntity e) {
@@ -116,6 +145,7 @@ public class ManaBulwarkSpell extends Spell {
 			return damage;
 		}
 		float taken = damage * TAKEN;
+		flare((ServerLevel) player.level(), player);
 		float life = player.getHealth() + player.getAbsorptionAmount();
 		if (taken >= life && Mana.trySpend(player, SAVE_MANA)) {
 			taken = Math.max(0F, life - 1F); // un demi-cœur

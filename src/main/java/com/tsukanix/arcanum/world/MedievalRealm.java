@@ -2,19 +2,32 @@ package com.tsukanix.arcanum.world;
 
 import com.tsukanix.arcanum.Arcanum;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.storage.LevelData;
 
 /**
  * « Royaume médiéval » : pack de données intégré au mod, désactivé par défaut.
  *
  * <p>À la création d'un monde : Plus d'options… → Packs de données → passer « Royaume médiéval » à droite.
  * Le pack (resourcepacks/medieval_realm, généré par tools/medieval/generer_cite.py) rend les montagnes
- * bien plus hautes et fait apparaître des cités fortifiées dans les plaines, prés et savanes
- * ({@code /locate structure arcanum:medieval_city}). Un monde créé sans le pack ne change pas.
+ * bien plus hautes et pose <b>une seule métropole</b> (une quarantaine de quartiers fortifiés, ~830 blocs de rayon),
+ * centrée sur l'origine du monde ; le point d'apparition est placé en son centre à la création du monde
+ * (vague 15). Un monde créé sans le pack ne change pas.
  */
 public final class MedievalRealm {
 	public static final Identifier PACK_ID = Arcanum.id("medieval_realm");
@@ -31,5 +44,40 @@ public final class MedievalRealm {
 		if (!ok) {
 			Arcanum.LOGGER.warn("Pack intégré « Royaume médiéval » introuvable dans le jar");
 		}
+		ServerLifecycleEvents.SERVER_STARTED.register(MedievalRealm::spawnInCity);
+	}
+
+	/** Monde neuf avec le pack : le point d'apparition va au centre de la métropole (premier quartier, à l'origine). */
+	private static void spawnInCity(MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		if (level.getGameTime() > 20) {
+			return; // monde déjà joué : on ne déplace pas l'apparition
+		}
+		Structure city = server.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(CITY);
+		if (city == null) {
+			return; // pack non activé
+		}
+		BlockPos target = cityCenter(level, city);
+		if (target == null) {
+			Arcanum.LOGGER.warn("Royaume médiéval : pas de métropole à l'origine, apparition laissée telle quelle");
+			return;
+		}
+		level.setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, target, 0F, 0F));
+		Arcanum.LOGGER.info("Royaume médiéval : apparition au centre de la métropole ({})", target.toShortString());
+	}
+
+	/** Centre de la place du quartier central (posé au tronçon 0, 0), au-dessus du sol. */
+	static BlockPos cityCenter(ServerLevel level, Structure city) {
+		ChunkAccess chunk = level.getChunk(0, 0);
+		StructureStart start = chunk.getStartForStructure(city);
+		if (start == null || start.getPieces().isEmpty()) {
+			return null;
+		}
+		BoundingBox box = start.getPieces().get(0).getBoundingBox();
+		int x = (box.minX() + box.maxX()) / 2;
+		int z = (box.minZ() + box.maxZ()) / 2;
+		level.getChunk(x >> 4, z >> 4);
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		return new BlockPos(x, y, z);
 	}
 }

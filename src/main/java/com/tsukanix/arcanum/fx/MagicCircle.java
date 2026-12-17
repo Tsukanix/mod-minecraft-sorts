@@ -68,7 +68,9 @@ public final class MagicCircle extends FxObject {
 		// Vague 8b : la lune volée (croissants et flocons) et son disque qui couvre le ciel
 		"stolen_moon", "moon_disc",
 		// Vague 10 : Égide (hexagones)
-		"ward");
+		"ward",
+		// Vague 15 : Rempart de mana (octogramme, gouttes de mana)
+		"mana_bulwark");
 
 	/**
 	 * Styles en haute définition (tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
@@ -82,7 +84,9 @@ public final class MagicCircle extends FxObject {
 		"arcane", "abyss_orb", "amass", "apogee", "blade_dome", "bloom", "cataclysm", "cyclone", "ember", "gust", "plunge",
 		"scarlet_shot", "starfall", "star_sigils", "stasis", "thunder_lance", "void_maw", "watchers", "golden_stream",
 		// vague 10 (tools/textures/hd/egide.ps1)
-		"ward");
+		"ward",
+		// vague 15 (tools/textures/hd/rempart.ps1)
+		"mana_bulwark");
 
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;

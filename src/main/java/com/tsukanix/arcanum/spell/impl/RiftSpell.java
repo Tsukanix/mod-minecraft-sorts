@@ -56,6 +56,11 @@ public class RiftSpell extends Spell {
 	static final double SLOW_RADIUS = 24;
 	/** Portée de la coupe autour du lanceur (demande de Tommy-Jean). */
 	static final double REACH = 100;
+	/**
+	 * Vague 15 (demande de Tsukanix) : dès que la lame touche un bloc, la coupe continue {@value #BEYOND} blocs plus loin
+	 * dans la même direction (même fente, mêmes dégâts) : on tranche une montagne de part en part.
+	 */
+	static final double BEYOND = 200;
 	/** Rien n'est coupé à moins de 2 blocs des yeux. */
 	static final double MIN_REACH = 2.0;
 	/** Demi-épaisseur de la fente et de la zone de dégâts : 3 blocs de large (demande de Tommy-Jean). */
@@ -525,7 +530,8 @@ public class RiftSpell extends Spell {
 		ServerLevel level = ctx.level();
 		RandomSource random = level.getRandom();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		double dphi = STEP / REACH;
+		// Pas d'angle assez fin pour qu'il n'y ait pas de trou dans la fente au bout de la coupe (300 blocs).
+		double dphi = STEP / (REACH + BEYOND);
 		Vec3 n = cut.normal;
 		Vec3 o = cut.origin;
 		int sparks = 0;
@@ -536,7 +542,8 @@ public class RiftSpell extends Spell {
 			double dx = cut.a.x * c + cut.side.x * sn;
 			double dy = cut.a.y * c + cut.side.y * sn;
 			double dz = cut.a.z * c + cut.side.z * sn;
-			for (double r = MIN_REACH; r <= REACH; r += STEP) {
+			double limit = REACH; // sans bloc touché, la lame s'arrête à 100 blocs ; dès un bloc, 200 de plus
+			for (double r = MIN_REACH; r <= limit; r += STEP) {
 				for (double off = -HALF_THICKNESS; off <= HALF_THICKNESS + 1.0E-6; off += THICKNESS_STEP) {
 					int bx = Mth.floor(o.x + dx * r + n.x * off);
 					int by = Mth.floor(o.y + dy * r + n.y * off);
@@ -551,6 +558,9 @@ public class RiftSpell extends Spell {
 					BlockState state = level.getBlockState(pos);
 					if (state.isAir()) {
 						continue;
+					}
+					if (limit == REACH && r <= REACH) {
+						limit = r + BEYOND;
 					}
 					BlockPos at = pos.immutable();
 					if (!ctx.edits().destroy(at)) {
@@ -583,9 +593,9 @@ public class RiftSpell extends Spell {
 	private static void hitEntities(SpellContext ctx, Cut cut, double p0, double p1) {
 		ServerLevel level = ctx.level();
 		Vec3 o = cut.origin;
-		Vec3 e0 = o.add(cut.dir(p0).scale(REACH));
-		Vec3 e1 = o.add(cut.dir(p1).scale(REACH));
-		Vec3 em = o.add(cut.dir((p0 + p1) / 2).scale(REACH));
+		Vec3 e0 = o.add(cut.dir(p0).scale(REACH + BEYOND));
+		Vec3 e1 = o.add(cut.dir(p1).scale(REACH + BEYOND));
+		Vec3 em = o.add(cut.dir((p0 + p1) / 2).scale(REACH + BEYOND));
 		AABB box = new AABB(o, e0).minmax(new AABB(e1, em)).inflate(2.0);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box,
 				e -> ctx.canAffect(e) && !cut.hit.contains(e.getId()))) {
@@ -597,7 +607,7 @@ public class RiftSpell extends Spell {
 			double x = v.dot(cut.a);
 			double y = v.dot(cut.side);
 			double dist = Math.sqrt(x * x + y * y);
-			if (dist < MIN_REACH - size || dist > REACH + size) {
+			if (dist < MIN_REACH - size || dist > REACH + BEYOND + size) {
 				continue;
 			}
 			double phi = Math.atan2(y, x);

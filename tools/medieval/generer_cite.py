@@ -1089,7 +1089,7 @@ def main():
 
     ecrire_json(f"data/{NS}/worldgen/structure/medieval_city.json", {
         "type": "minecraft:jigsaw",
-        "biomes": f"#{NS}:has_structure/medieval_city",
+        "biomes": "#minecraft:is_overworld",  # vague 15 : métropole unique, tous les biomes
         "max_distance_from_center": 116,  # + 12 de bordure beard_box <= 128
         "project_start_to_heightmap": "WORLD_SURFACE_WG",
         "size": 14,
@@ -1102,7 +1102,7 @@ def main():
     })
     ecrire_json(f"data/{NS}/worldgen/structure_set/medieval_cities.json", {
         # Vague 14 (Tsukanix) : métropole = grappe de ~40 cités (CityClusterPlacement.java), ~50 fois la surface d'une cité.
-        "placement": {"type": "arcanum:city_cluster", "salt": 41813371, "cell": 200, "radius": 52, "step": 15},
+        "placement": {"type": "arcanum:city_cluster", "salt": 41813371, "cell": 200, "radius": 52, "step": 15, "single": True},
         "structures": [{"structure": f"{NS}:medieval_city", "weight": 1}],
     })
     ecrire_json(f"data/{NS}/tags/worldgen/biome/has_structure/medieval_city.json", {

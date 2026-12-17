@@ -573,6 +573,15 @@ public static class Hd {
 			case "vortex":
 				L.Add(Closed(t => { double a = t * 2.3 * 2 * Math.PI, rr = 0.03 * Math.Pow(0.45 / 0.03, t); return new double[] { Math.Cos(a) * rr, Math.Sin(a) * rr }; }, 120));
 				R.Add(new double[] { 0, 0, 0.03 }); break;
+			case "bulwark": // vague 15 : Rempart de mana (double hexagone, rayons, gouttes de mana)
+				L.Add(HexPath(0, 0, 0.33, 0)); L.Add(HexPath(0, 0, 0.33, Math.PI / 6));
+				for (int k = 0; k < 8; k++) {
+					double a = Math.PI / 4 * k;
+					L.Add(new double[] { 0.12 * Math.Cos(a), 0.12 * Math.Sin(a), 0.29 * Math.Cos(a), 0.29 * Math.Sin(a) });
+					R.Add(new double[] { 0.42 * Math.Cos(a + Math.PI / 8), 0.42 * Math.Sin(a + Math.PI / 8), 0.035 });
+				}
+				R.Add(new double[] { 0, 0, 0.12 }); R.Add(new double[] { 0, 0, 0.05 });
+				break;
 			case "aegis": // vague 10 : Égide (hexagones imbriqués, rayons, petites alvéoles)
 				L.Add(HexPath(0, 0, 0.34, 0)); L.Add(HexPath(0, 0, 0.2, Math.PI / 6));
 				for (int k = 0; k < 6; k++) {
@@ -1277,6 +1286,20 @@ public static class Hd {
 					g = Over(g, Mk(Math.Max(Math.Abs(x - bx), Math.Abs(y - by)) - sz, k % 2 == 0 ? 0x5B4636 : 0x6B6B6B, 0));
 				}
 				return g;
+			}
+			case "mana_bulwark": { // vague 15 : écu bleu bordé d'argent, goutte de mana lumineuse au cœur
+				double sy = y + 0.1;
+				double rect = Math.Max(Math.Abs(x) - 0.5, Math.Max(-0.58 - sy, sy - 0.3));
+				double low = Math.Max(Math.Max(Len(x + 0.35, sy - 0.05) - 0.85, Len(x - 0.35, sy - 0.05) - 0.85), -sy);
+				double d = Math.Min(rect, low);
+				M body = Mk(d, Ramp(Cl(0.35 - sy * 0.35 + Cl(-x) * 0.25), 0x081640, 0x1C46A8, 0x5C9BFF, 0xDDEBFF), 0.6);
+				body.H = Cl(-d * 4) * 0.4;
+				M rim = Mk(Math.Abs(d + 0.045) - 0.03, 0xEAF2FF, 0.9);
+				double drop = Math.Min(Len(x, sy - 0.12) - 0.15, Math.Max(Math.Max(Math.Abs(x) - (sy + 0.22) * 0.5, -0.22 - sy), sy - 0.12));
+				M glow = Mk(drop - 0.08, 0x7FD8FF, 0.6); glow.A = 0.45;
+				M core = Mk(drop, Ramp(Cl(0.5 - sy * 0.8 - x * 0.6), 0x2A8CFF, 0x7FD8FF, 0xCFF6FF, 0xFFFFFF), 1);
+				M hl = Mk(Len(x + 0.24, sy + 0.36) - 0.07, 0xFFFFFF, 1); hl.A = 0.8;
+				return Over(Over(Over(Over(body, rim), glow), core), hl);
 			}
 			case "ward": { // vague 10 : Égide, bulle translucide en treillis géodésique, alvéole au cœur
 				double cy = y + 0.04, rr = Len(x, cy);

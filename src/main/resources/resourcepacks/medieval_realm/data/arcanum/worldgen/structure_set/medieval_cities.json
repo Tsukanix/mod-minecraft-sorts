@@ -4,6 +4,7 @@
     "cell": 200,
     "radius": 52,
     "salt": 41813371,
+    "single": true,
     "step": 15
   },
   "structures": [
