@@ -1,3 +1,4 @@
+# NB (vague 8b) : certaines textures écrites ici sont remplacées en HD par tools/textures/hd/appliquer_hd.ps1 : relancer celui-ci après.
 # Vague 8 (docs/PROMPT-VAGUE8.md) : toutes les textures des trois sorts, dessin original et procédural.
 #   particle/  lightning_spark_0..3, dragon_scale_0..1, spectral_flame_0..5, spiral_energy_0..3 (32 x 32), drill_spark (16)
 #   item/fx/   dragon_*, afterimage, katana_*, burn_mark, spectral_*, mecha_*        (16 à 128 px)

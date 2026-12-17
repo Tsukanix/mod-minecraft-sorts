@@ -1,3 +1,4 @@
+# NB (vague 8b) : certaines textures écrites ici sont remplacées en HD par tools/textures/hd/appliquer_hd.ps1 : relancer celui-ci après.
 # Singularité d'Arcanum (vague 7) : textures du grand trou noir, dessin original et procédural.
 #   textures/item/fx/singularity_core.png  64 x 64   disque noir (l'horizon)
 #   textures/item/fx/singularity_ring.png  128 x 128 anneaux lumineux ondulés + traînées en spirale (blanc lavande ;

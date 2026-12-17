@@ -1,3 +1,4 @@
+# NB (vague 8b) : certaines textures écrites ici sont remplacées en HD par tools/textures/hd/appliquer_hd.ps1 : relancer celui-ci après.
 # Vague 8b : textures de la Lune volée (nos dessins, générés ici).
 #   cercle « stolen_moon » (3 couches blanches 256, teintées en jeu) : anneau à croissants, couronne de flocons, flocon
 #   disque « moon_disc » (3 couches en couleur, non teintées) : halo bleuté, rayons de givre, surface de la lune à cratères
