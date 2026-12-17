@@ -8,6 +8,7 @@ import com.tsukanix.arcanum.mana.Mana;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -70,6 +71,7 @@ public final class SpellCaster {
 		// Paiement à l'appui : TAP, et ouverture de CHANNEL / STEER. Les autres vérifient seulement.
 		boolean payNow = mode == CastMode.TAP || mode == CastMode.CHANNEL || mode == CastMode.STEER;
 		if (payNow ? !Mana.trySpend(player, s.manaMin()) : !Mana.has(player, s.manaMin())) {
+			player.sendSystemMessage(Component.translatable("message.arcanum.no_mana"), true);
 			return false;
 		}
 
