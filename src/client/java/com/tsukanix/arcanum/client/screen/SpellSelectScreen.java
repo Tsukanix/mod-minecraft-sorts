@@ -68,9 +68,13 @@ public final class SpellSelectScreen extends Screen {
 		spells.clear();
 		Player player = Minecraft.getInstance().player;
 		Loadout loadout = player == null ? null : player.getAttached(Loadout.DATA);
-		if (loadout != null) {
+		if (loadout != null && !loadout.slots().isEmpty()) {
 			spells.addAll(loadout.slots());
 			selected = loadout.selectedId();
+		} else {
+			// Équipement pas (encore) reçu du serveur (après une mort, un changement de monde…) :
+			// on affiche quand même tous les sorts, le serveur applique le choix.
+			spells.addAll(Loadout.defaultLoadout().slots());
 		}
 		int cols = Math.min(COLUMNS, Math.max(1, spells.size()));
 		int rows = (spells.size() + COLUMNS - 1) / COLUMNS;

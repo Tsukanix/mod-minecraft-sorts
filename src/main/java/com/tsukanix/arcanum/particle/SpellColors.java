@@ -23,7 +23,7 @@ public final class SpellColors {
 		Map.entry("cyclone", 0xB8C7CC),
 		Map.entry("abyss_orb", 0x2F6BFF),
 		Map.entry("stasis", 0xE8E0C8),
-		Map.entry("rift", 0xFFFFFF),
+		Map.entry("rift", 0xD0101C),
 		Map.entry("blade_dome", 0x7A0F1E),
 		Map.entry("watchers", 0xC9A6FF),
 		Map.entry("thunder_lance", 0xF4F07A),

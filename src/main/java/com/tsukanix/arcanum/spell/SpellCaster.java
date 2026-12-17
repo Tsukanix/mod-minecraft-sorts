@@ -212,6 +212,22 @@ public final class SpellCaster {
 		}
 	}
 
+	/** Clic gauche relâché pendant un sort. */
+	public static void secondaryRelease(ServerPlayer player) {
+		SpellContext ctx = ACTIVE.get(player.getUUID());
+		if (ctx == null) {
+			return;
+		}
+		try {
+			ctx.spell().onSecondaryRelease(ctx);
+			if (ctx.ended) {
+				finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
+			}
+		} catch (RuntimeException e) {
+			crash(ctx, "onSecondaryRelease", e);
+		}
+	}
+
 	/** Pour /arcanum cast : appui, charge pleine instantanée, relâchement. */
 	public static boolean castInstant(ServerPlayer player, Spell spell) {
 		if (!press(player, spell)) {

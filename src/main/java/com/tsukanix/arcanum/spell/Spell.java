@@ -53,6 +53,10 @@ public abstract class Spell {
 	public void onSecondary(SpellContext ctx) {
 	}
 
+	/** Clic gauche relâché pendant le sort (ex. Faille : fin du trait tracé en glissant). Vide par défaut. */
+	public void onSecondaryRelease(SpellContext ctx) {
+	}
+
 	/** Relâchement (ou fin de préparation pour PRIMED). {@code ctx.charge()} est entre 0 et 1. */
 	public void onRelease(SpellContext ctx) {
 	}
