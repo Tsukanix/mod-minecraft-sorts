@@ -70,7 +70,7 @@ public class TeamJSpellGameTests {
 
 	/**
 	 * Rafale : le cochon dans le cône reçoit une poussée vers l'avant (+z). On lit sa vitesse juste après le relâchement :
-	 * sa position dépend de son IA (il peut marcher), pas la poussée. Un mob sans IA ne serait pas poussé du tout.
+	 * la poussée s'ajoute à sa vitesse tout de suite, même sans IA (sans IA, il ne bougerait pas ensuite, d'où la lecture immédiate).
 	 */
 	@GameTest(maxTicks = 100)
 	public void gustPushesTarget(GameTestHelper helper) {
@@ -78,6 +78,7 @@ public class TeamJSpellGameTests {
 		Spell gust = spell(helper, "gust");
 		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 1.5), 15);
 		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(4, 1, 4));
+		pig.setNoAi(true); // immobile jusqu'au souffle : avec son IA, il sortait parfois du cône en marchant
 		helper.assertTrue(SpellCaster.press(player, gust), "lancement de Rafale");
 		helper.runAfterDelay(gust.stats().chargeTicks() + 2, () -> {
 			SpellCaster.release(player, false);
