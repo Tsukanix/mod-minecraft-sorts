@@ -64,13 +64,13 @@ public class EmberSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		if (ctx.isHeld()) {
 			Vec3 tip = SpellFx.staffTip(caster);
-			double size = SpellFx.lerp(ctx.charge(), 0.15, 0.6);
+			double size = SpellFx.lerp(ctx.charge(), 0.08, 0.2); // vague 9 : boule plus compacte, la vue reste libre
 			level.sendParticles(ParticleTypes.FLAME, tip.x, tip.y, tip.z, 2 + (int) (ctx.charge() * 6), size, size, size, 0.0);
 			// Le feu est aspiré vers le bout du bâton : flammes qui convergent, plus nombreuses avec la charge.
 			var random = level.getRandom();
 			int inflow = 3 + (int) (ctx.charge() * 9);
 			for (int i = 0; i < inflow; i++) {
-				Vec3 from = tip.add((random.nextDouble() - 0.5) * 2.4, (random.nextDouble() - 0.5) * 2.4, (random.nextDouble() - 0.5) * 2.4);
+				Vec3 from = tip.add((random.nextDouble() - 0.5) * 1.4, (random.nextDouble() - 0.5) * 1.4, (random.nextDouble() - 0.5) * 1.4);
 				ParticleShapes.moving(level, i % 3 == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.FLAME, from, tip.subtract(from), 0.09);
 			}
 			if (ctx.heldTicks() % 2 == 0) {

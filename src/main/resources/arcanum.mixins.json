@@ -3,7 +3,8 @@
 	"package": "com.tsukanix.arcanum.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"LivingEntityMixin"
+		"LivingEntityMixin",
+		"ServerLevelMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
