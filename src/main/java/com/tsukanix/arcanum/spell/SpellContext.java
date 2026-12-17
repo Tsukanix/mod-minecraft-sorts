@@ -121,7 +121,7 @@ public final class SpellContext {
 	 */
 	public FxScope fx() {
 		if (fx == null) {
-			fx = new FxScope(level, caster.getUUID());
+			fx = new FxScope(level, caster.getUUID()).setDefaultStyle(spell.id().getPath()); // cercles au style du sort
 		}
 		return fx;
 	}
