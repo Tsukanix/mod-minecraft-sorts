@@ -1,0 +1,6 @@
+{
+	"parent": "arcanum:fx/plane",
+	"textures": {
+		"layer": "arcanum:item/fx/circle/spectral_colossus_runes"
+	}
+}

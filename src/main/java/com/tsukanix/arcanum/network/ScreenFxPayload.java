@@ -25,6 +25,8 @@ public record ScreenFxPayload(int kind, float strength, int color, int ticks) im
 	public static final int VIGNETTE = 2;
 	/** Voile de lumière plein écran, tenu tant que le client reconstruit l'affichage des blocs (vague 7). */
 	public static final int VEIL = 3;
+	/** Lignes de vitesse : traits radiaux depuis les bords de l'écran (vague 8, Foreuse titan, Dragon-Tonnerre). */
+	public static final int SPEED = 4;
 
 	@Override
 	public Type<? extends CustomPacketPayload> type() {

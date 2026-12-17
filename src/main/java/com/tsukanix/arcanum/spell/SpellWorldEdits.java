@@ -53,6 +53,9 @@ public final class SpellWorldEdits {
 	}
 
 	public boolean canEdit(BlockPos pos, float maxHardness) {
+		if (!com.tsukanix.arcanum.ArcanumConfig.terrain()) {
+			return false; // config/arcanum.properties : terrain=false
+		}
 		ServerLevel level = caster.level();
 		// isLoaded : ne jamais forcer le chargement / la génération d'un chunk (gel du serveur).
 		if (!level.isInWorldBounds(pos) || !level.isLoaded(pos) || !caster.mayBuild() || !level.mayInteract(caster, pos)) {

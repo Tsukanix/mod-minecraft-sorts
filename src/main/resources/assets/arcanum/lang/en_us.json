@@ -91,6 +91,15 @@
   "spell.arcanum.golden_stream": "Mick's Piss",
   "spell.arcanum.golden_stream.desc": "Hold while yellow particles gather around you, then release a continuous yellow stream that arcs up to 50 blocks. It follows your aim, pushes and soaks everything it hits, and puts out fires.",
   "item.arcanum.golden_stream_book": "Spell Book: Mick's Piss",
+  "spell.arcanum.thunder_dragon": "Thunder Dragon",
+  "spell.arcanum.thunder_dragon.desc": "Hold: lightning crackles around your legs. Release: you flash up to 20 blocks ahead, trailed by a lightning dragon that snakes all the way to its head. Then your katana slides back into its sheath: on the click, everything along the path is struck, thrown aside and paralyzed.",
+  "item.arcanum.thunder_dragon_book": "Spell Book: Thunder Dragon",
+  "spell.arcanum.spectral_colossus": "Spectral Colossus",
+  "spell.arcanum.spectral_colossus.desc": "Hold: a colossus of purple flames rises around you and grows. Bones (resistance, projectiles bounce off), then a torso at 3 s (left click: giant punch), then an armored warrior at 7 s (left click: sweeping sword arc, no knockback). Release to dismiss it.",
+  "item.arcanum.spectral_colossus_book": "Spell Book: Spectral Colossus",
+  "spell.arcanum.titan_drill": "Titan Drill",
+  "spell.arcanum.titan_drill.desc": "A red drill mecha assembles in front of you, grows its drill, spins it to full speed and bores a round 30-block tunnel where you look, sweeping away everything in its path. A final pose, then it vanishes.",
+  "item.arcanum.titan_drill_book": "Spell Book: Titan Drill",
   "key.category.arcanum.main": "Arcanum",
   "screen.arcanum.spells": "Spells"
 }

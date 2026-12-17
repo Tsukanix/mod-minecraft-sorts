@@ -48,6 +48,12 @@ public final class ScreenFxClient {
 	private static int veilWait;
 	private static int veilQuiet;
 	private static int clock;
+	private static float speedStrength;
+	private static int speedLeft;
+	private static int speedColor = 0xFFFFFF;
+	/** Lignes de vitesse : nombre de rayons et de points par rayon. */
+	private static final int SPEED_RAYS = 36;
+	private static final int SPEED_DOTS = 22;
 
 	private ScreenFxClient() {
 	}
@@ -80,6 +86,11 @@ public final class ScreenFxClient {
 				vignetteColor = p.color();
 				vignetteLeft = Math.max(vignetteLeft, p.ticks());
 			}
+			case ScreenFxPayload.SPEED -> {
+				speedStrength = Math.min(1F, Math.max(speedStrength, s));
+				speedColor = p.color();
+				speedLeft = Math.max(speedLeft, p.ticks());
+			}
 			case ScreenFxPayload.VEIL -> {
 				veilTarget = Math.min(0.97F, Math.max(veilTarget, s));
 				veilColor = p.color();
@@ -99,6 +110,11 @@ public final class ScreenFxClient {
 			shakeLeft--;
 		}
 		flashAlpha = Math.max(0F, flashAlpha - 0.11F);
+		if (speedLeft > 0) {
+			speedLeft--;
+		} else {
+			speedStrength = Math.max(0F, speedStrength - 0.12F);
+		}
 		if (vignetteLeft > 0) {
 			vignetteLeft--;
 		} else {
@@ -170,11 +186,46 @@ public final class ScreenFxClient {
 				g.fill(w - dx - sx, dy + sy, w - dx, h - dy - sy, col); // droite
 			}
 		}
+		if (speedStrength > 0.01F) {
+			extractSpeedLines(g, w, h);
+		}
 		if (veilAlpha > 0.01F) {
 			g.fill(0, 0, w, h, ((int) (veilAlpha * 255) << 24) | (veilColor & 0xFFFFFF));
 		}
 		if (flashAlpha > 0.01F) {
 			g.fill(0, 0, w, h, ((int) (flashAlpha * 255) << 24) | (flashColor & 0xFFFFFF));
+		}
+	}
+
+	/**
+	 * Lignes de vitesse : des rayons qui partent des bords vers le centre, en points de plus en plus fins et transparents.
+	 * Chaque rayon change de longueur et de place à chaque tick (scintillement), le centre de l'écran reste libre.
+	 */
+	private static void extractSpeedLines(GuiGraphicsExtractor g, int w, int h) {
+		int rgb = speedColor & 0xFFFFFF;
+		float cx = w / 2F;
+		float cy = h / 2F;
+		float reach = (float) Math.sqrt(cx * cx + cy * cy);
+		for (int i = 0; i < SPEED_RAYS; i++) {
+			// Pseudo-hasard stable pendant un tick : angle, longueur et épaisseur de chaque rayon.
+			int seed = i * 73 + clock * 31;
+			float jitter = ((seed * 1103515245 + 12345) >>> 16 & 0xFF) / 255F;
+			float a = (float) (i * Math.PI * 2 / SPEED_RAYS + jitter * 0.25F);
+			float len = 0.18F + 0.3F * jitter * speedStrength;
+			float dx = Mth.cos(a);
+			float dy = Mth.sin(a);
+			int thick = jitter > 0.6F ? 2 : 1;
+			for (int k = 0; k < SPEED_DOTS; k++) {
+				float f = k / (float) SPEED_DOTS; // 0 = bord, 1 = bout du rayon
+				float r = reach * (1F - len * f);
+				int x = (int) (cx + dx * r);
+				int y = (int) (cy + dy * r);
+				int alpha = (int) (speedStrength * 200 * (1F - f) * (0.55F + 0.45F * jitter));
+				if (alpha <= 2 || x < -2 || y < -2 || x > w + 2 || y > h + 2) {
+					continue;
+				}
+				g.fill(x, y, x + thick + 1, y + thick, (alpha << 24) | rgb);
+			}
 		}
 	}
 

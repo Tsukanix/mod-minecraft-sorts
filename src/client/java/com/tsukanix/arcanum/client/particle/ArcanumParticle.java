@@ -24,7 +24,8 @@ public final class ArcanumParticle extends SingleQuadParticle {
 	private static final int FULL_BRIGHT = 0xF000F0;
 
 	private enum Kind {
-		RUNE, STAR_SPARK, EMBER, ICE_SHARD, VOID_WISP, BLADE_SLASH, WIND_STREAK, PETAL, SHOCKWAVE, ARC, TWISTER, TWISTER_BIT
+		RUNE, STAR_SPARK, EMBER, ICE_SHARD, VOID_WISP, BLADE_SLASH, WIND_STREAK, PETAL, SHOCKWAVE, ARC, TWISTER, TWISTER_BIT,
+		DRAGON, DRAGON_SCALE, LIGHTNING_SPARK, SPECTRAL_FLAME, SPIRAL_ENERGY, HELIX, DRILL_SPARK
 	}
 
 	/** Tornade : morceaux créés par émetteur, et évasement de l'orbite (blocs de rayon gagnés par bloc de montée). */
@@ -45,6 +46,9 @@ public final class ArcanumParticle extends SingleQuadParticle {
 	private double angle;
 	private double omega;
 	private double rise;
+	/** Écaille du dragon : ticks avant d'apparaître, et décalage du scintillement. */
+	private int delay;
+	private float flicker;
 
 	private ArcanumParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za,
 			SpriteSet sprites, Kind kind, ArcanumParticleOptions options) {
@@ -161,6 +165,60 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				oRoll = roll;
 				spin = (random.nextFloat() - 0.5F) * 0.3F;
 			}
+			case DRAGON -> {
+				// Émetteur : (xa, ya, za) = vecteur de la queue à la tête. Il crée tout le corps puis disparaît.
+				xd = yd = zd = 0;
+				emitDragon(level, options, x, y, z, xa, ya, za);
+				remove();
+			}
+			case DRAGON_SCALE -> {
+				// (xa, ya) = (délai, durée) en ticks ; immobile, elle apparaît au bout du délai.
+				delay = Math.max(0, (int) xa);
+				lifetime = delay + Math.max(4, (int) ya);
+				xd = yd = zd = 0;
+				friction = 0.9F;
+				quadSize = 0.16F * s;
+				setSprite(sprites.get(random));
+				roll = (random.nextFloat() - 0.5F) * 0.9F;
+				oRoll = roll;
+				flicker = random.nextFloat() * Mth.TWO_PI;
+			}
+			case LIGHTNING_SPARK -> {
+				lifetime = 7 + random.nextInt(6);
+				quadSize = 0.3F * s;
+				friction = 0.82F;
+				roll = random.nextFloat() * Mth.TWO_PI;
+				oRoll = roll;
+				anim = true;
+			}
+			case SPECTRAL_FLAME -> {
+				lifetime = 16 + random.nextInt(10);
+				quadSize = 0.32F * s;
+				gravity = -0.4F; // monte de plus en plus vite
+				friction = 0.9F;
+				anim = true;
+			}
+			case SPIRAL_ENERGY -> {
+				lifetime = 9 + random.nextInt(5);
+				quadSize = 0.35F * s;
+				friction = 0.8F;
+				spin = random.nextBoolean() ? 0.35F : -0.35F;
+				roll = random.nextFloat() * Mth.TWO_PI;
+				oRoll = roll;
+				anim = true;
+			}
+			case HELIX -> {
+				// Émetteur : (xa, ya, za) = axe de l'hélice ; échelle = rayon.
+				xd = yd = zd = 0;
+				emitHelix(level, options, x, y, z, xa, ya, za);
+				remove();
+			}
+			case DRILL_SPARK -> {
+				lifetime = 10 + random.nextInt(9);
+				quadSize = 0.12F * s;
+				gravity = 1.2F;
+				friction = 0.97F;
+			}
 		}
 		this.animated = anim;
 		this.baseSize = quadSize;
@@ -206,6 +264,43 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				angle += omega;
 				orbitRadius += rise * TWISTER_FLARE;
 				setPos(axisX + Math.cos(angle) * orbitRadius, y + rise, axisZ + Math.sin(angle) * orbitRadius);
+				alpha = fade;
+			}
+			case DRAGON_SCALE -> {
+				int live = age - delay;
+				if (live < 0) {
+					alpha = 0F;
+					quadSize = 0F;
+					break;
+				}
+				int left = lifetime - age;
+				float pop = Math.min(1F, live / 3F);
+				float out = left < 10 ? left / 10F : 1F;
+				if (left == 10) {
+					// Dissolution : l'écaille se détache et monte en tournoyant.
+					xd = (random.nextDouble() - 0.5) * 0.06;
+					yd = 0.02 + random.nextDouble() * 0.03;
+					zd = (random.nextDouble() - 0.5) * 0.06;
+					spin = (random.nextFloat() - 0.5F) * 0.5F;
+				}
+				quadSize = baseSize * (live < 3 ? 1.3F * pop : 1F) * (0.35F + 0.65F * out);
+				alpha = Math.min(pop, out) * (0.8F + 0.2F * Mth.sin(age * 1.4F + flicker));
+			}
+			case LIGHTNING_SPARK -> {
+				quadSize = baseSize * (1F - t * 0.5F);
+				alpha = fade * ((age & 1) == 0 ? 1F : 0.6F);
+			}
+			case SPECTRAL_FLAME -> {
+				quadSize = baseSize * (t < 0.3F ? 0.6F + t / 0.3F * 0.5F : 1.1F - (t - 0.3F) * 0.9F);
+				alpha = fade * 0.95F;
+			}
+			case SPIRAL_ENERGY -> {
+				quadSize = baseSize * (1F - 0.4F * t);
+				alpha = fade;
+			}
+			case DRILL_SPARK -> {
+				oRoll = roll;
+				roll = (float) Math.atan2(yd, Math.sqrt(xd * xd + zd * zd)) - Mth.HALF_PI / 2F;
 				alpha = fade;
 			}
 			default -> alpha = fade;
@@ -285,6 +380,117 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		}
 	}
 
+	/**
+	 * Corps du dragon : un tube d'écailles qui ondule autour de la ligne (sinusoïde en hélice aplatie), fin à la queue et
+	 * large à la tête. Cœur blanc, écailles jaune clair dessus, couleur du sort sur les flancs, orange dessous, nageoires
+	 * orange. Les écailles apparaissent de la queue vers la tête (délai) et se dissolvent dans le même ordre (durée).
+	 */
+	private void emitDragon(ClientLevel level, ArcanumParticleOptions options, double x, double y, double z,
+			double vx, double vy, double vz) {
+		double len = Math.sqrt(vx * vx + vy * vy + vz * vz);
+		if (len < 0.5) {
+			return;
+		}
+		double[][] b = basis(vx / len, vy / len, vz / len);
+		double[] u = b[0];
+		double[] w = b[1];
+		ParticleStatus status = Minecraft.getInstance().options.particles().get();
+		double step = status == ParticleStatus.MINIMAL ? 0.5 : status == ParticleStatus.DECREASED ? 0.3 : 0.2;
+		int rings = Math.max(4, (int) (len / step));
+		float size = Math.max(0.4F, options.scale());
+		double waves = Math.max(1.2, len / 6.5);
+		double phase = random.nextDouble() * Mth.TWO_PI;
+		int gold = options.color();
+		ArcanumParticleOptions core = ArcanumParticles.of(ArcanumParticles.DRAGON_SCALE, 0xFFFFFF, 1.6F * size);
+		ArcanumParticleOptions top = ArcanumParticles.of(ArcanumParticles.DRAGON_SCALE, 0xFFF4A3, size);
+		ArcanumParticleOptions side = ArcanumParticles.of(ArcanumParticles.DRAGON_SCALE, gold, size);
+		ArcanumParticleOptions under = ArcanumParticles.of(ArcanumParticles.DRAGON_SCALE, 0xFF8C00, size);
+		ArcanumParticleOptions fin = ArcanumParticles.of(ArcanumParticles.DRAGON_SCALE, 0xFF8C00, 1.5F * size);
+		ArcanumParticleOptions spark = ArcanumParticles.of(ArcanumParticles.LIGHTNING_SPARK, 0xFFFFFF, 1F);
+		for (int i = 0; i <= rings; i++) {
+			double f = i / (double) rings;
+			double amp = 1.3 * size * Math.pow(Math.sin(Math.PI * f), 0.8);
+			double ang = f * Mth.TWO_PI * waves + phase;
+			double s1 = Math.sin(ang) * amp;
+			double s2 = Math.cos(ang) * amp * 0.55;
+			double cx = x + vx * f + u[0] * s1 + w[0] * s2;
+			double cy = y + vy * f + u[1] * s1 + w[1] * s2;
+			double cz = z + vz * f + u[2] * s1 + w[2] * s2;
+			double r = size * (0.2 + 0.55 * Math.pow(f, 0.7));
+			int delay = (int) (f * 6);
+			int life = 26 + (int) (f * 12);
+			level.addAlwaysVisibleParticle(core, true, cx, cy, cz, delay, life, 0);
+			for (int j = 0; j < 6; j++) {
+				double a = j * Mth.TWO_PI / 6 + i * 0.55;
+				double ca = Math.cos(a);
+				double sa = Math.sin(a);
+				ArcanumParticleOptions o = sa > 0.5 ? top : sa < -0.5 ? under : side;
+				level.addAlwaysVisibleParticle(o, true, cx + (u[0] * ca + w[0] * sa) * r, cy + (u[1] * ca + w[1] * sa) * r,
+					cz + (u[2] * ca + w[2] * sa) * r, delay, life, 0);
+			}
+			if (i % 5 == 0 && f < 0.94) {
+				level.addAlwaysVisibleParticle(fin, true, cx + w[0] * r * 1.7, cy + w[1] * r * 1.7, cz + w[2] * r * 1.7,
+					delay, life - 4, 0);
+			}
+			if (random.nextInt(4) == 0) {
+				level.addAlwaysVisibleParticle(spark, true, cx, cy, cz, (random.nextDouble() - 0.5) * 0.3,
+					(random.nextDouble() - 0.5) * 0.3, (random.nextDouble() - 0.5) * 0.3);
+			}
+		}
+	}
+
+	/**
+	 * Double hélice d'énergie : deux brins de {@code SPIRAL_ENERGY} autour de l'axe, rayon {@code options.scale()} qui se
+	 * resserre vers le bout, avec des étincelles claires. La phase dépend du temps : d'un envoi à l'autre, l'hélice tourne.
+	 */
+	private void emitHelix(ClientLevel level, ArcanumParticleOptions options, double x, double y, double z,
+			double ax, double ay, double az) {
+		double len = Math.sqrt(ax * ax + ay * ay + az * az);
+		if (len < 0.2) {
+			return;
+		}
+		double[][] b = basis(ax / len, ay / len, az / len);
+		double[] u = b[0];
+		double[] w = b[1];
+		ParticleStatus status = Minecraft.getInstance().options.particles().get();
+		int n = (int) (len * (status == ParticleStatus.MINIMAL ? 1.5 : status == ParticleStatus.DECREASED ? 3 : 5));
+		double radius = Math.max(0.2, options.scale());
+		double phase = (level.getGameTime() % 1000) * 0.55;
+		ArcanumParticleOptions energy = ArcanumParticles.of(ArcanumParticles.SPIRAL_ENERGY, 0xFFFFFF, 1.1F);
+		ArcanumParticleOptions spark = ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xB6FFD0, 1F);
+		for (int strand = 0; strand < 2; strand++) {
+			for (int i = 0; i <= n; i++) {
+				double f = i / (double) Math.max(1, n);
+				double a = phase + strand * Math.PI + f * len * 1.4;
+				double r = radius * (1 - 0.45 * f);
+				double ca = Math.cos(a);
+				double sa = Math.sin(a);
+				double px = x + ax * f + (u[0] * ca + w[0] * sa) * r;
+				double py = y + ay * f + (u[1] * ca + w[1] * sa) * r;
+				double pz = z + az * f + (u[2] * ca + w[2] * sa) * r;
+				double tx = (-u[0] * sa + w[0] * ca) * 0.08;
+				double ty = (-u[1] * sa + w[1] * ca) * 0.08;
+				double tz = (-u[2] * sa + w[2] * ca) * 0.08;
+				level.addAlwaysVisibleParticle(i % 4 == 0 ? spark : energy, true, px, py, pz, tx, ty, tz);
+			}
+		}
+	}
+
+	/** Deux vecteurs unitaires perpendiculaires à la direction (unitaire) donnée : u horizontal, w vers le haut si possible. */
+	private static double[][] basis(double dx, double dy, double dz) {
+		double ux = -dz;
+		double uz = dx;
+		double ul = Math.sqrt(ux * ux + uz * uz);
+		if (ul < 1.0E-4) {
+			ux = 1;
+			uz = 0;
+			ul = 1;
+		}
+		ux /= ul;
+		uz /= ul;
+		return new double[][] { { ux, 0, uz }, { -uz * dy, uz * dx - ux * dz, ux * dy } };
+	}
+
 	private static void dots(ClientLevel level, ArcanumParticleOptions options, double ax, double ay, double az,
 			double bx, double by, double bz) {
 		double d = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az));
@@ -310,6 +516,13 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		register(ArcanumParticles.ARC, Kind.ARC);
 		register(ArcanumParticles.TWISTER, Kind.TWISTER);
 		register(ArcanumParticles.TWISTER_BIT, Kind.TWISTER_BIT);
+		register(ArcanumParticles.DRAGON, Kind.DRAGON);
+		register(ArcanumParticles.DRAGON_SCALE, Kind.DRAGON_SCALE);
+		register(ArcanumParticles.LIGHTNING_SPARK, Kind.LIGHTNING_SPARK);
+		register(ArcanumParticles.SPECTRAL_FLAME, Kind.SPECTRAL_FLAME);
+		register(ArcanumParticles.SPIRAL_ENERGY, Kind.SPIRAL_ENERGY);
+		register(ArcanumParticles.HELIX, Kind.HELIX);
+		register(ArcanumParticles.DRILL_SPARK, Kind.DRILL_SPARK);
 	}
 
 	private static void register(ParticleType<ArcanumParticleOptions> type, Kind kind) {

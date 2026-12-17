@@ -45,6 +45,30 @@ public final class ArcanumParticles {
 	/** Petit morceau de tornade (créé par le client, à partir d'un {@link #TWISTER}). Échelle &gt;= 2,5 : nuage (ne monte pas). */
 	public static final ParticleType<ArcanumParticleOptions> TWISTER_BIT = register("twister_bit");
 
+	// ---------- Vague 8 (docs/PROMPT-VAGUE8.md) : textures 32 x 32, couleurs dessinées (envoyer en blanc sauf mention) ----------
+
+	/**
+	 * Corps du Dragon-Tonnerre : émetteur, à envoyer avec count = 0 au départ (queue) et la « vitesse » = vecteur jusqu'à
+	 * l'arrivée (tête). Le client en tire un serpent d'écailles ({@link #DRAGON_SCALE}) qui ondule autour de la ligne,
+	 * apparaît de la queue vers la tête, puis se dissout dans le même ordre. Couleur = jaune du sort, échelle = épaisseur.
+	 */
+	public static final ParticleType<ArcanumParticleOptions> DRAGON = register("dragon");
+	/** Écaille en losange (créée par le client : (vitesse x, y) = (délai, durée) en ticks). Teintée. */
+	public static final ParticleType<ArcanumParticleOptions> DRAGON_SCALE = register("dragon_scale");
+	/** Étincelle électrique jaune à cœur blanc, 4 images. */
+	public static final ParticleType<ArcanumParticleOptions> LIGHTNING_SPARK = register("lightning_spark");
+	/** Flamme violette qui monte et s'effile, 6 images. */
+	public static final ParticleType<ArcanumParticleOptions> SPECTRAL_FLAME = register("spectral_flame");
+	/** Tourbillon d'énergie verte à cœur blanc, 4 images. */
+	public static final ParticleType<ArcanumParticleOptions> SPIRAL_ENERGY = register("spiral_energy");
+	/**
+	 * Double hélice d'énergie : émetteur, à envoyer avec count = 0 à la base et la « vitesse » = l'axe (sa longueur = la
+	 * longueur de l'hélice). Échelle = rayon en blocs. Le client trace deux brins de {@link #SPIRAL_ENERGY}.
+	 */
+	public static final ParticleType<ArcanumParticleOptions> HELIX = register("helix");
+	/** Étincelle de perceuse orange, tombe sous la gravité. */
+	public static final ParticleType<ArcanumParticleOptions> DRILL_SPARK = register("drill_spark");
+
 	private ArcanumParticles() {
 	}
 

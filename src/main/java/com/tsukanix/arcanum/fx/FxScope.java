@@ -138,6 +138,18 @@ public final class FxScope {
 		return register(new Beam(level, this, state, from, to, thickness, glowColor));
 	}
 
+	/**
+	 * Modèle 3D animé (vague 8) : {@code arcanum:fx/<model>}, origine {@code pos}, pose initiale {@code pose} (centre du
+	 * modèle à l'origine, 1 bloc = 16 px à l'échelle 1), teinte {@code color} (blanc = couleurs de la texture).
+	 * null si le plafond d'effets est atteint.
+	 */
+	public FxModel model(String model, Vec3 pos, org.joml.Matrix4fc pose, int color, float viewRange) {
+		if (closed || !Fx.canSpawn(this, 1)) {
+			return null;
+		}
+		return register(new FxModel(level, this, model, pos, pose, color, viewRange));
+	}
+
 	// ---------- Cycle de vie ----------
 
 	private <T extends FxObject> T register(T fx) {

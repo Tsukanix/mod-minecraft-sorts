@@ -30,6 +30,7 @@ public class Arcanum implements ModInitializer {
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
 
+		ArcanumConfig.load(); // config/arcanum.properties (vague 8)
 		Mana.init();
 		Spells.init();
 		SpellBudget.init();
