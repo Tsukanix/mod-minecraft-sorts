@@ -1,6 +1,9 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.MagicCircle;
+import com.tsukanix.arcanum.particle.ParticleShapes;
+import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
@@ -52,6 +55,12 @@ public class GustSpell extends Spell {
 			Vec3 tip = SpellFx.staffTip(ctx.caster());
 			double s = SpellFx.lerp(ctx.charge(), 0.2, 0.8);
 			ctx.level().sendParticles(ParticleTypes.CLOUD, tip.x, tip.y, tip.z, 2, s, s, s, 0.02);
+			// Le vent s'enroule autour du lanceur, de plus en plus vite.
+			Vec3 feet = ctx.caster().position();
+			ParticleShapes.spiral(ctx.level(), ParticleTypes.CLOUD, feet, SpellFx.lerp(ctx.charge(), 1.4, 0.8), 2.2, 1.5,
+				6 + (int) (ctx.charge() * 10), ctx.heldTicks() * 0.4);
+			ParticleShapes.spiral(ctx.level(), SpellColors.dust(ctx.color(), 1.0F), feet, SpellFx.lerp(ctx.charge(), 1.2, 0.7), 2.0,
+				1.5, 4 + (int) (ctx.charge() * 6), ctx.heldTicks() * 0.4 + Math.PI);
 		}
 	}
 
@@ -68,6 +77,18 @@ public class GustSpell extends Spell {
 		Vec3 look = caster.getLookAngle().normalize();
 
 		SpellFx.coneParticles(level, caster, ParticleTypes.CLOUD, 20 + (int) (charge * 40), range, halfAngle, 0.5);
+		SpellFx.coneParticles(level, caster, ParticleTypes.GUST, 3 + (int) (charge * 6), range, halfAngle, 0.0);
+		SpellFx.coneParticles(level, caster, SpellColors.dust(ctx.color(), 1.5F), 15 + (int) (charge * 25), range, halfAngle, 0.6);
+		// Anneaux de vent qui partent le long du souffle : trois cercles face au regard, refermés l'un après l'autre.
+		for (int i = 0; i < 3; i++) {
+			double d = 1.5 + i * range * 0.22;
+			double ringRadius = 0.6 + Math.tan(Math.toRadians(halfAngle)) * d;
+			MagicCircle ring = ctx.fx().circle("gust", eye.add(look.scale(d)), look, (float) ringRadius, ctx.color());
+			if (ring != null) {
+				ring.flash().setSpin(18F - i * 4F).close(6 + i * 4);
+			}
+			ParticleShapes.circle(level, ParticleTypes.CLOUD, eye.add(look.scale(d)), look, ringRadius, 18 + i * 6, 0);
+		}
 		SpellFx.sound(level, eye, "entity.breeze.shoot", 1.0F, 1.2F - charge * 0.4F);
 
 		if (caster.getXRot() > 60.0F) {
@@ -101,7 +122,11 @@ public class GustSpell extends Spell {
 			if ((state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.LEAVES)
 					|| state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH) || state.is(BlockTags.CANDLES))
 					&& level.getRandom().nextFloat() < uproot) {
-				ctx.edits().breakWithDrops(p); // arraché : l'objet tombe
+				if (ctx.edits().breakWithDrops(p) && level.getRandom().nextInt(2) == 0) {
+					// La plante arrachée s'envole dans le souffle (copie visuelle).
+					Vec3 fly = look.scale(0.5 + charge * 0.6).add(0, 0.25 + level.getRandom().nextDouble() * 0.3, 0);
+					ctx.fx().debrisThrown(state, Vec3.atCenterOf(p), fly, 30, 0.5F);
+				}
 			} else if (state.is(BlockTags.FIRE)) {
 				for (Direction dir : Direction.Plane.HORIZONTAL) {
 					BlockPos n = p.relative(dir);

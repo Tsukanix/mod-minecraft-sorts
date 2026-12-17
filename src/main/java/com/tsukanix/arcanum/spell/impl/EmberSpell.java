@@ -1,6 +1,9 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.MagicCircle;
+import com.tsukanix.arcanum.particle.ParticleShapes;
+import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
@@ -63,6 +66,16 @@ public class EmberSpell extends Spell {
 			Vec3 tip = SpellFx.staffTip(caster);
 			double size = SpellFx.lerp(ctx.charge(), 0.15, 0.6);
 			level.sendParticles(ParticleTypes.FLAME, tip.x, tip.y, tip.z, 2 + (int) (ctx.charge() * 6), size, size, size, 0.0);
+			// Le feu est aspiré vers le bout du bâton : flammes qui convergent, plus nombreuses avec la charge.
+			var random = level.getRandom();
+			int inflow = 3 + (int) (ctx.charge() * 9);
+			for (int i = 0; i < inflow; i++) {
+				Vec3 from = tip.add((random.nextDouble() - 0.5) * 2.4, (random.nextDouble() - 0.5) * 2.4, (random.nextDouble() - 0.5) * 2.4);
+				ParticleShapes.moving(level, i % 3 == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.FLAME, from, tip.subtract(from), 0.09);
+			}
+			if (ctx.heldTicks() % 2 == 0) {
+				level.sendParticles(SpellColors.dust(ctx.color(), 1.2F), tip.x, tip.y, tip.z, 2, size, size, size, 0.0);
+			}
 			if (ctx.heldTicks() == STATS.chargeTicks()) {
 				SpellFx.sound(level, tip, "item.firecharge.use", 0.5F, 1.6F); // charge pleine
 			}
@@ -86,6 +99,12 @@ public class EmberSpell extends Spell {
 		level.sendParticles(ParticleTypes.FLAME, end.x, end.y, end.z, 4 + (int) (ball.charge * 8), radius * 0.4, radius * 0.4,
 			radius * 0.4, 0.01);
 		level.sendParticles(ParticleTypes.SMOKE, ball.pos.x, ball.pos.y, ball.pos.z, 1, 0.1, 0.1, 0.1, 0.0);
+		// Traînée de braises.
+		ParticleShapes.line(level, ParticleTypes.FLAME, ball.pos, end, 0.35);
+		level.sendParticles(ParticleTypes.LARGE_SMOKE, ball.pos.x, ball.pos.y, ball.pos.z, 1, 0.15, 0.15, 0.15, 0.01);
+		if (ball.age % 2 == 0) {
+			level.sendParticles(ParticleTypes.LAVA, ball.pos.x, ball.pos.y, ball.pos.z, 1, radius * 0.3, radius * 0.3, radius * 0.3, 0.0);
+		}
 
 		if (target != null || blockHit.getType() != HitResult.Type.MISS) {
 			explode(ctx, target != null ? target.getBoundingBox().getCenter() : end, target, ball.charge);
@@ -109,6 +128,13 @@ public class EmberSpell extends Spell {
 		ctx.setState(ball);
 		ctx.keepAlive();
 		SpellFx.sound(ctx.level(), ball.pos, "item.firecharge.use", 1.0F, 1.0F);
+		SpellFx.sound(ctx.level(), ball.pos, "entity.blaze.shoot", 0.6F, 0.8F);
+		// Cercle de feu devant le bâton, face au tir, qui éclate au départ de la boule.
+		MagicCircle front = ctx.fx().circle("ember", ball.pos, ball.vel, (float) SpellFx.lerp(ball.charge, 0.5, 1.2), ctx.color());
+		if (front != null) {
+			front.flash().setSpin(14F).close(8);
+		}
+		ParticleShapes.cone(ctx.level(), ParticleTypes.FLAME, ball.pos, ball.vel, 2.5, 25, 12 + (int) (ball.charge * 18), 0.25);
 	}
 
 	private void explode(SpellContext ctx, Vec3 at, LivingEntity direct, float charge) {
@@ -122,6 +148,14 @@ public class EmberSpell extends Spell {
 		level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 30 + (int) (charge * 50), radius * 0.4, radius * 0.3, radius * 0.4, 0.08);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 10, radius * 0.3, 0.4, radius * 0.3, 0.02);
 		SpellFx.sound(level, at, "entity.generic.explode", 0.4F + charge * 0.4F, 1.4F);
+		SpellFx.sound(level, at, "entity.blaze.hurt", 0.5F, 0.6F);
+
+		// Explosion en couronne : onde de choc au sol, gerbe de lave, blocs projetés.
+		level.sendParticles(charge > 0.6F ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+		SpellStage.shockwave(ctx, "ember", at, (float) (radius * 2.2), ParticleTypes.FLAME);
+		ParticleShapes.burst(level, ParticleTypes.LAVA, at, 8 + (int) (charge * 16), 0.4);
+		ParticleShapes.burst(level, ParticleTypes.FLAME, at.add(0, 0.5, 0), 30 + (int) (charge * 40), 0.25);
+		SpellStage.debrisBurst(ctx, at, radius, 3 + (int) (charge * 8), 1.0 + charge);
 
 		var source = level.damageSources().indirectMagic(caster, caster);
 		if (direct != null) {

@@ -1,6 +1,9 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.MagicCircle;
+import com.tsukanix.arcanum.particle.ParticleShapes;
+import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
@@ -53,6 +56,11 @@ public class BloomSpell extends Spell {
 		return STATS;
 	}
 
+	/** Grand cercle végétal posé là où l'on vise, qui grandit avec la zone. */
+	private static final class Garden {
+		MagicCircle circle;
+	}
+
 	@Override
 	public void onTick(SpellContext ctx) {
 		if (!ctx.isHeld()) {
@@ -75,11 +83,21 @@ public class BloomSpell extends Spell {
 		if (particles) {
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.x, center.y + 0.3, center.z, (int) (radius * 3), radius * 0.5, 0.3,
 				radius * 0.5, 0.0);
+			level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, center.x, center.y + 2.5, center.z, (int) (radius * 2), radius * 0.5, 0.8,
+				radius * 0.5, 0.0);
+			ParticleShapes.ring(level, SpellColors.dust(ctx.color(), 1.2F), center.add(0, 0.2, 0), radius, (int) (radius * 6),
+				ctx.heldTicks() * 0.08);
+			stageGarden(ctx, center, (float) radius);
 		}
 		if (!pulse) {
 			return;
 		}
 		SpellFx.sound(level, center, "item.bone_meal.use", 1.0F, 1.0F);
+		SpellFx.sound(level, center, "block.azalea_leaves.place", 0.8F, 0.8F);
+		// Vague de croissance : un anneau vert part du centre vers le bord de la zone.
+		ParticleShapes.shockwave(level, ParticleTypes.HAPPY_VILLAGER, center.add(0, 0.3, 0), 0.4, (int) (radius * 8), radius * 0.09);
+		ParticleShapes.shockwave(level, ParticleTypes.COMPOSTER, center.add(0, 0.5, 0), 0.4, (int) (radius * 6), radius * 0.08);
+		ParticleShapes.shockwave(level, SpellColors.dust(ctx.color(), 1.5F), center.add(0, 0.25, 0), 0.4, (int) (radius * 6), radius * 0.1);
 
 		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
@@ -110,6 +128,10 @@ public class BloomSpell extends Spell {
 				ctx.edits().set(p, Blocks.GRASS_BLOCK.defaultBlockState());
 			} else if (state.is(Blocks.SNOW) || state.is(BlockTags.FIRE)) {
 				ctx.edits().destroy(p);
+			} else if ((state.is(Blocks.COBBLESTONE) || state.is(Blocks.STONE_BRICKS)) && above.isAir()
+					&& level.getRandom().nextFloat() < PLANT_CHANCE) {
+				// La mousse gagne la pierre.
+				ctx.edits().set(p, (state.is(Blocks.COBBLESTONE) ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSSY_STONE_BRICKS).defaultBlockState());
 			} else if (state.is(Blocks.FROSTED_ICE)) {
 				ctx.edits().set(p, Blocks.WATER.defaultBlockState());
 			} else if (state.is(Blocks.GRASS_BLOCK) && above.isAir() && level.getRandom().nextFloat() < PLANT_CHANCE) {
@@ -123,6 +145,20 @@ public class BloomSpell extends Spell {
 				level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.0);
 				grown++;
 			}
+		}
+	}
+
+	private static void stageGarden(SpellContext ctx, Vec3 center, float radius) {
+		Garden g = ctx.state();
+		if (g == null) {
+			g = new Garden();
+			ctx.setState(g);
+		}
+		Vec3 at = center.add(0, 0.08, 0);
+		if (g.circle == null || g.circle.isRemoved()) {
+			g.circle = ctx.fx().circle("bloom", at, new Vec3(0, 1, 0), radius, ctx.color());
+		} else {
+			g.circle.moveTo(at).setRadius(radius).setSpin(2F);
 		}
 	}
 }
