@@ -226,5 +226,7 @@
   "message.arcanum.blank_staff.bound": "Le bâton est lié à : %s",
   "message.arcanum.colosseum.start": "Le Colisée commence ! Choisissez le sort de chacun de vos 10 bâtons vierges (clic droit).",
   "command.arcanum.colosseum.start": "Colisée lancé : %s joueur(s), rayon %s blocs",
-  "command.arcanum.colosseum.stop": "Colisée terminé"
+  "command.arcanum.colosseum.stop": "Colisée terminé",
+  "pack.arcanum.medieval_realm": "Royaume médiéval",
+  "pack.arcanum.medieval_realm.description": "Montagnes immenses et cités médiévales fortifiées"
 }

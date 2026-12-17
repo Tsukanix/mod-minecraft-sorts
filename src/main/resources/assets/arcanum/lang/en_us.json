@@ -226,5 +226,7 @@
   "message.arcanum.blank_staff.bound": "The staff is now bound to: %s",
   "message.arcanum.colosseum.start": "The Colosseum begins! Choose the spell of each of your 10 blank staffs (right click).",
   "command.arcanum.colosseum.start": "Colosseum started: %s player(s), radius %s blocks",
-  "command.arcanum.colosseum.stop": "Colosseum ended"
+  "command.arcanum.colosseum.stop": "Colosseum ended",
+  "pack.arcanum.medieval_realm": "Medieval Realm",
+  "pack.arcanum.medieval_realm.description": "Huge mountains and walled medieval cities"
 }

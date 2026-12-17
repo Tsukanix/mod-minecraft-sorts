@@ -10,7 +10,8 @@
 			"com.tsukanix.arcanum.spell.EngineGameTests",
 			"com.tsukanix.arcanum.spell.SpellSmokeGameTests",
 			"com.tsukanix.arcanum.spell.TeamJSpellGameTests",
-			"com.tsukanix.arcanum.spell.GameplayGameTests"
+			"com.tsukanix.arcanum.spell.GameplayGameTests",
+			"com.tsukanix.arcanum.world.MedievalRealmGameTests"
 		]
 	},
 	"depends": {

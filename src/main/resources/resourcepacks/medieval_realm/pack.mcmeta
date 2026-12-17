@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": {
+      "translate": "pack.arcanum.medieval_realm.description",
+      "fallback": "Royaume médiéval : hautes montagnes et grandes cités fortifiées"
+    },
+    "min_format": 129,
+    "max_format": 2048
+  }
+}
