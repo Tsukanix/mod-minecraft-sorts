@@ -3,7 +3,11 @@
 		"type": "minecraft:model",
 		"model": "arcanum:fx/circle_arcane_runes",
 		"tints": [
-			{ "type": "minecraft:custom_model_data", "index": 0, "default": 16777215 }
+			{
+				"type": "minecraft:custom_model_data",
+				"index": 0,
+				"default": 16777215
+			}
 		]
 	}
 }
