@@ -35,7 +35,8 @@ Tout ce qui est fortement lié et doit rester cohérent : la mana, le lancement 
 
 | Étape du plan | Tâche | Dossiers / fichiers |
 |---|---|---|
-| 4, 5 | Premier build, premier lancement | `build.gradle`, `gradle*`, `settings.gradle` |
+| 4 | ✅ Premier build (fait le 2026-12-17 : Loom 1.19.7, Gradle 9.8.2) | `build.gradle`, `gradle*`, `settings.gradle` |
+| 5 | Premier lancement en jeu (reste à faire par Tsukanix) | — |
 | 7 | Système de mana (Data Attachment, régénération, synchro) | `arcanum/mana/` |
 | 8 | Objet bâton / baguette | `arcanum/registry/` |
 | 9 | Lancement : appui / maintien / relâchement, touches, paquets | `arcanum/network/`, `client/input/` |
@@ -80,4 +81,5 @@ Ce qui ne dépend pas du moteur, ou qui s'y branche par l'API des sorts.
 | Date | Décision | Par |
 |---|---|---|
 | 2026-12-16 | Fabric, Minecraft 26.4, mod id `arcanum` (temporaire), package `com.tsukanix.arcanum` | Tsukanix |
-| 2026-12-17 | Partage du travail ci-dessus (proposition, à confirmer par Tsukanix) | Tommy-Jean |
+| 2026-12-17 | Partage du travail ci-dessus (proposé par Tommy-Jean) | Tommy-Jean |
+| 2026-12-17 | Partage du travail **validé** (PR #1 fusionnée) ; labels créés | Tsukanix |
