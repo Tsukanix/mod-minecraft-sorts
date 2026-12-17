@@ -98,16 +98,17 @@ public class ApogeeSpell extends Spell {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 		float k = ctx.charge();
-		// Le petit soleil au bout du bâton : cœur blanc-orangé, couronne qui tourne, flammèches.
-		Vec3 tip = SpellFx.staffTip(caster).add(0, 0.3, 0);
-		double r = SpellFx.lerp(k, 0.2, 0.9);
+		// Le petit soleil au bout du bâton : cœur blanc-orangé, couronne qui tourne, flammèches. Vague 9 : en bas à droite
+		// de l'écran et plus petit, pour voir où l'on s'élève et où l'on vise.
+		Vec3 tip = SpellFx.hand(caster, 2.0, 1.1, 0.6);
+		double r = SpellFx.lerp(k, 0.12, 0.4);
 		ParticleShapes.sphere(level, SpellColors.dust(ctx.color(), 1.0F + k), tip, r, 10 + (int) (k * 20));
 		level.sendParticles(SpellColors.dust(0xFFF4D6, 1.2F + k), tip.x, tip.y, tip.z, 2, r * 0.2, r * 0.2, r * 0.2, 0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.EMBER, ctx.color(), 0.8F), tip.x, tip.y, tip.z, 1 + (int) (k * 3), r, r, r, 0.02);
 		if (s.sun == null || s.sun.isRemoved()) {
-			s.sun = ctx.fx().circle("apogee", tip, caster.getLookAngle(), (float) (r + 0.4), ctx.color());
+			s.sun = ctx.fx().circle("apogee", tip, caster.getLookAngle(), (float) (r + 0.25), ctx.color());
 		} else if (ctx.heldTicks() % 2 == 0) {
-			s.sun.moveTo(tip).setRadius((float) (r + 0.4)).setSpin(8F + 12F * k).setCharge(k);
+			s.sun.moveTo(tip).setRadius((float) (r + 0.25)).setSpin(8F + 12F * k).setCharge(k);
 		}
 		// S'élever doucement et planer.
 		double targetY = s.startY + MAX_RISE * k;

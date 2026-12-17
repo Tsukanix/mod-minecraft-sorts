@@ -1,8 +1,13 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.Set;
+import java.util.UUID;
+
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.ArcanumConfig;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.fx.ScreenFx;
+import com.tsukanix.arcanum.fx.SpellMusic;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.mana.Mana;
@@ -37,6 +42,10 @@ import net.minecraft.world.phys.Vec3;
  * <p>Vague 7 (docs/PROMPT-VAGUE7.md) : à l'impact, un <b>voile de lumière</b> couvre l'écran des joueurs proches pendant
  * au moins {@link #VEIL_TICKS} ticks, et reste tant que leur jeu reconstruit l'affichage des blocs du cratère (voir
  * ScreenFxClient). Quand il se lève, il fait nuit, et l'onde de choc et le champignon (plus lents, plus longs) se jouent.
+ *
+ * <p>Vague 9 : <b>musique</b> (« Caelum Ruens », piste de Tsukanix, voir SpellMusic). La montée démarre quand on commence
+ * à arracher le soleil ; à l'impact, elle laisse place à la chute, dont la reprise forte tombe avec l'explosion et le
+ * silence avec la nuit ; sur son dernier coup (16,2 s après l'impact), une ultime onde de lumière part du cratère.
  */
 public class StolenSunSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(100, 100, 30, 30, 400, 160);
@@ -64,6 +73,10 @@ public class StolenSunSpell extends Spell {
 	static final int VEIL_COLOR = 0xFFF4D6;
 	static final double VEIL_RADIUS = SHOCK_RADIUS * 3;
 	static final double CLOUD_HEIGHT = 70.0;
+	/** Vague 9 : les joueurs à moins de cette distance du lanceur entendent la montée (la chute : 2 × SHOCK_RADIUS). */
+	static final double MUSIC_RADIUS = 96.0;
+	/** Dernier coup de la chute, en nanosecondes après l'impact (horloge réelle : le creusement peut faire ramer). */
+	static final long FINAL_HIT_NANOS = SpellMusic.FALL_FINAL_HIT_TICKS * 50_000_000L;
 
 	public StolenSunSpell() {
 		super(Arcanum.id("stolen_sun"));
@@ -98,6 +111,11 @@ public class StolenSunSpell extends Spell {
 		int afterTicks;
 		/** Ticks de voile écoulés depuis l'impact (vague 7). */
 		int veilTicks;
+		/** Vague 9 : joueurs qui entendent la montée, puis la chute ; heure de l'impact ; ultime onde jouée. */
+		Set<UUID> riseHeard;
+		Set<UUID> fallHeard;
+		long impactNanos;
+		boolean finaleDone;
 	}
 
 	// ------------------------------------------------------------------ le soleil dans le ciel
@@ -154,6 +172,9 @@ public class StolenSunSpell extends Spell {
 			return;
 		}
 		st.grabbedTicks++;
+		if (st.grabbedTicks == 1 && st.riseHeard == null && ArcanumConfig.stolenSunMusic()) {
+			st.riseHeard = SpellMusic.play(level, caster.position(), MUSIC_RADIUS, SpellMusic.STOLEN_SUN_RISE, caster);
+		}
 		float progress = Math.min(1F, st.grabbedTicks / (float) STATS.chargeTicks());
 		Vec3 tip = SpellFx.staffTip(caster);
 		Vec3 sky = tip.add(sunDirection(level).scale(40.0));
@@ -165,7 +186,7 @@ public class StolenSunSpell extends Spell {
 				level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
 			}
 		}
-		double size = 0.2 + progress * 0.9;
+		double size = 0.08 + progress * 0.12; // vague 9 : petites flammes au bout du bâton, la vue reste libre
 		level.sendParticles(ParticleTypes.FLAME, tip.x, tip.y, tip.z, 4 + (int) (progress * 12), size, size, size, 0.0);
 
 		// Cercle géant dans le ciel, autour du soleil, tourné vers le lanceur : il grandit et s'emballe pendant la saisie.
@@ -335,6 +356,13 @@ public class StolenSunSpell extends Spell {
 
 		// Vague 7 : le voile part avant le creusement (le paquet est envoyé tout de suite, même si le serveur peine ensuite).
 		ScreenFx.veil(level, at, VEIL_RADIUS, 1F, VEIL_COLOR, VEIL_TICKS);
+		// Vague 9 : la montée s'arrête, la chute part avec l'explosion (avant le creusement, pour la même raison).
+		SpellMusic.stop(level, SpellMusic.STOLEN_SUN_RISE, st.riseHeard);
+		st.riseHeard = null;
+		if (ArcanumConfig.stolenSunMusic()) {
+			st.fallHeard = SpellMusic.play(level, at, SHOCK_RADIUS * 2, SpellMusic.STOLEN_SUN_FALL, caster);
+			st.impactNanos = System.nanoTime();
+		}
 		carveAll(ctx, level, st.center);
 	}
 
@@ -344,6 +372,10 @@ public class StolenSunSpell extends Spell {
 	 * avoir reçu et affiché tout le cratère. Puis l'onde de choc et le champignon.
 	 */
 	private void tickCrater(SpellContext ctx, State st) {
+		if (st.fallHeard != null && !st.finaleDone && System.nanoTime() - st.impactNanos >= FINAL_HIT_NANOS) {
+			st.finaleDone = true;
+			finale(ctx, st);
+		}
 		if (st.veilTicks < VEIL_TICKS) {
 			ServerLevel level = ctx.level();
 			if (st.veilTicks % 5 == 0) {
@@ -357,9 +389,31 @@ public class StolenSunSpell extends Spell {
 			return;
 		}
 		stageAftermath(ctx, st);
-		if (st.afterTicks >= CLOUD_TICKS) {
+		// Avec la musique, le sort attend son dernier coup (l'ultime onde) avant de finir.
+		if (st.afterTicks >= CLOUD_TICKS && (st.fallHeard == null || st.finaleDone)) {
 			ctx.end();
 		}
+	}
+
+	/**
+	 * Vague 9 : sur le dernier coup de la musique, une ultime onde de lumière part du cratère (anneau qui s'ouvre,
+	 * éclair doux, gerbe d'étincelles) : le sort se referme avec elle.
+	 */
+	private static void finale(SpellContext ctx, State st) {
+		if (st.impact == null) {
+			return;
+		}
+		ServerLevel level = ctx.level();
+		Vec3 at = st.impact;
+		MagicCircle ring = ctx.fx().circle("stolen_sun", at.add(0, 0.5, 0), new Vec3(0, 1, 0), 10F, ctx.color());
+		if (ring != null) {
+			ring.flash().setRadius((float) SHOCK_RADIUS).setSpin(10F).close(30);
+		}
+		ScreenFx.flash(level, at, SHOCK_RADIUS * 2, 0.45F, 0xFFE2A0);
+		ScreenFx.shake(level, at, SHOCK_RADIUS * 2, 0.8F, 12);
+		SpellStage.far(level, ParticleTypes.END_ROD, at.add(0, 4, 0), 160, 10.0, 0.8);
+		SpellStage.far(level, ParticleTypes.FLAME, at.add(0, 2, 0), 120, 14.0, 0.3);
+		farRing(level, ParticleTypes.END_ROD, at.add(0, 1, 0), CRATER_RADIUS, 96, 0.4);
 	}
 
 	/**
@@ -496,6 +550,11 @@ public class StolenSunSpell extends Spell {
 
 	@Override
 	public void onEnd(SpellContext ctx, EndReason reason) {
+		State st = ctx.state();
+		if (st != null && st.phase != Phase.CRATER) {
+			// Annulé avant l'impact (soleil non tenu, mort, déconnexion) : la montée se tait.
+			SpellMusic.stop(ctx.level(), SpellMusic.STOLEN_SUN_RISE, st.riseHeard);
+		}
 		ctx.setState(null);
 	}
 }

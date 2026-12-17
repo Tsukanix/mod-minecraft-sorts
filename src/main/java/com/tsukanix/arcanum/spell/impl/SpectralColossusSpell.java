@@ -27,6 +27,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -52,7 +54,9 @@ import net.minecraft.world.phys.Vec3;
  * subi, projectiles renvoyés, ennemis repoussés ;</li>
  * <li><b>Q</b> : le géant crache du feu (2,5 s, cône de 18 blocs, 6 de base tous les 5 ticks, il enflamme).</li>
  * </ul>
- * Le lanceur flotte sur place (vol sans vitesse) et ne recule pas ; à la fin, il redescend en chute lente.
+ * Vague 9 : le lanceur <b>se déplace</b> (vol lent, entre 3 et 6 blocs au-dessus du sol) et le géant marche avec lui, les
+ * pieds au sol ; ses morceaux sont <b>translucides</b> (textures giant_ghost_*, tools/textures/hd/colosse_translucide.ps1)
+ * pour voir où l'on va. Il ne recule pas sous les coups ; à la fin, il redescend en chute lente.
  * En vue à la première personne, on voit les bras et l'épée du géant autour de soi : le buste et la tête, vus de
  * l'intérieur, ne cachent rien (faces arrière non dessinées).
  */
@@ -61,6 +65,15 @@ public class SpectralColossusSpell extends Spell {
 	static final int DURATION = 600;
 	static final int RISE_TICKS = 24;
 	static final double HOVER = 4.0;
+	/** Vague 9 : vitesse de vol (le vol créatif est à 0,05) et bande de hauteur permise au-dessus du sol. */
+	static final float FLY_SPEED = 0.03F;
+	static final double BAND_LOW = 3.0;
+	static final double BAND_HIGH = 6.0;
+	/** Le sol suivi par les pieds du géant monte ou descend d'au plus ce pas par tick (relief lissé). */
+	static final double GROUND_STEP = 0.35;
+	/** Recalage en hauteur : seuls Y et la vitesse verticale changent (position, vitesse horizontale et regard gardés). */
+	private static final java.util.Set<Relative> ONLY_Y = java.util.EnumSet.of(Relative.X, Relative.Z, Relative.Y_ROT, Relative.X_ROT,
+		Relative.DELTA_X, Relative.DELTA_Z, Relative.ROTATE_DELTA);
 	/** Le géant : un personnage de 32 px (2 blocs) multiplié par 6. */
 	static final float SCALE = 6F;
 	static final float SWORD_SCALE = 5F;
@@ -121,6 +134,11 @@ public class SpectralColossusSpell extends Spell {
 		int fires;
 		boolean guarding;
 		boolean flightGranted;
+		/** Marche du géant : phase et amplitude du pas, dernière position du lanceur. */
+		float stride;
+		float strideAmp;
+		double lastX;
+		double lastZ;
 		boolean prevMayfly;
 		boolean prevFlying;
 		float prevFlySpeed;
@@ -142,16 +160,18 @@ public class SpectralColossusSpell extends Spell {
 		s.groundY = ground != null ? ground.y : feet.y;
 		s.anchorX = feet.x;
 		s.anchorZ = feet.z;
+		s.lastX = feet.x;
+		s.lastZ = feet.z;
 		ctx.setState(s);
 
-		// Vol sur place : le joueur calcule lui-même son mouvement, on lui donne donc le vol, sans vitesse.
+		// Le joueur calcule lui-même son mouvement : on lui donne le vol, lent (le géant marche avec lui).
 		Abilities ab = caster.getAbilities();
 		s.prevMayfly = ab.mayfly;
 		s.prevFlying = ab.flying;
 		s.prevFlySpeed = ab.getFlyingSpeed();
 		ab.mayfly = true;
 		ab.flying = true;
-		ab.setFlyingSpeed(0F);
+		ab.setFlyingSpeed(FLY_SPEED);
 		caster.onUpdateAbilities();
 		s.flightGranted = true;
 		AttributeInstance kb = caster.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
@@ -185,8 +205,9 @@ public class SpectralColossusSpell extends Spell {
 			ctx.end();
 			return;
 		}
-		hover(caster, s, t);
+		hover(level, caster, s, t);
 		s.yaw = approachAngle(s.yaw, yawOf(caster), 0.25F);
+		stride(caster, s);
 		form(ctx, s, t);
 
 		Vec3 base = base(caster, s);
@@ -199,10 +220,19 @@ public class SpectralColossusSpell extends Spell {
 			apply(s, base, p, 3);
 		}
 		if (s.slash < 0) {
-			move(s.legL, base, t % 4 == 0 ? leg(s, false) : null, 4);
-			move(s.legR, base, t % 4 == 0 ? leg(s, true) : null, 4);
+			// En marche, les jambes sont reposées tous les 2 ticks (pas fluide) ; à l'arrêt, tous les 4.
+			int every = s.strideAmp > 0.03F ? 2 : 4;
+			move(s.legL, base, t % every == 0 ? leg(s, false) : null, every);
+			move(s.legR, base, t % every == 0 ? leg(s, true) : null, every);
 			move(s.body, base, t % 4 == 0 ? body(s, t) : null, 4);
 		}
+		// Le géant suit le lanceur : chaque morceau suit la nouvelle base à chaque tick, même sans nouvelle pose.
+		move(s.armL, base, null, 0);
+		move(s.armR, base, null, 0);
+		move(s.sword, base, null, 0);
+		move(s.legL, base, null, 0);
+		move(s.legR, base, null, 0);
+		move(s.body, base, null, 0);
 		if (s.breath >= 0) {
 			tickBreath(ctx, s, base);
 		} else if (s.breathCooldown > 0) {
@@ -229,28 +259,57 @@ public class SpectralColossusSpell extends Spell {
 		}
 	}
 
-	/** Montée de 4 blocs, puis vol sur place : retour au point si le joueur s'en écarte (double saut, poussée). */
-	private static void hover(ServerPlayer caster, State s, int t) {
-		double target = s.groundY + HOVER;
+	/**
+	 * Montée de 4 blocs, puis vol lent libre (vague 9) : le géant se place sous le lanceur, ses pieds suivent le relief
+	 * (lissé), et le lanceur reste entre {@link #BAND_LOW} et {@link #BAND_HIGH} blocs au-dessus du sol (recalé en
+	 * hauteur seulement s'il en sort : sa course n'est pas coupée).
+	 */
+	private static void hover(ServerLevel level, ServerPlayer caster, State s, int t) {
 		Abilities ab = caster.getAbilities();
-		if (!ab.flying || ab.getFlyingSpeed() != 0F) {
+		if (!ab.mayfly || !ab.flying || ab.getFlyingSpeed() != FLY_SPEED) {
+			ab.mayfly = true;
 			ab.flying = true;
-			ab.setFlyingSpeed(0F);
+			ab.setFlyingSpeed(FLY_SPEED);
 			caster.onUpdateAbilities();
 		}
+		s.anchorX = caster.getX();
+		s.anchorZ = caster.getZ();
+		Vec3 ground = ThunderDragonSpell.groundBelow(level, caster.position().add(0, 0.5, 0), BAND_HIGH + 8);
+		if (ground != null) {
+			s.groundY += Math.clamp(ground.y - s.groundY, -GROUND_STEP, GROUND_STEP);
+		}
 		double y = caster.getY();
-		if (t < RISE_TICKS && y < target - 0.05) {
-			caster.setDeltaMovement(0, Math.min(0.42, (target - y) * 0.35 + 0.06), 0);
-			caster.connection.send(new ClientboundSetEntityMotionPacket(caster));
+		double target = s.groundY + HOVER;
+		if (t < RISE_TICKS) {
+			if (y < target - 0.05) {
+				caster.setDeltaMovement(0, Math.min(0.42, (target - y) * 0.35 + 0.06), 0);
+				caster.connection.send(new ClientboundSetEntityMotionPacket(caster));
+			}
+			caster.resetFallDistance();
 			return;
 		}
-		double dx = caster.getX() - s.anchorX;
-		double dz = caster.getZ() - s.anchorZ;
-		if (Math.abs(y - target) > 0.6 || dx * dx + dz * dz > 1.0) {
-			caster.teleportTo(s.anchorX, target, s.anchorZ);
-			caster.setDeltaMovement(Vec3.ZERO);
+		double low = s.groundY + BAND_LOW;
+		double high = s.groundY + BAND_HIGH;
+		if (y < low - 0.05 || y > high + 0.05) {
+			double to = Math.clamp(y, low, high);
+			caster.connection.teleport(new PositionMoveRotation(new Vec3(0, to, 0), Vec3.ZERO, 0F, 0F), ONLY_Y);
 		}
 		caster.resetFallDistance();
+	}
+
+	/** Le pas du géant : la phase avance avec la distance parcourue, l'amplitude suit la vitesse. */
+	private static void stride(ServerPlayer caster, State s) {
+		double dx = caster.getX() - s.lastX;
+		double dz = caster.getZ() - s.lastZ;
+		s.lastX = caster.getX();
+		s.lastZ = caster.getZ();
+		double speed = Math.sqrt(dx * dx + dz * dz);
+		if (speed > 2.0) {
+			speed = 0; // téléporté : pas de pas de géant
+		}
+		s.stride += (float) (speed * 0.9);
+		float want = (float) Math.min(0.45, speed * 1.6);
+		s.strideAmp += (want - s.strideAmp) * 0.2F;
 	}
 
 	/** Le géant se forme autour du lanceur : jambes, buste, bras, tête, puis l'épée, chacun dans une gerbe de flammes. */
@@ -354,7 +413,8 @@ public class SpectralColossusSpell extends Spell {
 	}
 
 	private static Matrix4f leg(State s, boolean right) {
-		return frame(s).translate(right ? -HIP_X : HIP_X, HIP_Y, 0).rotateZ(right ? -0.04F : 0.04F).scale(SCALE);
+		float swing = Mth.sin(s.stride) * s.strideAmp * (right ? 1F : -1F);
+		return frame(s).translate(right ? -HIP_X : HIP_X, HIP_Y, 0).rotateX(swing).rotateZ(right ? -0.04F : 0.04F).scale(SCALE);
 	}
 
 	private static Matrix4f body(State s, int t) {

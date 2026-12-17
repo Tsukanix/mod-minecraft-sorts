@@ -59,6 +59,12 @@ public class AnnihilationSpell extends Spell {
 	static final double FUSED_RADIUS = 1.4;
 	/** Relâché avant la fusion : les deux sphères se rejoignent pendant ce nombre de ticks, puis le sort part. */
 	static final int RUSH_TICKS = 6;
+	/**
+	 * Vague 9 : la charge se forme devant, mais au-dessus de la ligne de visée : à {@link #CHARGE_DISTANCE} blocs plus son
+	 * rayon, et levée pour que son point le plus bas (sphère ou orbite des deux sphères) reste {@link #AIM_CLEARANCE} au-dessus.
+	 */
+	static final double CHARGE_DISTANCE = 4.0;
+	static final double AIM_CLEARANCE = 0.8;
 
 	public AnnihilationSpell() {
 		super(Arcanum.id("annihilation"));
@@ -84,6 +90,8 @@ public class AnnihilationSpell extends Spell {
 		final Set<UUID> hit = new HashSet<>();
 		/** Charge : les deux sphères ont fusionné. */
 		boolean fused;
+		/** Charge : centre actuel (au-dessus de la ligne de visée). */
+		Vec3 center;
 		/** Charge : angle de l'orbite, écart de chaque sphère au centre, avancée vers la fusion (0 à 1). */
 		double angle;
 		double spread = TWIN_SPREAD;
@@ -92,6 +100,16 @@ public class AnnihilationSpell extends Spell {
 		int rushLeft;
 		double rushSpread;
 		double rushProgress;
+	}
+
+	/** Centre de la charge (vague 9) : devant, levé pour que rien de ce qui a ce rayon ne passe sous {@link #AIM_CLEARANCE}. */
+	private static Vec3 chargeCenter(ServerPlayer caster, double reach) {
+		Vec3 look = caster.getLookAngle().normalize();
+		return caster.getEyePosition().add(look.scale(CHARGE_DISTANCE + reach)).add(SpellFx.up(caster).scale(reach + AIM_CLEARANCE));
+	}
+
+	private static double twinRadius(double progress) {
+		return TWIN_MIN_RADIUS + (TWIN_MAX_RADIUS - TWIN_MIN_RADIUS) * progress;
 	}
 
 	static double radiusFor(float charge) {
@@ -134,25 +152,26 @@ public class AnnihilationSpell extends Spell {
 		if (!s.fused && k < FUSE_AT) {
 			// Les deux sphères : l'écart fond, l'orbite accélère. Le centre est là où la sphère mauve va naître.
 			r = FUSED_RADIUS;
-			at = caster.getEyePosition().add(look.scale(2.2 + r));
 			s.progress = k / FUSE_AT;
 			s.spread = TWIN_SPREAD * Math.pow(1 - s.progress, 1.3);
 			s.angle += 0.18 + s.progress * 0.5;
+			at = chargeCenter(caster, Math.max(r, s.spread + twinRadius(s.progress)));
 			drawTwins(ctx, at, look, s);
 		} else {
 			if (!s.fused) {
 				s.fused = true;
-				fusion(ctx, caster.getEyePosition().add(look.scale(2.2 + FUSED_RADIUS)), look);
+				fusion(ctx, chargeCenter(caster, FUSED_RADIUS), look);
 			}
-			// De 1,4 à 3,5 blocs : la croissance se voit nettement. Le centre recule pour ne jamais couvrir l'écran.
+			// De 1,4 à 3,5 blocs : la croissance se voit nettement. Le centre recule et monte : la visée reste libre.
 			float q = (k - FUSE_AT) / (1F - FUSE_AT);
 			r = SpellFx.lerp(q, FUSED_RADIUS, MAX_RADIUS * CHARGE_SCALE);
-			at = caster.getEyePosition().add(look.scale(2.2 + r));
+			at = chargeCenter(caster, r);
 			drawSphere(ctx, at, r, ctx.heldTicks(), 1.0F + k * 2.0F);
 			// Cœur blanc qui grossit avec la charge, anneau équatorial qui tourne (bien lisible de face).
 			level.sendParticles(SpellColors.dust(0xF2E6FF, 1.0F + k * 2.5F), at.x, at.y, at.z, 2 + (int) (k * 6), r * 0.2, r * 0.2, r * 0.2, 0.0);
 			ParticleShapes.circle(level, SpellColors.dust(0x5A0FA0, 1.2F + k), at, look, r * 1.25, 16 + (int) (k * 24), ctx.heldTicks() * 0.3);
 		}
+		s.center = at;
 		// Matière aspirée vers la sphère, de plus en plus loin avec la charge.
 		var random = level.getRandom();
 		int inflow = 4 + (int) (k * 12);
@@ -161,9 +180,9 @@ public class AnnihilationSpell extends Spell {
 			ParticleShapes.moving(level, ParticleTypes.REVERSE_PORTAL, from, at.subtract(from), 0.25);
 		}
 		if (s.front == null || s.front.isRemoved()) {
-			s.front = ctx.fx().circle("annihilation", at.add(look.scale(-r - 0.3)), look, (float) (r + 0.8), ctx.color());
+			s.front = ctx.fx().circle("annihilation", at.add(look.scale(-r - 0.3)), look, (float) (r + 0.4), ctx.color());
 		} else if (ctx.heldTicks() % 3 == 0) {
-			s.front.moveTo(at.add(look.scale(-r - 0.3))).setRadius((float) (r + 0.8)).setCharge(k);
+			s.front.moveTo(at.add(look.scale(-r - 0.3))).setRadius((float) (r + 0.4)).setCharge(k);
 		}
 		if (ctx.heldTicks() % 10 == 0) {
 			SpellFx.sound(level, at, "block.beacon.ambient", 1.0F, 0.5F + k);
@@ -178,19 +197,22 @@ public class AnnihilationSpell extends Spell {
 		Sphere s = ctx.state();
 		ServerPlayer caster = ctx.caster();
 		float k = ctx.charge();
-		s.dir = caster.getLookAngle().normalize();
 		s.radius = radiusFor(k);
+		// Vague 9 : la sphère part d'où elle s'est formée (au-dessus de la visée), droit vers le point visé.
+		Vec3 from = s.center != null ? s.center : chargeCenter(caster, FUSED_RADIUS);
+		Vec3 toward = SpellFx.aimPoint(ctx, STATS.range()).subtract(from);
+		s.dir = toward.lengthSqr() < 1.0E-4 ? caster.getLookAngle().normalize() : toward.normalize();
 		s.damage = SpellFx.lerp(k, MIN_DAMAGE, MAX_DAMAGE);
 		ctx.keepAlive();
 		if (!s.fused) {
 			// Relâché avant la fusion : les deux sphères se rejoignent d'abord (tickRush), puis le sort part.
-			s.pos = caster.getEyePosition().add(s.dir.scale(2.2 + FUSED_RADIUS));
+			s.pos = from;
 			s.rushLeft = RUSH_TICKS;
 			s.rushSpread = s.spread;
 			s.rushProgress = s.progress;
 			return;
 		}
-		s.pos = caster.getEyePosition().add(s.dir.scale(2.2 + s.radius * CHARGE_SCALE));
+		s.pos = from;
 		launch(ctx, s);
 	}
 

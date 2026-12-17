@@ -23,7 +23,10 @@ import net.fabricmc.loader.api.FabricLoader;
  * {@code titanDrill.damage} : dégâts de base de la vague 8 ;</li>
  * <li>{@code titanDrill.terrain} : la Foreuse titan creuse-t-elle son tunnel ? (true) ;</li>
  * <li>{@code stolenMoon.damage}, {@code stolenMoon.pillarDamage} : Lune volée (impact, pilier de glace de la touche Q) ;</li>
- * <li>{@code stolenMoon.terrain} : la Lune volée change-t-elle la surface en glace ? (true).</li>
+ * <li>{@code stolenMoon.terrain} : la Lune volée change-t-elle la surface en glace ? (true) ;</li>
+ * <li>{@code fx.clearAim} : pendant qu'un sort est maintenu, ne pas envoyer au lanceur les particules qui passent juste
+ * devant ses yeux, pour qu'il voie où il va et où il vise (vague 9) ? (true) ;</li>
+ * <li>{@code stolenSun.music} : la musique du Soleil volé (true).</li>
  * </ul>
  */
 public final class ArcanumConfig {
@@ -41,6 +44,8 @@ public final class ArcanumConfig {
 		DEFAULTS.put("stolenMoon.damage", "40");
 		DEFAULTS.put("stolenMoon.pillarDamage", "24");
 		DEFAULTS.put("stolenMoon.terrain", "true");
+		DEFAULTS.put("fx.clearAim", "true");
+		DEFAULTS.put("stolenSun.music", "true");
 	}
 
 	private static final Properties VALUES = new Properties();
@@ -75,6 +80,16 @@ public final class ArcanumConfig {
 			Arcanum.LOGGER.warn("Réglages d'Arcanum illisibles ({}), valeurs par défaut", FILE, e);
 		}
 		SpellDamage.setMultiplier(number("damageMultiplier"));
+	}
+
+	/** Vague 9 : vue dégagée pendant la charge (voir SpellViewGuard). */
+	public static boolean clearAim() {
+		return flag("fx.clearAim");
+	}
+
+	/** Vague 9 : musique du Soleil volé. */
+	public static boolean stolenSunMusic() {
+		return flag("stolenSun.music");
 	}
 
 	/** Les sorts peuvent-ils modifier le terrain ? */

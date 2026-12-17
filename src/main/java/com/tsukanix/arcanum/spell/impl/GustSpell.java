@@ -53,7 +53,7 @@ public class GustSpell extends Spell {
 	public void onTick(SpellContext ctx) {
 		if (ctx.isHeld() && ctx.heldTicks() % 3 == 0) {
 			Vec3 tip = SpellFx.staffTip(ctx.caster());
-			double s = SpellFx.lerp(ctx.charge(), 0.2, 0.8);
+			double s = SpellFx.lerp(ctx.charge(), 0.08, 0.2);
 			ctx.level().sendParticles(ParticleTypes.CLOUD, tip.x, tip.y, tip.z, 2, s, s, s, 0.02);
 			// Le vent s'enroule autour du lanceur, de plus en plus vite.
 			Vec3 feet = ctx.caster().position();

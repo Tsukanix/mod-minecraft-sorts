@@ -1,6 +1,7 @@
 ﻿# Textures HD (vague 8b, approuvées par Tsukanix) : écrit les textures dans les assets du mod.
 # À relancer APRÈS les anciens générateurs (vague8.ps1, lune_vague8b.ps1, singularite.ps1, generer_cercles.py…),
 # qui réécrivent les mêmes fichiers en basse définition.
+# Vague 9 : relancer ensuite colosse_translucide.ps1 (copies translucides des matériaux du colosse, giant_ghost_*).
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type -Path (Join-Path $PSScriptRoot 'HdGen.cs') -ReferencedAssemblies System.Drawing

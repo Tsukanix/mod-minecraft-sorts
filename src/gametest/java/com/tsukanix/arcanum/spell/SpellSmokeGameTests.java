@@ -322,12 +322,18 @@ public class SpellSmokeGameTests {
 	 */
 	@GameTest(maxTicks = 900)
 	public void spectralColossus(GameTestHelper helper) {
+		double[] groundY = {0};
 		scripted(helper, "spectral_colossus", 5, 0, 700, (player, t) -> {
 			switch (t) {
 				case 30, 60 -> SpellCaster.secondary(player);
 				case 80 -> helper.assertTrue(SpellCaster.use(player), "La garde du colosse est refusée");
 				case 110 -> SpellCaster.release(player, false);
 				case 120, 200 -> SpellCaster.ability(player);
+				// Vague 9 : on vole librement, mais pas plus de 6 blocs au-dessus du sol (le géant garde les pieds au sol).
+				case 5 -> groundY[0] = player.getY(); // encore au sol (le joueur de test ne bouge que par téléportation)
+				case 150 -> player.teleportTo(player.getX() + 3, player.getY() + 15, player.getZ());
+				case 154 -> helper.assertTrue(player.getY() - groundY[0] <= 6.2 && player.getY() - groundY[0] >= 2.8,
+					"Le lanceur du colosse sort de la bande de 3 à 6 blocs : " + (player.getY() - groundY[0]));
 				default -> {
 				}
 			}
@@ -335,6 +341,22 @@ public class SpellSmokeGameTests {
 				helper.assertFalse(player.getAbilities().mayfly, "Le colosse fini laisse le joueur voler");
 			}
 		});
+	}
+
+	/**
+	 * Vague 9 : la vue dégagée pendant la charge cache ce qui naît juste devant les yeux (ou y déborde), mais pas le bout
+	 * du bâton (bas à droite de l'écran), ni ce qui est loin ou derrière. Regard vers +Z : la droite de l'écran est -X.
+	 */
+	@GameTest
+	public void clearAimCone(GameTestHelper helper) {
+		Vec3 eye = Vec3.ZERO;
+		Vec3 look = new Vec3(0, 0, 1);
+		helper.assertTrue(SpellViewGuard.inSight(eye, look, new Vec3(0, 0, 2), 0), "Une particule droit devant n'est pas cachée");
+		helper.assertTrue(SpellViewGuard.inSight(eye, look, new Vec3(0.9, 0, 2), 0.6), "Un nuage qui déborde sur la visée n'est pas caché");
+		helper.assertFalse(SpellViewGuard.inSight(eye, look, new Vec3(-0.5, -0.45, 0.9), 0.3), "Le bout du bâton est caché");
+		helper.assertFalse(SpellViewGuard.inSight(eye, look, new Vec3(0, 0, 9), 0), "Une particule lointaine est cachée");
+		helper.assertFalse(SpellViewGuard.inSight(eye, look, new Vec3(0, 0, -1), 0), "Une particule derrière le lanceur est cachée");
+		helper.succeed();
 	}
 
 	/** La perceuse géante part vers le bas (40° au plus) : à part, comme la tornade, car elle creuse un énorme entonnoir. */

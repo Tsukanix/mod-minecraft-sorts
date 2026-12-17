@@ -217,7 +217,7 @@ public class StolenMoonSpell extends Spell {
 				level.sendParticles(i % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.SNOWFLAKE, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
 			}
 		}
-		double size = 0.2 + progress * 0.9;
+		double size = 0.08 + progress * 0.12; // vague 9 : la vue reste libre
 		level.sendParticles(ParticleTypes.SNOWFLAKE, tip.x, tip.y, tip.z, 3 + (int) (progress * 10), size, size, size, 0.0);
 
 		// Cercle de givre géant dans le ciel, autour de la lune, tourné vers le lanceur.

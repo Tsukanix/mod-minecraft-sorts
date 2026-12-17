@@ -1,0 +1,20 @@
+{
+  "music.stolen_sun.rise": {
+    "subtitle": "subtitles.arcanum.music.stolen_sun",
+    "sounds": [
+      {
+        "name": "arcanum:music/stolen_sun_rise",
+        "stream": true
+      }
+    ]
+  },
+  "music.stolen_sun.fall": {
+    "subtitle": "subtitles.arcanum.music.stolen_sun",
+    "sounds": [
+      {
+        "name": "arcanum:music/stolen_sun_fall",
+        "stream": true
+      }
+    ]
+  }
+}

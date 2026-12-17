@@ -22,9 +22,36 @@ final class SpellFx {
 	private SpellFx() {
 	}
 
-	/** Bout du bâton : un peu devant et en dessous des yeux. */
+	/**
+	 * Bout du bâton : devant, à droite et en dessous des yeux, là où le bâton est tenu à l'écran (vague 9 : avant, il était
+	 * au centre de la vue, et tout ce qui s'y formait pendant la charge empêchait de viser).
+	 */
 	static Vec3 staffTip(ServerPlayer caster) {
-		return caster.getEyePosition().add(caster.getLookAngle().scale(0.8)).add(0, -0.2, 0);
+		return hand(caster, 0.9, 0.5, 0.45);
+	}
+
+	/** Droite de l'écran du joueur (horizontale ; valable même en regardant droit en haut ou en bas). */
+	static Vec3 right(ServerPlayer p) {
+		double yaw = Math.toRadians(p.getYRot());
+		return new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
+	}
+
+	/** Haut de l'écran du joueur (perpendiculaire au regard). */
+	static Vec3 up(ServerPlayer p) {
+		return right(p).cross(p.getLookAngle().normalize());
+	}
+
+	/** Point dans le repère de la vue : {@code ahead} devant les yeux, {@code toRight} à droite, {@code down} en dessous. */
+	static Vec3 hand(ServerPlayer p, double ahead, double toRight, double down) {
+		return p.getEyePosition().add(p.getLookAngle().normalize().scale(ahead)).add(right(p).scale(toRight)).add(up(p).scale(-down));
+	}
+
+	/** Le point visé (bloc touché, sinon au bout de la portée), sans les liquides. */
+	static Vec3 aimPoint(SpellContext ctx, double range) {
+		var hit = ctx.aimHit(range);
+		ServerPlayer p = ctx.caster();
+		return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS
+			? p.getEyePosition().add(p.getLookAngle().normalize().scale(range)) : hit.getLocation();
 	}
 
 	/**

@@ -127,16 +127,17 @@ public class RimeSpell extends Spell {
 			ctx.setState(front);
 		}
 		Vec3 look = caster.getLookAngle().normalize();
-		Vec3 at = caster.getEyePosition().add(look.scale(1.3)).add(0, -0.2, 0);
+		// Vague 9 : le cercle se forme dans la main (bas à droite de l'écran), plus au centre de la vue.
+		Vec3 at = SpellFx.hand(caster, 1.4, 0.75, 0.6);
 		boolean turned = front.normal == null || front.normal.dot(look) < Math.cos(Math.toRadians(25));
 		if (front.circle == null || front.circle.isRemoved() || turned) {
 			if (front.circle != null && !front.circle.isRemoved()) {
 				front.circle.close(4);
 			}
-			front.circle = ctx.fx().circle("rime", at, look, 0.9F, ctx.color());
+			front.circle = ctx.fx().circle("rime", at, look, 0.3F, ctx.color());
 			front.normal = look;
 		} else if (ctx.heldTicks() % 3 == 0) {
-			front.circle.moveTo(at).setRadius((float) SpellFx.lerp(Math.min(1F, ctx.heldTicks() / 40F), 0.9, 1.6))
+			front.circle.moveTo(at).setRadius((float) SpellFx.lerp(Math.min(1F, ctx.heldTicks() / 40F), 0.3, 0.5))
 				.setCharge(Math.min(1F, ctx.heldTicks() / 40F));
 		}
 	}
