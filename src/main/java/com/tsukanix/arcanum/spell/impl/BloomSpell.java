@@ -83,8 +83,12 @@ public class BloomSpell extends Spell {
 
 		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
-				e -> e.isAlive() && e.distanceToSqr(center) <= radius * radius)) {
+				e -> e.isAlive() && !e.isSpectator() && e.distanceToSqr(center) <= radius * radius)) {
+			// Les soins touchent aussi les alliés (même sans PvP) ; les dégâts aux morts-vivants passent par canAffect.
 			if (e.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD)) {
+				if (!ctx.canAffect(e)) {
+					continue;
+				}
 				e.hurtServer(level, source, 1.0F);
 			} else if (!(e instanceof Enemy)) {
 				e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 30, 0), caster);

@@ -15,6 +15,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.tsukanix.arcanum.spell.SpellContext;
+
 /** Outils communs aux sorts de l'équipe J : visée, cônes, poussée, sons. Tout est côté serveur. */
 final class SpellFx {
 	private SpellFx() {
@@ -25,12 +27,33 @@ final class SpellFx {
 		return caster.getEyePosition().add(caster.getLookAngle().scale(0.8)).add(0, -0.2, 0);
 	}
 
-	/** Première entité vivante (autre que le lanceur) touchée sur le segment from → to, ou null. */
+	/**
+	 * Ancienne version sans contexte (ignore PvP et spectateurs). Préférer {@link #firstEntityOnLine(SpellContext, Vec3, Vec3, double)}.
+	 * Gardée tant qu'un sort l'appelle encore.
+	 */
 	static LivingEntity firstEntityOnLine(ServerLevel level, Entity caster, Vec3 from, Vec3 to, double margin) {
 		LivingEntity best = null;
 		double bestDist = Double.MAX_VALUE;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.0 + margin),
 				e -> e != caster && e.isAlive())) {
+			var clip = e.getBoundingBox().inflate(margin).clip(from, to);
+			if (clip.isPresent() && from.distanceToSqr(clip.get()) < bestDist) {
+				bestDist = from.distanceToSqr(clip.get());
+				best = e;
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * Première entité que le sort a le droit de toucher ({@link SpellContext#canAffect}: ni le lanceur, ni un
+	 * spectateur, ni un joueur protégé par le PvP) sur le segment from → to, ou null.
+	 */
+	static LivingEntity firstEntityOnLine(SpellContext ctx, Vec3 from, Vec3 to, double margin) {
+		LivingEntity best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (LivingEntity e : ctx.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.0 + margin),
+				ctx::canAffect)) {
 			var clip = e.getBoundingBox().inflate(margin).clip(from, to);
 			if (clip.isPresent() && from.distanceToSqr(clip.get()) < bestDist) {
 				bestDist = from.distanceToSqr(clip.get());
@@ -52,10 +75,11 @@ final class SpellFx {
 		return inCone(caster, Vec3.atCenterOf(pos), range, halfAngleDeg);
 	}
 
-	/** Entités vivantes (sauf le lanceur) dans le cône. */
-	static List<LivingEntity> livingInCone(ServerLevel level, ServerPlayer caster, double range, double halfAngleDeg) {
-		return level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range),
-			e -> e != caster && e.isAlive() && inCone(caster, e.getBoundingBox().getCenter(), range, halfAngleDeg));
+	/** Entités vivantes que le sort a le droit de toucher ({@link SpellContext#canAffect}) dans le cône. */
+	static List<LivingEntity> livingInCone(SpellContext ctx, double range, double halfAngleDeg) {
+		ServerPlayer caster = ctx.caster();
+		return ctx.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range),
+			e -> ctx.canAffect(e) && inCone(caster, e.getBoundingBox().getCenter(), range, halfAngleDeg));
 	}
 
 	/** Particules réparties au hasard dans le cône, qui filent dans la direction du regard. */

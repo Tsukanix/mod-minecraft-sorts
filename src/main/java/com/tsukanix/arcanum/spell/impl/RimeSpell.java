@@ -58,7 +58,7 @@ public class RimeSpell extends Spell {
 
 		if (ctx.heldTicks() % ENTITY_EVERY == 0) {
 			var source = level.damageSources().indirectMagic(caster, caster);
-			for (LivingEntity e : SpellFx.livingInCone(level, caster, range, HALF_ANGLE)) {
+			for (LivingEntity e : SpellFx.livingInCone(ctx, range, HALF_ANGLE)) {
 				e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 1), caster);
 				e.setTicksFrozen(Math.min(e.getTicksFrozen() + FREEZE_PER_TICK * ENTITY_EVERY, 240));
 				e.clearFire();
