@@ -17,6 +17,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -26,7 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * Jet doré (n° 22) — CHARGE. Idée de Tommy-Jean.
  * Maintenir : des particules jaunes tourbillonnent et se concentrent au bout du bâton. Relâcher : un jet de liquide
  * jaune continu, en arc, jusqu'à 50 blocs, pendant 3 s. Il suit le regard, repousse et trempe tout ce qu'il touche
- * et éteint le feu. Ne casse aucun bloc.
+ * et éteint le feu. Là où il frappe, il efface une sphère de blocs (rayon 1 à 3,5 selon la charge, comme la
+ * première version d'Annihilation) : en restant sur un mur, on le creuse.
  */
 public class GoldenStreamSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(10, 30, 40, 8, 200, 50);
@@ -35,6 +37,10 @@ public class GoldenStreamSpell extends Spell {
 	static final double DROP = 9.0;
 	static final double STEP = 1.0;
 	static final int YELLOW_DARK = 0xC9A100;
+	static final double MIN_RADIUS = 1.0;
+	static final double MAX_RADIUS = 3.5;
+	/** Débris visuels projetés au plus, par tick. */
+	static final int DEBRIS_PER_TICK = 3;
 
 	public GoldenStreamSpell() {
 		super(Arcanum.id("golden_stream"));
@@ -162,6 +168,35 @@ public class GoldenStreamSpell extends Spell {
 		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
 			if (level.isLoaded(pos) && level.getBlockState(pos).is(BlockTags.FIRE)) {
 				ctx.edits().destroy(pos.immutable());
+			}
+		}
+		erode(ctx, end, look, SpellFx.lerp(s.charge, MIN_RADIUS, MAX_RADIUS));
+	}
+
+	/** Le jet efface une sphère de blocs au point d'impact ; quelques copies sont projetées en arrière (débris). */
+	private static void erode(SpellContext ctx, Vec3 center, Vec3 look, double radius) {
+		ServerLevel level = ctx.level();
+		var random = level.getRandom();
+		int rr = (int) Math.ceil(radius);
+		BlockPos c = BlockPos.containing(center);
+		int debris = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(c.offset(-rr, -rr, -rr), c.offset(rr, rr, rr))) {
+			if (Vec3.atCenterOf(pos).distanceToSqr(center) > radius * radius || !level.isLoaded(pos)) {
+				continue;
+			}
+			BlockPos p = pos.immutable();
+			BlockState state = level.getBlockState(p);
+			if (state.isAir()) {
+				continue;
+			}
+			if (ctx.edits().destroyQuiet(p) && debris < DEBRIS_PER_TICK && state.getFluidState().isEmpty()) {
+				Vec3 back = look.scale(-0.5).add((random.nextDouble() - 0.5) * 0.6, 0.5 + random.nextDouble() * 0.4,
+					(random.nextDouble() - 0.5) * 0.6);
+				if (ctx.fx().debrisThrown(state, Vec3.atCenterOf(p), back, 30, 0.5F) != null) {
+					debris++;
+				}
+				level.sendParticles(SpellColors.dust(YELLOW_DARK, 1.6F), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 3, 0.3,
+					0.3, 0.3, 0.0);
 			}
 		}
 	}
