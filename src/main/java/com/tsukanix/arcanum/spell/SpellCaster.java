@@ -115,6 +115,7 @@ public final class SpellCaster {
 		SpellContext ctx = new SpellContext(spell, player);
 		ctx.holdCondition = holdCondition;
 		ACTIVE.put(player.getUUID(), ctx);
+		ctx.openCastCircle();
 		try {
 			spell.onPress(ctx);
 			if ((mode == CastMode.TAP && !ctx.keepAlive) || ctx.ended) {
@@ -265,6 +266,7 @@ public final class SpellCaster {
 			}
 		}
 
+		ctx.tickCastCircle();
 		spell.onTick(ctx);
 		if (ctx.ended) {
 			finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
@@ -300,6 +302,7 @@ public final class SpellCaster {
 				ERRORS.merge(ctx.spell().id(), 1, Integer::sum);
 				Arcanum.LOGGER.error("Sort {} : exception dans onEnd ({})", ctx.spell().id(), reason, e);
 			}
+			ctx.closeFx();
 		}
 	}
 

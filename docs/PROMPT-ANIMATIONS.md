@@ -28,7 +28,7 @@ Tsukanix veut des sorts **spectaculaires** :
 - **API publique en 26.4, sans mixin** : `setTransformation`, `setTransformationInterpolationDuration`, `setBrightnessOverride`, `setViewRange`, `setBillboardConstraints`, `setItemStack`, `setGlowColorOverride`.
 - **Texture.** L'objet affiché est n'importe quel `ItemStack` dont le composant `DataComponents.ITEM_MODEL` pointe vers `arcanum:circle/<style>/<couche>`. Pas besoin d'enregistrer d'objet.
   - `assets/arcanum/items/circle/<style>/<couche>.json` → modèle `arcanum:fx/circle_<style>_<couche>` ;
-  - ce modèle a pour parent `arcanum:fx/plane` (un plan 16 × 16, deux faces) et sa texture vient de `textures/fx/circle/…`.
+  - ce modèle a pour parent `arcanum:fx/plane` (un plan 16 × 16, deux faces) et sa texture vient de `textures/item/fx/circle/…`. Attention : en 26.4, les textures d'objets doivent être sous `textures/item/` pour entrer dans l'atlas des objets.
 - **Lumière** : `setBrightnessOverride(new Brightness(15, 15))` → le cercle brille même la nuit.
 - **Animation fluide** : on change la transformation **toutes les 3 à 5 ticks**, avec une durée d'interpolation égale. Le client interpole entre les deux (rotation, échelle). **Jamais à chaque tick** : un paquet par joueur proche à chaque changement.
 - **Couches** : un cercle, c'est 2 à 4 `ItemDisplay` superposés (anneau extérieur, bande de runes, motif central, halo), qui tournent à des vitesses et dans des sens différents. C'est ce qui donne l'effet « magie vivante ».
@@ -56,6 +56,31 @@ Tsukanix veut des sorts **spectaculaires** :
 - `ctx.edits()` pour tout changement réel.
 - Nouveau **changement temporaire** : `edits().setTemporary(pos, état, ticks)` (ex. bord de cratère en magma qui refroidit en pierre noire, glace qui fond). L'état d'origine revient après le délai si personne n'a touché au bloc, en passant par le budget.
 
+## API disponible (moteur d'effets de l'équipe T)
+
+```java
+// Dans n'importe quel crochet du sort :
+FxScope fx = ctx.fx();                       // tout ce qui est créé ici est nettoyé à la fin du sort
+int color = ctx.color();                     // SpellColors du sort
+
+MagicCircle sky = fx.groundCircle(pos, 6F, color);          // à plat (normale vers le haut)
+MagicCircle front = fx.circle(pos, look, 1.2F, color);      // orienté (normale = direction du regard)
+sky.setCharge(ctx.charge()).setSpin(4F).moveTo(newPos).setRadius(8F);
+sky.flash();                                  // éclat (lancement, impact)
+sky.close(10);                                // se referme en 10 ticks
+
+fx.debrisTo(state, from, to, 15, 0.6F).shrink();             // aspiré vers un point
+fx.debrisThrown(state, from, velocity, 40, 0.7F);            // projeté (gravité)
+BlockDebris d = fx.debrisOrbit(state, center, 2.5, 1.0, 12F, 0.5F);
+d.setCenter(orb).setOrbit(3, 1.5); d.launch(velocity, 30);   // suit l'orbe ; puis est projeté
+
+ctx.castCircle();                             // cercle de lancement automatique (null s'il n'existe plus)
+```
+
+- **Chaque sort a déjà un cercle de lancement automatique** sous le lanceur : il grandit et accélère avec la charge, puis éclate au relâchement. Un sort peut le modifier, ou le fermer (`ctx.castCircle().close(0)`) s'il fait sa propre mise en scène.
+- Les fabriques retournent **null** si le plafond est atteint (48 entités par sort, 400 sur le serveur) : toujours tester.
+- **Styles** : `fx.circle("monstyle", …)` utilise `textures/item/fx/circle/monstyle_{ring,runes,core}.png`, plus 3 modèles `models/fx/circle_monstyle_*.json` et 3 définitions `items/circle/monstyle_*.json`. Copier le style `arcane`. Textures **blanches** : la couleur vient du sort.
+- Les tests fumée vérifient que chaque sort affiche un cercle et **ne laisse aucune entité d'effet** 60 ticks après sa fin.
 ## Règles des effets (pour ne pas casser ce qui marche)
 
 1. **Toute entité d'effet est enregistrée** dans `FxEntities` (moteur de l'équipe T) :
@@ -125,7 +150,7 @@ C'est une direction, pas un contrat : chaque équipe peut proposer mieux sur l'i
    - alphabet de runes inventé ;
    - couches séparées (anneau / runes / motif / halo) ;
    - un style par sort.
-   - Il remplace la texture provisoire, avec la convention de noms `textures/fx/circle/<style>_<couche>.png`.
+   - Il remplace la texture provisoire, avec la convention de noms `textures/item/fx/circle/<style>_<couche>.png`, en blanc : la couleur est appliquée en jeu par teinte `custom_model_data`.
 2. Ses 5 sorts (puis la vague 3 J), selon le tableau, **avec l'API de la PR 1 de l'équipe T**. En attendant, il peut commencer par le terrain et les particules.
 
 ## Coordination

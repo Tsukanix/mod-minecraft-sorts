@@ -1,0 +1,16 @@
+{
+	"textures": {
+		"particle": "#layer"
+	},
+	"elements": [
+		{
+			"from": [0, 8, 0],
+			"to": [16, 8, 16],
+			"shade": false,
+			"faces": {
+				"up": { "uv": [0, 0, 16, 16], "texture": "#layer", "tintindex": 0 },
+				"down": { "uv": [0, 16, 16, 0], "texture": "#layer", "tintindex": 0 }
+			}
+		}
+	]
+}
