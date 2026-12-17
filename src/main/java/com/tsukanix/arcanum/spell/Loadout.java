@@ -28,6 +28,7 @@ public record Loadout(List<Identifier> slots, int selected) {
 
 	public static final AttachmentType<Loadout> DATA = AttachmentRegistry.create(Arcanum.id("loadout"), builder -> builder
 		.initializer(Loadout::defaultLoadout)
+		.copyOnDeath() // sinon, après une mort, le client n'a plus la liste des sorts (écran R vide)
 		.syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
 	/**

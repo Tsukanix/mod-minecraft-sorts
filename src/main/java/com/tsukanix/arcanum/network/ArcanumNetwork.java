@@ -6,6 +6,8 @@ import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,5 +53,17 @@ public final class ArcanumNetwork {
 		// v0.1 : l'équipement est recalculé à chaque connexion (tous les sorts connus).
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 			handler.player.setAttached(Loadout.DATA, Loadout.defaultLoadout()));
+		// Après une réapparition (mort, retour de l'End), le joueur est un nouvel objet : on renvoie l'équipement
+		// au client, sinon l'écran des sorts (R) reste vide jusqu'à la reconnexion.
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			Loadout old = oldPlayer.getAttached(Loadout.DATA);
+			newPlayer.setAttached(Loadout.DATA, old != null && !old.slots().isEmpty() ? old : Loadout.defaultLoadout());
+		});
+		// Changement de dimension : le client recrée son joueur, on renvoie aussi l'équipement.
+		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> {
+			Loadout current = Loadout.of(player);
+			player.removeAttached(Loadout.DATA); // retirer puis remettre : force l'envoi au client
+			player.setAttached(Loadout.DATA, current);
+		});
 	}
 }
