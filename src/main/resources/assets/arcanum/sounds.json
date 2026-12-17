@@ -16,5 +16,23 @@
         "stream": true
       }
     ]
+  },
+  "music.stolen_moon.rise": {
+    "subtitle": "subtitles.arcanum.music.stolen_moon",
+    "sounds": [
+      {
+        "name": "arcanum:music/stolen_moon_rise",
+        "stream": true
+      }
+    ]
+  },
+  "music.stolen_moon.fall": {
+    "subtitle": "subtitles.arcanum.music.stolen_moon",
+    "sounds": [
+      {
+        "name": "arcanum:music/stolen_moon_fall",
+        "stream": true
+      }
+    ]
   }
 }

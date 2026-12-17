@@ -65,6 +65,23 @@ public final class ArcanumCommands {
 						com.tsukanix.arcanum.item.StaffCharges.refill(stack);
 						return 1;
 					}))
+				// Vague 13 : Colisée. La carte vient de Thom ; la partie se centre sur celui qui tape la commande.
+				.then(Commands.literal("colisee")
+					.then(Commands.literal("start")
+						.executes(c -> startArena(c.getSource(), com.tsukanix.arcanum.arena.Colosseum.DEFAULT_RADIUS))
+						.then(Commands.argument("rayon", FloatArgument.floatArg(5, 500))
+							.executes(c -> startArena(c.getSource(), FloatArgument.getFloat(c, "rayon")))))
+					.then(Commands.literal("stop")
+						.executes(c -> {
+							com.tsukanix.arcanum.arena.Colosseum.stop();
+							c.getSource().sendSuccess(() -> Component.translatable("command.arcanum.colosseum.stop"), true);
+							return 1;
+						}))
+					.then(Commands.literal("kit")
+						.executes(c -> {
+							com.tsukanix.arcanum.arena.Colosseum.giveKit(c.getSource().getPlayerOrException());
+							return 1;
+						})))
 				.then(Commands.literal("mana")
 					.executes(c -> showMana(c.getSource()))
 					// 26.4 refuse les types Brigadier bruts (FloatArgumentType) : il faut ceux de Minecraft (FloatArgument).
@@ -83,6 +100,12 @@ public final class ArcanumCommands {
 				Arcanum.LOGGER.error("Commandes /arcanum non enregistrées", e);
 			}
 		});
+	}
+
+	private static int startArena(CommandSourceStack source, double radius) {
+		int n = com.tsukanix.arcanum.arena.Colosseum.start(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()), radius);
+		source.sendSuccess(() -> Component.translatable("command.arcanum.colosseum.start", n, (int) radius), true);
+		return n;
 	}
 
 	private static int showMana(CommandSourceStack source) throws CommandSyntaxException {

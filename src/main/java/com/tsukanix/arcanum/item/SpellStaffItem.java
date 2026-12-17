@@ -28,9 +28,17 @@ public class SpellStaffItem extends StaffItem {
 		return spell;
 	}
 
+	/** Couleur du tier dans l'info-bulle (1 à 4). */
+	public static final ChatFormatting[] TIER_COLORS = { ChatFormatting.WHITE, ChatFormatting.GREEN, ChatFormatting.AQUA,
+		ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD };
+
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 		String key = "spell." + spell.id().getNamespace() + "." + spell.id().getPath();
+		int tier = com.tsukanix.arcanum.spell.SpellTiers.of(spell);
+		if (tier > 0) {
+			builder.accept(Component.translatable("item.arcanum.tier." + tier).withStyle(TIER_COLORS[tier]));
+		}
 		builder.accept(Component.translatable(key + ".desc").withStyle(ChatFormatting.GRAY));
 		// Vague 12 : fiche du sort (dégâts, défense, durée, recharge).
 		builder.accept(Component.translatable("item.arcanum.staff.damage", Component.translatable(key + ".damage")).withStyle(ChatFormatting.RED));
@@ -43,6 +51,10 @@ public class SpellStaffItem extends StaffItem {
 		int left = StaffCharges.left(stack);
 		builder.accept(Component.translatable("item.arcanum.staff.charges", left, StaffCharges.max(stack))
 			.withStyle(left > 0 ? ChatFormatting.AQUA : ChatFormatting.RED));
+		if (tier > 0) {
+			builder.accept(Component.translatable("item.arcanum.staff.refill_with", com.tsukanix.arcanum.block.RechargeTable.describe(tier))
+				.withStyle(ChatFormatting.DARK_AQUA));
+		}
 		if (left <= 0) {
 			builder.accept(Component.translatable("item.arcanum.staff.empty").withStyle(ChatFormatting.DARK_RED));
 		}

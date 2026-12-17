@@ -9,6 +9,8 @@ public class ArcanumClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		StaffInput.init();
+		com.tsukanix.arcanum.client.input.ArchmageInput.init(); // vague 13
+		com.tsukanix.arcanum.client.screen.BlankStaffScreen.register(); // vague 13
 		ManaHud.init();
 		com.tsukanix.arcanum.client.particle.ArcanumParticle.init();
 		com.tsukanix.arcanum.client.fx.ScreenFxClient.init();

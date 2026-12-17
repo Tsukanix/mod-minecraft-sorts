@@ -208,15 +208,21 @@ public class SpellSmokeGameTests {
 			var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Arcanum.id(path + "_staff"));
 			helper.assertTrue(item instanceof com.tsukanix.arcanum.item.SpellStaffItem staff && staff.spell() == spell,
 				"Pas de bâton pour le sort " + path);
+			// Vague 13 : chaque sort a un tier, et son bâton neuf a les lancements de ce tier.
+			int tier = com.tsukanix.arcanum.spell.SpellTiers.of(spell);
+			helper.assertTrue(tier >= 1 && tier <= 4, "Pas de tier pour le sort " + path + " (SpellTiers)");
+			helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(new net.minecraft.world.item.ItemStack(item))
+				== com.tsukanix.arcanum.spell.SpellTiers.charges(tier), "Lancements du bâton " + path + " ≠ ceux de son tier");
 		}
 		var stack = new net.minecraft.world.item.ItemStack(com.tsukanix.arcanum.item.ModItems.spellStaffs().get(0));
-		helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(stack) == 10, "Un bâton neuf doit avoir 10 lancements");
-		for (int i = 0; i < 10; i++) {
+		int full = com.tsukanix.arcanum.item.StaffCharges.max(stack);
+		helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(stack) == full, "Un bâton neuf doit être plein");
+		for (int i = 0; i < full; i++) {
 			helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.consume(stack), "Lancement " + (i + 1) + " refusé");
 		}
 		helper.assertFalse(com.tsukanix.arcanum.item.StaffCharges.consume(stack), "Un bâton vide ne doit plus lancer");
 		com.tsukanix.arcanum.item.StaffCharges.refill(stack);
-		helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(stack) == 10, "La recharge doit remettre 10 lancements");
+		helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(stack) == full, "La recharge doit remettre le bâton à plein");
 		helper.succeed();
 	}
 

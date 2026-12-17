@@ -48,6 +48,9 @@ public class Arcanum implements ModInitializer {
 		com.tsukanix.arcanum.spell.impl.StolenMoonSpell.init(); // vague 8b : touche Q du Pas lunaire
 		ArcanumCommands.init();
 		ArcanumNetwork.init();
+		com.tsukanix.arcanum.gear.ArchmageArmor.init(); // vague 13 : saut et esquive
+		com.tsukanix.arcanum.arena.Colosseum.init(); // vague 13 : bâtons vierges, parties
+		com.tsukanix.arcanum.world.Sanctuary.init(); // vague 13 : sanctuaires de sorts
 
 		LOGGER.info("Arcanum chargé : {} sort(s) enregistré(s).", SpellRegistry.all().size());
 	}
