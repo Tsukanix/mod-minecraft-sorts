@@ -13,6 +13,7 @@ import com.tsukanix.arcanum.spell.impl.VoidMawSpell;
 import com.tsukanix.arcanum.spell.impl.EmberSpell;
 import com.tsukanix.arcanum.spell.impl.GustSpell;
 import com.tsukanix.arcanum.spell.impl.RimeSpell;
+import com.tsukanix.arcanum.spell.impl.StolenSunSpell;
 import com.tsukanix.arcanum.spell.impl.TestSpell;
 
 /**
@@ -41,6 +42,9 @@ public final class Spells {
 	public static final Spell BLADE_DOME = SpellRegistry.register(new BladeDomeSpell());
 	public static final Spell PLUNGE = SpellRegistry.register(new PlungeSpell());
 	public static final Spell AMASS = SpellRegistry.register(new AmassSpell());
+
+	// Ultime : idée de Tommy-Jean (équipe J)
+	public static final Spell STOLEN_SUN = SpellRegistry.register(new StolenSunSpell());
 
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());

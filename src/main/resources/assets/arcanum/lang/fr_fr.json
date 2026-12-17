@@ -77,5 +77,8 @@
   "commands.arcanum.cast_failed": "Impossible de lancer %s (sort déjà actif ou en recharge)",
   "commands.arcanum.mana.show": "Mana : %s / %s %s",
   "commands.arcanum.mana.infinite_on": "Mana infinie : activée",
-  "commands.arcanum.mana.infinite_off": "Mana infinie : désactivée"
+  "commands.arcanum.mana.infinite_off": "Mana infinie : désactivée",
+  "spell.arcanum.stolen_sun": "Soleil volé",
+  "spell.arcanum.stolen_sun.desc": "Face au soleil, maintenez pour l'arracher du ciel. Relâchez pour le jeter : onde de choc, cratère gigantesque, et la nuit tombe d'un coup.",
+  "item.arcanum.stolen_sun_book": "Livre de sort : Soleil volé"
 }

@@ -158,6 +158,7 @@ Chaque sort = un fichier `spell/impl/<Nom>Spell.java`. Les chiffres sont des val
 | 17 | `scarlet_shot` | Scarlet Shot / Tir écarlate | Vermilion | `TAP` | 3 | à réclamer (#13) | `#E0203A` |
 | 18 | `amass` | Amass / Amas | Gather | `CHARGE` | 3 | à réclamer (#13) | `#5A4A3A` |
 | 19 | `cataclysm` | Cataclysm / Cataclysme | Doom | `TAP` | 4 (option) | à réclamer | `#000000` |
+| 20 | `stolen_sun` | Stolen Sun / Soleil volé | idée de Tommy-Jean | `CHARGE` | ultime | J | `#FFB000` |
 
 ### 7.1 Vague 1 : élémentaires (équipe J, issue #12)
 
@@ -273,6 +274,19 @@ Chaque sort = un fichier `spell/impl/<Nom>Spell.java`. Les chiffres sont des val
 - **Désactivé par défaut** (config `enableCataclysm=false`), op seulement, jamais obtenable en survie.
 - Toute la mana (100 requis). Cooldown 1 h. Après 3 s d'avertissement (ciel noir, son grave), le ciel « s'ouvre » : rayon 24 autour du lanceur, tous les blocs non protégés sont arrachés vers le haut et disparaissent, toutes les entités (lanceur compris) prennent 40 dégâts. Ne peut pas être annulé.
 
+**20. Soleil volé (`stolen_sun`)** — `CHARGE` — *idée de Tommy-Jean, pas inspirée de Small Magic*
+- On arrache le vrai soleil de Minecraft du ciel et on le jette.
+- Conditions : Surface (Overworld), soleil au-dessus de l'horizon, et le lanceur **regarde le soleil** (à moins de 25°). Sinon, message `message.arcanum.need_sun` et la charge n'avance pas.
+- Mana : **100** (toute la barre), payée au relâchement. `chargeTicks` 60, `minChargeTicks` 60 : il faut tenir 3 s face au soleil. Cooldown : 1200 ticks (1 min). Si on relâche sans avoir tenu 3 s face au soleil : rien ne part et la mana est rendue.
+- Pendant la charge : un rayon de lumière descend du soleil jusqu'au bâton, et un soleil miniature grossit au bout du bâton.
+- Relâchement : le soleil part (vitesse 1,5 bloc/tick, sans gravité, portée 160). Il suit la créature ou le joueur visé au moment du relâchement, s'il y en a un.
+- Impact :
+  - **Nuit immédiate** : l'heure passe à minuit (18000) du jour en cours, puisque le soleil n'est plus là. Le jour revient normalement à l'aube suivante.
+  - **Onde de choc** : rayon 136 blocs. Jusqu'à 68 blocs : 100 dégâts. De 68 à 136 : les dégâts baissent jusqu'à 0. Toutes les entités sont projetées vers l'extérieur et enflammées 10 s. Le lanceur n'est jamais touché.
+  - **Cratère géant** : une sphère de rayon **68 blocs**, environ **5000 fois** le volume du trou d'une TNT. Elle est creusée de l'intérieur vers l'extérieur, au plus 6000 blocs par tick (environ 10 s au total), avec un anneau de particules qui suit l'onde. Tous les blocs passent par `ctx.edits()` (protection, liste noire, dureté ≤ 5 : bedrock et obsidienne restent). Aucun objet ne tombe.
+- Sons : `block.beacon.activate` pendant la charge ; au relâchement, `entity.blaze.shoot` ; à l'impact, `entity.generic.explode` et `entity.lightning_bolt.thunder` très forts.
+- ⚠️ Détruit une énorme partie du monde. Comme le Cataclysme, il devra être désactivable par la config (`enableStolenSun`) quand la config existera (phase D).
+
 ### 7.5 Idées en réserve (mode duel de Small Magic, pas encore planifiées)
 `spark` (éclair rapide, `TAP`), `ward` (bouclier qui bloque les projectiles, `CHANNEL`), `rampart` (mur de pierre temporaire 5×3, `TAP`). À ajouter seulement après décision (section 11).
 
@@ -347,5 +361,6 @@ Chaque sort est enregistré par une ligne dans `spell/Spells.java` (`SpellRegist
 |---|---|---|
 | 2026-12-17 | Version 0.1 de ce document proposée | Tommy-Jean (équipe J) |
 | 2026-12-17 | Validé par Tommy-Jean : roue (R) **et** accroupi + molette ; tous les sorts débloqués pendant le développement, tomes en phase D ; effets sur les blocs `FULL` par défaut (`TEMPORARY` en option) ; Cataclysme ajouté en dernier, désactivé par défaut, op seulement ; sorts du mode duel gardés en réserve ; noms des sorts acceptés tels quels | Tommy-Jean |
+| 2026-12-17 | Ajout du sort n° 20 **Soleil volé** (`stolen_sun`), idée de Tommy-Jean : arracher le soleil, le jeter, onde de choc, cratère de rayon 68 (≈ 5000 TNT), nuit immédiate | Tommy-Jean |
 
 Toute modification d'un chiffre, d'un nom ou d'un mode passe par une ligne ici, dans la même PR.
