@@ -52,19 +52,36 @@ public class TeamJSpellGameTests {
 		});
 	}
 
-	/** Frimas : l'eau source dans le cône gèle. */
+	/**
+	 * Frimas : l'eau source dans le cône gèle. La glace givrée (comme Semelles givrantes) refond vite en plein jour :
+	 * on la guette à chaque tick au lieu de regarder un seul instant.
+	 */
 	@GameTest(maxTicks = 80)
 	public void rimeFreezesWater(GameTestHelper helper) {
 		stoneFloor(helper);
-		helper.setBlock(4, 0, 3, Blocks.WATER);
+		BlockPos water = new BlockPos(4, 0, 3);
+		helper.setBlock(water, Blocks.WATER);
 		Spell rime = spell(helper, "rime");
 		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 1.5), 45);
 		helper.assertTrue(SpellCaster.press(player, rime), "lancement de Frimas");
-		helper.runAfterDelay(20, () -> {
-			SpellCaster.release(player, false);
-			GameTestSupport.remove(helper, player);
-			helper.assertBlockNotPresent(Blocks.WATER, new BlockPos(4, 0, 3));
-			helper.succeed();
+		int[] tick = {0};
+		boolean[] done = {false};
+		helper.onEachTick(() -> {
+			if (done[0]) {
+				return;
+			}
+			tick[0]++;
+			boolean frozen = helper.getLevel().getBlockState(helper.absolutePos(water)).is(Blocks.FROSTED_ICE);
+			if (frozen || tick[0] >= 40) {
+				done[0] = true;
+				SpellCaster.release(player, false);
+				GameTestSupport.remove(helper, player);
+				if (frozen) {
+					helper.succeed();
+				} else {
+					helper.fail("l'eau devant le lanceur n'a jamais gelé en 40 ticks");
+				}
+			}
 		});
 	}
 
