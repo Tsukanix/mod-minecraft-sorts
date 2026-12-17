@@ -1,0 +1,5 @@
+{
+  "item.arcanum.test_book": "Spell Book: Test",
+  "spell.arcanum.test": "Test",
+  "message.arcanum.cast": "Cast: %s"
+}

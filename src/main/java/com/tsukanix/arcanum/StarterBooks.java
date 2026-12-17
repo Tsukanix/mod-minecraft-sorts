@@ -1,0 +1,36 @@
+package com.tsukanix.arcanum;
+
+import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.item.SpellBookItem;
+
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Version de test : à la première connexion dans un monde, le joueur reçoit un livre par sort.
+ * Un tag sur le joueur évite de les redonner à chaque connexion.
+ */
+public final class StarterBooks {
+	private static final String GIVEN_TAG = Arcanum.MOD_ID + ".starter_books_given";
+
+	private StarterBooks() {
+	}
+
+	public static void init() {
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> giveIfNeeded(handler.player));
+	}
+
+	private static void giveIfNeeded(ServerPlayer player) {
+		if (player.entityTags().contains(GIVEN_TAG)) {
+			return;
+		}
+		for (SpellBookItem book : ModItems.spellBooks()) {
+			ItemStack stack = new ItemStack(book);
+			if (!player.getInventory().add(stack)) {
+				Arcanum.LOGGER.warn("Inventaire plein : livre {} non donné à {}", book, player.getName().getString());
+			}
+		}
+		player.addTag(GIVEN_TAG);
+	}
+}
