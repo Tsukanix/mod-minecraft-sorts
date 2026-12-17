@@ -1,0 +1,54 @@
+package com.tsukanix.arcanum.particle;
+
+import java.util.Map;
+
+import net.minecraft.core.particles.DustParticleOptions;
+
+/**
+ * Couleur de chaque sort (docs/DESIGN-SORTS.md §7, colonne « Couleur »), pour les particules.
+ * Tout est côté serveur : la poussière colorée est envoyée aux clients par {@code sendParticles}.
+ */
+public final class SpellColors {
+	/** Couleur par défaut si l'id est inconnu : blanc. */
+	public static final int DEFAULT = 0xFFFFFF;
+
+	private static final Map<String, Integer> COLORS = Map.ofEntries(
+		Map.entry("ember", 0xFF7A1A),
+		Map.entry("rime", 0x9FE7FF),
+		Map.entry("gust", 0xDDEFE6),
+		Map.entry("bloom", 0x6BD66B),
+		Map.entry("starfall", 0xFFD95A),
+		Map.entry("void_maw", 0x2B0F3A),
+		Map.entry("cyclone", 0xB8C7CC),
+		Map.entry("abyss_orb", 0x2F6BFF),
+		Map.entry("stasis", 0xE8E0C8),
+		Map.entry("rift", 0xFFFFFF),
+		Map.entry("blade_dome", 0x7A0F1E),
+		Map.entry("watchers", 0xC9A6FF),
+		Map.entry("thunder_lance", 0xF4F07A),
+		Map.entry("apogee", 0xFFB347),
+		Map.entry("plunge", 0x8CD3A0),
+		Map.entry("star_sigils", 0xAFC8FF),
+		Map.entry("scarlet_shot", 0xE0203A),
+		Map.entry("amass", 0x5A4A3A),
+		Map.entry("cataclysm", 0x000000),
+		Map.entry("stolen_sun", 0xFFB000));
+
+	private SpellColors() {
+	}
+
+	/** Couleur RGB (0xRRGGBB) du sort, par son id sans espace de noms (ex. « ember »). */
+	public static int of(String spellId) {
+		return COLORS.getOrDefault(spellId, DEFAULT);
+	}
+
+	/** Poussière colorée d'une couleur RGB. {@code scale} : taille, de 0.01 à 4 (1 = taille normale). */
+	public static DustParticleOptions dust(int rgb, float scale) {
+		return new DustParticleOptions(rgb, Math.max(0.01F, Math.min(4.0F, scale)));
+	}
+
+	/** Poussière colorée à la couleur du sort (ex. {@code dust("ember", 1.2F)}). */
+	public static DustParticleOptions dust(String spellId, float scale) {
+		return dust(of(spellId), scale);
+	}
+}
