@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.Fx;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -32,7 +33,9 @@ public class SpellSmokeGameTests {
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
-	private static final int MAX = 520;
+	/** Après la fin du sort, ses effets (cercles qui se referment, débris) doivent avoir disparu en moins de ce temps. */
+	private static final int FX_LINGER = 60;
+	private static final int MAX = 600;
 
 	@GameTest
 	public void everySpellIsCovered(GameTestHelper helper) {
@@ -148,6 +151,8 @@ public class SpellSmokeGameTests {
 		int[] tick = {0};
 		int[] activeTicks = {0};
 		boolean[] done = {false};
+		int[] maxFx = {0};
+		int[] endedAt = {-1};
 		helper.onEachTick(() -> {
 			if (done[0]) {
 				return;
@@ -156,6 +161,7 @@ public class SpellSmokeGameTests {
 			if (SpellCaster.isActive(player)) {
 				activeTicks[0]++;
 			}
+			maxFx[0] = Math.max(maxFx[0], Fx.entityCount(player.getUUID()));
 			if (tick[0] == 10 || tick[0] == 15) {
 				SpellCaster.secondary(player);
 			}
@@ -167,10 +173,24 @@ public class SpellSmokeGameTests {
 				GameTestSupport.remove(helper, player);
 				helper.fail("Exception dans le sort " + path + " (voir le log)");
 			} else if (tick[0] > holdTicks && !SpellCaster.isActive(player)) {
-				done[0] = true;
-				GameTestSupport.remove(helper, player);
-				Arcanum.LOGGER.info("Test fumée {} : actif {} ticks (relâché à {})", path, activeTicks[0], holdTicks);
-				helper.succeed();
+				// Sort terminé : ses effets doivent disparaître (aucune entité d'effet qui fuit).
+				if (endedAt[0] < 0) {
+					endedAt[0] = tick[0];
+				}
+				int left = Fx.entityCount(player.getUUID());
+				if (left == 0 || tick[0] - endedAt[0] > FX_LINGER) {
+					done[0] = true;
+					GameTestSupport.remove(helper, player);
+					if (left > 0) {
+						helper.fail("Le sort " + path + " laisse " + left + " entité(s) d'effet " + FX_LINGER + " ticks après sa fin");
+					} else if (maxFx[0] == 0) {
+						helper.fail("Le sort " + path + " n'a affiché aucun cercle de lancement");
+					} else {
+						Arcanum.LOGGER.info("Test fumée {} : actif {} ticks (relâché à {}), {} entité(s) d'effet au plus",
+							path, activeTicks[0], holdTicks, maxFx[0]);
+						helper.succeed();
+					}
+				}
 			} else if (tick[0] > holdTicks + LINGER) {
 				done[0] = true;
 				GameTestSupport.remove(helper, player);
