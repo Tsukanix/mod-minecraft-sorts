@@ -1,3 +1,4 @@
+# NB (HD lot 2) : les textures écrites ici sont remplacées en HD par tools/textures/hd/appliquer_hd_lot2.ps1 (et appliquer_hd.ps1) : relancer ceux-ci après.
 # Textures des particules maison d'Arcanum (vague 5) : blanches sur fond transparent, teintées en jeu par la couleur du sort.
 # Dessins originaux, procéduraux et reproductibles (graine fixe). Écrit aussi les définitions assets/arcanum/particles/*.json.
 # Usage : powershell -ExecutionPolicy Bypass -File tools\textures\particules.ps1

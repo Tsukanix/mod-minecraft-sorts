@@ -1,3 +1,4 @@
+# NB (HD lot 2) : les textures écrites ici sont remplacées en HD par tools/textures/hd/appliquer_hd_lot2.ps1 (et appliquer_hd.ps1) : relancer ceux-ci après.
 # Vague 8 : cercles magiques des trois nouveaux sorts (3 couches blanches 256 x 256, teintées en jeu par la couleur du sort).
 #   thunder_dragon    : anneau à éclairs, couronne en zigzag, étoile de foudre
 #   spectral_colossus : anneau de croissants, couronne de flammes, grand croissant et anneau d'œil

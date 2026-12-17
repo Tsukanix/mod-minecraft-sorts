@@ -1,4 +1,5 @@
-﻿# Cercles magiques PROVISOIRES (équipe T, #37) : style « arcane », 3 couches blanches 256 x 256 sur fond transparent.
+﻿# NB (HD lot 2) : les textures écrites ici sont remplacées en HD par tools/textures/hd/appliquer_hd_lot2.ps1 (et appliquer_hd.ps1) : relancer ceux-ci après.
+# Cercles magiques PROVISOIRES (équipe T, #37) : style « arcane », 3 couches blanches 256 x 256 sur fond transparent.
 # Blanc = couleur appliquée en jeu (teinte custom_model_data, couleur du sort).
 # L'équipe J les remplacera par son générateur définitif (tools/textures/generer_cercles.py).
 # Usage : powershell -ExecutionPolicy Bypass -File tools\textures\cercles_provisoires.ps1
