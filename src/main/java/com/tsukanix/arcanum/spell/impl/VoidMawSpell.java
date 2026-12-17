@@ -44,9 +44,24 @@ import net.minecraft.world.phys.Vec3;
  * <p>Vague 6 : le trou noir <b>capture tous les blocs des environs</b>, couche par couche depuis le centre, dans un rayon
  * qui grandit jusqu'à {@link #BLOCK_RADIUS} (seuls les blocs protégés résistent : bedrock, obsidienne, coffres…, voir
  * SpellWorldEdits). Des éclairs crépitent autour de l'horizon. À la fermeture, il recrache tout, regroupé en piles d'objets.
+ *
+ * <p>Vague 12 (demande de Tsukanix) : on <b>vise</b>. Tant qu'on maintient, une sphère apparaît à {@link #AIM_RANGE} blocs
+ * dans la direction du regard et suit la visée ; le trou noir ne s'ouvre qu'<b>au relâchement</b>, à cet endroit, et vit
+ * {@link #DURATION} ticks. Les créatures ne sont plus avalées : elles <b>tournoient autour</b> du trou en souffrant
+ * ({@link #ORBIT_DAMAGE} par seconde), puis sont <b>projetées très haut</b> à la fermeture.
  */
 public class VoidMawSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.channel(10, 0.6F, 160, 120, 6);
+	private static final SpellStats STATS = SpellStats.charge(30, 30, 20, 10, 120, 30);
+	/** Distance de la sphère de visée. */
+	static final double AIM_RANGE = 30;
+	/** Durée de vie du trou noir après le relâchement. */
+	static final int DURATION = 140;
+	static final double ORBIT_RADIUS = 4.0;
+	static final double ORBIT_SPEED = 0.7;
+	static final float ORBIT_DAMAGE = 2;
+	static final int MAX_ORBITERS = 48;
+	static final double LAUNCH_UP = 2.6;
+	static final double LAUNCH_OUT = 1.0;
 	static final double PULL_RADIUS = 10;
 	static final double SWALLOW_RADIUS = 1.3;
 	/** Rayon de capture final (atteint en {@link #GROW_TICKS}). */
@@ -78,6 +93,9 @@ public class VoidMawSpell extends Spell {
 
 	private static final class Maw {
 		Vec3 center;
+		/** Tick (activeTicks) de l'ouverture ; -1 tant qu'on vise. */
+		int openedAt = -1;
+		final List<LivingEntity> orbiters = new ArrayList<>();
 		final List<Entity> swallowed = new ArrayList<>();
 		/** Blocs capturés, regroupés par objet (recrachés en piles). */
 		final Map<Item, Integer> captured = new LinkedHashMap<>();
@@ -91,8 +109,18 @@ public class VoidMawSpell extends Spell {
 	@Override
 	public void onPress(SpellContext ctx) {
 		Maw maw = new Maw();
+		maw.center = Orbits.aim(ctx.caster(), AIM_RANGE);
+		ctx.setState(maw);
+	}
+
+	@Override
+	public void onRelease(SpellContext ctx) {
+		Maw maw = ctx.state();
 		ServerPlayer caster = ctx.caster();
-		maw.center = caster.getEyePosition().add(caster.getLookAngle().normalize().scale(STATS.range()));
+		maw.center = Orbits.aim(caster, AIM_RANGE);
+		maw.openedAt = ctx.activeTicks();
+		ctx.keepAlive();
+		SpellFx.sound(ctx.level(), maw.center, "entity.warden.sonic_boom", 1.5F, 0.6F);
 		Vec3 facing = caster.getEyePosition().subtract(maw.center);
 		maw.inner = ctx.fx().circle(maw.center, facing, 1.2F, ctx.color());
 		maw.outer = ctx.fx().circle(maw.center.subtract(facing.normalize().scale(0.3)), facing, 2.0F, ctx.color());
@@ -102,7 +130,6 @@ public class VoidMawSpell extends Spell {
 		if (maw.outer != null) {
 			maw.outer.setSpin(-2.5F);
 		}
-		ctx.setState(maw);
 	}
 
 	@Override
@@ -110,8 +137,19 @@ public class VoidMawSpell extends Spell {
 		Maw maw = ctx.state();
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
+		if (maw.openedAt < 0) {
+			// Visée : la sphère suit le regard ; rien ne se passe avant le relâchement.
+			maw.center = Orbits.aim(caster, AIM_RANGE);
+			Orbits.preview(level, maw.center, 1.0 + 0.6 * ctx.charge(), ctx.color(), ctx.charge(), ctx.activeTicks());
+			return;
+		}
+		int age = ctx.activeTicks() - maw.openedAt;
+		if (age >= DURATION) {
+			ctx.end();
+			return;
+		}
 		Vec3 c = maw.center;
-		float t = Math.min(1F, ctx.heldTicks() / 40F); // la force monte pendant 2 s
+		float t = Math.min(1F, age / 40F); // la force monte pendant 2 s
 		if (maw.inner != null) {
 			maw.inner.setCharge(t).setRadius(1.2F + 1.0F * t);
 		}
@@ -122,47 +160,65 @@ public class VoidMawSpell extends Spell {
 		level.sendParticles(SoftParticles.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1F), c.x, c.y, c.z, 20, 2.5, 2.5, 2.5, 0.0);
 		level.sendParticles(SoftParticles.PORTAL, c.x, c.y, c.z, 10, 0.5, 0.5, 0.5, 1.5);
-		if (ctx.heldTicks() % 10 == 1) {
+		if (age % 10 == 1) {
 			ScreenFx.vignette(level, c, PULL_RADIUS * 1.5, 0.7F * t, 0x1A0630, 14); // l'obscurité gagne les bords de l'écran
 		}
-		if (ctx.heldTicks() % 40 == 1) {
+		if (age % 40 == 1) {
 			SpellFx.sound(level, c, "block.portal.ambient", 0.8F, 0.5F);
 		}
 
 		// Éclairs autour de l'horizon (vague 6) : arcs vers le cœur, et de temps en temps un grand arc vers le décor.
 		RandomSource random = level.getRandom();
-		if (ctx.heldTicks() % 3 == 0) {
+		if (age % 3 == 0) {
 			double horizon = 1.6 + 2.6 * t;
 			Lightning.arc(level, c.add(randomUnit(random).scale(horizon)), c.add(randomUnit(random).scale(horizon * 0.3)),
 				random.nextBoolean() ? ctx.color() : 0xE8D8FF, 1F + t);
 		}
-		if (ctx.heldTicks() % 20 == 10 && t > 0.5F) {
+		if (age % 20 == 10 && t > 0.5F) {
 			Lightning.arc(level, c, c.add(randomUnit(random).scale(BLOCK_RADIUS + 2)), 0xF0E4FF, 2F);
 			SpellFx.sound(level, c, "entity.lightning_bolt.impact", 0.5F, 1.6F);
 		}
 
-		// Attirer, puis avaler.
+		// Attirer : les créatures se mettent en orbite, les objets sont avalés.
+		double orbitRadius = ORBIT_RADIUS + 1.5 * t;
 		for (Entity e : level.getEntities(caster, new AABB(c, c).inflate(PULL_RADIUS),
-				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e) && !maw.swallowed.contains(e))) {
+				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e) && !maw.swallowed.contains(e)
+					&& !maw.orbiters.contains(e))) {
 			Vec3 to = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
 			double dist = to.length();
 			if (dist > PULL_RADIUS) {
 				continue;
 			}
-			if (dist < SWALLOW_RADIUS) {
+			if (e instanceof LivingEntity living && dist < orbitRadius + 1.5) {
+				if (maw.orbiters.size() < MAX_ORBITERS) {
+					maw.orbiters.add(living);
+				}
+				continue;
+			}
+			if (e instanceof ItemEntity && dist < SWALLOW_RADIUS) {
 				if (maw.swallowed.size() < MAX_SWALLOWED_ENTITIES) {
 					maw.swallowed.add(e);
 					// EntityHold : retour à la normale garanti, même si le serveur s'arrête pendant le sort.
 					EntityHold.hide(e);
-					EntityHold.freezeAi(e);
 				}
 				continue;
 			}
-			double strength = (0.05 + 0.25 * (1 - dist / PULL_RADIUS)) * t;
+			double strength = (0.05 + 0.25 * (1 - dist / PULL_RADIUS)) * Math.max(0.3F, t);
 			SpellFx.push(e, to.normalize().scale(strength));
 		}
 
-		// Les avalés restent au centre et souffrent 1 dégât / s.
+		// Les créatures en orbite tournoient et souffrent.
+		for (LivingEntity e : maw.orbiters) {
+			if (!e.isAlive()) {
+				continue;
+			}
+			Orbits.orbit(e, c, orbitRadius, ORBIT_SPEED, age);
+			if (age % 20 == 0) {
+				ctx.damage(e, ORBIT_DAMAGE);
+			}
+		}
+
+		// Les objets avalés restent au centre.
 		for (Entity e : maw.swallowed) {
 			if (!e.isAlive()) {
 				continue;
@@ -173,13 +229,10 @@ public class VoidMawSpell extends Spell {
 				e.setPos(c.x, c.y - e.getBbHeight() / 2, c.z);
 			}
 			e.setDeltaMovement(Vec3.ZERO);
-			if (ctx.heldTicks() % 20 == 0 && e instanceof LivingEntity living) {
-				ctx.damage(living, 1);
-			}
 		}
 
 		// Capture de TOUS les blocs des environs (vague 6) : couche par couche depuis le centre, rayon qui grandit.
-		double reach = 1.5 + (BLOCK_RADIUS - 1.5) * Math.min(1.0, ctx.heldTicks() / (double) GROW_TICKS);
+		double reach = 1.5 + (BLOCK_RADIUS - 1.5) * Math.min(1.0, age / (double) GROW_TICKS);
 		BlockPos center = BlockPos.containing(c);
 		int done = 0;
 		int scanned = 0;
@@ -209,7 +262,7 @@ public class VoidMawSpell extends Spell {
 				}
 			}
 		}
-		if (done > 0 && ctx.heldTicks() % 6 == 0) {
+		if (done > 0 && age % 6 == 0) {
 			SpellFx.sound(level, c, "block.sculk.break", 0.7F, 0.5F);
 		}
 	}
@@ -217,13 +270,20 @@ public class VoidMawSpell extends Spell {
 	@Override
 	public void onEnd(SpellContext ctx, EndReason reason) {
 		Maw maw = ctx.state();
-		if (maw == null) {
-			return;
+		if (maw == null || maw.openedAt < 0) {
+			return; // annulé pendant la visée : rien ne s'est ouvert
 		}
 		ServerLevel level = ctx.level();
-		ServerPlayer caster = ctx.caster();
 		RandomSource random = level.getRandom();
 		Vec3 c = maw.center;
+
+		// Fermeture : les créatures en orbite sont projetées très haut.
+		for (LivingEntity e : maw.orbiters) {
+			if (e.isAlive()) {
+				ctx.damage(e, SPIT_DAMAGE);
+				Orbits.launch(e, c, random, LAUNCH_UP, LAUNCH_OUT);
+			}
+		}
 
 		for (Entity e : maw.swallowed) {
 			EntityHold.release(e);
@@ -231,9 +291,6 @@ public class VoidMawSpell extends Spell {
 				continue;
 			}
 			SpellFx.push(e, randomDirection(random).scale(SPIT_FORCE));
-			if (e instanceof LivingEntity living) {
-				ctx.damage(living, SPIT_DAMAGE);
-			}
 		}
 		// Écart avec le §7.2 : les blocs avalés ressortent en objets, regroupés en piles (pas des milliers d'entités).
 		for (Map.Entry<Item, Integer> entry : maw.captured.entrySet()) {

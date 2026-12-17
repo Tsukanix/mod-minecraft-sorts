@@ -39,6 +39,14 @@ public final class StaffCharges {
 		return DEFAULT;
 	}
 
+	/**
+	 * Vague 12 : temps de recharge (ticks) d'un bâton de ce sort après chaque lancement : celui des statistiques du sort.
+	 * Le bâton maître n'en a pas.
+	 */
+	public static int cooldownFor(Spell spell) {
+		return Math.max(0, spell.stats().cooldownTicks());
+	}
+
 	public static int left(ItemStack stack) {
 		return stack.getOrDefault(LEFT, 0);
 	}

@@ -34,6 +34,8 @@ import net.minecraft.world.phys.Vec3;
 public class GustSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(6, 18, 25, 2, 10, 12);
 	static final int NO_FALL_TICKS = 60;
+	/** Vague 12 (demande de Tsukanix) : les créatures touchées sont projetées à 50 blocs (à plat). */
+	static final double LAUNCH_DISTANCE = 50;
 
 	public GustSpell() {
 		super(Arcanum.id("gust"));
@@ -106,6 +108,18 @@ public class GustSpell extends Spell {
 			double falloff = 1.0 - 0.5 * (center.distanceTo(eye) / range);
 			if (e instanceof Projectile) {
 				e.setDeltaMovement(look.scale(e.getDeltaMovement().length() + 0.5)); // renvoyé
+			} else if (e instanceof LivingEntity living) {
+				Vec3 flat = new Vec3(look.x, 0, look.z);
+				flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(center.x - eye.x, 0, center.z - eye.z) : flat;
+				if (flat.lengthSqr() < 1.0E-4) {
+					flat = new Vec3(1, 0, 0);
+				}
+				living.setDeltaMovement(CycloneSpell.ejectVelocity(flat.normalize(), 0, LAUNCH_DISTANCE));
+				living.resetFallDistance();
+				living.needsSync = true;
+				if (living instanceof ServerPlayer player) {
+					player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+				}
 			} else {
 				SpellFx.push(e, new Vec3(look.x * force * falloff, Math.max(0.2, look.y * force * falloff), look.z * force * falloff));
 			}

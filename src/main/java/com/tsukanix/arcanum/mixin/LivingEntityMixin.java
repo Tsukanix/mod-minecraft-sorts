@@ -3,6 +3,7 @@ package com.tsukanix.arcanum.mixin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -28,6 +29,18 @@ public abstract class LivingEntityMixin {
 			return 0.6F;
 		}
 		return friction;
+	}
+
+	/**
+	 * Vague 12 (demande de Tsukanix) : tant que le lanceur de la Lune volée a le Pas lunaire, les dégâts qu'il inflige
+	 * aux autres sont doublés (coups, sorts, projectiles : toute source dont il est l'auteur).
+	 */
+	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
+	private float arcanum$moonFury(float damage, ServerLevel level, DamageSource source) {
+		if (source.getEntity() instanceof LivingEntity attacker && attacker != (Object) this && attacker.hasEffect(ArcanumEffects.MOON_STRIDE)) {
+			return damage * 2F;
+		}
+		return damage;
 	}
 
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
