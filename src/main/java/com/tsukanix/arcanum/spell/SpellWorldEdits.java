@@ -186,6 +186,18 @@ public final class SpellWorldEdits {
 	}
 
 	/**
+	 * Comme {@link #destroyQuiet} mais tout de suite, <b>hors budget</b> (ni compté ni mis en file).
+	 * Réservé aux effets « instantanés » voulus (cratère du Soleil volé d'un seul coup, demande de Tommy-Jean) :
+	 * l'appelant décide lui-même du volume. Mêmes vérifications que les autres méthodes ({@link #canEdit}).
+	 */
+	public boolean destroyNow(BlockPos pos) {
+		if (!canEdit(pos)) {
+			return false;
+		}
+		return applyNow(caster, pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+	}
+
+	/**
 	 * Annule les derniers changements faits par des sorts autour de {@code center}, du plus récent au plus ancien.
 	 * Un bloc modifié depuis par autre chose n'est pas touché. Retourne le nombre de blocs restaurés.
 	 */

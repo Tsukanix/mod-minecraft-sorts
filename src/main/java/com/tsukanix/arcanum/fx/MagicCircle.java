@@ -60,7 +60,9 @@ public final class MagicCircle extends FxObject {
 	 */
 	public static final java.util.Set<String> STYLES = java.util.Set.of("arcane", "abyss_orb", "amass", "apogee", "blade_dome",
 		"bloom", "cataclysm", "cyclone", "ember", "gust", "plunge", "rift", "rime", "scarlet_shot", "starfall", "star_sigils",
-		"stasis", "stolen_sun", "thunder_lance", "void_maw", "watchers");
+		"stasis", "stolen_sun", "thunder_lance", "void_maw", "watchers",
+		// Idées de Tommy-Jean, et le disque du soleil qui grandit (vague 6)
+		"annihilation", "golden_stream", "sun_disc");
 
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;

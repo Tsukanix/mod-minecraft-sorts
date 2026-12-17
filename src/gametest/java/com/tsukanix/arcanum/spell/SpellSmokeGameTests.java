@@ -134,10 +134,13 @@ public class SpellSmokeGameTests {
 		run(helper, "stolen_sun", -1, 30);
 	}
 
-	/** Regard droit vers le bas : la sphère file 100 blocs, elle ne doit pas traverser les zones des tests voisins. */
+	/**
+	 * Regard droit vers le bas : la sphère file 100 blocs, elle ne doit pas traverser les zones des tests voisins.
+	 * Charge courte (rayon ~1,7) : à pleine charge le trou fait 14 blocs de large et toucherait les tests d'à côté.
+	 */
 	@GameTest(maxTicks = MAX)
 	public void annihilation(GameTestHelper helper) {
-		run(helper, "annihilation", -1, 90);
+		run(helper, "annihilation", 12, 90);
 	}
 
 	@GameTest(maxTicks = MAX)

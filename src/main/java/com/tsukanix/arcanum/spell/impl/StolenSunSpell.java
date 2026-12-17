@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.MagicCircle;
+import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.mana.Mana;
@@ -29,27 +30,29 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Soleil volé (docs/DESIGN-SORTS.md §7.4, n° 20) — CHARGE. Idée de Tommy-Jean.
- * Face au soleil pendant 3 s : on l'arrache du ciel. Au relâchement on le jette ; à l'impact, onde de choc,
- * cratère de rayon 68 (≈ 5000 TNT) creusé progressivement, et il fait nuit tout de suite.
+ * Face au soleil pendant 1,5 s : on l'arrache du ciel. Au relâchement on le jette ; à l'impact, onde de choc en
+ * sphère qui grandit, cratère de rayon 68 (≈ 5000 TNT) creusé d'un seul coup, et il fait nuit tout de suite.
+ * Vague 5 (docs/PROMPT-SPECTACLE.md) : charge 1,5 s, vol 5 s max plus rapide, recharge 20 s.
  */
 public class StolenSunSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.charge(100, 100, 60, 60, 1200, 160);
+	private static final SpellStats STATS = SpellStats.charge(100, 100, 30, 30, 400, 160);
 	static final double FACING_DEG = 25.0;
-	static final double SPEED = 1.5;
+	static final double SPEED = 3.0;
 	static final double HOMING = 0.15;
-	static final int MAX_FLIGHT_TICKS = 200;
+	static final int MAX_FLIGHT_TICKS = 100;
 	static final int CRATER_RADIUS = 68;
 	static final double SHOCK_RADIUS = 136.0;
-	static final float CORE_DAMAGE = 100.0F;
-	/** Blocs cassés au plus par tick (docs/PROMPT-OPTIMISATION.md : ~2 000 pour les ultimes). */
-	static final int BLOCKS_PER_TICK = 2000;
-	/** Positions lues au plus par tick (l'air ne coûte pas de casse, mais sa lecture coûte quand même). */
-	static final int SCAN_PER_TICK = 16000;
-	/** Points au plus dans un anneau de particules du cratère. */
-	static final int RING_MAX_POINTS = 48;
+	static final float CORE_DAMAGE = 400.0F;
 	static final long MIDNIGHT = 18000L;
 	/** Onde de choc visible : vitesse d'ouverture (blocs par tick) jusqu'à {@link #SHOCK_RADIUS}. */
 	static final double WAVE_SPEED = 3.4;
+	/** Sphère de choc : vitesse d'ouverture (blocs par tick) et points au plus par tick. */
+	static final double SPHERE_SPEED = 2.6;
+	static final int SPHERE_POINTS = 140;
+	/** Disque du soleil (vague 6) : distance au lanceur et rayon final (≈ 70° de demi-angle : tout l'écran). */
+	static final double DISC_DISTANCE = 90.0;
+	static final float DISC_MAX_RADIUS = 260F;
+	static final int DISC_COLOR = 0xFFF0C8;
 	/** Durée du champignon de fumée après l'impact (ticks). */
 	static final int CLOUD_TICKS = 160;
 	static final double CLOUD_HEIGHT = 70.0;
@@ -78,11 +81,10 @@ public class StolenSunSpell extends Spell {
 		LivingEntity target;
 		int age;
 		BlockPos center;
-		int shell;
-		/** Colonne (dx, dz) en cours dans la coquille : on reprend ici au tick suivant. */
-		int column;
 		/** Mise en scène (#37). */
 		MagicCircle sky;
+		/** Vague 6 : le disque du soleil, loin dans le ciel, qui grandit jusqu'à couvrir tout le ciel. */
+		MagicCircle disc;
 		MagicCircle sun;
 		Vec3 impact;
 		int afterTicks;
@@ -169,6 +171,22 @@ public class StolenSunSpell extends Spell {
 				st.grabbedTicks * 0.1);
 			SpellStage.far(level, ParticleTypes.END_ROD, skyAt, 6 + (int) (progress * 14), 2.0 + 4.0 * progress, 0.02);
 		}
+		// Vague 6 : le disque du soleil grossit jusqu'à dévorer tout le ciel. Créé grand (distance d'affichage = rayon / 4),
+		// puis ramené tout de suite à sa petite taille de départ.
+		Vec3 discAt = caster.getEyePosition().add(sunDir.scale(DISC_DISTANCE));
+		float discRadius = 6F + (DISC_MAX_RADIUS - 6F) * progress * progress;
+		if (st.disc == null || st.disc.isRemoved()) {
+			st.disc = ctx.fx().circle("sun_disc", discAt, sunDir.scale(-1), DISC_MAX_RADIUS, DISC_COLOR);
+			if (st.disc != null) {
+				st.disc.setSpin(0.4F).setRadius(discRadius);
+			}
+		} else {
+			st.disc.moveTo(discAt).setRadius(discRadius);
+		}
+		if (st.grabbedTicks % 10 == 0) {
+			ScreenFx.vignette(level, caster.position(), 24, 0.3F + 0.6F * progress, 0xFFB030, 14);
+		}
+
 		// Le sol tremble de lumière autour du lanceur.
 		ParticleShapes.ring(level, SpellColors.dust(ctx.color(), 1.6F), caster.position().add(0, 0.1, 0), 2.0 + progress * 2.0,
 			16 + (int) (progress * 24), st.grabbedTicks * 0.2);
@@ -185,7 +203,7 @@ public class StolenSunSpell extends Spell {
 		State st = ctx.state();
 		ServerPlayer caster = ctx.caster();
 		if (st == null || st.grabbedTicks < STATS.chargeTicks()) {
-			// Pas tenu 3 s face au soleil : rien ne part, la mana est rendue et il n'y a pas de cooldown.
+			// Pas tenu 1,5 s face au soleil : rien ne part, la mana est rendue et il n'y a pas de cooldown.
 			Mana.refund(caster, STATS.chargeCost(ctx.charge()));
 			caster.sendSystemMessage(Component.translatable("message.arcanum.need_sun"), true);
 			ctx.cancel();
@@ -207,6 +225,10 @@ public class StolenSunSpell extends Spell {
 		if (st.sky != null && !st.sky.isRemoved()) {
 			st.sky.flash().close(8);
 		}
+		if (st.disc != null && !st.disc.isRemoved()) {
+			st.disc.close(6); // le soleil quitte le ciel : il est maintenant dans la main
+		}
+		ScreenFx.flash(level, caster.position(), 24, 1.0F, 0xFFFFFF);
 		st.sun = ctx.fx().circle("stolen_sun", st.pos, st.vel, 2.6F, ctx.color());
 		if (st.sun != null) {
 			st.sun.flash().setSpin(16F);
@@ -255,8 +277,6 @@ public class StolenSunSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		st.phase = Phase.CRATER;
 		st.center = BlockPos.containing(at);
-		st.shell = 0;
-		st.column = 0;
 
 		// Plus de soleil : il fait nuit.
 		// Depuis la 26.1, l'heure est une « horloge du monde » (WorldClocks.OVERWORLD).
@@ -284,6 +304,8 @@ public class StolenSunSpell extends Spell {
 			blast.flash().setRadius((float) SHOCK_RADIUS).setSpin(12F).close(40);
 		}
 		SpellStage.debrisBurst(ctx, at, 14.0, 28, 3.0);
+		ScreenFx.flash(level, at, SHOCK_RADIUS * 2, 0.9F, 0xFFF2C0);
+		ScreenFx.shake(level, at, SHOCK_RADIUS * 2, 2.5F, 50);
 		SpellFx.sound(level, at, "entity.generic.explode", 16.0F, 0.3F);
 		SpellFx.sound(level, at, "entity.warden.sonic_boom", 16.0F, 0.5F);
 		SpellFx.sound(level, at, "entity.generic.explode", 16.0F, 0.5F);
@@ -294,58 +316,58 @@ public class StolenSunSpell extends Spell {
 				e -> ctx.canAffect(e) && e.distanceToSqr(at) <= SHOCK_RADIUS * SHOCK_RADIUS)) {
 			double d = Math.sqrt(e.distanceToSqr(at));
 			double falloff = d <= CRATER_RADIUS ? 1.0 : 1.0 - (d - CRATER_RADIUS) / (SHOCK_RADIUS - CRATER_RADIUS);
-			ctx.damage(e, (float) (CORE_DAMAGE * falloff));
+			ctx.damage(e, (float) (CORE_DAMAGE * Math.max(0.15, falloff)));
 			e.igniteForSeconds(10.0F);
 			Vec3 out = e.position().subtract(at);
 			out = out.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : out.normalize();
 			SpellFx.push(e, new Vec3(out.x * (0.5 + 3.0 * falloff), 0.6 + 1.5 * falloff, out.z * (0.5 + 3.0 * falloff)));
 		}
+
+		carveAll(ctx, level, st.center);
+	}
+
+	/** Après l'impact : il ne reste que la mise en scène (le cratère est déjà creusé). */
+	private void tickCrater(SpellContext ctx, State st) {
+		stageAftermath(ctx, st);
+		if (st.afterTicks >= CLOUD_TICKS) {
+			ctx.end();
+		}
 	}
 
 	/**
-	 * Creuse la sphère coquille par coquille, du centre vers l'extérieur. Deux budgets par tick : blocs cassés
-	 * ({@link #BLOCKS_PER_TICK}) et positions lues ({@link #SCAN_PER_TICK}). Le parcours s'arrête au milieu d'une
-	 * coquille si besoin et reprend à la même colonne au tick suivant.
+	 * Creuse toute la sphère d'un seul coup (demande de Tommy-Jean : « instantané, on verra si ça plante »).
+	 * Hors budget ({@code destroyNow}), sans mise à jour des voisins. Les chunks non chargés sont sautés
+	 * (une colonne entière par test : un chunk couvre toute la hauteur). Durée notée dans le journal du serveur.
 	 */
-	private void tickCrater(SpellContext ctx, State st) {
-		ServerLevel level = ctx.level();
-		BlockPos c = st.center;
-		stageAftermath(ctx, st);
+	private static void carveAll(SpellContext ctx, ServerLevel level, BlockPos c) {
+		long t0 = System.nanoTime();
+		int r = CRATER_RADIUS;
+		int r2 = r * r;
 		int broken = 0;
-		int scanned = 0;
-		while (broken < BLOCKS_PER_TICK && scanned < SCAN_PER_TICK && st.shell <= CRATER_RADIUS) {
-			int r = st.shell;
-			int side = 2 * r + 3;
-			if (st.column >= side * side) {
-				ringParticles(level, c, r);
-				st.shell++;
-				st.column = 0;
-				continue;
-			}
-			int dx = st.column / side - (r + 1);
-			int dz = st.column % side - (r + 1);
-			st.column++;
-			int rIn = r * r;
-			int rOut = (r + 1) * (r + 1);
-			int h = dx * dx + dz * dz;
-			if (h >= rOut) {
-				continue;
-			}
-			// y tel que rIn <= h + y² < rOut : deux petites bandes (en haut et en bas), au plus ~12 blocs chacune.
-			int yMax = (int) Math.floor(Math.sqrt(rOut - 1 - h));
-			int yMin = h >= rIn ? 0 : (int) Math.ceil(Math.sqrt(rIn - h));
-			for (int dy = yMin; dy <= yMax; dy++) {
-				scanned++;
-				broken += carve(ctx, level, c.offset(dx, dy, dz));
-				if (dy != 0) {
-					scanned++;
-					broken += carve(ctx, level, c.offset(dx, -dy, dz));
+		BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+		for (int dx = -r; dx <= r; dx++) {
+			for (int dz = -r; dz <= r; dz++) {
+				int h = dx * dx + dz * dz;
+				if (h > r2) {
+					continue;
+				}
+				m.set(c.getX() + dx, c.getY(), c.getZ() + dz);
+				if (!level.isLoaded(m)) {
+					continue;
+				}
+				int yMax = (int) Math.floor(Math.sqrt(r2 - h));
+				for (int dy = -yMax; dy <= yMax; dy++) {
+					m.set(c.getX() + dx, c.getY() + dy, c.getZ() + dz);
+					if (!level.isInWorldBounds(m) || level.getBlockState(m).isAir()) {
+						continue;
+					}
+					if (ctx.edits().destroyNow(m.immutable())) {
+						broken++;
+					}
 				}
 			}
 		}
-		if (st.shell > CRATER_RADIUS && st.afterTicks >= CLOUD_TICKS) {
-			ctx.end();
-		}
+		Arcanum.LOGGER.info("Soleil volé : {} blocs effacés d'un coup en {} ms", broken, (System.nanoTime() - t0) / 1_000_000L);
 	}
 
 	/**
@@ -360,6 +382,16 @@ public class StolenSunSpell extends Spell {
 		ServerLevel level = ctx.level();
 		Vec3 at = st.impact;
 		int t = st.afterTicks++;
+
+		// Sphère de choc : une bulle de lumière et de feu qui grandit depuis l'impact jusqu'à SHOCK_RADIUS.
+		double bubble = 4.0 + t * SPHERE_SPEED;
+		if (bubble <= SHOCK_RADIUS) {
+			shockSphere(level, at, bubble, t, ctx.color());
+			if (t % 8 == 0) {
+				ScreenFx.shake(level, at, SHOCK_RADIUS * 1.5, (float) Math.max(0.4, 2.0 - bubble / SHOCK_RADIUS * 1.6), 10);
+				SpellFx.sound(level, at, "entity.warden.sonic_boom", 8.0F, 0.4F + t * 0.005F);
+			}
+		}
 
 		double wave = t * WAVE_SPEED;
 		if (wave <= SHOCK_RADIUS) {
@@ -393,6 +425,32 @@ public class StolenSunSpell extends Spell {
 		}
 	}
 
+	/**
+	 * Coquille sphérique (spirale de Fibonacci qui tourne) : poussière couleur du sort, flammes et lumière.
+	 * Seule la moitié au-dessus du sol (y &gt; -0,3 r) est dessinée : on ne voit pas l'autre. Au plus {@link #SPHERE_POINTS}.
+	 */
+	private static void shockSphere(ServerLevel level, Vec3 at, double radius, int t, int color) {
+		int n = SPHERE_POINTS;
+		double spin = t * 0.13;
+		var dust = SpellColors.dust(color, 4.0F);
+		var white = SpellColors.dust(0xFFF6D8, 4.0F);
+		for (int i = 0; i < n; i++) {
+			double y = 1 - 1.3 * (i + 0.5) / n; // de +1 à -0,3
+			double ring = Math.sqrt(Math.max(0, 1 - y * y));
+			double a = i * Math.PI * (3 - Math.sqrt(5)) + spin;
+			double x = at.x + Math.cos(a) * ring * radius;
+			double z = at.z + Math.sin(a) * ring * radius;
+			double py = at.y + y * radius;
+			net.minecraft.core.particles.ParticleOptions p = switch (i % 4) {
+				case 0 -> ParticleTypes.FLAME;
+				case 1 -> white;
+				case 2 -> ParticleTypes.END_ROD;
+				default -> dust;
+			};
+			level.sendParticles(p, true, true, x, py, z, 1, 0.0, 0.0, 0.0, 0.0);
+		}
+	}
+
 	/** Anneau horizontal de particules qui filent vers l'extérieur, visible de loin. */
 	private static void farRing(ServerLevel level, net.minecraft.core.particles.ParticleOptions particle, Vec3 center, double radius,
 			int points, double speed) {
@@ -405,29 +463,6 @@ public class StolenSunSpell extends Spell {
 			} else {
 				level.sendParticles(particle, true, true, x, center.y, z, 1, 0.0, 0.0, 0.0, 0.0);
 			}
-		}
-	}
-
-	/**
-	 * Casse un bloc sans mettre à jour ses voisins ({@code destroyQuiet}) : indispensable pour ~1 M de blocs.
-	 * Ne lit jamais un chunk non chargé. Retourne 1 si un bloc a été cassé.
-	 */
-	private static int carve(SpellContext ctx, ServerLevel level, BlockPos pos) {
-		if (!level.isLoaded(pos) || level.getBlockState(pos).isAir()) {
-			return 0;
-		}
-		return ctx.edits().destroyQuiet(pos) ? 1 : 0;
-	}
-
-	private static void ringParticles(ServerLevel level, BlockPos c, int r) {
-		if (r % 4 != 0) {
-			return;
-		}
-		int points = Math.min(RING_MAX_POINTS, Math.max(16, r));
-		for (int i = 0; i < points; i++) {
-			double a = Math.PI * 2 * i / points;
-			level.sendParticles(ParticleTypes.EXPLOSION, c.getX() + 0.5 + Math.cos(a) * r, c.getY() + 0.5,
-				c.getZ() + 0.5 + Math.sin(a) * r, 1, 0.0, 0.0, 0.0, 0.0);
 		}
 	}
 
