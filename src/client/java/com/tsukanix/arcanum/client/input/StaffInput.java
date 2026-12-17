@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
  */
 public final class StaffInput {
 	private static boolean useWasDown;
+	private static boolean attackWasDown;
 
 	private StaffInput() {
 	}
@@ -55,11 +56,17 @@ public final class StaffInput {
 			// rien
 		}
 		// Clic gauche pendant le maintien = action secondaire (au lieu d'attaquer).
+		// Relâché pendant le maintien = SECONDARY_RELEASE (Faille : fin du trait tracé en glissant).
+		boolean attackDown = mc.options.keyAttack.isDown();
 		if (useDown) {
 			while (mc.options.keyAttack.consumeClick()) {
 				send(Action.SECONDARY);
 			}
+			if (attackWasDown && !attackDown) {
+				send(Action.SECONDARY_RELEASE);
+			}
 		}
+		attackWasDown = attackDown;
 	}
 
 	/** Appelé par la molette (mixin) quand le joueur est accroupi avec le bâton. Retourne true si consommé. */
