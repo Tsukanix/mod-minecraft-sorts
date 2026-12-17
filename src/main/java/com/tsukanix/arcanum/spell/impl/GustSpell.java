@@ -77,7 +77,7 @@ public class GustSpell extends Spell {
 		}
 
 		for (Entity e : level.getEntities(caster, caster.getBoundingBox().inflate(range),
-				e -> e instanceof LivingEntity || e instanceof ItemEntity || e instanceof Projectile)) {
+				e -> (e instanceof LivingEntity || e instanceof ItemEntity || e instanceof Projectile) && ctx.canAffect(e))) {
 			Vec3 center = e.getBoundingBox().getCenter();
 			if (!SpellFx.inCone(caster, center, range, halfAngle)) {
 				continue;

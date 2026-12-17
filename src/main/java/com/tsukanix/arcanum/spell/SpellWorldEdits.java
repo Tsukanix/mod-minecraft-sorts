@@ -16,6 +16,7 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -66,6 +67,10 @@ public final class SpellWorldEdits {
 			return false;
 		}
 		float hardness = current.getDestroySpeed(level, pos);
+		if (current.getBlock() instanceof LiquidBlock) {
+			// Eau, lave : dureté vanilla 100 (incassables à la main), mais un sort doit pouvoir les geler ou les figer (#38).
+			hardness = 0;
+		}
 		if (hardness < 0 || hardness > maxHardness) {
 			return false;
 		}

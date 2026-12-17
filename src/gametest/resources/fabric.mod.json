@@ -8,7 +8,8 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.tsukanix.arcanum.spell.EngineGameTests",
-			"com.tsukanix.arcanum.spell.SpellSmokeGameTests"
+			"com.tsukanix.arcanum.spell.SpellSmokeGameTests",
+			"com.tsukanix.arcanum.spell.TeamJSpellGameTests"
 		]
 	},
 	"depends": {

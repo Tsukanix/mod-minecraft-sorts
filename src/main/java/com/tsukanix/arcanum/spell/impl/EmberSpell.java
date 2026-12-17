@@ -81,7 +81,7 @@ public class EmberSpell extends Spell {
 		BlockHitResult blockHit = level.clip(new ClipContext(ball.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
 		Vec3 end = blockHit.getType() == HitResult.Type.MISS ? next : blockHit.getLocation();
 		double radius = SpellFx.lerp(ball.charge, 0.3, 1.2);
-		LivingEntity target = SpellFx.firstEntityOnLine(level, caster, ball.pos, end, radius * 0.5);
+		LivingEntity target = SpellFx.firstEntityOnLine(ctx, ball.pos, end, radius * 0.5);
 
 		level.sendParticles(ParticleTypes.FLAME, end.x, end.y, end.z, 4 + (int) (ball.charge * 8), radius * 0.4, radius * 0.4,
 			radius * 0.4, 0.01);
@@ -129,7 +129,7 @@ public class EmberSpell extends Spell {
 			direct.igniteForSeconds(burnSeconds);
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
-				e -> e != caster && e != direct && e.isAlive() && e.distanceToSqr(at) <= radius * radius)) {
+				e -> e != direct && ctx.canAffect(e) && e.distanceToSqr(at) <= radius * radius)) {
 			e.hurtServer(level, source, splashDamage);
 			e.igniteForSeconds(burnSeconds);
 		}

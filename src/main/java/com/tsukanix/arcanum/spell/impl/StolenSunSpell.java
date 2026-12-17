@@ -170,7 +170,7 @@ public class StolenSunSpell extends Spell {
 		st.phase = Phase.FLYING;
 		st.pos = SpellFx.staffTip(caster);
 		st.vel = caster.getLookAngle().normalize().scale(SPEED);
-		st.target = SpellFx.firstEntityOnLine(level, caster, eye, end, 1.0);
+		st.target = SpellFx.firstEntityOnLine(ctx, eye, end, 1.0);
 		ctx.keepAlive();
 		SpellFx.sound(level, st.pos, "entity.blaze.shoot", 2.0F, 0.5F);
 	}
@@ -178,7 +178,7 @@ public class StolenSunSpell extends Spell {
 	private void tickFlight(SpellContext ctx, State st) {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
-		if (st.target != null && st.target.isAlive()) {
+		if (st.target != null && ctx.canAffect(st.target)) {
 			Vec3 want = st.target.getBoundingBox().getCenter().subtract(st.pos).normalize().scale(SPEED);
 			st.vel = st.vel.lerp(want, HOMING).normalize().scale(SPEED);
 		}
@@ -190,7 +190,7 @@ public class StolenSunSpell extends Spell {
 		}
 		BlockHitResult hit = level.clip(new ClipContext(st.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
 		Vec3 end = hit.getType() == HitResult.Type.MISS ? next : hit.getLocation();
-		LivingEntity touched = SpellFx.firstEntityOnLine(level, caster, st.pos, end, 1.5);
+		LivingEntity touched = SpellFx.firstEntityOnLine(ctx, st.pos, end, 1.5);
 
 		level.sendParticles(ParticleTypes.FLAME, end.x, end.y, end.z, 25, 1.2, 1.2, 1.2, 0.02);
 		level.sendParticles(ParticleTypes.END_ROD, end.x, end.y, end.z, 6, 1.0, 1.0, 1.0, 0.02);
@@ -224,7 +224,7 @@ public class StolenSunSpell extends Spell {
 		// Onde de choc.
 		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(SHOCK_RADIUS),
-				e -> e != caster && e.isAlive() && e.distanceToSqr(at) <= SHOCK_RADIUS * SHOCK_RADIUS)) {
+				e -> ctx.canAffect(e) && e.distanceToSqr(at) <= SHOCK_RADIUS * SHOCK_RADIUS)) {
 			double d = Math.sqrt(e.distanceToSqr(at));
 			double falloff = d <= CRATER_RADIUS ? 1.0 : 1.0 - (d - CRATER_RADIUS) / (SHOCK_RADIUS - CRATER_RADIUS);
 			e.hurtServer(level, source, (float) (CORE_DAMAGE * falloff));
