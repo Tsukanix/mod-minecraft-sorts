@@ -35,6 +35,7 @@ public class Arcanum implements ModInitializer {
 		SpellBudget.init();
 		EntityHold.init();
 		com.tsukanix.arcanum.fx.Fx.init();
+		com.tsukanix.arcanum.particle.ArcanumParticles.init();
 		ModItems.init();
 		StarterBooks.init();
 		SpellCaster.init();

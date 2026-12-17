@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
@@ -104,7 +105,7 @@ public class RiftSpell extends Spell {
 		// Aperçu : points posés, lignes complètes, et le point visé.
 		for (int i = 0; i < points.size(); i++) {
 			Vec3 p = points.get(i);
-			level.sendParticles(ParticleTypes.END_ROD, p.x, p.y + 0.5, p.z, 1, 0, 0, 0, 0);
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1F), p.x, p.y + 0.5, p.z, 1, 0, 0, 0, 0);
 			if (i % 2 == 1) {
 				line(level, points.get(i - 1), p);
 			}
@@ -140,7 +141,6 @@ public class RiftSpell extends Spell {
 		}
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
-		var source = level.damageSources().indirectMagic(caster, caster);
 		Set<LivingEntity> hit = new HashSet<>();
 		Set<Long> columns = new HashSet<>();
 		int topY = Integer.MIN_VALUE;
@@ -172,14 +172,14 @@ public class RiftSpell extends Spell {
 				}
 				// Un seul paquet de particules par bloc de ligne (pas un par bloc coupé).
 				if (t % 1.0 == 0) {
-					level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, baseY + CUT_HEIGHT / 2.0, p.z, 3, 0.1, CUT_HEIGHT / 3.0, 0.1, 0);
+					level.sendParticles(ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.5F), p.x, baseY + CUT_HEIGHT / 2.0, p.z, 3, 0.1, CUT_HEIGHT / 3.0, 0.1, 0);
 				}
 				hit.addAll(level.getEntitiesOfClass(LivingEntity.class,
 					new AABB(p.x - 0.6, baseY, p.z - 0.6, p.x + 0.6, baseY + CUT_HEIGHT, p.z + 0.6), e -> ctx.canAffect(e)));
 			}
 		}
 		for (LivingEntity e : hit) {
-			e.hurtServer(level, source, CUT_DAMAGE);
+			ctx.damage(e, CUT_DAMAGE);
 		}
 
 		// Ce qui ne repose plus sur rien au-dessus des coupes tombe.

@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
@@ -26,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class StarfallSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.primed(35, 40, 100, 48);
-	static final double RADIUS = 4;
-	static final double CRATER_DEPTH = 3;
+	static final double RADIUS = 5;
+	static final double CRATER_DEPTH = 4;
 	static final float CENTER_DAMAGE = 16;
 	static final double RING_HEIGHT = 20;
 	static final int MAX_EJECTA = 24;
@@ -83,7 +84,7 @@ public class StarfallSpell extends Spell {
 		int points = 12;
 		for (int i = 0; i < points; i++) {
 			double a = (Math.PI * 2 * i / points) + ctx.heldTicks() * 0.15;
-			level.sendParticles(ParticleTypes.END_ROD, target.x + Math.cos(a) * ringRadius, target.y + RING_HEIGHT,
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1.2F), target.x + Math.cos(a) * ringRadius, target.y + RING_HEIGHT,
 				target.z + Math.sin(a) * ringRadius, 1, 0, 0, 0, 0);
 		}
 		// Repère au sol pour voir où ça va tomber.
@@ -108,18 +109,18 @@ public class StarfallSpell extends Spell {
 		if (wave != null) {
 			wave.setRadius((float) (RADIUS * 2.6)).setSpin(9F).close(14);
 		}
+		ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), at.x, at.y + 0.3, at.z, 0, RADIUS * 3, 0, 0, 1);
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-		level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 1, at.z, 80, RADIUS * 0.5, 1.5, RADIUS * 0.5, 0.25);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1.4F), at.x, at.y + 1, at.z, 80, RADIUS * 0.5, 1.5, RADIUS * 0.5, 0.25);
 		for (double y = 0; y < RING_HEIGHT; y += 0.7) {
 			level.sendParticles(ParticleTypes.FIREWORK, at.x, at.y + y, at.z, 1, 0.1, 0, 0.1, 0);
 		}
 		SpellFx.sound(level, at, "entity.generic.explode", 2.0F, 0.8F);
 		SpellFx.sound(level, at, "entity.lightning_bolt.thunder", 1.5F, 1.2F);
 
-		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(RADIUS),
 				e -> ctx.canAffect(e))) {
 			double dist = e.position().distanceTo(at);
@@ -127,7 +128,7 @@ public class StarfallSpell extends Spell {
 				continue;
 			}
 			float falloff = (float) (1.0 - dist / RADIUS);
-			e.hurtServer(level, source, CENTER_DAMAGE * Math.max(0.25F, falloff));
+			ctx.damage(e, CENTER_DAMAGE * Math.max(0.25F, falloff));
 			Vec3 away = e.position().subtract(at).add(0, 0.5, 0).normalize();
 			SpellFx.push(e, away.scale(0.6 + falloff));
 		}
