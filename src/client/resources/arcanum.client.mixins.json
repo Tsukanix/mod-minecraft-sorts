@@ -3,6 +3,7 @@
 	"package": "com.tsukanix.arcanum.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"CameraMixin",
 		"MouseHandlerMixin"
 	],
 	"injectors": {

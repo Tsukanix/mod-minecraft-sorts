@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
@@ -131,19 +132,19 @@ public class BladeDomeSpell extends Spell {
 		if (!d.rings.isEmpty()) {
 			d.rings.get(d.flashIndex++ % d.rings.size()).flash();
 		}
-		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(d.center, d.center).inflate(RADIUS),
 				e -> ctx.canAffect(e) && e.position().distanceTo(d.center) <= RADIUS)) {
 			e.setInvulnerableTime(0); // le rythme rapide doit vraiment toucher toutes les 6 ticks
-			e.hurtServer(level, source, CUT_DAMAGE);
-			level.sendParticles(ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 1, 0, 0, 0, 0);
+			ctx.damage(e, CUT_DAMAGE);
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.2F), e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 1, 0, 0, 0, 0);
 		}
 		BlockPos c = BlockPos.containing(d.center);
 		int r = (int) RADIUS;
 		for (int i = 0; i < 40; i++) {
 			BlockPos p = c.offset(level.getRandom().nextInt(2 * r + 1) - r, level.getRandom().nextInt(7) - 2, level.getRandom().nextInt(2 * r + 1) - r);
 			BlockState state = level.getBlockState(p);
-			if (!state.isAir() && (state.canBeReplaced() || state.is(BlockTags.LEAVES) || state.is(BlockTags.CROPS) || state.is(BlockTags.FLOWERS))
+			if (!state.isAir() && (state.canBeReplaced() || state.is(BlockTags.LEAVES) || state.is(BlockTags.CROPS) || state.is(BlockTags.FLOWERS)
+						|| state.is(BlockTags.LOGS) || state.is(BlockTags.WOOL) || state.is(BlockTags.IMPERMEABLE))
 					&& state.getFluidState().isEmpty() && Vec3.atCenterOf(p).distanceTo(d.center) <= RADIUS) {
 				ctx.edits().destroy(p);
 			}

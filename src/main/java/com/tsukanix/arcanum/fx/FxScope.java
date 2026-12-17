@@ -20,11 +20,18 @@ public final class FxScope {
 	private final @Nullable UUID owner;
 	private final List<FxObject> objects = new ArrayList<>();
 	private boolean closed;
+	/** Style des cercles créés sans style explicite : celui du sort (voir SpellContext.fx()). */
+	private String defaultStyle = MagicCircle.DEFAULT_STYLE;
 
 	/** @param owner joueur qui a lancé le sort (null pour un effet sans lanceur) */
 	public FxScope(ServerLevel level, @Nullable UUID owner) {
 		this.level = level;
 		this.owner = owner;
+	}
+
+	public FxScope setDefaultStyle(String style) {
+		this.defaultStyle = MagicCircle.styleOrDefault(style);
+		return this;
 	}
 
 	public @Nullable UUID owner() {
@@ -44,7 +51,7 @@ public final class FxScope {
 
 	/** Cercle orienté (ex. devant le bâton, face au regard : normale = direction du regard). */
 	public MagicCircle circle(Vec3 center, Vec3 normal, float radius, int color) {
-		return circle(MagicCircle.DEFAULT_STYLE, center, normal, radius, color);
+		return circle(defaultStyle, center, normal, radius, color);
 	}
 
 	/**
