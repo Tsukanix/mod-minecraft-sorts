@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,7 +14,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -240,12 +240,12 @@ public class BladeDomeSpell extends Spell {
 		for (int i = 0; i < count; i++) {
 			double theta = random.nextDouble() * Math.PI * 2;
 			double phi = random.nextDouble() * Math.PI / 2;
-			level.sendParticles(fast ? ParticleTypes.CRIMSON_SPORE : ParticleTypes.CRIMSON_SPORE,
+			level.sendParticles(fast ? SoftParticles.CRIMSON_SPORE : SoftParticles.CRIMSON_SPORE,
 				c.x + radius * Math.cos(phi) * Math.cos(theta), c.y + radius * Math.sin(phi), c.z + radius * Math.cos(phi) * Math.sin(theta),
 				1, 0, 0, 0, 0);
 		}
 		if (fast) {
-			level.sendParticles(ParticleTypes.FLAME, c.x, c.y + 0.2, c.z, 4, radius * 0.5, 0, radius * 0.5, 0);
+			level.sendParticles(SoftParticles.FLAME, c.x, c.y + 0.2, c.z, 4, radius * 0.5, 0, radius * 0.5, 0);
 		}
 	}
 }

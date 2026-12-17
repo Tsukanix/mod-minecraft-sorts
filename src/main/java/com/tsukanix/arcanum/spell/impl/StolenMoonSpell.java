@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -204,7 +205,7 @@ public class StolenMoonSpell extends Spell {
 			SpellFx.sound(level, at, "block.beacon.activate", 4.0F, 0.6F);
 		}
 		if (st.dawnTicks % 10 == 0) {
-			SpellStage.far(level, ParticleTypes.END_ROD, at.add(0, 12, 0), 30, RADIUS * 0.5, 4, RADIUS * 0.5, 0.02);
+			SpellStage.far(level, SoftParticles.END_ROD, at.add(0, 12, 0), 30, RADIUS * 0.5, 4, RADIUS * 0.5, 0.02);
 		}
 		if (++st.dawnTicks >= DAWN_TICKS) {
 			st.dawnDone = true;
@@ -261,11 +262,11 @@ public class StolenMoonSpell extends Spell {
 		if (st.grabbedTicks % 2 == 0) {
 			for (int i = 0; i < 8; i++) {
 				Vec3 p = sky.lerp(tip, level.getRandom().nextDouble());
-				level.sendParticles(i % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.SNOWFLAKE, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+				level.sendParticles(i % 2 == 0 ? SoftParticles.END_ROD : SoftParticles.SNOWFLAKE, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
 			}
 		}
 		double size = 0.08 + progress * 0.12; // vague 9 : la vue reste libre
-		level.sendParticles(ParticleTypes.SNOWFLAKE, tip.x, tip.y, tip.z, 3 + (int) (progress * 10), size, size, size, 0.0);
+		level.sendParticles(SoftParticles.SNOWFLAKE, tip.x, tip.y, tip.z, 3 + (int) (progress * 10), size, size, size, 0.0);
 
 		// Cercle de givre géant dans le ciel, autour de la lune, tourné vers le lanceur.
 		Vec3 skyAt = caster.getEyePosition().add(moonDir.scale(36.0));
@@ -275,9 +276,9 @@ public class StolenMoonSpell extends Spell {
 			st.sky.moveTo(skyAt).setCharge(progress).setRadius(4F + 10F * progress);
 		}
 		if (st.grabbedTicks % 2 == 0) {
-			ParticleShapes.circle(level, ParticleTypes.SNOWFLAKE, skyAt, moonDir, 4.0 + 10.0 * progress, 24 + (int) (progress * 40),
+			ParticleShapes.circle(level, SoftParticles.SNOWFLAKE, skyAt, moonDir, 4.0 + 10.0 * progress, 24 + (int) (progress * 40),
 				st.grabbedTicks * 0.1);
-			SpellStage.far(level, ParticleTypes.END_ROD, skyAt, 6 + (int) (progress * 14), 2.0 + 4.0 * progress, 0.02);
+			SpellStage.far(level, SoftParticles.END_ROD, skyAt, 6 + (int) (progress * 14), 2.0 + 4.0 * progress, 0.02);
 		}
 		// Le disque de la lune grossit jusqu'à couvrir tout le ciel (comme le soleil).
 		Vec3 discAt = caster.getEyePosition().add(moonDir.scale(DISC_DISTANCE));
@@ -338,7 +339,7 @@ public class StolenMoonSpell extends Spell {
 		if (st.moon != null) {
 			st.moon.flash().setSpin(10F);
 		}
-		SpellStage.far(level, ParticleTypes.SNOWFLAKE, st.pos, 80, 1.0, 0.4);
+		SpellStage.far(level, SoftParticles.SNOWFLAKE, st.pos, 80, 1.0, 0.4);
 	}
 
 	private void tickFlight(SpellContext ctx, State st) {
@@ -358,12 +359,12 @@ public class StolenMoonSpell extends Spell {
 		LivingEntity touched = SpellFx.firstEntityOnLine(ctx, st.pos, end, 1.5);
 
 		// La lune en vol : orbe pâle, traînée de neige et de givre, visible de loin.
-		SpellStage.far(level, ParticleTypes.SNOWFLAKE, st.pos, 40, 1.4, 0.03);
-		SpellStage.far(level, ParticleTypes.END_ROD, st.pos, 8, 1.0, 0.05);
-		SpellStage.far(level, ParticleTypes.CLOUD, st.pos, 6, 1.2, 0.02);
+		SpellStage.far(level, SoftParticles.SNOWFLAKE, st.pos, 40, 1.4, 0.03);
+		SpellStage.far(level, SoftParticles.END_ROD, st.pos, 8, 1.0, 0.05);
+		SpellStage.far(level, SoftParticles.CLOUD, st.pos, 6, 1.2, 0.02);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.ICE_SHARD, ICE, 1.4F), true, true, end.x, end.y, end.z, 8, 1.0, 1.0, 1.0,
 			0.05);
-		ParticleShapes.line(level, ParticleTypes.SNOWFLAKE, st.pos, end, 0.3);
+		ParticleShapes.line(level, SoftParticles.SNOWFLAKE, st.pos, end, 0.3);
 		if (st.moon != null && !st.moon.isRemoved()) {
 			st.moon.moveTo(end);
 		}
@@ -382,9 +383,9 @@ public class StolenMoonSpell extends Spell {
 		if (st.moon != null && !st.moon.isRemoved()) {
 			st.moon.flash().close(4);
 		}
-		SpellStage.far(level, ParticleTypes.EXPLOSION_EMITTER, at, 8, 8.0, 0.0);
-		SpellStage.far(level, ParticleTypes.SNOWFLAKE, at, 200, 8.0, 1.0);
-		SpellStage.far(level, ParticleTypes.END_ROD, at, 160, 6.0, 1.0);
+		SpellStage.far(level, SoftParticles.EXPLOSION_EMITTER, at, 8, 8.0, 0.0);
+		SpellStage.far(level, SoftParticles.SNOWFLAKE, at, 200, 8.0, 1.0);
+		SpellStage.far(level, SoftParticles.END_ROD, at, 160, 6.0, 1.0);
 		SpellStage.far(level, ArcanumParticles.of(ArcanumParticles.ICE_SHARD, ICE, 2.5F), at, 120, 8.0, 0.8);
 		MagicCircle rim = ctx.fx().groundCircle(at.add(0, 0.2, 0), 6F, ctx.color());
 		if (rim != null) {
@@ -446,9 +447,9 @@ public class StolenMoonSpell extends Spell {
 		double wave = st.sheet != null && !st.sheet.done() ? st.sheet.radius() : Math.min(SHOCK_RADIUS, t * 2.4);
 		Vec3 ground = at.add(0, 0.6, 0);
 		if (wave <= SHOCK_RADIUS && t < AFTER_TICKS / 2) {
-			farRing(level, ParticleTypes.SNOWFLAKE, ground, wave, (int) Math.min(110, 24 + wave), 0.12);
+			farRing(level, SoftParticles.SNOWFLAKE, ground, wave, (int) Math.min(110, 24 + wave), 0.12);
 			if (t % 2 == 1) {
-				farRing(level, ParticleTypes.CLOUD, ground.add(0, 0.6, 0), wave * 0.97, (int) Math.min(60, 12 + wave * 0.5), 0.05);
+				farRing(level, SoftParticles.CLOUD, ground.add(0, 0.6, 0), wave * 0.97, (int) Math.min(60, 12 + wave * 0.5), 0.05);
 				farRing(level, SpellColors.dust(ICE, 3.0F), ground.add(0, 1.6, 0), wave * 0.98, (int) Math.min(40, 8 + wave * 0.3), 0.0);
 			}
 			if (t % 6 == 0) {
@@ -460,10 +461,10 @@ public class StolenMoonSpell extends Spell {
 			double a = level.getRandom().nextDouble() * Math.PI * 2;
 			double r = Math.sqrt(level.getRandom().nextDouble()) * RADIUS;
 			Vec3 p = at.add(Math.cos(a) * r, 24 + level.getRandom().nextDouble() * 8, Math.sin(a) * r);
-			SpellStage.far(level, ParticleTypes.SNOWFLAKE, p, 30, 6, 1.5, 6, 0.02);
+			SpellStage.far(level, SoftParticles.SNOWFLAKE, p, 30, 6, 1.5, 6, 0.02);
 		}
 		if (t % 10 == 0) {
-			SpellStage.far(level, ParticleTypes.CLOUD, at.add(0, 30, 0), 40, RADIUS * 0.4, 1.5, RADIUS * 0.4, 0.01);
+			SpellStage.far(level, SoftParticles.CLOUD, at.add(0, 30, 0), 40, RADIUS * 0.4, 1.5, RADIUS * 0.4, 0.01);
 		}
 		if (t >= AFTER_TICKS) {
 			if (level.dimension() == Level.OVERWORLD) {
@@ -660,7 +661,7 @@ public class StolenMoonSpell extends Spell {
 				if (p.model() != null && !p.model().isClosing()) {
 					p.model().moveTo(at);
 				}
-				SpellStage.far(level, ParticleTypes.SNOWFLAKE, at, 12, 1.2, 3.0, 1.2, 0.05);
+				SpellStage.far(level, SoftParticles.SNOWFLAKE, at, 12, 1.2, 3.0, 1.2, 0.05);
 				SpellStage.far(level, ArcanumParticles.of(ArcanumParticles.ICE_SHARD, ICE, 1.6F), at.add(0, 4, 0), 4, 0.8, 2, 0.8, 0.02);
 				if (age == PILLAR_FALL_TICKS) {
 					pillarImpact(p);
@@ -682,8 +683,8 @@ public class StolenMoonSpell extends Spell {
 		SpellStage.far(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), g.add(0, 1, 0), 120, 2.5,
 			0.6);
 		SpellStage.far(level, ArcanumParticles.of(ArcanumParticles.ICE_SHARD, ICE, 2F), g.add(0, 1, 0), 60, 2.0, 0.6);
-		SpellStage.far(level, ParticleTypes.SNOWFLAKE, g.add(0, 1, 0), 80, 3.0, 0.4);
-		SpellStage.far(level, ParticleTypes.CLOUD, g.add(0, 0.5, 0), 40, 3.0, 0.15);
+		SpellStage.far(level, SoftParticles.SNOWFLAKE, g.add(0, 1, 0), 80, 3.0, 0.4);
+		SpellStage.far(level, SoftParticles.CLOUD, g.add(0, 0.5, 0), 40, 3.0, 0.15);
 		ScreenFx.shake(level, g, 28, 1.2F, 10);
 		SpellFx.sound(level, g, "block.glass.break", 2.5F, 0.5F);
 		SpellFx.sound(level, g, "entity.generic.explode", 1.2F, 1.3F);

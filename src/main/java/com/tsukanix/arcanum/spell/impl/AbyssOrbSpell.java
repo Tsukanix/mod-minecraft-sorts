@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,7 +16,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -98,7 +98,7 @@ public class AbyssOrbSpell extends Spell {
 		}
 
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1.2F), c.x, c.y, c.z, 8, size * 0.4, size * 0.4, size * 0.4, 0.0);
-		level.sendParticles(ParticleTypes.GLOW, c.x, c.y, c.z, 3, size * 0.3, size * 0.3, size * 0.3, 0.0);
+		level.sendParticles(SoftParticles.GLOW, c.x, c.y, c.z, 3, size * 0.3, size * 0.3, size * 0.3, 0.0);
 		if (ctx.activeTicks() % 40 == 1) {
 			SpellFx.sound(level, c, "block.conduit.ambient", 1.0F, 0.7F);
 		}
@@ -161,7 +161,7 @@ public class AbyssOrbSpell extends Spell {
 		if (orb.ring != null) {
 			orb.ring.setRadius((float) radius).flash().close(8);
 		}
-		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+		level.sendParticles(SoftParticles.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
 		ScreenFx.shake(level, c, radius * 4, (float) Math.min(2.0, 0.6 + orb.absorbed / 150.0), 12);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), c.x, c.y, c.z, 0, radius * 1.5, 0, 0, 1);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1.5F), c.x, c.y, c.z, 60, radius * 0.4, radius * 0.4, radius * 0.4, 0.2);

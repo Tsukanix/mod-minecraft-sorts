@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -21,7 +22,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -137,7 +137,7 @@ public class ThunderDragonSpell extends Spell {
 		}
 		if (ctx.heldTicks() % 6 == 0) {
 			double a = r.nextDouble() * Math.PI * 2;
-			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, feet.x + Math.cos(a) * 1.3, feet.y + 0.1,
+			level.sendParticles(SoftParticles.ELECTRIC_SPARK, feet.x + Math.cos(a) * 1.3, feet.y + 0.1,
 				feet.z + Math.sin(a) * 1.3, 2, 0.2, 0.05, 0.2, 0.1);
 		}
 		if (ctx.heldTicks() % 4 == 0) {
@@ -349,7 +349,7 @@ public class ThunderDragonSpell extends Spell {
 		if (t < SHEATHE_AT && t % 2 == 0) {
 			for (LivingEntity e : targets(ctx, s)) {
 				Vec3 c = e.getBoundingBox().getCenter();
-				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 3, 0.3, 0.4, 0.3, 0.1);
+				level.sendParticles(SoftParticles.ELECTRIC_SPARK, c.x, c.y, c.z, 3, 0.3, 0.4, 0.3, 0.1);
 			}
 		}
 

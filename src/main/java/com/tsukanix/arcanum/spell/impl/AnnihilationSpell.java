@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -15,7 +16,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -174,7 +174,7 @@ public class AnnihilationSpell extends Spell {
 		int inflow = 4 + (int) (k * 12);
 		for (int i = 0; i < inflow; i++) {
 			Vec3 from = at.add((random.nextDouble() - 0.5) * 6, (random.nextDouble() - 0.5) * 6, (random.nextDouble() - 0.5) * 6);
-			ParticleShapes.moving(level, ParticleTypes.REVERSE_PORTAL, from, at.subtract(from), 0.25);
+			ParticleShapes.moving(level, SoftParticles.REVERSE_PORTAL, from, at.subtract(from), 0.25);
 		}
 		if (s.front == null || s.front.isRemoved()) {
 			s.front = ctx.fx().circle("annihilation", at.add(look.scale(-r - 0.3)), look, (float) (r + 0.4), ctx.color());
@@ -258,7 +258,7 @@ public class AnnihilationSpell extends Spell {
 		// Près du contact, des étincelles sautent de l'une à l'autre.
 		if (s.spread < 1.3 && s.spread > 0.05) {
 			Vec3 off = u.scale(Math.cos(s.angle) * s.spread).add(v.scale(Math.sin(s.angle) * s.spread));
-			ParticleShapes.line(level, ParticleTypes.ELECTRIC_SPARK, at.add(off), at.subtract(off), 0.35);
+			ParticleShapes.line(level, SoftParticles.ELECTRIC_SPARK, at.add(off), at.subtract(off), 0.35);
 		}
 	}
 
@@ -280,7 +280,7 @@ public class AnnihilationSpell extends Spell {
 		ServerLevel level = ctx.level();
 		int purple = ctx.color();
 		ParticleShapes.burst(level, SpellColors.dust(purple, 2.2F), at, 50, 0.35);
-		ParticleShapes.burst(level, ParticleTypes.END_ROD, at, 24, 0.25);
+		ParticleShapes.burst(level, SoftParticles.END_ROD, at, 24, 0.25);
 		ParticleShapes.circle(level, SpellColors.dust(RED, 1.8F), at, look, 1.8, 24, 0);
 		ParticleShapes.circle(level, SpellColors.dust(BLUE, 1.8F), at, look, 2.4, 28, 0.5);
 		ParticleShapes.circle(level, SpellColors.dust(purple, 2.4F), at, look, 3.2, 36, 0.2);
@@ -303,7 +303,7 @@ public class AnnihilationSpell extends Spell {
 			s.front.flash().close(6);
 		}
 		ServerLevel level = ctx.level();
-		ParticleShapes.burst(level, ParticleTypes.END_ROD, s.pos, 40, 0.4);
+		ParticleShapes.burst(level, SoftParticles.END_ROD, s.pos, 40, 0.4);
 		SpellStage.far(level, SpellColors.dust(ctx.color(), 2.5F), s.pos, 60, s.radius * 0.5, 0.2);
 		SpellFx.sound(level, s.pos, "entity.warden.sonic_boom", 1.5F, 0.6F);
 		SpellFx.sound(level, s.pos, "entity.wither.shoot", 1.0F, 0.5F);
@@ -354,13 +354,13 @@ public class AnnihilationSpell extends Spell {
 		// Bord tranchant : un cercle perpendiculaire à la course, au rayon exact de ce qui est effacé.
 		ParticleShapes.circle(level, SpellColors.dust(0x5A0FA0, 2.5F), next, s.dir, s.radius, (int) Math.min(48, 12 + s.radius * 5),
 			s.travelled * 0.4);
-		ParticleShapes.circle(level, ParticleTypes.REVERSE_PORTAL, next.subtract(s.dir.scale(s.radius * 0.5)), s.dir, s.radius * 1.15,
+		ParticleShapes.circle(level, SoftParticles.REVERSE_PORTAL, next.subtract(s.dir.scale(s.radius * 0.5)), s.dir, s.radius * 1.15,
 			(int) Math.min(30, 8 + s.radius * 3), -s.travelled * 0.4);
 		// Sillage : un tunnel de poussière violette et d'étincelles.
 		ParticleShapes.line(level, SpellColors.dust(ctx.color(), 2.0F), s.pos, next, 0.5);
-		level.sendParticles(ParticleTypes.PORTAL, s.pos.x, s.pos.y, s.pos.z, 30, s.radius * 0.6, s.radius * 0.6, s.radius * 0.6, 0.6);
+		level.sendParticles(SoftParticles.PORTAL, s.pos.x, s.pos.y, s.pos.z, 30, s.radius * 0.6, s.radius * 0.6, s.radius * 0.6, 0.6);
 		SpellStage.far(level, SpellColors.dust(ctx.color(), 3.0F), s.pos, 12, s.radius * 0.5, 0.0);
-		level.sendParticles(ParticleTypes.SQUID_INK, s.pos.x, s.pos.y, s.pos.z, 4, s.radius * 0.3, s.radius * 0.3, s.radius * 0.3, 0.02);
+		level.sendParticles(SoftParticles.SQUID_INK, s.pos.x, s.pos.y, s.pos.z, 4, s.radius * 0.3, s.radius * 0.3, s.radius * 0.3, 0.02);
 		if ((int) (s.travelled / SPEED) % 5 == 0) {
 			SpellFx.sound(level, next, "entity.wither.ambient", 0.8F, 1.6F);
 		}
@@ -381,10 +381,10 @@ public class AnnihilationSpell extends Spell {
 			Vec3 p = at.add(Math.cos(a) * ring * r, y * r, Math.sin(a) * ring * r);
 			level.sendParticles(SpellColors.dust(i % 3 == 0 ? 0x5A0FA0 : ctx.color(), dustScale), p.x, p.y, p.z, 1, 0, 0, 0, 0);
 		}
-		level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 3, r * 0.25, r * 0.25, r * 0.25, 0.0);
-		level.sendParticles(ParticleTypes.WITCH, at.x, at.y, at.z, 6, r * 0.5, r * 0.5, r * 0.5, 0.0);
+		level.sendParticles(SoftParticles.END_ROD, at.x, at.y, at.z, 3, r * 0.25, r * 0.25, r * 0.25, 0.0);
+		level.sendParticles(SoftParticles.WITCH, at.x, at.y, at.z, 6, r * 0.5, r * 0.5, r * 0.5, 0.0);
 		if (phase % 4 == 0) {
-			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, r * 0.7, r * 0.7, r * 0.7, 0.3);
+			level.sendParticles(SoftParticles.ELECTRIC_SPARK, at.x, at.y, at.z, 6, r * 0.7, r * 0.7, r * 0.7, 0.3);
 		}
 	}
 
@@ -392,8 +392,8 @@ public class AnnihilationSpell extends Spell {
 	private static void collapse(SpellContext ctx, Sphere s) {
 		ServerLevel level = ctx.level();
 		ParticleShapes.burst(level, SpellColors.dust(ctx.color(), 2.0F), s.pos, 80, 0.5);
-		ParticleShapes.burst(level, ParticleTypes.REVERSE_PORTAL, s.pos, 60, 0.6);
-		ParticleShapes.shockwave(level, ParticleTypes.PORTAL, s.pos, 0.5, 60, 1.0);
+		ParticleShapes.burst(level, SoftParticles.REVERSE_PORTAL, s.pos, 60, 0.6);
+		ParticleShapes.shockwave(level, SoftParticles.PORTAL, s.pos, 0.5, 60, 1.0);
 		SpellStage.shockwave(ctx, "annihilation", s.pos, (float) (s.radius * 3), SpellColors.dust(ctx.color(), 2.5F));
 		SpellFx.sound(level, s.pos, "entity.generic.explode", 1.0F, 0.5F);
 		SpellFx.sound(level, s.pos, "block.respawn_anchor.deplete", 1.0F, 0.6F);

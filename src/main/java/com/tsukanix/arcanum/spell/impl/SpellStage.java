@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
@@ -32,7 +33,7 @@ final class SpellStage {
 		}
 		int points = (int) Math.min(160, 24 + radius * 10);
 		double speed = Math.min(2.2, 0.25 + radius * 0.06);
-		ParticleShapes.shockwave(level, net.minecraft.core.particles.ParticleTypes.CLOUD, at.add(0, 0.2, 0), 0.6, points, speed);
+		ParticleShapes.shockwave(level, SoftParticles.CLOUD, at.add(0, 0.2, 0), 0.6, points, speed);
 		ParticleShapes.shockwave(level, accent, at.add(0, 0.5, 0), 0.4, points / 2, speed * 0.8);
 		ParticleShapes.shockwave(level, SpellColors.dust(ctx.color(), 1.6F), at.add(0, 0.35, 0), 0.5, points / 2, speed * 0.9);
 	}

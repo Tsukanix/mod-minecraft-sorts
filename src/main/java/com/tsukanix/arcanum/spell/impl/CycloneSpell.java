@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -21,7 +22,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -429,7 +429,7 @@ public class CycloneSpell extends Spell {
 			player.connection.send(new ClientboundSetEntityMotionPacket(player));
 		}
 		t.released.put(e.getUUID(), ctx.activeTicks());
-		level.sendParticles(ParticleTypes.CLOUD, e.getX(), e.getY() + 1, e.getZ(), 16, 0.4, 0.4, 0.4, 0.3);
+		level.sendParticles(SoftParticles.CLOUD, e.getX(), e.getY() + 1, e.getZ(), 16, 0.4, 0.4, 0.4, 0.3);
 		SpellFx.sound(level, e.position(), "item.trident.riptide_3", 1.6F, 0.8F);
 	}
 

@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -16,7 +17,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -491,7 +491,7 @@ public class SpectralColossusSpell extends Spell {
 		Vec3 tip = onSword(base, sword, 1.55F);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SPECTRAL_FLAME, 0xFFFFFF, 1.8F), true, false, tip.x, tip.y, tip.z, 6,
 			0.4, 0.4, 0.4, 0.05);
-		level.sendParticles(ParticleTypes.SWEEP_ATTACK, tip.x, tip.y, tip.z, 1, 0, 0, 0, 0);
+		level.sendParticles(SoftParticles.SWEEP_ATTACK, tip.x, tip.y, tip.z, 1, 0, 0, 0, 0);
 	}
 
 	/** Dégâts dans le demi-disque devant le géant (11 blocs), du sol à sa tête ; la végétation est fauchée. */
@@ -641,14 +641,14 @@ public class SpectralColossusSpell extends Spell {
 			Vec3 v = cone(dir, r, 0.26).scale(0.9 + r.nextDouble() * 0.9);
 			Vec3 p = mouth.add(dir.scale(r.nextDouble() * 1.2));
 			boolean hot = r.nextFloat() < 0.6F;
-			level.sendParticles(hot ? ParticleTypes.FLAME : ArcanumParticles.of(ArcanumParticles.SPECTRAL_FLAME, 0xFFFFFF, 1.6F), true,
+			level.sendParticles(hot ? SoftParticles.FLAME : ArcanumParticles.of(ArcanumParticles.SPECTRAL_FLAME, 0xFFFFFF, 1.6F), true,
 				false, p.x, p.y, p.z, 0, v.x, v.y, v.z, 1);
 		}
 		if (a % 2 == 0) {
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.EMBER, 0xFF9A3C, 1.6F), true, false, mouth.x, mouth.y, mouth.z, 6,
 				0.4, 0.4, 0.4, 0.15);
 			Vec3 smoke = mouth.add(dir.scale(BREATH_RANGE * (0.5 + r.nextDouble() * 0.5)));
-			level.sendParticles(ParticleTypes.LARGE_SMOKE, true, false, smoke.x, smoke.y, smoke.z, 3, 1.2, 1.2, 1.2, 0.02);
+			level.sendParticles(SoftParticles.LARGE_SMOKE, true, false, smoke.x, smoke.y, smoke.z, 3, 1.2, 1.2, 1.2, 0.02);
 		}
 		if (a % 5 == 0) {
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(mouth, mouth).inflate(BREATH_RANGE), ctx::canAffect)) {

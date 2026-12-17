@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.fx.ScreenFx;
@@ -14,7 +15,6 @@ import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -114,7 +114,7 @@ public class ApogeeSpell extends Spell {
 		double targetY = s.startY + MAX_RISE * k;
 		double vy = Math.max(-0.1, Math.min(0.6, (targetY - caster.getY()) * 0.2));
 		setMotion(caster, new Vec3(caster.getDeltaMovement().x * 0.6, vy, caster.getDeltaMovement().z * 0.6));
-		level.sendParticles(ParticleTypes.FLAME, caster.getX(), caster.getY() - 0.1, caster.getZ(), 2, 0.25, 0.05, 0.25, 0.01);
+		level.sendParticles(SoftParticles.FLAME, caster.getX(), caster.getY() - 0.1, caster.getZ(), 2, 0.25, 0.05, 0.25, 0.01);
 		if (ctx.heldTicks() % 10 == 0) {
 			SpellFx.sound(level, tip, "block.fire.ambient", 0.8F, 0.6F + k);
 		}
@@ -154,7 +154,7 @@ public class ApogeeSpell extends Spell {
 		setMotion(caster, to.normalize().scale(Math.min(FLIGHT_SPEED, to.length())));
 		// Comète : traînée de feu derrière le lanceur.
 		Vec3 p = caster.position().add(0, 0.8, 0);
-		level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 6, 0.3, 0.3, 0.3, 0.02);
+		level.sendParticles(SoftParticles.FLAME, p.x, p.y, p.z, 6, 0.3, 0.3, 0.3, 0.02);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.EMBER, ctx.color(), 1.1F), p.x, p.y, p.z, 4, 0.3, 0.3, 0.3, 0.03);
 		level.sendParticles(SpellColors.dust(ctx.color(), 1.6F), p.x, p.y, p.z, 3, 0.2, 0.2, 0.2, 0);
 	}
@@ -185,10 +185,10 @@ public class ApogeeSpell extends Spell {
 		boolean landedInWater = level.getFluidState(center).is(FluidTags.WATER) || level.getFluidState(center.below()).is(FluidTags.WATER);
 
 		// Image : explosion de feu, onde de choc, éjecta.
-		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-		ParticleShapes.burst(level, ParticleTypes.FLAME, at.add(0, 0.5, 0), 60, 0.35);
+		level.sendParticles(SoftParticles.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+		ParticleShapes.burst(level, SoftParticles.FLAME, at.add(0, 0.5, 0), 60, 0.35);
 		ParticleShapes.burst(level, ArcanumParticles.of(ArcanumParticles.EMBER, ctx.color(), 1.3F), at.add(0, 0.5, 0), 40, 0.3);
-		SpellStage.shockwave(ctx, "apogee", at, (float) (DAMAGE_RADIUS * 2), ParticleTypes.FLAME);
+		SpellStage.shockwave(ctx, "apogee", at, (float) (DAMAGE_RADIUS * 2), SoftParticles.FLAME);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), at.x, at.y + 0.3, at.z, 0, DAMAGE_RADIUS * 2.5, 0, 0, 1);
 		SpellStage.debrisBurst(ctx, at, CRATER_RADIUS + 1, 10, 1.6);
 		ScreenFx.shake(level, at, 28, 1.4F, 12);
@@ -268,8 +268,8 @@ public class ApogeeSpell extends Spell {
 	/** Atterrissage dans l'eau : nuage de vapeur, cécité 3 s pour ceux qui sont autour (pas le lanceur). */
 	private static void steam(SpellContext ctx, Vec3 at) {
 		ServerLevel level = ctx.level();
-		level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 1, at.z, 120, STEAM_RADIUS * 0.5, 1.5, STEAM_RADIUS * 0.5, 0.05);
-		level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 1, at.z, 40, STEAM_RADIUS * 0.4, 1.0, STEAM_RADIUS * 0.4, 0.02);
+		level.sendParticles(SoftParticles.CLOUD, at.x, at.y + 1, at.z, 120, STEAM_RADIUS * 0.5, 1.5, STEAM_RADIUS * 0.5, 0.05);
+		level.sendParticles(SoftParticles.CAMPFIRE_COSY_SMOKE, at.x, at.y + 1, at.z, 40, STEAM_RADIUS * 0.4, 1.0, STEAM_RADIUS * 0.4, 0.02);
 		SpellFx.sound(level, at, "block.fire.extinguish", 2.0F, 0.6F);
 		SpellFx.sound(level, at, "block.lava.extinguish", 1.5F, 0.8F);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(STEAM_RADIUS),

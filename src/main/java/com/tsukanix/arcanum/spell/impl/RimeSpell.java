@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ParticleShapes;
@@ -11,7 +12,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -63,7 +63,7 @@ public class RimeSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		double range = STATS.range();
 
-		SpellFx.coneParticles(level, caster, ParticleTypes.SNOWFLAKE, 14, range, HALF_ANGLE, 0.3);
+		SpellFx.coneParticles(level, caster, SoftParticles.SNOWFLAKE, 14, range, HALF_ANGLE, 0.3);
 		SpellFx.coneParticles(level, caster, SpellColors.dust(0xFFFFFF, 0.8F), 6, range, HALF_ANGLE, 0.2); // flocons blancs
 		if (ctx.heldTicks() % 2 == 0) {
 			SpellFx.coneParticles(level, caster, SpellColors.dust(ctx.color(), 1.3F), 6, range, HALF_ANGLE, 0.1);
@@ -79,7 +79,7 @@ public class RimeSpell extends Spell {
 				e.setTicksFrozen(Math.min(e.getTicksFrozen() + FREEZE_PER_TICK * ENTITY_EVERY, 240));
 				e.clearFire();
 				if (ctx.heldTicks() % 10 == 0) {
-					ParticleShapes.burst(level, ParticleTypes.SNOWFLAKE, e.getBoundingBox().getCenter(), 10, 0.12);
+					ParticleShapes.burst(level, SoftParticles.SNOWFLAKE, e.getBoundingBox().getCenter(), 10, 0.12);
 				}
 				if (ctx.heldTicks() % 20 == 0) {
 					ctx.damage(e, 1.0F);
@@ -149,7 +149,7 @@ public class RimeSpell extends Spell {
 		}
 		// Le froid retombe : petite onde de givre aux pieds du lanceur.
 		Vec3 feet = ctx.caster().position();
-		ParticleShapes.shockwave(ctx.level(), ParticleTypes.SNOWFLAKE, feet.add(0, 0.2, 0), 0.5, 48, 0.35);
+		ParticleShapes.shockwave(ctx.level(), SoftParticles.SNOWFLAKE, feet.add(0, 0.2, 0), 0.5, 48, 0.35);
 		ParticleShapes.shockwave(ctx.level(), SpellColors.dust(ctx.color(), 1.4F), feet.add(0, 0.4, 0), 0.5, 32, 0.3);
 		SpellFx.sound(ctx.level(), feet, "block.glass.break", 0.4F, 1.6F);
 	}

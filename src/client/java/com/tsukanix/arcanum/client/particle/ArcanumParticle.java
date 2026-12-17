@@ -25,7 +25,9 @@ public final class ArcanumParticle extends SingleQuadParticle {
 
 	private enum Kind {
 		RUNE, STAR_SPARK, EMBER, ICE_SHARD, VOID_WISP, BLADE_SLASH, WIND_STREAK, PETAL, SHOCKWAVE, ARC, TWISTER, TWISTER_BIT,
-		DRAGON, DRAGON_SCALE, LIGHTNING_SPARK, SPECTRAL_FLAME, SPIRAL_ENERGY, HELIX, DRILL_SPARK, WARD, WARD_CELL
+		DRAGON, DRAGON_SCALE, LIGHTNING_SPARK, SPECTRAL_FLAME, SPIRAL_ENERGY, HELIX, DRILL_SPARK, WARD, WARD_CELL,
+		// Vague 11 : remplaçantes lisses des particules de Minecraft (SoftParticles), même mouvement que l'originale
+		GLOW, GLINT, PUFF, FLARE, MAGMA, SNOW, ZAP, BLAST, BLAST_EMITTER, MOTE_IN, MOTE_OUT, GUST
 	}
 
 	/** Égide : alvéoles par émetteur (option Particules : Toutes). */
@@ -52,6 +54,13 @@ public final class ArcanumParticle extends SingleQuadParticle {
 	/** Écaille du dragon : ticks avant d'apparaître, et décalage du scintillement. */
 	private int delay;
 	private float flicker;
+	/** Éclats qui convergent ou s'éloignent : point de départ et décalage donné. */
+	private double startX;
+	private double startY;
+	private double startZ;
+	private double offX;
+	private double offY;
+	private double offZ;
 
 	private ArcanumParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za,
 			SpriteSet sprites, Kind kind, ArcanumParticleOptions options) {
@@ -236,6 +245,132 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				setSprite(sprites.get(random));
 				flicker = random.nextFloat() * Mth.TWO_PI;
 			}
+			// ---------- Vague 11 : mêmes mouvements que les particules de Minecraft qu'elles remplacent ----------
+			case GLOW -> {
+				// Poussière : la vitesse donnée ne fixe que la direction d'une petite dérive (qui monte un peu).
+				drift(xa, ya, za, 0.1, 0);
+				lifetime = Math.max(1, (int) (8.0 / (random.nextFloat() * 0.8F + 0.2F) * s));
+				quadSize = (0.11F + random.nextFloat() * 0.11F) * 0.75F * s * 1.7F;
+				friction = 0.96F;
+				flicker = random.nextFloat() * Mth.TWO_PI;
+			}
+			case GLINT -> {
+				// Baguette de l'End : suit la vitesse donnée, ralentit vite, descend à peine.
+				lifetime = 60 + random.nextInt(12);
+				quadSize = (0.1F + random.nextFloat() * 0.1F) * 0.75F * s * 1.8F;
+				gravity = 0.0125F;
+				friction = 0.91F;
+				setSprite(sprites.get(random));
+				flicker = random.nextFloat() * Mth.TWO_PI;
+			}
+			case PUFF -> {
+				// Nuage : petite dérive qui monte + vitesse donnée ; il gonfle en s'effaçant. Grandes échelles = fumée de feu de camp.
+				drift(0, 0, 0, 0.1, 0);
+				xd += xa;
+				yd += ya;
+				zd += za;
+				boolean campfire = s >= 2.9F;
+				lifetime = campfire ? 80 + random.nextInt(60) : (int) (8.0 / (random.nextFloat() * 0.8F + 0.3F) * 2.5F);
+				quadSize = (0.2F + random.nextFloat() * 0.15F) * s;
+				gravity = campfire ? -0.08F : -0.04F;
+				friction = campfire ? 0.98F : 0.96F;
+				setSprite(sprites.get(random));
+				roll = random.nextFloat() * Mth.TWO_PI;
+				oRoll = roll;
+				spin = (random.nextFloat() - 0.5F) * 0.05F;
+			}
+			case FLARE -> {
+				// Flamme : la vitesse donnée, plus une dérive minuscule ; elle rétrécit en fin de vie.
+				drift(xa, ya, za, 0.01, 1);
+				yd -= 0.001;
+				lifetime = (int) (8.0 / (random.nextFloat() * 0.8F + 0.2F)) + 4;
+				quadSize = (0.1F + random.nextFloat() * 0.1F) * s * 1.7F;
+				friction = 0.96F;
+				anim = true;
+			}
+			case MAGMA -> {
+				// Lave : saute toute seule vers le haut puis retombe.
+				xd = xa * 0.8 + (random.nextDouble() - 0.5) * 0.08;
+				yd = random.nextFloat() * 0.4F + 0.05F;
+				zd = za * 0.8 + (random.nextDouble() - 0.5) * 0.08;
+				lifetime = (int) (16.0 / (random.nextFloat() * 0.8F + 0.2F));
+				quadSize = (0.1F + random.nextFloat() * 0.1F) * (random.nextFloat() * 2F + 0.2F) * s * 1.4F;
+				gravity = 0.75F;
+				friction = 0.999F;
+			}
+			case SNOW -> {
+				// Flocon : vitesse donnée + léger souffle, descend en flottant.
+				xd = xa + (random.nextDouble() * 2 - 1) * 0.05;
+				yd = ya + (random.nextDouble() * 2 - 1) * 0.05;
+				zd = za + (random.nextDouble() * 2 - 1) * 0.05;
+				lifetime = Math.min(90, (int) (32.0 / (random.nextFloat() * 0.8F + 0.2F)));
+				quadSize = (0.1F + random.nextFloat() * 0.1F) * s * 1.2F;
+				gravity = 0.225F;
+				friction = 1F;
+				setSprite(sprites.get(random));
+				spin = (random.nextFloat() - 0.5F) * 0.12F;
+			}
+			case ZAP -> {
+				// Étincelle électrique : un quart de la vitesse donnée, très brève.
+				xd = xa * 0.25;
+				yd = ya * 0.25;
+				zd = za * 0.25;
+				lifetime = 2 + random.nextInt(3);
+				quadSize = (0.1F + random.nextFloat() * 0.1F) * s * 1.3F;
+				friction = 0.96F;
+				roll = random.nextFloat() * Mth.TWO_PI;
+				oRoll = roll;
+				setSprite(sprites.get(random));
+			}
+			case BLAST -> {
+				// Explosion : immobile, taille donnée par la vitesse x (comme celle de Minecraft), puis fumée.
+				xd = yd = zd = 0;
+				lifetime = 6 + random.nextInt(4);
+				quadSize = 2.0F * (1.0F - (float) Math.clamp(xa, 0.0, 1.0) * 0.5F) * s * 1.15F;
+				friction = 0F;
+				roll = random.nextFloat() * Mth.TWO_PI;
+				oRoll = roll;
+				anim = true;
+			}
+			case BLAST_EMITTER -> {
+				// Émetteur : 8 ticks de boules de feu autour du point (comme celui de Minecraft), invisible lui-même.
+				xd = yd = zd = 0;
+				lifetime = 8;
+				quadSize = 0F;
+				friction = 0F;
+			}
+			case MOTE_IN, MOTE_OUT -> {
+				// Portail : part de (position + vitesse donnée) et revient au point ; portail inversé : s'éloigne en accélérant.
+				startX = x;
+				startY = y;
+				startZ = z;
+				offX = xa;
+				offY = ya;
+				offZ = za;
+				xd = yd = zd = 0;
+				friction = 1F;
+				lifetime = kind == Kind.MOTE_IN ? 40 + random.nextInt(10) : 60 + random.nextInt(2);
+				quadSize = (0.1F + random.nextFloat() * 0.04F) * s * 1.6F;
+				setSprite(sprites.get(random));
+				flicker = random.nextFloat() * Mth.TWO_PI;
+				if (kind == Kind.MOTE_IN) {
+					setPos(x + xa, y + ya + 1, z + za);
+					xo = this.x;
+					yo = this.y;
+					zo = this.z;
+				}
+			}
+			case GUST -> {
+				// Rafale : un tourbillon immobile, bref.
+				xd = yd = zd = 0;
+				lifetime = 12 + random.nextInt(4);
+				quadSize = 1.0F * s;
+				friction = 0F;
+				spin = random.nextBoolean() ? 0.2F : -0.2F;
+				roll = random.nextFloat() * Mth.TWO_PI;
+				oRoll = roll;
+				anim = true;
+			}
 		}
 		this.animated = anim;
 		this.baseSize = quadSize;
@@ -244,8 +379,46 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		}
 	}
 
+	/**
+	 * Vitesse de départ des particules de Minecraft : direction (donnée + hasard), vitesse au hasard autour de 0,1 bloc
+	 * par tick qui monte un peu, multipliée par {@code keep}, plus {@code add} fois la vitesse donnée.
+	 */
+	private void drift(double xa, double ya, double za, double keep, double add) {
+		double nx = xa + (random.nextDouble() * 2 - 1) * 0.4;
+		double ny = ya + (random.nextDouble() * 2 - 1) * 0.4;
+		double nz = za + (random.nextDouble() * 2 - 1) * 0.4;
+		double speed = (random.nextDouble() + random.nextDouble() + 1) * 0.15 * 0.4;
+		double len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+		if (len < 1.0E-6) {
+			len = 1;
+		}
+		xd = (nx / len * speed) * keep + xa * add;
+		yd = (ny / len * speed + 0.1) * keep + ya * add;
+		zd = (nz / len * speed) * keep + za * add;
+	}
+
 	@Override
 	public void tick() {
+		if (kind == Kind.MOTE_IN || kind == Kind.MOTE_OUT) {
+			tickMote();
+			return;
+		}
+		if (kind == Kind.BLAST_EMITTER) {
+			for (int i = 0; i < 6; i++) {
+				level.addParticle(ArcanumParticles.of(ArcanumParticles.BLAST, 0xFFFFFF, 1F),
+					x + (random.nextDouble() - random.nextDouble()) * 4.0, y + (random.nextDouble() - random.nextDouble()) * 4.0,
+					z + (random.nextDouble() - random.nextDouble()) * 4.0, age / (double) lifetime, 0, 0);
+			}
+			if (++age >= lifetime) {
+				remove();
+			}
+			return;
+		}
+		if (kind == Kind.SNOW) {
+			xd *= 0.95;
+			yd *= 0.9;
+			zd *= 0.95;
+		}
 		super.tick();
 		if (animated) {
 			setSpriteFromAge(sprites);
@@ -321,8 +494,62 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				alpha = fade;
 			}
 			case WARD_CELL -> alpha = Math.min(1F, Math.min(t * 3F, (1F - t) * 3F)) * (0.38F + 0.17F * Mth.sin(age * 0.8F + flicker));
+			case GLOW -> {
+				quadSize = baseSize * (1F - t * 0.35F);
+				alpha = fade * (0.85F + 0.15F * Mth.sin(age * 0.7F + flicker));
+			}
+			case GLINT -> alpha = Math.min(1F, (1F - t) * 2.5F) * (0.7F + 0.3F * Mth.sin(age * 0.9F + flicker));
+			case PUFF -> {
+				quadSize = baseSize * (0.7F + 0.8F * (1F - (1F - t) * (1F - t)));
+				alpha = Math.min(1F, Math.min(t * 8F, (1F - t) * 1.6F)) * 0.78F;
+			}
+			case FLARE -> {
+				quadSize = baseSize * (1F - t * t * 0.5F);
+				alpha = Math.min(1F, (1F - t) * 4F);
+			}
+			case MAGMA -> {
+				quadSize = baseSize * (1F - t * t);
+				alpha = Math.min(1F, (1F - t) * 3F);
+			}
+			case SNOW -> alpha = Math.min(1F, Math.min(t * 6F, (1F - t) * 3F));
+			case ZAP -> alpha = (age & 1) == 0 ? 1F : 0.7F;
+			case BLAST -> {
+				quadSize = baseSize * (0.75F + 0.35F * t);
+				alpha = Math.min(1F, (1F - t) * 2.2F);
+			}
+			case GUST -> {
+				quadSize = baseSize * (0.7F + 0.5F * t);
+				alpha = Math.min(1F, Math.min(t * 5F, (1F - t) * 2F)) * 0.85F;
+			}
 			default -> alpha = fade;
 		}
+	}
+
+	/** Éclats de portail : position calculée (comme les portails de Minecraft), pas de vitesse. */
+	private void tickMote() {
+		xo = x;
+		yo = y;
+		zo = z;
+		if (age++ >= lifetime) {
+			remove();
+			return;
+		}
+		float p = age / (float) lifetime;
+		if (kind == Kind.MOTE_IN) {
+			float a = -p + p * p * 2F;
+			float b = 1F - a;
+			x = startX + offX * b;
+			y = startY + offY * b + (1F - p);
+			z = startZ + offZ * b;
+		} else {
+			x += offX * p;
+			y += offY * p;
+			z += offZ * p;
+		}
+		setPos(x, y, z);
+		float fade = Math.min(1F, Math.min(p * 6F, (1F - p) * 3F));
+		alpha = fade * (0.75F + 0.25F * Mth.sin(age * 0.8F + flicker));
+		quadSize = baseSize * (kind == Kind.MOTE_IN ? 1F - p * 0.4F : 1F - p * 0.6F);
 	}
 
 	@Override
@@ -342,7 +569,8 @@ public final class ArcanumParticle extends SingleQuadParticle {
 
 	@Override
 	public int getLightCoords(float partialTick) {
-		return FULL_BRIGHT;
+		// Nuages et fumées prennent la lumière du monde, comme ceux de Minecraft ; le reste brille.
+		return kind == Kind.PUFF ? super.getLightCoords(partialTick) : FULL_BRIGHT;
 	}
 
 	/**
@@ -565,6 +793,18 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		register(ArcanumParticles.DRILL_SPARK, Kind.DRILL_SPARK);
 		register(ArcanumParticles.WARD, Kind.WARD);
 		register(ArcanumParticles.WARD_CELL, Kind.WARD_CELL);
+		register(ArcanumParticles.GLOW, Kind.GLOW);
+		register(ArcanumParticles.GLINT, Kind.GLINT);
+		register(ArcanumParticles.PUFF, Kind.PUFF);
+		register(ArcanumParticles.FLARE, Kind.FLARE);
+		register(ArcanumParticles.MAGMA, Kind.MAGMA);
+		register(ArcanumParticles.SNOW, Kind.SNOW);
+		register(ArcanumParticles.ZAP, Kind.ZAP);
+		register(ArcanumParticles.BLAST, Kind.BLAST);
+		register(ArcanumParticles.BLAST_EMITTER, Kind.BLAST_EMITTER);
+		register(ArcanumParticles.MOTE_IN, Kind.MOTE_IN);
+		register(ArcanumParticles.MOTE_OUT, Kind.MOTE_OUT);
+		register(ArcanumParticles.GUST, Kind.GUST);
 	}
 
 	private static void register(ParticleType<ArcanumParticleOptions> type, Kind kind) {

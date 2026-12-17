@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.Set;
 import java.util.UUID;
 
@@ -19,7 +20,6 @@ import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -183,11 +183,11 @@ public class StolenSunSpell extends Spell {
 		if (st.grabbedTicks % 2 == 0) {
 			for (int i = 0; i < 8; i++) {
 				Vec3 p = sky.lerp(tip, level.getRandom().nextDouble());
-				level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+				level.sendParticles(SoftParticles.END_ROD, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
 			}
 		}
 		double size = 0.08 + progress * 0.12; // vague 9 : petites flammes au bout du bâton, la vue reste libre
-		level.sendParticles(ParticleTypes.FLAME, tip.x, tip.y, tip.z, 4 + (int) (progress * 12), size, size, size, 0.0);
+		level.sendParticles(SoftParticles.FLAME, tip.x, tip.y, tip.z, 4 + (int) (progress * 12), size, size, size, 0.0);
 
 		// Cercle géant dans le ciel, autour du soleil, tourné vers le lanceur : il grandit et s'emballe pendant la saisie.
 		Vec3 sunDir = sunDirection(level);
@@ -198,9 +198,9 @@ public class StolenSunSpell extends Spell {
 			st.sky.moveTo(skyAt).setCharge(progress).setRadius(4F + 10F * progress);
 		}
 		if (st.grabbedTicks % 2 == 0) {
-			ParticleShapes.circle(level, ParticleTypes.FLAME, skyAt, sunDir, 4.0 + 10.0 * progress, 24 + (int) (progress * 40),
+			ParticleShapes.circle(level, SoftParticles.FLAME, skyAt, sunDir, 4.0 + 10.0 * progress, 24 + (int) (progress * 40),
 				st.grabbedTicks * 0.1);
-			SpellStage.far(level, ParticleTypes.END_ROD, skyAt, 6 + (int) (progress * 14), 2.0 + 4.0 * progress, 0.02);
+			SpellStage.far(level, SoftParticles.END_ROD, skyAt, 6 + (int) (progress * 14), 2.0 + 4.0 * progress, 0.02);
 		}
 		// Vague 6 : le disque du soleil grossit jusqu'à dévorer tout le ciel. Créé grand (distance d'affichage = rayon / 4),
 		// puis ramené tout de suite à sa petite taille de départ.
@@ -264,7 +264,7 @@ public class StolenSunSpell extends Spell {
 		if (st.sun != null) {
 			st.sun.flash().setSpin(16F);
 		}
-		SpellStage.far(level, ParticleTypes.FLAME, st.pos, 80, 1.0, 0.4);
+		SpellStage.far(level, SoftParticles.FLAME, st.pos, 80, 1.0, 0.4);
 	}
 
 	private void tickFlight(SpellContext ctx, State st) {
@@ -284,14 +284,14 @@ public class StolenSunSpell extends Spell {
 		Vec3 end = hit.getType() == HitResult.Type.MISS ? next : hit.getLocation();
 		LivingEntity touched = SpellFx.firstEntityOnLine(ctx, st.pos, end, 1.5);
 
-		level.sendParticles(ParticleTypes.FLAME, end.x, end.y, end.z, 25, 1.2, 1.2, 1.2, 0.02);
-		level.sendParticles(ParticleTypes.END_ROD, end.x, end.y, end.z, 6, 1.0, 1.0, 1.0, 0.02);
-		level.sendParticles(ParticleTypes.LAVA, st.pos.x, st.pos.y, st.pos.z, 2, 0.5, 0.5, 0.5, 0.0);
+		level.sendParticles(SoftParticles.FLAME, end.x, end.y, end.z, 25, 1.2, 1.2, 1.2, 0.02);
+		level.sendParticles(SoftParticles.END_ROD, end.x, end.y, end.z, 6, 1.0, 1.0, 1.0, 0.02);
+		level.sendParticles(SoftParticles.LAVA, st.pos.x, st.pos.y, st.pos.z, 2, 0.5, 0.5, 0.5, 0.0);
 		// Le soleil en vol : boule de feu visible de loin, traînée de flammes et de fumée.
-		SpellStage.far(level, ParticleTypes.FLAME, st.pos, 40, 1.4, 0.03);
-		SpellStage.far(level, ParticleTypes.END_ROD, st.pos, 8, 1.0, 0.05);
-		SpellStage.far(level, ParticleTypes.LARGE_SMOKE, st.pos, 6, 1.2, 0.02);
-		ParticleShapes.line(level, ParticleTypes.FLAME, st.pos, end, 0.3);
+		SpellStage.far(level, SoftParticles.FLAME, st.pos, 40, 1.4, 0.03);
+		SpellStage.far(level, SoftParticles.END_ROD, st.pos, 8, 1.0, 0.05);
+		SpellStage.far(level, SoftParticles.LARGE_SMOKE, st.pos, 6, 1.2, 0.02);
+		ParticleShapes.line(level, SoftParticles.FLAME, st.pos, end, 0.3);
 		if (st.sun != null && !st.sun.isRemoved()) {
 			st.sun.moveTo(end);
 		}
@@ -315,17 +315,17 @@ public class StolenSunSpell extends Spell {
 		long now = level.getOverworldClockTime();
 		level.getServer().clockManager().setTotalTicks(clock, now - Math.floorMod(now, 24000L) + MIDNIGHT);
 
-		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 6, 4.0, 4.0, 4.0, 0.0);
+		level.sendParticles(SoftParticles.EXPLOSION_EMITTER, at.x, at.y, at.z, 6, 4.0, 4.0, 4.0, 0.0);
 		st.impact = at;
 		st.afterTicks = 0;
 		if (st.sun != null && !st.sun.isRemoved()) {
 			st.sun.flash().close(4);
 		}
 		// Éclair de lumière, boule de feu, cercles qui s'ouvrent sur toute la zone, blocs projetés.
-		SpellStage.far(level, ParticleTypes.EXPLOSION_EMITTER, at, 16, 10.0, 0.0);
-		SpellStage.far(level, ParticleTypes.END_ROD, at, 200, 6.0, 1.2);
-		SpellStage.far(level, ParticleTypes.FLAME, at, 200, 8.0, 0.6);
-		SpellStage.far(level, ParticleTypes.LAVA, at, 120, 12.0, 0.0);
+		SpellStage.far(level, SoftParticles.EXPLOSION_EMITTER, at, 16, 10.0, 0.0);
+		SpellStage.far(level, SoftParticles.END_ROD, at, 200, 6.0, 1.2);
+		SpellStage.far(level, SoftParticles.FLAME, at, 200, 8.0, 0.6);
+		SpellStage.far(level, SoftParticles.LAVA, at, 120, 12.0, 0.0);
 		MagicCircle rim = ctx.fx().groundCircle(at.add(0, 0.2, 0), 6F, ctx.color());
 		if (rim != null) {
 			rim.flash().setRadius(CRATER_RADIUS).setSpin(6F).close(60);
@@ -411,9 +411,9 @@ public class StolenSunSpell extends Spell {
 		}
 		ScreenFx.flash(level, at, SHOCK_RADIUS * 2, 0.45F, 0xFFE2A0);
 		ScreenFx.shake(level, at, SHOCK_RADIUS * 2, 0.8F, 12);
-		SpellStage.far(level, ParticleTypes.END_ROD, at.add(0, 4, 0), 160, 10.0, 0.8);
-		SpellStage.far(level, ParticleTypes.FLAME, at.add(0, 2, 0), 120, 14.0, 0.3);
-		farRing(level, ParticleTypes.END_ROD, at.add(0, 1, 0), CRATER_RADIUS, 96, 0.4);
+		SpellStage.far(level, SoftParticles.END_ROD, at.add(0, 4, 0), 160, 10.0, 0.8);
+		SpellStage.far(level, SoftParticles.FLAME, at.add(0, 2, 0), 120, 14.0, 0.3);
+		farRing(level, SoftParticles.END_ROD, at.add(0, 1, 0), CRATER_RADIUS, 96, 0.4);
 	}
 
 	/**
@@ -479,13 +479,13 @@ public class StolenSunSpell extends Spell {
 		if (wave <= SHOCK_RADIUS) {
 			Vec3 ground = at.add(0, 0.5, 0);
 			// Budget #29 (~200 particules par tick) : nuage à chaque tick, feu et couleur un tick sur deux.
-			farRing(level, ParticleTypes.CLOUD, ground, wave, (int) Math.min(110, 24 + wave), 0.15);
+			farRing(level, SoftParticles.CLOUD, ground, wave, (int) Math.min(110, 24 + wave), 0.15);
 			if (t % 2 == 1) {
-				farRing(level, ParticleTypes.FLAME, ground.add(0, 1.0, 0), wave * 0.96, (int) Math.min(60, 12 + wave * 0.5), 0.05);
+				farRing(level, SoftParticles.FLAME, ground.add(0, 1.0, 0), wave * 0.96, (int) Math.min(60, 12 + wave * 0.5), 0.05);
 				farRing(level, SpellColors.dust(ctx.color(), 3.0F), ground.add(0, 2.0, 0), wave * 0.98, (int) Math.min(40, 8 + wave * 0.3), 0.0);
 			}
 			if (t % 3 == 0) {
-				farRing(level, ParticleTypes.EXPLOSION, ground, wave, (int) Math.min(24, 8 + wave * 0.15), 0.0);
+				farRing(level, SoftParticles.EXPLOSION, ground, wave, (int) Math.min(24, 8 + wave * 0.15), 0.0);
 			}
 			if (t % 6 == 0) {
 				SpellFx.sound(level, at, "entity.generic.explode", 6.0F, 0.4F + t * 0.01F);
@@ -495,15 +495,15 @@ public class StolenSunSpell extends Spell {
 		// Champignon : colonne qui monte, chapeau qui s'élargit.
 		double rise = Math.min(CLOUD_HEIGHT, t * 0.9);
 		double cap = 6.0 + Math.min(26.0, t * 0.22);
-		SpellStage.far(level, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, at.add(0, rise * 0.5, 0), 10, 3.0, rise * 0.25, 3.0, 0.02);
-		SpellStage.far(level, ParticleTypes.FLAME, at.add(0, rise * 0.4, 0), 12, 2.5, rise * 0.2, 2.5, 0.02);
-		SpellStage.far(level, ParticleTypes.LARGE_SMOKE, at.add(0, rise, 0), 30, cap * 0.5, cap * 0.18, cap * 0.5, 0.03);
+		SpellStage.far(level, SoftParticles.CAMPFIRE_SIGNAL_SMOKE, at.add(0, rise * 0.5, 0), 10, 3.0, rise * 0.25, 3.0, 0.02);
+		SpellStage.far(level, SoftParticles.FLAME, at.add(0, rise * 0.4, 0), 12, 2.5, rise * 0.2, 2.5, 0.02);
+		SpellStage.far(level, SoftParticles.LARGE_SMOKE, at.add(0, rise, 0), 30, cap * 0.5, cap * 0.18, cap * 0.5, 0.03);
 		if (t < CLOUD_TICKS / 2 && t % 2 == 0) {
-			SpellStage.far(level, ParticleTypes.FLAME, at.add(0, rise, 0), 30, cap * 0.4, cap * 0.15, cap * 0.4, 0.04);
-			SpellStage.far(level, ParticleTypes.LAVA, at.add(0, rise * 0.8, 0), 6, cap * 0.3, cap * 0.1, cap * 0.3, 0.0);
+			SpellStage.far(level, SoftParticles.FLAME, at.add(0, rise, 0), 30, cap * 0.4, cap * 0.15, cap * 0.4, 0.04);
+			SpellStage.far(level, SoftParticles.LAVA, at.add(0, rise * 0.8, 0), 6, cap * 0.3, cap * 0.1, cap * 0.3, 0.0);
 		}
 		if (t % 10 == 0) {
-			ParticleShapes.ring(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, at.add(0, rise, 0), cap, (int) Math.min(80, cap * 3), t * 0.05);
+			ParticleShapes.ring(level, SoftParticles.CAMPFIRE_COSY_SMOKE, at.add(0, rise, 0), cap, (int) Math.min(80, cap * 3), t * 0.05);
 		}
 	}
 
@@ -524,9 +524,9 @@ public class StolenSunSpell extends Spell {
 			double z = at.z + Math.sin(a) * ring * radius;
 			double py = at.y + y * radius;
 			net.minecraft.core.particles.ParticleOptions p = switch (i % 4) {
-				case 0 -> ParticleTypes.FLAME;
+				case 0 -> SoftParticles.FLAME;
 				case 1 -> white;
-				case 2 -> ParticleTypes.END_ROD;
+				case 2 -> SoftParticles.END_ROD;
 				default -> dust;
 			};
 			level.sendParticles(p, true, true, x, py, z, 1, 0.0, 0.0, 0.0, 0.0);

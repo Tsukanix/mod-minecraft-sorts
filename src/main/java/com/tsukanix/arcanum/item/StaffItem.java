@@ -1,6 +1,9 @@
 package com.tsukanix.arcanum.item;
 
+import com.tsukanix.arcanum.spell.Spell;
+
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Bâton d'arcaniste (docs/DESIGN-SORTS.md §2.1). On lance uniquement avec lui en main principale.
@@ -10,5 +13,15 @@ import net.minecraft.world.item.Item;
 public class StaffItem extends Item {
 	public StaffItem(Item.Properties properties) {
 		super(properties);
+	}
+
+	/** Vague 11 : bâton maître ou bâton d'un sort ({@link SpellStaffItem}). */
+	public static boolean isStaff(ItemStack stack) {
+		return stack.getItem() instanceof StaffItem;
+	}
+
+	/** Le sort d'un bâton dédié, ou null pour le bâton maître (et tout autre objet). */
+	public static Spell spellOf(ItemStack stack) {
+		return stack.getItem() instanceof SpellStaffItem staff ? staff.spell() : null;
 	}
 }

@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -383,11 +384,11 @@ public class TitanDrillSpell extends Spell {
 			}
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.DRILL_SPARK, 0xFFFFFF, 3F), true, true, p.x, p.y, p.z, 8, 1, 1, 1, 0.8);
 		}
-		SpellStage.far(level, ParticleTypes.CLOUD, tip, 30, s.radius * 0.3, 0.3);
+		SpellStage.far(level, SoftParticles.CLOUD, tip, 30, s.radius * 0.3, 0.3);
 		SpellStage.far(level, ArcanumParticles.of(ArcanumParticles.SPIRAL_ENERGY, 0xFFFFFF, 4F), base.lerp(tip, 0.3), 24, s.radius * 0.4,
 			0.2);
 		if (k % 4 == 0) {
-			SpellStage.far(level, ParticleTypes.EXPLOSION_EMITTER, tip, 2, s.radius * 0.3, 0);
+			SpellStage.far(level, SoftParticles.EXPLOSION_EMITTER, tip, 2, s.radius * 0.3, 0);
 		}
 		// Anneaux d'onde de choc autour de la base, qui s'élargissent puis se referment.
 		if (k % 5 == 0) {
@@ -401,7 +402,7 @@ public class TitanDrillSpell extends Spell {
 		}
 		// Réacteurs du mecha.
 		Vec3 back = s.mecha.add(s.dir.scale(-0.7)).add(0, 2.4, 0);
-		level.sendParticles(ParticleTypes.FLAME, true, false, back.x, back.y, back.z, 4, 0.25, 0.2, 0.25, 0.04);
+		level.sendParticles(SoftParticles.FLAME, true, false, back.x, back.y, back.z, 4, 0.25, 0.2, 0.25, 0.04);
 		if (k % 20 == 0) {
 			ScreenFx.speed(level, caster.position(), 8, 0.8F, PALE, 22);
 		}
@@ -425,7 +426,7 @@ public class TitanDrillSpell extends Spell {
 	/** Bout du tunnel : explosion d'énergie, la perceuse géante se dissipe. */
 	private static void finale(SpellContext ctx, State s, Vec3 tip) {
 		ServerLevel level = ctx.level();
-		SpellStage.far(level, ParticleTypes.EXPLOSION_EMITTER, tip, 12, 8, 0);
+		SpellStage.far(level, SoftParticles.EXPLOSION_EMITTER, tip, 12, 8, 0);
 		SpellStage.far(level, ArcanumParticles.of(ArcanumParticles.SPIRAL_ENERGY, 0xFFFFFF, 5F), tip, 120, 12, 0.6);
 		SpellStage.far(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, PALE, 4F), tip, 80, 14, 0.4);
 		MagicCircle blast = ctx.fx().circle("titan_drill", tip, s.dir, 6F, GREEN);

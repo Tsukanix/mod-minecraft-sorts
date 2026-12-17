@@ -3,6 +3,7 @@
 # qui réécrivent les mêmes fichiers en basse définition.
 # Vague 9 : relancer ensuite colosse_translucide.ps1 (copies translucides des matériaux du colosse, giant_ghost_*).
 # Vague 10 : egide.ps1 écrit le cercle, l'icône et les alvéoles de l'Égide.
+# Vague 11 : relancer ensuite lisse.ps1 (particules lisses en 128/256 px) et batons.ps1 (bâtons de sort et bâton maître).
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type -Path (Join-Path $PSScriptRoot 'HdGen.cs') -ReferencedAssemblies System.Drawing

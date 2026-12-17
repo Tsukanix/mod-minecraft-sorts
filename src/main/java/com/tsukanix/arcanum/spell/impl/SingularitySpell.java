@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -159,9 +160,9 @@ public class SingularitySpell extends Spell {
 			Vec3 dir = randomUnit(random);
 			Vec3 p = c.add(dir.scale(outer * (1.0 + random.nextDouble())));
 			Vec3 v = c.subtract(p).scale(0.08).add(dir.cross(new Vec3(0, 1, 0)).scale(0.25));
-			level.sendParticles(ParticleTypes.END_ROD, true, true, p.x, p.y, p.z, 0, v.x, v.y, v.z, 1.0);
+			level.sendParticles(SoftParticles.END_ROD, true, true, p.x, p.y, p.z, 0, v.x, v.y, v.z, 1.0);
 		}
-		level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 6, discRadius * 0.4, discRadius * 0.4, discRadius * 0.4, 0.0);
+		level.sendParticles(SoftParticles.SQUID_INK, c.x, c.y, c.z, 6, discRadius * 0.4, discRadius * 0.4, discRadius * 0.4, 0.0);
 		// Éclairs autour de l'horizon, et de temps en temps un grand arc jusqu'au sol arraché.
 		if (ticks % 2 == 0) {
 			Lightning.arc(level, c.add(randomUnit(random).scale(discRadius * 1.1)), c.add(randomUnit(random).scale(discRadius * 2.4)),
@@ -298,8 +299,8 @@ public class SingularitySpell extends Spell {
 			SpellFx.push(e, out.scale(0.6 + 1.8 * falloff).add(0, 0.4, 0));
 		}
 
-		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 3, 1.0, 1.0, 1.0, 0.0);
-		SpellStage.far(level, ParticleTypes.END_ROD, c, 140, 2.0, 0.9);
+		level.sendParticles(SoftParticles.EXPLOSION_EMITTER, c.x, c.y, c.z, 3, 1.0, 1.0, 1.0, 0.0);
+		SpellStage.far(level, SoftParticles.END_ROD, c, 140, 2.0, 0.9);
 		SpellStage.far(level, ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1.8F), c, 90, 3.0, 0.7);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, 0xF0E4FF, 1F), c.x, c.y, c.z, 0, COLLAPSE_RADIUS * 2, 0, 0, 1);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), c.x, c.y - HOVER + 0.3, c.z, 0,

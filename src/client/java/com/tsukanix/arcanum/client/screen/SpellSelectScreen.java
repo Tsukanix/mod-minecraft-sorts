@@ -68,7 +68,7 @@ public final class SpellSelectScreen extends Screen {
 			new KeyMapping("key.arcanum.spell_wheel", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (openKey.consumeClick()) {
-				if (mc.gui.screen() == null && StaffInput.holdsStaff(mc.player)) {
+				if (mc.gui.screen() == null && StaffInput.holdsMasterStaff(mc.player)) {
 					mc.gui.setScreen(new SpellSelectScreen());
 				}
 			}
