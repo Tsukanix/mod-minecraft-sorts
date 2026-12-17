@@ -41,4 +41,7 @@ $batons = @(
 foreach ($b in $batons) { [Hd]::Staff($b[1], $b[2], $b[3], $b[4], $false, $b[5], 64).Save("$T\staff\$($b[0]).png") }
 # Bâton maître : bois torsadé, cristal violet tenu par des griffes d'or
 [Hd]::Staff('crystal', 'dark', 0xB066FF, 0, $true, 1.15, 64).Save("$T\staff.png")
-"$($batons.Count) bâtons de sort + bâton maître"
+# Vague 13 : bâtons vierges du Colisée, un par tier (orbe lisse, bois clair, couleur du tier)
+$vierges = @(@(1, 0x66E08A), @(2, 0x5CD6FF), @(3, 0xD27BFF), @(4, 0xFFC23D))
+foreach ($v in $vierges) { [Hd]::Staff('orb', 'pale', $v[1], 0, $true, 0.95, 64).Save("$T\blank_staff_t$($v[0]).png") }
+"$($batons.Count) bâtons de sort + bâton maître + 4 bâtons vierges"

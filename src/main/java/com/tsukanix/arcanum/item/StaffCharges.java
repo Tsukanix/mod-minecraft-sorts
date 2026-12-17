@@ -36,7 +36,7 @@ public final class StaffCharges {
 
 	/** Lancements d'un bâton neuf de ce sort (calibrage : un nombre par sort, plus tard). */
 	public static int maxFor(Spell spell) {
-		return DEFAULT;
+		return com.tsukanix.arcanum.spell.SpellTiers.charges(com.tsukanix.arcanum.spell.SpellTiers.of(spell)); // vague 13 : 20 / 14 / 8 / 3
 	}
 
 	/**

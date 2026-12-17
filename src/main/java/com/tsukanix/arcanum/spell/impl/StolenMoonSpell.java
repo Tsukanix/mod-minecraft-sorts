@@ -17,6 +17,7 @@ import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.fx.ScreenFx;
+import com.tsukanix.arcanum.fx.SpellMusic;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
@@ -131,6 +132,8 @@ public class StolenMoonSpell extends Spell {
 	private static final class State {
 		Phase phase = Phase.GRABBING;
 		int grabbedTicks;
+		/** Vague 13 : joueurs qui entendent la musique (montée, puis chute). */
+		java.util.Set<java.util.UUID> riseHeard;
 		Vec3 pos;
 		Vec3 vel;
 		LivingEntity target;
@@ -253,6 +256,9 @@ public class StolenMoonSpell extends Spell {
 			return;
 		}
 		st.grabbedTicks++;
+		if (st.grabbedTicks == 1 && st.riseHeard == null && com.tsukanix.arcanum.ArcanumConfig.stolenSunMusic()) {
+			st.riseHeard = SpellMusic.play(level, caster.position(), StolenSunSpell.MUSIC_RADIUS, SpellMusic.STOLEN_MOON_RISE, caster);
+		}
 		float progress = Math.min(1F, st.grabbedTicks / (float) STATS.chargeTicks());
 		Vec3 tip = SpellFx.staffTip(caster);
 		Vec3 moonDir = moonDirection(level);
@@ -417,6 +423,12 @@ public class StolenMoonSpell extends Spell {
 
 		// Le voile part avant la glace ; la glace se pose ensuite de l'impact vers l'extérieur.
 		ScreenFx.veil(level, at, SHOCK_RADIUS * 3, 1F, VEIL_COLOR, VEIL_TICKS);
+		// Vague 13 : la montée s'arrête, le temps fort de la musique tombe sur l'impact.
+		SpellMusic.stop(level, SpellMusic.STOLEN_MOON_RISE, st.riseHeard);
+		st.riseHeard = null;
+		if (com.tsukanix.arcanum.ArcanumConfig.stolenSunMusic()) {
+			SpellMusic.play(level, at, SHOCK_RADIUS * 2, SpellMusic.STOLEN_MOON_FALL, caster);
+		}
 		if (ArcanumConfig.stolenMoonTerrain()) {
 			st.sheet = new IceSheet(caster, BlockPos.containing(at));
 			BulkEdits.submit(st.sheet);
@@ -495,6 +507,9 @@ public class StolenMoonSpell extends Spell {
 	public void onEnd(SpellContext ctx, EndReason reason) {
 		State st = ctx.state();
 		ServerLevel level = ctx.level();
+		if (st != null && st.riseHeard != null) {
+			SpellMusic.stop(level, SpellMusic.STOLEN_MOON_RISE, st.riseHeard); // annulé avant l'impact : la montée se tait
+		}
 		// Vague 10 : arrêté avant le lever du jour (annulé, mort, déconnexion) : le jour revient d'un coup.
 		if (st != null && !st.dawnDone && level.dimension() == Level.OVERWORLD && (st.dayBefore >= 0 || st.phase == Phase.FROST)) {
 			long now = level.getOverworldClockTime();

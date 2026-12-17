@@ -1,0 +1,109 @@
+package com.tsukanix.arcanum.spell;
+
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.block.RechargeTable;
+import com.tsukanix.arcanum.gear.ArchmageArmor;
+import com.tsukanix.arcanum.item.SpellStaffItem;
+import com.tsukanix.arcanum.item.StaffCharges;
+import com.tsukanix.arcanum.world.Sanctuary;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.phys.Vec3;
+
+/** Vague 13 : table de rechargement, sanctuaire, bâtons vierges du Colisée, armure d'archimage. */
+public class GameplayGameTests {
+	private static SpellStaffItem staff(String spell) {
+		return (SpellStaffItem) BuiltInRegistries.ITEM.getValue(Arcanum.id(spell + "_staff"));
+	}
+
+	/** Bâton vide + ingrédients de son tier dans la table : il est rechargé, les ingrédients sont consommés. */
+	@GameTest(maxTicks = 20)
+	public void rechargeTable(GameTestHelper helper) {
+		helper.setBlock(1, 1, 1, RechargeTable.BLOCK);
+		var table = (RechargeTable.TableEntity) helper.getBlockEntity(new BlockPos(1, 1, 1), RechargeTable.TableEntity.class);
+		ItemStack stack = new ItemStack(staff("ember"));
+		while (StaffCharges.consume(stack)) {
+			// vider le bâton
+		}
+		table.setItem(0, stack);
+		table.setItem(1, new ItemStack(Items.AMETHYST_SHARD, 1));
+		table.setChanged();
+		helper.assertTrue(StaffCharges.left(stack) == 0, "Pas assez d'ingrédients : le bâton ne doit pas être rechargé");
+		table.setItem(2, new ItemStack(Items.AMETHYST_SHARD, 3));
+		table.setItem(3, new ItemStack(Items.LAPIS_LAZULI, 2));
+		table.setChanged();
+		helper.assertTrue(StaffCharges.left(stack) == StaffCharges.max(stack), "Le bâton doit être rechargé à plein");
+		int shards = table.getItem(1).getCount() + table.getItem(2).getCount();
+		helper.assertTrue(shards == 2 && table.getItem(3).isEmpty(), "Ingrédients mal consommés (améthyste restante : " + shards + ")");
+		helper.succeed();
+	}
+
+	/** Le sanctuaire se construit et son coffre contient de 1 à 4 bâtons de sort ; les tiers 3 et 4 sont rares. */
+	@GameTest(maxTicks = 20)
+	public void sanctuary(GameTestHelper helper) {
+		BlockPos chest = Sanctuary.build(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 4)), RandomSource.create(42));
+		helper.assertTrue(helper.getLevel().getBlockEntity(chest) instanceof ChestBlockEntity, "Pas de coffre dans le sanctuaire");
+		ChestBlockEntity box = (ChestBlockEntity) helper.getLevel().getBlockEntity(chest);
+		int staffs = 0;
+		for (int i = 0; i < box.getContainerSize(); i++) {
+			if (box.getItem(i).getItem() instanceof SpellStaffItem s) {
+				staffs++;
+				helper.assertTrue(StaffCharges.left(box.getItem(i)) == StaffCharges.max(box.getItem(i)), "Bâton de sanctuaire pas plein");
+				helper.assertTrue(SpellTiers.of(s.spell()) > 0, "Bâton sans tier");
+			}
+		}
+		helper.assertTrue(staffs >= 1 && staffs <= 4, staffs + " bâtons dans le coffre (attendu : 1 à 4)");
+		helper.succeed();
+	}
+
+	/** Un bâton vierge ne prend qu'un sort de son tier, puis devient le bâton dédié, plein. */
+	@GameTest(maxTicks = 20)
+	public void blankStaff(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Colosseum.blank(4)));
+		helper.assertFalse(Colosseum.choose(player, Arcanum.id("ember")), "Un bâton de tier 4 ne doit pas prendre un sort de tier 1");
+		helper.assertTrue(Colosseum.choose(player, Arcanum.id("stolen_sun")), "Choix d'un sort de tier 4 refusé");
+		ItemStack held = player.getMainHandItem();
+		helper.assertTrue(held.is(staff("stolen_sun")), "Le bâton vierge doit devenir le bâton du Soleil volé");
+		helper.assertTrue(StaffCharges.left(held) == SpellTiers.charges(4), "Le bâton choisi doit avoir les lancements du tier 4");
+		helper.assertFalse(Colosseum.choose(player, Arcanum.id("singularity")), "Le choix doit être définitif");
+		GameTestSupport.remove(helper, player);
+		helper.succeed();
+	}
+
+	/** Armure complète : double saut, esquive, temps de recharge séparés, pas de dégâts de chute. */
+	@GameTest(maxTicks = 20)
+	public void archmageArmor(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 4.5), 0);
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); // en créatif, aucun dégât de chute de toute façon
+		ArchmageArmor.move(player, 0);
+		helper.assertTrue(player.getDeltaMovement().y < 1, "Sans l'armure, pas de saut");
+		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ArchmageArmor.HOOD));
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ArchmageArmor.ROBE));
+		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ArchmageArmor.LEGGINGS));
+		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ArchmageArmor.BOOTS));
+		ArchmageArmor.resetCooldowns(player);
+		ArchmageArmor.move(player, 0);
+		helper.assertTrue(Math.abs(player.getDeltaMovement().y - ArchmageArmor.JUMP_SPEED) < 1.0E-6, "Le double saut doit lancer vers le haut");
+		ArchmageArmor.move(player, 1); // esquive en l'air : son propre temps de recharge
+		Vec3 v = player.getDeltaMovement();
+		helper.assertTrue(Math.hypot(v.x, v.z) > 3, "L'esquive doit lancer loin vers l'avant");
+		player.setDeltaMovement(Vec3.ZERO);
+		ArchmageArmor.move(player, 0);
+		helper.assertTrue(player.getDeltaMovement().y == 0, "Pendant le temps de recharge, pas de second saut");
+		helper.assertFalse(player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 10), "Pas de dégâts de chute avec l'armure");
+		GameTestSupport.remove(helper, player);
+		helper.succeed();
+	}
+}

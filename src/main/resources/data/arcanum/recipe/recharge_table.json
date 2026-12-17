@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:sculk_catalyst",
+    "N": "minecraft:nether_star",
+    "T": "minecraft:totem_of_undying"
+  },
+  "pattern": [
+    " N ",
+    "NCN",
+    " NT"
+  ],
+  "result": {
+    "id": "arcanum:recharge_table"
+  }
+}

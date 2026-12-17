@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "D": "minecraft:diamond_helmet",
+    "P": "minecraft:ender_pearl"
+  },
+  "pattern": [
+    "PAP",
+    "ADA",
+    "PAP"
+  ],
+  "result": {
+    "id": "arcanum:archmage_hood"
+  }
+}

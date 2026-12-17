@@ -34,8 +34,8 @@ import net.minecraft.world.phys.Vec3;
 public class GustSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(6, 18, 25, 2, 10, 12);
 	static final int NO_FALL_TICKS = 60;
-	/** Vague 12 (demande de Tsukanix) : les créatures touchées sont projetées à 50 blocs (à plat). */
-	static final double LAUNCH_DISTANCE = 50;
+	/** Vague 12 (demande de Tsukanix) : les créatures touchées sont projetées à 50 blocs (à plat) ; vague 13 : 100 blocs. */
+	static final double LAUNCH_DISTANCE = 100;
 
 	public GustSpell() {
 		super(Arcanum.id("gust"));
