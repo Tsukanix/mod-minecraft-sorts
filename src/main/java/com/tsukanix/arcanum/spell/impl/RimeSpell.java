@@ -74,7 +74,6 @@ public class RimeSpell extends Spell {
 		}
 
 		if (ctx.heldTicks() % ENTITY_EVERY == 0) {
-			var source = level.damageSources().indirectMagic(caster, caster);
 			for (LivingEntity e : SpellFx.livingInCone(ctx, range, HALF_ANGLE)) {
 				e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 1), caster);
 				e.setTicksFrozen(Math.min(e.getTicksFrozen() + FREEZE_PER_TICK * ENTITY_EVERY, 240));
@@ -83,7 +82,7 @@ public class RimeSpell extends Spell {
 					ParticleShapes.burst(level, ParticleTypes.SNOWFLAKE, e.getBoundingBox().getCenter(), 10, 0.12);
 				}
 				if (ctx.heldTicks() % 20 == 0) {
-					e.hurtServer(level, source, 1.0F);
+					ctx.damage(e, 1.0F);
 				}
 			}
 		}
