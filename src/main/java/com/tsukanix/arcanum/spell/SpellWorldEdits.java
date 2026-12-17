@@ -28,6 +28,8 @@ public final class SpellWorldEdits {
 
 	/** Durée de vie d'une entrée du journal (30 s). La Stase rembobine avec. */
 	public static final int JOURNAL_TICKS = 600;
+	/** Taille max du journal (les plus anciennes entrées partent en premier). ~100 octets par entrée. */
+	public static final int JOURNAL_MAX = 100_000;
 
 	private record Entry(ResourceKey<Level> dimension, BlockPos pos, BlockState before, BlockState after, long tick) {
 	}
@@ -104,6 +106,27 @@ public final class SpellWorldEdits {
 			JOURNAL.pollFirst();
 		}
 		JOURNAL.addLast(new Entry(level.dimension(), pos.immutable(), before, after, now));
+		while (JOURNAL.size() > JOURNAL_MAX) {
+			JOURNAL.pollFirst();
+		}
+	}
+
+	/**
+	 * Comme {@link #destroy} mais sans mise à jour des voisins (UPDATE_CLIENTS seulement) : pour les très gros volumes
+	 * (ex. cratère du Soleil volé). Pas d'eau qui coule ni de sable qui tombe tant qu'un voisin ne bouge pas.
+	 */
+	public boolean destroyQuiet(BlockPos pos) {
+		if (!canEdit(pos)) {
+			return false;
+		}
+		ServerLevel level = caster.level();
+		BlockState before = level.getBlockState(pos);
+		BlockState air = Blocks.AIR.defaultBlockState();
+		if (!level.setBlock(pos, air, Block.UPDATE_CLIENTS)) {
+			return false;
+		}
+		record(level, pos, before, air);
+		return true;
 	}
 
 	/**
