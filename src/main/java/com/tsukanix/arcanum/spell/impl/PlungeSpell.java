@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
@@ -164,6 +165,8 @@ public class PlungeSpell extends Spell {
 			wave.setRadius((float) (CRATER_RADIUS * 3)).setSpin(10F).close(14);
 		}
 		shockwave(ctx, at);
+		ScreenFx.shake(level, at, 30, 1.6F, 12);
+		ScreenFx.flash(level, at, 12, 0.3F, ctx.color());
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), at.x, at.y + 0.3, at.z, 0, CRATER_RADIUS * 3, 0, 0, 1);
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.PETAL, ctx.color(), 1.2F), at.x, at.y + 1, at.z, 60, CRATER_RADIUS * 0.5, 1, CRATER_RADIUS * 0.5, 0.2);

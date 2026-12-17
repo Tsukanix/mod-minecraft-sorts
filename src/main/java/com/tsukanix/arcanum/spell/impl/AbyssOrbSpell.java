@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
@@ -161,6 +162,7 @@ public class AbyssOrbSpell extends Spell {
 			orb.ring.setRadius((float) radius).flash().close(8);
 		}
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+		ScreenFx.shake(level, c, radius * 4, (float) Math.min(2.0, 0.6 + orb.absorbed / 150.0), 12);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), c.x, c.y, c.z, 0, radius * 1.5, 0, 0, 1);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1.5F), c.x, c.y, c.z, 60, radius * 0.4, radius * 0.4, radius * 0.4, 0.2);
 		SpellFx.sound(level, c, "entity.generic.explode", 2.0F, 0.6F);

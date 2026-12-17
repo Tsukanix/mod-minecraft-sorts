@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
@@ -104,6 +105,9 @@ public class VoidMawSpell extends Spell {
 		level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1F), c.x, c.y, c.z, 20, 2.5, 2.5, 2.5, 0.0);
 		level.sendParticles(ParticleTypes.PORTAL, c.x, c.y, c.z, 10, 0.5, 0.5, 0.5, 1.5);
+		if (ctx.heldTicks() % 10 == 1) {
+			ScreenFx.vignette(level, c, PULL_RADIUS * 1.5, 0.7F * t, 0x1A0630, 14); // l'obscurité gagne les bords de l'écran
+		}
 		if (ctx.heldTicks() % 40 == 1) {
 			SpellFx.sound(level, c, "block.portal.ambient", 0.8F, 0.5F);
 		}

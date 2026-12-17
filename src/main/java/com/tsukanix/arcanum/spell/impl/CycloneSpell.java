@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
@@ -159,6 +160,9 @@ public class CycloneSpell extends Spell {
 			double a = ctx.activeTicks() * 0.6 + y * 1.3 + i * 0.5;
 			level.sendParticles(ArcanumParticles.of(fiery ? ArcanumParticles.EMBER : ArcanumParticles.WIND_STREAK, fiery ? 0xFF7A1A : ctx.color(), 1F), t.pos.x + Math.cos(a) * r, t.pos.y + y,
 				t.pos.z + Math.sin(a) * r, 2, 0.1, 0.1, 0.1, 0.01);
+		}
+		if (ctx.activeTicks() % 10 == 1) {
+			ScreenFx.shake(level, t.pos, 10, 0.35F, 12); // le vent fait trembler la vue de près
 		}
 		if (ctx.activeTicks() % 20 == 1) {
 			SpellFx.sound(level, t.pos, "item.elytra.flying", 0.6F, 0.5F);

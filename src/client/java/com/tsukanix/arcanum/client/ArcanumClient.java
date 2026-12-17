@@ -11,5 +11,6 @@ public class ArcanumClient implements ClientModInitializer {
 		StaffInput.init();
 		ManaHud.init();
 		com.tsukanix.arcanum.client.particle.ArcanumParticle.init();
+		com.tsukanix.arcanum.client.fx.ScreenFxClient.init();
 	}
 }

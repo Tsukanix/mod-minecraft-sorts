@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
@@ -171,6 +172,8 @@ public class StasisSpell extends Spell {
 		}
 		s.freezeLeft = FREEZE_TICKS;
 		ctx.keepAlive();
+		ScreenFx.flash(level, caster.position(), FREEZE_RADIUS * 2, 0.35F, 0xFFE9A0);
+		ScreenFx.vignette(level, caster.position(), FREEZE_RADIUS, 0.45F, 0x6A5520, FREEZE_TICKS);
 		// Cadran géant au sol, quasi immobile : le temps est arrêté.
 		s.dial = ctx.fx().groundCircle(caster.position().add(0, 0.08, 0), (float) FREEZE_RADIUS, ctx.color());
 		if (s.dial != null) {

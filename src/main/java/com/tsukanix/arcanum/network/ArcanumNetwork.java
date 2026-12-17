@@ -23,6 +23,7 @@ public final class ArcanumNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(CastInputPayload.TYPE, CastInputPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SelectSpellPayload.TYPE, SelectSpellPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(CastInputPayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();

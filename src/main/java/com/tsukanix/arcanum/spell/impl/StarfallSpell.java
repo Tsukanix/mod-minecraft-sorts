@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -109,6 +110,8 @@ public class StarfallSpell extends Spell {
 		if (wave != null) {
 			wave.setRadius((float) (RADIUS * 2.6)).setSpin(9F).close(14);
 		}
+		ScreenFx.shake(ctx.level(), at, 40, 2.0F, 14);
+		ScreenFx.flash(ctx.level(), at, 30, 0.7F, 0xFFF4D0);
 		ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), at.x, at.y + 0.3, at.z, 0, RADIUS * 3, 0, 0, 1);
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
