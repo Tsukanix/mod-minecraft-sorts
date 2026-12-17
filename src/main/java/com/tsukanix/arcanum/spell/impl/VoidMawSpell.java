@@ -1,0 +1,182 @@
+package com.tsukanix.arcanum.spell.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.spell.CastMode;
+import com.tsukanix.arcanum.spell.EndReason;
+import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellContext;
+import com.tsukanix.arcanum.spell.SpellStats;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Gueule du vide (docs/DESIGN-SORTS.md §7.2, n° 6) — CHANNEL. Inspiré de « Singularity ».
+ * Un trou noir fixe s'ouvre 6 blocs devant le lanceur, attire et avale entités et petits blocs,
+ * puis recrache tout à la fermeture.
+ */
+public class VoidMawSpell extends Spell {
+	private static final SpellStats STATS = SpellStats.channel(10, 0.6F, 160, 120, 6);
+	static final double PULL_RADIUS = 10;
+	static final double SWALLOW_RADIUS = 1.3;
+	static final int BLOCK_RADIUS = 5;
+	static final int MAX_SWALLOWED_BLOCKS = 64;
+	static final double SPIT_FORCE = 2.0;
+	static final float SPIT_DAMAGE = 6;
+
+	public VoidMawSpell() {
+		super(Arcanum.id("void_maw"));
+	}
+
+	@Override
+	public CastMode mode() {
+		return CastMode.CHANNEL;
+	}
+
+	@Override
+	public SpellStats stats() {
+		return STATS;
+	}
+
+	private static final class Maw {
+		Vec3 center;
+		final List<Entity> swallowed = new ArrayList<>();
+		final List<BlockState> blocks = new ArrayList<>();
+	}
+
+	@Override
+	public void onPress(SpellContext ctx) {
+		Maw maw = new Maw();
+		ServerPlayer caster = ctx.caster();
+		maw.center = caster.getEyePosition().add(caster.getLookAngle().normalize().scale(STATS.range()));
+		ctx.setState(maw);
+	}
+
+	@Override
+	public void onTick(SpellContext ctx) {
+		Maw maw = ctx.state();
+		ServerLevel level = ctx.level();
+		ServerPlayer caster = ctx.caster();
+		Vec3 c = maw.center;
+		float t = Math.min(1F, ctx.heldTicks() / 40F); // la force monte pendant 2 s
+
+		level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.0);
+		level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y, c.z, 20, 2.5, 2.5, 2.5, 0.0);
+		level.sendParticles(ParticleTypes.PORTAL, c.x, c.y, c.z, 10, 0.5, 0.5, 0.5, 1.5);
+		if (ctx.heldTicks() % 40 == 1) {
+			SpellFx.sound(level, c, "block.portal.ambient", 0.8F, 0.5F);
+		}
+
+		// Attirer, puis avaler.
+		for (Entity e : level.getEntities(caster, new AABB(c, c).inflate(PULL_RADIUS),
+				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && e.isAlive() && !maw.swallowed.contains(e))) {
+			Vec3 to = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
+			double dist = to.length();
+			if (dist > PULL_RADIUS) {
+				continue;
+			}
+			if (dist < SWALLOW_RADIUS) {
+				maw.swallowed.add(e);
+				e.setInvisible(true);
+				if (e instanceof Mob mob) {
+					mob.setNoAi(true);
+				}
+				continue;
+			}
+			double strength = (0.05 + 0.25 * (1 - dist / PULL_RADIUS)) * t;
+			SpellFx.push(e, to.normalize().scale(strength));
+		}
+
+		// Les avalés restent au centre et souffrent 1 dégât / s.
+		var source = level.damageSources().indirectMagic(caster, caster);
+		for (Entity e : maw.swallowed) {
+			if (!e.isAlive()) {
+				continue;
+			}
+			e.setPos(c.x, c.y - e.getBbHeight() / 2, c.z);
+			e.setDeltaMovement(Vec3.ZERO);
+			if (ctx.heldTicks() % 20 == 0 && e instanceof LivingEntity living) {
+				living.hurtServer(level, source, 1);
+			}
+		}
+
+		// Blocs non solides arrachés et avalés.
+		if (ctx.heldTicks() % 5 == 0 && maw.blocks.size() < MAX_SWALLOWED_BLOCKS) {
+			BlockPos center = BlockPos.containing(c);
+			for (BlockPos pos : BlockPos.betweenClosed(center.offset(-BLOCK_RADIUS, -BLOCK_RADIUS, -BLOCK_RADIUS),
+					center.offset(BLOCK_RADIUS, BLOCK_RADIUS, BLOCK_RADIUS))) {
+				if (maw.blocks.size() >= MAX_SWALLOWED_BLOCKS || pos.distSqr(center) > BLOCK_RADIUS * BLOCK_RADIUS) {
+					continue;
+				}
+				BlockState state = level.getBlockState(pos);
+				if (state.isAir() || !(state.canBeReplaced() || state.is(BlockTags.LEAVES)) || !state.getFluidState().isEmpty()) {
+					continue;
+				}
+				BlockPos p = pos.immutable();
+				if (level.getRandom().nextInt(4) == 0 && ctx.edits().destroy(p)) {
+					maw.blocks.add(state);
+					level.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.05);
+				}
+			}
+		}
+	}
+
+	@Override
+	public void onEnd(SpellContext ctx, EndReason reason) {
+		Maw maw = ctx.state();
+		if (maw == null) {
+			return;
+		}
+		ServerLevel level = ctx.level();
+		ServerPlayer caster = ctx.caster();
+		RandomSource random = level.getRandom();
+		Vec3 c = maw.center;
+		var source = level.damageSources().indirectMagic(caster, caster);
+
+		for (Entity e : maw.swallowed) {
+			e.setInvisible(false);
+			if (e instanceof Mob mob) {
+				mob.setNoAi(false);
+			}
+			if (!e.isAlive()) {
+				continue;
+			}
+			SpellFx.push(e, randomDirection(random).scale(SPIT_FORCE));
+			if (e instanceof LivingEntity living) {
+				living.hurtServer(level, source, SPIT_DAMAGE);
+			}
+		}
+		// Écart avec le §7.2 : les blocs avalés ressortent en objets (pas en FallingBlockEntity).
+		for (BlockState state : maw.blocks) {
+			ItemStack stack = new ItemStack(state.getBlock());
+			if (stack.isEmpty()) {
+				continue;
+			}
+			ItemEntity item = new ItemEntity(level, c.x, c.y, c.z, stack);
+			item.setDeltaMovement(randomDirection(random).scale(0.6));
+			level.addFreshEntity(item);
+		}
+		level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 3, 0.5, 0.5, 0.5, 0);
+		level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y, c.z, 80, 0.2, 0.2, 0.2, 1.2);
+		SpellFx.sound(level, c, "entity.wither.shoot", 1.0F, 0.6F);
+	}
+
+	private static Vec3 randomDirection(RandomSource random) {
+		return new Vec3(random.nextDouble() - 0.5, 0.3 + random.nextDouble() * 0.5, random.nextDouble() - 0.5).normalize();
+	}
+}

@@ -1,22 +1,38 @@
 package com.tsukanix.arcanum.spell;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Iterator;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Seule façon pour un sort de modifier des blocs (docs/DESIGN-SORTS.md §5).
  *
- * <p>Version minimale : protection + liste noire, puis écriture directe.
- * À venir (#6) : budget par tick, journal de 30 s (pour la Stase), changements temporaires, config blockEffects.
+ * <p>Protection + liste noire, puis écriture directe. Chaque changement est noté 30 s dans un journal ({@link #rewind}).
+ * À venir : budget par tick, changements temporaires, config blockEffects.
  * Les sorts qui passent déjà par ici n'auront rien à changer.
  */
 public final class SpellWorldEdits {
 	/** Dureté maximale cassable par défaut (bloc de fer). */
 	public static final float DEFAULT_MAX_HARDNESS = 5f;
+
+	/** Durée de vie d'une entrée du journal (30 s). La Stase rembobine avec. */
+	public static final int JOURNAL_TICKS = 600;
+
+	private record Entry(ResourceKey<Level> dimension, BlockPos pos, BlockState before, BlockState after, long tick) {
+	}
+
+	private static final Deque<Entry> JOURNAL = new ArrayDeque<>();
 
 	private final ServerPlayer caster;
 
@@ -47,7 +63,72 @@ public final class SpellWorldEdits {
 		if (!canEdit(pos)) {
 			return false;
 		}
-		return caster.level().setBlock(pos, state, Block.UPDATE_ALL);
+		ServerLevel level = caster.level();
+		BlockState before = level.getBlockState(pos);
+		if (!level.setBlock(pos, state, Block.UPDATE_ALL)) {
+			return false;
+		}
+		record(level, pos, before, state);
+		return true;
+	}
+
+	/** Casse un bloc comme un joueur : l'objet tombe (ex. herbes arrachées par Bourrasque). */
+	public boolean breakWithDrops(BlockPos pos) {
+		if (!canEdit(pos)) {
+			return false;
+		}
+		ServerLevel level = caster.level();
+		BlockState before = level.getBlockState(pos);
+		if (!level.destroyBlock(pos, true, caster)) {
+			return false;
+		}
+		record(level, pos, before, level.getBlockState(pos));
+		return true;
+	}
+
+	/** Fait tomber un bloc existant (FallingBlockEntity), ex. un bloc qui ne repose plus sur rien. */
+	public boolean fall(BlockPos pos) {
+		ServerLevel level = caster.level();
+		BlockState before = level.getBlockState(pos);
+		if (before.isAir() || !canEdit(pos)) {
+			return false;
+		}
+		FallingBlockEntity.fall(level, pos, before);
+		record(level, pos, before, level.getBlockState(pos));
+		return true;
+	}
+
+	private static void record(ServerLevel level, BlockPos pos, BlockState before, BlockState after) {
+		long now = level.getGameTime();
+		while (!JOURNAL.isEmpty() && now - JOURNAL.peekFirst().tick() > JOURNAL_TICKS) {
+			JOURNAL.pollFirst();
+		}
+		JOURNAL.addLast(new Entry(level.dimension(), pos.immutable(), before, after, now));
+	}
+
+	/**
+	 * Annule les derniers changements faits par des sorts autour de {@code center}, du plus récent au plus ancien.
+	 * Un bloc modifié depuis par autre chose n'est pas touché. Retourne le nombre de blocs restaurés.
+	 */
+	public static int rewind(ServerLevel level, Vec3 center, double radius, int max) {
+		long now = level.getGameTime();
+		int restored = 0;
+		Iterator<Entry> it = JOURNAL.descendingIterator();
+		while (it.hasNext() && restored < max) {
+			Entry e = it.next();
+			if (now - e.tick() > JOURNAL_TICKS) {
+				break;
+			}
+			if (e.dimension() != level.dimension() || Vec3.atCenterOf(e.pos()).distanceToSqr(center) > radius * radius) {
+				continue;
+			}
+			it.remove();
+			if (level.getBlockState(e.pos()).equals(e.after())) {
+				level.setBlock(e.pos(), e.before(), Block.UPDATE_ALL);
+				restored++;
+			}
+		}
+		return restored;
 	}
 
 	/** Détruit un bloc (devient de l'air), sans objets. */
