@@ -36,6 +36,11 @@ public final class StaffInput {
 	}
 
 	public static boolean holdsStaff(LocalPlayer player) {
+		return player != null && com.tsukanix.arcanum.item.StaffItem.isStaff(player.getMainHandItem());
+	}
+
+	/** Vague 11 : bâton maître en main (choix du sort : touche R, molette) ; un bâton dédié garde son sort. */
+	public static boolean holdsMasterStaff(LocalPlayer player) {
 		return player != null && player.getMainHandItem().is(ModItems.STAFF);
 	}
 
@@ -91,7 +96,7 @@ public final class StaffInput {
 	public static boolean onScroll(double delta) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (delta == 0 || mc.gui.screen() != null || !holdsStaff(player) || !player.isShiftKeyDown()) {
+		if (delta == 0 || mc.gui.screen() != null || !holdsMasterStaff(player) || !player.isShiftKeyDown()) {
 			return false;
 		}
 		Identifier next = Loadout.of(player).offset(delta > 0 ? -1 : 1);

@@ -43,9 +43,26 @@ public final class ArcanumCommands {
 					.then(Commands.argument("spell", IdentifierArgument.id())
 						.suggests(SUGGEST_SPELLS)
 						.executes(c -> cast(c.getSource(), IdentifierArgument.getId(c, "spell")))))
+				// Vague 11 : les livres sont devenus des bâtons ; « books » reste pour les habitudes.
+				.then(Commands.literal("staffs")
+					.executes(c -> {
+						StarterBooks.giveAll(c.getSource().getPlayerOrException());
+						return 1;
+					}))
 				.then(Commands.literal("books")
 					.executes(c -> {
 						StarterBooks.giveAll(c.getSource().getPlayerOrException());
+						return 1;
+					}))
+				// Vague 11 : remet à plein le bâton en main (en attendant la table de rechargement).
+				.then(Commands.literal("recharge")
+					.executes(c -> {
+						var stack = c.getSource().getPlayerOrException().getMainHandItem();
+						if (!(stack.getItem() instanceof com.tsukanix.arcanum.item.SpellStaffItem)) {
+							c.getSource().sendFailure(net.minecraft.network.chat.Component.translatable("command.arcanum.recharge.no_staff"));
+							return 0;
+						}
+						com.tsukanix.arcanum.item.StaffCharges.refill(stack);
 						return 1;
 					}))
 				.then(Commands.literal("mana")

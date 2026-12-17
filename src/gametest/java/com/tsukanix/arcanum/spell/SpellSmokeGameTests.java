@@ -192,6 +192,32 @@ public class SpellSmokeGameTests {
 		helper.succeed();
 	}
 
+	/**
+	 * Vague 11 : un bâton par sort, 10 lancements chacun ; un lancement en retire un, à 0 plus rien ne part, la recharge
+	 * remet à plein.
+	 */
+	@GameTest(maxTicks = 20)
+	public void spellStaffs(GameTestHelper helper) {
+		for (Spell spell : SpellRegistry.all()) {
+			String path = spell.id().getPath();
+			if (path.equals("test") || path.startsWith("gametest")) {
+				continue;
+			}
+			var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Arcanum.id(path + "_staff"));
+			helper.assertTrue(item instanceof com.tsukanix.arcanum.item.SpellStaffItem staff && staff.spell() == spell,
+				"Pas de bâton pour le sort " + path);
+		}
+		var stack = new net.minecraft.world.item.ItemStack(com.tsukanix.arcanum.item.ModItems.spellStaffs().get(0));
+		helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(stack) == 10, "Un bâton neuf doit avoir 10 lancements");
+		for (int i = 0; i < 10; i++) {
+			helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.consume(stack), "Lancement " + (i + 1) + " refusé");
+		}
+		helper.assertFalse(com.tsukanix.arcanum.item.StaffCharges.consume(stack), "Un bâton vide ne doit plus lancer");
+		com.tsukanix.arcanum.item.StaffCharges.refill(stack);
+		helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(stack) == 10, "La recharge doit remettre 10 lancements");
+		helper.succeed();
+	}
+
 	/** Tornade : la vitesse d'éjection fait bien retomber à la distance voulue (même physique qu'une créature en l'air). */
 	@GameTest(maxTicks = 20)
 	public void cycloneEjectDistance(GameTestHelper helper) {

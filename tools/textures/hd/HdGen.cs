@@ -873,6 +873,52 @@ public static class Hd {
 					double f = Math.Exp(-Math.Pow((v - cy2) / Math.Max(0.004, w), 2)) * (0.55 + 0.45 * Fbm(u * 6 + frame, 1, 3, 361));
 					I = Cl(f * 1.4 * SS(0.0, 0.25, u) * SS(1.0, 0.7, u)); white = I * 0.5; break;
 				}
+				// ---------- vague 11 : remplaçantes lisses des particules de Minecraft ----------
+				case "glow": { // lueur ronde : cœur blanc, halo qui s'éteint en douceur jusqu'au bord
+					double edge = SS(0.5, 0.3, r);
+					I = Cl((Math.Exp(-r * r / 0.012) + Math.Exp(-r * r / 0.05) * 0.45) * edge);
+					white = Math.Exp(-r * r / 0.0025) * 0.9; break;
+				}
+				case "glint": { // éclat : point brillant, quatre rayons fins et courts, halo doux
+					double rr = frame == 1 ? 0.7 : 1.0;
+					double qx = frame == 1 ? (dx - dy) * 0.7071 : dx, qy = frame == 1 ? (dx + dy) * 0.7071 : dy;
+					double spikes = (Math.Exp(-Math.Abs(qy) / 0.01) * Math.Exp(-Math.Abs(qx) * 7 / rr) + Math.Exp(-Math.Abs(qx) / 0.01) * Math.Exp(-Math.Abs(qy) * 7 / rr)) * 0.8;
+					I = Cl((spikes + Math.Exp(-r * r / 0.006) + Math.Exp(-r * r / 0.035) * 0.35) * SS(0.5, 0.35, r));
+					white = Math.Exp(-r * r / 0.0018); break;
+				}
+				case "puff": { // bouffée : boule cotonneuse aux bords effilochés, éclairée par le haut
+					double sd = 601 + frame * 37;
+					double warp = (Fbm(u * 2.2 + frame * 1.7, v * 2.2, 3, (int)sd) - 0.5) * 0.22;
+					double lobes = (Fbm(Math.Cos(ang) * 1.3 + 4 + frame, Math.Sin(ang) * 1.3 + 4, 2, (int)sd + 5) - 0.5) * 0.2;
+					double shape = SS(0.47, 0.16, r + warp + lobes);
+					double billow = Fbm(u * 3 + frame, v * 3, 3, (int)sd + 13);
+					double light = Cl(0.6 - dy * 1.0 - dx * 0.35 + (billow - 0.5) * 0.6);
+					col = MixC(C(0xA8AEB8), C(0xFFFFFF), light);
+					I = Cl(shape * (0.72 + 0.28 * billow)); break;
+				}
+				case "snow": { // flocon à six branches, ramifié, avec un halo doux
+					double d = 9;
+					for (int k = 0; k < 6; k++) {
+						double ak = k * Math.PI / 3 + frame * 0.26, ca = Math.Cos(ak), sa = Math.Sin(ak);
+						d = Math.Min(d, Seg(u, v, 0.5, 0.5, 0.5 + ca * 0.4, 0.5 + sa * 0.4));
+						for (int j = 1; j <= 2; j++) {
+							double bx = 0.5 + ca * 0.14 * j * (frame == 1 ? 1.2 : 1), by = 0.5 + sa * 0.14 * j * (frame == 1 ? 1.2 : 1), bl = 0.1 - j * 0.02;
+							d = Math.Min(d, Seg(u, v, bx, by, bx + Math.Cos(ak + 0.8) * bl, by + Math.Sin(ak + 0.8) * bl));
+							d = Math.Min(d, Seg(u, v, bx, by, bx + Math.Cos(ak - 0.8) * bl, by + Math.Sin(ak - 0.8) * bl));
+						}
+					}
+					white = Math.Exp(-Math.Pow(d / 0.012, 2)) * 0.8;
+					I = Cl(Math.Exp(-d / 0.022) * 0.75 + white + Math.Exp(-r * r / 0.01) * 0.35); break;
+				}
+				case "blast": { // boule de feu qui gonfle : cœur blanc-jaune, bords orange, puis fumée sombre (frames 0 à 3)
+					double R = 0.2 + 0.065 * frame;
+					double warp = (Fbm(u * 2.6 + frame * 0.6, v * 2.6, 3, 631) - 0.5) * 0.2;
+					double shape = SS(R + 0.16, R - 0.08, r + warp);
+					double billow = Fbm(u * 3.5, v * 3.5 + frame, 3, 637);
+					double heat = Cl(SS(R + 0.06, 0.0, r + warp * 0.6) * (1.25 - frame * 0.25) + (billow - 0.5) * 0.4);
+					col = Ramp(heat, 0x2A2422, 0x6A2C12, 0xE8561C, 0xFFB040, 0xFFF6D8);
+					I = Cl(shape * (0.8 + 0.2 * billow)); break;
+				}
 				case "shockwave": {
 					double ring = Math.Exp(-Math.Pow((r - 0.4) / 0.035, 2)) * (0.6 + 0.4 * Fbm(Math.Cos(ang) * 3, Math.Sin(ang) * 3, 4, 171));
 					I = Cl(ring + Math.Exp(-Math.Pow((r - 0.36) / 0.08, 2)) * 0.25);
@@ -884,6 +930,202 @@ public static class Hd {
 			im.Set(x, y, Cl((col[0] * I + white) * kk), Cl((col[1] * I + white) * kk), Cl((col[2] * I + white) * kk), a);
 		}
 		return im;
+	}
+
+	/**
+	 * Vague 11 : bords adoucis et halo lumineux autour de la forme (aspect « lueur » des vidéos de référence). Le halo
+	 * reprend la couleur de la forme ; {@code radius} en fraction de la taille, {@code strength} = opacité du halo.
+	 */
+	public static Img Soften(Img a, double radius, double strength) {
+		int w = a.W, h = a.Ht, n = w * h, rad = Math.Max(1, (int)Math.Round(radius * w));
+		double[] pr = new double[n], pg = new double[n], pb = new double[n];
+		for (int i = 0; i < n; i++) { pr[i] = a.R[i] * a.A[i]; pg[i] = a.G[i] * a.A[i]; pb[i] = a.B[i] * a.A[i]; }
+		double[] ba = Blur(a.A, w, h, rad), br = Blur(pr, w, h, rad), bg = Blur(pg, w, h, rad), bb = Blur(pb, w, h, rad);
+		var o = new Img(w, h);
+		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+			int i = y * w + x;
+			// le halo ne dépasse pas le bord de l'image : il s'éteint sur les 6 derniers pourcents
+			double ex = Math.Min(Math.Min(x + 0.5, w - x - 0.5), Math.Min(y + 0.5, h - y - 0.5)) / w;
+			double ha = Cl(ba[i] * strength) * SS(0.0, 0.06, ex);
+			double hr = ba[i] > 1e-4 ? br[i] / ba[i] : 0, hg = ba[i] > 1e-4 ? bg[i] / ba[i] : 0, hb = ba[i] > 1e-4 ? bb[i] / ba[i] : 0;
+			double A = a.A[i], oa = A + ha * (1 - A);
+			if (oa <= 1e-5) { o.Set(x, y, 0, 0, 0, 0); continue; }
+			o.Set(x, y, Cl((a.R[i] * A + hr * ha * (1 - A)) / oa), Cl((a.G[i] * A + hg * ha * (1 - A)) / oa), Cl((a.B[i] * A + hb * ha * (1 - A)) / oa), Cl(oa));
+		}
+		return o;
+	}
+
+	// ------------------------------------------------------------------ vague 11 : bâtons (un par sort, plus le bâton maître)
+	/**
+	 * Bâton en diagonale (bas-gauche vers haut-droite, comme les outils de Minecraft), lisse : manche cylindrique
+	 * ombré, bague de métal, pommeau, et une tête dont la forme dit le sort. {@code head} : forme de la tête ;
+	 * {@code wood} : matière du manche ; {@code gem} / {@code gem2} : couleurs de la tête ; {@code prongs} : griffes de
+	 * métal autour de la tête (bâton maître) ; {@code hs} : taille de la tête. Sur-échantillonné 4 x 4.
+	 */
+	public static Img Staff(string head, string wood, int gem, int gem2, bool prongs, double hs, int s) {
+		var im = new Img(s, s); int n = 4;
+		double[] g1 = C(gem), g2 = C(gem2);
+		for (int y = 0; y < s; y++) for (int x = 0; x < s; x++) {
+			double r = 0, g = 0, b = 0, a = 0;
+			for (int sy = 0; sy < n; sy++) for (int sx = 0; sx < n; sx++) {
+				double[] c = StaffSample(head, wood, g1, g2, prongs, hs, (x + (sx + 0.5) / n) / s, (y + (sy + 0.5) / n) / s);
+				r += c[0] * c[3]; g += c[1] * c[3]; b += c[2] * c[3]; a += c[3];
+			}
+			if (a <= 0) { im.Set(x, y, 0, 0, 0, 0); continue; }
+			double k = 1.0 / a;
+			// alpha net (l'objet est extrudé pixel par pixel) : le bord est lissé par la couleur, pas par la transparence
+			im.Set(x, y, Cl(r * k), Cl(g * k), Cl(b * k), a / (n * n) > 0.35 ? 1 : 0);
+		}
+		return im;
+	}
+
+	const double StaffHead = 0.79;
+
+	static double[] StaffSample(string head, string wood, double[] g1, double[] g2, bool prongs, double hs, double px, double py) {
+		hs *= 1.5;
+		double bx = 0.12, by = 0.88, ax = 0.70710678, ay = -0.70710678;
+		double along = (px - bx) * ax + (py - by) * ay, perp = (px - bx) * 0.70710678 + (py - by) * 0.70710678;
+		// tête (par-dessus le reste)
+		double u = (along - StaffHead) / hs, v = perp / hs;
+		int mat; double d = HeadD(head, u, v, out mat);
+		if (prongs) {
+			double cd = Math.Max(Math.Abs(Len(u + 0.02, v) - 0.125) - 0.015, u - 0.06);
+			cd = Math.Max(cd, -(u + 0.12));
+			if (cd < 0 && (d >= 0 || u < -0.02)) { d = cd; mat = 1; }
+		}
+		if (d < 0) {
+			double e = 0.004;
+			int m2;
+			double hxp = HeadH(head, u + e, v, out m2), hxm = HeadH(head, u - e, v, out m2), hyp = HeadH(head, u, v + e, out m2), hym = HeadH(head, u, v - e, out m2);
+			// gradient dans l'espace (u, v) -> image : u suit (ax, ay), v suit (0.707, 0.707)
+			double gu = (hxp - hxm) / (2 * e), gv = (hyp - hym) / (2 * e);
+			double gx = gu * ax + gv * 0.70710678, gy = gu * ay + gv * 0.70710678;
+			double diff, spec; Light(-gx * 0.06, -gy * 0.06, 1, 30, out diff, out spec);
+			double[] col = HeadColor(head, mat, g1, g2, u, v, -d);
+			double sh = mat == 1 ? 0.35 + 0.85 * diff : 0.55 + 0.6 * diff;
+			double sp = (mat == 1 ? 0.6 : 0.75) * spec;
+			return new double[] { Cl(col[0] * sh + sp), Cl(col[1] * sh + sp), Cl(col[2] * sh + sp), 1 };
+		}
+		bool silver = wood == "metal" || wood == "bone" || wood == "pale";
+		// bague de métal sous la tête
+		double top = StaffHead - 0.11 * hs;
+		double hw = 0.034 + 0.012 * Cl(along / StaffHead);
+		bool collar = along > top - 0.06 && along < top + 0.01 && Math.Abs(perp) < hw * 1.35;
+		bool band = along > top - 0.1 && along < top - 0.08 && Math.Abs(perp) < hw * 1.2;
+		if (collar || band) {
+			double nn = perp / (hw * 1.35);
+			double lit = Cl(0.55 - nn * 0.5) + Math.Pow(Cl(1 - Math.Abs(nn + 0.35) * 2.2), 6) * 0.6;
+			double[] mc = silver ? Ramp(Cl(lit), 0x40444C, 0x9098A6, 0xE4E8F0, 0xFFFFFF) : Ramp(Cl(lit), 0x4A3010, 0xA87A22, 0xF0C850, 0xFFF4C0);
+			return new double[] { mc[0], mc[1], mc[2], 1 };
+		}
+		// pommeau
+		double pd = Len(along + 0.005, perp) - 0.04;
+		if (pd < 0) {
+			double lit = Cl(0.5 + (-perp * 0.7 + (along + 0.005) * 0.7) * 9);
+			double[] mc = silver ? Ramp(lit, 0x40444C, 0x9098A6, 0xE4E8F0) : Ramp(lit, 0x4A3010, 0xA87A22, 0xF0C850);
+			return new double[] { mc[0], mc[1], mc[2], 1 };
+		}
+		// manche
+		if (along > 0 && along < top && Math.Abs(perp) < hw) {
+			double nn = perp / hw;
+			double cyl = Math.Sqrt(Cl(1 - nn * nn));
+			double lit = Cl(0.35 + 0.45 * (-nn * 0.75 + cyl * 0.65)), spec = Math.Pow(Cl(1 - Math.Abs(nn + 0.4) * 2.5), 8);
+			double twist = 0.5 + 0.5 * Math.Sin(along * 62 + nn * 2.4);
+			double grain = Fbm(along * 40, nn * 1.5, 3, 811);
+			double t = Cl(lit * (0.78 + 0.22 * SS(0.1, 0.55, twist)) + (grain - 0.5) * 0.18);
+			double[] wc;
+			double gloss = 0.15;
+			switch (wood) {
+				case "pale": wc = Ramp(t, 0x5A4428, 0xA88A5C, 0xDCC69A, 0xF4E8C8); break;
+				case "living": wc = Ramp(t, 0x22301A, 0x4A6A2A, 0x86A84A, 0xC8E08A); break;
+				case "obsidian": wc = Ramp(t, 0x0C0912, 0x221A30, 0x4A3A66, 0x8A78B0); gloss = 0.55; break;
+				case "metal": wc = Ramp(Cl(lit), 0x30343C, 0x707884, 0xC0C8D4, 0xF4F6FA); gloss = 0.7; break;
+				case "gold": wc = Ramp(Cl(lit), 0x4A3010, 0x9A7020, 0xE8BC48, 0xFFF0B0); gloss = 0.7; break;
+				case "bone": wc = Ramp(t, 0x6A604C, 0xB0A688, 0xE2DAC0, 0xFAF6EA); break;
+				default: wc = Ramp(t, 0x2A160A, 0x5C3A1E, 0x8E6034, 0xC09060); break;
+			}
+			double sp = spec * gloss;
+			return new double[] { Cl(wc[0] + sp), Cl(wc[1] + sp), Cl(wc[2] + sp), 1 };
+		}
+		return new double[] { 0, 0, 0, 0 };
+	}
+
+	/** Relief de la tête (pour l'éclairage) : bords arrondis. */
+	static double HeadH(string head, double u, double v, out int mat) { double d = HeadD(head, u, v, out mat); return SS(0, 0.05, -d); }
+
+	static double Crystal(double u, double v, double w, double hgt) {
+		return Poly(v, u, new double[] { 0, hgt, w, hgt * 0.32, w * 0.85, -hgt * 0.42, 0, -hgt * 0.62, -w * 0.85, -hgt * 0.42, -w, hgt * 0.32 });
+	}
+
+	/** Forme de la tête en distance signée (négatif dedans). u : vers le bout du bâton ; v : en travers. mat : 0 gemme, 1 métal, 2 cœur sombre. */
+	static double HeadD(string k, double u, double v, out int mat) {
+		mat = 0; double r = Len(u, v), th = Math.Atan2(v, u);
+		switch (k) {
+			case "orb": case "void_orb": case "split_orb": return r - 0.12;
+			case "crystal": return Crystal(u, v, 0.075, 0.2);
+			case "crescent": return Math.Max(r - 0.135, -(Len(u - 0.035, v - 0.065) - 0.11));
+			case "star": { double kk = Math.Cos(5 * th); double rr = 0.06 + 0.08 * Math.Pow(Cl((kk + 1) / 2), 2.4); return (r - rr) * 0.8; }
+			case "ring": {
+				double ring = Math.Abs(r - 0.105) - 0.022, core = r - 0.048;
+				if (ring < core) { mat = 1; return ring; }
+				return core;
+			}
+			case "flame": return Poly(v + 0.014 * Math.Sin(u * 38), u, new double[] { 0, 0.21, 0.05, 0.1, 0.088, 0.0, 0.065, -0.08, 0, -0.11, -0.065, -0.08, -0.088, 0.0, -0.05, 0.1 });
+			case "cluster": case "ice": {
+				double tall = k == "ice" ? 1.25 : 1.0, best = 9;
+				double[] angs = { -0.5, 0, 0.5 }, sc = { 0.7, 1.0, 0.72 };
+				for (int i = 0; i < 3; i++) {
+					double ca = Math.Cos(angs[i]), sa = Math.Sin(angs[i]);
+					double uu = (u + 0.05) * ca + v * sa, vv = -(u + 0.05) * sa + v * ca;
+					best = Math.Min(best, Crystal(uu - 0.04 * sc[i], vv, (k == "ice" ? 0.045 : 0.055) * sc[i], 0.2 * tall * sc[i]));
+				}
+				return best;
+			}
+			case "eye": {
+				double al = Math.Max(Len(u - 0.11, v) - 0.17, Len(u + 0.11, v) - 0.17);
+				if (r < 0.038 && al < 0) mat = 2;
+				return al;
+			}
+			case "hex": return Math.Max(Math.Abs(v) * 0.866 + Math.Abs(u) * 0.5, Math.Abs(u)) - 0.12;
+			case "bolt": return Poly(v, u, new double[] { -0.02, 0.21, 0.075, 0.21, 0.02, 0.06, 0.085, 0.06, -0.06, -0.15, -0.015, -0.005, -0.08, -0.005 });
+			case "blade": {
+				double bl = Poly(v, u, new double[] { 0, 0.23, 0.048, 0.12, 0.042, -0.05, -0.042, -0.05, -0.048, 0.12 });
+				double guard = Math.Max(Math.Abs(v) - 0.1, Math.Abs(u + 0.068) - 0.018);
+				if (guard < bl) { mat = 1; return guard; }
+				return bl;
+			}
+			case "drill": return Poly(v, u, new double[] { 0, 0.23, 0.078, -0.07, -0.078, -0.07 });
+			case "sun": { double rr = 0.075 + 0.05 * Math.Pow(Math.Max(0, Math.Cos(12 * th)), 3); return (r - rr) * 0.85; }
+			case "vortex": return r - 0.12;
+			case "flower": {
+				if (r < 0.034) mat = 1;
+				double rr = 0.04 + 0.085 * Math.Pow(Math.Abs(Math.Cos(2.5 * th)), 0.7); return (r - rr) * 0.85;
+			}
+		}
+		return r - 0.12;
+	}
+
+	/** Couleur de la tête avant éclairage : cœur plus clair qui « brille », détails selon la forme. */
+	static double[] HeadColor(string k, int mat, double[] g1, double[] g2, double u, double v, double depth) {
+		if (mat == 1) return Ramp(Cl(0.6 - v * 2.5 + u * 1.5), 0x4A3010, 0xA87A22, 0xF0C850, 0xFFF4C0);
+		if (mat == 2) return C(0x120818);
+		double r = Len(u, v), th = Math.Atan2(v, u);
+		double glow = SS(0.0, 0.07, depth);
+		double[] baseC = g1;
+		switch (k) {
+			case "split_orb": baseC = MixC(g1, g2, SS(-0.05, 0.05, v)); baseC = MixC(baseC, MixC(g1, g2, 0.5), Math.Exp(-v * v / 0.0008) * 0.6); break;
+			case "void_orb": baseC = MixC(C(0x06040A), g1, SS(0.05, 0.115, r)); glow *= SS(0.04, 0.1, r); break;
+			case "vortex": { double arm = Math.Cos(3 * (th + 14 * r)); baseC = MixC(MixC(g2, C(0x0A0A12), SS(0.06, 0.0, r)), g1, SS(-0.2, 0.6, arm)); break; }
+			case "sun": baseC = MixC(g1, C(0xFFFBE0), SS(0.07, 0.0, r)); break;
+			case "eye": baseC = r < 0.07 ? MixC(g1, C(0xFFFFFF), SS(0.07, 0.04, r) * 0.3) : MixC(C(0xF2ECF8), g1, 0.15); break;
+			case "hex": { double hd = Math.Max(Math.Abs(v) * 0.866 + Math.Abs(u) * 0.5, Math.Abs(u)); double line = Math.Exp(-Math.Pow((hd - 0.075) / 0.008, 2)); baseC = MixC(g1, C(0xFFFFFF), line * 0.7); break; }
+			case "drill": { double gr = 0.5 + 0.5 * Math.Sin(u * 70 + v * 50); baseC = MixC(MixC(g1, C(0x30343C), 0.35), g1, SS(0.2, 0.8, gr)); break; }
+			case "crescent": baseC = MixC(g1, C(0xFFFFFF), 0.25); break;
+			case "ice": baseC = MixC(g1, C(0xFFFFFF), 0.35); break;
+		}
+		double[] dark = MixC(baseC, C(0x000000), 0.3);
+		double[] bright = MixC(baseC, C(0xFFFFFF), 0.45);
+		return MixC(dark, bright, Cl(0.15 + 0.85 * glow));
 	}
 
 	/** Tourne l'image d'un quart de tour : la longueur de la lame suit y, le tranchant passe à gauche (x = 0). */

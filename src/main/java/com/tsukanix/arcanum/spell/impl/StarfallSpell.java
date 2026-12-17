@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
@@ -10,7 +11,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -89,7 +89,7 @@ public class StarfallSpell extends Spell {
 				target.z + Math.sin(a) * ringRadius, 1, 0, 0, 0, 0);
 		}
 		// Repère au sol pour voir où ça va tomber.
-		level.sendParticles(ParticleTypes.WAX_ON, target.x, target.y + 0.2, target.z, 3, RADIUS * 0.4, 0, RADIUS * 0.4, 0);
+		level.sendParticles(SoftParticles.WAX_ON, target.x, target.y + 0.2, target.z, 3, RADIUS * 0.4, 0, RADIUS * 0.4, 0);
 	}
 
 	@Override
@@ -116,10 +116,10 @@ public class StarfallSpell extends Spell {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 
-		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+		level.sendParticles(SoftParticles.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1.4F), at.x, at.y + 1, at.z, 80, RADIUS * 0.5, 1.5, RADIUS * 0.5, 0.25);
 		for (double y = 0; y < RING_HEIGHT; y += 0.7) {
-			level.sendParticles(ParticleTypes.FIREWORK, at.x, at.y + y, at.z, 1, 0.1, 0, 0.1, 0);
+			level.sendParticles(SoftParticles.FIREWORK, at.x, at.y + y, at.z, 1, 0.1, 0, 0.1, 0);
 		}
 		SpellFx.sound(level, at, "entity.generic.explode", 2.0F, 0.8F);
 		SpellFx.sound(level, at, "entity.lightning_bolt.thunder", 1.5F, 1.2F);

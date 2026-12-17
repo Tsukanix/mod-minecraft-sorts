@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
@@ -12,7 +13,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -95,7 +95,7 @@ public class PlungeSpell extends Spell {
 					if (d != null) {
 						d.shrink().swirl(120F);
 					}
-					level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0);
+					level.sendParticles(SoftParticles.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0);
 				}
 			}
 			// S'élever.
@@ -105,7 +105,7 @@ public class PlungeSpell extends Spell {
 			}
 			double vy = Math.max(-0.2, Math.min(0.9, (targetY - caster.getY()) * 0.15));
 			setMotion(caster, new Vec3(caster.getDeltaMovement().x * 0.5, vy, caster.getDeltaMovement().z * 0.5));
-			level.sendParticles(ParticleTypes.CLOUD, caster.getX(), caster.getY() - 0.2, caster.getZ(), 2, 0.3, 0, 0.3, 0.01);
+			level.sendParticles(SoftParticles.CLOUD, caster.getX(), caster.getY() - 0.2, caster.getZ(), 2, 0.3, 0, 0.3, 0.01);
 			return;
 		}
 
@@ -119,7 +119,7 @@ public class PlungeSpell extends Spell {
 		}
 		setMotion(caster, to.normalize().scale(DIVE_SPEED));
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1F), caster.getX(), caster.getY(), caster.getZ(), 3, 0.2, 0.2, 0.2, 0);
-		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, caster.getX(), caster.getY() + 1, caster.getZ(), 4, 0.3, 0.3, 0.3, 0);
+		level.sendParticles(SoftParticles.HAPPY_VILLAGER, caster.getX(), caster.getY() + 1, caster.getZ(), 4, 0.3, 0.3, 0.3, 0);
 	}
 
 	@Override
@@ -168,7 +168,7 @@ public class PlungeSpell extends Spell {
 		ScreenFx.shake(level, at, 30, 1.6F, 12);
 		ScreenFx.flash(level, at, 12, 0.3F, ctx.color());
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), at.x, at.y + 0.3, at.z, 0, CRATER_RADIUS * 3, 0, 0, 1);
-		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+		level.sendParticles(SoftParticles.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.PETAL, ctx.color(), 1.2F), at.x, at.y + 1, at.z, 60, CRATER_RADIUS * 0.5, 1, CRATER_RADIUS * 0.5, 0.2);
 		SpellFx.sound(level, at, "entity.generic.explode", 2.0F, 0.7F);
 

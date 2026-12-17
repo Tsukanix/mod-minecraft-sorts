@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -20,7 +21,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -119,9 +119,9 @@ public class VoidMawSpell extends Spell {
 			maw.outer.setCharge(t).setRadius(2.0F + 2.2F * t);
 		}
 
-		level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.0);
+		level.sendParticles(SoftParticles.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1F), c.x, c.y, c.z, 20, 2.5, 2.5, 2.5, 0.0);
-		level.sendParticles(ParticleTypes.PORTAL, c.x, c.y, c.z, 10, 0.5, 0.5, 0.5, 1.5);
+		level.sendParticles(SoftParticles.PORTAL, c.x, c.y, c.z, 10, 0.5, 0.5, 0.5, 1.5);
 		if (ctx.heldTicks() % 10 == 1) {
 			ScreenFx.vignette(level, c, PULL_RADIUS * 1.5, 0.7F * t, 0x1A0630, 14); // l'obscurité gagne les bords de l'écran
 		}
@@ -256,7 +256,7 @@ public class VoidMawSpell extends Spell {
 		if (maw.outer != null) {
 			maw.outer.setRadius(6F).close(10);
 		}
-		level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 3, 0.5, 0.5, 0.5, 0);
+		level.sendParticles(SoftParticles.EXPLOSION, c.x, c.y, c.z, 3, 0.5, 0.5, 0.5, 0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1.3F), c.x, c.y, c.z, 80, 0.2, 0.2, 0.2, 1.2);
 		SpellFx.sound(level, c, "entity.wither.shoot", 1.0F, 0.6F);
 	}

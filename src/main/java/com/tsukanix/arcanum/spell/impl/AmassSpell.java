@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -92,7 +93,7 @@ public class AmassSpell extends Spell {
 			updateBall(ctx, s, ball, size);
 			boolean flyThisTick = ctx.activeTicks() % 2 == 0;
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1F), ball.x, ball.y, ball.z, 4, size, size, size, 0);
-			level.sendParticles(ParticleTypes.SMOKE, caster.getX(), caster.getY() + 2, caster.getZ(), 6, 3, 1, 3, 0.02);
+			level.sendParticles(SoftParticles.SMOKE, caster.getX(), caster.getY() + 2, caster.getZ(), 6, 3, 1, 3, 0.02);
 			for (int i = 0; i < BLOCKS_PER_TICK && s.blocks.size() < MAX_BLOCKS; i++) {
 				BlockPos p = caster.blockPosition().offset(level.getRandom().nextInt(2 * RADIUS + 1) - RADIUS,
 					level.getRandom().nextInt(5) - 3, level.getRandom().nextInt(2 * RADIUS + 1) - RADIUS);
@@ -175,7 +176,7 @@ public class AmassSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		float damage = 6 + s.blocks.size() / 10F;
 
-		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 4, 1, 0.5, 1, 0);
+		level.sendParticles(SoftParticles.EXPLOSION, at.x, at.y, at.z, 4, 1, 0.5, 1, 0);
 		SpellFx.sound(level, at, "entity.generic.explode", 1.5F, 0.6F);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(IMPACT_RADIUS),
 				e -> ctx.canAffect(e) && e.position().distanceTo(at) <= IMPACT_RADIUS)) {

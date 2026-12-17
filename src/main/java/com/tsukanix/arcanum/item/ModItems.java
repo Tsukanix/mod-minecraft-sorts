@@ -8,36 +8,59 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 public final class ModItems {
-	private static final List<SpellBookItem> SPELL_BOOKS = new ArrayList<>();
+	private static final List<SpellStaffItem> SPELL_STAFFS = new ArrayList<>();
+	/** Bâton maître : tous les sorts (touche R), sans limite de lancements. */
 	public static StaffItem STAFF;
 
 	private ModItems() {
 	}
 
-	/** Bâton + un livre « &lt;sort&gt;_book » pour chaque sort enregistré. À appeler après Spells.init(). */
+	/**
+	 * Bâton maître + un bâton « &lt;sort&gt;_staff » par sort (vague 11 : ils remplacent les livres), et l'onglet créatif
+	 * Arcanum. À appeler après Spells.init().
+	 */
 	public static void init() {
+		StaffCharges.init();
 		ResourceKey<Item> staffKey = ResourceKey.create(Registries.ITEM, Arcanum.id("staff"));
 		STAFF = Registry.register(BuiltInRegistries.ITEM, staffKey, new StaffItem(new Item.Properties().setId(staffKey).stacksTo(1)));
 
 		for (Spell spell : SpellRegistry.all()) {
-			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Arcanum.id(spell.id().getPath() + "_book"));
+			if (spell.id().getPath().equals("test")) {
+				continue;
+			}
+			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Arcanum.id(spell.id().getPath() + "_staff"));
+			int max = StaffCharges.maxFor(spell);
 			Item.Properties properties = new Item.Properties()
 				.setId(key)
 				.stacksTo(1)
-				.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-			SPELL_BOOKS.add(Registry.register(BuiltInRegistries.ITEM, key, new SpellBookItem(spell, properties)));
+				.component(StaffCharges.LEFT, max)
+				.component(StaffCharges.MAX, max);
+			SPELL_STAFFS.add(Registry.register(BuiltInRegistries.ITEM, key, new SpellStaffItem(spell, properties)));
 		}
+
+		ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Arcanum.id("arcanum"));
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tab, FabricCreativeModeTab.builder()
+			.title(Component.translatable("itemGroup.arcanum"))
+			.icon(() -> new ItemStack(STAFF))
+			.displayItems((parameters, output) -> {
+				output.accept(STAFF);
+				SPELL_STAFFS.forEach(output::accept);
+			})
+			.build());
 	}
 
-	public static List<SpellBookItem> spellBooks() {
-		return Collections.unmodifiableList(SPELL_BOOKS);
+	public static List<SpellStaffItem> spellStaffs() {
+		return Collections.unmodifiableList(SPELL_STAFFS);
 	}
 }

@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,7 +15,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -252,7 +252,7 @@ public class StarSigilsSpell extends Spell {
 
 			ParticleShapes.line(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 0.7F), star.pos, end, 0.45);
 			level.sendParticles(SpellColors.dust(0xFFFFFF, 1.1F), end.x, end.y, end.z, 1, 0, 0, 0, 0);
-			level.sendParticles(ParticleTypes.END_ROD, star.pos.x, star.pos.y, star.pos.z, 1, 0.05, 0.05, 0.05, 0.0);
+			level.sendParticles(SoftParticles.END_ROD, star.pos.x, star.pos.y, star.pos.z, 1, 0.05, 0.05, 0.05, 0.0);
 
 			if (hit != null) {
 				ctx.damage(hit, DAMAGE);
@@ -279,7 +279,7 @@ public class StarSigilsSpell extends Spell {
 	private static void burst(SpellContext ctx, Vec3 at, BlockPos block) {
 		ServerLevel level = ctx.level();
 		ParticleShapes.burst(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1.1F), at, 16, 0.2);
-		level.sendParticles(ParticleTypes.FIREWORK, at.x, at.y, at.z, 8, 0.1, 0.1, 0.1, 0.12);
+		level.sendParticles(SoftParticles.FIREWORK, at.x, at.y, at.z, 8, 0.1, 0.1, 0.1, 0.12);
 		SpellFx.sound(level, at, "entity.firework_rocket.twinkle", 0.8F, 1.3F);
 		if (block != null) {
 			BlockState state = level.getBlockState(block);

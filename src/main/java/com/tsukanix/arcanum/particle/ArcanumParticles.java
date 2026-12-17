@@ -83,6 +83,33 @@ public final class ArcanumParticles {
 	/** Alvéole hexagonale de la bulle (créée par le client), teintée, à moitié transparente. */
 	public static final ParticleType<ArcanumParticleOptions> WARD_CELL = register("ward_cell");
 
+	// ---------- Vague 11 : particules lisses qui remplacent celles de Minecraft (voir SoftParticles) ----------
+
+	/** Lueur ronde et douce (remplace la poussière colorée). Teintée. */
+	public static final ParticleType<ArcanumParticleOptions> GLOW = register("glow");
+	/** Éclat brillant qui flotte et scintille (remplace la baguette de l'End, les feux d'artifice). Teinté. */
+	public static final ParticleType<ArcanumParticleOptions> GLINT = register("glint");
+	/** Bouffée de nuage ou de fumée qui gonfle (remplace nuage, fumées, encre). Teintée (blanc = nuage, sombre = fumée). */
+	public static final ParticleType<ArcanumParticleOptions> PUFF = register("puff");
+	/** Petite flamme qui ondule (remplace les flammes). Couleurs dessinées : envoyer en blanc. */
+	public static final ParticleType<ArcanumParticleOptions> FLARE = register("flare");
+	/** Goutte de magma qui saute et retombe (remplace la lave). Teintée. */
+	public static final ParticleType<ArcanumParticleOptions> MAGMA = register("magma");
+	/** Flocon à six branches qui descend en flottant (remplace les flocons). Teinté. */
+	public static final ParticleType<ArcanumParticleOptions> SNOW = register("snow");
+	/** Minuscule étincelle électrique (remplace l'étincelle électrique). Teintée. */
+	public static final ParticleType<ArcanumParticleOptions> ZAP = register("zap");
+	/** Boule de feu qui gonfle et vire à la fumée (remplace l'explosion). Couleurs dessinées : envoyer en blanc. */
+	public static final ParticleType<ArcanumParticleOptions> BLAST = register("blast");
+	/** Émetteur d'explosion (remplace le gros émetteur) : quelques ticks de boules de feu autour du point. */
+	public static final ParticleType<ArcanumParticleOptions> BLAST_EMITTER = register("blast_emitter");
+	/** Éclat qui converge vers son point de départ (remplace portail et enchantement). Teinté. */
+	public static final ParticleType<ArcanumParticleOptions> MOTE_IN = register("mote_in");
+	/** Éclat qui s'éloigne en accélérant (remplace le portail inversé). Teinté. */
+	public static final ParticleType<ArcanumParticleOptions> MOTE_OUT = register("mote_out");
+	/** Tourbillon de vent (remplace la rafale). Teinté. */
+	public static final ParticleType<ArcanumParticleOptions> GUST = register("gust");
+
 	public static void init() {
 	}
 

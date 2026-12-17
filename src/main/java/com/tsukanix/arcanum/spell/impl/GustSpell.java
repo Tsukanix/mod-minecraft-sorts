@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ParticleShapes;
@@ -11,7 +12,6 @@ import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -54,10 +54,10 @@ public class GustSpell extends Spell {
 		if (ctx.isHeld() && ctx.heldTicks() % 3 == 0) {
 			Vec3 tip = SpellFx.staffTip(ctx.caster());
 			double s = SpellFx.lerp(ctx.charge(), 0.08, 0.2);
-			ctx.level().sendParticles(ParticleTypes.CLOUD, tip.x, tip.y, tip.z, 2, s, s, s, 0.02);
+			ctx.level().sendParticles(SoftParticles.CLOUD, tip.x, tip.y, tip.z, 2, s, s, s, 0.02);
 			// Le vent s'enroule autour du lanceur, de plus en plus vite.
 			Vec3 feet = ctx.caster().position();
-			ParticleShapes.spiral(ctx.level(), ParticleTypes.CLOUD, feet, SpellFx.lerp(ctx.charge(), 1.4, 0.8), 2.2, 1.5,
+			ParticleShapes.spiral(ctx.level(), SoftParticles.CLOUD, feet, SpellFx.lerp(ctx.charge(), 1.4, 0.8), 2.2, 1.5,
 				6 + (int) (ctx.charge() * 10), ctx.heldTicks() * 0.4);
 			ParticleShapes.spiral(ctx.level(), SpellColors.dust(ctx.color(), 1.0F), feet, SpellFx.lerp(ctx.charge(), 1.2, 0.7), 2.0,
 				1.5, 4 + (int) (ctx.charge() * 6), ctx.heldTicks() * 0.4 + Math.PI);
@@ -76,8 +76,8 @@ public class GustSpell extends Spell {
 		Vec3 eye = caster.getEyePosition();
 		Vec3 look = caster.getLookAngle().normalize();
 
-		SpellFx.coneParticles(level, caster, ParticleTypes.CLOUD, 20 + (int) (charge * 40), range, halfAngle, 0.5);
-		SpellFx.coneParticles(level, caster, ParticleTypes.GUST, 3 + (int) (charge * 6), range, halfAngle, 0.0);
+		SpellFx.coneParticles(level, caster, SoftParticles.CLOUD, 20 + (int) (charge * 40), range, halfAngle, 0.5);
+		SpellFx.coneParticles(level, caster, SoftParticles.GUST, 3 + (int) (charge * 6), range, halfAngle, 0.0);
 		SpellFx.coneParticles(level, caster, SpellColors.dust(ctx.color(), 1.5F), 15 + (int) (charge * 25), range, halfAngle, 0.6);
 		// Anneaux de vent qui partent le long du souffle : trois cercles face au regard, refermés l'un après l'autre.
 		for (int i = 0; i < 3; i++) {
@@ -87,7 +87,7 @@ public class GustSpell extends Spell {
 			if (ring != null) {
 				ring.flash().setSpin(18F - i * 4F).close(6 + i * 4);
 			}
-			ParticleShapes.circle(level, ParticleTypes.CLOUD, eye.add(look.scale(d)), look, ringRadius, 18 + i * 6, 0);
+			ParticleShapes.circle(level, SoftParticles.CLOUD, eye.add(look.scale(d)), look, ringRadius, 18 + i * 6, 0);
 		}
 		SpellFx.sound(level, eye, "entity.breeze.shoot", 1.0F, 1.2F - charge * 0.4F);
 

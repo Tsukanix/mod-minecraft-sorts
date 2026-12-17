@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -21,7 +22,6 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -336,7 +336,7 @@ public class RiftSpell extends Spell {
 		// Viseur : point rouge là où le regard croise la sphère de tracé.
 		Vec3 aim = caster.getEyePosition().add(look.scale(PREVIEW_RADIUS));
 		level.sendParticles(SpellColors.dust(ctx.color(), 1.2F), aim.x, aim.y, aim.z, 2, 0.03, 0.03, 0.03, 0);
-		level.sendParticles(ParticleTypes.CRIT, aim.x, aim.y, aim.z, 1, 0.03, 0.03, 0.03, 0);
+		level.sendParticles(SoftParticles.CRIT, aim.x, aim.y, aim.z, 1, 0.03, 0.03, 0.03, 0);
 		// Braises qui s'échappent des traits posés.
 		if (ctx.activeTicks() % 3 == 0) {
 			RandomSource random = level.getRandom();
@@ -414,7 +414,7 @@ public class RiftSpell extends Spell {
 				setBlade(ctx, s, cut.a, len);
 				if (s.phaseTicks == 1) {
 					ParticleShapes.burst(level, SpellColors.dust(ctx.color(), 2.2F), chest(caster), 24, 0.35);
-					level.sendParticles(ParticleTypes.SWEEP_ATTACK, chest(caster).x, chest(caster).y, chest(caster).z, 3, 0.4, 0.4,
+					level.sendParticles(SoftParticles.SWEEP_ATTACK, chest(caster).x, chest(caster).y, chest(caster).z, 3, 0.4, 0.4,
 						0.4, 0);
 				}
 				if (s.phaseTicks >= EXTEND_TICKS) {
@@ -510,10 +510,10 @@ public class RiftSpell extends Spell {
 		for (int i = 0; i < 6; i++) {
 			Vec3 p = from.add(d.scale(3 + random.nextDouble() * (REACH - 3)));
 			far(level, ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.6F), p, 1, 0.2, 0);
-			far(level, ParticleTypes.CRIT, p, 3, 0.3, 0.3);
+			far(level, SoftParticles.CRIT, p, 3, 0.3, 0.3);
 		}
 		Vec3 near = from.add(d.scale(2.5));
-		level.sendParticles(ParticleTypes.SWEEP_ATTACK, near.x, near.y, near.z, 1, 0.2, 0.2, 0.2, 0);
+		level.sendParticles(SoftParticles.SWEEP_ATTACK, near.x, near.y, near.z, 1, 0.2, 0.2, 0.2, 0);
 		far(level, SpellColors.dust(ctx.color(), 3.0F), from.add(d.scale(REACH)), 6, 0.6, 0);
 	}
 
@@ -559,9 +559,9 @@ public class RiftSpell extends Spell {
 					Vec3 center = Vec3.atCenterOf(at);
 					if (sparks < MAX_SPARKS_PER_TICK && random.nextInt(5) == 0) {
 						sparks++;
-						far(level, ParticleTypes.LAVA, center, 1, 0.2, 0);
+						far(level, SoftParticles.LAVA, center, 1, 0.2, 0);
 						far(level, SpellColors.dust(ctx.color(), 2.0F), center, 2, 0.3, 0);
-						far(level, ParticleTypes.LARGE_SMOKE, center, 1, 0.3, 0.02);
+						far(level, SoftParticles.LARGE_SMOKE, center, 1, 0.3, 0.02);
 					}
 					if (s.shards < MAX_SHARDS && r < 40 && random.nextInt(30) == 0) {
 						// Éclat projeté de part et d'autre de la fente.

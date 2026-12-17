@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -20,7 +21,6 @@ import com.tsukanix.arcanum.spell.SpellStats;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -210,7 +210,7 @@ public class ScarletShotSpell extends Spell {
 		ServerLevel level = ctx.level();
 		level.sendParticles(SpellColors.dust(ctx.color(), 1.2F), at.x, at.y, at.z, 10, 0.15, 0.15, 0.15, 0.0);
 		ParticleShapes.burst(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 0.8F), at, 8, 0.25);
-		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, entity ? 8 : 4, 0.1, 0.1, 0.1, 0.3);
+		level.sendParticles(SoftParticles.CRIT, at.x, at.y, at.z, entity ? 8 : 4, 0.1, 0.1, 0.1, 0.3);
 		SpellFx.sound(level, at, entity ? "entity.arrow.hit_player" : "block.amethyst_block.hit", 0.6F, 1.6F);
 	}
 }

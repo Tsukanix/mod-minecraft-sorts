@@ -71,7 +71,9 @@ public final class ManaHud {
 		}
 		ManaData mana = player.getAttachedOrElse(Mana.DATA, ManaData.DEFAULT);
 		Loadout loadout = player.getAttached(Loadout.DATA);
-		Spell spell = loadout == null ? null : loadout.selectedSpell();
+		// Vague 11 : avec un bâton dédié, c'est son sort qui compte.
+		Spell held = com.tsukanix.arcanum.item.StaffItem.spellOf(player.getMainHandItem());
+		Spell spell = held != null ? held : loadout == null ? null : loadout.selectedSpell();
 		boolean full = mana.infinite() || player.isCreative();
 		Font font = mc.font;
 

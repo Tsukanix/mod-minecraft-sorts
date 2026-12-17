@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.network;
 
-import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.item.StaffCharges;
+import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
@@ -10,7 +11,11 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /** Enregistre les paquets et traite côté serveur les entrées du bâton. */
 public final class ArcanumNetwork {
@@ -18,7 +23,7 @@ public final class ArcanumNetwork {
 	}
 
 	public static boolean holdsStaff(ServerPlayer player) {
-		return player.getMainHandItem().is(ModItems.STAFF);
+		return StaffItem.isStaff(player.getMainHandItem());
 	}
 
 	public static void init() {
@@ -37,9 +42,24 @@ public final class ArcanumNetwork {
 						SpellCaster.use(player);
 						return;
 					}
-					Spell spell = Loadout.of(player).selectedSpell();
-					if (spell != null && holdsStaff(player)) {
-						SpellCaster.press(player, spell, ArcanumNetwork::holdsStaff);
+					if (!holdsStaff(player)) {
+						return;
+					}
+					// Vague 11 : un bâton dédié lance toujours son sort et use un de ses lancements ; le bâton maître lance
+					// le sort choisi (touche R), sans limite.
+					ItemStack stack = player.getMainHandItem();
+					Spell dedicated = StaffItem.spellOf(stack);
+					Spell spell = dedicated != null ? dedicated : Loadout.of(player).selectedSpell();
+					if (spell == null) {
+						return;
+					}
+					if (dedicated != null && StaffCharges.left(stack) <= 0) {
+						player.sendSystemMessage(Component.translatable("item.arcanum.staff.empty").withStyle(ChatFormatting.RED), true);
+						return;
+					}
+					Item held = stack.getItem();
+					if (SpellCaster.press(player, spell, p -> p.getMainHandItem().is(held)) && dedicated != null) {
+						StaffCharges.consume(stack);
 					}
 				}
 				case RELEASE -> SpellCaster.release(player, false);

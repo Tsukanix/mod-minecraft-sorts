@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.fx.ScreenFx;
@@ -12,7 +13,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
@@ -197,8 +197,8 @@ public class WatchersSpell extends Spell {
 			ParticleShapes.line(level, SpellColors.dust(ctx.color(), 1.5F), top, new Vec3(top.x, g.y, top.z), 0.5);
 		}
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), g.x, g.y + 0.2, g.z, 0, ZONE_RADIUS * 2.2, 0, 0, 1);
-		SpellStage.shockwave(ctx, "watchers", g, (float) (ZONE_RADIUS * 1.6), ParticleTypes.CLOUD);
-		level.sendParticles(ParticleTypes.EXPLOSION, g.x, g.y + 0.5, g.z, 3, ZONE_RADIUS * 0.4, 0.2, ZONE_RADIUS * 0.4, 0);
+		SpellStage.shockwave(ctx, "watchers", g, (float) (ZONE_RADIUS * 1.6), SoftParticles.CLOUD);
+		level.sendParticles(SoftParticles.EXPLOSION, g.x, g.y + 0.5, g.z, 3, ZONE_RADIUS * 0.4, 0.2, ZONE_RADIUS * 0.4, 0);
 		SpellStage.debrisBurst(ctx, g, ZONE_RADIUS, 6, 0.8);
 		ScreenFx.shake(level, g, 24, 1.1F, 8);
 		SpellFx.sound(level, g, "entity.warden.sonic_boom", 1.2F, 0.6F);

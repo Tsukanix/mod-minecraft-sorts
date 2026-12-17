@@ -2,7 +2,6 @@ package com.tsukanix.arcanum.particle;
 
 import java.util.Map;
 
-import net.minecraft.core.particles.DustParticleOptions;
 
 /**
  * Couleur de chaque sort (docs/DESIGN-SORTS.md §7, colonne « Couleur »), pour les particules.
@@ -53,12 +52,13 @@ public final class SpellColors {
 	}
 
 	/** Poussière colorée d'une couleur RGB. {@code scale} : taille, de 0.01 à 4 (1 = taille normale). */
-	public static DustParticleOptions dust(int rgb, float scale) {
-		return new DustParticleOptions(rgb, Math.max(0.01F, Math.min(4.0F, scale)));
+	public static ArcanumParticleOptions dust(int rgb, float scale) {
+		// Vague 11 : lueur lisse (ArcanumParticles.GLOW) au lieu de la poussière de Minecraft, même mouvement.
+		return ArcanumParticles.of(ArcanumParticles.GLOW, rgb, Math.max(0.01F, Math.min(4.0F, scale)));
 	}
 
 	/** Poussière colorée à la couleur du sort (ex. {@code dust("ember", 1.2F)}). */
-	public static DustParticleOptions dust(String spellId, float scale) {
+	public static ArcanumParticleOptions dust(String spellId, float scale) {
 		return dust(of(spellId), scale);
 	}
 }

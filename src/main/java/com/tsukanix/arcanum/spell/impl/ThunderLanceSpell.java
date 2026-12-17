@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -18,7 +19,6 @@ import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -121,8 +121,8 @@ public class ThunderLanceSpell extends Spell {
 		ctx.setState(s);
 		ServerLevel level = ctx.level();
 		Vec3 feet = caster.position();
-		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, feet.x, feet.y + 0.2, feet.z, 40, 0.8, 0.1, 0.8, 0.5);
-		level.sendParticles(ParticleTypes.CLOUD, feet.x, feet.y + 0.2, feet.z, 20, 0.6, 0.1, 0.6, 0.15);
+		level.sendParticles(SoftParticles.ELECTRIC_SPARK, feet.x, feet.y + 0.2, feet.z, 40, 0.8, 0.1, 0.8, 0.5);
+		level.sendParticles(SoftParticles.CLOUD, feet.x, feet.y + 0.2, feet.z, 20, 0.6, 0.1, 0.6, 0.15);
 		SpellFx.sound(level, feet, "item.trident.riptide_3", 1.0F, 1.2F);
 	}
 
@@ -143,7 +143,7 @@ public class ThunderLanceSpell extends Spell {
 			caster.setDeltaMovement(0, Math.min(LIFT_SPEED, (s.liftY - y) * 0.3 + 0.1), 0);
 			caster.connection.send(new ClientboundSetEntityMotionPacket(caster));
 			if (caster.tickCount % 2 == 0) {
-				caster.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, caster.getX(), y, caster.getZ(), 4, 0.3, 0.1, 0.3, 0.05);
+				caster.level().sendParticles(SoftParticles.ELECTRIC_SPARK, caster.getX(), y, caster.getZ(), 4, 0.3, 0.1, 0.3, 0.05);
 			}
 		}
 		caster.resetFallDistance();
@@ -219,7 +219,7 @@ public class ThunderLanceSpell extends Spell {
 		var random = level.getRandom();
 		for (int i = 0; i < 2 + (int) (k * 4); i++) {
 			Vec3 from = c.add((random.nextDouble() - 0.5) * 3, (random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 3);
-			ParticleShapes.moving(level, ParticleTypes.ELECTRIC_SPARK, from, c.subtract(from), 0.35);
+			ParticleShapes.moving(level, SoftParticles.ELECTRIC_SPARK, from, c.subtract(from), 0.35);
 		}
 		if (ctx.heldTicks() % 8 == 0) {
 			SpellFx.sound(level, c, "block.beacon.ambient", 0.6F, 1.2F + k);
@@ -236,7 +236,7 @@ public class ThunderLanceSpell extends Spell {
 	private static void drawLance(SpellContext ctx, Vec3 tail, Vec3 tip, float k) {
 		ServerLevel level = ctx.level();
 		ParticleShapes.line(level, SpellColors.dust(ctx.color(), 1.0F + k * 0.6F), tail, tip, 0.18);
-		ParticleShapes.line(level, ParticleTypes.ELECTRIC_SPARK, tail, tip, 0.5);
+		ParticleShapes.line(level, SoftParticles.ELECTRIC_SPARK, tail, tip, 0.5);
 		level.sendParticles(SpellColors.dust(0xFFFFFF, 1.4F), tip.x, tip.y, tip.z, 2, 0.03, 0.03, 0.03, 0);
 	}
 
@@ -295,7 +295,7 @@ public class ThunderLanceSpell extends Spell {
 		s.pos = at;
 		s.strikeTimer = 0;
 		SpellFx.sound(level, at, "item.trident.hit_ground", 1.2F, 0.8F);
-		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.4, 0.4, 0.4, 0.4);
+		level.sendParticles(SoftParticles.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.4, 0.4, 0.4, 0.4);
 		MagicCircle mark = ctx.fx().groundCircle(at.add(0, 0.1, 0), 1.5F, ctx.color());
 		if (mark != null) {
 			mark.flash().setCharge(1F).setSpin(18F);
@@ -336,7 +336,7 @@ public class ThunderLanceSpell extends Spell {
 		level.addFreshEntity(bolt);
 
 		SpellFx.sound(level, ground, "entity.lightning_bolt.impact", 2.0F, 1.0F);
-		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, ground.x, ground.y + 0.5, ground.z, 40, 0.6, 1.2, 0.6, 0.5);
+		level.sendParticles(SoftParticles.ELECTRIC_SPARK, ground.x, ground.y + 0.5, ground.z, 40, 0.6, 1.2, 0.6, 0.5);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), ground.x, ground.y + 0.2, ground.z, 0,
 			BOLT_RADIUS * 2, 0, 0, 1);
 		ParticleShapes.shockwave(level, SpellColors.dust(ctx.color(), 1.3F), ground.add(0, 0.3, 0), 0.4, 32, 0.5);

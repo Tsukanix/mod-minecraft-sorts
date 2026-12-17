@@ -1,7 +1,7 @@
 package com.tsukanix.arcanum;
 
 import com.tsukanix.arcanum.item.ModItems;
-import com.tsukanix.arcanum.item.SpellBookItem;
+import com.tsukanix.arcanum.item.SpellStaffItem;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,13 +30,12 @@ public final class StarterBooks {
 		player.addTag(GIVEN_TAG);
 	}
 
-	/** Donne le bâton et un livre par sort (aussi utilisé par /arcanum books). */
+	/** Vague 11 : donne le bâton maître et un bâton par sort (aussi utilisé par /arcanum staffs et /arcanum books). */
 	public static void giveAll(ServerPlayer player) {
 		player.getInventory().add(new ItemStack(ModItems.STAFF));
-		for (SpellBookItem book : ModItems.spellBooks()) {
-			ItemStack stack = new ItemStack(book);
-			if (!player.getInventory().add(stack)) {
-				Arcanum.LOGGER.warn("Inventaire plein : livre {} non donné à {}", book, player.getName().getString());
+		for (SpellStaffItem staff : ModItems.spellStaffs()) {
+			if (!player.getInventory().add(new ItemStack(staff))) {
+				Arcanum.LOGGER.warn("Inventaire plein : bâton {} non donné à {}", staff, player.getName().getString());
 			}
 		}
 		player.addTag(GIVEN_TAG);

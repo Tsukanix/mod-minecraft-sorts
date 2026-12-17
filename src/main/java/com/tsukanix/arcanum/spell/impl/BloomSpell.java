@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ParticleShapes;
@@ -10,7 +11,6 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -81,9 +81,9 @@ public class BloomSpell extends Spell {
 		double radius = SpellFx.lerp(Math.min(1F, ctx.heldTicks() / (float) GROW_TICKS), 2.0, 6.0);
 
 		if (particles) {
-			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.x, center.y + 0.3, center.z, (int) (radius * 3), radius * 0.5, 0.3,
+			level.sendParticles(SoftParticles.HAPPY_VILLAGER, center.x, center.y + 0.3, center.z, (int) (radius * 3), radius * 0.5, 0.3,
 				radius * 0.5, 0.0);
-			level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, center.x, center.y + 2.5, center.z, (int) (radius * 2), radius * 0.5, 0.8,
+			level.sendParticles(SoftParticles.SPORE_BLOSSOM_AIR, center.x, center.y + 2.5, center.z, (int) (radius * 2), radius * 0.5, 0.8,
 				radius * 0.5, 0.0);
 			ParticleShapes.ring(level, SpellColors.dust(ctx.color(), 1.2F), center.add(0, 0.2, 0), radius, (int) (radius * 6),
 				ctx.heldTicks() * 0.08);
@@ -95,8 +95,8 @@ public class BloomSpell extends Spell {
 		SpellFx.sound(level, center, "item.bone_meal.use", 1.0F, 1.0F);
 		SpellFx.sound(level, center, "block.azalea_leaves.place", 0.8F, 0.8F);
 		// Vague de croissance : un anneau vert part du centre vers le bord de la zone.
-		ParticleShapes.shockwave(level, ParticleTypes.HAPPY_VILLAGER, center.add(0, 0.3, 0), 0.4, (int) (radius * 8), radius * 0.09);
-		ParticleShapes.shockwave(level, ParticleTypes.COMPOSTER, center.add(0, 0.5, 0), 0.4, (int) (radius * 6), radius * 0.08);
+		ParticleShapes.shockwave(level, SoftParticles.HAPPY_VILLAGER, center.add(0, 0.3, 0), 0.4, (int) (radius * 8), radius * 0.09);
+		ParticleShapes.shockwave(level, SoftParticles.COMPOSTER, center.add(0, 0.5, 0), 0.4, (int) (radius * 6), radius * 0.08);
 		ParticleShapes.shockwave(level, SpellColors.dust(ctx.color(), 1.5F), center.add(0, 0.25, 0), 0.4, (int) (radius * 6), radius * 0.1);
 
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
@@ -141,7 +141,7 @@ public class BloomSpell extends Spell {
 				for (int i = 0; i < 4; i++) {
 					level.getBlockState(p).randomTick(level, p, level.getRandom());
 				}
-				level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.0);
+				level.sendParticles(SoftParticles.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.0);
 				grown++;
 			}
 		}

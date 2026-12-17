@@ -1,0 +1,69 @@
+package com.tsukanix.arcanum.item;
+
+import com.mojang.serialization.Codec;
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.spell.Spell;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Vague 11 (demande de Tsukanix) : nombre de lancements d'un bâton de sort. Chaque lancement réussi en retire un ; à 0,
+ * le bâton ne lance plus (il reste dans l'inventaire, pour la future table de rechargement).
+ *
+ * <p><b>Calibrage à venir</b> (docs/PROMPT-EQUILIBRAGE.md) : pour l'instant tous les bâtons ont {@link #DEFAULT} lancements.
+ * Le nombre par sort se changera dans {@link #maxFor} ; le maximum est enregistré sur chaque bâton ({@link #MAX}), donc un
+ * changement de calibrage ne touche pas les bâtons déjà en jeu.
+ */
+public final class StaffCharges {
+	/** Lancements d'un bâton neuf, pour tous les sorts tant que le calibrage n'est pas fait. */
+	public static final int DEFAULT = 10;
+
+	/** Lancements restants. */
+	public static final DataComponentType<Integer> LEFT = register("charges");
+	/** Lancements d'un bâton plein (pour la barre et l'info-bulle). */
+	public static final DataComponentType<Integer> MAX = register("max_charges");
+
+	private StaffCharges() {
+	}
+
+	/** Charge la classe (enregistrement des composants) ; avant ModItems.init(). */
+	public static void init() {
+	}
+
+	/** Lancements d'un bâton neuf de ce sort (calibrage : un nombre par sort, plus tard). */
+	public static int maxFor(Spell spell) {
+		return DEFAULT;
+	}
+
+	public static int left(ItemStack stack) {
+		return stack.getOrDefault(LEFT, 0);
+	}
+
+	public static int max(ItemStack stack) {
+		return Math.max(1, stack.getOrDefault(MAX, DEFAULT));
+	}
+
+	/** Retire un lancement ; retourne false si le bâton était déjà vide. */
+	public static boolean consume(ItemStack stack) {
+		int left = left(stack);
+		if (left <= 0) {
+			return false;
+		}
+		stack.set(LEFT, left - 1);
+		return true;
+	}
+
+	/** Remet le bâton à plein (future table de rechargement, commande de test). */
+	public static void refill(ItemStack stack) {
+		stack.set(LEFT, max(stack));
+	}
+
+	private static DataComponentType<Integer> register(String name) {
+		return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Arcanum.id(name),
+			DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 100000)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+	}
+}
