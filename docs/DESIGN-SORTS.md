@@ -367,5 +367,6 @@ Chaque sort est enregistré par une ligne dans `spell/Spells.java` (`SpellRegist
 | 2026-12-17 | Soleil volé, anti-lag (issue #29) : cratère à 2 000 blocs/tick au lieu de 6 000 (≈ 15–35 s au lieu de 10 s), `destroyQuiet`, jamais dans un chunk non chargé ; lancement raté sans cooldown | Tommy-Jean (équipe J) |
 | 2026-12-17 | Soleil volé, vague 5 + demande de Tommy-Jean : charge 1,5 s, vol 5 s max à vitesse 3, recharge 20 s ; dégâts de base 400 (×2,5) ; sphère de choc qui grandit jusqu'à 136 blocs, flash et secousse d'écran ; **cratère creusé d'un seul coup** (`SpellWorldEdits.destroyNow`, hors budget, essai demandé par Tommy-Jean : « on verra si ça plante ») | Tommy-Jean |
 | 2026-12-17 | Annihilation : rayon effacé 1,5 → 7 blocs selon la charge, sphère visible qui grossit pendant la charge (0,3 → 3,5), bord du trou marqué par un cercle ; Jet doré : efface une sphère de rayon 1 → 3,5 au point d'impact (comme la 1re version d'Annihilation), durée 3 s inchangée | Tommy-Jean |
+| 2026-12-17 | Soleil volé, vague 6 (#46) : pendant la charge, un disque solaire (style de cercle `sun_disc`, texture générée) grandit à 90 blocs jusqu'à couvrir tout le ciel, bords d'écran orangés ; flash blanc au lancement | Tommy-Jean (équipe J) |
 
 Toute modification d'un chiffre, d'un nom ou d'un mode passe par une ligne ici, dans la même PR.

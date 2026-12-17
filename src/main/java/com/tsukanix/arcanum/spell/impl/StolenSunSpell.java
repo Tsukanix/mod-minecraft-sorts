@@ -49,6 +49,10 @@ public class StolenSunSpell extends Spell {
 	/** Sphère de choc : vitesse d'ouverture (blocs par tick) et points au plus par tick. */
 	static final double SPHERE_SPEED = 2.6;
 	static final int SPHERE_POINTS = 140;
+	/** Disque du soleil (vague 6) : distance au lanceur et rayon final (≈ 70° de demi-angle : tout l'écran). */
+	static final double DISC_DISTANCE = 90.0;
+	static final float DISC_MAX_RADIUS = 260F;
+	static final int DISC_COLOR = 0xFFF0C8;
 	/** Durée du champignon de fumée après l'impact (ticks). */
 	static final int CLOUD_TICKS = 160;
 	static final double CLOUD_HEIGHT = 70.0;
@@ -79,6 +83,8 @@ public class StolenSunSpell extends Spell {
 		BlockPos center;
 		/** Mise en scène (#37). */
 		MagicCircle sky;
+		/** Vague 6 : le disque du soleil, loin dans le ciel, qui grandit jusqu'à couvrir tout le ciel. */
+		MagicCircle disc;
 		MagicCircle sun;
 		Vec3 impact;
 		int afterTicks;
@@ -165,6 +171,22 @@ public class StolenSunSpell extends Spell {
 				st.grabbedTicks * 0.1);
 			SpellStage.far(level, ParticleTypes.END_ROD, skyAt, 6 + (int) (progress * 14), 2.0 + 4.0 * progress, 0.02);
 		}
+		// Vague 6 : le disque du soleil grossit jusqu'à dévorer tout le ciel. Créé grand (distance d'affichage = rayon / 4),
+		// puis ramené tout de suite à sa petite taille de départ.
+		Vec3 discAt = caster.getEyePosition().add(sunDir.scale(DISC_DISTANCE));
+		float discRadius = 6F + (DISC_MAX_RADIUS - 6F) * progress * progress;
+		if (st.disc == null || st.disc.isRemoved()) {
+			st.disc = ctx.fx().circle("sun_disc", discAt, sunDir.scale(-1), DISC_MAX_RADIUS, DISC_COLOR);
+			if (st.disc != null) {
+				st.disc.setSpin(0.4F).setRadius(discRadius);
+			}
+		} else {
+			st.disc.moveTo(discAt).setRadius(discRadius);
+		}
+		if (st.grabbedTicks % 10 == 0) {
+			ScreenFx.vignette(level, caster.position(), 24, 0.3F + 0.6F * progress, 0xFFB030, 14);
+		}
+
 		// Le sol tremble de lumière autour du lanceur.
 		ParticleShapes.ring(level, SpellColors.dust(ctx.color(), 1.6F), caster.position().add(0, 0.1, 0), 2.0 + progress * 2.0,
 			16 + (int) (progress * 24), st.grabbedTicks * 0.2);
@@ -203,6 +225,10 @@ public class StolenSunSpell extends Spell {
 		if (st.sky != null && !st.sky.isRemoved()) {
 			st.sky.flash().close(8);
 		}
+		if (st.disc != null && !st.disc.isRemoved()) {
+			st.disc.close(6); // le soleil quitte le ciel : il est maintenant dans la main
+		}
+		ScreenFx.flash(level, caster.position(), 24, 1.0F, 0xFFFFFF);
 		st.sun = ctx.fx().circle("stolen_sun", st.pos, st.vel, 2.6F, ctx.color());
 		if (st.sun != null) {
 			st.sun.flash().setSpin(16F);
