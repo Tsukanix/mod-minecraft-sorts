@@ -25,7 +25,7 @@ public class SpellSmokeGameTests {
 		// Vague 1 (équipe J)
 		"ember", "rime", "gust", "bloom",
 		// Vague 2 (équipe T)
-		"starfall", "void_maw", "cyclone", "abyss_orb",
+		"starfall", "void_maw", "singularity", "cyclone", "abyss_orb",
 		// Vague 3 (équipe T)
 		"stasis", "rift", "blade_dome", "plunge", "amass",
 		// Vague 3 (équipe J)
@@ -85,6 +85,11 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX)
 	public void voidMaw(GameTestHelper helper) {
 		run(helper, "void_maw", -1, 90); // vague 6 : droit vers le bas, l'effet reste dans la zone du test (pas d'effet sur les tests voisins)
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void singularity(GameTestHelper helper) {
+		run(helper, "singularity", -1, 90); // vague 7 : droit vers le bas ; le trou noir flotte 8 blocs au-dessus du sol
 	}
 
 	@GameTest(maxTicks = MAX)

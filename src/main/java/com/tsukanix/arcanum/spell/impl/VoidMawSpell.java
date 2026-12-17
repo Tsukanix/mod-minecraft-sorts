@@ -267,7 +267,7 @@ public class VoidMawSpell extends Spell {
 	}
 
 	/** Décalages entiers dans une sphère de rayon {@code r}, triés du centre vers l'extérieur. */
-	private static List<BlockPos> shells(int r) {
+	static List<BlockPos> shells(int r) {
 		List<BlockPos> list = new ArrayList<>();
 		for (int x = -r; x <= r; x++) {
 			for (int y = -r; y <= r; y++) {

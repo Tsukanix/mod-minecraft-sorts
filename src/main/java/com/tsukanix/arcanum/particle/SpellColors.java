@@ -19,6 +19,7 @@ public final class SpellColors {
 		Map.entry("bloom", 0x6BD66B),
 		Map.entry("starfall", 0xFFD95A),
 		Map.entry("void_maw", 0x2B0F3A),
+		Map.entry("singularity", 0xB58CFF),
 		Map.entry("cyclone", 0xB8C7CC),
 		Map.entry("abyss_orb", 0x2F6BFF),
 		Map.entry("stasis", 0xE8E0C8),

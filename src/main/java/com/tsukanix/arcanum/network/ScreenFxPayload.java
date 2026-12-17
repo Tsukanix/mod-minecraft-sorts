@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
  * Serveur → client : effet à l'écran ({@link com.tsukanix.arcanum.fx.ScreenFx}).
- * kind : 0 secousse, 1 flash, 2 bords assombris. strength déjà atténuée par la distance.
+ * kind : 0 secousse, 1 flash, 2 bords assombris, 3 voile (vague 7). strength déjà atténuée par la distance.
  */
 public record ScreenFxPayload(int kind, float strength, int color, int ticks) implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<ScreenFxPayload> TYPE = new CustomPacketPayload.Type<>(Arcanum.id("screen_fx"));
@@ -23,6 +23,8 @@ public record ScreenFxPayload(int kind, float strength, int color, int ticks) im
 	public static final int SHAKE = 0;
 	public static final int FLASH = 1;
 	public static final int VIGNETTE = 2;
+	/** Voile de lumière plein écran, tenu tant que le client reconstruit l'affichage des blocs (vague 7). */
+	public static final int VEIL = 3;
 
 	@Override
 	public Type<? extends CustomPacketPayload> type() {
