@@ -16,6 +16,7 @@ public final class SpellContext {
 	boolean held = true;
 	boolean keepAlive;
 	boolean ended;
+	boolean cancelled;
 	java.util.function.Predicate<ServerPlayer> holdCondition;
 	private Object state;
 
@@ -92,9 +93,15 @@ public final class SpellContext {
 		this.keepAlive = true;
 	}
 
-	/** Le sort se termine à la fin de ce tick (raison RELEASED). */
+	/** Le sort se termine à la fin de ce tick (raison RELEASED, le cooldown démarre). */
 	public void end() {
 		this.keepAlive = false;
 		this.ended = true;
+	}
+
+	/** Le sort s'arrête sans effet (raison CANCELLED, pas de cooldown). Ex. condition non remplie. */
+	public void cancel() {
+		end();
+		this.cancelled = true;
 	}
 }
