@@ -1,5 +1,7 @@
 {
   "item.arcanum.test_book": "Livre de sort : Test",
   "spell.arcanum.test": "Test",
-  "message.arcanum.cast": "Sort lancé : %s"
+  "message.arcanum.cast": "Sort lancé : %s",
+  "commands.arcanum.unknown_spell": "Sort inconnu : %s",
+  "commands.arcanum.cast_failed": "Impossible de lancer %s (sort déjà actif ou en recharge)"
 }

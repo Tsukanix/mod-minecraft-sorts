@@ -1,5 +1,7 @@
 {
   "item.arcanum.test_book": "Spell Book: Test",
   "spell.arcanum.test": "Test",
-  "message.arcanum.cast": "Cast: %s"
+  "message.arcanum.cast": "Cast: %s",
+  "commands.arcanum.unknown_spell": "Unknown spell: %s",
+  "commands.arcanum.cast_failed": "Cannot cast %s (spell already active or on cooldown)"
 }
