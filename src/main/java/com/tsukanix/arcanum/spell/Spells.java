@@ -1,6 +1,11 @@
 package com.tsukanix.arcanum.spell;
 
 import com.tsukanix.arcanum.spell.impl.AbyssOrbSpell;
+import com.tsukanix.arcanum.spell.impl.AmassSpell;
+import com.tsukanix.arcanum.spell.impl.BladeDomeSpell;
+import com.tsukanix.arcanum.spell.impl.PlungeSpell;
+import com.tsukanix.arcanum.spell.impl.RiftSpell;
+import com.tsukanix.arcanum.spell.impl.StasisSpell;
 import com.tsukanix.arcanum.spell.impl.BloomSpell;
 import com.tsukanix.arcanum.spell.impl.CycloneSpell;
 import com.tsukanix.arcanum.spell.impl.StarfallSpell;
@@ -31,6 +36,11 @@ public final class Spells {
 	// Équipe J :
 
 	// Équipe T :
+	public static final Spell STASIS = SpellRegistry.register(new StasisSpell());
+	public static final Spell RIFT = SpellRegistry.register(new RiftSpell());
+	public static final Spell BLADE_DOME = SpellRegistry.register(new BladeDomeSpell());
+	public static final Spell PLUNGE = SpellRegistry.register(new PlungeSpell());
+	public static final Spell AMASS = SpellRegistry.register(new AmassSpell());
 
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());

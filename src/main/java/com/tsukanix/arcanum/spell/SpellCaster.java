@@ -90,9 +90,9 @@ public final class SpellCaster {
 		spell.onPress(ctx);
 
 		if (mode == CastMode.TAP && !ctx.keepAlive) {
-			finish(ctx, EndReason.RELEASED);
+			finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
 		} else if (ctx.ended) {
-			finish(ctx, EndReason.RELEASED);
+			finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
 		}
 		return true;
 	}
@@ -209,7 +209,7 @@ public final class SpellCaster {
 
 		spell.onTick(ctx);
 		if (ctx.ended) {
-			finish(ctx, EndReason.RELEASED);
+			finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
 		}
 	}
 
@@ -225,7 +225,7 @@ public final class SpellCaster {
 
 	private static void endUnlessKeptAlive(SpellContext ctx) {
 		if (!ctx.keepAlive || ctx.ended) {
-			finish(ctx, EndReason.RELEASED);
+			finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
 		}
 	}
 
