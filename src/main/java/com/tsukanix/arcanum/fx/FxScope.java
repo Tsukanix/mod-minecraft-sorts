@@ -1,0 +1,127 @@
+package com.tsukanix.arcanum.fx;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Les effets d'un lancement de sort : obtenu par {@code ctx.fx()}.
+ * Quand le sort se termine (quelle que soit la raison), {@link #close()} est appelé par le moteur :
+ * les cercles se referment, les débris finissent leur course, puis tout est supprimé.
+ */
+public final class FxScope {
+	private final ServerLevel level;
+	private final @Nullable UUID owner;
+	private final List<FxObject> objects = new ArrayList<>();
+	private boolean closed;
+	/** Style des cercles créés sans style explicite : celui du sort (voir SpellContext.fx()). */
+	private String defaultStyle = MagicCircle.DEFAULT_STYLE;
+
+	/** @param owner joueur qui a lancé le sort (null pour un effet sans lanceur) */
+	public FxScope(ServerLevel level, @Nullable UUID owner) {
+		this.level = level;
+		this.owner = owner;
+	}
+
+	public FxScope setDefaultStyle(String style) {
+		this.defaultStyle = MagicCircle.styleOrDefault(style);
+		return this;
+	}
+
+	public @Nullable UUID owner() {
+		return owner;
+	}
+
+	public ServerLevel level() {
+		return level;
+	}
+
+	// ---------- Fabriques ----------
+
+	/** Cercle à plat au sol (normale vers le haut). null si le plafond d'effets est atteint. */
+	public MagicCircle groundCircle(Vec3 center, float radius, int color) {
+		return circle(center, new Vec3(0, 1, 0), radius, color);
+	}
+
+	/** Cercle orienté (ex. devant le bâton, face au regard : normale = direction du regard). */
+	public MagicCircle circle(Vec3 center, Vec3 normal, float radius, int color) {
+		return circle(defaultStyle, center, normal, radius, color);
+	}
+
+	/**
+	 * Cercle d'un style précis : textures {@code textures/item/fx/circle/<style>_ring|runes|core.png}
+	 * (+ modèles et définitions d'objets, voir le style « arcane »).
+	 */
+	public MagicCircle circle(String style, Vec3 center, Vec3 normal, float radius, int color) {
+		if (closed || !Fx.canSpawn(this, MagicCircle.LAYERS)) {
+			return null;
+		}
+		return register(new MagicCircle(level, this, style, center, normal, radius, color));
+	}
+
+	/** Bloc visuel qui vole de {@code from} vers {@code to} en {@code ticks} (purement visuel). */
+	public BlockDebris debrisTo(BlockState state, Vec3 from, Vec3 to, int ticks, float scale) {
+		if (closed || !Fx.canSpawn(this, 1)) {
+			return null;
+		}
+		return register(BlockDebris.flyTo(level, this, state, from, to, ticks, scale));
+	}
+
+	/** Bloc visuel projeté (balistique : vitesse initiale + gravité), disparaît en touchant le sol ou après maxTicks. */
+	public BlockDebris debrisThrown(BlockState state, Vec3 from, Vec3 velocity, int maxTicks, float scale) {
+		if (closed || !Fx.canSpawn(this, 1)) {
+			return null;
+		}
+		return register(BlockDebris.thrown(level, this, state, from, velocity, maxTicks, scale));
+	}
+
+	/** Bloc visuel en orbite autour d'un centre (mobile : {@link BlockDebris#setCenter}). */
+	public BlockDebris debrisOrbit(BlockState state, Vec3 center, double radius, double height, float degPerTick, float scale) {
+		if (closed || !Fx.canSpawn(this, 1)) {
+			return null;
+		}
+		return register(BlockDebris.orbit(level, this, state, center, radius, height, degPerTick, scale));
+	}
+
+	// ---------- Cycle de vie ----------
+
+	private <T extends FxObject> T register(T fx) {
+		objects.add(fx);
+		Fx.add(fx);
+		return fx;
+	}
+
+	/** Entités d'effet encore vivantes de ce lancement (0 quelques ticks après la fin du sort). */
+	public int entityCount() {
+		int n = 0;
+		for (FxObject fx : objects) {
+			n += fx.entities.size();
+		}
+		return n;
+	}
+
+	void forget(FxObject fx) {
+		objects.remove(fx);
+	}
+
+	public boolean isClosed() {
+		return closed;
+	}
+
+	/** Appelé par le moteur à la fin du sort. Les effets lancent leur fin, plus aucun ne peut être créé. */
+	public void close() {
+		if (closed) {
+			return;
+		}
+		closed = true;
+		for (FxObject fx : new ArrayList<>(objects)) {
+			fx.onScopeClosed();
+		}
+	}
+}

@@ -6,11 +6,13 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.network.CooldownPayload;
 import com.tsukanix.arcanum.mana.Mana;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -78,7 +80,24 @@ public final class SpellCaster {
 
 	/** Remet à zéro les cooldowns d'un joueur (tests, commandes). */
 	public static void clearCooldowns(ServerPlayer player) {
-		COOLDOWNS.remove(player.getUUID());
+		Map<Identifier, Long> cds = COOLDOWNS.remove(player.getUUID());
+		if (cds != null) {
+			for (Identifier id : cds.keySet()) {
+				sendCooldown(player, id, 0);
+			}
+		}
+	}
+
+	private static void setCooldown(ServerPlayer player, Identifier spellId, int ticks) {
+		COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(spellId, now + ticks);
+		sendCooldown(player, spellId, ticks);
+	}
+
+	/** Pour la barre de mana du client (temps de recharge du sort choisi). */
+	private static void sendCooldown(ServerPlayer player, Identifier spellId, int ticks) {
+		if (ServerPlayNetworking.canSend(player, CooldownPayload.TYPE)) {
+			ServerPlayNetworking.send(player, new CooldownPayload(spellId, ticks));
+		}
 	}
 
 	/** Appui. Retourne false si le sort ne peut pas partir (sort déjà actif, cooldown, mana). */
@@ -115,6 +134,7 @@ public final class SpellCaster {
 		SpellContext ctx = new SpellContext(spell, player);
 		ctx.holdCondition = holdCondition;
 		ACTIVE.put(player.getUUID(), ctx);
+		ctx.openCastCircle();
 		try {
 			spell.onPress(ctx);
 			if ((mode == CastMode.TAP && !ctx.keepAlive) || ctx.ended) {
@@ -265,6 +285,7 @@ public final class SpellCaster {
 			}
 		}
 
+		ctx.tickCastCircle();
 		spell.onTick(ctx);
 		if (ctx.ended) {
 			finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
@@ -292,7 +313,7 @@ public final class SpellCaster {
 		if (ACTIVE.remove(player.getUUID(), ctx)) {
 			int cd = ctx.spell().stats().cooldownTicks();
 			if (cd > 0 && reason != EndReason.CANCELLED) {
-				COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(ctx.spell().id(), now + cd);
+				setCooldown(player, ctx.spell().id(), cd);
 			}
 			try {
 				ctx.spell().onEnd(ctx, reason);
@@ -300,6 +321,7 @@ public final class SpellCaster {
 				ERRORS.merge(ctx.spell().id(), 1, Integer::sum);
 				Arcanum.LOGGER.error("Sort {} : exception dans onEnd ({})", ctx.spell().id(), reason, e);
 			}
+			ctx.closeFx();
 		}
 	}
 
@@ -312,6 +334,6 @@ public final class SpellCaster {
 		finish(ctx, EndReason.CANCELLED);
 		// Petit cooldown quand même, pour ne pas inonder le log si le joueur insiste.
 		int cd = Math.max(40, ctx.spell().stats().cooldownTicks());
-		COOLDOWNS.computeIfAbsent(ctx.caster().getUUID(), k -> new HashMap<>()).put(ctx.spell().id(), now + cd);
+		setCooldown(ctx.caster(), ctx.spell().id(), cd);
 	}
 }
