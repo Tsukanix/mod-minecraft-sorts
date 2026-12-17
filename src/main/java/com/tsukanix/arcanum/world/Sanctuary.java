@@ -41,8 +41,26 @@ public final class Sanctuary {
 	private Sanctuary() {
 	}
 
+	/**
+	 * Sanctuaires à construire au prochain tick. On ne touche pas au monde pendant l'événement de génération : un
+	 * {@code level.getBlockState} à ce moment-là redemande le tronçon en cours de génération et bloque le serveur.
+	 */
+	private static final java.util.concurrent.ConcurrentLinkedQueue<Pending> PENDING = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+	private record Pending(ServerLevel level, BlockPos ground, long seed) {
+	}
+
 	public static void init() {
 		ServerChunkEvents.CHUNK_GENERATE.register(Sanctuary::onGenerate);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			Pending p;
+			while ((p = PENDING.poll()) != null) {
+				if (p.level().hasChunkAt(p.ground())) {
+					tryBuild(p.level(), p.ground(), RandomSource.create(p.seed()));
+				}
+			}
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING.clear());
 	}
 
 	private static void onGenerate(ServerLevel level, LevelChunk chunk) {
@@ -57,12 +75,17 @@ public final class Sanctuary {
 		}
 		int x = (cx << 4) + 8;
 		int z = (cz << 4) + 8;
+		// Lecture dans le tronçon lui-même (jamais via le monde ici, voir PENDING).
 		int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15);
 		BlockPos ground = new BlockPos(x, y - 1, z);
-		BlockState below = level.getBlockState(ground);
+		BlockState below = chunk.getBlockState(ground);
 		if (!below.getFluidState().isEmpty() || !below.isSolidRender() || y <= level.getSeaLevel() - 1 || y >= level.getMaxY() - 12) {
 			return;
 		}
+		PENDING.add(new Pending(level, ground, random.nextLong()));
+	}
+
+	private static void tryBuild(ServerLevel level, BlockPos ground, RandomSource random) {
 		build(level, ground, random);
 	}
 
