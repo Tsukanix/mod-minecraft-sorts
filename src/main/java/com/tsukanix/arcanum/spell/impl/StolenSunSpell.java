@@ -198,7 +198,7 @@ public class StolenSunSpell extends Spell {
 		// Plus de soleil : il fait nuit.
 		// Depuis la 26.1, l'heure est une « horloge du monde » (WorldClocks.OVERWORLD).
 		Holder<WorldClock> clock = level.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
-		long now = level.getServer().clockManager().getTotalTicks(clock);
+		long now = level.getOverworldClockTime();
 		level.getServer().clockManager().setTotalTicks(clock, now - Math.floorMod(now, 24000L) + MIDNIGHT);
 
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 6, 4.0, 4.0, 4.0, 0.0);
