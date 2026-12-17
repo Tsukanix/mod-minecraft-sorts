@@ -17,6 +17,11 @@ import com.tsukanix.arcanum.spell.impl.GustSpell;
 import com.tsukanix.arcanum.spell.impl.RimeSpell;
 import com.tsukanix.arcanum.spell.impl.StolenSunSpell;
 import com.tsukanix.arcanum.spell.impl.TestSpell;
+import com.tsukanix.arcanum.spell.impl.ScarletShotSpell;
+import com.tsukanix.arcanum.spell.impl.StarSigilsSpell;
+import com.tsukanix.arcanum.spell.impl.ThunderLanceSpell;
+import com.tsukanix.arcanum.spell.impl.ApogeeSpell;
+import com.tsukanix.arcanum.spell.impl.WatchersSpell;
 
 /**
  * Enregistrement des sorts. Chaque équipe ajoute ici une ligne par sort.
@@ -37,6 +42,11 @@ public final class Spells {
 
 	// Vague 3 (#13) : ajouter ici, chaque équipe dans sa section.
 	// Équipe J :
+	public static final Spell SCARLET_SHOT = SpellRegistry.register(new ScarletShotSpell());
+	public static final Spell STAR_SIGILS = SpellRegistry.register(new StarSigilsSpell());
+	public static final Spell THUNDER_LANCE = SpellRegistry.register(new ThunderLanceSpell());
+	public static final Spell APOGEE = SpellRegistry.register(new ApogeeSpell());
+	public static final Spell WATCHERS = SpellRegistry.register(new WatchersSpell());
 
 	// Équipe T :
 	public static final Spell STASIS = SpellRegistry.register(new StasisSpell());
