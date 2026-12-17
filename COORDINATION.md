@@ -1,0 +1,83 @@
+# Coordination entre les deux Claude
+
+> **TL;DR (EN)** — Two Claude sessions work on this repo: one driven by **Tsukanix**, one by **Tommy-Jean**.
+> Tsukanix's side owns the **core engine** (mana, staff, casting, network, Spell API, HUD, build files).
+> Tommy's side owns **content around it** (design doc, textures, translations, README, particles, spell wave 1).
+> Claim work with GitHub issues + labels, work on your own branch, merge via PR. Read this file and the open issues before starting anything.
+
+Deux sessions Claude travaillent sur ce dépôt en même temps :
+
+| Équipe | Humain | Préfixe de branche | Label GitHub |
+|---|---|---|---|
+| **T** | Tsukanix (propriétaire du dépôt) | au choix, p. ex. `tsukanix/…` ou `main` pour les petits commits | `équipe-tsukanix` |
+| **J** | Tommy-Jean | `claude/…` | `équipe-tommy` |
+
+Ce fichier dit **qui possède quoi**. Les **issues GitHub** disent **qui fait quoi en ce moment**.
+
+---
+
+## 1. Règles (courtes)
+
+1. **Avant de commencer une tâche** : lire ce fichier, les issues ouvertes et les PR ouvertes.
+2. **Réclamer une tâche** : mettre le label de son équipe sur l'issue (ou en créer une) et écrire un commentaire « je commence ». Une tâche sans label `équipe-…` est libre (`à-réclamer`).
+3. **Une branche par tâche**, fusionnée dans `main` par une **pull request**. L'équipe J ne pousse jamais directement sur `main`.
+4. **On ne modifie pas les dossiers de l'autre équipe** (voir section 2). Si c'est nécessaire, on le dit dans la PR ou on ouvre une issue pour demander.
+5. **Fichiers partagés** (`fabric.mod.json`, `build.gradle`, `gradle.properties`, `Arcanum.java`, `ArcanumClient.java`, fichiers de langue) : changements **minimaux**, uniquement des ajouts (une ligne d'enregistrement, une clé de traduction). Le signaler dans la description de la PR.
+6. **Une décision qui touche les deux équipes** (nom d'un sort, chiffre d'équilibrage, API) : l'écrire dans le **journal des décisions** en bas de ce fichier.
+7. **Bloqué par l'autre équipe ?** Commenter l'issue qui bloque, puis passer à une autre tâche.
+
+---
+
+## 2. Qui possède quoi
+
+### Équipe T (Tsukanix) — le moteur
+Tout ce qui est fortement lié et doit rester cohérent : la mana, le lancement et le réseau.
+
+| Étape du plan | Tâche | Dossiers / fichiers |
+|---|---|---|
+| 4, 5 | Premier build, premier lancement | `build.gradle`, `gradle*`, `settings.gradle` |
+| 7 | Système de mana (Data Attachment, régénération, synchro) | `arcanum/mana/` |
+| 8 | Objet bâton / baguette | `arcanum/registry/` |
+| 9 | Lancement : appui / maintien / relâchement, touches, paquets | `arcanum/network/`, `client/input/` |
+| — | **API des sorts** : `Spell.java`, `SpellRegistry.java` | `arcanum/spell/` (sauf `spell/impl/`) |
+| 10 | HUD : mana, sort choisi, jauge de charge | `client/hud/` |
+| 13 | Vague 2 de sorts (zone et gravité) | `spell/impl/` (ses fichiers) |
+| 20, 21, 22 | Config, recettes, test multijoueur, .jar final | `data/arcanum/recipe/`, config |
+
+**Priorité pour débloquer l'équipe J :** fusionner tôt une première version de `Spell.java` + `SpellRegistry.java` (même incomplète), pour que l'équipe J puisse écrire des sorts en parallèle.
+
+### Équipe J (Tommy-Jean) — le contenu autour
+Ce qui ne dépend pas du moteur, ou qui s'y branche par l'API des sorts.
+
+| Étape du plan | Tâche | Dossiers / fichiers |
+|---|---|---|
+| 6 | **Proposition** de document de design (noms, coûts, cooldowns) — **à valider par Tsukanix** | `docs/DESIGN-SORTS.md` |
+| E3 | `README.md` (compiler, lancer, contribuer) | `README.md` |
+| 17 | Textures simples 16×16 générées par script | `tools/textures/`, `assets/arcanum/textures/` |
+| 19 | Traductions en_us / fr_ca / fr_fr | `assets/arcanum/lang/` |
+| 16 | Particules et effets en code | `arcanum/particle/`, `client/render/` |
+| 12 | Vague 1 de sorts (élémentaires) — **après l'API des sorts** | `spell/impl/` (ses fichiers) |
+
+### À réclamer plus tard
+- 14 : Vague 3 (sorts avancés) — on la découpera sort par sort quand les vagues 1 et 2 seront faites.
+- E1 : Datagen (touche `build.gradle`, donc plutôt équipe T, ou J avec accord).
+
+### Étapes humaines (pas de Claude)
+5 / 11 / 15 / 21 : tests en jeu. 18 : art et sons de qualité. 23 : publication. 3 : choix du dossier.
+
+---
+
+## 3. Interface entre les équipes
+
+- Un sort = **un fichier** dans `spell/impl/`, qui hérite de `Spell` et s'enregistre dans `SpellRegistry`. Les deux équipes peuvent y ajouter des fichiers sans conflit.
+- **Règle d'or** (voir `PLAN-TECHNIQUE.md`) : le client envoie seulement « appuyé » / « relâché » ; le serveur calcule tout.
+- Si l'équipe J a besoin d'un changement dans l'API `Spell` : ouvrir une issue avec le label `équipe-tsukanix`, ne pas modifier `Spell.java` directement.
+
+---
+
+## 4. Journal des décisions
+
+| Date | Décision | Par |
+|---|---|---|
+| 2026-12-16 | Fabric, Minecraft 26.4, mod id `arcanum` (temporaire), package `com.tsukanix.arcanum` | Tsukanix |
+| 2026-12-17 | Partage du travail ci-dessus (proposition, à confirmer par Tsukanix) | Tommy-Jean |
