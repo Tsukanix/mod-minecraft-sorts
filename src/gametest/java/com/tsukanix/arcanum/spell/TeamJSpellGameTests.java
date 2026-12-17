@@ -68,19 +68,22 @@ public class TeamJSpellGameTests {
 		});
 	}
 
-	/** Rafale : le cochon dans le cône est repoussé vers l'avant (+z). */
+	/**
+	 * Rafale : le cochon dans le cône reçoit une poussée vers l'avant (+z). On lit sa vitesse juste après le relâchement :
+	 * sa position dépend de son IA (il peut marcher), pas la poussée. Un mob sans IA ne serait pas poussé du tout.
+	 */
 	@GameTest(maxTicks = 100)
 	public void gustPushesTarget(GameTestHelper helper) {
 		stoneFloor(helper);
 		Spell gust = spell(helper, "gust");
 		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 1.5), 15);
-		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(4, 1, 4)); // avec IA : un mob sans IA ne bouge pas quand on le pousse
-		double startZ = pig.getZ();
+		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(4, 1, 4));
 		helper.assertTrue(SpellCaster.press(player, gust), "lancement de Rafale");
-		helper.runAfterDelay(gust.stats().chargeTicks() + 2, () -> SpellCaster.release(player, false));
-		helper.runAfterDelay(gust.stats().chargeTicks() + 15, () -> {
+		helper.runAfterDelay(gust.stats().chargeTicks() + 2, () -> {
+			SpellCaster.release(player, false);
+			double vz = pig.getDeltaMovement().z;
 			GameTestSupport.remove(helper, player);
-			helper.assertTrue(pig.getZ() > startZ + 1.0, "le cochon doit être repoussé (z " + startZ + " → " + pig.getZ() + ")");
+			helper.assertTrue(vz > 0.3, "le cochon doit être poussé vers l'avant (vitesse z = " + vz + ")");
 			helper.succeed();
 		});
 	}
