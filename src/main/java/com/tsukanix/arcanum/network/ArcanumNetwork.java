@@ -53,7 +53,7 @@ public final class ArcanumNetwork {
 					if (spell == null) {
 						return;
 					}
-					if (dedicated != null && StaffCharges.left(stack) <= 0) {
+					if (dedicated != null && !StaffCharges.unlimited(stack) && StaffCharges.left(stack) <= 0) {
 						player.sendSystemMessage(Component.translatable("item.arcanum.staff.empty").withStyle(ChatFormatting.RED), true);
 						return;
 					}

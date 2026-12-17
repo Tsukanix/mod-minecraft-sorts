@@ -48,6 +48,10 @@ public class SpellStaffItem extends StaffItem {
 		builder.accept((cooldown > 0
 			? Component.translatable("item.arcanum.staff.recharge", String.format(java.util.Locale.ROOT, cooldown % 20 == 0 ? "%.0f" : "%.1f", cooldown / 20.0))
 			: Component.translatable("item.arcanum.staff.no_recharge")).withStyle(ChatFormatting.YELLOW));
+		if (StaffCharges.unlimited(stack)) {
+			builder.accept(Component.translatable("item.arcanum.staff.unlimited").withStyle(ChatFormatting.AQUA));
+			return;
+		}
 		int left = StaffCharges.left(stack);
 		builder.accept(Component.translatable("item.arcanum.staff.charges", left, StaffCharges.max(stack))
 			.withStyle(left > 0 ? ChatFormatting.AQUA : ChatFormatting.RED));
@@ -62,7 +66,7 @@ public class SpellStaffItem extends StaffItem {
 
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
-		return true;
+		return !StaffCharges.unlimited(stack);
 	}
 
 	@Override

@@ -24,13 +24,14 @@ public final class SpellTiers {
 	private static final Map<String, Integer> TIERS = Map.ofEntries(
 		// Tier 1 : de base
 		Map.entry("ember", 1), Map.entry("rime", 1), Map.entry("gust", 1), Map.entry("bloom", 1),
-		Map.entry("scarlet_shot", 1), Map.entry("apogee", 1), Map.entry("plunge", 1),
+		Map.entry("scarlet_shot", 1), Map.entry("apogee", 1), Map.entry("plunge", 1), Map.entry("mana_bulwark", 1),
 		// Tier 2 : avancé
-		Map.entry("starfall", 2), Map.entry("thunder_lance", 2), Map.entry("star_sigils", 2), Map.entry("watchers", 2),
+		Map.entry("starfall", 2), Map.entry("thunder_lance", 2), Map.entry("watchers", 2),
 		Map.entry("amass", 2), Map.entry("abyss_orb", 2), Map.entry("ward", 2),
 		// Tier 3 : majeur
 		Map.entry("blade_dome", 3), Map.entry("rift", 3), Map.entry("stasis", 3), Map.entry("cyclone", 3),
 		Map.entry("void_maw", 3), Map.entry("golden_stream", 3), Map.entry("thunder_dragon", 3),
+		Map.entry("star_sigils", 3), // vague 14 : 100 étoiles à 200 blocs
 		// Tier 4 : ultime
 		Map.entry("singularity", 4), Map.entry("stolen_sun", 4), Map.entry("stolen_moon", 4), Map.entry("annihilation", 4),
 		Map.entry("spectral_colossus", 4), Map.entry("titan_drill", 4));
@@ -44,6 +45,11 @@ public final class SpellTiers {
 	/** Tier du sort (1 à 4), ou 0 s'il n'est pas classé (sort de test). */
 	public static int of(Spell spell) {
 		return TIERS.getOrDefault(spell.id().getPath(), 0);
+	}
+
+	/** Vague 14 (demande de Tsukanix) : les bâtons de tier 1 se lancent sans limite (pas de lancements, pas de recharge). */
+	public static boolean unlimited(int tier) {
+		return tier == 1;
 	}
 
 	public static int charges(int tier) {

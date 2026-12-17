@@ -39,7 +39,9 @@ public class SpellSmokeGameTests {
 		// Vague 8 (équipe T)
 		"thunder_dragon", "spectral_colossus", "titan_drill", "stolen_moon",
 		// Vague 10 (équipe T)
-		"ward");
+		"ward",
+		// Vague 14 (équipe T)
+		"mana_bulwark");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -214,7 +216,12 @@ public class SpellSmokeGameTests {
 			helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(new net.minecraft.world.item.ItemStack(item))
 				== com.tsukanix.arcanum.spell.SpellTiers.charges(tier), "Lancements du bâton " + path + " ≠ ceux de son tier");
 		}
-		var stack = new net.minecraft.world.item.ItemStack(com.tsukanix.arcanum.item.ModItems.spellStaffs().get(0));
+		// Vague 14 : un bâton de tier 1 ne s'use jamais.
+		var free = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Arcanum.id("ember_staff")));
+		for (int i = 0; i < 50; i++) {
+			helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.consume(free), "Un bâton de tier 1 doit se lancer sans limite");
+		}
+		var stack = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Arcanum.id("starfall_staff")));
 		int full = com.tsukanix.arcanum.item.StaffCharges.max(stack);
 		helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(stack) == full, "Un bâton neuf doit être plein");
 		for (int i = 0; i < full; i++) {
@@ -278,6 +285,11 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX)
 	public void starSigils(GameTestHelper helper) {
 		run(helper, "star_sigils", -1, 30);
+	}
+
+	@GameTest(maxTicks = 200)
+	public void manaBulwark(GameTestHelper helper) {
+		run(helper, "mana_bulwark", -1, 30);
 	}
 
 	@GameTest(maxTicks = MAX)

@@ -75,6 +75,8 @@ public final class Spells {
 	public static final Spell STOLEN_MOON = SpellRegistry.register(new StolenMoonSpell());
 	// Vague 10 : la bulle de protection
 	public static final Spell WARD = SpellRegistry.register(new WardSpell());
+	// Vague 14 : Rempart de mana (tier 1, défense qui coûte de la mana en continu)
+	public static final Spell MANA_BULWARK = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell());
 
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());

@@ -526,79 +526,148 @@ public class StolenMoonSpell extends Spell {
 	 * les blocs à inventaire et les blocs incassables restent.
 	 */
 	static final class IceSheet implements BulkEdits.Job {
-		private static int[] order;
+		/** Vague 14 (demande de Tsukanix) : la glace couvre 1000 blocs de rayon autour de l'impact. */
+		static final int ICE_RADIUS = 1000;
+		/**
+		 * Les tronçons qui se chargent dans le disque pendant ce temps après l'impact (on s'en approche) gèlent à leur
+		 * tour : au-delà de la distance d'affichage, le monde n'est pas chargé au moment du sort.
+		 */
+		static final long LINGER_TICKS = 20L * 60 * 10;
+		/** Écart de hauteur toléré avec l'impact : sur 1000 blocs, collines et vallées gèlent aussi. */
+		static final int ICE_REACH_Y = 96;
+
+		private static final java.util.List<IceSheet> SHEETS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+		static {
+			net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register((lvl, chunk, generated) -> {
+				for (IceSheet sheet : SHEETS) {
+					if (sheet.level == lvl) {
+						sheet.chunkLoaded(chunk.getPos().x(), chunk.getPos().z());
+					}
+				}
+			});
+		}
+
 		private final BulkEdits.Writer writer;
 		private final ServerLevel level;
 		private final BlockPos center;
 		private final BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+		private final long expires;
+		/** Tronçons chargés après coup, à geler (on ne touche pas au monde pendant l'événement de chargement). */
+		private final java.util.concurrent.ConcurrentLinkedQueue<Long> loaded = new java.util.concurrent.ConcurrentLinkedQueue<>();
+		/** Anneau en cours (cellules à la distance k, arrondie à l'entier inférieur) et position dans l'anneau. */
+		private int ring;
+		private int[] ringCells = new int[0];
+		private int ringCount;
 		private int index;
 
 		IceSheet(ServerPlayer caster, BlockPos center) {
 			this.writer = new BulkEdits.Writer(caster);
 			this.level = caster.level();
 			this.center = center;
+			this.expires = level.getGameTime() + LINGER_TICKS;
+			fillRing();
+			SHEETS.add(this);
 		}
 
-		/** Les colonnes du disque, rangées de la plus proche à la plus lointaine (dx, dz tassés dans un int). */
-		private static synchronized int[] order() {
-			if (order == null) {
-				List<int[]> cols = new ArrayList<>();
-				for (int dx = -RADIUS; dx <= RADIUS; dx++) {
-					for (int dz = -RADIUS; dz <= RADIUS; dz++) {
-						int d2 = dx * dx + dz * dz;
-						if (d2 <= RADIUS * RADIUS) {
-							cols.add(new int[] { d2, dx, dz });
+		/** Cellules (dx, dz) dont la distance au centre est entre ring et ring + 1, calculées anneau par anneau. */
+		private void fillRing() {
+			int k = ring;
+			int max = (int) (2 * Math.PI * (k + 1) * 2) + 16;
+			if (ringCells.length < max * 2) {
+				ringCells = new int[max * 2];
+			}
+			ringCount = 0;
+			long lo = (long) k * k;
+			long hi = (long) (k + 1) * (k + 1);
+			for (int dx = -(k + 1); dx <= k + 1; dx++) {
+				for (int dz = -(k + 1); dz <= k + 1; dz++) {
+					long d2 = (long) dx * dx + (long) dz * dz;
+					if (d2 >= lo && d2 < hi) {
+						if (ringCount * 2 + 2 > ringCells.length) {
+							ringCells = java.util.Arrays.copyOf(ringCells, ringCells.length * 2);
 						}
+						ringCells[ringCount * 2] = dx;
+						ringCells[ringCount * 2 + 1] = dz;
+						ringCount++;
 					}
 				}
-				cols.sort((a, b) -> Integer.compare(a[0], b[0]));
-				order = new int[cols.size()];
-				for (int i = 0; i < cols.size(); i++) {
-					order[i] = ((cols.get(i)[1] + 512) << 10) | (cols.get(i)[2] + 512);
-				}
 			}
-			return order;
+			index = 0;
 		}
 
 		/** Rayon déjà gelé (blocs). */
 		double radius() {
-			int[] o = order();
-			if (index >= o.length) {
-				return RADIUS;
-			}
-			int dx = (o[index] >> 10) - 512;
-			int dz = (o[index] & 1023) - 512;
-			return Math.sqrt(dx * dx + dz * dz);
+			return Math.min(ring, ICE_RADIUS);
 		}
 
 		boolean done() {
-			return index >= order().length;
+			return ring > ICE_RADIUS;
+		}
+
+		private void chunkLoaded(int cx, int cz) {
+			double nx = Math.max(Math.abs((cx << 4) + 8 - center.getX()) - 12, 0);
+			double nz = Math.max(Math.abs((cz << 4) + 8 - center.getZ()) - 12, 0);
+			if (nx * nx + nz * nz <= (double) ICE_RADIUS * ICE_RADIUS && level.getGameTime() < expires) {
+				loaded.add(net.minecraft.world.level.ChunkPos.pack(cx, cz));
+			}
 		}
 
 		@Override
 		public boolean step(long deadline) {
-			int[] o = order();
-			while (index < o.length) {
-				int x = center.getX() + (o[index] >> 10) - 512;
-				int z = center.getZ() + (o[index] & 1023) - 512;
+			int n = 0;
+			while (!done()) {
+				if (index >= ringCount) {
+					ring++;
+					if (done()) {
+						break;
+					}
+					fillRing();
+					continue;
+				}
+				int x = center.getX() + ringCells[index * 2];
+				int z = center.getZ() + ringCells[index * 2 + 1];
 				index++;
 				if (writer.allowed(x, z)) {
 					freezeColumn(x, z);
 				}
-				if ((index & 15) == 0 && System.nanoTime() >= deadline) {
-					return index >= o.length;
+				if ((++n & 15) == 0 && System.nanoTime() >= deadline) {
+					return false;
 				}
 			}
+			Long key;
+			while ((key = loaded.poll()) != null) {
+				int cx = net.minecraft.world.level.ChunkPos.getX(key);
+				int cz = net.minecraft.world.level.ChunkPos.getZ(key);
+				writer.forget(cx, cz);
+				for (int lx = 0; lx < 16; lx++) {
+					for (int lz = 0; lz < 16; lz++) {
+						int x = (cx << 4) + lx;
+						int z = (cz << 4) + lz;
+						long dx = x - center.getX();
+						long dz = z - center.getZ();
+						if (dx * dx + dz * dz <= (long) ICE_RADIUS * ICE_RADIUS && writer.allowed(x, z)) {
+							freezeColumn(x, z);
+						}
+					}
+				}
+				if (System.nanoTime() >= deadline) {
+					return false;
+				}
+			}
+			if (level.getGameTime() < expires && !level.getServer().isStopped()) {
+				return false; // reste à l'écoute des tronçons qui se chargent
+			}
+			SHEETS.remove(this);
 			return true;
 		}
-
 		private void freezeColumn(int x, int z) {
 			LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
 			if (chunk == null) {
 				return;
 			}
 			int top = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
-			if (Math.abs(top - center.getY()) > REACH_Y) {
+			if (Math.abs(top - center.getY()) > ICE_REACH_Y) {
 				return; // trop loin au-dessus ou au-dessous de l'impact (lune jetée en l'air, falaise lointaine)
 			}
 			int surface = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);

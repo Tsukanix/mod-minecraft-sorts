@@ -1101,12 +1101,14 @@ def main():
         "use_expansion_hack": False,
     })
     ecrire_json(f"data/{NS}/worldgen/structure_set/medieval_cities.json", {
-        "placement": {"type": "minecraft:random_spread", "salt": 41813371, "separation": 14, "spacing": 36},
+        # Vague 14 (Tsukanix) : métropole = grappe de ~40 cités (CityClusterPlacement.java), ~50 fois la surface d'une cité.
+        "placement": {"type": "arcanum:city_cluster", "salt": 41813371, "cell": 200, "radius": 52, "step": 15},
         "structures": [{"structure": f"{NS}:medieval_city", "weight": 1}],
     })
     ecrire_json(f"data/{NS}/tags/worldgen/biome/has_structure/medieval_city.json", {
         "values": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:savanna",
-                   "minecraft:snowy_plains"]})
+                   "minecraft:snowy_plains", "minecraft:forest", "minecraft:flower_forest",
+                   "minecraft:birch_forest", "minecraft:savanna_plateau"]})
     melanger_relief(args.vanilla)
     ecrire_json("pack.mcmeta", {"pack": {
         "description": {"translate": "pack.arcanum.medieval_realm.description",

@@ -120,6 +120,12 @@ public final class BulkEdits {
 			return g == 1;
 		}
 
+		/** Oublie la réponse de {@link #allowed} pour ce tronçon (il vient de se charger). */
+		public void forget(int chunkX, int chunkZ) {
+			gate.remove(ChunkPos.pack(chunkX, chunkZ));
+			chunkKey = Long.MIN_VALUE;
+		}
+
 		/** Bloc lu directement dans le chunk (chargé : vérifier {@link #allowed} d'abord). */
 		public BlockState get(BlockPos pos) {
 			long key = ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4);

@@ -38,9 +38,10 @@ public abstract class LivingEntityMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float arcanum$moonFury(float damage, ServerLevel level, DamageSource source) {
 		if (source.getEntity() instanceof LivingEntity attacker && attacker != (Object) this && attacker.hasEffect(ArcanumEffects.MOON_STRIDE)) {
-			return damage * 2F;
+			damage *= 2F;
 		}
-		return damage;
+		// Vague 14 : Rempart de mana (60 % absorbés, coup mortel évité contre de la mana).
+		return com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb((LivingEntity) (Object) this, source, damage);
 	}
 
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)

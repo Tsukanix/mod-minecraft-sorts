@@ -47,6 +47,11 @@ public final class StaffCharges {
 		return Math.max(0, spell.stats().cooldownTicks());
 	}
 
+	/** Vague 14 : bâton d'un sort de tier 1, lancements illimités. */
+	public static boolean unlimited(ItemStack stack) {
+		return stack.getItem() instanceof SpellStaffItem s && com.tsukanix.arcanum.spell.SpellTiers.unlimited(com.tsukanix.arcanum.spell.SpellTiers.of(s.spell()));
+	}
+
 	public static int left(ItemStack stack) {
 		return stack.getOrDefault(LEFT, 0);
 	}
@@ -57,6 +62,9 @@ public final class StaffCharges {
 
 	/** Retire un lancement ; retourne false si le bâton était déjà vide. */
 	public static boolean consume(ItemStack stack) {
+		if (unlimited(stack)) {
+			return true;
+		}
 		int left = left(stack);
 		if (left <= 0) {
 			return false;

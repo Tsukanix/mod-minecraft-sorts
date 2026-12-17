@@ -32,7 +32,7 @@ public class GameplayGameTests {
 	public void rechargeTable(GameTestHelper helper) {
 		helper.setBlock(1, 1, 1, RechargeTable.BLOCK);
 		var table = (RechargeTable.TableEntity) helper.getBlockEntity(new BlockPos(1, 1, 1), RechargeTable.TableEntity.class);
-		ItemStack stack = new ItemStack(staff("ember"));
+		ItemStack stack = new ItemStack(staff("starfall")); // tier 2 (le tier 1 est illimité, vague 14)
 		while (StaffCharges.consume(stack)) {
 			// vider le bâton
 		}
@@ -40,13 +40,38 @@ public class GameplayGameTests {
 		table.setItem(1, new ItemStack(Items.AMETHYST_SHARD, 1));
 		table.setChanged();
 		helper.assertTrue(StaffCharges.left(stack) == 0, "Pas assez d'ingrédients : le bâton ne doit pas être rechargé");
-		table.setItem(2, new ItemStack(Items.AMETHYST_SHARD, 3));
-		table.setItem(3, new ItemStack(Items.LAPIS_LAZULI, 2));
+		// Tier 2 : 4 améthystes, 4 poudres lumineuses, 1 lingot d'or.
+		table.setItem(2, new ItemStack(Items.AMETHYST_SHARD, 5));
+		table.setItem(3, new ItemStack(Items.GLOWSTONE_DUST, 4));
+		table.setItem(4, new ItemStack(Items.GOLD_INGOT, 1));
 		table.setChanged();
 		helper.assertTrue(StaffCharges.left(stack) == StaffCharges.max(stack), "Le bâton doit être rechargé à plein");
 		int shards = table.getItem(1).getCount() + table.getItem(2).getCount();
-		helper.assertTrue(shards == 2 && table.getItem(3).isEmpty(), "Ingrédients mal consommés (améthyste restante : " + shards + ")");
+		helper.assertTrue(shards == 2 && table.getItem(3).isEmpty() && table.getItem(4).isEmpty(),
+			"Ingrédients mal consommés (améthyste restante : " + shards + ")");
 		helper.succeed();
+	}
+
+	/** Rempart de mana : 60 % des dégâts absorbés, et un coup mortel (Soleil volé : 1000) laisse à un demi-cœur. */
+	@GameTest(maxTicks = 40)
+	public void manaBulwark(GameTestHelper helper) {
+		ServerPlayer player = GameTestSupport.player(helper);
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		com.tsukanix.arcanum.mana.Mana.setInfinite(player, false);
+		com.tsukanix.arcanum.mana.Mana.set(player, 100);
+		helper.assertTrue(SpellCaster.press(player, Spells.MANA_BULWARK, p -> true), "Le Rempart de mana doit se lancer");
+		helper.runAfterDelay(3, () -> {
+			var magic = helper.getLevel().damageSources().magic();
+			helper.assertTrue(com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb(player, magic, 10F) == 4F, "Le rempart doit laisser passer 40 %");
+			// (Le joueur de test est protégé 3 s après son arrivée : on vérifie le calcul du rempart directement.)
+			player.setHealth(20F);
+			float taken = com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb(player, magic, 1000F);
+			helper.assertTrue(taken == 19F, "Coup mortel : il doit rester un demi-cœur (dégâts reçus " + taken + ")");
+			helper.assertTrue(com.tsukanix.arcanum.mana.Mana.get(player).current() <= 80.5F, "Le sauvetage doit coûter 20 mana");
+			SpellCaster.release(player, false);
+			GameTestSupport.remove(helper, player);
+			helper.succeed();
+		});
 	}
 
 	/** Le sanctuaire se construit et son coffre contient de 1 à 4 bâtons de sort ; les tiers 3 et 4 sont rares. */
@@ -104,6 +129,22 @@ public class GameplayGameTests {
 		helper.assertTrue(player.getDeltaMovement().y == 0, "Pendant le temps de recharge, pas de second saut");
 		helper.assertFalse(player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 10), "Pas de dégâts de chute avec l'armure");
 		GameTestSupport.remove(helper, player);
+		helper.succeed();
+	}
+
+	/** Métropole du Royaume médiéval : une case contient une grappe d'environ 40 quartiers (≈ 50 cités en surface). */
+	@GameTest(maxTicks = 20)
+	public void cityCluster(GameTestHelper helper) {
+		var p = new com.tsukanix.arcanum.world.CityClusterPlacement(200, 52, 15, 41813371);
+		int n = 0;
+		for (int x = 0; x < 200; x++) {
+			for (int z = 0; z < 200; z++) {
+				if (p.isCityChunk(1234L, x, z)) {
+					n++;
+				}
+			}
+		}
+		helper.assertTrue(n >= 30 && n <= 50, n + " quartiers dans la métropole (attendu : 30 à 50)");
 		helper.succeed();
 	}
 }

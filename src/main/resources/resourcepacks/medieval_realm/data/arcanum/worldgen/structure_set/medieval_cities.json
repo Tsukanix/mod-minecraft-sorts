@@ -1,9 +1,10 @@
 {
   "placement": {
-    "type": "minecraft:random_spread",
+    "type": "arcanum:city_cluster",
+    "cell": 200,
+    "radius": 52,
     "salt": 41813371,
-    "separation": 14,
-    "spacing": 36
+    "step": 15
   },
   "structures": [
     {

@@ -110,7 +110,7 @@ public final class RechargeTable {
 				staff = s;
 			}
 		}
-		if (staff.isEmpty() || StaffCharges.left(staff) >= StaffCharges.max(staff)) {
+		if (staff.isEmpty() || StaffCharges.unlimited(staff) || StaffCharges.left(staff) >= StaffCharges.max(staff)) {
 			return false;
 		}
 		List<Need> list = needs(SpellTiers.of(((SpellStaffItem) staff.getItem()).spell()));

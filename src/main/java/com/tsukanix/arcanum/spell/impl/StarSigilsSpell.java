@@ -30,8 +30,12 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Sceaux stellaires (docs/DESIGN-SORTS.md §7.3, n° 16) — CHARGE. Inspiré de « Constellation ».
  * Pendant le maintien, un cercle de lumière apparaît autour du lanceur toutes les 12 ticks (5 au plus).
- * Au relâchement, chaque cercle tire une étoile à tête chercheuse (5 dégâts) vers la créature hostile ou le joueur
- * le plus proche du réticule (portée 32). Sans cible, elles partent tout droit.
+ * Au relâchement, les cercles tirent une rafale d'étoiles à tête chercheuse (5 dégâts chacune) vers la créature hostile
+ * ou le joueur le plus proche du réticule. Sans cible, elles partent tout droit.
+ *
+ * <p>Vague 14 (demande de Tsukanix) : {@link #STARS_PER_SIGIL} étoiles par cercle, soit <b>100 à pleine charge</b>, tirées
+ * l'une après l'autre pendant {@link #BURST_TICKS} ticks (3,5 s) ; portée de visée et de vol : <b>200 blocs</b>. Si la cible
+ * meurt, les étoiles suivantes en cherchent une autre.
  *
  * <p>Mana : 6 par cercle, modélisé en CHARGE de 0 à 30 sur 60 ticks (charge 0,2 = 1 cercle = 6 mana).
  * Les étoiles sont simulées par le sort (keepAlive + onTick), sans entité.
@@ -39,12 +43,16 @@ import net.minecraft.world.phys.Vec3;
 public class StarSigilsSpell extends Spell {
 	static final int TICKS_PER_SIGIL = 12;
 	static final int MAX_SIGILS = 5;
-	private static final SpellStats STATS = SpellStats.charge(0, 6 * MAX_SIGILS, TICKS_PER_SIGIL * MAX_SIGILS, TICKS_PER_SIGIL, 120, 32);
+	static final int STARS_PER_SIGIL = 20;
+	static final int BURST_TICKS = 70;
+	static final double RANGE = 200;
+	private static final SpellStats STATS = SpellStats.charge(0, 6 * MAX_SIGILS, TICKS_PER_SIGIL * MAX_SIGILS, TICKS_PER_SIGIL, 120, RANGE);
 	static final float DAMAGE = 5F;
-	static final double SPEED = 1.1;
+	/** Vitesse en blocs par tick : 200 blocs en moins de 3 s. */
+	static final double SPEED = 3.5;
 	/** Virage maximal par tick (fraction de la vitesse) : assez pour suivre une cible qui court, pas pour tourner sur place. */
 	static final double TURN = 0.35;
-	static final int MAX_FLIGHT_TICKS = 70;
+	static final int MAX_FLIGHT_TICKS = (int) (RANGE / SPEED) + 20;
 	/** Écart maximal avec le réticule pour choisir une cible (degrés). */
 	static final double AIM_CONE_DEG = 30;
 
@@ -65,6 +73,7 @@ public class StarSigilsSpell extends Spell {
 	private static final class Star {
 		Vec3 pos;
 		Vec3 vel;
+		int sigil;
 		int delay;
 		int age;
 		boolean done;
@@ -160,13 +169,12 @@ public class StarSigilsSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		s.target = findTarget(ctx);
 		Vec3 look = caster.getLookAngle().normalize();
-		for (int i = 0; i < s.sigils.size(); i++) {
-			MagicCircle c = s.sigils.get(i);
+		int count = s.sigils.size() * STARS_PER_SIGIL;
+		for (int k = 0; k < count; k++) {
 			Star star = new Star();
-			star.pos = c == null || c.isRemoved() ? sigilPos(caster, i) : c.center();
-			// Départ en éventail, puis les étoiles se rabattent sur la cible.
-			star.vel = look.add(star.pos.subtract(caster.getEyePosition()).normalize().scale(0.6)).normalize().scale(SPEED);
-			star.delay = i * 2;
+			star.sigil = k % Math.max(1, s.sigils.size());
+			// Rafale : les étoiles partent l'une après l'autre, tour à tour de chaque cercle, sur 3,5 s.
+			star.delay = k * BURST_TICKS / Math.max(1, count);
 			s.stars.add(star);
 		}
 		if (s.stars.isEmpty()) {
@@ -223,13 +231,27 @@ public class StarSigilsSpell extends Spell {
 				star.delay--;
 				continue;
 			}
-			if (i < s.sigils.size()) {
-				MagicCircle c = s.sigils.get(i);
-				if (c != null && !c.isRemoved() && star.age == 0) {
-					c.flash().close(6);
+			if (star.pos == null) {
+				MagicCircle c = star.sigil < s.sigils.size() ? s.sigils.get(star.sigil) : null;
+				star.pos = c == null || c.isRemoved() ? sigilPos(caster, star.sigil) : c.center();
+				Vec3 look = caster.getLookAngle().normalize();
+				// Départ en éventail, puis les étoiles se rabattent sur la cible.
+				star.vel = look.add(star.pos.subtract(caster.getEyePosition()).normalize().scale(0.6)).normalize().scale(SPEED);
+				if (c != null && !c.isRemoved()) {
+					c.moveTo(sigilPos(caster, star.sigil)).flash();
 				}
-				if (star.age == 0) {
-					SpellFx.sound(level, star.pos, "entity.firework_rocket.launch", 0.7F, 1.4F + i * 0.1F);
+				if (i % 3 == 0) {
+					SpellFx.sound(level, star.pos, "entity.firework_rocket.launch", 0.5F, 1.4F + star.sigil * 0.1F);
+				}
+				if (s.target == null || !s.target.isAlive() || s.target.isRemoved()) {
+					s.target = findTarget(ctx);
+				}
+			}
+			if (star.age == 0 && i == s.stars.size() - 1) {
+				for (MagicCircle c : s.sigils) {
+					if (c != null && !c.isRemoved()) {
+						c.close(8); // dernière étoile partie : les cercles s'éteignent
+					}
 				}
 			}
 			if (s.target != null && s.target.isAlive() && !s.target.isRemoved() && ctx.canAffect(s.target)) {
@@ -250,13 +272,13 @@ public class StarSigilsSpell extends Spell {
 			Vec3 end = blockHit.getType() == HitResult.Type.MISS ? next : blockHit.getLocation();
 			LivingEntity hit = SpellFx.firstEntityOnLine(ctx, star.pos, end, 0.4);
 
-			ParticleShapes.line(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 0.7F), star.pos, end, 0.45);
+			// 100 étoiles à la fois : traînée plus espacée pour ne pas noyer le client sous les particules.
+			ParticleShapes.line(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 0.7F), star.pos, end, 1.2);
 			level.sendParticles(SpellColors.dust(0xFFFFFF, 1.1F), end.x, end.y, end.z, 1, 0, 0, 0, 0);
-			level.sendParticles(SoftParticles.END_ROD, star.pos.x, star.pos.y, star.pos.z, 1, 0.05, 0.05, 0.05, 0.0);
 
 			if (hit != null) {
 				ctx.damage(hit, DAMAGE);
-				hit.setInvulnerableTime(0); // les 5 étoiles doivent toutes toucher
+				hit.setInvulnerableTime(0); // toutes les étoiles doivent toucher
 				burst(ctx, hit.getBoundingBox().getCenter(), null);
 				star.done = true;
 			} else if (blockHit.getType() != HitResult.Type.MISS) {

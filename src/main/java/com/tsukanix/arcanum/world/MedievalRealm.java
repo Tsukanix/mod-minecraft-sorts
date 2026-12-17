@@ -24,6 +24,7 @@ public final class MedievalRealm {
 	}
 
 	public static void init() {
+		CityClusterPlacement.init(); // vague 14 : métropole en grappe de cités
 		boolean ok = ResourceLoader.registerBuiltinPack(PACK_ID,
 				FabricLoader.getInstance().getModContainer(Arcanum.MOD_ID).orElseThrow(),
 				Component.translatable("pack.arcanum.medieval_realm"), PackActivationType.NORMAL);
