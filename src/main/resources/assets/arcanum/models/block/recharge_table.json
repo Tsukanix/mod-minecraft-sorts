@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "arcanum:block/recharge_table_top",
+    "side": "arcanum:block/recharge_table_side"
+  }
+}

@@ -49,6 +49,10 @@ public final class ModItems {
 			SPELL_STAFFS.add(Registry.register(BuiltInRegistries.ITEM, key, new SpellStaffItem(spell, properties)));
 		}
 
+		com.tsukanix.arcanum.gear.ArchmageArmor.registerItems(); // vague 13
+		com.tsukanix.arcanum.block.RechargeTable.init(); // vague 13
+		com.tsukanix.arcanum.arena.Colosseum.registerItems(); // vague 13 : bâtons vierges
+
 		ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Arcanum.id("arcanum"));
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tab, FabricCreativeModeTab.builder()
 			.title(Component.translatable("itemGroup.arcanum"))
@@ -56,6 +60,9 @@ public final class ModItems {
 			.displayItems((parameters, output) -> {
 				output.accept(STAFF);
 				SPELL_STAFFS.forEach(output::accept);
+				com.tsukanix.arcanum.gear.ArchmageArmor.items().forEach(output::accept);
+				output.accept(com.tsukanix.arcanum.block.RechargeTable.ITEM);
+				com.tsukanix.arcanum.arena.Colosseum.items().forEach(output::accept);
 			})
 			.build());
 	}

@@ -45,6 +45,11 @@ public abstract class LivingEntityMixin {
 
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
 	private void arcanum$ward(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
+		// Vague 13 : armure d'archimage complète = pas de dégâts de chute (saut et esquive de 50 blocs).
+		if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && com.tsukanix.arcanum.gear.ArchmageArmor.wearsFullSet((LivingEntity) (Object) this)) {
+			cir.setReturnValue(false);
+			return;
+		}
 		if (Wards.shields((LivingEntity) (Object) this, source)) {
 			cir.setReturnValue(false);
 		}

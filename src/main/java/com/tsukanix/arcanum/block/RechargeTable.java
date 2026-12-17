@@ -1,0 +1,209 @@
+package com.tsukanix.arcanum.block;
+
+import java.util.List;
+import java.util.Set;
+
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.item.SpellStaffItem;
+import com.tsukanix.arcanum.item.StaffCharges;
+import com.tsukanix.arcanum.particle.SoftParticles;
+import com.tsukanix.arcanum.spell.SpellTiers;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * Vague 13 : table de rechargement (docs/PROMPT-EQUILIBRAGE.md §2).
+ *
+ * <p>Un bloc à 9 cases (l'écran 3 × 3 du distributeur de Minecraft). On y pose un bâton de sort et les ingrédients de son
+ * tier (8 sortes d'objets au plus) : dès que tout y est, les ingrédients sont consommés et le bâton est <b>rechargé à
+ * plein</b>. Recharge totale et illimitée (décision de la vague 13, notée dans le journal du prompt). La recette de la
+ * table elle-même : 1 catalyseur de sculk, 4 étoiles du Nether, 1 totem d'immortalité.
+ */
+public final class RechargeTable {
+	/** Un ingrédient : un objet et sa quantité. */
+	public record Need(Item item, int count) {
+	}
+
+	/** Ingrédients de recharge par tier (index 1 à 4). */
+	private static List<List<Need>> needs;
+
+	public static Block BLOCK;
+	public static Item ITEM;
+	public static BlockEntityType<TableEntity> ENTITY;
+
+	private RechargeTable() {
+	}
+
+	public static void init() {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id("recharge_table"));
+		BLOCK = Registry.register(BuiltInRegistries.BLOCK, key, new TableBlock(BlockBehaviour.Properties.of().setId(key)
+			.mapColor(MapColor.COLOR_PURPLE).strength(5.0F, 1200.0F).requiresCorrectToolForDrops().sound(net.minecraft.world.level.block.sounds.BlockSoundSets.AMETHYST_BLOCK)
+			.lightLevel(state -> 7)));
+		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, Arcanum.id("recharge_table"));
+		ITEM = Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(BLOCK, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+		ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Arcanum.id("recharge_table"),
+			new BlockEntityType<>(TableEntity::new, Set.of(BLOCK)));
+		needs = List.of(List.of(),
+			List.of(new Need(Items.AMETHYST_SHARD, 2), new Need(Items.LAPIS_LAZULI, 2)),
+			List.of(new Need(Items.AMETHYST_SHARD, 4), new Need(Items.GLOWSTONE_DUST, 4), new Need(Items.GOLD_INGOT, 1)),
+			List.of(new Need(Items.DIAMOND, 2), new Need(Items.ENDER_PEARL, 4), new Need(Items.BLAZE_POWDER, 4), new Need(Items.AMETHYST_BLOCK, 1)),
+			List.of(new Need(Items.NETHER_STAR, 1), new Need(Items.ECHO_SHARD, 2), new Need(Items.DIAMOND, 4), new Need(Items.ENDER_PEARL, 4),
+				new Need(Items.AMETHYST_BLOCK, 2)));
+	}
+
+	/** Ingrédients pour recharger un bâton de ce tier. */
+	public static List<Need> needs(int tier) {
+		return tier >= SpellTiers.MIN && tier <= SpellTiers.MAX ? needs.get(tier) : List.of();
+	}
+
+	/** « 2 × Éclat d'améthyste, 2 × Lapis-lazuli » (info-bulle des bâtons). */
+	public static Component describe(int tier) {
+		MutableComponent text = Component.empty();
+		List<Need> list = needs(tier);
+		for (int i = 0; i < list.size(); i++) {
+			if (i > 0) {
+				text.append(", ");
+			}
+			text.append(list.get(i).count() + " × ").append(new ItemStack(list.get(i).item()).getHoverName());
+		}
+		return text;
+	}
+
+	/**
+	 * Recharge si la table contient un seul bâton de sort pas plein et tous ses ingrédients. Retourne vrai si c'est fait.
+	 * Public pour les tests.
+	 */
+	public static boolean tryRecharge(TableEntity table) {
+		ItemStack staff = ItemStack.EMPTY;
+		for (int i = 0; i < table.getContainerSize(); i++) {
+			ItemStack s = table.getItem(i);
+			if (s.getItem() instanceof SpellStaffItem) {
+				if (!staff.isEmpty()) {
+					return false; // un seul bâton à la fois
+				}
+				staff = s;
+			}
+		}
+		if (staff.isEmpty() || StaffCharges.left(staff) >= StaffCharges.max(staff)) {
+			return false;
+		}
+		List<Need> list = needs(SpellTiers.of(((SpellStaffItem) staff.getItem()).spell()));
+		if (list.isEmpty()) {
+			return false;
+		}
+		for (Need need : list) {
+			if (count(table, need.item()) < need.count()) {
+				return false;
+			}
+		}
+		for (Need need : list) {
+			int left = need.count();
+			for (int i = 0; i < table.getContainerSize() && left > 0; i++) {
+				ItemStack s = table.getItem(i);
+				if (s.is(need.item())) {
+					int take = Math.min(left, s.getCount());
+					s.shrink(take);
+					left -= take;
+				}
+			}
+		}
+		StaffCharges.refill(staff);
+		if (table.getLevel() instanceof ServerLevel level) {
+			BlockPos p = table.getBlockPos();
+			level.sendParticles(SoftParticles.ENCHANT, p.getX() + 0.5, p.getY() + 1.2, p.getZ() + 0.5, 40, 0.3, 0.4, 0.3, 0.6);
+			level.sendParticles(SoftParticles.END_ROD, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, 16, 0.2, 0.3, 0.2, 0.08);
+			level.playSound(null, p, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 1.2F);
+			level.playSound(null, p, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
+		}
+		return true;
+	}
+
+	private static int count(TableEntity table, Item item) {
+		int n = 0;
+		for (int i = 0; i < table.getContainerSize(); i++) {
+			ItemStack s = table.getItem(i);
+			if (s.is(item)) {
+				n += s.getCount();
+			}
+		}
+		return n;
+	}
+
+	/** Le bloc : clic droit = ouvre la table (écran 3 × 3). */
+	public static final class TableBlock extends BaseEntityBlock {
+		TableBlock(BlockBehaviour.Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+			return new TableEntity(pos, state);
+		}
+
+		@Override
+		protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+			if (!level.isClientSide() && level.getBlockEntity(pos) instanceof TableEntity table) {
+				player.openMenu(table);
+			}
+			return InteractionResult.SUCCESS;
+		}
+
+		@Override
+		protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+			Containers.updateNeighboursAfterDestroy(state, level, pos);
+		}
+	}
+
+	/** Contenu de la table : 9 cases, comme un distributeur ; recharge dès que le contenu change. */
+	public static final class TableEntity extends DispenserBlockEntity {
+		private boolean recharging;
+
+		public TableEntity(BlockPos pos, BlockState state) {
+			super(ENTITY, pos, state);
+		}
+
+		@Override
+		protected Component getDefaultName() {
+			return Component.translatable("block.arcanum.recharge_table");
+		}
+
+		@Override
+		public void setChanged() {
+			super.setChanged();
+			if (!recharging && level != null && !level.isClientSide()) {
+				recharging = true;
+				try {
+					tryRecharge(this);
+				} finally {
+					recharging = false;
+				}
+			}
+		}
+	}
+}

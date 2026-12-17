@@ -8,7 +8,17 @@
 
 ---
 
-## 0. Où on en est (vague 11, déjà dans le mod)
+## 0. Où on en est
+
+> **Vague 13 (17 décembre 2026) : la phase a démarré.** Déjà dans le mod :
+> - **Tiers** dans `spell/SpellTiers.java` (seul endroit), lancements par tier 20 / 14 / 8 / 3 ;
+> - **table de rechargement** (`block/RechargeTable.java`) ;
+> - **sanctuaires** (`world/Sanctuary.java`) ;
+> - **bâtons vierges du Colisée** et `/arcanum colisee start|stop|kit` (`arena/`).
+>
+> Il reste : le banc d'essai chiffré, et la **carte** du Colisée (Thom la cherche). Il manque aussi le score, la réapparition et la fin de partie. Les tableaux ci-dessous décrivent l'état d'origine (vague 11) ; le journal (§8) dit ce qui a été décidé.
+
+### État à la vague 11
 
 | Élément | État | Fichiers |
 |---|---|---|
@@ -115,8 +125,13 @@ Classement de départ selon la puissance actuelle (dégâts, zone, destruction, 
 |---|---|
 | **1 : de base** | Braise (`ember`), Frimas (`rime`), Bourrasque (`gust`), Floraison (`bloom`), Piqué (`plunge`), Tir écarlate (`scarlet_shot`), Apogée (`apogee`) |
 | **2 : avancé** | Chute d'étoile (`starfall`), Lance-tonnerre (`thunder_lance`), Sceaux stellaires (`star_sigils`), Veilleurs (`watchers`), Amas (`amass`), Orbe abyssal (`abyss_orb`), Égide (`ward`) |
-| **3 : majeur** | Dôme des lames (`blade_dome`), Faille (`rift`), Stase (`stasis`), Cyclone (`cyclone`), Gueule du vide (`void_maw`), La piss à Mick (`golden_stream`), Colosse spectral (`spectral_colossus`) |
-| **4 : ultime** | Singularité (`singularity`), Cataclysme (`cataclysm`), Soleil volé (`stolen_sun`), Lune volée (`stolen_moon`), Annihilation (`annihilation`), Dragon-Tonnerre (`thunder_dragon`), Foreuse titan (`titan_drill`) |
+| **3 : majeur** | Dôme des lames (`blade_dome`), Faille (`rift`), Stase (`stasis`), Cyclone (`cyclone`), Gueule du vide (`void_maw`), La piss à Mick (`golden_stream`), Dragon-Tonnerre (`thunder_dragon`) |
+| **4 : ultime** | Singularité (`singularity`), Soleil volé (`stolen_sun`), Lune volée (`stolen_moon`), Annihilation (`annihilation`), Colosse spectral (`spectral_colossus`), Foreuse titan (`titan_drill`) |
+
+*Vague 13 : classement appliqué dans `SpellTiers`.*
+- Dragon-Tonnerre passe en tier 3 : une ligne de 20 blocs, 45 dégâts au plus.
+- Colosse spectral passe en tier 4 : 30 s, 50 par coup, et une garde.
+- Cataclysme n'existe pas comme sort : il est retiré.
 
 - Le tier doit vivre **à un seul endroit** du code, par exemple un champ dans `SpellStats` ou une table `SpellTiers`. Lancements, ingrédients de recharge, butin des structures et bâtons vierges de l'arène le liront tous.
 - Tout nouveau sort doit recevoir un tier dès sa création. Le test `SpellSmokeGameTests.spellStaffs` vérifie déjà que chaque sort a son bâton ; ajouter la même vérification pour le tier.
@@ -147,4 +162,8 @@ Chaque étape fait une PR à part, avec un gametest. On ne fusionne qu'avec une 
 | 2026-12-17 | Bâton par sort à la place des livres, bâton maître gardé ; 10 lancements par bâton pour tous les sorts en attendant le calibrage. | Tsukanix (demande), équipe T (mise en œuvre) |
 | 2026-12-17 | Recette de la table de rechargement : 1 catalyseur de sculk, 4 étoiles du Nether, 1 totem d'immortalité. | Tsukanix |
 | 2026-12-17 | Vague 12 : temps de recharge sur les bâtons de sort (pas sur le bâton maître), visibles dans la barre d'objets ; descriptions avec dégâts, défense, durée et recharge. Les temps sont ceux de `SpellStats.cooldownTicks()` (Égide : 30 s). | Tsukanix (demande), équipe T |
+| 2026-12-17 | **Vague 13, mise en place de la phase** : tiers selon zone d'effet et dégâts (`SpellTiers`) ; lancements 20 / 14 / 8 / 3. | Tsukanix (demande), équipe T |
+| 2026-12-17 | **Table de rechargement** : l'écran 3 × 3 du distributeur. On y pose le bâton et les ingrédients de son tier, et la recharge se fait dès que tout y est. Recharge totale et illimitée. Ingrédients par tier, dans `RechargeTable` (en Java pour l'instant, pas encore en JSON) : T1 2 améthystes + 2 lapis · T2 4 améthystes + 4 poudres lumineuses + 1 lingot d'or · T3 2 diamants + 4 perles de l'Ender + 4 poudres de blaze + 1 bloc d'améthyste · T4 1 étoile du Nether + 2 éclats d'écho + 4 diamants + 4 perles + 2 blocs d'améthyste. | équipe T |
+| 2026-12-17 | **Sanctuaire** : autel de 7 × 7 posé par le code à la génération d'un tronçon, à raison d'1 sur 450, sur sol sec. Il ne passe pas par le format des « features » JSON, qui a changé en 26.4. Son coffre contient de 1 à 4 bâtons pleins, tirés avec les poids T1 50 / T2 30 / T3 15 / T4 5. | équipe T |
+| 2026-12-17 | **Colisée** : la carte est trouvée par Thom. Les bâtons vierges `blank_staff_t1..t4` deviennent, au clic droit, le bâton dédié du sort choisi (choix définitif). `/arcanum colisee start [rayon]` téléporte les joueurs et donne le kit 4 / 3 / 2 / 1, avec vie et mana pleines. **Pas de protection des blocs dans l'arène** (décision de Tsukanix). | Tsukanix, équipe T |
 | 2026-12-17 | Idées de la phase suivante notées ici : table de rechargement (8 objets au plus), sanctuaire (1 à 4 sorts), Colisée (10 bâtons vierges, choix définitif, 4 tiers). Tiers et chiffres ci-dessus = **propositions** à valider. | Tsukanix (idées), équipe T (rédaction) |
