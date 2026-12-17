@@ -1,0 +1,52 @@
+package com.tsukanix.arcanum.network;
+
+import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.spell.Loadout;
+import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellCaster;
+
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Enregistre les paquets et traite côté serveur les entrées du bâton. */
+public final class ArcanumNetwork {
+	private ArcanumNetwork() {
+	}
+
+	public static boolean holdsStaff(ServerPlayer player) {
+		return player.getMainHandItem().is(ModItems.STAFF);
+	}
+
+	public static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(CastInputPayload.TYPE, CastInputPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SelectSpellPayload.TYPE, SelectSpellPayload.CODEC);
+
+		ServerPlayNetworking.registerGlobalReceiver(CastInputPayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			switch (payload.action()) {
+				case PRESS -> {
+					Spell spell = Loadout.of(player).selectedSpell();
+					if (spell != null && holdsStaff(player)) {
+						SpellCaster.press(player, spell, ArcanumNetwork::holdsStaff);
+					}
+				}
+				case RELEASE -> SpellCaster.release(player, false);
+				case CANCEL -> SpellCaster.release(player, true);
+				case SECONDARY -> SpellCaster.secondary(player);
+			}
+		});
+
+		ServerPlayNetworking.registerGlobalReceiver(SelectSpellPayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (!SpellCaster.isActive(player)) {
+				player.setAttached(Loadout.DATA, Loadout.of(player).select(payload.spellId()));
+			}
+		});
+
+		// v0.1 : l'équipement est recalculé à chaque connexion (tous les sorts connus).
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+			handler.player.setAttached(Loadout.DATA, Loadout.defaultLoadout()));
+	}
+}

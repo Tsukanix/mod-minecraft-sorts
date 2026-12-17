@@ -3,6 +3,7 @@ package com.tsukanix.arcanum.spell;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import com.tsukanix.arcanum.mana.Mana;
 
@@ -54,7 +55,7 @@ public final class SpellCaster {
 
 	/** Appui. Retourne false si le sort ne peut pas partir (sort déjà actif, cooldown, mana). */
 	public static boolean press(ServerPlayer player, Spell spell) {
-		return press(player, spell, false);
+		return press(player, spell, (Predicate<ServerPlayer>) null);
 	}
 
 	/**
@@ -62,6 +63,14 @@ public final class SpellCaster {
 	 *                       si le joueur arrête de l'utiliser sans relâcher (changement d'objet), le sort est annulé.
 	 */
 	public static boolean press(ServerPlayer player, Spell spell, boolean whileUsingItem) {
+		return press(player, spell, whileUsingItem ? ServerPlayer::isUsingItem : null);
+	}
+
+	/**
+	 * @param holdCondition condition pour que le maintien reste valide (ex. bâton en main). Si elle devient fausse
+	 *                      pendant le maintien, le sort est annulé. null = aucune.
+	 */
+	public static boolean press(ServerPlayer player, Spell spell, Predicate<ServerPlayer> holdCondition) {
 		if (isActive(player) || cooldownLeft(player, spell) > 0) {
 			return false;
 		}
@@ -76,7 +85,7 @@ public final class SpellCaster {
 		}
 
 		SpellContext ctx = new SpellContext(spell, player);
-		ctx.whileUsingItem = whileUsingItem;
+		ctx.holdCondition = holdCondition;
 		ACTIVE.put(player.getUUID(), ctx);
 		spell.onPress(ctx);
 
@@ -165,7 +174,7 @@ public final class SpellCaster {
 		SpellStats s = spell.stats();
 		ctx.activeTicks++;
 
-		if (ctx.held && ctx.whileUsingItem && !player.isUsingItem()) {
+		if (ctx.held && ctx.holdCondition != null && !ctx.holdCondition.test(player)) {
 			release(player, true);
 			return;
 		}

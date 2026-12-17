@@ -25,6 +25,7 @@ public final class StarterBooks {
 		if (player.entityTags().contains(GIVEN_TAG)) {
 			return;
 		}
+		player.getInventory().add(new ItemStack(ModItems.STAFF));
 		for (SpellBookItem book : ModItems.spellBooks()) {
 			ItemStack stack = new ItemStack(book);
 			if (!player.getInventory().add(stack)) {
