@@ -70,13 +70,16 @@ public final class StaffInput {
 			return false;
 		}
 		Identifier next = Loadout.of(player).offset(delta > 0 ? -1 : 1);
-		if (next != null) {
+		if (next != null && mc.getConnection() != null && ClientPlayNetworking.canSend(SelectSpellPayload.TYPE)) {
 			ClientPlayNetworking.send(new SelectSpellPayload(next));
 		}
 		return true;
 	}
 
 	private static void send(Action action) {
-		ClientPlayNetworking.send(new CastInputPayload(action));
+		// Déconnecté (sortie du monde pendant un maintien) ou serveur sans Arcanum : send() lèverait une exception.
+		if (Minecraft.getInstance().getConnection() != null && ClientPlayNetworking.canSend(CastInputPayload.TYPE)) {
+			ClientPlayNetworking.send(new CastInputPayload(action));
+		}
 	}
 }

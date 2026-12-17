@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "arcanum-gametest",
+	"version": "1.0.0",
+	"name": "Arcanum (tests automatiques)",
+	"description": "Tests GameTest d'Arcanum. Chargé seulement par gradlew runGameTest, jamais livré aux joueurs.",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.tsukanix.arcanum.spell.EngineGameTests",
+			"com.tsukanix.arcanum.spell.SpellSmokeGameTests"
+		]
+	},
+	"depends": {
+		"arcanum": "*",
+		"fabric-gametest-api-v1": "*"
+	}
+}

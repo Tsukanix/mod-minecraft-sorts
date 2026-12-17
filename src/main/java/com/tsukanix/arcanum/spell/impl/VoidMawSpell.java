@@ -6,9 +6,11 @@ import java.util.List;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
+import com.tsukanix.arcanum.spell.EntityHold;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
+import com.tsukanix.arcanum.spell.SpellWorldEdits;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,7 +20,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,6 +37,7 @@ public class VoidMawSpell extends Spell {
 	static final double SWALLOW_RADIUS = 1.3;
 	static final int BLOCK_RADIUS = 5;
 	static final int MAX_SWALLOWED_BLOCKS = 64;
+	static final int MAX_SWALLOWED_ENTITIES = 48;
 	static final double SPIT_FORCE = 2.0;
 	static final float SPIT_DAMAGE = 6;
 
@@ -84,17 +86,18 @@ public class VoidMawSpell extends Spell {
 
 		// Attirer, puis avaler.
 		for (Entity e : level.getEntities(caster, new AABB(c, c).inflate(PULL_RADIUS),
-				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && e.isAlive() && !maw.swallowed.contains(e))) {
+				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e) && !maw.swallowed.contains(e))) {
 			Vec3 to = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
 			double dist = to.length();
 			if (dist > PULL_RADIUS) {
 				continue;
 			}
 			if (dist < SWALLOW_RADIUS) {
-				maw.swallowed.add(e);
-				e.setInvisible(true);
-				if (e instanceof Mob mob) {
-					mob.setNoAi(true);
+				if (maw.swallowed.size() < MAX_SWALLOWED_ENTITIES) {
+					maw.swallowed.add(e);
+					// EntityHold : retour à la normale garanti, même si le serveur s'arrête pendant le sort.
+					EntityHold.hide(e);
+					EntityHold.freezeAi(e);
 				}
 				continue;
 			}
@@ -108,7 +111,11 @@ public class VoidMawSpell extends Spell {
 			if (!e.isAlive()) {
 				continue;
 			}
-			e.setPos(c.x, c.y - e.getBbHeight() / 2, c.z);
+			if (e instanceof ServerPlayer player) {
+				player.teleportTo(c.x, c.y - e.getBbHeight() / 2, c.z); // setPos ne déplace pas le client
+			} else {
+				e.setPos(c.x, c.y - e.getBbHeight() / 2, c.z);
+			}
 			e.setDeltaMovement(Vec3.ZERO);
 			if (ctx.heldTicks() % 20 == 0 && e instanceof LivingEntity living) {
 				living.hurtServer(level, source, 1);
@@ -128,7 +135,7 @@ public class VoidMawSpell extends Spell {
 					continue;
 				}
 				BlockPos p = pos.immutable();
-				if (level.getRandom().nextInt(4) == 0 && ctx.edits().destroy(p)) {
+				if (level.getRandom().nextInt(4) == 0 && ctx.edits().take(p, SpellWorldEdits.DEFAULT_MAX_HARDNESS) != null) {
 					maw.blocks.add(state);
 					level.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.05);
 				}
@@ -149,10 +156,7 @@ public class VoidMawSpell extends Spell {
 		var source = level.damageSources().indirectMagic(caster, caster);
 
 		for (Entity e : maw.swallowed) {
-			e.setInvisible(false);
-			if (e instanceof Mob mob) {
-				mob.setNoAi(false);
-			}
+			EntityHold.release(e);
 			if (!e.isAlive()) {
 				continue;
 			}

@@ -8,11 +8,14 @@ import java.util.UUID;
 
 import com.tsukanix.arcanum.Arcanum;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,6 +48,8 @@ public final class SpellBudget {
 
 	private static final Map<UUID, Usage> USAGE = new HashMap<>();
 	private static final Deque<Pending> QUEUE = new ArrayDeque<>();
+	/** Positions en file, par dimension, pour ne pas mettre deux fois le même bloc en attente. */
+	private static final Map<ResourceKey<Level>, LongOpenHashSet> PENDING = new HashMap<>();
 	private static long now;
 	private static boolean warned;
 
@@ -55,6 +60,7 @@ public final class SpellBudget {
 		ServerTickEvents.END_SERVER_TICK.register(SpellBudget::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			QUEUE.clear();
+			PENDING.clear();
 			USAGE.clear();
 		});
 	}
@@ -95,8 +101,17 @@ public final class SpellBudget {
 			}
 			return false;
 		}
+		if (!PENDING.computeIfAbsent(player.level().dimension(), k -> new LongOpenHashSet()).add(pos.asLong())) {
+			return false;
+		}
 		QUEUE.addLast(new Pending(player.getUUID(), player.level().dimension(), pos.immutable(), state, flags));
 		return true;
+	}
+
+	/** Ce bloc attend-il déjà dans la file ? */
+	static boolean isPending(ServerLevel level, BlockPos pos) {
+		LongOpenHashSet set = PENDING.get(level.dimension());
+		return set != null && set.contains(pos.asLong());
 	}
 
 	/** Nombre de changements en attente (debug, HUD). */
@@ -113,6 +128,10 @@ public final class SpellBudget {
 		int done = 0;
 		while (done < QUEUE_BLOCKS_PER_TICK && !QUEUE.isEmpty()) {
 			Pending p = QUEUE.pollFirst();
+			LongOpenHashSet set = PENDING.get(p.dimension());
+			if (set != null) {
+				set.remove(p.pos().asLong());
+			}
 			ServerPlayer caster = server.getPlayerList().getPlayer(p.caster());
 			done++;
 			// Lanceur parti : ses changements en attente sont abandonnés. Sinon, revérifier (le monde a pu changer).

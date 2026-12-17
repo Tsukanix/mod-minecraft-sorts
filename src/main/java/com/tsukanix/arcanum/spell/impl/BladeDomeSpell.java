@@ -108,7 +108,7 @@ public class BladeDomeSpell extends Spell {
 		// Une coupe.
 		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(d.center, d.center).inflate(RADIUS),
-				e -> e != caster && e.isAlive() && e.position().distanceTo(d.center) <= RADIUS)) {
+				e -> ctx.canAffect(e) && e.position().distanceTo(d.center) <= RADIUS)) {
 			e.setInvulnerableTime(0); // le rythme rapide doit vraiment toucher toutes les 6 ticks
 			e.hurtServer(level, source, CUT_DAMAGE);
 			level.sendParticles(ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 1, 0, 0, 0, 0);

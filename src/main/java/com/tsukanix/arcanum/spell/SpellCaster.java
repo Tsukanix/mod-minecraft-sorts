@@ -5,8 +5,10 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 
+import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.mana.Mana;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.chat.Component;
@@ -18,13 +20,20 @@ import net.minecraft.server.level.ServerPlayer;
  * Le moteur de lancement, côté serveur (docs/DESIGN-SORTS.md §2.3 et §3).
  * Un seul sort actif par joueur. Gère : cooldown, mana, charge, paiement selon le mode, fin du sort.
  *
- * <p>Entrées : {@link #press}, {@link #release}, {@link #secondary}. Aujourd'hui appelées par les livres de test
- * et la commande /arcanum cast ; demain par les paquets réseau du bâton (#4).
+ * <p>Entrées : {@link #press}, {@link #release}, {@link #secondary} (paquets du bâton, livres, /arcanum cast).
+ *
+ * <p>Robustesse (#35) : une exception dans un sort arrête ce sort (log + message), jamais le serveur.
+ * Un sort est aussi arrêté si le lanceur meurt, change de dimension, ou s'il dure plus de {@link #MAX_LIFETIME_TICKS}.
  */
 public final class SpellCaster {
+	/** Durée de vie maximale d'un sort, toutes phases confondues (garde-fou contre un sort qui ne finit jamais). */
+	public static final int MAX_LIFETIME_TICKS = 20 * 60 * 5;
+
 	private static final Map<UUID, SpellContext> ACTIVE = new HashMap<>();
 	private static final Map<UUID, Map<Identifier, Long>> COOLDOWNS = new HashMap<>();
 	private static long now;
+	/** Exceptions attrapées, par sort. */
+	private static final Map<Identifier, Integer> ERRORS = new HashMap<>();
 
 	private SpellCaster() {
 	}
@@ -36,6 +45,10 @@ public final class SpellCaster {
 			if (ctx != null) {
 				finish(ctx, EndReason.CANCELLED);
 			}
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			ACTIVE.clear();
+			COOLDOWNS.clear();
 		});
 	}
 
@@ -51,6 +64,21 @@ public final class SpellCaster {
 	public static long cooldownLeft(ServerPlayer player, Spell spell) {
 		Long end = COOLDOWNS.getOrDefault(player.getUUID(), Map.of()).get(spell.id());
 		return end == null ? 0 : Math.max(0, end - now);
+	}
+
+	/** Nombre d'exceptions attrapées dans des sorts depuis le démarrage (tests automatiques, debug). */
+	public static int errorCount() {
+		return ERRORS.values().stream().mapToInt(Integer::intValue).sum();
+	}
+
+	/** Nombre d'exceptions attrapées dans ce sort. */
+	public static int errorCount(Identifier spellId) {
+		return ERRORS.getOrDefault(spellId, 0);
+	}
+
+	/** Remet à zéro les cooldowns d'un joueur (tests, commandes). */
+	public static void clearCooldowns(ServerPlayer player) {
+		COOLDOWNS.remove(player.getUUID());
 	}
 
 	/** Appui. Retourne false si le sort ne peut pas partir (sort déjà actif, cooldown, mana). */
@@ -71,7 +99,7 @@ public final class SpellCaster {
 	 *                      pendant le maintien, le sort est annulé. null = aucune.
 	 */
 	public static boolean press(ServerPlayer player, Spell spell, Predicate<ServerPlayer> holdCondition) {
-		if (isActive(player) || cooldownLeft(player, spell) > 0) {
+		if (!player.isAlive() || player.isSpectator() || isActive(player) || cooldownLeft(player, spell) > 0) {
 			return false;
 		}
 		SpellStats s = spell.stats();
@@ -87,12 +115,13 @@ public final class SpellCaster {
 		SpellContext ctx = new SpellContext(spell, player);
 		ctx.holdCondition = holdCondition;
 		ACTIVE.put(player.getUUID(), ctx);
-		spell.onPress(ctx);
-
-		if (mode == CastMode.TAP && !ctx.keepAlive) {
-			finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
-		} else if (ctx.ended) {
-			finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
+		try {
+			spell.onPress(ctx);
+			if ((mode == CastMode.TAP && !ctx.keepAlive) || ctx.ended) {
+				finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
+			}
+		} catch (RuntimeException e) {
+			crash(ctx, "onPress", e);
 		}
 		return true;
 	}
@@ -108,33 +137,45 @@ public final class SpellCaster {
 			finish(ctx, EndReason.CANCELLED);
 			return;
 		}
-		Spell spell = ctx.spell();
-		SpellStats s = spell.stats();
-		switch (spell.mode()) {
-			case TAP -> {
-				// Rien : un TAP gardé en vie (keepAlive) continue avec onTick.
-			}
-			case CHARGE -> {
-				if (ctx.heldTicks < s.minChargeTicks() || !Mana.trySpend(player, s.chargeCost(ctx.charge()))) {
-					finish(ctx, EndReason.CANCELLED);
-					return;
+		try {
+			Spell spell = ctx.spell();
+			SpellStats s = spell.stats();
+			switch (spell.mode()) {
+				case TAP -> {
+					// Rien : un TAP gardé en vie (keepAlive) continue avec onTick.
 				}
-				spell.onRelease(ctx);
-				endUnlessKeptAlive(ctx);
+				case CHARGE -> {
+					if (ctx.heldTicks < s.minChargeTicks() || !Mana.trySpend(player, s.chargeCost(ctx.charge()))) {
+						finish(ctx, EndReason.CANCELLED);
+						return;
+					}
+					spell.onRelease(ctx);
+					endUnlessKeptAlive(ctx);
+				}
+				case PRIMED -> finish(ctx, EndReason.CANCELLED); // relâché avant la fin : rien n'a été payé
+				case CHANNEL, STEER, SEQUENCE -> {
+					spell.onRelease(ctx);
+					endUnlessKeptAlive(ctx);
+				}
 			}
-			case PRIMED -> finish(ctx, EndReason.CANCELLED); // relâché avant la fin : rien n'a été payé
-			case CHANNEL, STEER, SEQUENCE -> {
-				spell.onRelease(ctx);
-				endUnlessKeptAlive(ctx);
-			}
+		} catch (RuntimeException e) {
+			crash(ctx, "onRelease", e);
 		}
 	}
 
 	/** Clic gauche pendant un sort. */
 	public static void secondary(ServerPlayer player) {
 		SpellContext ctx = ACTIVE.get(player.getUUID());
-		if (ctx != null) {
+		if (ctx == null) {
+			return;
+		}
+		try {
 			ctx.spell().onSecondary(ctx);
+			if (ctx.ended) {
+				finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.RELEASED);
+			}
+		} catch (RuntimeException e) {
+			crash(ctx, "onSecondary", e);
 		}
 	}
 
@@ -148,7 +189,11 @@ public final class SpellCaster {
 			SpellStats s = spell.stats();
 			ctx.heldTicks = Math.max(Math.max(s.chargeTicks(), s.minChargeTicks()), s.castTicks());
 			if (spell.mode() == CastMode.PRIMED) {
-				firePrimed(ctx);
+				try {
+					firePrimed(ctx);
+				} catch (RuntimeException e) {
+					crash(ctx, "onRelease", e);
+				}
 			} else {
 				release(player, false);
 			}
@@ -160,19 +205,32 @@ public final class SpellCaster {
 		now++;
 		// Copie pour pouvoir terminer des sorts pendant la boucle.
 		for (SpellContext ctx : ACTIVE.values().toArray(new SpellContext[0])) {
-			tickOne(ctx);
+			try {
+				tickOne(ctx);
+			} catch (RuntimeException e) {
+				crash(ctx, "onTick", e);
+			}
 		}
 	}
 
 	private static void tickOne(SpellContext ctx) {
 		ServerPlayer player = ctx.caster();
-		if (!player.isAlive()) {
+		if (!player.isAlive() || player.isRemoved()) {
 			finish(ctx, EndReason.DIED);
+			return;
+		}
+		if (player.level() != ctx.level() || player.isSpectator()) {
+			finish(ctx, EndReason.CANCELLED);
 			return;
 		}
 		Spell spell = ctx.spell();
 		SpellStats s = spell.stats();
 		ctx.activeTicks++;
+		if (ctx.activeTicks > MAX_LIFETIME_TICKS) {
+			Arcanum.LOGGER.warn("Sort {} arrêté après {} ticks (garde-fou)", spell.id(), MAX_LIFETIME_TICKS);
+			finish(ctx, EndReason.MAX_TIME);
+			return;
+		}
 
 		if (ctx.held && ctx.holdCondition != null && !ctx.holdCondition.test(player)) {
 			release(player, true);
@@ -185,8 +243,8 @@ public final class SpellCaster {
 					if (s.maxChannelTicks() > 0 && ctx.heldTicks > s.maxChannelTicks()) {
 						ctx.held = false;
 						spell.onRelease(ctx);
-						if (!ctx.keepAlive) {
-							finish(ctx, EndReason.MAX_TIME);
+						if (!ctx.keepAlive || ctx.ended) {
+							finish(ctx, ctx.cancelled ? EndReason.CANCELLED : EndReason.MAX_TIME);
 							return;
 						}
 					} else if (!Mana.trySpend(player, s.manaPerTick())) {
@@ -232,11 +290,28 @@ public final class SpellCaster {
 	private static void finish(SpellContext ctx, EndReason reason) {
 		ServerPlayer player = ctx.caster();
 		if (ACTIVE.remove(player.getUUID(), ctx)) {
-			ctx.spell().onEnd(ctx, reason);
 			int cd = ctx.spell().stats().cooldownTicks();
 			if (cd > 0 && reason != EndReason.CANCELLED) {
 				COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(ctx.spell().id(), now + cd);
 			}
+			try {
+				ctx.spell().onEnd(ctx, reason);
+			} catch (RuntimeException e) {
+				ERRORS.merge(ctx.spell().id(), 1, Integer::sum);
+				Arcanum.LOGGER.error("Sort {} : exception dans onEnd ({})", ctx.spell().id(), reason, e);
+			}
 		}
+	}
+
+	/** Un sort a lancé une exception : on l'arrête proprement, le serveur continue. */
+	private static void crash(SpellContext ctx, String hook, RuntimeException e) {
+		ERRORS.merge(ctx.spell().id(), 1, Integer::sum);
+		Arcanum.LOGGER.error("Sort {} : exception dans {}, sort arrêté", ctx.spell().id(), hook, e);
+		ctx.caster().sendSystemMessage(Component.translatable("message.arcanum.spell_error",
+			Component.translatable(ctx.spell().translationKey())), true);
+		finish(ctx, EndReason.CANCELLED);
+		// Petit cooldown quand même, pour ne pas inonder le log si le joueur insiste.
+		int cd = Math.max(40, ctx.spell().stats().cooldownTicks());
+		COOLDOWNS.computeIfAbsent(ctx.caster().getUUID(), k -> new HashMap<>()).put(ctx.spell().id(), now + cd);
 	}
 }

@@ -134,7 +134,7 @@ public class PlungeSpell extends Spell {
 
 		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(CRATER_RADIUS + 1),
-				e -> e != caster && e.isAlive())) {
+				e -> ctx.canAffect(e))) {
 			double dist = e.position().distanceTo(at);
 			if (dist <= CRATER_RADIUS + 1) {
 				e.hurtServer(level, source, DAMAGE);

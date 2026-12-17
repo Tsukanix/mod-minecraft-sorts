@@ -6,6 +6,7 @@ import java.util.List;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
+import com.tsukanix.arcanum.spell.EntityHold;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
@@ -15,7 +16,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -31,6 +31,7 @@ public class StasisSpell extends Spell {
 	static final int TAP_TICKS = 6;
 	static final int FREEZE_TICKS = 120;
 	static final double FREEZE_RADIUS = 16;
+	static final int MAX_FROZEN = 128;
 	static final float REWIND_MANA_PER_TICK = 2;
 	static final double REWIND_RADIUS = 32;
 	static final int REWIND_BLOCKS_PER_TICK = 64;
@@ -49,7 +50,7 @@ public class StasisSpell extends Spell {
 		return STATS;
 	}
 
-	private record Frozen(Entity entity, Vec3 pos, Vec3 velocity, boolean noGravity, boolean noAi) {
+	private record Frozen(Entity entity, Vec3 pos, Vec3 velocity) {
 	}
 
 	private static final class State {
@@ -124,13 +125,14 @@ public class StasisSpell extends Spell {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 		for (Entity e : level.getEntities(caster, new AABB(caster.position(), caster.position()).inflate(FREEZE_RADIUS),
-				e -> e.isAlive() && e.distanceTo(caster) <= FREEZE_RADIUS)) {
-			boolean noAi = e instanceof Mob mob && mob.isNoAi();
-			s.frozen.add(new Frozen(e, e.position(), e.getDeltaMovement(), e.isNoGravity(), noAi));
-			e.setNoGravity(true);
-			if (e instanceof Mob mob) {
-				mob.setNoAi(true);
+				e -> ctx.canAffect(e) && e.distanceTo(caster) <= FREEZE_RADIUS)) {
+			if (s.frozen.size() >= MAX_FROZEN) {
+				break;
 			}
+			s.frozen.add(new Frozen(e, e.position(), e.getDeltaMovement()));
+			// EntityHold : retour à la normale garanti, même si le serveur s'arrête pendant le gel.
+			EntityHold.noGravity(e);
+			EntityHold.freezeAi(e);
 		}
 		s.freezeLeft = FREEZE_TICKS;
 		ctx.keepAlive();
@@ -146,10 +148,7 @@ public class StasisSpell extends Spell {
 		}
 		for (Frozen f : s.frozen) {
 			Entity e = f.entity();
-			e.setNoGravity(f.noGravity());
-			if (e instanceof Mob mob) {
-				mob.setNoAi(f.noAi());
-			}
+			EntityHold.release(e);
 			e.setDeltaMovement(f.velocity());
 		}
 		s.frozen.clear();

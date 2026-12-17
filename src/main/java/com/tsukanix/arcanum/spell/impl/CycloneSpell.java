@@ -121,7 +121,7 @@ public class CycloneSpell extends Spell {
 		// Entités : soulevées, tournées, éjectées en haut.
 		var source = level.damageSources().indirectMagic(caster, caster);
 		AABB box = new AABB(t.pos.x - RADIUS, t.pos.y - 1, t.pos.z - RADIUS, t.pos.x + RADIUS, t.pos.y + HEIGHT, t.pos.z + RADIUS);
-		for (Entity e : level.getEntities(caster, box, e -> (e instanceof LivingEntity || e instanceof ItemEntity) && e.isAlive())) {
+		for (Entity e : level.getEntities(caster, box, e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e))) {
 			Vec3 rel = new Vec3(e.getX() - t.pos.x, 0, e.getZ() - t.pos.z);
 			Vec3 tangent = new Vec3(-rel.z, 0, rel.x).normalize().scale(0.35);
 			double height = e.getY() - t.pos.y;

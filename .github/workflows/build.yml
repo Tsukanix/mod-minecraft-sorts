@@ -23,6 +23,9 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
+      # Tests automatiques en jeu (serveur de test sans fenêtre, voir src/gametest et l'issue #35).
+      - name: game tests
+        run: ./gradlew runGameTest
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:

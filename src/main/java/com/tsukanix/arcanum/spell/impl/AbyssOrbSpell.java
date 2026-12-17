@@ -102,7 +102,7 @@ public class AbyssOrbSpell extends Spell {
 
 		// Attraction.
 		for (Entity e : level.getEntities(caster, new AABB(c, c).inflate(PULL_RADIUS),
-				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && e.isAlive())) {
+				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e))) {
 			Vec3 pull = c.subtract(e.position());
 			double dist = pull.length();
 			if (dist < PULL_RADIUS && dist > 0.5) {
@@ -130,7 +130,7 @@ public class AbyssOrbSpell extends Spell {
 
 		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(radius),
-				e -> e != caster && e.isAlive())) {
+				e -> ctx.canAffect(e))) {
 			double dist = e.position().distanceTo(c);
 			if (dist <= radius) {
 				float falloff = (float) (1 - dist / radius);
