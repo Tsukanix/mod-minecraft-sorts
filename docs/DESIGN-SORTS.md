@@ -4,7 +4,7 @@
 > It fixes: the casting model, mana, controls, HUD, block-change rules, the Spell API contract, every spell (id, names, mode, numbers, effects), and the build order mapped to GitHub issues.
 > Numbers are starting values for playtests; change them only through the decision log (section 11).
 
-*Version 0.1 du 17/12/2026. Proposition de l'équipe J (issue #7), à valider par Tsukanix.*
+*Version 0.1 du 17/12/2026. Proposition de l'équipe J (issue #7), validée par Tommy-Jean, à valider par Tsukanix.*
 *Sources : `reference-sorts-small-magic.md`, `plan-mod-sorts.md`, `PLAN-TECHNIQUE.md`, `COORDINATION.md`.*
 
 ---
@@ -343,5 +343,6 @@ Le **moteur** (pas les sorts) gère : vérification de mana et cooldown, calcul 
 | Date | Décision | Par |
 |---|---|---|
 | 2026-12-17 | Version 0.1 de ce document proposée | Tommy-Jean (équipe J) |
+| 2026-12-17 | Validé par Tommy-Jean : roue (R) **et** accroupi + molette ; tous les sorts débloqués pendant le développement, tomes en phase D ; effets sur les blocs `FULL` par défaut (`TEMPORARY` en option) ; Cataclysme ajouté en dernier, désactivé par défaut, op seulement ; sorts du mode duel gardés en réserve ; noms des sorts acceptés tels quels | Tommy-Jean |
 
 Toute modification d'un chiffre, d'un nom ou d'un mode passe par une ligne ici, dans la même PR.
