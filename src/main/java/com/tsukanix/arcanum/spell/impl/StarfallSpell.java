@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
@@ -11,6 +12,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,6 +20,9 @@ import net.minecraft.world.phys.Vec3;
  * Chute d'étoile (docs/DESIGN-SORTS.md §7.2, n° 5) — PRIMED. Inspiré de « Explosion ».
  * Maintenir 2 s : un anneau doré se resserre 20 blocs au-dessus du point visé (qu'on peut déplacer).
  * À la fin : explosion, dégâts décroissants, cratère sans objets.
+ *
+ * <p>Mise en scène (#37) : un grand cercle doré dans le ciel se resserre et accélère, un cercle cible au sol ;
+ * à l'impact, onde de choc circulaire et éjecta (les blocs du cratère volent en débris visuels).
  */
 public class StarfallSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.primed(35, 40, 100, 48);
@@ -25,6 +30,13 @@ public class StarfallSpell extends Spell {
 	static final double CRATER_DEPTH = 3;
 	static final float CENTER_DAMAGE = 16;
 	static final double RING_HEIGHT = 20;
+	static final int MAX_EJECTA = 24;
+
+	private static final class Fall {
+		Vec3 target;
+		MagicCircle sky;
+		MagicCircle mark;
+	}
 
 	public StarfallSpell() {
 		super(Arcanum.id("starfall"));
@@ -42,7 +54,11 @@ public class StarfallSpell extends Spell {
 
 	@Override
 	public void onPress(SpellContext ctx) {
-		ctx.setState(ctx.aimHit(STATS.range()).getLocation());
+		Fall fall = new Fall();
+		fall.target = ctx.aimHit(STATS.range()).getLocation();
+		fall.sky = ctx.fx().groundCircle(fall.target.add(0, RING_HEIGHT, 0), (float) (RADIUS * 1.8), ctx.color());
+		fall.mark = ctx.fx().groundCircle(fall.target.add(0, 0.08, 0), (float) RADIUS, ctx.color());
+		ctx.setState(fall);
 		SpellFx.sound(ctx.level(), ctx.caster().position(), "block.beacon.activate", 1.0F, 1.4F);
 	}
 
@@ -51,11 +67,20 @@ public class StarfallSpell extends Spell {
 		if (!ctx.isHeld()) {
 			return;
 		}
+		Fall fall = ctx.state();
 		Vec3 target = ctx.aimHit(STATS.range()).getLocation();
-		ctx.setState(target);
+		fall.target = target;
 		ServerLevel level = ctx.level();
 		double ringRadius = SpellFx.lerp(ctx.charge(), RADIUS * 1.5, 0.5);
-		int points = 24;
+		if (fall.sky != null) {
+			// Le cercle du ciel se resserre et tourne de plus en plus vite : l'étoile arrive.
+			fall.sky.moveTo(target.add(0, RING_HEIGHT, 0)).setCharge(ctx.charge())
+				.setRadius((float) SpellFx.lerp(ctx.charge(), RADIUS * 1.8, 1.2));
+		}
+		if (fall.mark != null) {
+			fall.mark.moveTo(target.add(0, 0.08, 0)).setCharge(ctx.charge());
+		}
+		int points = 12;
 		for (int i = 0; i < points; i++) {
 			double a = (Math.PI * 2 * i / points) + ctx.heldTicks() * 0.15;
 			level.sendParticles(ParticleTypes.END_ROD, target.x + Math.cos(a) * ringRadius, target.y + RING_HEIGHT,
@@ -67,9 +92,21 @@ public class StarfallSpell extends Spell {
 
 	@Override
 	public void onRelease(SpellContext ctx) {
-		Vec3 at = ctx.state();
-		if (at == null) {
+		Fall fall = ctx.state();
+		if (fall == null) {
 			return;
+		}
+		Vec3 at = fall.target;
+		if (fall.sky != null) {
+			fall.sky.flash().close(6);
+		}
+		if (fall.mark != null) {
+			fall.mark.flash().close(16);
+		}
+		// Onde de choc : un cercle qui s'ouvre d'un coup au ras du sol.
+		MagicCircle wave = ctx.fx().groundCircle(at.add(0, 0.15, 0), 1F, ctx.color());
+		if (wave != null) {
+			wave.setRadius((float) (RADIUS * 2.6)).setSpin(9F).close(14);
 		}
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
@@ -98,6 +135,7 @@ public class StarfallSpell extends Spell {
 		// Cratère : demi-ellipsoïde aplati (rayon 4, profondeur 3), plus le dégagement au-dessus.
 		BlockPos center = BlockPos.containing(at);
 		int r = (int) Math.ceil(RADIUS);
+		int ejecta = 0;
 		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r, -(int) CRATER_DEPTH, -r), center.offset(r, 2, r))) {
 			double dx = pos.getX() - center.getX();
 			double dy = pos.getY() - center.getY();
@@ -105,8 +143,14 @@ public class StarfallSpell extends Spell {
 			double vertical = dy < 0 ? CRATER_DEPTH : 2.5;
 			if ((dx * dx + dz * dz) / (RADIUS * RADIUS) + (dy * dy) / (vertical * vertical) <= 1.0) {
 				BlockPos p = pos.immutable();
-				if (!level.getBlockState(p).isAir()) {
-					ctx.edits().destroy(p);
+				BlockState state = level.getBlockState(p);
+				if (!state.isAir() && ctx.edits().destroy(p) && ejecta < MAX_EJECTA && state.getFluidState().isEmpty()
+						&& level.getRandom().nextInt(3) == 0) {
+					// Éjecta : le bloc arraché part en l'air (purement visuel).
+					Vec3 out = new Vec3(dx, 0, dz).normalize().scale(0.25 + level.getRandom().nextDouble() * 0.35);
+					ctx.fx().debrisThrown(state, Vec3.atCenterOf(p), out.add(0, 0.55 + level.getRandom().nextDouble() * 0.45, 0),
+						50, 0.45F + level.getRandom().nextFloat() * 0.4F);
+					ejecta++;
 				}
 			}
 		}

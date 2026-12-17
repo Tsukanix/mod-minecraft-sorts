@@ -17,6 +17,8 @@ La CI GitHub les lance à chaque push et à chaque PR, après `build`.
 | `src/gametest/java/.../spell/EngineGameTests.java` | Moteur : mana (dépense, plafond, régénération), cooldown, un seul sort à la fois, isolation des exceptions, `SpellWorldEdits` (liste noire, dureté, coffres, journal, `take`), `SpellBudget` (256 blocs/tick puis file), `EntityHold`, `canAffect` (règle JcJ), commandes `/arcanum`. |
 | `src/gametest/java/.../spell/TeamJSpellGameTests.java` | Effets précis des sorts de l'équipe J : Braise touche sa cible, Frimas gèle l'eau, Rafale repousse, Floraison donne Régénération, Soleil volé raté rend la mana sans cooldown. |
 
+- **Effets** (#37) : chaque test fumée vérifie que le sort affiche son cercle de lancement et qu'aucune entité d'effet (`arcanum.fx`) ne reste 60 ticks après sa fin. `fxScopeCleansUp` vérifie les plafonds et la fermeture ; `orphanFxEntityIsRemoved` vérifie le nettoyage après un arrêt brutal.
+
 ## Règle : nouveau sort = nouveau test fumée
 
 Dans `SpellSmokeGameTests` :

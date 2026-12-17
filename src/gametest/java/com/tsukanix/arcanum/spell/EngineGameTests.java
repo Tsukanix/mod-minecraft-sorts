@@ -1,6 +1,10 @@
 package com.tsukanix.arcanum.spell;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.BlockDebris;
+import com.tsukanix.arcanum.fx.Fx;
+import com.tsukanix.arcanum.fx.FxScope;
+import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.mana.Mana;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -9,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.level.block.Blocks;
@@ -294,5 +299,56 @@ public class EngineGameTests {
 		server.getCommands().sendCommands(player);
 		GameTestSupport.remove(helper, player);
 		helper.succeed();
+	}
+
+	// ---------- Effets (cercles magiques, débris) : #37 ----------
+
+	/** Les effets se créent, respectent le plafond par sort, se referment et disparaissent tous à la fermeture. */
+	@GameTest(maxTicks = 100)
+	public void fxScopeCleansUp(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		FxScope scope = new FxScope(level, null);
+		Vec3 center = helper.absoluteVec(new Vec3(4, 3, 4));
+		MagicCircle circle = scope.groundCircle(center, 2F, 0xA040FF);
+		BlockDebris orbit = scope.debrisOrbit(Blocks.STONE.defaultBlockState(), center, 2, 1, 12F, 0.5F);
+		BlockDebris thrown = scope.debrisThrown(Blocks.DIRT.defaultBlockState(), center, new Vec3(0.1, 0.4, 0), 40, 0.6F);
+		BlockDebris fly = scope.debrisTo(Blocks.SAND.defaultBlockState(), center, center.add(0, 3, 0), 20, 0.5F).shrink();
+		helper.assertTrue(circle != null && orbit != null && thrown != null && fly != null, "création des effets");
+		helper.assertValueEqual(scope.entityCount(), 6, "entités (3 couches + 3 débris)");
+		// Plafond par sort : on ne peut pas dépasser Fx.MAX_PER_SCOPE.
+		while (scope.groundCircle(center, 1F, 0xFFFFFF) != null) {
+			helper.assertTrue(scope.entityCount() <= Fx.MAX_PER_SCOPE, "plafond par sort dépassé");
+		}
+		helper.assertTrue(scope.entityCount() <= Fx.MAX_PER_SCOPE, "plafond par sort");
+		helper.runAfterDelay(10, () -> {
+			helper.assertFalse(circle.isRemoved(), "le cercle vit tant que le sort vit");
+			scope.close();
+			helper.assertTrue(scope.groundCircle(center, 1F, 0xFFFFFF) == null, "plus de création après la fermeture");
+		});
+		helper.runAfterDelay(70, () -> {
+			helper.assertValueEqual(scope.entityCount(), 0, "entités d'effet après fermeture");
+			helper.assertTrue(circle.isRemoved() && orbit.isRemoved() && thrown.isRemoved() && fly.isRemoved(), "effets supprimés");
+			helper.succeed();
+		});
+	}
+
+	/** Une entité d'effet qui n'appartient à aucun effet vivant (reste d'un arrêt brutal) est supprimée. */
+	@GameTest(maxTicks = 20)
+	public void orphanFxEntityIsRemoved(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Display.ItemDisplay stray = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
+		Vec3 at = helper.absoluteVec(new Vec3(2, 2, 2));
+		stray.setPos(at.x, at.y, at.z);
+		stray.addTag(Fx.TAG);
+		level.addFreshEntity(stray);
+		Display.ItemDisplay normal = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
+		normal.setPos(at.x, at.y, at.z);
+		level.addFreshEntity(normal);
+		helper.runAfterDelay(3, () -> {
+			helper.assertTrue(stray.isRemoved(), "entité d'effet orpheline supprimée");
+			helper.assertFalse(normal.isRemoved(), "une entité d'affichage d'un autre mod n'est pas touchée");
+			normal.discard();
+			helper.succeed();
+		});
 	}
 }

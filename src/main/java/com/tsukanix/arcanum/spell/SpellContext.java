@@ -1,12 +1,17 @@
 package com.tsukanix.arcanum.spell;
 
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.FxScope;
+import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.particle.SpellColors;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** Ce qu'un sort reçoit pendant qu'il est actif. Un contexte par lancement. */
 public final class SpellContext {
@@ -23,6 +28,9 @@ public final class SpellContext {
 	boolean cancelled;
 	java.util.function.Predicate<ServerPlayer> holdCondition;
 	private Object state;
+	private FxScope fx;
+	private MagicCircle castCircle;
+	private boolean castCircleReleased;
 
 	SpellContext(Spell spell, ServerPlayer caster) {
 		this.spell = spell;
@@ -95,6 +103,73 @@ public final class SpellContext {
 	/** Seule façon de modifier des blocs (docs/DESIGN-SORTS.md §5). */
 	public SpellWorldEdits edits() {
 		return edits;
+	}
+
+	/**
+	 * Effets visuels de ce lancement (cercles magiques, débris) : docs/PROMPT-ANIMATIONS.md.
+	 * Tout ce qui est créé ici est refermé et supprimé automatiquement à la fin du sort.
+	 */
+	public FxScope fx() {
+		if (fx == null) {
+			fx = new FxScope(level, caster.getUUID());
+		}
+		return fx;
+	}
+
+	/** Couleur du sort ({@link SpellColors}). */
+	public int color() {
+		return SpellColors.of(spell.id().getPath());
+	}
+
+	/**
+	 * Cercle de lancement automatique, au sol sous le lanceur : grandit et accélère avec la charge,
+	 * éclate au relâchement. null s'il n'existe pas (plafond atteint) ou est déjà fermé.
+	 * Un sort qui fait sa propre mise en scène peut le modifier, ou le fermer : {@code ctx.castCircle().close(0)}.
+	 */
+	public MagicCircle castCircle() {
+		return castCircle == null || castCircle.isRemoved() ? null : castCircle;
+	}
+
+	// ---------- Cercle de lancement (appelé par SpellCaster ; une erreur d'effet n'arrête jamais un sort) ----------
+
+	void openCastCircle() {
+		try {
+			castCircle = fx().groundCircle(feet(), 1.4F, color());
+		} catch (RuntimeException e) {
+			Arcanum.LOGGER.error("Cercle de lancement de {} : exception", spell.id(), e);
+		}
+	}
+
+	void tickCastCircle() {
+		MagicCircle c = castCircle();
+		if (c == null || castCircleReleased) {
+			return;
+		}
+		if (held) {
+			float k = charge();
+			c.moveTo(feet()).setCharge(k).setRadius(1.4F + 0.8F * k);
+		} else {
+			castCircleReleased = true;
+			c.flash().close(10);
+		}
+	}
+
+	void closeFx() {
+		try {
+			MagicCircle c = castCircle();
+			if (c != null && !castCircleReleased) {
+				c.flash();
+			}
+			if (fx != null) {
+				fx.close();
+			}
+		} catch (RuntimeException e) {
+			Arcanum.LOGGER.error("Effets de {} : exception à la fermeture", spell.id(), e);
+		}
+	}
+
+	private Vec3 feet() {
+		return caster.position().add(0, 0.06, 0);
 	}
 
 	/** Données propres au sort pendant qu'il est actif (ce que le sort veut). */
