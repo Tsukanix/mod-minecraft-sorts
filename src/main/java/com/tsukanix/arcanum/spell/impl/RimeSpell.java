@@ -1,7 +1,11 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.MagicCircle;
+import com.tsukanix.arcanum.particle.ParticleShapes;
+import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
+import com.tsukanix.arcanum.spell.EndReason;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
@@ -15,7 +19,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Frimas (docs/DESIGN-SORTS.md §7.1, n° 2) — CHANNEL. Inspiré de « Frost ».
@@ -42,6 +48,12 @@ public class RimeSpell extends Spell {
 		return STATS;
 	}
 
+	/** Cercle de givre devant le bâton, recréé quand le regard tourne beaucoup (son orientation est fixe). */
+	private static final class Front {
+		MagicCircle circle;
+		Vec3 normal;
+	}
+
 	@Override
 	public void onTick(SpellContext ctx) {
 		if (!ctx.isHeld()) {
@@ -51,19 +63,26 @@ public class RimeSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		double range = STATS.range();
 
-		SpellFx.coneParticles(level, caster, ParticleTypes.SNOWFLAKE, 6, range, HALF_ANGLE, 0.3);
+		SpellFx.coneParticles(level, caster, ParticleTypes.SNOWFLAKE, 14, range, HALF_ANGLE, 0.3);
+		SpellFx.coneParticles(level, caster, SpellColors.dust(0xFFFFFF, 0.8F), 6, range, HALF_ANGLE, 0.2); // flocons blancs
+		if (ctx.heldTicks() % 2 == 0) {
+			SpellFx.coneParticles(level, caster, SpellColors.dust(ctx.color(), 1.3F), 6, range, HALF_ANGLE, 0.1);
+		}
+		stageFront(ctx, caster);
 		if (ctx.heldTicks() % 10 == 1) {
 			SpellFx.sound(level, caster.getEyePosition(), "block.powder_snow.step", 0.8F, 0.7F);
 		}
 
 		if (ctx.heldTicks() % ENTITY_EVERY == 0) {
-			var source = level.damageSources().indirectMagic(caster, caster);
 			for (LivingEntity e : SpellFx.livingInCone(ctx, range, HALF_ANGLE)) {
 				e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 1), caster);
 				e.setTicksFrozen(Math.min(e.getTicksFrozen() + FREEZE_PER_TICK * ENTITY_EVERY, 240));
 				e.clearFire();
+				if (ctx.heldTicks() % 10 == 0) {
+					ParticleShapes.burst(level, ParticleTypes.SNOWFLAKE, e.getBoundingBox().getCenter(), 10, 0.12);
+				}
 				if (ctx.heldTicks() % 20 == 0) {
-					e.hurtServer(level, source, 1.0F);
+					ctx.damage(e, 1.0F);
 				}
 			}
 		}
@@ -86,9 +105,12 @@ public class RimeSpell extends Spell {
 			} else if (state.is(BlockTags.FIRE)) {
 				ctx.edits().destroy(p);
 			} else if (state.is(Blocks.LAVA)) {
-				ctx.edits().set(p, (isSource ? Blocks.OBSIDIAN : Blocks.STONE).defaultBlockState());
+				// Lave figée : le cœur reste brûlant (magma), les coulées deviennent du basalte (#37).
+				ctx.edits().set(p, (isSource ? Blocks.MAGMA_BLOCK : Blocks.BASALT).defaultBlockState());
 			} else if (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(BlockTags.FLOWERS)) {
 				ctx.edits().set(p, Blocks.SNOW.defaultBlockState());
+			} else if (state.is(Blocks.SNOW) && state.getValue(SnowLayerBlock.LAYERS) < 4 && level.getRandom().nextInt(3) == 0) {
+				ctx.edits().set(p, state.setValue(SnowLayerBlock.LAYERS, state.getValue(SnowLayerBlock.LAYERS) + 1)); // la neige s'empile
 			} else if (state.is(Blocks.GRASS_BLOCK) && level.getBlockState(p.above()).isAir()) {
 				ctx.edits().set(p.above(), Blocks.SNOW.defaultBlockState());
 			}
@@ -96,5 +118,38 @@ public class RimeSpell extends Spell {
 		if (froze) {
 			SpellFx.sound(level, caster.getEyePosition(), "block.glass.break", 0.3F, 1.8F);
 		}
+	}
+
+	private static void stageFront(SpellContext ctx, ServerPlayer caster) {
+		Front front = ctx.state();
+		if (front == null) {
+			front = new Front();
+			ctx.setState(front);
+		}
+		Vec3 look = caster.getLookAngle().normalize();
+		Vec3 at = caster.getEyePosition().add(look.scale(1.3)).add(0, -0.2, 0);
+		boolean turned = front.normal == null || front.normal.dot(look) < Math.cos(Math.toRadians(25));
+		if (front.circle == null || front.circle.isRemoved() || turned) {
+			if (front.circle != null && !front.circle.isRemoved()) {
+				front.circle.close(4);
+			}
+			front.circle = ctx.fx().circle("rime", at, look, 0.9F, ctx.color());
+			front.normal = look;
+		} else if (ctx.heldTicks() % 3 == 0) {
+			front.circle.moveTo(at).setRadius((float) SpellFx.lerp(Math.min(1F, ctx.heldTicks() / 40F), 0.9, 1.6))
+				.setCharge(Math.min(1F, ctx.heldTicks() / 40F));
+		}
+	}
+
+	@Override
+	public void onEnd(SpellContext ctx, EndReason reason) {
+		if (reason == EndReason.CANCELLED) {
+			return;
+		}
+		// Le froid retombe : petite onde de givre aux pieds du lanceur.
+		Vec3 feet = ctx.caster().position();
+		ParticleShapes.shockwave(ctx.level(), ParticleTypes.SNOWFLAKE, feet.add(0, 0.2, 0), 0.5, 48, 0.35);
+		ParticleShapes.shockwave(ctx.level(), SpellColors.dust(ctx.color(), 1.4F), feet.add(0, 0.4, 0), 0.5, 32, 0.3);
+		SpellFx.sound(ctx.level(), feet, "block.glass.break", 0.4F, 1.6F);
 	}
 }
