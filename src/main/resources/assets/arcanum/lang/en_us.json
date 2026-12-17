@@ -77,5 +77,8 @@
   "commands.arcanum.cast_failed": "Cannot cast %s (spell already active or on cooldown)",
   "commands.arcanum.mana.show": "Mana: %s / %s %s",
   "commands.arcanum.mana.infinite_on": "Infinite mana: on",
-  "commands.arcanum.mana.infinite_off": "Infinite mana: off"
+  "commands.arcanum.mana.infinite_off": "Infinite mana: off",
+  "spell.arcanum.stolen_sun": "Stolen Sun",
+  "spell.arcanum.stolen_sun.desc": "Face the sun and hold to tear it from the sky. Release to hurl it: a shock wave, a gigantic crater, and night falls at once.",
+  "item.arcanum.stolen_sun_book": "Spell Book: Stolen Sun"
 }

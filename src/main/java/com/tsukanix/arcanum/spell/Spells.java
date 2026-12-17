@@ -4,6 +4,7 @@ import com.tsukanix.arcanum.spell.impl.BloomSpell;
 import com.tsukanix.arcanum.spell.impl.EmberSpell;
 import com.tsukanix.arcanum.spell.impl.GustSpell;
 import com.tsukanix.arcanum.spell.impl.RimeSpell;
+import com.tsukanix.arcanum.spell.impl.StolenSunSpell;
 import com.tsukanix.arcanum.spell.impl.TestSpell;
 
 /**
@@ -18,6 +19,9 @@ public final class Spells {
 	public static final Spell RIME = SpellRegistry.register(new RimeSpell());
 	public static final Spell GUST = SpellRegistry.register(new GustSpell());
 	public static final Spell BLOOM = SpellRegistry.register(new BloomSpell());
+
+	// Ultime : idée de Tommy-Jean (équipe J)
+	public static final Spell STOLEN_SUN = SpellRegistry.register(new StolenSunSpell());
 
 	private Spells() {
 	}
