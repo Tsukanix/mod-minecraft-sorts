@@ -37,7 +37,7 @@ public class MedievalRealmGameTests {
 			}
 		}
 		int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, CX, CZ);
-		var source = server.createCommandSourceStack(level).withSuppressedOutput();
+		var source = server.createCommandSourceStack(level); // sortie gardée : un échec de /place apparaît dans le log
 		String cmd = "place structure " + MedievalRealm.CITY + " " + CX + " " + y + " " + CZ;
 		// 26.4 : le dispatcher n'est plus public ; un échec de /place se voit au comptage ci-dessous.
 		server.getCommands().performPrefixedCommand(source, cmd);
