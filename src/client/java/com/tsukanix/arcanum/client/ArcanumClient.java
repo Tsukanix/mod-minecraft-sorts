@@ -12,6 +12,6 @@ public class ArcanumClient implements ClientModInitializer {
 		ManaHud.init();
 		com.tsukanix.arcanum.client.particle.ArcanumParticle.init();
 		com.tsukanix.arcanum.client.fx.ScreenFxClient.init();
-		com.tsukanix.arcanum.client.screen.SpellSelectScreen.init();
+		com.tsukanix.arcanum.client.screen.SpellSelectScreen.register();
 	}
 }
