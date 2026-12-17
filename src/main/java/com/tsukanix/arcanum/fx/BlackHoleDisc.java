@@ -29,6 +29,8 @@ public final class BlackHoleDisc extends FxObject {
 	static final int LAYERS = 3;
 	/** Part du rayon de l'anneau couverte par le disque noir (même valeur que dans le script des textures). */
 	static final float CORE_FRACTION = 0.44F;
+	/** Texture HD du cœur (vague 8b) : l'horizon noir occupe 20 % du rayon de l'image, le reste est le disque d'accrétion. */
+	static final float CORE_HOLE = 0.2F;
 	/** Le halo (2e anneau, couleur du sort) est plus grand que l'anneau blanc. */
 	static final float HALO_SCALE = 1.5F;
 	private static final int CLOSE_TICKS = 12;
@@ -51,7 +53,7 @@ public final class BlackHoleDisc extends FxObject {
 		this.radius = 0.05F;
 		this.targetRadius = radius;
 		float view = Math.max(3F, radius); // multiplicateur de distance d'affichage (1 = 64 blocs) : visible de loin
-		this.core = make(level, "fx/singularity_core", 0x000000, center, view);
+		this.core = make(level, "fx/singularity_core", 0xFFFFFF, center, view);
 		this.ring = make(level, "fx/singularity_ring", 0xF4EEFF, center, view);
 		this.halo = make(level, "fx/singularity_ring", color, center, view);
 	}
@@ -118,7 +120,7 @@ public final class BlackHoleDisc extends FxObject {
 		}
 		float coreD = 2F * radius;
 		float ringD = coreD / CORE_FRACTION;
-		update(core, transformation(coreD, 0F, 0F));
+		update(core, transformation(coreD / CORE_HOLE, 0F, 0F));
 		update(ring, transformation(ringD, spin, 0.04F));
 		update(halo, transformation(ringD * HALO_SCALE, -spin * 0.6F, 0.08F));
 		return true;

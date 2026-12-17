@@ -68,6 +68,13 @@ public final class MagicCircle extends FxObject {
 		// Vague 8b : la lune volée (croissants et flocons) et son disque qui couvre le ciel
 		"stolen_moon", "moon_disc");
 
+	/**
+	 * Styles en haute définition (vague 8b, tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
+	 * halo coloré), donc pas de teinte ; les autres styles sont blancs et prennent la couleur du sort.
+	 */
+	static final java.util.Set<String> HD = java.util.Set.of("stolen_sun", "stolen_moon", "thunder_dragon", "spectral_colossus",
+		"titan_drill", "annihilation", "rime", "rift");
+
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;
 	}
@@ -83,7 +90,7 @@ public final class MagicCircle extends FxObject {
 		for (int i = 0; i < LAYERS; i++) {
 			ItemStack stack = new ItemStack(Items.PAPER);
 			stack.set(DataComponents.ITEM_MODEL, Arcanum.id("circle/" + style + "_" + LAYER_NAMES[i]));
-			stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(color & 0xFFFFFF)));
+			stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of((HD.contains(this.style) ? 0xFFFFFF : color) & 0xFFFFFF)));
 			Display.ItemDisplay d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
 			d.setItemStack(stack);
 			d.setPosRotInterpolationDuration(Fx.UPDATE_INTERVAL);
