@@ -54,10 +54,21 @@ public final class MagicCircle extends FxObject {
 
 	/** Style par défaut : cercles provisoires (tools/textures/cercles_provisoires.ps1). */
 	public static final String DEFAULT_STYLE = "arcane";
+	/**
+	 * Styles dont les textures existent (générateur de l'équipe J, #42 : tools/textures/generer_cercles.py).
+	 * Un style inconnu retombe sur {@link #DEFAULT_STYLE} (sinon : texture manquante en jeu).
+	 */
+	public static final java.util.Set<String> STYLES = java.util.Set.of("arcane", "abyss_orb", "amass", "apogee", "blade_dome",
+		"bloom", "cataclysm", "cyclone", "ember", "gust", "plunge", "rift", "rime", "scarlet_shot", "starfall", "star_sigils",
+		"stasis", "stolen_sun", "thunder_lance", "void_maw", "watchers");
+
+	public static String styleOrDefault(String style) {
+		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;
+	}
 
 	MagicCircle(ServerLevel level, FxScope scope, String style, Vec3 center, Vec3 normal, float radius, int color) {
 		super(level, scope);
-		this.style = style;
+		this.style = styleOrDefault(style);
 		this.center = center;
 		this.normal = normal.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : normal.normalize();
 		this.orientation = new Quaternionf().rotationTo(0, 1, 0, (float) this.normal.x, (float) this.normal.y, (float) this.normal.z);

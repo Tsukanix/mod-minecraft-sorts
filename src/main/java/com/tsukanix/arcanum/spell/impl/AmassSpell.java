@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -90,7 +91,7 @@ public class AmassSpell extends Spell {
 			double size = 0.3 + s.blocks.size() / 60.0;
 			updateBall(ctx, s, ball, size);
 			boolean flyThisTick = ctx.activeTicks() % 2 == 0;
-			level.sendParticles(ParticleTypes.SQUID_INK, ball.x, ball.y, ball.z, 4, size, size, size, 0);
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1F), ball.x, ball.y, ball.z, 4, size, size, size, 0);
 			level.sendParticles(ParticleTypes.SMOKE, caster.getX(), caster.getY() + 2, caster.getZ(), 6, 3, 1, 3, 0.02);
 			for (int i = 0; i < BLOCKS_PER_TICK && s.blocks.size() < MAX_BLOCKS; i++) {
 				BlockPos p = caster.blockPosition().offset(level.getRandom().nextInt(2 * RADIUS + 1) - RADIUS,
@@ -125,7 +126,7 @@ public class AmassSpell extends Spell {
 		Vec3 next = s.pos.add(s.vel);
 		BlockHitResult hit = level.clip(new ClipContext(s.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
 		LivingEntity target = SpellFx.firstEntityOnLine(level, caster, s.pos, next, 0.8);
-		level.sendParticles(ParticleTypes.SQUID_INK, s.pos.x, s.pos.y, s.pos.z, 6, 0.6, 0.6, 0.6, 0);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1F), s.pos.x, s.pos.y, s.pos.z, 6, 0.6, 0.6, 0.6, 0);
 		if (hit.getType() != HitResult.Type.MISS || target != null || ++s.age > 100) {
 			impact(ctx, hit.getType() != HitResult.Type.MISS ? hit.getLocation() : next);
 			ctx.end();
@@ -176,10 +177,9 @@ public class AmassSpell extends Spell {
 
 		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 4, 1, 0.5, 1, 0);
 		SpellFx.sound(level, at, "entity.generic.explode", 1.5F, 0.6F);
-		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(IMPACT_RADIUS),
 				e -> ctx.canAffect(e) && e.position().distanceTo(at) <= IMPACT_RADIUS)) {
-			e.hurtServer(level, source, damage);
+			ctx.damage(e, damage);
 			SpellFx.push(e, e.position().subtract(at).add(0, 0.5, 0).normalize().scale(1.0));
 		}
 		// Les blocs retombent en tas.

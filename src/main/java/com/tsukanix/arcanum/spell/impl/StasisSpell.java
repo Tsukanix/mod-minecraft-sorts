@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -110,7 +112,7 @@ public class StasisSpell extends Spell {
 					}
 				}
 			});
-			level.sendParticles(ParticleTypes.REVERSE_PORTAL, caster.getX(), caster.getY() + 1, caster.getZ(), 10 + n, 3, 1.5, 3, 0.05);
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.RUNE, ctx.color(), 1F), caster.getX(), caster.getY() + 1, caster.getZ(), 10 + n, 3, 1.5, 3, 0.05);
 			if (ctx.heldTicks() % 10 == 0) {
 				SpellFx.sound(level, caster.position(), "block.beacon.ambient", 0.8F, 2.0F);
 			}
@@ -139,7 +141,7 @@ public class StasisSpell extends Spell {
 				}
 			}
 			if (s.freezeLeft % 10 == 0) {
-				level.sendParticles(ParticleTypes.END_ROD, e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 2, 0.3, 0.3, 0.3, 0);
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1F), e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 2, 0.3, 0.3, 0.3, 0);
 			}
 		}
 	}
@@ -170,6 +172,8 @@ public class StasisSpell extends Spell {
 		}
 		s.freezeLeft = FREEZE_TICKS;
 		ctx.keepAlive();
+		ScreenFx.flash(level, caster.position(), FREEZE_RADIUS * 2, 0.35F, 0xFFE9A0);
+		ScreenFx.vignette(level, caster.position(), FREEZE_RADIUS, 0.45F, 0x6A5520, FREEZE_TICKS);
 		// Cadran géant au sol, quasi immobile : le temps est arrêté.
 		s.dial = ctx.fx().groundCircle(caster.position().add(0, 0.08, 0), (float) FREEZE_RADIUS, ctx.color());
 		if (s.dial != null) {
@@ -185,7 +189,7 @@ public class StasisSpell extends Spell {
 				s.halos.add(halo.setSpin(0F));
 			}
 		}
-		level.sendParticles(ParticleTypes.END_ROD, caster.getX(), caster.getY() + 1, caster.getZ(), 120, 6, 2, 6, 0.02);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.RUNE, ctx.color(), 1.2F), caster.getX(), caster.getY() + 1, caster.getZ(), 120, 6, 2, 6, 0.02);
 		SpellFx.sound(level, caster.position(), "block.bell.resonate", 1.2F, 0.6F);
 	}
 

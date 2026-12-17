@@ -157,14 +157,13 @@ public class EmberSpell extends Spell {
 		ParticleShapes.burst(level, ParticleTypes.FLAME, at.add(0, 0.5, 0), 30 + (int) (charge * 40), 0.25);
 		SpellStage.debrisBurst(ctx, at, radius, 3 + (int) (charge * 8), 1.0 + charge);
 
-		var source = level.damageSources().indirectMagic(caster, caster);
 		if (direct != null) {
-			direct.hurtServer(level, source, directDamage);
+			ctx.damage(direct, directDamage);
 			direct.igniteForSeconds(burnSeconds);
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
 				e -> e != direct && ctx.canAffect(e) && e.distanceToSqr(at) <= radius * radius)) {
-			e.hurtServer(level, source, splashDamage);
+			ctx.damage(e, splashDamage);
 			e.igniteForSeconds(burnSeconds);
 		}
 

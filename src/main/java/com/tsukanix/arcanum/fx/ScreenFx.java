@@ -1,0 +1,44 @@
+package com.tsukanix.arcanum.fx;
+
+import com.tsukanix.arcanum.network.ScreenFxPayload;
+
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Effets à l'écran des joueurs proches (vague 5) : secousse de caméra, flash, bords assombris.
+ * L'intensité baisse avec la distance ; chaque joueur peut les réduire ou les couper côté client
+ * ({@code config/arcanum-client.properties}, clé {@code screenEffects}, de 0 à 1).
+ */
+public final class ScreenFx {
+	private ScreenFx() {
+	}
+
+	/** Secousse : {@code degrees} = amplitude max (≈ 0,5 léger, 2 très fort), pendant {@code ticks}. */
+	public static void shake(ServerLevel level, Vec3 at, double radius, float degrees, int ticks) {
+		send(level, at, radius, ScreenFxPayload.SHAKE, degrees, 0, ticks);
+	}
+
+	/** Flash bref : {@code strength} de 0 à 1 (opacité max), couleur RGB. */
+	public static void flash(ServerLevel level, Vec3 at, double radius, float strength, int color) {
+		send(level, at, radius, ScreenFxPayload.FLASH, strength, color, 8);
+	}
+
+	/** Bords de l'écran assombris / teintés (près d'un trou noir, d'une zone de stase…). */
+	public static void vignette(ServerLevel level, Vec3 at, double radius, float strength, int color, int ticks) {
+		send(level, at, radius, ScreenFxPayload.VIGNETTE, strength, color, ticks);
+	}
+
+	private static void send(ServerLevel level, Vec3 at, double radius, int kind, float strength, int color, int ticks) {
+		for (ServerPlayer player : level.players()) {
+			double d = player.position().distanceTo(at);
+			if (d > radius || !ServerPlayNetworking.canSend(player, ScreenFxPayload.TYPE)) {
+				continue;
+			}
+			float falloff = (float) (1.0 - d / radius);
+			ServerPlayNetworking.send(player, new ScreenFxPayload(kind, strength * (0.25F + 0.75F * falloff), color & 0xFFFFFF, ticks));
+		}
+	}
+}

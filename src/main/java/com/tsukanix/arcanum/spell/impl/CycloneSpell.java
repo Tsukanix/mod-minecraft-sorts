@@ -4,9 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
+import com.tsukanix.arcanum.spell.EndReason;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
@@ -20,6 +23,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,6 +38,10 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Mise en scène (#37) : un cercle au sol suit la tornade ; la végétation arrachée reste visible en orbite
  * à différentes hauteurs, puis est lâchée quand la tornade s'éteint.
+ *
+ * <p>Vague 5 : la tornade <b>arrache les blocs de surface</b> (terre, herbe, sable, gravier, bûches, feuilles, neige, argile ;
+ * la pierre résiste) dans un rayon de 2,5. Ils tournent dans la tornade puis sont éjectés en vrais blocs qui retombent.
+ * Comme pour l'Amas, ces blocs ne sont pas rembobinés par la Stase (sinon ils seraient dupliqués).
  */
 public class CycloneSpell extends Spell {
 	private static final SpellStats STATS = new SpellStats(12, 12, 0.3F, 160, 0, 0, 0, 0, 24);
@@ -43,7 +51,17 @@ public class CycloneSpell extends Spell {
 	static final int FREE_TICKS = 160;
 	static final int FIRE_TICKS = 80;
 	static final float DAMAGE_PER_SECOND = 2;
-	static final int MAX_ORBITING = 16;
+	static final int MAX_ORBITING = 10;
+	static final double TEAR_RADIUS = 2.5;
+	static final int MAX_CARRIED = 20;
+	static final float TEAR_MAX_HARDNESS = 2.5F;
+
+	/** Bloc arraché qui tourne dans la tornade jusqu'à son éjection. */
+	private static final class Carried {
+		BlockState state;
+		BlockDebris debris;
+		int ejectAt;
+	}
 
 	public CycloneSpell() {
 		super(Arcanum.id("cyclone"));
@@ -66,6 +84,7 @@ public class CycloneSpell extends Spell {
 		int fireTicks;
 		MagicCircle base;
 		final List<BlockDebris> debris = new ArrayList<>();
+		final List<Carried> carried = new ArrayList<>();
 	}
 
 	@Override
@@ -116,6 +135,13 @@ public class CycloneSpell extends Spell {
 		for (BlockDebris d : t.debris) {
 			d.setCenter(t.pos);
 		}
+		for (Carried c : t.carried) {
+			if (c.debris != null) {
+				c.debris.setCenter(t.pos);
+			}
+		}
+		tearSurface(ctx, t);
+		ejectCarried(ctx, t, false);
 
 		// Feu traversé → tornade de feu.
 		BlockPos base = BlockPos.containing(t.pos);
@@ -132,15 +158,17 @@ public class CycloneSpell extends Spell {
 			double y = level.getRandom().nextDouble() * HEIGHT;
 			double r = 0.3 + RADIUS * (y / HEIGHT) * 1.2;
 			double a = ctx.activeTicks() * 0.6 + y * 1.3 + i * 0.5;
-			level.sendParticles(fiery ? ParticleTypes.FLAME : ParticleTypes.CLOUD, t.pos.x + Math.cos(a) * r, t.pos.y + y,
+			level.sendParticles(ArcanumParticles.of(fiery ? ArcanumParticles.EMBER : ArcanumParticles.WIND_STREAK, fiery ? 0xFF7A1A : ctx.color(), 1F), t.pos.x + Math.cos(a) * r, t.pos.y + y,
 				t.pos.z + Math.sin(a) * r, 2, 0.1, 0.1, 0.1, 0.01);
+		}
+		if (ctx.activeTicks() % 10 == 1) {
+			ScreenFx.shake(level, t.pos, 10, 0.35F, 12); // le vent fait trembler la vue de près
 		}
 		if (ctx.activeTicks() % 20 == 1) {
 			SpellFx.sound(level, t.pos, "item.elytra.flying", 0.6F, 0.5F);
 		}
 
 		// Entités : soulevées, tournées, éjectées en haut.
-		var source = level.damageSources().indirectMagic(caster, caster);
 		AABB box = new AABB(t.pos.x - RADIUS, t.pos.y - 1, t.pos.z - RADIUS, t.pos.x + RADIUS, t.pos.y + HEIGHT, t.pos.z + RADIUS);
 		for (Entity e : level.getEntities(caster, box, e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e))) {
 			Vec3 rel = new Vec3(e.getX() - t.pos.x, 0, e.getZ() - t.pos.z);
@@ -156,7 +184,7 @@ public class CycloneSpell extends Spell {
 			}
 			if (e instanceof LivingEntity living) {
 				if (ctx.activeTicks() % 20 == 0) {
-					living.hurtServer(level, source, DAMAGE_PER_SECOND);
+					ctx.damage(living, DAMAGE_PER_SECOND);
 				}
 				if (fiery) {
 					living.igniteForSeconds(4);
@@ -184,6 +212,86 @@ public class CycloneSpell extends Spell {
 							t.debris.add(d);
 						}
 					}
+				}
+			}
+		}
+	}
+
+	@Override
+	public void onEnd(SpellContext ctx, EndReason reason) {
+		Twister t = ctx.state();
+		if (t != null) {
+			ejectCarried(ctx, t, true); // tout ce qui a été arraché retombe, quelle que soit la fin
+		}
+	}
+
+	/** Blocs que la tornade peut arracher : sol meuble et bois ; la pierre résiste. */
+	private static boolean tearable(BlockState state) {
+		return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)
+			|| state.is(Blocks.GRAVEL) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.CLAY) || state.is(Blocks.FARMLAND)
+			|| state.is(Blocks.DIRT_PATH);
+	}
+
+	/** Arrache des blocs de surface autour de la base (2 tous les 3 ticks au plus). */
+	private static void tearSurface(SpellContext ctx, Twister t) {
+		if (ctx.activeTicks() % 3 != 0) {
+			return;
+		}
+		ServerLevel level = ctx.level();
+		var random = level.getRandom();
+		for (int i = 0; i < 2 && t.carried.size() < MAX_CARRIED; i++) {
+			double a = random.nextDouble() * Math.PI * 2;
+			double r = Math.sqrt(random.nextDouble()) * TEAR_RADIUS;
+			int x = (int) Math.floor(t.pos.x + Math.cos(a) * r);
+			int z = (int) Math.floor(t.pos.z + Math.sin(a) * r);
+			BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+			BlockState state = level.getBlockState(top);
+			if (state.isAir() || !state.getFluidState().isEmpty() || !tearable(state)) {
+				continue;
+			}
+			BlockState taken = ctx.edits().take(top, TEAR_MAX_HARDNESS);
+			if (taken == null) {
+				continue;
+			}
+			Carried c = new Carried();
+			c.state = taken;
+			c.ejectAt = ctx.activeTicks() + 30 + random.nextInt(30);
+			double h = 1 + random.nextDouble() * (HEIGHT - 2);
+			c.debris = ctx.fx().debrisOrbit(taken, t.pos, 0.6 + RADIUS * (h / HEIGHT) * 1.2, h, 14F + random.nextFloat() * 10F, 0.7F);
+			t.carried.add(c);
+		}
+	}
+
+	/** Éjecte les blocs arrachés arrivés au bout de leur tour (ou tous, à la fin) : ils retombent en vrais blocs. */
+	private static void ejectCarried(SpellContext ctx, Twister t, boolean all) {
+		ServerLevel level = ctx.level();
+		var random = level.getRandom();
+		var it = t.carried.iterator();
+		while (it.hasNext()) {
+			Carried c = it.next();
+			if (!all && ctx.activeTicks() < c.ejectAt) {
+				continue;
+			}
+			it.remove();
+			Vec3 from = c.debris != null && !c.debris.isRemoved() ? c.debris.position()
+				: t.pos.add(random.nextDouble() - 0.5, HEIGHT * 0.7, random.nextDouble() - 0.5);
+			if (c.debris != null) {
+				c.debris.removeNow();
+			}
+			Vec3 out = new Vec3(from.x - t.pos.x, 0, from.z - t.pos.z);
+			Vec3 dir = out.lengthSqr() < 1.0E-4 ? new Vec3(random.nextDouble() - 0.5, 0, random.nextDouble() - 0.5) : out;
+			Vec3 velocity = dir.normalize().scale(0.5 + random.nextDouble() * 0.4).add(0, 0.35, 0);
+			BlockPos pos = BlockPos.containing(from);
+			for (int up = 0; up < 4 && !level.getBlockState(pos).isAir(); up++) {
+				pos = pos.above();
+			}
+			if (!ctx.edits().launch(pos, c.state, velocity)) {
+				// Zone protégée, budget de chutes épuisé… : le bloc n'est jamais perdu, il tombe en objet.
+				ItemStack stack = new ItemStack(c.state.getBlock());
+				if (!stack.isEmpty()) {
+					ItemEntity item = new ItemEntity(level, from.x, from.y, from.z, stack);
+					item.setDeltaMovement(velocity.scale(0.5));
+					level.addFreshEntity(item);
 				}
 			}
 		}

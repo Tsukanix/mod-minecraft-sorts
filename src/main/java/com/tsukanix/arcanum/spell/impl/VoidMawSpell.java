@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -12,7 +14,6 @@ import com.tsukanix.arcanum.spell.EntityHold;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
-import com.tsukanix.arcanum.spell.SpellWorldEdits;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -41,7 +42,9 @@ public class VoidMawSpell extends Spell {
 	static final double PULL_RADIUS = 10;
 	static final double SWALLOW_RADIUS = 1.3;
 	static final int BLOCK_RADIUS = 5;
-	static final int MAX_SWALLOWED_BLOCKS = 64;
+	static final int MAX_SWALLOWED_BLOCKS = 96;
+	/** Vague 5 : avale tout bloc tendre (terre, sable, bois, feuilles, pierre…), pas seulement la végétation. */
+	static final float SWALLOW_MAX_HARDNESS = 2.0F;
 	static final int MAX_SWALLOWED_ENTITIES = 48;
 	static final double SPIT_FORCE = 2.0;
 	static final float SPIT_DAMAGE = 6;
@@ -100,8 +103,11 @@ public class VoidMawSpell extends Spell {
 		}
 
 		level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.0);
-		level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y, c.z, 20, 2.5, 2.5, 2.5, 0.0);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1F), c.x, c.y, c.z, 20, 2.5, 2.5, 2.5, 0.0);
 		level.sendParticles(ParticleTypes.PORTAL, c.x, c.y, c.z, 10, 0.5, 0.5, 0.5, 1.5);
+		if (ctx.heldTicks() % 10 == 1) {
+			ScreenFx.vignette(level, c, PULL_RADIUS * 1.5, 0.7F * t, 0x1A0630, 14); // l'obscurité gagne les bords de l'écran
+		}
 		if (ctx.heldTicks() % 40 == 1) {
 			SpellFx.sound(level, c, "block.portal.ambient", 0.8F, 0.5F);
 		}
@@ -128,7 +134,6 @@ public class VoidMawSpell extends Spell {
 		}
 
 		// Les avalés restent au centre et souffrent 1 dégât / s.
-		var source = level.damageSources().indirectMagic(caster, caster);
 		for (Entity e : maw.swallowed) {
 			if (!e.isAlive()) {
 				continue;
@@ -140,7 +145,7 @@ public class VoidMawSpell extends Spell {
 			}
 			e.setDeltaMovement(Vec3.ZERO);
 			if (ctx.heldTicks() % 20 == 0 && e instanceof LivingEntity living) {
-				living.hurtServer(level, source, 1);
+				ctx.damage(living, 1);
 			}
 		}
 
@@ -153,17 +158,18 @@ public class VoidMawSpell extends Spell {
 					continue;
 				}
 				BlockState state = level.getBlockState(pos);
-				if (state.isAir() || !(state.canBeReplaced() || state.is(BlockTags.LEAVES)) || !state.getFluidState().isEmpty()) {
+				if (state.isAir() || !state.getFluidState().isEmpty()
+						|| !(state.canBeReplaced() || state.is(BlockTags.LEAVES) || state.isCollisionShapeFullBlock(level, pos))) {
 					continue;
 				}
 				BlockPos p = pos.immutable();
-				if (level.getRandom().nextInt(4) == 0 && ctx.edits().take(p, SpellWorldEdits.DEFAULT_MAX_HARDNESS) != null) {
+				if (level.getRandom().nextInt(4) == 0 && ctx.edits().take(p, SWALLOW_MAX_HARDNESS) != null) {
 					maw.blocks.add(state);
 					BlockDebris debris = ctx.fx().debrisTo(state, Vec3.atCenterOf(p), c, 14 + level.getRandom().nextInt(8), 0.8F);
 					if (debris != null) {
 						debris.shrink().swirl(240F + level.getRandom().nextFloat() * 180F);
 					}
-					level.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.05);
+					level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 0.8F), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.05);
 				}
 			}
 		}
@@ -179,7 +185,6 @@ public class VoidMawSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		RandomSource random = level.getRandom();
 		Vec3 c = maw.center;
-		var source = level.damageSources().indirectMagic(caster, caster);
 
 		for (Entity e : maw.swallowed) {
 			EntityHold.release(e);
@@ -188,7 +193,7 @@ public class VoidMawSpell extends Spell {
 			}
 			SpellFx.push(e, randomDirection(random).scale(SPIT_FORCE));
 			if (e instanceof LivingEntity living) {
-				living.hurtServer(level, source, SPIT_DAMAGE);
+				ctx.damage(living, SPIT_DAMAGE);
 			}
 		}
 		// Écart avec le §7.2 : les blocs avalés ressortent en objets (pas en FallingBlockEntity).
@@ -208,7 +213,7 @@ public class VoidMawSpell extends Spell {
 			maw.outer.setRadius(6F).close(10);
 		}
 		level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 3, 0.5, 0.5, 0.5, 0);
-		level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y, c.z, 80, 0.2, 0.2, 0.2, 1.2);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1.3F), c.x, c.y, c.z, 80, 0.2, 0.2, 0.2, 1.2);
 		SpellFx.sound(level, c, "entity.wither.shoot", 1.0F, 0.6F);
 	}
 

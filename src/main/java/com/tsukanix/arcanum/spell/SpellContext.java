@@ -4,11 +4,13 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.SpellColors;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -68,6 +70,14 @@ public final class SpellContext {
 		return true;
 	}
 
+	/**
+	 * Dégâts magiques du lanceur sur une cible, multipliés par {@link SpellDamage#multiplier()} (×2,5).
+	 * Tous les sorts passent par ici : un seul réglage pour tout le mod. Vérifier {@link #canAffect} avant.
+	 */
+	public boolean damage(LivingEntity target, float base) {
+		return target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), base * SpellDamage.multiplier());
+	}
+
 	/** Nombre de ticks pendant lesquels le clic est maintenu. */
 	public int heldTicks() {
 		return heldTicks;
@@ -111,7 +121,7 @@ public final class SpellContext {
 	 */
 	public FxScope fx() {
 		if (fx == null) {
-			fx = new FxScope(level, caster.getUUID());
+			fx = new FxScope(level, caster.getUUID()).setDefaultStyle(spell.id().getPath()); // cercles au style du sort
 		}
 		return fx;
 	}
@@ -148,6 +158,13 @@ public final class SpellContext {
 		if (held) {
 			float k = charge();
 			c.moveTo(feet()).setCharge(k).setRadius(1.4F + 0.8F * k);
+			// Runes qui montent du cercle pendant la charge (particules maison).
+			if (activeTicks % 2 == 0) {
+				double a = level.getRandom().nextDouble() * Math.PI * 2;
+				double r = c.radius() * (0.6 + 0.35 * level.getRandom().nextDouble());
+				Vec3 at = feet().add(Math.cos(a) * r, 0.1, Math.sin(a) * r);
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.RUNE, color(), 1F), at.x, at.y, at.z, 0, 0, 1, 0, 0.04 + 0.04 * k);
+			}
 		} else {
 			castCircleReleased = true;
 			c.flash().close(10);

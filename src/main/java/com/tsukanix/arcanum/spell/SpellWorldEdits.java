@@ -147,6 +147,20 @@ public final class SpellWorldEdits {
 		return true;
 	}
 
+	/**
+	 * Lance un vrai bloc qui tombe depuis une position vide (bloc emporté par un sort, avec {@link #take}, qui retombe).
+	 * Pas de journal : comme {@code take}, la Stase ne le rembobine pas (sinon duplication). Budget de chutes du lanceur.
+	 */
+	public boolean launch(BlockPos pos, BlockState state, Vec3 velocity) {
+		ServerLevel level = caster.level();
+		if (state.isAir() || !level.getBlockState(pos).isAir() || !canEdit(pos) || !SpellBudget.tryFall(caster)) {
+			return false;
+		}
+		FallingBlockEntity falling = FallingBlockEntity.fall(level, pos, state);
+		falling.setDeltaMovement(velocity);
+		return true;
+	}
+
 	private static void record(ServerLevel level, BlockPos pos, BlockState before, BlockState after) {
 		long now = level.getGameTime();
 		while (!JOURNAL.isEmpty() && now - JOURNAL.peekFirst().tick() > JOURNAL_TICKS) {

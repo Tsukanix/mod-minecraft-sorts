@@ -290,12 +290,11 @@ public class StolenSunSpell extends Spell {
 		SpellFx.sound(level, at, "entity.lightning_bolt.thunder", 16.0F, 0.6F);
 
 		// Onde de choc.
-		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(SHOCK_RADIUS),
 				e -> ctx.canAffect(e) && e.distanceToSqr(at) <= SHOCK_RADIUS * SHOCK_RADIUS)) {
 			double d = Math.sqrt(e.distanceToSqr(at));
 			double falloff = d <= CRATER_RADIUS ? 1.0 : 1.0 - (d - CRATER_RADIUS) / (SHOCK_RADIUS - CRATER_RADIUS);
-			e.hurtServer(level, source, (float) (CORE_DAMAGE * falloff));
+			ctx.damage(e, (float) (CORE_DAMAGE * falloff));
 			e.igniteForSeconds(10.0F);
 			Vec3 out = e.position().subtract(at);
 			out = out.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : out.normalize();

@@ -99,7 +99,6 @@ public class BloomSpell extends Spell {
 		ParticleShapes.shockwave(level, ParticleTypes.COMPOSTER, center.add(0, 0.5, 0), 0.4, (int) (radius * 6), radius * 0.08);
 		ParticleShapes.shockwave(level, SpellColors.dust(ctx.color(), 1.5F), center.add(0, 0.25, 0), 0.4, (int) (radius * 6), radius * 0.1);
 
-		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
 				e -> e.isAlive() && !e.isSpectator() && e.distanceToSqr(center) <= radius * radius)) {
 			// Les soins touchent aussi les alliés (même sans PvP) ; les dégâts aux morts-vivants passent par canAffect.
@@ -107,7 +106,7 @@ public class BloomSpell extends Spell {
 				if (!ctx.canAffect(e)) {
 					continue;
 				}
-				e.hurtServer(level, source, 1.0F);
+				ctx.damage(e, 1.0F);
 			} else if (!(e instanceof Enemy)) {
 				e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 30, 0), caster);
 			}
