@@ -1090,7 +1090,7 @@ def main():
     ecrire_json(f"data/{NS}/worldgen/structure/medieval_city.json", {
         "type": "minecraft:jigsaw",
         "biomes": f"#{NS}:has_structure/medieval_city",
-        "max_distance_from_center": 128,
+        "max_distance_from_center": 116,  # + 12 de bordure beard_box <= 128
         "project_start_to_heightmap": "WORLD_SURFACE_WG",
         "size": 14,
         "spawn_overrides": {},

@@ -14,7 +14,7 @@ Sans le pack, le monde est un monde normal. Trouver une cité : `/locate structu
 - **Relief** : les fonctions de densité vanilla `overworld/offset`, `factor` et `jaggedness` sont
   remplacées par un mélange monde normal → monde amplifié (60 %, 30 %, 100 %) : montagnes bien plus
   hautes et pics plus déchiquetés, plaines presque inchangées (les cités s'y posent).
-- **Cités** (`arcanum:medieval_city`, structure jigsaw, rayon 128 blocs, profondeur 14, une tous les
+- **Cités** (`arcanum:medieval_city`, structure jigsaw, rayon 116 blocs, profondeur 14, une tous les
   ~36 chunks) dans les plaines, plaines de tournesols, prés, savanes et plaines enneigées :
   - centre au choix : place du château (donjon 15×15 à tourelles), parvis de la cathédrale
     (nef, transept, abside, vitraux, clocher à flèche), grand marché (fontaine, 16 étals) ;
