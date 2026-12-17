@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "arcanum",
+	"version": "${version}",
+	"name": "Arcanum",
+	"description": "Des sorts à charger, lancer et canaliser, qui transforment le monde autour de vous.",
+	"authors": [
+		"Tsukanix",
+		"Tommy-Jean"
+	],
+	"contact": {
+		"sources": "https://github.com/Tsukanix/mod-minecraft-sorts"
+	},
+	"license": "All-Rights-Reserved",
+	"icon": "assets/arcanum/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.tsukanix.arcanum.Arcanum"
+		],
+		"client": [
+			"com.tsukanix.arcanum.client.ArcanumClient"
+		]
+	},
+	"mixins": [
+		"arcanum.mixins.json",
+		{
+			"config": "arcanum.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
