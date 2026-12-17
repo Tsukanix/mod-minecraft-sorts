@@ -126,6 +126,18 @@ public final class FxScope {
 		return register(new BlackHoleDisc(level, this, center, radius, color));
 	}
 
+	/**
+	 * Trait plein ({@link Beam}) : le bloc {@code state} étiré de {@code from} à {@code to}, section {@code thickness},
+	 * pleine lumière ; {@code glowColor} ≥ 0 ajoute un contour lumineux de cette couleur (-1 : aucun).
+	 * null si le plafond d'effets est atteint.
+	 */
+	public Beam beam(BlockState state, Vec3 from, Vec3 to, float thickness, int glowColor) {
+		if (closed || !Fx.canSpawn(this, 1)) {
+			return null;
+		}
+		return register(new Beam(level, this, state, from, to, thickness, glowColor));
+	}
+
 	// ---------- Cycle de vie ----------
 
 	private <T extends FxObject> T register(T fx) {

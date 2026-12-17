@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
-import com.tsukanix.arcanum.fx.MagicCircle;
+import com.tsukanix.arcanum.fx.Beam;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
@@ -17,13 +17,19 @@ import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -32,32 +38,61 @@ import net.minecraft.world.phys.Vec3;
  * Faille (docs/DESIGN-SORTS.md §7.3, n° 10) — SEQUENCE. Inspiré de « Cleave ».
  *
  * <p><b>Tracé</b> (clic droit maintenu, 8 s max) : le lanceur est immobilisé, les entités autour très ralenties.
- * Clic gauche <b>enfoncé</b> = début d'une coupe, <b>relâché</b> = fin (tracé en glissant, demande de Tommy-Jean) ;
- * le clic-clic marche aussi (2e clic = fin). 3 coupes au plus. Les coupes posées et celle en cours de tracé
- * sont dessinées en rouge pendant tout le tracé.
+ * On dessine avec le <b>regard</b> (demande de Tommy-Jean) : clic gauche enfoncé = début du trait là où l'on regarde,
+ * on tourne la tête, relâché = fin du trait (le clic-clic marche aussi). 3 traits au plus, dans n'importe quelle
+ * direction : vers le ciel, sur l'horizon, vers le sol, à l'horizontale comme à la verticale. Chaque trait est
+ * dessiné en trait plein rouge sur une sphère de {@value #PREVIEW_RADIUS} blocs autour du lanceur.
  *
- * <p><b>Coupe</b> (relâchement du clic droit) : une ligne rouge part du corps du lanceur, file jusqu'au début de la
- * 1re coupe puis la parcourt en tranchant au passage, et ainsi de suite pour chaque coupe. Chaque coupe est un plan
- * vertical fin, de 6 blocs au-dessus du sol jusqu'à <b>50 blocs de profondeur</b> : entités traversées 14 dégâts
- * (×2,5), blocs détruits sans objets, et ce qui ne repose plus sur rien au-dessus de la coupe tombe.
+ * <p><b>Coupe</b> (relâchement du clic droit) : pour chaque trait, une lame rouge pleine jaillit du corps du lanceur
+ * jusqu'à {@value #REACH} blocs, puis balaie le trait. Tout ce qu'elle traverse dans ce secteur est tranché :
+ * une fente d'environ 2 blocs d'épaisseur, de 2 à {@value #REACH} blocs du lanceur (arbres, montagnes, ciel…),
+ * entités 14 dégâts (×2,5) par coupe qui les traverse. Le trait reste dessiné en rouge à {@value #REACH} blocs
+ * (la coupe « dans le ciel ») un moment après la fin.
  */
 public class RiftSpell extends Spell {
-	private static final SpellStats STATS = new SpellStats(40, 40, 0, 300, 0, 0, 0, 0, 48);
+	private static final SpellStats STATS = new SpellStats(40, 40, 0, 300, 0, 0, 0, 0, 100);
 	static final int MAX_TRACE_TICKS = 160;
 	static final int MAX_LINES = 3;
 	static final double SLOW_RADIUS = 24;
-	/** Hauteur de la coupe au-dessus du sol. */
-	static final int CUT_HEIGHT = 6;
-	/** Profondeur de la coupe sous le sol (demande de Tommy-Jean). */
-	static final int CUT_DEPTH = 50;
+	/** Portée de la coupe autour du lanceur (demande de Tommy-Jean). */
+	static final double REACH = 100;
+	/** Rien n'est coupé à moins de 2 blocs des yeux. */
+	static final double MIN_REACH = 2.0;
+	/** Demi-épaisseur de la fente : environ 2 blocs d'épaisseur. */
+	static final double HALF_THICKNESS = 0.75;
+	/** Pas d'échantillonnage du secteur coupé (blocs). */
+	static final double STEP = 0.6;
 	static final float CUT_DAMAGE = 14;
-	static final int MAX_FALLING = 200;
-	static final int MAX_SHARDS = 16;
-	/** Vitesse de la ligne entre deux coupes, et pendant qu'elle tranche (blocs par tick). */
-	static final double TRAVEL_SPEED = 4.0;
-	static final double SWEEP_SPEED = 1.2;
-	/** En dessous, un relâché du clic gauche ne ferme pas la coupe (c'était un simple clic : clic-clic). */
-	static final double MIN_DRAG = 1.5;
+	/** Rayon de la sphère sur laquelle on voit les traits pendant le tracé. */
+	static final double PREVIEW_RADIUS = 12;
+	/** En dessous, ce n'est pas un trait (simple clic : le clic-clic prend le relais). */
+	static final double MIN_ANGLE = Math.toRadians(3);
+	/** Au-delà, le trait est ambigu (demi-tour complet) : refusé. */
+	static final double MAX_ANGLE = Math.toRadians(175);
+	/** Un trait plein par tranche de 12° (cordes de l'arc). */
+	static final double SEGMENT_ANGLE = Math.toRadians(12);
+	static final int PREVIEW_SEGMENTS = 6;
+	static final int TRAIL_SEGMENTS = 8;
+	static final float PREVIEW_THICKNESS = 0.12F;
+	static final float TRAIL_THICKNESS = 1.4F;
+	/** Vitesse de balayage de la lame (radians par tick) ; une coupe dure au moins {@link #MIN_SWEEP_TICKS} ticks. */
+	static final double SWEEP_RAD_PER_TICK = 0.16;
+	static final int MIN_SWEEP_TICKS = 4;
+	/** La lame jaillit du corps (0 → 100 blocs) en 3 ticks, se rétracte en 4 entre deux coupes. */
+	static final int EXTEND_TICKS = 3;
+	static final int GAP_TICKS = 4;
+	/** Les traits rouges dans le ciel restent 1,5 s après la dernière coupe. */
+	static final int LINGER_TICKS = 30;
+	static final int MAX_SHARDS = 12;
+	static final int MAX_SPARKS_PER_TICK = 24;
+	/** Contour lumineux des traits (rouge vif). */
+	static final int GLOW = 0xFF1A1A;
+	/**
+	 * Lame : morceaux {début, fin, épaisseur} le long du regard. Plus épaisse au loin, pour garder la même largeur
+	 * à l'écran sur 100 blocs. Le premier morceau a en plus une gaine de verre rouge.
+	 */
+	private static final double[][] BLADE = {{0, 20, 0.24}, {20, 60, 0.55}, {60, REACH, 1.1}};
+	private static final double[] SHEATH = {0, 20, 0.6};
 
 	public RiftSpell() {
 		super(Arcanum.id("rift"));
@@ -73,29 +108,128 @@ public class RiftSpell extends Spell {
 		return STATS;
 	}
 
+	/** Un trait : origine (les yeux), directions de début et de fin, et le plan de coupe qui va de l'une à l'autre. */
+	private static final class Cut {
+		final Vec3 origin;
+		final Vec3 a;
+		/** Dans le plan de coupe, perpendiculaire à {@link #a}, du côté de la fin du trait. */
+		final Vec3 side;
+		final Vec3 normal;
+		final double angle;
+		final List<Beam> preview = new ArrayList<>();
+		final List<Beam> trail = new ArrayList<>();
+		final LongOpenHashSet visited = new LongOpenHashSet();
+		final Set<Integer> hit = new HashSet<>();
+
+		Cut(Vec3 origin, Vec3 a, Vec3 side, double angle) {
+			this.origin = origin;
+			this.a = a;
+			this.side = side;
+			this.normal = a.cross(side).normalize();
+			this.angle = angle;
+		}
+
+		Vec3 dir(double phi) {
+			return RiftSpell.dir(a, side, phi);
+		}
+	}
+
+	private enum Phase {
+		EXTEND, SWEEP, GAP, LINGER
+	}
+
 	private static final class State {
-		final List<Vec3[]> cuts = new ArrayList<>();
-		final List<MagicCircle> marks = new ArrayList<>();
-		/** Début de la coupe en cours de tracé (clic gauche enfoncé), sinon null. */
+		final List<Cut> cuts = new ArrayList<>();
+		/** Trait en cours de tracé (clic gauche enfoncé) : direction de départ et origine, sinon null. */
 		Vec3 dragStart;
+		Vec3 dragOrigin;
+		final List<Beam> live = new ArrayList<>();
 		// Coupe animée
 		boolean sweeping;
 		int cutIndex;
-		boolean onCut;
-		double progress;
-		int baseY;
-		Vec3 head;
-		final Set<Long> columns = new HashSet<>();
-		final List<Long> segmentColumns = new ArrayList<>();
-		final Set<Integer> hit = new HashSet<>();
+		Phase phase;
+		int phaseTicks;
+		int sweepTicks;
+		double cutPhi;
+		final Beam[] blade = new Beam[BLADE.length + 1];
 		int shards;
-		int falling;
 	}
 
 	@Override
 	public void onPress(SpellContext ctx) {
 		ctx.setState(new State());
 		SpellFx.sound(ctx.level(), ctx.caster().position(), "block.beacon.power_select", 1.0F, 1.8F);
+	}
+
+	// ---------- Géométrie ----------
+
+	private static Vec3 look(SpellContext ctx) {
+		return ctx.caster().getLookAngle().normalize();
+	}
+
+	private static double angle(Vec3 a, Vec3 b) {
+		return Math.acos(Mth.clamp(a.dot(b), -1.0, 1.0));
+	}
+
+	/** Perpendiculaire à {@code a} dans le plan (a, b), du côté de b ; null si a et b sont alignés. */
+	private static Vec3 side(Vec3 a, Vec3 b) {
+		Vec3 n = a.cross(b);
+		if (n.lengthSqr() < 1.0E-8) {
+			return null;
+		}
+		return n.normalize().cross(a).normalize();
+	}
+
+	private static Vec3 dir(Vec3 a, Vec3 side, double phi) {
+		return a.scale(Math.cos(phi)).add(side.scale(Math.sin(phi)));
+	}
+
+	private static Vec3 chest(ServerPlayer caster) {
+		return caster.position().add(0, caster.getBbHeight() * 0.6, 0);
+	}
+
+	/** Particule visible de loin (jusqu'à 512 blocs, même avec les particules réduites). */
+	private static void far(ServerLevel level, ParticleOptions particle, Vec3 at, int count, double spread, double speed) {
+		level.sendParticles(particle, true, true, at.x, at.y, at.z, count, spread, spread, spread, speed);
+	}
+
+	/**
+	 * Arc de cercle en traits pleins (une corde par tranche de 12°), de {@code a} sur {@code angle} radians, dessiné
+	 * jusqu'à {@code upTo}. Crée, déplace ou efface les traits de {@code beams} pour qu'ils suivent.
+	 */
+	private static void syncArc(SpellContext ctx, List<Beam> beams, Vec3 center, Vec3 a, Vec3 side, double angle,
+			double radius, float thickness, int maxSegments, double upTo) {
+		int n = angle < 1.0E-3 ? 0 : Mth.clamp((int) Math.ceil(angle / SEGMENT_ANGLE), 1, maxSegments);
+		int used = 0;
+		for (int i = 0; i < n; i++) {
+			double s0 = angle * i / n;
+			if (s0 >= upTo) {
+				break;
+			}
+			double s1 = Math.min(angle * (i + 1) / n, upTo);
+			Vec3 p0 = center.add(dir(a, side, s0).scale(radius));
+			Vec3 p1 = center.add(dir(a, side, s1).scale(radius));
+			if (i < beams.size()) {
+				beams.get(i).set(p0, p1);
+			} else {
+				Beam beam = ctx.fx().beam(Blocks.RED_CONCRETE.defaultBlockState(), p0, p1, thickness, GLOW);
+				if (beam == null) {
+					break;
+				}
+				beams.add(beam);
+			}
+			used = i + 1;
+		}
+		while (beams.size() > used) {
+			beams.remove(beams.size() - 1).fadeOut(3);
+		}
+	}
+
+	private static void clear(List<Beam> beams, int fadeTicks) {
+		for (Beam beam : beams) {
+			beam.fadeOut(fadeTicks);
+		}
+		beams.clear();
 	}
 
 	// ---------- Tracé ----------
@@ -106,16 +240,18 @@ public class RiftSpell extends Spell {
 		if (s == null || !ctx.isHeld() || s.sweeping) {
 			return;
 		}
-		Vec3 aim = aim(ctx);
+		Vec3 look = look(ctx);
 		if (s.dragStart == null) {
 			if (s.cuts.size() >= MAX_LINES) {
 				return;
 			}
-			s.dragStart = aim;
-			addMark(ctx, s, aim);
+			s.dragStart = look;
+			s.dragOrigin = ctx.caster().getEyePosition();
+			Vec3 at = s.dragOrigin.add(look.scale(PREVIEW_RADIUS));
+			ParticleShapes.burst(ctx.level(), ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.0F), at, 8, 0.1);
 			SpellFx.sound(ctx.level(), ctx.caster().position(), "block.amethyst_block.hit", 1.0F, 1.4F + s.cuts.size() * 0.15F);
 		} else {
-			finishCut(ctx, s, aim); // clic-clic : le 2e clic ferme la coupe
+			finishCut(ctx, s, look, true); // clic-clic : le 2e clic ferme le trait
 		}
 	}
 
@@ -125,30 +261,35 @@ public class RiftSpell extends Spell {
 		if (s == null || !ctx.isHeld() || s.sweeping || s.dragStart == null) {
 			return;
 		}
-		Vec3 aim = aim(ctx);
-		if (aim.distanceTo(s.dragStart) >= MIN_DRAG) {
-			finishCut(ctx, s, aim);
+		Vec3 look = look(ctx);
+		if (angle(s.dragStart, look) >= MIN_ANGLE) {
+			finishCut(ctx, s, look, false);
 		}
 	}
 
-	private static Vec3 aim(SpellContext ctx) {
-		return ctx.aimHit(STATS.range()).getLocation();
-	}
-
-	private static void addMark(SpellContext ctx, State s, Vec3 at) {
-		MagicCircle mark = ctx.fx().groundCircle(at.add(0, 0.08, 0), 0.9F, ctx.color());
-		if (mark != null) {
-			s.marks.add(mark.setSpin(8F));
+	/** Ferme le trait en cours. Trop court ou demi-tour : refusé (et effacé si {@code discardIfInvalid}). */
+	private static void finishCut(SpellContext ctx, State s, Vec3 end, boolean discardIfInvalid) {
+		double angle = angle(s.dragStart, end);
+		Vec3 side = side(s.dragStart, end);
+		if (side == null || angle < MIN_ANGLE || angle > MAX_ANGLE) {
+			if (discardIfInvalid) {
+				s.dragStart = null;
+				clear(s.live, 3);
+				SpellFx.sound(ctx.level(), ctx.caster().position(), "block.fire.extinguish", 0.5F, 1.6F);
+			}
+			return;
 		}
-	}
-
-	private static void finishCut(SpellContext ctx, State s, Vec3 end) {
-		s.cuts.add(new Vec3[] {s.dragStart, end});
+		Cut cut = new Cut(s.dragOrigin, s.dragStart, side, angle);
+		cut.preview.addAll(s.live);
+		s.live.clear();
+		syncArc(ctx, cut.preview, cut.origin, cut.a, cut.side, cut.angle, PREVIEW_RADIUS, PREVIEW_THICKNESS, PREVIEW_SEGMENTS,
+			cut.angle);
+		s.cuts.add(cut);
 		s.dragStart = null;
-		addMark(ctx, s, end);
 		ServerLevel level = ctx.level();
-		SpellFx.sound(level, end, "entity.player.attack.sweep", 0.9F, 1.4F);
-		ParticleShapes.burst(level, ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.2F), end.add(0, 0.5, 0), 10, 0.15);
+		Vec3 at = cut.origin.add(end.scale(PREVIEW_RADIUS));
+		SpellFx.sound(level, ctx.caster().position(), "entity.player.attack.sweep", 0.9F, 1.4F);
+		ParticleShapes.burst(level, ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.2F), at, 10, 0.15);
 	}
 
 	@Override
@@ -176,39 +317,36 @@ public class RiftSpell extends Spell {
 			}
 		}
 
-		// Aperçu : coupes posées (trait rouge au sol + rideau rouge pâle), coupe en cours jusqu'au point visé.
-		Vec3 aim = aim(ctx);
-		for (Vec3[] cut : s.cuts) {
-			previewCut(ctx, cut[0], cut[1], false);
-		}
+		Vec3 look = look(ctx);
+		// Trait en cours : arc plein du début du glissé jusqu'au regard.
 		if (s.dragStart != null) {
-			previewCut(ctx, s.dragStart, aim, true);
+			double angle = angle(s.dragStart, look);
+			Vec3 side = side(s.dragStart, look);
+			if (side == null || angle > MAX_ANGLE) {
+				clear(s.live, 2);
+			} else {
+				syncArc(ctx, s.live, s.dragOrigin, s.dragStart, side, angle, PREVIEW_RADIUS, PREVIEW_THICKNESS, PREVIEW_SEGMENTS,
+					angle);
+			}
+			Vec3 start = s.dragOrigin.add(s.dragStart.scale(PREVIEW_RADIUS));
+			level.sendParticles(SpellColors.dust(ctx.color(), 1.4F), start.x, start.y, start.z, 2, 0.04, 0.04, 0.04, 0);
 		}
-		level.sendParticles(SpellColors.dust(ctx.color(), 1.2F), aim.x, aim.y + 0.2, aim.z, 2, 0.05, 0.05, 0.05, 0);
-		level.sendParticles(ParticleTypes.CRIT, aim.x, aim.y + 0.3, aim.z, 1, 0.05, 0.05, 0.05, 0);
+		// Viseur : point rouge là où le regard croise la sphère de tracé.
+		Vec3 aim = caster.getEyePosition().add(look.scale(PREVIEW_RADIUS));
+		level.sendParticles(SpellColors.dust(ctx.color(), 1.2F), aim.x, aim.y, aim.z, 2, 0.03, 0.03, 0.03, 0);
+		level.sendParticles(ParticleTypes.CRIT, aim.x, aim.y, aim.z, 1, 0.03, 0.03, 0.03, 0);
+		// Braises qui s'échappent des traits posés.
+		if (ctx.activeTicks() % 3 == 0) {
+			RandomSource random = level.getRandom();
+			for (Cut cut : s.cuts) {
+				Vec3 p = cut.origin.add(cut.dir(random.nextDouble() * cut.angle).scale(PREVIEW_RADIUS));
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 0.7F), p.x, p.y, p.z, 0,
+					0, 1, 0, 0.08);
+			}
+		}
 
 		if (ctx.heldTicks() >= MAX_TRACE_TICKS) {
-			startSweep(ctx, s, aim);
-		}
-	}
-
-	/** Trait rouge au sol, et un rideau qui monte (coupe posée) ; plus dense et plus vif pour la coupe en cours. */
-	private static void previewCut(SpellContext ctx, Vec3 a, Vec3 b, boolean live) {
-		ServerLevel level = ctx.level();
-		double len = a.distanceTo(b);
-		double spacing = live ? 0.35 : 0.6;
-		for (double t = 0; t <= len; t += spacing) {
-			Vec3 p = len == 0 ? a : a.add(b.subtract(a).scale(t / len));
-			level.sendParticles(SpellColors.dust(ctx.color(), live ? 1.4F : 1.0F), p.x, p.y + 0.15, p.z, 1, 0, 0, 0, 0);
-		}
-		if (ctx.activeTicks() % 3 == 0) {
-			// Quelques braises qui montent du trait : on voit le plan de la future coupe.
-			var random = level.getRandom();
-			for (int i = 0; i < (live ? 6 : 3); i++) {
-				Vec3 p = a.add(b.subtract(a).scale(random.nextDouble()));
-				level.sendParticles(ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 0.7F), p.x, p.y + 0.3, p.z, 0,
-					0, 1, 0, 0.12);
-			}
+			startSweep(ctx, s);
 		}
 	}
 
@@ -220,15 +358,15 @@ public class RiftSpell extends Spell {
 		if (s == null || s.sweeping) {
 			return;
 		}
-		Vec3 aim = aim(ctx);
-		startSweep(ctx, s, aim);
+		startSweep(ctx, s);
 	}
 
-	private void startSweep(SpellContext ctx, State s, Vec3 aim) {
-		if (s.dragStart != null && aim.distanceTo(s.dragStart) >= MIN_DRAG) {
-			finishCut(ctx, s, aim); // relâché les deux clics ensemble : la coupe en cours compte
+	private void startSweep(SpellContext ctx, State s) {
+		if (s.dragStart != null) {
+			finishCut(ctx, s, look(ctx), true); // relâché les deux clics ensemble : le trait en cours compte
 		}
 		s.dragStart = null;
+		clear(s.live, 2);
 		if (s.cuts.isEmpty() || !ctx.spendMana(STATS.manaMin())) {
 			ctx.cancel();
 			return;
@@ -236,168 +374,240 @@ public class RiftSpell extends Spell {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 		s.sweeping = true;
-		s.head = chest(caster);
 		ctx.keepAlive();
-		for (MagicCircle mark : s.marks) {
-			if (!mark.isRemoved()) {
-				mark.flash().setSpin(30F);
-			}
-		}
 		Vec3 at = caster.position();
 		SpellFx.sound(level, at, "entity.warden.sonic_boom", 1.0F, 1.6F);
 		SpellFx.sound(level, at, "item.trident.riptide_3", 1.2F, 1.3F);
 		ScreenFx.flash(level, at, 24, 0.35F, ctx.color());
 		ScreenFx.shake(level, at, 24, 0.8F, 6);
 		ParticleShapes.burst(level, SpellColors.dust(ctx.color(), 2.0F), chest(caster), 40, 0.3);
+		beginCut(ctx, s);
 	}
 
-	private static Vec3 chest(ServerPlayer caster) {
-		return caster.position().add(0, caster.getBbHeight() * 0.6, 0);
+	private static void beginCut(SpellContext ctx, State s) {
+		Cut cut = s.cuts.get(s.cutIndex);
+		s.phase = Phase.EXTEND;
+		s.phaseTicks = 0;
+		s.cutPhi = 0;
+		s.sweepTicks = Math.max(MIN_SWEEP_TICKS, (int) Math.ceil(cut.angle / SWEEP_RAD_PER_TICK));
+		// Le trait d'aperçu laisse la place à la lame et au trait dans le ciel.
+		clear(cut.preview, 4);
+		ServerLevel level = ctx.level();
+		Vec3 at = ctx.caster().position();
+		SpellFx.sound(level, at, "entity.warden.sonic_boom", 0.8F, 1.9F);
+		SpellFx.sound(level, at, "item.trident.throw", 1.2F, 0.6F);
+		ScreenFx.shake(level, at, 32, 1.2F, 10);
+		ScreenFx.flash(level, at, 16, 0.25F, ctx.color());
 	}
 
 	private void tickSweep(SpellContext ctx, State s) {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
-		if (s.cutIndex >= s.cuts.size()) {
-			for (MagicCircle mark : s.marks) {
-				if (!mark.isRemoved()) {
-					mark.close(10);
+		s.phaseTicks++;
+		Cut cut = s.cutIndex < s.cuts.size() ? s.cuts.get(s.cutIndex) : null;
+		switch (s.phase) {
+			case EXTEND -> {
+				// La lame jaillit du corps du lanceur jusqu'à 100 blocs, au début du trait.
+				double len = REACH * Math.min(1.0, s.phaseTicks / (double) EXTEND_TICKS);
+				setBlade(ctx, s, cut.a, len);
+				if (s.phaseTicks == 1) {
+					ParticleShapes.burst(level, SpellColors.dust(ctx.color(), 2.2F), chest(caster), 24, 0.35);
+					level.sendParticles(ParticleTypes.SWEEP_ATTACK, chest(caster).x, chest(caster).y, chest(caster).z, 3, 0.4, 0.4,
+						0.4, 0);
+				}
+				if (s.phaseTicks >= EXTEND_TICKS) {
+					s.phase = Phase.SWEEP;
+					s.phaseTicks = 0;
 				}
 			}
-			SpellFx.sound(level, caster.position(), "block.glass.break", 1.0F, 0.5F);
-			ctx.end();
-			return;
+			case SWEEP -> {
+				double target = cut.angle * Math.min(1.0, s.phaseTicks / (double) s.sweepTicks);
+				cutRange(ctx, s, cut, s.cutPhi, target);
+				s.cutPhi = target;
+				Vec3 d = cut.dir(target);
+				setBlade(ctx, s, d, REACH);
+				// Le trait dans le ciel (ou sur l'horizon) se dessine derrière la lame, à 100 blocs.
+				syncArc(ctx, cut.trail, cut.origin, cut.a, cut.side, cut.angle, REACH, TRAIL_THICKNESS, TRAIL_SEGMENTS, target);
+				bladeFx(ctx, d);
+				if (s.phaseTicks % 2 == 1) {
+					SpellFx.sound(level, caster.position(), "entity.player.attack.sweep", 1.5F, 0.5F + 0.1F * s.phaseTicks);
+				}
+				if (s.phaseTicks >= s.sweepTicks) {
+					s.phase = Phase.GAP;
+					s.phaseTicks = 0;
+					cut.visited.clear();
+					cut.visited.trim();
+					SpellFx.sound(level, caster.position(), "entity.generic.explode", 0.7F, 1.6F);
+				}
+			}
+			case GAP -> {
+				// La lame rentre dans le corps avant le trait suivant.
+				double len = REACH * Math.max(0.0, 1.0 - s.phaseTicks / (double) GAP_TICKS);
+				setBlade(ctx, s, cut.dir(cut.angle), len);
+				if (s.phaseTicks >= GAP_TICKS) {
+					s.cutIndex++;
+					if (s.cutIndex < s.cuts.size()) {
+						beginCut(ctx, s);
+					} else {
+						s.phase = Phase.LINGER;
+						s.phaseTicks = 0;
+						for (Beam beam : s.blade) {
+							if (beam != null) {
+								beam.fadeOut(3);
+							}
+						}
+						SpellFx.sound(level, caster.position(), "block.glass.break", 1.0F, 0.5F);
+					}
+				}
+			}
+			case LINGER -> {
+				// Les traits restent dans le ciel ; des braises en tombent.
+				if (s.phaseTicks % 3 == 0) {
+					RandomSource random = level.getRandom();
+					for (Cut c : s.cuts) {
+						Vec3 p = c.origin.add(c.dir(random.nextDouble() * c.angle).scale(REACH));
+						far(level, ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 2.0F), p, 2, 0.5, 0.02);
+					}
+				}
+				if (s.phaseTicks >= LINGER_TICKS) {
+					ctx.end();
+				}
+			}
 		}
-		Vec3[] cut = s.cuts.get(s.cutIndex);
-		Vec3 a = cut[0];
-		Vec3 b = cut[1];
-		if (!s.onCut) {
-			// La ligne file vers le début de la coupe.
-			Vec3 to = a.subtract(s.head);
-			if (to.length() <= TRAVEL_SPEED) {
-				s.head = a;
-				s.onCut = true;
-				s.progress = 0;
-				s.baseY = (int) Math.floor(Math.min(a.y, b.y)) - 1;
-				s.segmentColumns.clear();
-				beginCutFx(ctx, a, b, s.baseY);
-			} else {
-				s.head = s.head.add(to.normalize().scale(TRAVEL_SPEED));
-			}
-		} else {
-			double len = a.distanceTo(b);
-			double end = Math.min(len, s.progress + SWEEP_SPEED);
-			for (double t = s.progress; t <= end + 1.0E-6; t += 0.5) {
-				Vec3 p = len == 0 ? a : a.add(b.subtract(a).scale(t / len));
-				cutColumn(ctx, s, p, a, b);
-			}
-			s.progress = end + 0.5;
-			s.head = len == 0 ? a : a.add(b.subtract(a).scale(end / len));
-			if (s.progress > len) {
-				dropUnsupported(ctx, s);
-				s.cutIndex++;
-				s.onCut = false;
-				SpellFx.sound(level, s.head, "entity.player.attack.sweep", 1.5F, 0.5F);
-			}
-		}
-		drawTether(ctx, s);
 	}
 
-	/** La ligne rouge : du corps du lanceur jusqu'à la tête qui tranche, et la lame verticale à la tête. */
-	private static void drawTether(SpellContext ctx, State s) {
-		ServerLevel level = ctx.level();
+	/** Place la lame : du torse du lanceur, le long de {@code d}, sur {@code length} blocs. */
+	private static void setBlade(SpellContext ctx, State s, Vec3 d, double length) {
 		Vec3 from = chest(ctx.caster());
-		Vec3 head = s.head;
-		ParticleShapes.line(level, SpellColors.dust(ctx.color(), 1.3F), from, head.add(0, 0.5, 0), 0.35);
-		ParticleShapes.line(level, SpellColors.dust(0xFFD0D0, 0.6F), from, head.add(0, 0.5, 0), 1.2); // cœur clair
-		if (s.onCut) {
-			// Lame : un trait vertical qui va du haut de la coupe jusque sous le sol.
-			Vec3 top = new Vec3(head.x, s.baseY + CUT_HEIGHT + 1, head.z);
-			Vec3 bottom = new Vec3(head.x, s.baseY - 3, head.z);
-			ParticleShapes.line(level, SpellColors.dust(ctx.color(), 2.0F), bottom, top, 0.3);
-			level.sendParticles(ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.8F), head.x, s.baseY + CUT_HEIGHT / 2.0,
-				head.z, 4, 0.15, CUT_HEIGHT / 3.0, 0.15, 0);
-			level.sendParticles(ParticleTypes.SWEEP_ATTACK, head.x, s.baseY + 1.5, head.z, 2, 0.3, 1.0, 0.3, 0);
-			level.sendParticles(ParticleTypes.CRIT, head.x, s.baseY + 1, head.z, 8, 0.2, 1.5, 0.2, 0.4);
-			level.sendParticles(ParticleTypes.LAVA, head.x, s.baseY + 1, head.z, 1, 0.1, 0.1, 0.1, 0);
-		} else {
-			level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1.2F), head.x, head.y + 0.5, head.z, 3,
-				0.1, 0.1, 0.1, 0);
-		}
-	}
-
-	/** Début d'une coupe : cercle vertical rouge dans le plan de la lame, son et secousse. */
-	private static void beginCutFx(SpellContext ctx, Vec3 a, Vec3 b, int baseY) {
-		ServerLevel level = ctx.level();
-		Vec3 along = b.subtract(a);
-		if (along.horizontalDistanceSqr() > 1.0E-4) {
-			Vec3 normal = new Vec3(-along.z, 0, along.x);
-			Vec3 mid = a.add(b).scale(0.5);
-			float radius = (float) Math.max(CUT_HEIGHT, along.horizontalDistance() / 2.0);
-			MagicCircle blade = ctx.fx().circle(new Vec3(mid.x, baseY + CUT_HEIGHT / 2.0, mid.z), normal, radius, ctx.color());
-			if (blade != null) {
-				blade.setSpin(20F).flash().close(16);
+		for (int i = 0; i <= BLADE.length; i++) {
+			double[] part = i < BLADE.length ? BLADE[i] : SHEATH;
+			double a0 = Math.min(part[0], length);
+			double a1 = Math.min(part[1], length);
+			Vec3 p0 = from.add(d.scale(a0));
+			Vec3 p1 = from.add(d.scale(a1));
+			float thickness = a1 - a0 < 0.05 ? 0F : (float) part[2];
+			Beam beam = s.blade[i];
+			if (beam == null || beam.isRemoved()) {
+				if (thickness == 0F) {
+					continue;
+				}
+				boolean sheath = i == BLADE.length;
+				BlockState state = sheath ? Blocks.RED_STAINED_GLASS.defaultBlockState() : Blocks.RED_CONCRETE.defaultBlockState();
+				s.blade[i] = ctx.fx().beam(state, p0, p1, thickness, sheath ? -1 : GLOW);
+			} else {
+				beam.set(p0, p1).setThickness(thickness);
 			}
 		}
-		SpellFx.sound(level, a, "entity.warden.sonic_boom", 0.8F, 1.9F);
-		SpellFx.sound(level, a, "item.trident.throw", 1.2F, 0.6F);
-		ScreenFx.shake(level, a, 28, 1.2F, 10);
-		ScreenFx.flash(level, a, 16, 0.25F, ctx.color());
 	}
 
-	/** Tranche une colonne : de 50 blocs sous le sol à 6 au-dessus. Dégâts une fois par entité et par lancement. */
-	private static void cutColumn(SpellContext ctx, State s, Vec3 p, Vec3 a, Vec3 b) {
+	/** Étincelles et éclats le long de la lame pendant qu'elle balaie. */
+	private static void bladeFx(SpellContext ctx, Vec3 d) {
 		ServerLevel level = ctx.level();
-		BlockPos surface = BlockPos.containing(p.x, s.baseY, p.z);
-		long key = BlockPos.asLong(surface.getX(), 0, surface.getZ());
-		if (s.columns.add(key)) {
-			s.segmentColumns.add(surface.asLong());
-			if (level.isLoaded(surface)) {
-				Vec3 side = new Vec3(-(b.z - a.z), 0, b.x - a.x);
-				side = side.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : side.normalize();
-				for (int y = s.baseY + CUT_HEIGHT - 1; y > s.baseY - CUT_DEPTH; y--) {
-					BlockPos pos = new BlockPos(surface.getX(), y, surface.getZ());
+		RandomSource random = level.getRandom();
+		Vec3 from = chest(ctx.caster());
+		for (int i = 0; i < 6; i++) {
+			Vec3 p = from.add(d.scale(3 + random.nextDouble() * (REACH - 3)));
+			far(level, ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.6F), p, 1, 0.2, 0);
+			far(level, ParticleTypes.CRIT, p, 3, 0.3, 0.3);
+		}
+		Vec3 near = from.add(d.scale(2.5));
+		level.sendParticles(ParticleTypes.SWEEP_ATTACK, near.x, near.y, near.z, 1, 0.2, 0.2, 0.2, 0);
+		far(level, SpellColors.dust(ctx.color(), 3.0F), from.add(d.scale(REACH)), 6, 0.6, 0);
+	}
+
+	/**
+	 * Tranche le secteur du trait entre les angles {@code p0} et {@code p1} : chaque bloc à moins de 0,75 bloc du plan
+	 * de coupe, de 2 à 100 blocs du lanceur, est détruit (sans objets, via le budget). Puis les entités du secteur.
+	 */
+	private static void cutRange(SpellContext ctx, State s, Cut cut, double p0, double p1) {
+		ServerLevel level = ctx.level();
+		RandomSource random = level.getRandom();
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		double dphi = STEP / REACH;
+		Vec3 n = cut.normal;
+		Vec3 o = cut.origin;
+		int sparks = 0;
+		for (double phi = p0;; phi += dphi) {
+			double ph = Math.min(phi, p1);
+			double c = Math.cos(ph);
+			double sn = Math.sin(ph);
+			double dx = cut.a.x * c + cut.side.x * sn;
+			double dy = cut.a.y * c + cut.side.y * sn;
+			double dz = cut.a.z * c + cut.side.z * sn;
+			for (double r = MIN_REACH; r <= REACH; r += STEP) {
+				for (int k = -1; k <= 1; k++) {
+					double off = k * HALF_THICKNESS;
+					int bx = Mth.floor(o.x + dx * r + n.x * off);
+					int by = Mth.floor(o.y + dy * r + n.y * off);
+					int bz = Mth.floor(o.z + dz * r + n.z * off);
+					if (!cut.visited.add(BlockPos.asLong(bx, by, bz))) {
+						continue;
+					}
+					pos.set(bx, by, bz);
+					if (!level.isInWorldBounds(pos) || !level.isLoaded(pos)) {
+						continue;
+					}
 					BlockState state = level.getBlockState(pos);
 					if (state.isAir()) {
 						continue;
 					}
-					if (ctx.edits().destroy(pos) && s.shards < MAX_SHARDS && y >= s.baseY - 2 && level.getRandom().nextInt(3) == 0) {
-						// Éclat de la coupe, projeté de part et d'autre de la lame.
-						Vec3 out = side.scale(level.getRandom().nextBoolean() ? 0.3 : -0.3);
-						ctx.fx().debrisThrown(state, Vec3.atCenterOf(pos), out.add(0, 0.4, 0), 30, 0.5F);
-						s.shards++;
+					BlockPos at = pos.immutable();
+					if (!ctx.edits().destroy(at)) {
+						continue;
+					}
+					Vec3 center = Vec3.atCenterOf(at);
+					if (sparks < MAX_SPARKS_PER_TICK && random.nextInt(5) == 0) {
+						sparks++;
+						far(level, ParticleTypes.LAVA, center, 1, 0.2, 0);
+						far(level, SpellColors.dust(ctx.color(), 2.0F), center, 2, 0.3, 0);
+						far(level, ParticleTypes.LARGE_SMOKE, center, 1, 0.3, 0.02);
+					}
+					if (s.shards < MAX_SHARDS && r < 40 && random.nextInt(30) == 0) {
+						// Éclat projeté de part et d'autre de la fente.
+						Vec3 out = n.scale(random.nextBoolean() ? 0.35 : -0.35).add(0, 0.3, 0);
+						if (ctx.fx().debrisThrown(state, center, out, 30, 0.5F) != null) {
+							s.shards++;
+						}
 					}
 				}
-				// Lueur rouge qui descend dans la fente.
-				level.sendParticles(SpellColors.dust(ctx.color(), 1.6F), p.x, s.baseY - CUT_DEPTH / 2.0, p.z, 6, 0.05, CUT_DEPTH / 4.0, 0.05, 0);
-				level.sendParticles(ParticleTypes.LARGE_SMOKE, p.x, s.baseY + 1.2, p.z, 1, 0.1, 0.2, 0.1, 0.02);
+			}
+			if (ph >= p1) {
+				break;
 			}
 		}
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
-				new AABB(p.x - 0.7, s.baseY - CUT_DEPTH, p.z - 0.7, p.x + 0.7, s.baseY + CUT_HEIGHT, p.z + 0.7),
-				e -> ctx.canAffect(e) && !s.hit.contains(e.getId()))) {
-			s.hit.add(e.getId());
-			ctx.damage(e, CUT_DAMAGE);
-			level.sendParticles(SpellColors.dust(0x8A0010, 2.0F), e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 20, 0.3, 0.4, 0.3, 0);
-			SpellFx.sound(level, e.position(), "entity.player.attack.crit", 1.0F, 0.8F);
-		}
+		hitEntities(ctx, cut, p0, p1);
 	}
 
-	/** Ce qui ne repose plus sur rien au-dessus de la coupe qui vient d'être faite tombe dans la fente. */
-	private static void dropUnsupported(SpellContext ctx, State s) {
+	/** Entités dans le secteur balayé ce tick : touchées une fois par coupe. */
+	private static void hitEntities(SpellContext ctx, Cut cut, double p0, double p1) {
 		ServerLevel level = ctx.level();
-		int topY = s.baseY + CUT_HEIGHT;
-		for (long packed : s.segmentColumns) {
-			BlockPos cut = BlockPos.of(packed);
-			for (int y = topY; y < topY + 24 && s.falling < MAX_FALLING; y++) {
-				BlockPos pos = new BlockPos(cut.getX(), y, cut.getZ());
-				if (!level.isLoaded(pos) || level.getBlockState(pos).isAir()) {
-					continue;
-				}
-				if (level.getBlockState(pos.below()).isAir() && ctx.edits().fall(pos)) {
-					s.falling++;
-				}
+		Vec3 o = cut.origin;
+		Vec3 e0 = o.add(cut.dir(p0).scale(REACH));
+		Vec3 e1 = o.add(cut.dir(p1).scale(REACH));
+		Vec3 em = o.add(cut.dir((p0 + p1) / 2).scale(REACH));
+		AABB box = new AABB(o, e0).minmax(new AABB(e1, em)).inflate(2.0);
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box,
+				e -> ctx.canAffect(e) && !cut.hit.contains(e.getId()))) {
+			Vec3 v = e.getBoundingBox().getCenter().subtract(o);
+			double size = Math.max(e.getBbWidth(), e.getBbHeight()) / 2.0;
+			if (Math.abs(v.dot(cut.normal)) > HALF_THICKNESS + size) {
+				continue;
 			}
+			double x = v.dot(cut.a);
+			double y = v.dot(cut.side);
+			double dist = Math.sqrt(x * x + y * y);
+			if (dist < MIN_REACH - size || dist > REACH + size) {
+				continue;
+			}
+			double phi = Math.atan2(y, x);
+			double tol = size / Math.max(dist, 1.0);
+			if (phi < p0 - tol || phi > p1 + tol) {
+				continue;
+			}
+			cut.hit.add(e.getId());
+			ctx.damage(e, CUT_DAMAGE);
+			far(level, SpellColors.dust(0x8A0010, 2.0F), e.getBoundingBox().getCenter(), 20, 0.35, 0);
+			SpellFx.sound(level, e.position(), "entity.player.attack.crit", 1.0F, 0.8F);
 		}
 	}
 

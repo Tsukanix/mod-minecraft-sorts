@@ -121,7 +121,8 @@ public class SpellSmokeGameTests {
 
 	@GameTest(maxTicks = MAX)
 	public void rift(GameTestHelper helper) {
-		run(helper, "rift", 40, 30);
+		// Trait de 9° tracé avec le regard (80° → 89° vers le bas) : la lame tranche sous le lanceur, sans toucher les tests voisins.
+		run(helper, "rift", 40, 80, 89);
 	}
 
 	@GameTest(maxTicks = MAX)
@@ -192,6 +193,14 @@ public class SpellSmokeGameTests {
 	 * @param pitch inclinaison du regard (positif = vers le bas)
 	 */
 	static void run(GameTestHelper helper, String path, int hold, float pitch) {
+		run(helper, path, hold, pitch, pitch);
+	}
+
+	/**
+	 * Comme {@link #run(GameTestHelper, String, int, float)}, mais le regard passe à {@code secondPitch} entre les deux
+	 * clics gauches (ticks 10 et 15) : un glissé, pour les sorts qui tracent avec le regard (Faille).
+	 */
+	static void run(GameTestHelper helper, String path, int hold, float pitch, float secondPitch) {
 		Spell spell = SpellRegistry.get(Arcanum.id(path));
 		helper.assertTrue(spell != null, "Sort introuvable : arcanum:" + path);
 		GameTestSupport.floor(helper);
@@ -217,6 +226,9 @@ public class SpellSmokeGameTests {
 				activeTicks[0]++;
 			}
 			maxFx[0] = Math.max(maxFx[0], Fx.entityCount(player.getUUID()));
+			if (tick[0] == 12 && secondPitch != pitch) {
+				player.setXRot(secondPitch);
+			}
 			if (tick[0] == 10 || tick[0] == 15) {
 				SpellCaster.secondary(player);
 			}

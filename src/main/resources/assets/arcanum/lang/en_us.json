@@ -33,7 +33,7 @@
   "spell.arcanum.stasis.desc": "Tap to freeze everything around you. Hold to rewind what spells have destroyed.",
   "item.arcanum.stasis_book": "Spell Book: Stasis",
   "spell.arcanum.rift": "Rift",
-  "spell.arcanum.rift.desc": "Freeze time and trace up to three lines with left-click. Release to cut through everything.",
+  "spell.arcanum.rift.desc": "Freeze time and draw up to three slashes with your gaze (hold left-click and look). Release to cut through everything up to 100 blocks away.",
   "item.arcanum.rift_book": "Spell Book: Rift",
   "spell.arcanum.blade_dome": "Blade Dome",
   "spell.arcanum.blade_dome.desc": "Raise a dark red dome that slashes everything inside again and again. Left-click for a faster pace.",
