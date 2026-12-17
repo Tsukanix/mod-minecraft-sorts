@@ -32,6 +32,14 @@ public class SpellStaffItem extends StaffItem {
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 		String key = "spell." + spell.id().getNamespace() + "." + spell.id().getPath();
 		builder.accept(Component.translatable(key + ".desc").withStyle(ChatFormatting.GRAY));
+		// Vague 12 : fiche du sort (dégâts, défense, durée, recharge).
+		builder.accept(Component.translatable("item.arcanum.staff.damage", Component.translatable(key + ".damage")).withStyle(ChatFormatting.RED));
+		builder.accept(Component.translatable("item.arcanum.staff.defense", Component.translatable(key + ".defense")).withStyle(ChatFormatting.BLUE));
+		builder.accept(Component.translatable("item.arcanum.staff.duration", Component.translatable(key + ".duration")).withStyle(ChatFormatting.GOLD));
+		int cooldown = StaffCharges.cooldownFor(spell);
+		builder.accept((cooldown > 0
+			? Component.translatable("item.arcanum.staff.recharge", String.format(java.util.Locale.ROOT, cooldown % 20 == 0 ? "%.0f" : "%.1f", cooldown / 20.0))
+			: Component.translatable("item.arcanum.staff.no_recharge")).withStyle(ChatFormatting.YELLOW));
 		int left = StaffCharges.left(stack);
 		builder.accept(Component.translatable("item.arcanum.staff.charges", left, StaffCharges.max(stack))
 			.withStyle(left > 0 ? ChatFormatting.AQUA : ChatFormatting.RED));

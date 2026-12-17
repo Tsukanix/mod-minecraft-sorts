@@ -96,14 +96,16 @@ public class SpellSmokeGameTests {
 		run(helper, "starfall", -1, 30);
 	}
 
-	@GameTest(maxTicks = MAX)
+	/** Vague 12 : on vise à 30 blocs (ici droit vers le bas), le trou s'ouvre au relâchement. À part : il attire de loin. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void voidMaw(GameTestHelper helper) {
-		run(helper, "void_maw", -1, 90); // vague 6 : droit vers le bas, l'effet reste dans la zone du test (pas d'effet sur les tests voisins)
+		run(helper, "void_maw", -1, 90);
 	}
 
-	@GameTest(maxTicks = MAX)
+	/** Vague 12 : deux fois plus gros (sphère de 32 blocs, aspiration à 52) : à part, comme la tornade. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void singularity(GameTestHelper helper) {
-		run(helper, "singularity", -1, 90); // vague 7 : droit vers le bas ; le trou noir flotte 8 blocs au-dessus du sol
+		run(helper, "singularity", -1, 90); // droit vers le bas ; le trou noir flotte 16 blocs au-dessus du sol
 	}
 
 	/**

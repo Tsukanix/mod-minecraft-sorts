@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * sorts depuis l'intérieur.
  */
 public class WardSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.tap(40, 0, 0);
+	private static final SpellStats STATS = SpellStats.tap(40, 600, 0); // vague 12 : 30 s de recharge sur son bâton
 	/** Le sort reste actif le temps que la bulle s'ouvre. */
 	static final int RAISE_TICKS = 20;
 

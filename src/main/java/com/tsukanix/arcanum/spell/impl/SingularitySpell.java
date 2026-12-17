@@ -49,30 +49,42 @@ import net.minecraft.world.phys.Vec3;
  * Contrairement à la Gueule du vide, <b>rien ne ressort</b> : les blocs sont détruits (des milliers d'objets au sol
  * feraient ramer le jeu). Au relâchement, il s'effondre : éclat de lumière, onde de choc, et les créatures avalées
  * sont projetées.
+ *
+ * <p>Vague 12 (demande de Tsukanix) : <b>deux fois plus gros</b> (disque, aspiration, sphère de blocs, onde de choc), et on
+ * <b>vise</b> comme la Gueule du vide : une sphère suit le regard à {@link #AIM_RANGE} blocs tant qu'on maintient, le trou
+ * s'ouvre au relâchement et vit {@link #DURATION} ticks. Les créatures tournoient autour en souffrant, puis sont projetées
+ * très haut à l'effondrement.
  */
 public class SingularitySpell extends Spell {
-	private static final SpellStats STATS = SpellStats.channel(30, 0.5F, 400, 300, 40);
-	/** Hauteur du trou noir au-dessus du point visé. */
-	static final double HOVER = 8.0;
-	static final double PULL_RADIUS = 26;
-	static final double SWALLOW_RADIUS = 2.4;
+	private static final SpellStats STATS = SpellStats.charge(80, 80, 20, 10, 300, 30);
+	static final double AIM_RANGE = 30;
+	/** Durée de vie du trou noir après le relâchement. */
+	static final int DURATION = 300;
+	/** Hauteur du trou noir au-dessus du sol visé. */
+	static final double HOVER = 16.0;
+	static final double PULL_RADIUS = 52;
+	static final double SWALLOW_RADIUS = 4.8;
 	/** Rayon final de la sphère de capture, atteint en {@link #GROW_TICKS}. */
-	static final int BLOCK_RADIUS = 16;
-	static final int GROW_TICKS = 120;
+	static final int BLOCK_RADIUS = 32;
+	static final int GROW_TICKS = 220;
 	/** Blocs arrachés par tick au plus (budget #29 : 256 / joueur / tick) et positions examinées au plus. */
-	static final int CAPTURE_PER_TICK = 96;
-	static final int SCAN_PER_TICK = 4000;
+	static final int CAPTURE_PER_TICK = 200;
+	static final int SCAN_PER_TICK = 8000;
+	static final double ORBIT_SPEED = 0.9;
+	static final int MAX_ORBITERS = 64;
+	static final double LAUNCH_UP = 3.4;
+	static final double LAUNCH_OUT = 1.4;
 	static final float CAPTURE_MAX_HARDNESS = 60F;
 	private static final List<BlockPos> SHELLS = VoidMawSpell.shells(BLOCK_RADIUS);
 	/** Rayon du disque noir : au départ et à pleine force. */
-	static final float DISC_MIN = 1.2F;
-	static final float DISC_MAX = 4.5F;
+	static final float DISC_MIN = 2.4F;
+	static final float DISC_MAX = 9.0F;
 	static final int MAX_SWALLOWED_ENTITIES = 64;
 	static final float HOLD_DAMAGE = 2;
-	static final double COLLAPSE_RADIUS = 22;
+	static final double COLLAPSE_RADIUS = 44;
 	static final float COLLAPSE_DAMAGE = 12;
 	/** Les blocs à moins de ce rayon des pieds du lanceur ne sont pas arrachés (il ne tombe pas dans son propre trou). */
-	static final double CASTER_SAFE_RADIUS = 2.5;
+	static final double CASTER_SAFE_RADIUS = 4;
 	/** Plan du disque d'accrétion : incliné de 20° sur l'horizontale. */
 	private static final Vec3 DISK_U = new Vec3(1, 0, 0);
 	private static final Vec3 DISK_V = new Vec3(0, Math.sin(Math.toRadians(20)), Math.cos(Math.toRadians(20)));
@@ -94,7 +106,9 @@ public class SingularitySpell extends Spell {
 	private static final class Hole {
 		Vec3 center;
 		BlackHoleDisc disc;
-		final List<Entity> swallowed = new ArrayList<>();
+		/** Tick (activeTicks) de l'ouverture ; -1 tant qu'on vise. */
+		int openedAt = -1;
+		final List<LivingEntity> orbiters = new ArrayList<>();
 		/** Prochain décalage de {@link #SHELLS} à examiner. */
 		int cursor;
 		int devoured;
@@ -102,16 +116,27 @@ public class SingularitySpell extends Spell {
 
 	@Override
 	public void onPress(SpellContext ctx) {
-		ServerPlayer caster = ctx.caster();
-		ServerLevel level = ctx.level();
-		Vec3 eye = caster.getEyePosition();
-		Vec3 far = eye.add(caster.getLookAngle().normalize().scale(STATS.range()));
-		BlockHitResult hit = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-		Vec3 aimed = hit.getType() == HitResult.Type.MISS ? far : hit.getLocation();
 		Hole hole = new Hole();
-		hole.center = aimed.add(0, HOVER, 0);
-		hole.disc = ctx.fx().blackHole(hole.center, DISC_MIN, ctx.color());
+		hole.center = aim(ctx.caster());
 		ctx.setState(hole);
+	}
+
+	/** Centre visé : à {@link #AIM_RANGE} blocs ; si le regard touche le sol, le trou flotte {@link #HOVER} blocs au-dessus. */
+	private static Vec3 aim(ServerPlayer caster) {
+		Vec3 eye = caster.getEyePosition();
+		Vec3 far = eye.add(caster.getLookAngle().normalize().scale(AIM_RANGE));
+		BlockHitResult hit = caster.level().clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+		return hit.getType() == HitResult.Type.MISS ? far : hit.getLocation().add(0, HOVER, 0);
+	}
+
+	@Override
+	public void onRelease(SpellContext ctx) {
+		Hole hole = ctx.state();
+		ServerLevel level = ctx.level();
+		hole.center = aim(ctx.caster());
+		hole.openedAt = ctx.activeTicks();
+		ctx.keepAlive();
+		hole.disc = ctx.fx().blackHole(hole.center, DISC_MIN, ctx.color());
 		SpellFx.sound(level, hole.center, "block.respawn_anchor.deplete", 3.0F, 0.4F);
 		SpellFx.sound(level, hole.center, "entity.warden.sonic_boom", 2.0F, 0.3F);
 		ScreenFx.flash(level, hole.center, PULL_RADIUS * 2, 0.35F, 0x1A0630);
@@ -126,9 +151,19 @@ public class SingularitySpell extends Spell {
 		}
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
+		if (hole.openedAt < 0) {
+			// Visée : la sphère suit le regard ; rien ne se passe avant le relâchement.
+			hole.center = aim(caster);
+			Orbits.preview(level, hole.center, DISC_MIN * (0.8 + 0.5 * ctx.charge()), ctx.color(), ctx.charge(), ctx.activeTicks());
+			return;
+		}
+		int ticks = ctx.activeTicks() - hole.openedAt;
+		if (ticks >= DURATION) {
+			ctx.end();
+			return;
+		}
 		RandomSource random = level.getRandom();
 		Vec3 c = hole.center;
-		int ticks = ctx.heldTicks();
 		float t = Math.min(1F, ticks / (float) GROW_TICKS);
 		float discRadius = DISC_MIN + (DISC_MAX - DISC_MIN) * t;
 		if (hole.disc != null && !hole.disc.isRemoved()) {
@@ -136,7 +171,7 @@ public class SingularitySpell extends Spell {
 		}
 
 		stage(ctx, level, random, c, ticks, t, discRadius);
-		pull(ctx, level, caster, hole, c, ticks, t);
+		pull(ctx, level, caster, hole, c, ticks, t, discRadius);
 		devourBlocks(ctx, level, caster, random, hole, c, ticks);
 	}
 
@@ -185,41 +220,37 @@ public class SingularitySpell extends Spell {
 		}
 	}
 
-	/** Attire créatures et objets ; les créatures avalées restent au cœur, les objets avalés disparaissent. */
-	private static void pull(SpellContext ctx, ServerLevel level, ServerPlayer caster, Hole hole, Vec3 c, int ticks, float t) {
+	/** Attire créatures et objets ; les créatures se mettent en orbite et souffrent, les objets avalés disparaissent. */
+	private static void pull(SpellContext ctx, ServerLevel level, ServerPlayer caster, Hole hole, Vec3 c, int ticks, float t,
+			float discRadius) {
+		double orbitRadius = discRadius * 2.0 + 2.0;
 		for (Entity e : level.getEntities(caster, new AABB(c, c).inflate(PULL_RADIUS),
-				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e) && !hole.swallowed.contains(e))) {
+				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e) && !hole.orbiters.contains(e))) {
 			Vec3 to = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
 			double dist = to.length();
 			if (dist > PULL_RADIUS) {
 				continue;
 			}
-			if (dist < SWALLOW_RADIUS) {
-				if (e instanceof ItemEntity) {
-					e.discard();
-				} else if (hole.swallowed.size() < MAX_SWALLOWED_ENTITIES) {
-					hole.swallowed.add(e);
-					// EntityHold : retour à la normale garanti, même si le serveur s'arrête pendant le sort.
-					EntityHold.hide(e);
-					EntityHold.freezeAi(e);
+			if (e instanceof LivingEntity living && dist < orbitRadius + 2.0) {
+				if (hole.orbiters.size() < MAX_ORBITERS) {
+					hole.orbiters.add(living);
 				}
+				continue;
+			}
+			if (e instanceof ItemEntity && dist < SWALLOW_RADIUS) {
+				e.discard();
 				continue;
 			}
 			double strength = (0.06 + 0.32 * (1 - dist / PULL_RADIUS)) * (0.3 + 0.7 * t);
 			SpellFx.push(e, to.normalize().scale(strength));
 		}
-		for (Entity e : hole.swallowed) {
+		for (LivingEntity e : hole.orbiters) {
 			if (!e.isAlive()) {
 				continue;
 			}
-			if (e instanceof ServerPlayer player) {
-				player.teleportTo(c.x, c.y - e.getBbHeight() / 2, c.z); // setPos ne déplace pas le client
-			} else {
-				e.setPos(c.x, c.y - e.getBbHeight() / 2, c.z);
-			}
-			e.setDeltaMovement(Vec3.ZERO);
-			if (ticks % 20 == 0 && e instanceof LivingEntity living) {
-				ctx.damage(living, HOLD_DAMAGE);
+			Orbits.orbit(e, c, orbitRadius, ORBIT_SPEED, ticks);
+			if (ticks % 20 == 0) {
+				ctx.damage(e, HOLD_DAMAGE);
 			}
 		}
 	}
@@ -271,27 +302,23 @@ public class SingularitySpell extends Spell {
 	@Override
 	public void onEnd(SpellContext ctx, EndReason reason) {
 		Hole hole = ctx.state();
-		if (hole == null) {
-			return;
+		if (hole == null || hole.openedAt < 0) {
+			return; // annulé pendant la visée : rien ne s'est ouvert
 		}
 		ctx.setState(null);
 		ServerLevel level = ctx.level();
 		RandomSource random = level.getRandom();
 		Vec3 c = hole.center;
 
-		// Effondrement : les avalés sont projetés, l'onde de choc frappe et repousse tout autour.
-		for (Entity e : hole.swallowed) {
-			EntityHold.release(e);
-			if (!e.isAlive()) {
-				continue;
-			}
-			SpellFx.push(e, randomUnit(random).scale(2.4));
-			if (e instanceof LivingEntity living) {
-				ctx.damage(living, COLLAPSE_DAMAGE);
+		// Effondrement : les créatures en orbite sont projetées très haut, l'onde de choc frappe et repousse tout autour.
+		for (LivingEntity e : hole.orbiters) {
+			if (e.isAlive()) {
+				ctx.damage(e, COLLAPSE_DAMAGE);
+				Orbits.launch(e, c, random, LAUNCH_UP, LAUNCH_OUT);
 			}
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(COLLAPSE_RADIUS),
-				e -> ctx.canAffect(e) && !hole.swallowed.contains(e) && e.distanceToSqr(c) <= COLLAPSE_RADIUS * COLLAPSE_RADIUS)) {
+				e -> ctx.canAffect(e) && !hole.orbiters.contains(e) && e.distanceToSqr(c) <= COLLAPSE_RADIUS * COLLAPSE_RADIUS)) {
 			double falloff = 1.0 - Math.sqrt(e.distanceToSqr(c)) / COLLAPSE_RADIUS;
 			ctx.damage(e, (float) (COLLAPSE_DAMAGE * Math.max(0.3, falloff)));
 			Vec3 out = e.position().subtract(c);

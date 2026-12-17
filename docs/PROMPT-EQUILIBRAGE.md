@@ -55,6 +55,16 @@
 
 **Idée de Tsukanix :** un bloc « table de rechargement ». On y pose un bâton de sort et **jusqu'à 8 objets** : cela **réinitialise** le bâton (lancements remis à plein).
 
+**Fabrication de la table (décidée par Tsukanix, 17 décembre 2026) :**
+
+| Ingrédient | Quantité |
+|---|---|
+| Catalyseur de sculk (`minecraft:sculk_catalyst`) | 1 |
+| Étoile du Nether (`minecraft:nether_star`) | 4 |
+| Totem d'immortalité (`minecraft:totem_of_undying`) | 1 |
+
+Ces 6 objets entrent dans une recette d'établi : `data/arcanum/recipe/recharge_table.json`. La disposition dans la grille reste à choisir ; on peut aussi faire une recette sans forme. Cette recette coûteuse est voulue : la table est un objet de fin de partie.
+
 À concevoir :
 - **Bloc** `arcanum:recharge_table` : modèle et texture dans le style lisse de la vague 11, une recette, et un écran avec 1 case pour le bâton, 8 cases pour les ingrédients et 1 bouton ou 1 case de sortie.
 - **La liste des ingrédients** (jusqu'à 8) dépend du sort ou du tier. Proposition de départ, à valider :
@@ -135,4 +145,6 @@ Chaque étape fait une PR à part, avec un gametest. On ne fusionne qu'avec une 
 | Date | Décision | Par |
 |---|---|---|
 | 2026-12-17 | Bâton par sort à la place des livres, bâton maître gardé ; 10 lancements par bâton pour tous les sorts en attendant le calibrage. | Tsukanix (demande), équipe T (mise en œuvre) |
+| 2026-12-17 | Recette de la table de rechargement : 1 catalyseur de sculk, 4 étoiles du Nether, 1 totem d'immortalité. | Tsukanix |
+| 2026-12-17 | Vague 12 : temps de recharge sur les bâtons de sort (pas sur le bâton maître), visibles dans la barre d'objets ; descriptions avec dégâts, défense, durée et recharge. Les temps sont ceux de `SpellStats.cooldownTicks()` (Égide : 30 s). | Tsukanix (demande), équipe T |
 | 2026-12-17 | Idées de la phase suivante notées ici : table de rechargement (8 objets au plus), sanctuaire (1 à 4 sorts), Colisée (10 bâtons vierges, choix définitif, 4 tiers). Tiers et chiffres ci-dessus = **propositions** à valider. | Tsukanix (idées), équipe T (rédaction) |

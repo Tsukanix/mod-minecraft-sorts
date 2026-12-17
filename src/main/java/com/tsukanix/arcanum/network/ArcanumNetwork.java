@@ -57,9 +57,19 @@ public final class ArcanumNetwork {
 						player.sendSystemMessage(Component.translatable("item.arcanum.staff.empty").withStyle(ChatFormatting.RED), true);
 						return;
 					}
+					// Vague 12 : un bâton dédié a un temps de recharge (pas le bâton maître). C'est celui de Minecraft
+					// (ItemCooldowns) : il s'affiche sur l'objet dans la barre d'inventaire, comme pour une perle de l'End.
+					if (dedicated != null && player.getCooldowns().isOnCooldown(stack)) {
+						player.sendSystemMessage(Component.translatable("item.arcanum.staff.cooldown").withStyle(ChatFormatting.GOLD), true);
+						return;
+					}
 					Item held = stack.getItem();
 					if (SpellCaster.press(player, spell, p -> p.getMainHandItem().is(held)) && dedicated != null) {
 						StaffCharges.consume(stack);
+						int cooldown = StaffCharges.cooldownFor(dedicated);
+						if (cooldown > 0) {
+							player.getCooldowns().addCooldown(stack, cooldown);
+						}
 					}
 				}
 				case RELEASE -> SpellCaster.release(player, false);
