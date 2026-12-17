@@ -2,16 +2,23 @@ package com.tsukanix.arcanum.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.tsukanix.arcanum.effect.ArcanumEffects;
+import com.tsukanix.arcanum.spell.Wards;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
 
 /**
  * Pas lunaire (Lune volée) : la glace (friction 0,98, glace bleue 0,989) tient comme un sol normal (0,6) sous les pieds.
  * Commun client et serveur : le joueur calcule lui-même son mouvement (il connaît ses propres effets).
+ *
+ * <p>Vague 10 : Égide. Dans une bulle de protection, aucune créature ne subit de dégâts (voir {@link Wards}).
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -21,5 +28,12 @@ public abstract class LivingEntityMixin {
 			return 0.6F;
 		}
 		return friction;
+	}
+
+	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+	private void arcanum$ward(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
+		if (Wards.shields((LivingEntity) (Object) this, source)) {
+			cir.setReturnValue(false);
+		}
 	}
 }

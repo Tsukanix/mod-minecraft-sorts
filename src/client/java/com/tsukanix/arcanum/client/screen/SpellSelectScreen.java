@@ -22,6 +22,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -31,18 +32,30 @@ import net.minecraft.world.entity.player.Player;
  * Un bouton par sort (icône + nom à sa couleur, description en info-bulle), le sort choisi est encadré ;
  * clic = ce sort devient le sort du bâton. Le choix part au serveur ({@link SelectSpellPayload}), qui l'applique
  * (refusé pendant qu'un sort est actif).
+ *
+ * <p>Vague 10 (demande de Tsukanix) : <b>plusieurs pages</b>, pour que tous les sorts restent lisibles quelle que soit la
+ * taille de l'interface. Autant de colonnes (6 au plus) et de rangées (3 au plus) que l'écran en tient ; on change de
+ * page avec les flèches de part et d'autre, la molette, ou les touches ← → (Page préc. / Page suiv.). L'écran s'ouvre
+ * sur la page du sort choisi.
  */
 public final class SpellSelectScreen extends Screen {
-	private static final int COLUMNS = 6;
-	private static final int CELL_W = 64;
-	private static final int CELL_H = 48;
-	private static final int ICON = 24;
+	private static final int MAX_COLUMNS = 6;
+	private static final int MAX_ROWS = 3;
+	private static final int CELL_W = 72;
+	private static final int CELL_H = 56;
+	private static final int ICON = 28;
+	private static final int NAV_W = 20;
 
 	private static KeyMapping openKey;
 
 	private final List<Button> buttons = new ArrayList<>();
+	/** Les sorts des boutons de la page affichée, dans le même ordre que {@link #buttons}. */
+	private final List<Identifier> shown = new ArrayList<>();
 	private final List<Identifier> spells = new ArrayList<>();
 	private Identifier selected;
+	private int page = -1;
+	private int pages = 1;
+	private int gridBottom;
 
 	private SpellSelectScreen() {
 		super(Component.translatable("screen.arcanum.spells"));
@@ -65,6 +78,7 @@ public final class SpellSelectScreen extends Screen {
 	@Override
 	protected void init() {
 		buttons.clear();
+		shown.clear();
 		spells.clear();
 		Player player = Minecraft.getInstance().player;
 		Loadout loadout = player == null ? null : player.getAttached(Loadout.DATA);
@@ -76,15 +90,27 @@ public final class SpellSelectScreen extends Screen {
 			// on affiche quand même tous les sorts, le serveur applique le choix.
 			spells.addAll(Loadout.defaultLoadout().slots());
 		}
-		int cols = Math.min(COLUMNS, Math.max(1, spells.size()));
-		int rows = (spells.size() + COLUMNS - 1) / COLUMNS;
+		// Grille : ce que l'écran tient (place gardée pour le titre, le numéro de page et les flèches).
+		int cols = Math.clamp((width - 2 * NAV_W - 24) / CELL_W, 2, MAX_COLUMNS);
+		int rows = Math.clamp((height - 80) / CELL_H, 1, MAX_ROWS);
+		int perPage = cols * rows;
+		pages = Math.max(1, (spells.size() + perPage - 1) / perPage);
+		if (page < 0) {
+			int index = selected == null ? -1 : spells.indexOf(selected);
+			page = index < 0 ? 0 : index / perPage; // à l'ouverture : la page du sort choisi
+		}
+		page = Math.clamp(page, 0, pages - 1);
+		int first = page * perPage;
+		int count = Math.min(perPage, spells.size() - first);
+		int usedRows = Math.max(1, (count + cols - 1) / cols);
 		int left = (width - cols * CELL_W) / 2;
 		int top = Math.max(24, (height - rows * CELL_H) / 2);
-		for (int i = 0; i < spells.size(); i++) {
-			Identifier id = spells.get(i);
+		gridBottom = top + usedRows * CELL_H;
+		for (int k = 0; k < count; k++) {
+			Identifier id = spells.get(first + k);
 			Spell spell = SpellRegistry.get(id);
 			Button.Builder b = Button.builder(Component.empty(), button -> choose(id))
-				.pos(left + (i % COLUMNS) * CELL_W + 2, top + (i / COLUMNS) * CELL_H + 2)
+				.pos(left + (k % cols) * CELL_W + 2, top + (k / cols) * CELL_H + 2)
 				.size(CELL_W - 4, CELL_H - 4);
 			if (spell != null) {
 				b.tooltip(Tooltip.create(Component.translatable(spell.translationKey())
@@ -92,7 +118,46 @@ public final class SpellSelectScreen extends Screen {
 					.append(Component.translatable(spell.translationKey() + ".desc"))));
 			}
 			buttons.add(addRenderableWidget(b.build()));
+			shown.add(id);
 		}
+		if (pages > 1) {
+			int navY = top + (rows * CELL_H) / 2 - 10;
+			addRenderableWidget(Button.builder(Component.literal("<"), button -> turn(-1))
+				.pos(left - NAV_W - 6, navY).size(NAV_W, 20).build());
+			addRenderableWidget(Button.builder(Component.literal(">"), button -> turn(1))
+				.pos(left + cols * CELL_W + 6, navY).size(NAV_W, 20).build());
+		}
+	}
+
+	/** Page suivante (+1) ou précédente (-1) ; on revient au début après la dernière. */
+	private void turn(int step) {
+		if (pages > 1) {
+			page = Math.floorMod(page + step, pages);
+			rebuildWidgets();
+		}
+	}
+
+	@Override
+	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+		if (pages > 1 && scrollY != 0) {
+			turn(scrollY < 0 ? 1 : -1);
+			return true;
+		}
+		return super.mouseScrolled(x, y, scrollX, scrollY);
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		int key = event.key();
+		if (key == InputConstants.KEY_RIGHT || key == InputConstants.KEY_PAGEDOWN) {
+			turn(1);
+			return true;
+		}
+		if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_PAGEUP) {
+			turn(-1);
+			return true;
+		}
+		return super.keyPressed(event);
 	}
 
 	private void choose(Identifier id) {
@@ -109,9 +174,12 @@ public final class SpellSelectScreen extends Screen {
 		super.extractRenderState(g);
 		int top = buttons.isEmpty() ? height / 2 : buttons.get(0).getY();
 		g.centeredText(font, title, width / 2, top - 16, 0xFFFFFFFF);
+		if (pages > 1) {
+			g.centeredText(font, Component.translatable("screen.arcanum.page", page + 1, pages), width / 2, gridBottom + 6, 0xFFB8B8C8);
+		}
 		for (int i = 0; i < buttons.size(); i++) {
 			Button button = buttons.get(i);
-			Identifier id = spells.get(i);
+			Identifier id = shown.get(i);
 			Spell spell = SpellRegistry.get(id);
 			int x = button.getX();
 			int y = button.getY();

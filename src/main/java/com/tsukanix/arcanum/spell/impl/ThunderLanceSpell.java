@@ -11,6 +11,7 @@ import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
+import com.tsukanix.arcanum.spell.EndReason;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
@@ -18,12 +19,16 @@ import com.tsukanix.arcanum.spell.SpellStats;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -43,6 +48,10 @@ import net.minecraft.world.phys.Vec3;
  * <p>Les éclairs sont de vrais {@link LightningBolt} vanilla, mais en « visuel seulement » : leurs dégâts et leur feu
  * sont faits par le sort ({@code ctx.damage}, {@code ctx.edits()}), pour que le lanceur ne soit jamais touché et que
  * la protection du terrain et le PvP soient respectés.
+ *
+ * <p>Vague 10 (demande de Tsukanix) : au lancement, le lanceur <b>s'élève de {@link #LIFT} blocs</b> et reste en l'air,
+ * immobile, pendant la charge (il vise de haut). Une fois la lance partie, il <b>redescend</b> en chute lente, sans
+ * dégâts de chute. Annulé en l'air (relâché trop tôt, objet changé), il redescend de la même façon.
  */
 public class ThunderLanceSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(20, 40, 40, 20, 160, 64);
@@ -59,6 +68,10 @@ public class ThunderLanceSpell extends Spell {
 	static final float BOLT_DAMAGE = 5F;
 	static final double BOLT_RADIUS = 2.5;
 	static final double LANCE_LENGTH = 3.2;
+	/** Vague 10 : hauteur de la montée au lancement, vitesse de montée maximale (blocs par tick), durée de la chute lente. */
+	static final double LIFT = 20.0;
+	static final double LIFT_SPEED = 1.0;
+	static final int DESCENT_TICKS = 200;
 
 	public ThunderLanceSpell() {
 		super(Arcanum.id("thunder_lance"));
@@ -86,11 +99,80 @@ public class ThunderLanceSpell extends Spell {
 		int strikeTimer;
 		float charge;
 		final Set<UUID> struck = new HashSet<>();
+		/** Vague 10 : hauteur visée, vol prêté au lanceur (et ses réglages d'avant), chute lente en cours. */
+		double liftY;
+		boolean flightGranted;
+		boolean prevMayfly;
+		boolean prevFlying;
+		float prevFlySpeed;
+		boolean descending;
 	}
 
 	@Override
 	public void onPress(SpellContext ctx) {
-		ctx.setState(new State());
+		State s = new State();
+		ServerPlayer caster = ctx.caster();
+		s.liftY = caster.getY() + LIFT;
+		Abilities ab = caster.getAbilities();
+		s.prevMayfly = ab.mayfly;
+		s.prevFlying = ab.flying;
+		s.prevFlySpeed = ab.getFlyingSpeed();
+		s.flightGranted = true;
+		ctx.setState(s);
+		ServerLevel level = ctx.level();
+		Vec3 feet = caster.position();
+		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, feet.x, feet.y + 0.2, feet.z, 40, 0.8, 0.1, 0.8, 0.5);
+		level.sendParticles(ParticleTypes.CLOUD, feet.x, feet.y + 0.2, feet.z, 20, 0.6, 0.1, 0.6, 0.15);
+		SpellFx.sound(level, feet, "item.trident.riptide_3", 1.0F, 1.2F);
+	}
+
+	/**
+	 * Vague 10 : le lanceur monte jusqu'à {@code liftY}, puis y reste. Il reçoit le vol à vitesse nulle (il ne dérive pas et
+	 * ne tombe pas) ; la montée part en paquets de vitesse, comme pour le Colosse spectral.
+	 */
+	private static void lift(ServerPlayer caster, State s) {
+		Abilities ab = caster.getAbilities();
+		if (!ab.mayfly || !ab.flying || ab.getFlyingSpeed() != 0F) {
+			ab.mayfly = true;
+			ab.flying = true;
+			ab.setFlyingSpeed(0F);
+			caster.onUpdateAbilities();
+		}
+		double y = caster.getY();
+		if (y < s.liftY - 0.05) {
+			caster.setDeltaMovement(0, Math.min(LIFT_SPEED, (s.liftY - y) * 0.3 + 0.1), 0);
+			caster.connection.send(new ClientboundSetEntityMotionPacket(caster));
+			if (caster.tickCount % 2 == 0) {
+				caster.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, caster.getX(), y, caster.getZ(), 4, 0.3, 0.1, 0.3, 0.05);
+			}
+		}
+		caster.resetFallDistance();
+	}
+
+	/** Vague 10 : rend le vol tel qu'il était et laisse redescendre en chute lente (aucun dégât de chute). */
+	private static void descend(ServerPlayer caster, State s) {
+		if (!s.flightGranted) {
+			return;
+		}
+		s.flightGranted = false;
+		Abilities ab = caster.getAbilities();
+		ab.mayfly = s.prevMayfly;
+		ab.flying = s.prevFlying && s.prevMayfly;
+		ab.setFlyingSpeed(s.prevFlySpeed);
+		caster.onUpdateAbilities();
+		caster.resetFallDistance();
+		if (!caster.onGround()) {
+			caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, DESCENT_TICKS, 0, false, false, true), caster);
+			s.descending = true;
+		}
+	}
+
+	@Override
+	public void onEnd(SpellContext ctx, EndReason reason) {
+		State s = ctx.state();
+		if (s != null) {
+			descend(ctx.caster(), s);
+		}
 	}
 
 	/** Lance au-dessus de la tête, pointée dans la direction du regard. */
@@ -105,7 +187,12 @@ public class ThunderLanceSpell extends Spell {
 			ctx.end();
 			return;
 		}
+		if (s.descending && ctx.caster().onGround()) {
+			s.descending = false; // posé : la chute lente n'a plus lieu d'être
+			ctx.caster().removeEffect(MobEffects.SLOW_FALLING);
+		}
 		if (ctx.isHeld()) {
+			lift(ctx.caster(), s);
 			tickCharge(ctx, s);
 		} else if (!s.stuck) {
 			tickFlight(ctx, s);
@@ -159,7 +246,10 @@ public class ThunderLanceSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		s.charge = ctx.charge();
 		s.bolts = Math.round(SpellFx.lerp(s.charge, (float) MIN_BOLTS, (float) MAX_BOLTS));
-		s.origin = caster.position();
+		// Vague 10 : les éclairs reviennent vers le sol sous le lanceur (il est en l'air), qui redescend.
+		Vec3 below = ThunderDragonSpell.groundBelow(ctx.level(), caster.position().add(0, 0.5, 0), LIFT + 16);
+		s.origin = below != null ? below : caster.position();
+		descend(caster, s);
 		s.pos = lanceCenter(caster);
 		s.vel = caster.getLookAngle().normalize().scale(SPEED);
 		ctx.keepAlive();

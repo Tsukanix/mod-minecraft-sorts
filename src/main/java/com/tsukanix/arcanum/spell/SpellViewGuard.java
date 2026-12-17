@@ -30,6 +30,9 @@ public final class SpellViewGuard {
 		if (ctx == null || !ctx.isHeld() || !ArcanumConfig.clearAim()) {
 			return false;
 		}
+		if (p.particle().getType() == com.tsukanix.arcanum.particle.ArcanumParticles.WARD) {
+			return false; // vague 10 : la bulle d'Égide part du centre du lanceur, elle ne doit pas disparaître pour lui
+		}
 		// count = 0 : une seule particule, lancée dans la direction (xDist, yDist, zDist) : pas de dispersion.
 		double spread = p.count() == 0 ? 0.0 : 1.5 * Math.max(Math.abs(p.xDist()), Math.max(Math.abs(p.yDist()), Math.abs(p.zDist())));
 		return inSight(viewer.getEyePosition(), viewer.getLookAngle().normalize(), new Vec3(p.x(), p.y(), p.z()), spread);

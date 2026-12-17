@@ -137,7 +137,7 @@ public final class BulkEdits {
 
 		/** Écriture rapide (déjà vérifiée avec {@link #allowed} et {@link #editable}). */
 		public boolean set(BlockPos pos, BlockState state) {
-			if (!level.isInWorldBounds(pos) || !level.setBlock(pos, state, FLAGS)) {
+			if (!level.isInWorldBounds(pos) || Wards.protects(level, pos) || !level.setBlock(pos, state, FLAGS)) { // vague 10 : Égide
 				return false;
 			}
 			changed++;

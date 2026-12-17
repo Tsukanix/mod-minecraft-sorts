@@ -66,6 +66,9 @@ public final class SpellWorldEdits {
 		if (!level.isInWorldBounds(pos) || !level.isLoaded(pos) || !caster.mayBuild() || !level.mayInteract(caster, pos)) {
 			return false;
 		}
+		if (Wards.protects(level, pos)) {
+			return false; // vague 10 : dans une bulle d'Égide, aucun sort ne touche aux blocs
+		}
 		// Déjà en file d'attente : on ne le compte pas deux fois (sinon un bloc « pris » serait dupliqué).
 		if (SpellBudget.isPending(level, pos)) {
 			return false;
@@ -110,6 +113,9 @@ public final class SpellWorldEdits {
 	static boolean applyNow(ServerPlayer caster, BlockPos pos, BlockState state, int flags) {
 		ServerLevel level = caster.level();
 		BlockState before = level.getBlockState(pos);
+		if (Wards.protects(level, pos)) {
+			return false; // vague 10 : une bulle d'Égide a pu s'ouvrir pendant que le changement attendait dans la file
+		}
 		if (before.equals(state) || !level.setBlock(pos, state, flags)) {
 			return false;
 		}
