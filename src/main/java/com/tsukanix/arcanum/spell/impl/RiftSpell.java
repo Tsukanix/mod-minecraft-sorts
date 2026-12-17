@@ -168,7 +168,7 @@ public class RiftSpell extends Spell {
 	}
 
 	private static double angle(Vec3 a, Vec3 b) {
-		return Math.acos(Mth.clamp(a.dot(b), -1.0, 1.0));
+		return Math.acos(Math.clamp(a.dot(b), -1.0, 1.0));
 	}
 
 	/** Perpendiculaire à {@code a} dans le plan (a, b), du côté de b ; null si a et b sont alignés. */
@@ -199,7 +199,7 @@ public class RiftSpell extends Spell {
 	 */
 	private static void syncArc(SpellContext ctx, List<Beam> beams, Vec3 center, Vec3 a, Vec3 side, double angle,
 			double radius, float thickness, int maxSegments, double upTo) {
-		int n = angle < 1.0E-3 ? 0 : Mth.clamp((int) Math.ceil(angle / SEGMENT_ANGLE), 1, maxSegments);
+		int n = angle < 1.0E-3 ? 0 : Math.clamp((long) Math.ceil(angle / SEGMENT_ANGLE), 1, maxSegments);
 		int used = 0;
 		for (int i = 0; i < n; i++) {
 			double s0 = angle * i / n;
@@ -212,7 +212,7 @@ public class RiftSpell extends Spell {
 			if (i < beams.size()) {
 				beams.get(i).set(p0, p1);
 			} else {
-				Beam beam = ctx.fx().beam(Blocks.RED_CONCRETE.defaultBlockState(), p0, p1, thickness, GLOW);
+				Beam beam = ctx.fx().beam(Blocks.CONCRETE.red().defaultBlockState(), p0, p1, thickness, GLOW);
 				if (beam == null) {
 					break;
 				}
@@ -492,7 +492,7 @@ public class RiftSpell extends Spell {
 					continue;
 				}
 				boolean sheath = i == BLADE.length;
-				BlockState state = sheath ? Blocks.RED_STAINED_GLASS.defaultBlockState() : Blocks.RED_CONCRETE.defaultBlockState();
+				BlockState state = sheath ? Blocks.STAINED_GLASS.red().defaultBlockState() : Blocks.CONCRETE.red().defaultBlockState();
 				s.blade[i] = ctx.fx().beam(state, p0, p1, thickness, sheath ? -1 : GLOW);
 			} else {
 				beam.set(p0, p1).setThickness(thickness);
