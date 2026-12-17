@@ -92,7 +92,12 @@ public class SpellSmokeGameTests {
 		run(helper, "singularity", -1, 90); // vague 7 : droit vers le bas ; le trou noir flotte 8 blocs au-dessus du sol
 	}
 
-	@GameTest(maxTicks = MAX)
+	/**
+	 * Vague 7b : la tornade lance des dizaines de vrais blocs à plus de 20 blocs (éjection depuis le haut de l'entonnoir).
+	 * Elle passe donc seule, dans son propre environnement (data/arcanum/test_environment/isolated.json) : les tests d'un
+	 * même environnement tournent ensemble, les environnements l'un après l'autre. Ses blocs ne tombent plus chez les voisins.
+	 */
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void cyclone(GameTestHelper helper) {
 		run(helper, "cyclone", -1, 90); // vague 6 : droit vers le bas, l'effet reste dans la zone du test (pas d'effet sur les tests voisins)
 	}

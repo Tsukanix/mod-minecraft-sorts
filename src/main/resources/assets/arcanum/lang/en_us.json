@@ -86,7 +86,7 @@
   "spell.arcanum.stolen_sun.desc": "Face the sun and hold to tear it from the sky. Release to hurl it: a shock wave, a gigantic crater, and night falls at once.",
   "item.arcanum.stolen_sun_book": "Spell Book: Stolen Sun",
   "spell.arcanum.annihilation": "Annihilation",
-  "spell.arcanum.annihilation.desc": "Hold to grow an unstable purple sphere at the tip of your staff. Release to fire it 100 blocks straight ahead: it erases every block and shreds every creature in its path.",
+  "spell.arcanum.annihilation.desc": "Hold: a red sphere and a blue sphere circle each other, then merge into an unstable purple sphere that keeps growing. Release to fire it 100 blocks straight ahead: it erases every block and shreds every creature in its path.",
   "item.arcanum.annihilation_book": "Spell Book: Annihilation",
   "spell.arcanum.golden_stream": "Mick's Piss",
   "spell.arcanum.golden_stream.desc": "Hold while yellow particles gather around you, then release a continuous yellow stream that arcs up to 50 blocks. It follows your aim, pushes and soaks everything it hits, and puts out fires.",

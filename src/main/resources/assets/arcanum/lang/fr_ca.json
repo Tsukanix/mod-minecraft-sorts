@@ -86,7 +86,7 @@
   "spell.arcanum.stolen_sun.desc": "Face au soleil, maintenez pour l'arracher du ciel. Relâchez pour le jeter : onde de choc, cratère gigantesque, et la nuit tombe d'un coup.",
   "item.arcanum.stolen_sun_book": "Livre de sort : Soleil volé",
   "spell.arcanum.annihilation": "Annihilation",
-  "spell.arcanum.annihilation.desc": "Maintenez pour faire grossir une sphère violette instable au bout du bâton. Relâchez pour la lancer droit devant sur 100 blocs : elle efface chaque bloc et déchiquette chaque créature sur son passage.",
+  "spell.arcanum.annihilation.desc": "Maintenez : une sphère rouge et une sphère bleue tournent l'une autour de l'autre, puis fusionnent en une sphère mauve instable qui grossit. Relâchez pour la lancer droit devant sur 100 blocs : elle efface chaque bloc et déchiquette chaque créature sur son passage.",
   "item.arcanum.annihilation_book": "Livre de sort : Annihilation",
   "spell.arcanum.golden_stream": "La pisse à Mick",
   "spell.arcanum.golden_stream.desc": "Maintenez pendant que des particules jaunes se rassemblent autour de vous, puis relâchez un jet jaune continu qui porte jusqu'à 50 blocs. Il suit votre regard, repousse et trempe tout ce qu'il touche, et éteint le feu.",

@@ -22,6 +22,8 @@ public final class FxScope {
 	private boolean closed;
 	/** Style des cercles créés sans style explicite : celui du sort (voir SpellContext.fx()). */
 	private String defaultStyle = MagicCircle.DEFAULT_STYLE;
+	/** Plafond d'entités d'effet de ce lancement ({@link Fx#MAX_PER_SCOPE} sauf demande, voir {@link #allowUpTo}). */
+	private int limit = Fx.MAX_PER_SCOPE;
 
 	/** @param owner joueur qui a lancé le sort (null pour un effet sans lanceur) */
 	public FxScope(ServerLevel level, @Nullable UUID owner) {
@@ -32,6 +34,19 @@ public final class FxScope {
 	public FxScope setDefaultStyle(String style) {
 		this.defaultStyle = MagicCircle.styleOrDefault(style);
 		return this;
+	}
+
+	/**
+	 * Relève le plafond d'entités d'effet de ce lancement (sort à très nombreux débris), entre {@link Fx#MAX_PER_SCOPE} et
+	 * {@link Fx#MAX_PER_SCOPE_BIG}. Le plafond du serveur ({@link Fx#MAX_TOTAL}) s'applique toujours.
+	 */
+	public FxScope allowUpTo(int max) {
+		this.limit = Math.max(Fx.MAX_PER_SCOPE, Math.min(Fx.MAX_PER_SCOPE_BIG, max));
+		return this;
+	}
+
+	int limit() {
+		return limit;
 	}
 
 	public @Nullable UUID owner() {
