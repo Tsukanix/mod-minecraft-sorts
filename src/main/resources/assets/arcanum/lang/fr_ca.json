@@ -72,5 +72,7 @@
   "message.arcanum.need_sun": "Vous devez faire face au soleil",
   "hud.arcanum.mana": "Mana : %s / %s",
   "gui.arcanum.grimoire": "Grimoire",
-  "spell.arcanum.test.desc": "Des particules et un message, pour vérifier que les sorts marchent."
+  "spell.arcanum.test.desc": "Des particules et un message, pour vérifier que les sorts marchent.",
+  "commands.arcanum.unknown_spell": "Sort inconnu : %s",
+  "commands.arcanum.cast_failed": "Impossible de lancer %s (sort déjà actif ou en recharge)"
 }

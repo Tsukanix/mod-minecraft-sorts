@@ -1,0 +1,231 @@
+package com.tsukanix.arcanum.spell;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import com.tsukanix.arcanum.mana.Mana;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Le moteur de lancement, côté serveur (docs/DESIGN-SORTS.md §2.3 et §3).
+ * Un seul sort actif par joueur. Gère : cooldown, mana, charge, paiement selon le mode, fin du sort.
+ *
+ * <p>Entrées : {@link #press}, {@link #release}, {@link #secondary}. Aujourd'hui appelées par les livres de test
+ * et la commande /arcanum cast ; demain par les paquets réseau du bâton (#4).
+ */
+public final class SpellCaster {
+	private static final Map<UUID, SpellContext> ACTIVE = new HashMap<>();
+	private static final Map<UUID, Map<Identifier, Long>> COOLDOWNS = new HashMap<>();
+	private static long now;
+
+	private SpellCaster() {
+	}
+
+	public static void init() {
+		ServerTickEvents.END_SERVER_TICK.register(SpellCaster::tick);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			SpellContext ctx = ACTIVE.get(handler.player.getUUID());
+			if (ctx != null) {
+				finish(ctx, EndReason.CANCELLED);
+			}
+		});
+	}
+
+	public static boolean isActive(ServerPlayer player) {
+		return ACTIVE.containsKey(player.getUUID());
+	}
+
+	public static SpellContext active(ServerPlayer player) {
+		return ACTIVE.get(player.getUUID());
+	}
+
+	/** Ticks de cooldown restants pour ce sort (0 = prêt). */
+	public static long cooldownLeft(ServerPlayer player, Spell spell) {
+		Long end = COOLDOWNS.getOrDefault(player.getUUID(), Map.of()).get(spell.id());
+		return end == null ? 0 : Math.max(0, end - now);
+	}
+
+	/** Appui. Retourne false si le sort ne peut pas partir (sort déjà actif, cooldown, mana). */
+	public static boolean press(ServerPlayer player, Spell spell) {
+		return press(player, spell, false);
+	}
+
+	/**
+	 * @param whileUsingItem true si le maintien correspond à « utiliser l'objet en main » (livres de test) :
+	 *                       si le joueur arrête de l'utiliser sans relâcher (changement d'objet), le sort est annulé.
+	 */
+	public static boolean press(ServerPlayer player, Spell spell, boolean whileUsingItem) {
+		if (isActive(player) || cooldownLeft(player, spell) > 0) {
+			return false;
+		}
+		SpellStats s = spell.stats();
+		CastMode mode = spell.mode();
+
+		// Paiement à l'appui : TAP, et ouverture de CHANNEL / STEER. Les autres vérifient seulement.
+		boolean payNow = mode == CastMode.TAP || mode == CastMode.CHANNEL || mode == CastMode.STEER;
+		if (payNow ? !Mana.trySpend(player, s.manaMin()) : !Mana.has(player, s.manaMin())) {
+			return false;
+		}
+
+		SpellContext ctx = new SpellContext(spell, player);
+		ctx.whileUsingItem = whileUsingItem;
+		ACTIVE.put(player.getUUID(), ctx);
+		spell.onPress(ctx);
+
+		if (mode == CastMode.TAP && !ctx.keepAlive) {
+			finish(ctx, EndReason.RELEASED);
+		} else if (ctx.ended) {
+			finish(ctx, EndReason.RELEASED);
+		}
+		return true;
+	}
+
+	/** Relâchement. {@code cancel} = changement d'objet en main. */
+	public static void release(ServerPlayer player, boolean cancel) {
+		SpellContext ctx = ACTIVE.get(player.getUUID());
+		if (ctx == null || !ctx.held) {
+			return;
+		}
+		ctx.held = false;
+		if (cancel) {
+			finish(ctx, EndReason.CANCELLED);
+			return;
+		}
+		Spell spell = ctx.spell();
+		SpellStats s = spell.stats();
+		switch (spell.mode()) {
+			case TAP -> {
+				// Rien : un TAP gardé en vie (keepAlive) continue avec onTick.
+			}
+			case CHARGE -> {
+				if (ctx.heldTicks < s.minChargeTicks() || !Mana.trySpend(player, s.chargeCost(ctx.charge()))) {
+					finish(ctx, EndReason.CANCELLED);
+					return;
+				}
+				spell.onRelease(ctx);
+				endUnlessKeptAlive(ctx);
+			}
+			case PRIMED -> finish(ctx, EndReason.CANCELLED); // relâché avant la fin : rien n'a été payé
+			case CHANNEL, STEER, SEQUENCE -> {
+				spell.onRelease(ctx);
+				endUnlessKeptAlive(ctx);
+			}
+		}
+	}
+
+	/** Clic gauche pendant un sort. */
+	public static void secondary(ServerPlayer player) {
+		SpellContext ctx = ACTIVE.get(player.getUUID());
+		if (ctx != null) {
+			ctx.spell().onSecondary(ctx);
+		}
+	}
+
+	/** Pour /arcanum cast : appui, charge pleine instantanée, relâchement. */
+	public static boolean castInstant(ServerPlayer player, Spell spell) {
+		if (!press(player, spell)) {
+			return false;
+		}
+		SpellContext ctx = ACTIVE.get(player.getUUID());
+		if (ctx != null && ctx.spell() == spell) {
+			SpellStats s = spell.stats();
+			ctx.heldTicks = Math.max(Math.max(s.chargeTicks(), s.minChargeTicks()), s.castTicks());
+			if (spell.mode() == CastMode.PRIMED) {
+				firePrimed(ctx);
+			} else {
+				release(player, false);
+			}
+		}
+		return true;
+	}
+
+	private static void tick(MinecraftServer server) {
+		now++;
+		// Copie pour pouvoir terminer des sorts pendant la boucle.
+		for (SpellContext ctx : ACTIVE.values().toArray(new SpellContext[0])) {
+			tickOne(ctx);
+		}
+	}
+
+	private static void tickOne(SpellContext ctx) {
+		ServerPlayer player = ctx.caster();
+		if (!player.isAlive()) {
+			finish(ctx, EndReason.DIED);
+			return;
+		}
+		Spell spell = ctx.spell();
+		SpellStats s = spell.stats();
+		ctx.activeTicks++;
+
+		if (ctx.held && ctx.whileUsingItem && !player.isUsingItem()) {
+			release(player, true);
+			return;
+		}
+		if (ctx.held) {
+			ctx.heldTicks++;
+			switch (spell.mode()) {
+				case CHANNEL, STEER -> {
+					if (s.maxChannelTicks() > 0 && ctx.heldTicks > s.maxChannelTicks()) {
+						ctx.held = false;
+						spell.onRelease(ctx);
+						if (!ctx.keepAlive) {
+							finish(ctx, EndReason.MAX_TIME);
+							return;
+						}
+					} else if (!Mana.trySpend(player, s.manaPerTick())) {
+						finish(ctx, EndReason.NO_MANA);
+						return;
+					}
+				}
+				case PRIMED -> {
+					if (ctx.heldTicks >= s.castTicks()) {
+						firePrimed(ctx);
+						if (!ACTIVE.containsKey(player.getUUID())) {
+							return;
+						}
+					}
+				}
+				default -> {
+				}
+			}
+		}
+
+		spell.onTick(ctx);
+		if (ctx.ended) {
+			finish(ctx, EndReason.RELEASED);
+		}
+	}
+
+	private static void firePrimed(SpellContext ctx) {
+		if (!Mana.trySpend(ctx.caster(), ctx.spell().stats().manaMin())) {
+			finish(ctx, EndReason.NO_MANA);
+			return;
+		}
+		ctx.held = false;
+		ctx.spell().onRelease(ctx);
+		endUnlessKeptAlive(ctx);
+	}
+
+	private static void endUnlessKeptAlive(SpellContext ctx) {
+		if (!ctx.keepAlive || ctx.ended) {
+			finish(ctx, EndReason.RELEASED);
+		}
+	}
+
+	private static void finish(SpellContext ctx, EndReason reason) {
+		ServerPlayer player = ctx.caster();
+		if (ACTIVE.remove(player.getUUID(), ctx)) {
+			ctx.spell().onEnd(ctx, reason);
+			int cd = ctx.spell().stats().cooldownTicks();
+			if (cd > 0 && reason != EndReason.CANCELLED) {
+				COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(ctx.spell().id(), now + cd);
+			}
+		}
+	}
+}

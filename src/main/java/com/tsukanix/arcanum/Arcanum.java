@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum;
 
 import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.Spells;
 
@@ -28,6 +29,8 @@ public class Arcanum implements ModInitializer {
 		Spells.init();
 		ModItems.init();
 		StarterBooks.init();
+		SpellCaster.init();
+		ArcanumCommands.init();
 
 		LOGGER.info("Arcanum chargé : {} sort(s) enregistré(s).", SpellRegistry.all().size());
 	}
