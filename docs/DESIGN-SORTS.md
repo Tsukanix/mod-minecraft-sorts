@@ -283,7 +283,7 @@ Chaque sort = un fichier `spell/impl/<Nom>Spell.java`. Les chiffres sont des val
 - Impact :
   - **Nuit immédiate** : l'heure passe à minuit (18000) du jour en cours, puisque le soleil n'est plus là. Le jour revient normalement à l'aube suivante.
   - **Onde de choc** : rayon 136 blocs. Jusqu'à 68 blocs : 100 dégâts. De 68 à 136 : les dégâts baissent jusqu'à 0. Toutes les entités sont projetées vers l'extérieur et enflammées 10 s. Le lanceur n'est jamais touché.
-  - **Cratère géant** : une sphère de rayon **68 blocs**, environ **5000 fois** le volume du trou d'une TNT. Elle est creusée de l'intérieur vers l'extérieur, au plus 6000 blocs par tick (environ 10 s au total), avec un anneau de particules qui suit l'onde. Tous les blocs passent par `ctx.edits()` (protection, liste noire, dureté ≤ 5 : bedrock et obsidienne restent). Aucun objet ne tombe.
+  - **Cratère géant** : une sphère de rayon **68 blocs**, environ **5000 fois** le volume du trou d'une TNT. Elle est creusée de l'intérieur vers l'extérieur, au plus 2 000 blocs cassés et 16 000 positions lues par tick (environ 15 à 35 s au total selon la quantité de terrain), en `destroyQuiet` et seulement dans les chunks chargés, avec un anneau de particules qui suit l'onde. Tous les blocs passent par `ctx.edits()` (protection, liste noire, dureté ≤ 5 : bedrock et obsidienne restent). Aucun objet ne tombe.
 - Sons : `block.beacon.activate` pendant la charge ; au relâchement, `entity.blaze.shoot` ; à l'impact, `entity.generic.explode` et `entity.lightning_bolt.thunder` très forts.
 - ⚠️ Détruit une énorme partie du monde. Comme le Cataclysme, il devra être désactivable par la config (`enableStolenSun`) quand la config existera (phase D).
 
@@ -362,5 +362,6 @@ Chaque sort est enregistré par une ligne dans `spell/Spells.java` (`SpellRegist
 | 2026-12-17 | Version 0.1 de ce document proposée | Tommy-Jean (équipe J) |
 | 2026-12-17 | Validé par Tommy-Jean : roue (R) **et** accroupi + molette ; tous les sorts débloqués pendant le développement, tomes en phase D ; effets sur les blocs `FULL` par défaut (`TEMPORARY` en option) ; Cataclysme ajouté en dernier, désactivé par défaut, op seulement ; sorts du mode duel gardés en réserve ; noms des sorts acceptés tels quels | Tommy-Jean |
 | 2026-12-17 | Ajout du sort n° 20 **Soleil volé** (`stolen_sun`), idée de Tommy-Jean : arracher le soleil, le jeter, onde de choc, cratère de rayon 68 (≈ 5000 TNT), nuit immédiate | Tommy-Jean |
+| 2026-12-17 | Soleil volé, anti-lag (issue #29) : cratère à 2 000 blocs/tick au lieu de 6 000 (≈ 15–35 s au lieu de 10 s), `destroyQuiet`, jamais dans un chunk non chargé ; lancement raté sans cooldown | Tommy-Jean (équipe J) |
 
 Toute modification d'un chiffre, d'un nom ou d'un mode passe par une ligne ici, dans la même PR.

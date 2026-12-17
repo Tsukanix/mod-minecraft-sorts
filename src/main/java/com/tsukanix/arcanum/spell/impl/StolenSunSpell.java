@@ -38,7 +38,12 @@ public class StolenSunSpell extends Spell {
 	static final int CRATER_RADIUS = 68;
 	static final double SHOCK_RADIUS = 136.0;
 	static final float CORE_DAMAGE = 100.0F;
-	static final int BLOCKS_PER_TICK = 6000;
+	/** Blocs cassés au plus par tick (docs/PROMPT-OPTIMISATION.md : ~2 000 pour les ultimes). */
+	static final int BLOCKS_PER_TICK = 2000;
+	/** Positions lues au plus par tick (l'air ne coûte pas de casse, mais sa lecture coûte quand même). */
+	static final int SCAN_PER_TICK = 16000;
+	/** Points au plus dans un anneau de particules du cratère. */
+	static final int RING_MAX_POINTS = 48;
 	static final long MIDNIGHT = 18000L;
 
 	public StolenSunSpell() {
@@ -66,6 +71,8 @@ public class StolenSunSpell extends Spell {
 		int age;
 		BlockPos center;
 		int shell;
+		/** Colonne (dx, dz) en cours dans la coquille : on reprend ici au tick suivant. */
+		int column;
 	}
 
 	// ------------------------------------------------------------------ le soleil dans le ciel
@@ -126,10 +133,12 @@ public class StolenSunSpell extends Spell {
 		Vec3 tip = SpellFx.staffTip(caster);
 		Vec3 sky = tip.add(sunDirection(level).scale(40.0));
 
-		// Rayon de lumière du soleil jusqu'au bâton.
-		for (int i = 0; i < 12; i++) {
-			Vec3 p = sky.lerp(tip, level.getRandom().nextDouble());
-			level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+		// Rayon de lumière du soleil jusqu'au bâton (un tick sur 2 : effet d'ambiance).
+		if (st.grabbedTicks % 2 == 0) {
+			for (int i = 0; i < 8; i++) {
+				Vec3 p = sky.lerp(tip, level.getRandom().nextDouble());
+				level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+			}
 		}
 		double size = 0.2 + progress * 0.9;
 		level.sendParticles(ParticleTypes.FLAME, tip.x, tip.y, tip.z, 4 + (int) (progress * 12), size, size, size, 0.0);
@@ -146,9 +155,10 @@ public class StolenSunSpell extends Spell {
 		State st = ctx.state();
 		ServerPlayer caster = ctx.caster();
 		if (st == null || st.grabbedTicks < STATS.chargeTicks()) {
-			// Pas tenu 3 s face au soleil : rien ne part, la mana est rendue.
+			// Pas tenu 3 s face au soleil : rien ne part, la mana est rendue et il n'y a pas de cooldown.
 			Mana.refund(caster, STATS.chargeCost(ctx.charge()));
 			caster.sendSystemMessage(Component.translatable("message.arcanum.need_sun"), true);
+			ctx.cancel();
 			return;
 		}
 		ServerLevel level = ctx.level();
@@ -173,6 +183,11 @@ public class StolenSunSpell extends Spell {
 			st.vel = st.vel.lerp(want, HOMING).normalize().scale(SPEED);
 		}
 		Vec3 next = st.pos.add(st.vel);
+		if (!level.isLoaded(BlockPos.containing(next))) {
+			// Ne jamais lire de blocs dans un chunk non chargé (sinon le serveur le charge et gèle) : impact ici.
+			impact(ctx, st, st.pos);
+			return;
+		}
 		BlockHitResult hit = level.clip(new ClipContext(st.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
 		Vec3 end = hit.getType() == HitResult.Type.MISS ? next : hit.getLocation();
 		LivingEntity touched = SpellFx.firstEntityOnLine(level, caster, st.pos, end, 1.5);
@@ -194,6 +209,7 @@ public class StolenSunSpell extends Spell {
 		st.phase = Phase.CRATER;
 		st.center = BlockPos.containing(at);
 		st.shell = 0;
+		st.column = 0;
 
 		// Plus de soleil : il fait nuit.
 		// Depuis la 26.1, l'heure est une « horloge du monde » (WorldClocks.OVERWORLD).
@@ -219,53 +235,67 @@ public class StolenSunSpell extends Spell {
 		}
 	}
 
-	/** Creuse la sphère coquille par coquille, du centre vers l'extérieur, avec un budget de blocs par tick. */
+	/**
+	 * Creuse la sphère coquille par coquille, du centre vers l'extérieur. Deux budgets par tick : blocs cassés
+	 * ({@link #BLOCKS_PER_TICK}) et positions lues ({@link #SCAN_PER_TICK}). Le parcours s'arrête au milieu d'une
+	 * coquille si besoin et reprend à la même colonne au tick suivant.
+	 */
 	private void tickCrater(SpellContext ctx, State st) {
 		ServerLevel level = ctx.level();
-		int budget = BLOCKS_PER_TICK;
 		BlockPos c = st.center;
-		while (budget > 0 && st.shell <= CRATER_RADIUS) {
+		int broken = 0;
+		int scanned = 0;
+		while (broken < BLOCKS_PER_TICK && scanned < SCAN_PER_TICK && st.shell <= CRATER_RADIUS) {
 			int r = st.shell;
+			int side = 2 * r + 3;
+			if (st.column >= side * side) {
+				ringParticles(level, c, r);
+				st.shell++;
+				st.column = 0;
+				continue;
+			}
+			int dx = st.column / side - (r + 1);
+			int dz = st.column % side - (r + 1);
+			st.column++;
 			int rIn = r * r;
 			int rOut = (r + 1) * (r + 1);
-			for (int dx = -r - 1; dx <= r + 1; dx++) {
-				for (int dz = -r - 1; dz <= r + 1; dz++) {
-					int h = dx * dx + dz * dz;
-					if (h >= rOut) {
-						continue;
-					}
-					// y tel que rIn <= h + y² < rOut : deux petites bandes (en haut et en bas).
-					int yMax = (int) Math.floor(Math.sqrt(rOut - 1 - h));
-					int yMin = h >= rIn ? 0 : (int) Math.ceil(Math.sqrt(rIn - h));
-					for (int dy = yMin; dy <= yMax; dy++) {
-						budget -= carve(ctx, level, c.offset(dx, dy, dz));
-						if (dy != 0) {
-							budget -= carve(ctx, level, c.offset(dx, -dy, dz));
-						}
-					}
+			int h = dx * dx + dz * dz;
+			if (h >= rOut) {
+				continue;
+			}
+			// y tel que rIn <= h + y² < rOut : deux petites bandes (en haut et en bas), au plus ~12 blocs chacune.
+			int yMax = (int) Math.floor(Math.sqrt(rOut - 1 - h));
+			int yMin = h >= rIn ? 0 : (int) Math.ceil(Math.sqrt(rIn - h));
+			for (int dy = yMin; dy <= yMax; dy++) {
+				scanned++;
+				broken += carve(ctx, level, c.offset(dx, dy, dz));
+				if (dy != 0) {
+					scanned++;
+					broken += carve(ctx, level, c.offset(dx, -dy, dz));
 				}
 			}
-			ringParticles(level, c, r);
-			st.shell++;
 		}
 		if (st.shell > CRATER_RADIUS) {
 			ctx.end();
 		}
 	}
 
+	/**
+	 * Casse un bloc sans mettre à jour ses voisins ({@code destroyQuiet}) : indispensable pour ~1 M de blocs.
+	 * Ne lit jamais un chunk non chargé. Retourne 1 si un bloc a été cassé.
+	 */
 	private static int carve(SpellContext ctx, ServerLevel level, BlockPos pos) {
-		if (level.getBlockState(pos).isAir()) {
+		if (!level.isLoaded(pos) || level.getBlockState(pos).isAir()) {
 			return 0;
 		}
-		ctx.edits().destroy(pos);
-		return 1;
+		return ctx.edits().destroyQuiet(pos) ? 1 : 0;
 	}
 
 	private static void ringParticles(ServerLevel level, BlockPos c, int r) {
 		if (r % 4 != 0) {
 			return;
 		}
-		int points = Math.max(16, r * 2);
+		int points = Math.min(RING_MAX_POINTS, Math.max(16, r));
 		for (int i = 0; i < points; i++) {
 			double a = Math.PI * 2 * i / points;
 			level.sendParticles(ParticleTypes.EXPLOSION, c.getX() + 0.5 + Math.cos(a) * r, c.getY() + 0.5,
