@@ -467,12 +467,40 @@ def ecrire_json(chemin, donnees):
         f.write(json.dumps(donnees, indent="\t") + "\n")
 
 
+def disque_solaire(couche):
+    """Style spécial « sun_disc » (vague 6) : le soleil qui grandit jusqu'à couvrir le ciel.
+    core = disque plein au bord adouci ; ring = couronne qui s'estompe ; runes = rayons."""
+    n = TAILLE
+    px = []
+    for y in range(n):
+        for x in range(n):
+            dx, dy = (x + 0.5 - C) / C, (y + 0.5 - C) / C
+            r = math.hypot(dx, dy)
+            if couche == "core":
+                a = 255 if r < 0.60 else max(0.0, 1 - (r - 0.60) / 0.08) * 255
+            elif couche == "ring":
+                a = 0 if r > 1 else 170 * math.exp(-max(0.0, r - 0.58) / 0.16) * min(1.0, (1 - r) / 0.1)
+            else:
+                ang = math.atan2(dy, dx)
+                rayons = max(0.0, math.cos(ang * 9)) ** 10 + 0.6 * max(0.0, math.cos(ang * 9 + math.pi / 2)) ** 14
+                a = 0 if r > 1 or r < 0.55 else 230 * rayons * (1 - (r - 0.55) / 0.45)
+            px.append(int(max(0, min(255, a))))
+    alpha = Image.new("L", (n, n))
+    alpha.putdata(px)
+    img = Image.new("RGBA", (n, n), (255, 255, 255, 0))
+    img.putalpha(alpha)
+    return img
+
+
+SPECIAUX = {"sun_disc": disque_solaire}
+
+
 def ecrire_style(style):
-    s = STYLES[style]
+    s = STYLES.get(style)
     images = {}
     for couche in COUCHES:
         nom = f"{style}_{couche}"
-        img = DESSINS[couche](style, s)
+        img = SPECIAUX[style](couche) if style in SPECIAUX else DESSINS[couche](style, s)
         img.save(os.path.join(TEXTURES, nom + ".png"))
         images[couche] = img
         ecrire_json(os.path.join(MODELES, f"circle_{nom}.json"), {
@@ -525,8 +553,8 @@ def apercu(rendus):
 
 def principal(args):
     voir = "--apercu" in args
-    noms = [a for a in args if not a.startswith("--")] or list(STYLES)
-    inconnus = [n for n in noms if n not in STYLES]
+    noms = [a for a in args if not a.startswith("--")] or list(STYLES) + list(SPECIAUX)
+    inconnus = [n for n in noms if n not in STYLES and n not in SPECIAUX]
     if inconnus:
         sys.exit(f"Styles inconnus : {inconnus}. Styles : {', '.join(STYLES)}")
     for dossier in (TEXTURES, MODELES, ITEMS):

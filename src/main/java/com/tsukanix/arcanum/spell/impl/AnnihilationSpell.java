@@ -31,12 +31,14 @@ import net.minecraft.world.phys.Vec3;
 public class AnnihilationSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(30, 80, 60, 10, 400, 100);
 	static final double SPEED = 2.5;
-	static final double MIN_RADIUS = 1.0;
-	static final double MAX_RADIUS = 3.5;
+	static final double MIN_RADIUS = 1.5;
+	static final double MAX_RADIUS = 7.0;
 	static final float MIN_DAMAGE = 20F;
 	static final float MAX_DAMAGE = 80F;
 	/** Débris visuels aspirés dans la sphère, au plus, par tick. */
-	static final int DEBRIS_PER_TICK = 3;
+	static final int DEBRIS_PER_TICK = 8;
+	/** Taille de la sphère pendant la charge, par rapport à sa taille au lancement. */
+	static final double CHARGE_SCALE = 0.5;
 
 	public AnnihilationSpell() {
 		super(Arcanum.id("annihilation"));
@@ -90,10 +92,14 @@ public class AnnihilationSpell extends Spell {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 		float k = ctx.charge();
-		double r = radiusFor(k) * 0.6;
+		// De 0,3 à 3,5 blocs : la croissance se voit nettement. Le centre recule pour ne jamais couvrir l'écran.
+		double r = SpellFx.lerp(k, 0.3, MAX_RADIUS * CHARGE_SCALE);
 		Vec3 look = caster.getLookAngle().normalize();
-		Vec3 at = caster.getEyePosition().add(look.scale(1.6 + r));
-		drawSphere(ctx, at, r, ctx.heldTicks(), 0.6F + k);
+		Vec3 at = caster.getEyePosition().add(look.scale(2.2 + r));
+		drawSphere(ctx, at, r, ctx.heldTicks(), 1.0F + k * 2.0F);
+		// Cœur blanc qui grossit avec la charge, anneau équatorial qui tourne (bien lisible de face).
+		level.sendParticles(SpellColors.dust(0xF2E6FF, 1.0F + k * 2.5F), at.x, at.y, at.z, 2 + (int) (k * 6), r * 0.2, r * 0.2, r * 0.2, 0.0);
+		ParticleShapes.circle(level, SpellColors.dust(0x5A0FA0, 1.2F + k), at, look, r * 1.25, 16 + (int) (k * 24), ctx.heldTicks() * 0.3);
 		// Matière aspirée vers la sphère, de plus en plus loin avec la charge.
 		var random = level.getRandom();
 		int inflow = 4 + (int) (k * 12);
@@ -122,7 +128,7 @@ public class AnnihilationSpell extends Spell {
 		s.dir = caster.getLookAngle().normalize();
 		s.radius = radiusFor(k);
 		s.damage = SpellFx.lerp(k, MIN_DAMAGE, MAX_DAMAGE);
-		s.pos = caster.getEyePosition().add(s.dir.scale(1.6 + s.radius * 0.6));
+		s.pos = caster.getEyePosition().add(s.dir.scale(2.2 + s.radius * CHARGE_SCALE));
 		ctx.keepAlive();
 		if (s.front != null && !s.front.isRemoved()) {
 			s.front.flash().close(6);
@@ -169,16 +175,22 @@ public class AnnihilationSpell extends Spell {
 			}
 			if (ctx.edits().destroyQuiet(p) && debris < DEBRIS_PER_TICK && state.getFluidState().isEmpty()) {
 				// Le bloc est déchiqueté : sa copie est aspirée au centre et disparaît.
-				if (ctx.fx().debrisTo(state, Vec3.atCenterOf(p), next.add(s.dir.scale(SPEED * 4)), 6, 0.5F) != null) {
+				if (ctx.fx().debrisTo(state, Vec3.atCenterOf(p), next.add(s.dir.scale(SPEED * 4)), 8, 0.6F) != null) {
 					debris++;
 				}
 			}
 		}
 
-		drawSphere(ctx, next, s.radius, (int) (s.travelled * 4), 1.5F);
+		drawSphere(ctx, next, s.radius, (int) (s.travelled * 4), 2.5F);
+		// Bord tranchant : un cercle perpendiculaire à la course, au rayon exact de ce qui est effacé.
+		ParticleShapes.circle(level, SpellColors.dust(0x5A0FA0, 2.5F), next, s.dir, s.radius, (int) Math.min(48, 12 + s.radius * 5),
+			s.travelled * 0.4);
+		ParticleShapes.circle(level, ParticleTypes.REVERSE_PORTAL, next.subtract(s.dir.scale(s.radius * 0.5)), s.dir, s.radius * 1.15,
+			(int) Math.min(30, 8 + s.radius * 3), -s.travelled * 0.4);
 		// Sillage : un tunnel de poussière violette et d'étincelles.
 		ParticleShapes.line(level, SpellColors.dust(ctx.color(), 2.0F), s.pos, next, 0.5);
-		level.sendParticles(ParticleTypes.PORTAL, s.pos.x, s.pos.y, s.pos.z, 20, s.radius * 0.6, s.radius * 0.6, s.radius * 0.6, 0.6);
+		level.sendParticles(ParticleTypes.PORTAL, s.pos.x, s.pos.y, s.pos.z, 30, s.radius * 0.6, s.radius * 0.6, s.radius * 0.6, 0.6);
+		SpellStage.far(level, SpellColors.dust(ctx.color(), 3.0F), s.pos, 12, s.radius * 0.5, 0.0);
 		level.sendParticles(ParticleTypes.SQUID_INK, s.pos.x, s.pos.y, s.pos.z, 4, s.radius * 0.3, s.radius * 0.3, s.radius * 0.3, 0.02);
 		if ((int) (s.travelled / SPEED) % 5 == 0) {
 			SpellFx.sound(level, next, "entity.wither.ambient", 0.8F, 1.6F);
@@ -187,10 +199,10 @@ public class AnnihilationSpell extends Spell {
 		s.travelled += SPEED;
 	}
 
-	/** Coquille violette qui tourne, cœur blanc, accents violet foncé. Au plus ~120 particules. */
+	/** Coquille violette qui tourne, cœur blanc, accents violet foncé. Au plus ~150 particules. */
 	private static void drawSphere(SpellContext ctx, Vec3 at, double r, int phase, float dustScale) {
 		ServerLevel level = ctx.level();
-		int shell = (int) Math.min(90, 24 + r * 22);
+		int shell = (int) Math.min(130, 30 + r * 18);
 		double spin = phase * 0.25;
 		for (int i = 0; i < shell; i++) {
 			// Spirale de Fibonacci qui tourne autour de l'axe vertical.
@@ -213,6 +225,7 @@ public class AnnihilationSpell extends Spell {
 		ParticleShapes.burst(level, SpellColors.dust(ctx.color(), 2.0F), s.pos, 80, 0.5);
 		ParticleShapes.burst(level, ParticleTypes.REVERSE_PORTAL, s.pos, 60, 0.6);
 		ParticleShapes.shockwave(level, ParticleTypes.PORTAL, s.pos, 0.5, 60, 1.0);
+		SpellStage.shockwave(ctx, "annihilation", s.pos, (float) (s.radius * 3), SpellColors.dust(ctx.color(), 2.5F));
 		SpellFx.sound(level, s.pos, "entity.generic.explode", 1.0F, 0.5F);
 		SpellFx.sound(level, s.pos, "block.respawn_anchor.deplete", 1.0F, 0.6F);
 		ctx.end();
