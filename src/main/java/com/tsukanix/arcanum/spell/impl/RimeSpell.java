@@ -26,6 +26,7 @@ public class RimeSpell extends Spell {
 	static final double HALF_ANGLE = 17.5; // cône de 35°
 	static final int FREEZE_PER_TICK = 4;
 	static final int BLOCK_EVERY = 4; // blocs traités tous les 4 ticks (performance)
+	static final int ENTITY_EVERY = 2; // entités cherchées tous les 2 ticks (performance), effets doublés d'autant
 
 	public RimeSpell() {
 		super(Arcanum.id("rime"));
@@ -55,13 +56,15 @@ public class RimeSpell extends Spell {
 			SpellFx.sound(level, caster.getEyePosition(), "block.powder_snow.step", 0.8F, 0.7F);
 		}
 
-		var source = level.damageSources().indirectMagic(caster, caster);
-		for (LivingEntity e : SpellFx.livingInCone(level, caster, range, HALF_ANGLE)) {
-			e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 1), caster);
-			e.setTicksFrozen(Math.min(e.getTicksFrozen() + FREEZE_PER_TICK, 240));
-			e.clearFire();
-			if (ctx.heldTicks() % 20 == 0) {
-				e.hurtServer(level, source, 1.0F);
+		if (ctx.heldTicks() % ENTITY_EVERY == 0) {
+			var source = level.damageSources().indirectMagic(caster, caster);
+			for (LivingEntity e : SpellFx.livingInCone(level, caster, range, HALF_ANGLE)) {
+				e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 1), caster);
+				e.setTicksFrozen(Math.min(e.getTicksFrozen() + FREEZE_PER_TICK * ENTITY_EVERY, 240));
+				e.clearFire();
+				if (ctx.heldTicks() % 20 == 0) {
+					e.hurtServer(level, source, 1.0F);
+				}
 			}
 		}
 

@@ -58,6 +58,11 @@ public class BloomSpell extends Spell {
 		if (!ctx.isHeld()) {
 			return;
 		}
+		boolean particles = ctx.heldTicks() % 4 == 0;
+		boolean pulse = ctx.heldTicks() % 20 == 1; // les effets agissent une fois par seconde
+		if (!particles && !pulse) {
+			return; // rien à faire ce tick : pas de lancer de rayon
+		}
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 		HitResult aim = ctx.aimHit(STATS.range());
@@ -67,12 +72,12 @@ public class BloomSpell extends Spell {
 		Vec3 center = aim.getLocation();
 		double radius = SpellFx.lerp(Math.min(1F, ctx.heldTicks() / (float) GROW_TICKS), 2.0, 6.0);
 
-		if (ctx.heldTicks() % 4 == 0) {
+		if (particles) {
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.x, center.y + 0.3, center.z, (int) (radius * 3), radius * 0.5, 0.3,
 				radius * 0.5, 0.0);
 		}
-		if (ctx.heldTicks() % 20 != 1) {
-			return; // les effets agissent une fois par seconde
+		if (!pulse) {
+			return;
 		}
 		SpellFx.sound(level, center, "item.bone_meal.use", 1.0F, 1.0F);
 

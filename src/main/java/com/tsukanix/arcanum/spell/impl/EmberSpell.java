@@ -74,6 +74,10 @@ public class EmberSpell extends Spell {
 			return;
 		}
 		Vec3 next = ball.pos.add(ball.vel);
+		if (!level.isLoaded(BlockPos.containing(next))) {
+			ctx.end(); // ne jamais lire de blocs dans un chunk non chargé : la boule s'éteint
+			return;
+		}
 		BlockHitResult blockHit = level.clip(new ClipContext(ball.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
 		Vec3 end = blockHit.getType() == HitResult.Type.MISS ? next : blockHit.getLocation();
 		double radius = SpellFx.lerp(ball.charge, 0.3, 1.2);
