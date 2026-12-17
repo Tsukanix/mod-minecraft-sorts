@@ -282,6 +282,32 @@ public class EngineGameTests {
 		helper.succeed();
 	}
 
+	/** ctx.damage applique le multiplicateur unique (×2,5, vague 5) : 2 de base → 5 PV. */
+	@GameTest
+	public void damageUsesMultiplier(GameTestHelper helper) {
+		ServerPlayer caster = GameTestSupport.player(helper);
+		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(5, 1, 5));
+		Spell spell = new Spell(Arcanum.id("gametest_damage")) {
+			@Override
+			public void onPress(SpellContext ctx) {
+				ctx.keepAlive();
+			}
+		};
+		helper.assertTrue(SpellCaster.press(caster, spell), "lancement");
+		SpellContext ctx = SpellCaster.active(caster);
+		try {
+			float before = pig.getHealth();
+			helper.assertTrue(ctx.damage(pig, 2F), "dégâts appliqués");
+			helper.assertValueEqual(before - pig.getHealth(), 2F * SpellDamage.multiplier(), "PV perdus");
+			helper.assertValueEqual(SpellDamage.multiplier(), 2.5F, "multiplicateur par défaut");
+		} finally {
+			SpellCaster.release(caster, true);
+			GameTestSupport.remove(helper, caster);
+			pig.discard();
+		}
+		helper.succeed();
+	}
+
 	// ---------- Commandes ----------
 
 	/** Les commandes sont enregistrées, s'exécutent, et l'arbre envoyé aux clients se construit (#33, #34). */

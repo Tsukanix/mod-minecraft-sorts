@@ -1,6 +1,8 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -38,7 +40,7 @@ public class PlungeSpell extends Spell {
 	static final int DRAIN_RADIUS = 6;
 	static final double DIVE_SPEED = 2.5;
 	static final int MAX_DIVE_TICKS = 80;
-	static final double CRATER_RADIUS = 4;
+	static final double CRATER_RADIUS = 5;
 	static final float DAMAGE = 14;
 
 	public PlungeSpell() {
@@ -116,7 +118,7 @@ public class PlungeSpell extends Spell {
 			return;
 		}
 		setMotion(caster, to.normalize().scale(DIVE_SPEED));
-		level.sendParticles(ParticleTypes.END_ROD, caster.getX(), caster.getY(), caster.getZ(), 3, 0.2, 0.2, 0.2, 0);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1F), caster.getX(), caster.getY(), caster.getZ(), 3, 0.2, 0.2, 0.2, 0);
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, caster.getX(), caster.getY() + 1, caster.getZ(), 4, 0.3, 0.3, 0.3, 0);
 	}
 
@@ -163,16 +165,18 @@ public class PlungeSpell extends Spell {
 			wave.setRadius((float) (CRATER_RADIUS * 3)).setSpin(10F).close(14);
 		}
 		shockwave(ctx, at);
+		ScreenFx.shake(level, at, 30, 1.6F, 12);
+		ScreenFx.flash(level, at, 12, 0.3F, ctx.color());
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), at.x, at.y + 0.3, at.z, 0, CRATER_RADIUS * 3, 0, 0, 1);
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x, at.y + 1, at.z, 60, CRATER_RADIUS * 0.5, 1, CRATER_RADIUS * 0.5, 0.2);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.PETAL, ctx.color(), 1.2F), at.x, at.y + 1, at.z, 60, CRATER_RADIUS * 0.5, 1, CRATER_RADIUS * 0.5, 0.2);
 		SpellFx.sound(level, at, "entity.generic.explode", 2.0F, 0.7F);
 
-		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(CRATER_RADIUS + 1),
 				e -> ctx.canAffect(e))) {
 			double dist = e.position().distanceTo(at);
 			if (dist <= CRATER_RADIUS + 1) {
-				e.hurtServer(level, source, DAMAGE);
+				ctx.damage(e, DAMAGE);
 				SpellFx.push(e, e.position().subtract(at).add(0, 0.8, 0).normalize().scale(2.0));
 			}
 		}

@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.ScreenFx;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -95,7 +97,7 @@ public class AbyssOrbSpell extends Spell {
 			orb.orbiting.get(i).setCenter(c).setOrbit(size + 0.9 + (i % 3) * 0.35, ((i % 5) - 2) * 0.22 * size);
 		}
 
-		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y, c.z, 8, size * 0.4, size * 0.4, size * 0.4, 0.0);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1.2F), c.x, c.y, c.z, 8, size * 0.4, size * 0.4, size * 0.4, 0.0);
 		level.sendParticles(ParticleTypes.GLOW, c.x, c.y, c.z, 3, size * 0.3, size * 0.3, size * 0.3, 0.0);
 		if (ctx.activeTicks() % 40 == 1) {
 			SpellFx.sound(level, c, "block.conduit.ambient", 1.0F, 0.7F);
@@ -120,7 +122,7 @@ public class AbyssOrbSpell extends Spell {
 					orb.absorbed++;
 					thisTick++;
 					absorbFx(ctx, orb, state, Vec3.atCenterOf(p));
-					level.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 2, 0.2, 0.2, 0.2, 0.1);
+					level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 0.8F), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 2, 0.2, 0.2, 0.2, 0.1);
 				}
 			}
 		}
@@ -160,16 +162,17 @@ public class AbyssOrbSpell extends Spell {
 			orb.ring.setRadius((float) radius).flash().close(8);
 		}
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
-		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y, c.z, 60, radius * 0.4, radius * 0.4, radius * 0.4, 0.2);
+		ScreenFx.shake(level, c, radius * 4, (float) Math.min(2.0, 0.6 + orb.absorbed / 150.0), 12);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), c.x, c.y, c.z, 0, radius * 1.5, 0, 0, 1);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1.5F), c.x, c.y, c.z, 60, radius * 0.4, radius * 0.4, radius * 0.4, 0.2);
 		SpellFx.sound(level, c, "entity.generic.explode", 2.0F, 0.6F);
 
-		var source = level.damageSources().indirectMagic(caster, caster);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(radius),
 				e -> ctx.canAffect(e))) {
 			double dist = e.position().distanceTo(c);
 			if (dist <= radius) {
 				float falloff = (float) (1 - dist / radius);
-				e.hurtServer(level, source, damage * Math.max(0.3F, falloff));
+				ctx.damage(e, damage * Math.max(0.3F, falloff));
 				SpellFx.push(e, e.position().subtract(c).add(0, 0.5, 0).normalize().scale(0.5 + falloff * 1.5));
 			}
 		}
