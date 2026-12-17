@@ -1,0 +1,97 @@
+package com.tsukanix.arcanum.spell.impl;
+
+import java.util.List;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** Outils communs aux sorts de l'équipe J : visée, cônes, poussée, sons. Tout est côté serveur. */
+final class SpellFx {
+	private SpellFx() {
+	}
+
+	/** Bout du bâton : un peu devant et en dessous des yeux. */
+	static Vec3 staffTip(ServerPlayer caster) {
+		return caster.getEyePosition().add(caster.getLookAngle().scale(0.8)).add(0, -0.2, 0);
+	}
+
+	/** Première entité vivante (autre que le lanceur) touchée sur le segment from → to, ou null. */
+	static LivingEntity firstEntityOnLine(ServerLevel level, Entity caster, Vec3 from, Vec3 to, double margin) {
+		LivingEntity best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.0 + margin),
+				e -> e != caster && e.isAlive())) {
+			var clip = e.getBoundingBox().inflate(margin).clip(from, to);
+			if (clip.isPresent() && from.distanceToSqr(clip.get()) < bestDist) {
+				bestDist = from.distanceToSqr(clip.get());
+				best = e;
+			}
+		}
+		return best;
+	}
+
+	/** Le point est-il dans le cône (sommet aux yeux du lanceur, axe = regard) ? */
+	static boolean inCone(ServerPlayer caster, Vec3 point, double range, double halfAngleDeg) {
+		Vec3 to = point.subtract(caster.getEyePosition());
+		double dist = to.length();
+		return dist <= range && dist > 1.0E-4
+			&& to.normalize().dot(caster.getLookAngle().normalize()) >= Math.cos(Math.toRadians(halfAngleDeg));
+	}
+
+	static boolean inCone(ServerPlayer caster, BlockPos pos, double range, double halfAngleDeg) {
+		return inCone(caster, Vec3.atCenterOf(pos), range, halfAngleDeg);
+	}
+
+	/** Entités vivantes (sauf le lanceur) dans le cône. */
+	static List<LivingEntity> livingInCone(ServerLevel level, ServerPlayer caster, double range, double halfAngleDeg) {
+		return level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range),
+			e -> e != caster && e.isAlive() && inCone(caster, e.getBoundingBox().getCenter(), range, halfAngleDeg));
+	}
+
+	/** Particules réparties au hasard dans le cône, qui filent dans la direction du regard. */
+	static void coneParticles(ServerLevel level, ServerPlayer caster, ParticleOptions particle, int count, double range,
+			double halfAngleDeg, double speed) {
+		Vec3 eye = caster.getEyePosition();
+		Vec3 look = caster.getLookAngle().normalize();
+		var random = level.getRandom();
+		for (int i = 0; i < count; i++) {
+			double d = 1.0 + random.nextDouble() * (range - 1.0);
+			double spread = d * Math.tan(Math.toRadians(halfAngleDeg)) * 0.9;
+			Vec3 p = eye.add(look.scale(d)).add((random.nextDouble() - 0.5) * spread, (random.nextDouble() - 0.5) * spread,
+				(random.nextDouble() - 0.5) * spread);
+			level.sendParticles(particle, p.x, p.y, p.z, 0, look.x, look.y, look.z, speed);
+		}
+	}
+
+	/** Pousse une entité. Pour un joueur, envoie aussi sa nouvelle vitesse à son client. */
+	static void push(Entity e, Vec3 force) {
+		e.push(force.x, force.y, force.z);
+		if (e instanceof ServerPlayer player) {
+			player.connection.send(new ClientboundSetEntityMotionPacket(player));
+		}
+	}
+
+	/** Joue un son vanilla par son identifiant (ex. « block.glass.break »). Provisoire, en attendant nos sons. */
+	static void sound(ServerLevel level, Vec3 at, String vanillaId, float volume, float pitch) {
+		SoundEvent event = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("minecraft", vanillaId));
+		level.playSound(null, at.x, at.y, at.z, event, SoundSource.PLAYERS, volume, pitch);
+	}
+
+	static float lerp(float t, float min, float max) {
+		return min + (max - min) * t;
+	}
+
+	static double lerp(float t, double min, double max) {
+		return min + (max - min) * t;
+	}
+}
