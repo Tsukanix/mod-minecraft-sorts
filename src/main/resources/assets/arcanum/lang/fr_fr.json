@@ -202,5 +202,7 @@
   "spell.arcanum.stolen_moon.duration": "Pas lunaire : 3 min",
   "spell.arcanum.ward.damage": "aucun",
   "spell.arcanum.ward.defense": "aucun dégât dans la bulle (5 blocs), terrain protégé",
-  "spell.arcanum.ward.duration": "30 s"
+  "spell.arcanum.ward.duration": "30 s",
+  "pack.arcanum.medieval_realm": "Royaume médiéval",
+  "pack.arcanum.medieval_realm.description": "Montagnes immenses et cités médiévales fortifiées"
 }

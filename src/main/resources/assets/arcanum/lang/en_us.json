@@ -202,5 +202,7 @@
   "spell.arcanum.stolen_moon.duration": "Moon Stride: 3 min",
   "spell.arcanum.ward.damage": "none",
   "spell.arcanum.ward.defense": "no damage inside the bubble (5 blocks), terrain protected",
-  "spell.arcanum.ward.duration": "30 s"
+  "spell.arcanum.ward.duration": "30 s",
+  "pack.arcanum.medieval_realm": "Medieval Realm",
+  "pack.arcanum.medieval_realm.description": "Huge mountains and walled medieval cities"
 }
