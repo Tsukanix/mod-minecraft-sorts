@@ -5,11 +5,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Un sort. Version 0 : un sort se lance d'un coup, sans mana ni temps de recharge.
- * Les modes (appui / maintien / canalisé), le coût et le cooldown viendront avec l'issue #2.
+ * Un sort (API v1, docs/DESIGN-SORTS.md §8).
  *
- * Pour créer un sort : un fichier dans spell/impl/ qui hérite de Spell,
- * puis une ligne dans {@link Spells#init()}.
+ * <p>Le moteur ({@link SpellCaster}) vérifie le cooldown et la mana, calcule la charge, paie selon le mode
+ * et appelle les méthodes {@code on...}. Le sort ne fait que ses effets. Tout est côté serveur.
+ *
+ * <p>Pour créer un sort : un fichier dans spell/impl/ qui hérite de Spell, puis une ligne dans {@link Spells}.
+ *
+ * <p>Compatibilité v0 : un sort qui ne redéfinit que {@link #cast} est un sort {@link CastMode#TAP}.
  */
 public abstract class Spell {
 	private final Identifier id;
@@ -22,11 +25,43 @@ public abstract class Spell {
 		return id;
 	}
 
+	public CastMode mode() {
+		return CastMode.TAP;
+	}
+
+	public SpellStats stats() {
+		return SpellStats.NONE;
+	}
+
 	/** Clé de traduction du nom du sort : spell.arcanum.&lt;nom&gt; */
 	public String translationKey() {
 		return "spell." + id.getNamespace() + "." + id.getPath();
 	}
 
-	/** Appelé côté serveur uniquement, quand le joueur lance le sort. */
-	public abstract void cast(ServerLevel level, ServerPlayer caster);
+	/** Appui reçu ; cooldown et mana déjà vérifiés. Par défaut, un sort TAP appelle {@link #cast}. */
+	public void onPress(SpellContext ctx) {
+		if (mode() == CastMode.TAP) {
+			cast(ctx.level(), ctx.caster());
+		}
+	}
+
+	/** Chaque tick tant que le sort est actif. */
+	public void onTick(SpellContext ctx) {
+	}
+
+	/** Clic gauche pendant le sort (mode SEQUENCE surtout). Branché avec le bâton (#4). */
+	public void onSecondary(SpellContext ctx) {
+	}
+
+	/** Relâchement (ou fin de préparation pour PRIMED). {@code ctx.charge()} est entre 0 et 1. */
+	public void onRelease(SpellContext ctx) {
+	}
+
+	/** Le sort se termine, quelle qu'en soit la raison. Nettoyer ici (entités, effets temporaires). */
+	public void onEnd(SpellContext ctx, EndReason reason) {
+	}
+
+	/** API v0 : effet immédiat d'un sort TAP. Gardé pour la compatibilité. */
+	public void cast(ServerLevel level, ServerPlayer caster) {
+	}
 }
