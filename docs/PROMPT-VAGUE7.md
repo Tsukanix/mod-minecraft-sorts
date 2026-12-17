@@ -31,3 +31,21 @@ Pendant cette vague :
 - Le test fumée du Cyclone vise droit vers le bas (`run(helper, "cyclone", -1, 90)`) : la tornade doit rester dans la zone de son test.
 - Nos propres textures (générées par script), rien de copié de l'image ou d'un autre jeu.
 - Une PR par équipe, label de l'équipe. On annonce le début et la PR sur l'issue de la vague.
+
+## Mise à jour du partage (nouvelles demandes de Tsukanix, 2026-12-17)
+
+Demandes :
+1. « Change les textures du vortex pour l'image que je t'ai envoyée » : le Cyclone d'après `tornade-geante.webp`.
+2. « Pour l'Annihilation, je veux que l'animation soit une sphère rouge et une sphère bleue qui fusionnent pour donner le mauve, et ensuite on lance le sort. »
+3. « Pour Golden Stream, change le nom pour "la pisse à Mick". »
+
+L'équipe J n'avait pas encore commencé la tornade, et le Cyclone est à l'origine un sort de l'équipe T. On échange donc :
+
+| Équipe | Travail | Fichiers |
+|---|---|---|
+| **T** | **Tornade géante** (remplace la ligne J du tableau ci-dessus) : entonnoir immense de petits morceaux, cœur sombre, plafond de nuages, débris et arbres arrachés. | `CycloneSpell`, nouvelles particules `twister` (ajout dans `ArcanumParticles` et `ArcanumParticle`), textures générées |
+| **T** | **Renommage** : `golden_stream` s'affiche « La pisse à Mick » (FR) / « Mick's Piss » (EN). L'identifiant `arcanum:golden_stream` ne change pas. | les 3 fichiers de langue |
+| **J** | **Annihilation** (votre sort) : pendant la charge, une sphère **rouge** et une sphère **bleue** apparaissent de chaque côté du bâton, tournent l'une autour de l'autre en se rapprochant, puis **fusionnent en une sphère mauve**. Ensuite seulement le sort se lance (la sphère violette actuelle). | `AnnihilationSpell` (+ ajouts si besoin) |
+
+Pendant ce temps, l'équipe T ne touche pas `AnnihilationSpell`, et l'équipe J ne touche pas `CycloneSpell` ni les fichiers de langue.
+Pour les sphères, vous pouvez reprendre la sphère violette actuelle, en rouge et en bleu.
