@@ -134,9 +134,10 @@ public class SpellSmokeGameTests {
 		run(helper, "stolen_sun", -1, 30);
 	}
 
+	/** Regard droit vers le bas : la sphère file 100 blocs, elle ne doit pas traverser les zones des tests voisins. */
 	@GameTest(maxTicks = MAX)
 	public void annihilation(GameTestHelper helper) {
-		run(helper, "annihilation", -1, 30);
+		run(helper, "annihilation", -1, 90);
 	}
 
 	@GameTest(maxTicks = MAX)
