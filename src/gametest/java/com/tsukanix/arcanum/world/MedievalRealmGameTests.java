@@ -1,6 +1,5 @@
 package com.tsukanix.arcanum.world;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.tsukanix.arcanum.Arcanum;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -40,17 +39,13 @@ public class MedievalRealmGameTests {
 		int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, CX, CZ);
 		var source = server.createCommandSourceStack(level).withSuppressedOutput();
 		String cmd = "place structure " + MedievalRealm.CITY + " " + CX + " " + y + " " + CZ;
-		try {
-			server.getCommands().getDispatcher().execute(cmd, source);
-		} catch (CommandSyntaxException e) {
-			helper.fail("/" + cmd + " a échoué : " + e.getMessage());
-			return;
-		}
+		// 26.4 : le dispatcher n'est plus public ; un échec de /place se voit au comptage ci-dessous.
+		server.getCommands().performPrefixedCommand(source, cmd);
 		AABB zone = new AABB(CX - 170, level.getMinY(), CZ - 170, CX + 170, level.getMaxY(), CZ + 170);
 		int villagers = level.getEntities(EntityTypes.VILLAGER, zone, e -> true).size();
 		int golems = level.getEntities(EntityTypes.IRON_GOLEM, zone, e -> true).size();
 		Arcanum.LOGGER.info("Cité médiévale de test : {} villageois, {} golems", villagers, golems);
-		helper.assertTrue(villagers >= 8, "trop peu de villageois dans la cité : " + villagers);
+		helper.assertTrue(villagers >= 8, "trop peu de villageois dans la cité : " + villagers + " (si 0 : /" + cmd + " a échoué, voir le log)");
 		helper.assertTrue(golems >= 1, "aucun golem de garde dans la cité");
 		helper.succeed();
 	}
