@@ -46,18 +46,31 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Vague 6 : <b>orage dans le vortex</b>. Des arcs électriques courent dans l'entonnoir, et un éclair tombe du ciel
  * près de la tornade toutes les 1,5 s ({@link #STRIKE_DAMAGE} dégâts autour du point d'impact, via ctx.damage).
+ *
+ * <p>Vague 7 (demande de Tsukanix, image docs/inspiration/tornade-geante.webp) : <b>tornade géante</b>. Un entonnoir de
+ * {@link #FUNNEL_HEIGHT} blocs, pointe étroite au sol, évasé en trompette jusqu'à {@link #TOP_RADIUS}, fait de milliers de
+ * petits morceaux (particules {@code twister}, textures tools/textures/tornade.ps1) : cœur sombre, bords clairs, plafond de
+ * nuages blancs, poussière de terre au pied. Le serveur n'envoie que 5 émetteurs par tick ; chaque client fabrique l'entonnoir.
+ * Débris et arbres arrachés tournent plus haut et plus large ; le sillon est plus large.
  */
 public class CycloneSpell extends Spell {
 	private static final SpellStats STATS = new SpellStats(12, 12, 0.3F, 160, 0, 0, 0, 0, 24);
-	static final double HEIGHT = 8;
-	static final double RADIUS = 2;
+	/** Vague 7 : l'entonnoir (visuel). */
+	static final double FUNNEL_HEIGHT = 34;
+	static final double TIP_RADIUS = 1.2;
+	static final double TOP_RADIUS = 13;
+	static final double CLOUD_RADIUS = 26;
+	/** Les créatures montent jusque-là, puis sont éjectées. */
+	static final double LIFT_HEIGHT = 10;
+	/** Rayon d'action au sol (créatures soulevées). */
+	static final double RADIUS = 3;
 	static final double SPEED = 0.35;
 	static final int FREE_TICKS = 160;
 	static final int FIRE_TICKS = 80;
 	static final float DAMAGE_PER_SECOND = 2;
-	static final int MAX_ORBITING = 10;
-	static final double TEAR_RADIUS = 2.5;
-	static final int MAX_CARRIED = 20;
+	static final int MAX_ORBITING = 16;
+	static final double TEAR_RADIUS = 3.0;
+	static final int MAX_CARRIED = 24;
 	static final float TEAR_MAX_HARDNESS = 2.5F;
 	static final int STRIKE_EVERY = 30;
 	static final float STRIKE_DAMAGE = 4;
@@ -122,19 +135,19 @@ public class CycloneSpell extends Spell {
 		var random = level.getRandom();
 		int color = fiery ? 0xFFB040 : 0xD8ECFF;
 		if (ctx.activeTicks() % 4 == 0) {
-			double y1 = random.nextDouble() * HEIGHT;
-			double y2 = Math.min(HEIGHT, y1 + 1.5 + random.nextDouble() * 3);
+			double y1 = random.nextDouble() * FUNNEL_HEIGHT * 0.85;
+			double y2 = Math.min(FUNNEL_HEIGHT, y1 + 3 + random.nextDouble() * 6);
 			double a1 = random.nextDouble() * Math.PI * 2;
 			double a2 = a1 + 1 + random.nextDouble() * 2;
-			double r1 = 0.3 + RADIUS * (y1 / HEIGHT) * 1.2;
-			double r2 = 0.3 + RADIUS * (y2 / HEIGHT) * 1.2;
+			double r1 = funnelRadius(y1) * 0.85;
+			double r2 = funnelRadius(y2) * 0.85;
 			Lightning.arc(level, t.pos.add(Math.cos(a1) * r1, y1, Math.sin(a1) * r1), t.pos.add(Math.cos(a2) * r2, y2, Math.sin(a2) * r2),
 				random.nextInt(3) == 0 ? ctx.color() : color, 1.2F);
 		}
 		if (ctx.activeTicks() % STRIKE_EVERY == STRIKE_EVERY / 2) {
 			Vec3 hit = ground(level, t.pos.add((random.nextDouble() - 0.5) * 6, 0, (random.nextDouble() - 0.5) * 6));
 			Lightning.strike(level, hit);
-			Lightning.arc(level, t.pos.add(0, HEIGHT, 0), hit.add(0, 0.2, 0), color, 2F); // l'éclair part du haut de l'entonnoir
+			Lightning.arc(level, t.pos.add(0, FUNNEL_HEIGHT, 0), hit.add(0, 0.2, 0), color, 2.5F); // l'éclair part du haut de l'entonnoir
 			ScreenFx.flash(level, hit, 24, 0.25F, 0xE8F0FF);
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(hit, hit).inflate(STRIKE_RADIUS),
 					e -> ctx.canAffect(e) && e.position().distanceTo(hit) <= STRIKE_RADIUS + 0.5)) {
@@ -187,29 +200,23 @@ public class CycloneSpell extends Spell {
 			t.fireTicks--;
 		}
 
-		// Rendu : spirale.
-		for (int i = 0; i < 6; i++) { // 6 paquets/tick max (anti-lag, #29)
-			double y = level.getRandom().nextDouble() * HEIGHT;
-			double r = 0.3 + RADIUS * (y / HEIGHT) * 1.2;
-			double a = ctx.activeTicks() * 0.6 + y * 1.3 + i * 0.5;
-			level.sendParticles(ArcanumParticles.of(fiery ? ArcanumParticles.EMBER : ArcanumParticles.WIND_STREAK, fiery ? 0xFF7A1A : ctx.color(), 1F), t.pos.x + Math.cos(a) * r, t.pos.y + y,
-				t.pos.z + Math.sin(a) * r, 2, 0.1, 0.1, 0.1, 0.01);
-		}
+		// Rendu (vague 7) : l'entonnoir géant, 5 paquets par tick (anti-lag #29 : 6 au plus).
+		funnel(level, t.pos, fiery);
 		if (ctx.activeTicks() % 10 == 1) {
-			ScreenFx.shake(level, t.pos, 10, 0.35F, 12); // le vent fait trembler la vue de près
+			ScreenFx.shake(level, t.pos, 24, 0.45F, 12); // le vent fait trembler la vue de près
 		}
 		storm(ctx, t, fiery);
 		if (ctx.activeTicks() % 20 == 1) {
-			SpellFx.sound(level, t.pos, "item.elytra.flying", 0.6F, 0.5F);
+			SpellFx.sound(level, t.pos, "item.elytra.flying", 1.6F, 0.4F);
 		}
 
 		// Entités : soulevées, tournées, éjectées en haut.
-		AABB box = new AABB(t.pos.x - RADIUS, t.pos.y - 1, t.pos.z - RADIUS, t.pos.x + RADIUS, t.pos.y + HEIGHT, t.pos.z + RADIUS);
+		AABB box = new AABB(t.pos.x - RADIUS, t.pos.y - 1, t.pos.z - RADIUS, t.pos.x + RADIUS, t.pos.y + LIFT_HEIGHT, t.pos.z + RADIUS);
 		for (Entity e : level.getEntities(caster, box, e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e))) {
 			Vec3 rel = new Vec3(e.getX() - t.pos.x, 0, e.getZ() - t.pos.z);
 			Vec3 tangent = new Vec3(-rel.z, 0, rel.x).normalize().scale(0.35);
 			double height = e.getY() - t.pos.y;
-			Vec3 motion = height < HEIGHT - 1
+			Vec3 motion = height < LIFT_HEIGHT - 1
 				? tangent.add(rel.scale(-0.1)).add(0, 0.35, 0)
 				: rel.normalize().scale(1.2).add(0, 0.4, 0); // éjection
 			e.setDeltaMovement(motion.add(t.heading));
@@ -229,7 +236,7 @@ public class CycloneSpell extends Spell {
 
 		// Blocs : végétation et neige arrachées, feu éteint (sauf tornade de feu).
 		if (ctx.activeTicks() % 4 == 0) {
-			for (BlockPos pos : BlockPos.betweenClosed(base.offset(-2, -1, -2), base.offset(2, 3, 2))) {
+			for (BlockPos pos : BlockPos.betweenClosed(base.offset(-3, -1, -3), base.offset(3, 8, 3))) { // vague 7 : jusqu'aux cimes des arbres
 				BlockState state = level.getBlockState(pos);
 				BlockPos p = pos.immutable();
 				if (state.getBlock() instanceof BaseFireBlock) {
@@ -240,8 +247,8 @@ public class CycloneSpell extends Spell {
 						|| state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN) || state.is(Blocks.SNOW)) {
 					if (ctx.edits().destroy(p) && t.debris.size() < MAX_ORBITING) {
 						// La végétation arrachée tourne dans la tornade, plus large en haut.
-						double h = 1 + level.getRandom().nextDouble() * (HEIGHT - 2);
-						BlockDebris d = ctx.fx().debrisOrbit(state, t.pos, 0.6 + RADIUS * (h / HEIGHT) * 1.2, h,
+						double h = 2 + level.getRandom().nextDouble() * FUNNEL_HEIGHT * 0.5;
+						BlockDebris d = ctx.fx().debrisOrbit(state, t.pos, funnelRadius(h) * 0.9, h,
 							16F + level.getRandom().nextFloat() * 10F, 0.5F);
 						if (d != null) {
 							t.debris.add(d);
@@ -274,7 +281,7 @@ public class CycloneSpell extends Spell {
 		}
 		ServerLevel level = ctx.level();
 		var random = level.getRandom();
-		for (int i = 0; i < 2 && t.carried.size() < MAX_CARRIED; i++) {
+		for (int i = 0; i < 3 && t.carried.size() < MAX_CARRIED; i++) {
 			double a = random.nextDouble() * Math.PI * 2;
 			double r = Math.sqrt(random.nextDouble()) * TEAR_RADIUS;
 			int x = (int) Math.floor(t.pos.x + Math.cos(a) * r);
@@ -291,8 +298,8 @@ public class CycloneSpell extends Spell {
 			Carried c = new Carried();
 			c.state = taken;
 			c.ejectAt = ctx.activeTicks() + 30 + random.nextInt(30);
-			double h = 1 + random.nextDouble() * (HEIGHT - 2);
-			c.debris = ctx.fx().debrisOrbit(taken, t.pos, 0.6 + RADIUS * (h / HEIGHT) * 1.2, h, 14F + random.nextFloat() * 10F, 0.7F);
+			double h = 1 + random.nextDouble() * FUNNEL_HEIGHT * 0.4;
+			c.debris = ctx.fx().debrisOrbit(taken, t.pos, funnelRadius(h) * 0.8, h, 12F + random.nextFloat() * 10F, 0.8F);
 			t.carried.add(c);
 		}
 	}
@@ -309,7 +316,7 @@ public class CycloneSpell extends Spell {
 			}
 			it.remove();
 			Vec3 from = c.debris != null && !c.debris.isRemoved() ? c.debris.position()
-				: t.pos.add(random.nextDouble() - 0.5, HEIGHT * 0.7, random.nextDouble() - 0.5);
+				: t.pos.add(random.nextDouble() - 0.5, LIFT_HEIGHT * 0.7, random.nextDouble() - 0.5);
 			if (c.debris != null) {
 				c.debris.removeNow();
 			}
@@ -330,6 +337,29 @@ public class CycloneSpell extends Spell {
 				}
 			}
 		}
+	}
+
+	/** Rayon de l'entonnoir à la hauteur {@code h} au-dessus du sol : pointe étroite, évasé en trompette. */
+	static double funnelRadius(double h) {
+		double f = Math.max(0, Math.min(1, h / FUNNEL_HEIGHT));
+		return TIP_RADIUS + (TOP_RADIUS - TIP_RADIUS) * Math.pow(f, 1.6);
+	}
+
+	/**
+	 * L'entonnoir (vague 7) : 5 émetteurs {@code twister} au pied de l'axe ; chacun donne au client une tranche de petits
+	 * morceaux qui tournent : cœur sombre, corps, bords clairs, plafond de nuages, poussière de terre au pied.
+	 */
+	private static void funnel(ServerLevel level, Vec3 base, boolean fiery) {
+		emit(level, base, fiery ? 0x5A1A08 : 0x3C4146, 1.3F, 0.4, TOP_RADIUS * 0.45, FUNNEL_HEIGHT * 0.92);
+		emit(level, base, fiery ? 0xC2410F : 0x737A81, 1.5F, TIP_RADIUS, TOP_RADIUS * 0.8, FUNNEL_HEIGHT);
+		emit(level, base, fiery ? 0xFF8A2A : 0xAEB4BA, 1.8F, TIP_RADIUS * 1.3, TOP_RADIUS, FUNNEL_HEIGHT);
+		emit(level, base.add(0, FUNNEL_HEIGHT - 2, 0), fiery ? 0x3A302C : 0xE2E6EA, 2.8F, TOP_RADIUS * 0.8, CLOUD_RADIUS, 5);
+		emit(level, base, fiery ? 0x7A2E0C : 0x6B5638, 1.4F, TIP_RADIUS * 1.8, TIP_RADIUS * 4.5, 3);
+	}
+
+	private static void emit(ServerLevel level, Vec3 at, int color, float scale, double rBottom, double rTop, double height) {
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.TWISTER, color, scale), true, true, at.x, at.y, at.z, 0,
+			rBottom, rTop, height, 1.0);
 	}
 
 	/** Pose un point sur le sol (surface sans les feuilles). */
