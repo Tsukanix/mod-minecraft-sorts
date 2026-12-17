@@ -100,8 +100,8 @@ public class GustSpell extends Spell {
 			BlockState state = level.getBlockState(p);
 			if ((state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.LEAVES)
 					|| state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH) || state.is(BlockTags.CANDLES))
-					&& level.getRandom().nextFloat() < uproot && ctx.edits().canEdit(p)) {
-				level.destroyBlock(p, true, caster); // arraché : l'objet tombe
+					&& level.getRandom().nextFloat() < uproot) {
+				ctx.edits().breakWithDrops(p); // arraché : l'objet tombe
 			} else if (state.is(BlockTags.FIRE)) {
 				for (Direction dir : Direction.Plane.HORIZONTAL) {
 					BlockPos n = p.relative(dir);
