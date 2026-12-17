@@ -49,7 +49,8 @@ public final class SpellWorldEdits {
 
 	public boolean canEdit(BlockPos pos, float maxHardness) {
 		ServerLevel level = caster.level();
-		if (!level.isInWorldBounds(pos) || !caster.mayBuild() || !level.mayInteract(caster, pos)) {
+		// isLoaded : ne jamais forcer le chargement / la génération d'un chunk (gel du serveur).
+		if (!level.isInWorldBounds(pos) || !level.isLoaded(pos) || !caster.mayBuild() || !level.mayInteract(caster, pos)) {
 			return false;
 		}
 		BlockState current = level.getBlockState(pos);
@@ -60,14 +61,30 @@ public final class SpellWorldEdits {
 		return hardness >= 0 && hardness <= maxHardness;
 	}
 
-	/** Remplace un bloc. Retourne false si refusé. Aucun objet n'est lâché. */
+	/**
+	 * Remplace un bloc. Retourne false si refusé. Aucun objet n'est lâché.
+	 * Si le budget du lanceur pour ce tick est épuisé, le changement est mis en file (fait aux ticks suivants)
+	 * et la méthode retourne true ; il sera revérifié au moment de l'appliquer.
+	 */
 	public boolean set(BlockPos pos, BlockState state) {
+		return apply(pos, state, Block.UPDATE_ALL);
+	}
+
+	private boolean apply(BlockPos pos, BlockState state, int flags) {
 		if (!canEdit(pos)) {
 			return false;
 		}
+		if (!SpellBudget.tryUse(caster, 1)) {
+			return SpellBudget.enqueue(caster, pos, state, flags);
+		}
+		return applyNow(caster, pos, state, flags);
+	}
+
+	/** Applique un changement tout de suite (déjà vérifié). Utilisé aussi par la file de SpellBudget. */
+	static boolean applyNow(ServerPlayer caster, BlockPos pos, BlockState state, int flags) {
 		ServerLevel level = caster.level();
 		BlockState before = level.getBlockState(pos);
-		if (!level.setBlock(pos, state, Block.UPDATE_ALL)) {
+		if (before.equals(state) || !level.setBlock(pos, state, flags)) {
 			return false;
 		}
 		record(level, pos, before, state);
@@ -92,7 +109,7 @@ public final class SpellWorldEdits {
 	public boolean fall(BlockPos pos) {
 		ServerLevel level = caster.level();
 		BlockState before = level.getBlockState(pos);
-		if (before.isAir() || !canEdit(pos)) {
+		if (before.isAir() || !canEdit(pos) || !SpellBudget.tryFall(caster)) {
 			return false;
 		}
 		FallingBlockEntity.fall(level, pos, before);
@@ -116,17 +133,7 @@ public final class SpellWorldEdits {
 	 * (ex. cratère du Soleil volé). Pas d'eau qui coule ni de sable qui tombe tant qu'un voisin ne bouge pas.
 	 */
 	public boolean destroyQuiet(BlockPos pos) {
-		if (!canEdit(pos)) {
-			return false;
-		}
-		ServerLevel level = caster.level();
-		BlockState before = level.getBlockState(pos);
-		BlockState air = Blocks.AIR.defaultBlockState();
-		if (!level.setBlock(pos, air, Block.UPDATE_CLIENTS)) {
-			return false;
-		}
-		record(level, pos, before, air);
-		return true;
+		return apply(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 	}
 
 	/**
@@ -143,6 +150,9 @@ public final class SpellWorldEdits {
 				break;
 			}
 			if (e.dimension() != level.dimension() || Vec3.atCenterOf(e.pos()).distanceToSqr(center) > radius * radius) {
+				continue;
+			}
+			if (!level.isLoaded(e.pos())) {
 				continue;
 			}
 			it.remove();
