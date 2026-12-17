@@ -1,5 +1,9 @@
 package com.tsukanix.arcanum;
 
+import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.spell.SpellRegistry;
+import com.tsukanix.arcanum.spell.Spells;
+
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
@@ -21,7 +25,11 @@ public class Arcanum implements ModInitializer {
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
 
-		LOGGER.info("Arcanum chargé : la magie est prête.");
+		Spells.init();
+		ModItems.init();
+		StarterBooks.init();
+
+		LOGGER.info("Arcanum chargé : {} sort(s) enregistré(s).", SpellRegistry.all().size());
 	}
 
 	public static Identifier id(String path) {
