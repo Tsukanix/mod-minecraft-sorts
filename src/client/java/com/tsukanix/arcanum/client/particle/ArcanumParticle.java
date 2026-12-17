@@ -6,6 +6,8 @@ import com.tsukanix.arcanum.particle.ArcanumParticleOptions;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
@@ -22,8 +24,12 @@ public final class ArcanumParticle extends SingleQuadParticle {
 	private static final int FULL_BRIGHT = 0xF000F0;
 
 	private enum Kind {
-		RUNE, STAR_SPARK, EMBER, ICE_SHARD, VOID_WISP, BLADE_SLASH, WIND_STREAK, PETAL, SHOCKWAVE, ARC
+		RUNE, STAR_SPARK, EMBER, ICE_SHARD, VOID_WISP, BLADE_SLASH, WIND_STREAK, PETAL, SHOCKWAVE, ARC, TWISTER, TWISTER_BIT
 	}
+
+	/** Tornade : morceaux créés par émetteur, et évasement de l'orbite (blocs de rayon gagnés par bloc de montée). */
+	private static final int TWISTER_BITS = 34;
+	private static final double TWISTER_FLARE = 0.35;
 
 	private final Kind kind;
 	private final SpriteSet sprites;
@@ -32,6 +38,13 @@ public final class ArcanumParticle extends SingleQuadParticle {
 	private float spin;
 	/** Onde de choc : rayon final. */
 	private float waveRadius;
+	/** Morceau de tornade : axe (x, z), rayon et angle de l'orbite, vitesse angulaire (rad/tick), montée (bloc/tick). */
+	private double axisX;
+	private double axisZ;
+	private double orbitRadius;
+	private double angle;
+	private double omega;
+	private double rise;
 
 	private ArcanumParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za,
 			SpriteSet sprites, Kind kind, ArcanumParticleOptions options) {
@@ -122,6 +135,32 @@ public final class ArcanumParticle extends SingleQuadParticle {
 					remove();
 				}
 			}
+			case TWISTER -> {
+				// Émetteur : (xa, ya, za) = (rayon bas, rayon haut, hauteur). Il crée la tranche d'entonnoir puis disparaît.
+				xd = yd = zd = 0;
+				emitTwister(level, options, x, y, z, xa, ya, za);
+				remove();
+			}
+			case TWISTER_BIT -> {
+				// (xa, ya, za) = (axe x, vitesse angulaire, axe z) ; la position donnée est déjà sur l'orbite.
+				axisX = xa;
+				axisZ = za;
+				omega = ya;
+				xd = yd = zd = 0;
+				friction = 1F;
+				orbitRadius = Math.sqrt((x - axisX) * (x - axisX) + (z - axisZ) * (z - axisZ));
+				angle = Math.atan2(z - axisZ, x - axisX);
+				boolean cloud = s >= 2.5F;
+				rise = cloud ? 0 : 0.015 + random.nextDouble() * 0.05;
+				lifetime = cloud ? 40 + random.nextInt(24) : 22 + random.nextInt(16);
+				quadSize = (0.12F + random.nextFloat() * 0.14F) * s;
+				setSprite(sprites.get(random));
+				float k = 0.6F + random.nextFloat() * 0.45F; // morceaux plus ou moins sombres
+				setColor(Math.min(1F, rCol * k), Math.min(1F, gCol * k), Math.min(1F, bCol * k));
+				roll = random.nextFloat() * Mth.TWO_PI;
+				oRoll = roll;
+				spin = (random.nextFloat() - 0.5F) * 0.3F;
+			}
 		}
 		this.animated = anim;
 		this.baseSize = quadSize;
@@ -162,6 +201,12 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				float eased = 1F - (1F - t) * (1F - t);
 				quadSize = 0.3F + waveRadius * eased;
 				alpha = 1F - t;
+			}
+			case TWISTER_BIT -> {
+				angle += omega;
+				orbitRadius += rise * TWISTER_FLARE;
+				setPos(axisX + Math.cos(angle) * orbitRadius, y + rise, axisZ + Math.sin(angle) * orbitRadius);
+				alpha = fade;
 			}
 			default -> alpha = fade;
 		}
@@ -217,6 +262,29 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		}
 	}
 
+	/**
+	 * Tranche d'entonnoir : {@link #TWISTER_BITS} morceaux (moins si l'option Particules est réduite) entre {@code y} et
+	 * {@code y + height}, rayon de {@code rBottom} à {@code rTop} (évasé en trompette). Toujours visibles, même de loin.
+	 */
+	private void emitTwister(ClientLevel level, ArcanumParticleOptions options, double x, double y, double z,
+			double rBottom, double rTop, double height) {
+		int n = TWISTER_BITS;
+		ParticleStatus status = Minecraft.getInstance().options.particles().get();
+		if (status == ParticleStatus.DECREASED) {
+			n /= 2;
+		} else if (status == ParticleStatus.MINIMAL) {
+			n /= 4;
+		}
+		ArcanumParticleOptions bit = ArcanumParticles.of(ArcanumParticles.TWISTER_BIT, options.color(), options.scale());
+		for (int i = 0; i < n; i++) {
+			double f = random.nextDouble();
+			double r = (rBottom + (rTop - rBottom) * Math.pow(f, 1.6)) * (0.75 + 0.5 * random.nextDouble());
+			double a = random.nextDouble() * Math.PI * 2;
+			double w = 0.55 / (1.0 + r * 0.22); // plus rapide près de l'axe
+			level.addAlwaysVisibleParticle(bit, true, x + Math.cos(a) * r, y + f * height, z + Math.sin(a) * r, x, w, z);
+		}
+	}
+
 	private static void dots(ClientLevel level, ArcanumParticleOptions options, double ax, double ay, double az,
 			double bx, double by, double bz) {
 		double d = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az));
@@ -240,6 +308,8 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		register(ArcanumParticles.PETAL, Kind.PETAL);
 		register(ArcanumParticles.SHOCKWAVE, Kind.SHOCKWAVE);
 		register(ArcanumParticles.ARC, Kind.ARC);
+		register(ArcanumParticles.TWISTER, Kind.TWISTER);
+		register(ArcanumParticles.TWISTER_BIT, Kind.TWISTER_BIT);
 	}
 
 	private static void register(ParticleType<ArcanumParticleOptions> type, Kind kind) {

@@ -37,6 +37,13 @@ public final class ArcanumParticles {
 	public static final ParticleType<ArcanumParticleOptions> SHOCKWAVE = register("shockwave");
 	/** Arc électrique (vague 6) : envoyé avec count = 0, la vitesse est le vecteur jusqu'à la fin de l'arc (voir fx.Lightning). */
 	public static final ParticleType<ArcanumParticleOptions> ARC = register("arc");
+	/**
+	 * Tornade (vague 7) : émetteur, à envoyer avec count = 0 au pied de l'axe et la « vitesse » (rayon bas, rayon haut,
+	 * hauteur). Le client en tire une tranche d'entonnoir de {@link #TWISTER_BIT} qui tournent autour de l'axe.
+	 */
+	public static final ParticleType<ArcanumParticleOptions> TWISTER = register("twister");
+	/** Petit morceau de tornade (créé par le client, à partir d'un {@link #TWISTER}). Échelle &gt;= 2,5 : nuage (ne monte pas). */
+	public static final ParticleType<ArcanumParticleOptions> TWISTER_BIT = register("twister_bit");
 
 	private ArcanumParticles() {
 	}
