@@ -25,8 +25,11 @@ public final class ArcanumParticle extends SingleQuadParticle {
 
 	private enum Kind {
 		RUNE, STAR_SPARK, EMBER, ICE_SHARD, VOID_WISP, BLADE_SLASH, WIND_STREAK, PETAL, SHOCKWAVE, ARC, TWISTER, TWISTER_BIT,
-		DRAGON, DRAGON_SCALE, LIGHTNING_SPARK, SPECTRAL_FLAME, SPIRAL_ENERGY, HELIX, DRILL_SPARK
+		DRAGON, DRAGON_SCALE, LIGHTNING_SPARK, SPECTRAL_FLAME, SPIRAL_ENERGY, HELIX, DRILL_SPARK, WARD, WARD_CELL
 	}
+
+	/** Égide : alvéoles par émetteur (option Particules : Toutes). */
+	private static final int WARD_CELLS = 120;
 
 	/** Tornade : morceaux créés par émetteur, et évasement de l'orbite (blocs de rayon gagnés par bloc de montée). */
 	private static final int TWISTER_BITS = 34;
@@ -219,6 +222,20 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				gravity = 1.2F;
 				friction = 0.97F;
 			}
+			case WARD -> {
+				// Émetteur : (xa, ya, za) = (rayon, phase, -). Il crée la sphère d'alvéoles puis disparaît.
+				xd = yd = zd = 0;
+				emitWard(level, options, x, y, z, xa, ya);
+				remove();
+			}
+			case WARD_CELL -> {
+				lifetime = 7 + random.nextInt(3);
+				quadSize = (0.3F + random.nextFloat() * 0.12F) * s;
+				xd = yd = zd = 0;
+				friction = 1F;
+				setSprite(sprites.get(random));
+				flicker = random.nextFloat() * Mth.TWO_PI;
+			}
 		}
 		this.animated = anim;
 		this.baseSize = quadSize;
@@ -303,6 +320,7 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				roll = (float) Math.atan2(yd, Math.sqrt(xd * xd + zd * zd)) - Mth.HALF_PI / 2F;
 				alpha = fade;
 			}
+			case WARD_CELL -> alpha = Math.min(1F, Math.min(t * 3F, (1F - t) * 3F)) * (0.38F + 0.17F * Mth.sin(age * 0.8F + flicker));
 			default -> alpha = fade;
 		}
 	}
@@ -325,6 +343,28 @@ public final class ArcanumParticle extends SingleQuadParticle {
 	@Override
 	public int getLightCoords(float partialTick) {
 		return FULL_BRIGHT;
+	}
+
+	/**
+	 * Bulle de l'Égide (vague 10) : alvéoles réparties sur une sphère de rayon {@code radius} (spirale de Fibonacci),
+	 * tournée de {@code phase} autour de la verticale, pour qu'elles glissent doucement d'un envoi à l'autre.
+	 */
+	private void emitWard(ClientLevel level, ArcanumParticleOptions options, double x, double y, double z, double radius, double phase) {
+		int n = WARD_CELLS;
+		ParticleStatus status = Minecraft.getInstance().options.particles().get();
+		if (status == ParticleStatus.DECREASED) {
+			n /= 2;
+		} else if (status == ParticleStatus.MINIMAL) {
+			n /= 4;
+		}
+		ArcanumParticleOptions cell = ArcanumParticles.of(ArcanumParticles.WARD_CELL, options.color(), options.scale());
+		double golden = Math.PI * (3 - Math.sqrt(5));
+		for (int i = 0; i < n; i++) {
+			double cy = 1 - 2 * (i + 0.5) / n;
+			double ring = Math.sqrt(1 - cy * cy);
+			double a = i * golden + phase;
+			level.addParticle(cell, x + Math.cos(a) * ring * radius, y + cy * radius, z + Math.sin(a) * ring * radius, 0, 0, 0);
+		}
 	}
 
 	/** Zigzag de {@code (x, y, z)} à {@code (x, y, z) + v}, plus une petite branche. Points = particules ARC immobiles. */
@@ -523,6 +563,8 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		register(ArcanumParticles.SPIRAL_ENERGY, Kind.SPIRAL_ENERGY);
 		register(ArcanumParticles.HELIX, Kind.HELIX);
 		register(ArcanumParticles.DRILL_SPARK, Kind.DRILL_SPARK);
+		register(ArcanumParticles.WARD, Kind.WARD);
+		register(ArcanumParticles.WARD_CELL, Kind.WARD_CELL);
 	}
 
 	private static void register(ParticleType<ArcanumParticleOptions> type, Kind kind) {

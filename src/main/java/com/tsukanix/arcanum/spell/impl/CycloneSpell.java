@@ -1,12 +1,17 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.Lightning;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -58,6 +63,12 @@ import net.minecraft.world.phys.Vec3;
  * {@link #FX_LIMIT} pour ce sort), plus de matériaux (planches, laine, boue, mousse, foin, citrouilles, melons). Un sixième
  * émetteur montre la matière arrachée, à la couleur du dernier bloc pris. En fin de course elle n'arrache plus et relâche
  * ses blocs peu à peu ({@link #DYING_TICKS} derniers ticks), pour rester sous le budget de blocs qui tombent.
+ *
+ * <p>Vague 10 (demande de Tsukanix) : elle <b>aspire toutes les créatures</b> (joueurs, monstres, animaux) jusqu'à
+ * {@link #PULL_RADIUS} blocs (5 fois l'ancien rayon ; le cercle au sol montre la zone). Prises dans l'entonnoir, elles
+ * tournent en montant et subissent des dégâts chaque seconde ; au bout de {@link #CAPTURE_TICKS} ticks (7 s), elles sont
+ * <b>éjectées</b> très loin, entre {@link #EJECT_MIN} et {@link #EJECT_MAX} blocs. Si la tornade s'éteint avant, elle
+ * les éjecte en mourant.
  */
 public class CycloneSpell extends Spell {
 	private static final SpellStats STATS = new SpellStats(12, 12, 0.3F, 160, 0, 0, 0, 0, 24);
@@ -73,7 +84,6 @@ public class CycloneSpell extends Spell {
 	static final double SPEED = 0.35;
 	static final int FREE_TICKS = 160;
 	static final int FIRE_TICKS = 80;
-	static final float DAMAGE_PER_SECOND = 2;
 	static final int MAX_ORBITING = 24;
 	/** Vague 7b : rayon d'arrachage, essais et blocs pris par passe (une passe tous les 2 ticks), blocs en l'air au plus. */
 	static final double TEAR_RADIUS = 4.0;
@@ -89,12 +99,33 @@ public class CycloneSpell extends Spell {
 	static final int STRIKE_EVERY = 30;
 	static final float STRIKE_DAMAGE = 4;
 	static final double STRIKE_RADIUS = 2.0;
+	/** Vague 10 : créatures aspirées dans ce rayon, tenues 7 s, puis éjectées entre 25 et 50 blocs. */
+	static final double PULL_RADIUS = RADIUS * 5;
+	static final int CAPTURE_TICKS = 140;
+	static final double EJECT_MIN = 25;
+	static final double EJECT_MAX = 50;
+	/** Vague 10 : dégâts de base par seconde dans la tornade (×2,5 par le multiplicateur des sorts). */
+	static final float CAPTIVE_DAMAGE = 1F;
+	/** Vague 10 : ticks pendant lesquels une créature éjectée n'est plus aspirée, et plafond de créatures prises. */
+	static final int RECAPTURE_DELAY = 80;
+	static final int MAX_CAPTIVES = 32;
+	/** Hauteur d'éjection (montée au départ du vol), en blocs par tick. */
+	static final double EJECT_LIFT = 0.7;
 
 	/** Bloc arraché qui tourne dans la tornade jusqu'à son éjection. */
 	private static final class Carried {
 		BlockState state;
 		BlockDebris debris;
 		int ejectAt;
+	}
+
+	/** Vague 10 : une créature prise dans la tornade. */
+	private static final class Captive {
+		LivingEntity entity;
+		int since;
+		double angle;
+		double height;
+		double targetHeight;
 	}
 
 	public CycloneSpell() {
@@ -121,6 +152,9 @@ public class CycloneSpell extends Spell {
 		final List<Carried> carried = new ArrayList<>();
 		/** Couleur du dernier bloc arraché (sixième émetteur de l'entonnoir). */
 		int lastColor = 0x6B5638;
+		/** Vague 10 : créatures prises (par UUID), et heure de leur éjection (elles ne sont pas reprises tout de suite). */
+		final Map<UUID, Captive> captives = new HashMap<>();
+		final Map<UUID, Integer> released = new HashMap<>();
 
 		/** Derniers ticks de la course libre : la tornade s'essouffle. */
 		boolean dying() {
@@ -133,7 +167,7 @@ public class CycloneSpell extends Spell {
 		Twister t = new Twister();
 		ctx.fx().allowUpTo(FX_LIMIT); // vague 7b : beaucoup de blocs en l'air
 		t.pos = ground(ctx.level(), ctx.aimHit(STATS.range()).getLocation());
-		t.base = ctx.fx().groundCircle(t.pos.add(0, 0.08, 0), (float) RADIUS + 0.6F, ctx.color());
+		t.base = ctx.fx().groundCircle(t.pos.add(0, 0.08, 0), (float) PULL_RADIUS, ctx.color()); // vague 10 : la zone d'aspiration
 		if (t.base != null) {
 			t.base.setSpin(8F);
 		}
@@ -238,9 +272,12 @@ public class CycloneSpell extends Spell {
 			SpellFx.sound(level, t.pos, "item.elytra.flying", 1.6F, 0.4F);
 		}
 
-		// Entités : soulevées, tournées, éjectées en haut.
+		// Vague 10 : les créatures sont aspirées de loin, tenues dans l'entonnoir, puis éjectées très loin.
+		tickCreatures(ctx, t, fiery);
+
+		// Objets au sol : soulevés, tournés, éjectés en haut.
 		AABB box = new AABB(t.pos.x - RADIUS, t.pos.y - 1, t.pos.z - RADIUS, t.pos.x + RADIUS, t.pos.y + LIFT_HEIGHT, t.pos.z + RADIUS);
-		for (Entity e : level.getEntities(caster, box, e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e))) {
+		for (Entity e : level.getEntities(caster, box, e -> e instanceof ItemEntity && ctx.canAffect(e))) {
 			Vec3 rel = new Vec3(e.getX() - t.pos.x, 0, e.getZ() - t.pos.z);
 			Vec3 tangent = new Vec3(-rel.z, 0, rel.x).normalize().scale(0.35);
 			double height = e.getY() - t.pos.y;
@@ -249,17 +286,6 @@ public class CycloneSpell extends Spell {
 				: rel.normalize().scale(1.2).add(0, 0.4, 0); // éjection
 			e.setDeltaMovement(motion.add(t.heading));
 			e.fallDistance = 0;
-			if (e instanceof ServerPlayer player && ctx.activeTicks() % 2 == 0) { // un paquet tous les 2 ticks suffit
-				player.connection.send(new ClientboundSetEntityMotionPacket(player));
-			}
-			if (e instanceof LivingEntity living) {
-				if (ctx.activeTicks() % 20 == 0) {
-					ctx.damage(living, DAMAGE_PER_SECOND);
-				}
-				if (fiery) {
-					living.igniteForSeconds(4);
-				}
-			}
 		}
 
 		// Blocs : végétation et neige arrachées, feu éteint (sauf tornade de feu).
@@ -292,7 +318,138 @@ public class CycloneSpell extends Spell {
 		Twister t = ctx.state();
 		if (t != null) {
 			ejectCarried(ctx, t, true); // tout ce qui a été arraché retombe, quelle que soit la fin
+			for (Captive c : t.captives.values()) { // vague 10 : la tornade qui s'éteint éjecte ses prisonniers
+				if (c.entity.isAlive() && c.entity.level() == ctx.level()) {
+					eject(ctx, t, c);
+				}
+			}
+			t.captives.clear();
 		}
+	}
+
+	// ------------------------------------------------------------------ créatures (vague 10)
+
+	private static void tickCreatures(SpellContext ctx, Twister t, boolean fiery) {
+		ServerLevel level = ctx.level();
+		int now = ctx.activeTicks();
+		t.released.values().removeIf(at -> now - at > RECAPTURE_DELAY);
+
+		// Le vent rentre vers la tornade depuis le bord de la zone d'aspiration (un paquet par tick).
+		var random = level.getRandom();
+		double a = random.nextDouble() * Math.PI * 2;
+		double r0 = PULL_RADIUS * (0.6 + random.nextDouble() * 0.4);
+		Vec3 from = t.pos.add(Math.cos(a) * r0, 0.4 + random.nextDouble() * 1.5, Math.sin(a) * r0);
+		ParticleShapes.moving(level, ArcanumParticles.of(ArcanumParticles.WIND_STREAK, 0xDDEFE6, 1.2F), from,
+			new Vec3(-Math.cos(a), 0.05, -Math.sin(a)), 0.6);
+
+		// Aspiration : tout ce qui vit dans le rayon est tiré vers l'entonnoir, en tournant ; pris quand il y entre.
+		AABB zone = new AABB(t.pos.x - PULL_RADIUS, t.pos.y - 3, t.pos.z - PULL_RADIUS, t.pos.x + PULL_RADIUS, t.pos.y + FUNNEL_HEIGHT,
+			t.pos.z + PULL_RADIUS);
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, zone, e -> ctx.canAffect(e)
+				&& !t.captives.containsKey(e.getUUID()) && !t.released.containsKey(e.getUUID()))) {
+			double dx = e.getX() - t.pos.x;
+			double dz = e.getZ() - t.pos.z;
+			double dist = Math.sqrt(dx * dx + dz * dz);
+			if (dist > PULL_RADIUS) {
+				continue;
+			}
+			double h = Math.max(0, e.getY() - t.pos.y);
+			if (dist <= funnelRadius(h) + 1.0 && t.captives.size() < MAX_CAPTIVES) {
+				Captive c = new Captive();
+				c.entity = e;
+				c.since = now;
+				c.angle = Math.atan2(dz, dx);
+				c.height = h;
+				c.targetHeight = 6 + level.getRandom().nextDouble() * 12;
+				t.captives.put(e.getUUID(), c);
+				SpellFx.sound(level, e.position(), "entity.phantom.flap", 1.2F, 0.6F);
+				continue;
+			}
+			Vec3 in = dist < 1.0E-3 ? Vec3.ZERO : new Vec3(-dx / dist, 0, -dz / dist);
+			Vec3 around = new Vec3(-in.z, 0, in.x);
+			double pull = 0.25 + 0.55 * (1 - dist / PULL_RADIUS); // plus fort près de l'entonnoir
+			push(e, in.scale(pull).add(around.scale(0.2)).add(0, 0.06, 0).add(t.heading), now % 2 == 0);
+		}
+
+		// Prisonniers : ils tournent en montant dans l'entonnoir, prennent des dégâts, puis sont éjectés.
+		for (Iterator<Captive> it = t.captives.values().iterator(); it.hasNext();) {
+			Captive c = it.next();
+			LivingEntity e = c.entity;
+			if (!e.isAlive() || e.isRemoved() || e.level() != level || !ctx.canAffect(e)) {
+				it.remove();
+				continue;
+			}
+			int held = now - c.since;
+			if (held >= CAPTURE_TICKS) {
+				eject(ctx, t, c);
+				it.remove();
+				continue;
+			}
+			c.height += Math.clamp(c.targetHeight - c.height, -0.4, 0.4);
+			double r = funnelRadius(c.height) * 0.55;
+			c.angle += 0.9 / (1.0 + r * 0.35); // plus rapide près de l'axe
+			Vec3 target = t.pos.add(Math.cos(c.angle) * r, c.height, Math.sin(c.angle) * r);
+			Vec3 move = target.subtract(e.position()).scale(0.5);
+			if (move.length() > 1.6) {
+				move = move.normalize().scale(1.6);
+			}
+			push(e, move, true);
+			if (held % 20 == 10) {
+				ctx.damage(e, CAPTIVE_DAMAGE);
+			}
+			if (fiery) {
+				e.igniteForSeconds(4);
+			}
+		}
+	}
+
+	/** Donne une vitesse à une créature (un joueur calcule son mouvement lui-même : on lui envoie la vitesse). */
+	private static void push(LivingEntity e, Vec3 motion, boolean sendToPlayer) {
+		e.setDeltaMovement(motion);
+		e.resetFallDistance();
+		if (e instanceof ServerPlayer player && sendToPlayer) {
+			player.connection.send(new ClientboundSetEntityMotionPacket(player));
+		}
+	}
+
+	/** Éjection : vers l'extérieur de l'entonnoir, assez fort pour retomber entre EJECT_MIN et EJECT_MAX blocs plus loin. */
+	private static void eject(SpellContext ctx, Twister t, Captive c) {
+		ServerLevel level = ctx.level();
+		LivingEntity e = c.entity;
+		Vec3 out = new Vec3(e.getX() - t.pos.x, 0, e.getZ() - t.pos.z);
+		if (out.lengthSqr() < 1.0E-4) {
+			double a = level.getRandom().nextDouble() * Math.PI * 2;
+			out = new Vec3(Math.cos(a), 0, Math.sin(a));
+		}
+		double distance = EJECT_MIN + level.getRandom().nextDouble() * (EJECT_MAX - EJECT_MIN);
+		Vec3 v = ejectVelocity(out.normalize(), Math.max(0, e.getY() - t.pos.y), distance);
+		e.setDeltaMovement(v);
+		e.resetFallDistance();
+		if (e instanceof ServerPlayer player) {
+			player.connection.send(new ClientboundSetEntityMotionPacket(player));
+		}
+		t.released.put(e.getUUID(), ctx.activeTicks());
+		level.sendParticles(ParticleTypes.CLOUD, e.getX(), e.getY() + 1, e.getZ(), 16, 0.4, 0.4, 0.4, 0.3);
+		SpellFx.sound(level, e.position(), "item.trident.riptide_3", 1.6F, 0.8F);
+	}
+
+	/**
+	 * Vitesse d'éjection pour retomber à {@code distance} blocs (à plat) en partant de {@code height} blocs au-dessus du
+	 * sol : montée {@link #EJECT_LIFT}, puis la physique d'une créature en l'air (gravité 0,08, freinage 0,98 en hauteur,
+	 * 0,91 à l'horizontale). On compte les ticks de vol, puis on en déduit la vitesse horizontale.
+	 */
+	public static Vec3 ejectVelocity(Vec3 dir, double height, double distance) {
+		double y = height;
+		double vy = EJECT_LIFT;
+		int n = 0;
+		while ((y > 0 || vy > 0) && n < 400) {
+			y += vy;
+			vy = (vy - 0.08) * 0.98;
+			n++;
+		}
+		double reach = (1 - Math.pow(0.91, n)) / 0.09; // distance parcourue par bloc/tick de vitesse de départ
+		double speed = distance / reach;
+		return new Vec3(dir.x * speed, EJECT_LIFT, dir.z * speed);
 	}
 
 	/** Blocs que la tornade peut arracher : sol meuble, bois et matières légères ; la pierre résiste. */

@@ -90,8 +90,6 @@ public class AnnihilationSpell extends Spell {
 		final Set<UUID> hit = new HashSet<>();
 		/** Charge : les deux sphères ont fusionné. */
 		boolean fused;
-		/** Charge : centre actuel (au-dessus de la ligne de visée). */
-		Vec3 center;
 		/** Charge : angle de l'orbite, écart de chaque sphère au centre, avancée vers la fusion (0 à 1). */
 		double angle;
 		double spread = TWIN_SPREAD;
@@ -171,7 +169,6 @@ public class AnnihilationSpell extends Spell {
 			level.sendParticles(SpellColors.dust(0xF2E6FF, 1.0F + k * 2.5F), at.x, at.y, at.z, 2 + (int) (k * 6), r * 0.2, r * 0.2, r * 0.2, 0.0);
 			ParticleShapes.circle(level, SpellColors.dust(0x5A0FA0, 1.2F + k), at, look, r * 1.25, 16 + (int) (k * 24), ctx.heldTicks() * 0.3);
 		}
-		s.center = at;
 		// Matière aspirée vers la sphère, de plus en plus loin avec la charge.
 		var random = level.getRandom();
 		int inflow = 4 + (int) (k * 12);
@@ -198,21 +195,20 @@ public class AnnihilationSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		float k = ctx.charge();
 		s.radius = radiusFor(k);
-		// Vague 9 : la sphère part d'où elle s'est formée (au-dessus de la visée), droit vers le point visé.
-		Vec3 from = s.center != null ? s.center : chargeCenter(caster, FUSED_RADIUS);
-		Vec3 toward = SpellFx.aimPoint(ctx, STATS.range()).subtract(from);
-		s.dir = toward.lengthSqr() < 1.0E-4 ? caster.getLookAngle().normalize() : toward.normalize();
+		// Vague 10 (demande de Tsukanix) : la charge garde son animation au-dessus de la visée, mais l'attaque reprend
+		// l'alignement d'avant la vague 9 : elle part devant les yeux, dans la direction du regard.
+		s.dir = caster.getLookAngle().normalize();
 		s.damage = SpellFx.lerp(k, MIN_DAMAGE, MAX_DAMAGE);
 		ctx.keepAlive();
 		if (!s.fused) {
 			// Relâché avant la fusion : les deux sphères se rejoignent d'abord (tickRush), puis le sort part.
-			s.pos = from;
+			s.pos = caster.getEyePosition().add(s.dir.scale(2.2 + FUSED_RADIUS));
 			s.rushLeft = RUSH_TICKS;
 			s.rushSpread = s.spread;
 			s.rushProgress = s.progress;
 			return;
 		}
-		s.pos = from;
+		s.pos = caster.getEyePosition().add(s.dir.scale(2.2 + s.radius * CHARGE_SCALE));
 		launch(ctx, s);
 	}
 

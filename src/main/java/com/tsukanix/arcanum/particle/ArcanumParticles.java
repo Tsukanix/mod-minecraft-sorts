@@ -73,6 +73,16 @@ public final class ArcanumParticles {
 	}
 
 	/** Charge la classe (enregistrement des types). */
+	// ---------- Vague 10 : Égide ----------
+
+	/**
+	 * Bulle de l'Égide : émetteur, à envoyer avec count = 0 au centre et la « vitesse » = (rayon, phase, 0). Le client en
+	 * tire une sphère d'alvéoles ({@link #WARD_CELL}) qui vivent quelques ticks : à renvoyer toutes les 4 ticks environ.
+	 */
+	public static final ParticleType<ArcanumParticleOptions> WARD = register("ward");
+	/** Alvéole hexagonale de la bulle (créée par le client), teintée, à moitié transparente. */
+	public static final ParticleType<ArcanumParticleOptions> WARD_CELL = register("ward_cell");
+
 	public static void init() {
 	}
 

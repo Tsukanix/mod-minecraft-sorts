@@ -67,6 +67,10 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Le lanceur reçoit <b>Pas lunaire</b> pour 3 minutes : il marche sur la glace sans glisser, et la touche <b>Q</b>
  * (bâton en main) fait tomber du ciel un grand pilier de glace là où il vise, presque sans attente.
+ *
+ * <p>Vague 10 (demande de Tsukanix) : <b>le jour revient</b> à la fin. Le soleil remonte en {@link #DAWN_TICKS} ticks
+ * jusqu'à l'heure d'avant la nuit forcée (ou jusqu'au matin si la lune était déjà levée). Si le sort s'arrête avant, le
+ * jour revient d'un coup.
  */
 public class StolenMoonSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(100, 100, 30, 30, 400, 160);
@@ -79,6 +83,9 @@ public class StolenMoonSpell extends Spell {
 	static final int REACH_Y = 40;
 	static final double SHOCK_RADIUS = RADIUS * 1.5;
 	static final long MIDNIGHT = 18000L;
+	/** Vague 10 : heure du matin (7 h) quand le sort a été lancé de nuit, et durée du lever du jour à la fin du sort. */
+	static final long MORNING = 1000L;
+	static final int DAWN_TICKS = 60;
 	static final double DISC_DISTANCE = StolenSunSpell.DISC_DISTANCE;
 	static final float DISC_MAX_RADIUS = StolenSunSpell.DISC_MAX_RADIUS;
 	static final int VEIL_TICKS = 30;
@@ -135,6 +142,12 @@ public class StolenMoonSpell extends Spell {
 		int afterTicks;
 		boolean nightChecked;
 		IceSheet sheet;
+		/** Vague 10 : heure (totale) avant la nuit forcée, -1 si la nuit n'a pas été forcée ; lever du jour en cours. */
+		long dayBefore = -1;
+		int dawnTicks = -1;
+		long dawnFrom;
+		long dawnTo;
+		boolean dawnDone;
 	}
 
 	// ------------------------------------------------------------------ la lune dans le ciel
@@ -152,10 +165,10 @@ public class StolenMoonSpell extends Spell {
 		return moon.y > 0.05 && caster.getLookAngle().normalize().dot(moon) >= Math.cos(Math.toRadians(FACING_DEG));
 	}
 
-	/** S'il fait jour, la nuit tombe d'un coup : minuit, la lune au zénith. */
-	private static void callNight(ServerLevel level, ServerPlayer caster) {
+	/** S'il fait jour, la nuit tombe d'un coup : minuit, la lune au zénith. Renvoie l'heure d'avant, -1 si rien n'a changé. */
+	private static long callNight(ServerLevel level, ServerPlayer caster) {
 		if (level.dimension() != Level.OVERWORLD || moonDirection(level).y > 0.2) {
-			return;
+			return -1;
 		}
 		Holder<WorldClock> clock = level.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
 		long now = level.getOverworldClockTime();
@@ -165,6 +178,40 @@ public class StolenMoonSpell extends Spell {
 		ScreenFx.vignette(level, caster.position(), 64, 0.8F, 0x10204A, 30);
 		SpellFx.sound(level, caster.position(), "entity.warden.sonic_boom", 1.5F, 0.4F);
 		SpellFx.sound(level, caster.position(), "block.beacon.deactivate", 1.5F, 0.5F);
+		return now;
+	}
+
+	/** Vague 10 : l'heure à retrouver, toujours en avançant : celle d'avant la nuit forcée, sinon le matin suivant. */
+	static long dayTarget(long now, long dayBefore) {
+		long timeOfDay = dayBefore >= 0 ? Math.floorMod(dayBefore, 24000L) : MORNING;
+		long next = now - Math.floorMod(now, 24000L) + timeOfDay;
+		return next <= now ? next + 24000L : next;
+	}
+
+	private static void setClock(ServerLevel level, long total) {
+		Holder<WorldClock> clock = level.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
+		level.getServer().clockManager().setTotalTicks(clock, total);
+	}
+
+	/** Vague 10 : le soleil remonte vite dans le ciel, puis un éclat doré quand le jour est revenu. */
+	private static void tickDawn(SpellContext ctx, State st) {
+		ServerLevel level = ctx.level();
+		Vec3 at = st.impact != null ? st.impact : ctx.caster().position();
+		double k = Math.min(1.0, (st.dawnTicks + 1) / (double) DAWN_TICKS);
+		double eased = k * k * (3 - 2 * k);
+		setClock(level, st.dawnFrom + Math.round((st.dawnTo - st.dawnFrom) * eased));
+		if (st.dawnTicks == 0) {
+			SpellFx.sound(level, at, "block.beacon.activate", 4.0F, 0.6F);
+		}
+		if (st.dawnTicks % 10 == 0) {
+			SpellStage.far(level, ParticleTypes.END_ROD, at.add(0, 12, 0), 30, RADIUS * 0.5, 4, RADIUS * 0.5, 0.02);
+		}
+		if (++st.dawnTicks >= DAWN_TICKS) {
+			st.dawnDone = true;
+			ScreenFx.flash(level, at, SHOCK_RADIUS * 2, 0.3F, 0xFFE9B0);
+			SpellFx.sound(level, at, "block.amethyst_block.resonate", 6.0F, 1.2F);
+			ctx.end();
+		}
 	}
 
 	// ------------------------------------------------------------------ cycle du sort
@@ -196,7 +243,7 @@ public class StolenMoonSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		if (!st.nightChecked) {
 			st.nightChecked = true;
-			callNight(level, caster);
+			st.dayBefore = callNight(level, caster);
 		}
 		if (!facingMoon(level, caster)) {
 			if (ctx.heldTicks() % 20 == 1) {
@@ -381,6 +428,10 @@ public class StolenMoonSpell extends Spell {
 	private void tickFrost(SpellContext ctx, State st) {
 		ServerLevel level = ctx.level();
 		Vec3 at = st.impact;
+		if (st.dawnTicks >= 0) {
+			tickDawn(ctx, st);
+			return;
+		}
 		if (st.veilTicks < VEIL_TICKS) {
 			if (st.veilTicks % 5 == 0) {
 				ScreenFx.veil(level, at, SHOCK_RADIUS * 3, 1F, VEIL_COLOR, 8);
@@ -415,7 +466,13 @@ public class StolenMoonSpell extends Spell {
 			SpellStage.far(level, ParticleTypes.CLOUD, at.add(0, 30, 0), 40, RADIUS * 0.4, 1.5, RADIUS * 0.4, 0.01);
 		}
 		if (t >= AFTER_TICKS) {
-			ctx.end();
+			if (level.dimension() == Level.OVERWORLD) {
+				st.dawnFrom = level.getOverworldClockTime();
+				st.dawnTo = dayTarget(st.dawnFrom, st.dayBefore);
+				st.dawnTicks = 0; // vague 10 : le jour revient avant la fin du sort
+			} else {
+				ctx.end();
+			}
 		}
 	}
 
@@ -435,6 +492,13 @@ public class StolenMoonSpell extends Spell {
 
 	@Override
 	public void onEnd(SpellContext ctx, EndReason reason) {
+		State st = ctx.state();
+		ServerLevel level = ctx.level();
+		// Vague 10 : arrêté avant le lever du jour (annulé, mort, déconnexion) : le jour revient d'un coup.
+		if (st != null && !st.dawnDone && level.dimension() == Level.OVERWORLD && (st.dayBefore >= 0 || st.phase == Phase.FROST)) {
+			long now = level.getOverworldClockTime();
+			setClock(level, dayTarget(now, st.dayBefore));
+		}
 		ctx.setState(null);
 	}
 

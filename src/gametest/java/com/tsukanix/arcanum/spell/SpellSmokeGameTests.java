@@ -37,7 +37,9 @@ public class SpellSmokeGameTests {
 		// Idées de Tommy-Jean (équipe J)
 		"annihilation", "golden_stream",
 		// Vague 8 (équipe T)
-		"thunder_dragon", "spectral_colossus", "titan_drill", "stolen_moon");
+		"thunder_dragon", "spectral_colossus", "titan_drill", "stolen_moon",
+		// Vague 10 (équipe T)
+		"ward");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -152,6 +154,66 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX)
 	public void amass(GameTestHelper helper) {
 		run(helper, "amass", -1, -60);
+	}
+
+	/** Égide : la bulle s'ouvre, le sort se termine (la bulle, elle, reste : elle n'appartient pas au sort). */
+	@GameTest(maxTicks = MAX)
+	public void ward(GameTestHelper helper) {
+		run(helper, "ward", -1, 0);
+	}
+
+	/**
+	 * Égide : dans la bulle, pas de dégâts (sauf /kill) et aucun bloc touché par un sort ; dehors, tout est normal ;
+	 * bulle retirée, plus de protection.
+	 */
+	@GameTest(maxTicks = 40)
+	public void wardProtects(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 4.5), 0);
+		var level = helper.getLevel();
+		Wards.raise(player, 0x5CE6F0);
+		net.minecraft.core.BlockPos inside = helper.absolutePos(new net.minecraft.core.BlockPos(4, 0, 5));
+		net.minecraft.core.BlockPos outside = helper.absolutePos(new net.minecraft.core.BlockPos(0, 0, 0));
+		helper.assertTrue(Wards.protects(level, inside), "Le sol sous le lanceur devrait être protégé");
+		helper.assertFalse(Wards.protects(level, outside), "Un bloc à 6 blocs du centre ne devrait pas être protégé");
+
+		var near = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(5.5, 1, 4.5));
+		var far = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(0.5, 1, 0.5));
+		float nearHealth = near.getHealth();
+		helper.assertFalse(near.hurtServer(level, level.damageSources().generic(), 4F), "Dégâts subis dans la bulle");
+		helper.assertTrue(near.getHealth() == nearHealth, "La vie a baissé dans la bulle");
+		helper.assertTrue(far.hurtServer(level, level.damageSources().generic(), 4F), "Hors de la bulle, les dégâts doivent passer");
+		helper.assertTrue(near.hurtServer(level, level.damageSources().genericKill(), 1000F), "/kill doit passer la bulle");
+
+		Wards.drop(player);
+		helper.assertFalse(Wards.protects(level, inside), "Bulle retirée : le bloc ne devrait plus être protégé");
+		GameTestSupport.remove(helper, player);
+		far.discard();
+		helper.succeed();
+	}
+
+	/** Tornade : la vitesse d'éjection fait bien retomber à la distance voulue (même physique qu'une créature en l'air). */
+	@GameTest(maxTicks = 20)
+	public void cycloneEjectDistance(GameTestHelper helper) {
+		for (double height : new double[] {0, 6, 18}) {
+			for (double distance : new double[] {25, 50}) {
+				Vec3 v = com.tsukanix.arcanum.spell.impl.CycloneSpell.ejectVelocity(new Vec3(1, 0, 0), height, distance);
+				double x = 0;
+				double y = height;
+				double vx = v.x;
+				double vy = v.y;
+				int n = 0;
+				while ((y > 0 || vy > 0) && n < 400) {
+					x += vx;
+					y += vy;
+					vx *= 0.91;
+					vy = (vy - 0.08) * 0.98;
+					n++;
+				}
+				helper.assertTrue(Math.abs(x - distance) < 1.0, "Éjection de " + height + " blocs de haut : " + x + " blocs au lieu de " + distance);
+			}
+		}
+		helper.succeed();
 	}
 
 	/** Sans viser le soleil, le sort doit s'annuler proprement (mana rendue, pas d'erreur). */

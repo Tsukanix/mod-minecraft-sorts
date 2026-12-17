@@ -496,6 +496,12 @@ public static class Hd {
 		L.Add(new double[] { cx - dx * sz * 0.5 + px * sz * 0.6, cy - dy * sz * 0.5 + py * sz * 0.6, cx + dx * sz * 0.5, cy + dy * sz * 0.5,
 			cx - dx * sz * 0.5 - px * sz * 0.6, cy - dy * sz * 0.5 - py * sz * 0.6 });
 	}
+	/** Hexagone fermé (7 points), centre (cx, cy), rayon r, tourné de rot. */
+	static double[] HexPath(double cx, double cy, double r, double rot) {
+		var p = new double[14];
+		for (int k = 0; k <= 6; k++) { double a = rot + Math.PI / 3 * k; p[2 * k] = cx + r * Math.Cos(a); p[2 * k + 1] = cy + r * Math.Sin(a); }
+		return p;
+	}
 	static void StarPoly(List<double[]> L, int n, int step, double r, double rot) {
 		for (int k = 0; k < n; k++) {
 			double a = rot + 2 * Math.PI * k / n, b = rot + 2 * Math.PI * ((k + step) % n) / n;
@@ -567,6 +573,15 @@ public static class Hd {
 			case "vortex":
 				L.Add(Closed(t => { double a = t * 2.3 * 2 * Math.PI, rr = 0.03 * Math.Pow(0.45 / 0.03, t); return new double[] { Math.Cos(a) * rr, Math.Sin(a) * rr }; }, 120));
 				R.Add(new double[] { 0, 0, 0.03 }); break;
+			case "aegis": // vague 10 : Égide (hexagones imbriqués, rayons, petites alvéoles)
+				L.Add(HexPath(0, 0, 0.34, 0)); L.Add(HexPath(0, 0, 0.2, Math.PI / 6));
+				for (int k = 0; k < 6; k++) {
+					double a = Math.PI / 3 * k;
+					L.Add(new double[] { 0.07 * Math.Cos(a), 0.07 * Math.Sin(a), 0.2 * Math.Cos(a), 0.2 * Math.Sin(a) });
+					L.Add(HexPath(0.41 * Math.Cos(a + Math.PI / 6), 0.41 * Math.Sin(a + Math.PI / 6), 0.045, 0));
+				}
+				R.Add(new double[] { 0, 0, 0.07 }); R.Add(new double[] { 0, 0, 0.025 });
+				break;
 			case "eye":
 				L.Add(Closed(t => { double x = -0.4 + 0.8 * t; return new double[] { x, 0.42 - Math.Sqrt(0.3364 - x * x) }; }, 40));
 				L.Add(Closed(t => { double x = -0.4 + 0.8 * t; return new double[] { x, -0.42 + Math.Sqrt(0.3364 - x * x) }; }, 40));
@@ -816,6 +831,14 @@ public static class Hd {
 					col = Ramp(t, 0x5A0A00, 0xD83A00, 0xFF9A2A, 0xFFE8A0);
 					I = Cl(f * 1.2); white = f * SS(0.75, 0.95, t); break;
 				}
+				case "hex": { // vague 10 : alvéole de l'Égide (contour hexagonal lumineux, intérieur à peine voilé)
+					double qx = Math.Abs(dx), qy = Math.Abs(dy);
+					double hd = Math.Max(qx * 0.866025 + qy * 0.5, qy);
+					double d = hd - 0.34, inner = hd - 0.2;
+					white = Math.Exp(-Math.Pow(d / 0.022, 2)) * 0.9;
+					I = Cl(Math.Exp(-Math.Abs(d) / 0.05) * 0.55 + white + (d < 0 ? 0.14 : 0) + Math.Exp(-Math.Pow(inner / 0.02, 2)) * 0.25 * (1 - frame * 0.5));
+					break;
+				}
 				case "rune": {
 					var g = RichGlyph(frame * 17 + 3);
 					double d = GlyphDist((u - 0.15) / 0.7, (v - 0.15) / 0.7, g) * 0.7;
@@ -1012,6 +1035,25 @@ public static class Hd {
 					g = Over(g, Mk(Math.Max(Math.Abs(x - bx), Math.Abs(y - by)) - sz, k % 2 == 0 ? 0x5B4636 : 0x6B6B6B, 0));
 				}
 				return g;
+			}
+			case "ward": { // vague 10 : Égide, bulle translucide en treillis géodésique, alvéole au cœur
+				double cy = y + 0.04, rr = Len(x, cy);
+				double lat = 9;
+				for (int k = 0; k < 3; k++) {
+					double ak = Math.PI / 3 * k + 0.2, sv = (x * Math.Cos(ak) + cy * Math.Sin(ak)) * 5.2;
+					lat = Math.Min(lat, Math.Abs(sv - Math.Round(sv)) / 5.2);
+				}
+				double limb = SS(0.42, 0.7, rr);
+				double bulge = Math.Sqrt(Cl(1 - rr * rr / 0.49));
+				double net = Math.Exp(-lat / 0.012) * (0.4 + 0.6 * bulge);
+				M orb = Mk(rr - 0.7, Ramp(Cl(0.2 + limb * 0.55 + net * 0.45 + Cl(-x - cy) * 0.2), 0x05303C, 0x0E7A8C, 0x4FDDEB, 0xEAFFFF), 0.45 + net * 0.5);
+				orb.A = 0.5 + 0.5 * Math.Max(limb, net);
+				orb.H = bulge * 0.35;
+				double qx = Math.Abs(x), qy = Math.Abs(cy), hex = Math.Max(qx * 0.866025 + qy * 0.5, qy) - 0.2;
+				M cell = Mk(Math.Abs(hex) - 0.035, 0xC8FFFF, 0.9);
+				M glow = Mk(hex, 0x7FF0FF, 0.6); glow.A = 0.35;
+				M hl = Mk(Len(x + 0.26, cy + 0.32) - 0.09, 0xFFFFFF, 1); hl.A = 0.85;
+				return Over(Over(Over(orb, glow), cell), hl);
 			}
 			case "stasis": {
 				double rr = Len(x, y), a = Math.Atan2(y, x);

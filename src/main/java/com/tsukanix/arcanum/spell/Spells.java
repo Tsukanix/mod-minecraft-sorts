@@ -20,6 +20,7 @@ import com.tsukanix.arcanum.spell.impl.GustSpell;
 import com.tsukanix.arcanum.spell.impl.RimeSpell;
 import com.tsukanix.arcanum.spell.impl.SingularitySpell;
 import com.tsukanix.arcanum.spell.impl.StolenMoonSpell;
+import com.tsukanix.arcanum.spell.impl.WardSpell;
 import com.tsukanix.arcanum.spell.impl.StolenSunSpell;
 import com.tsukanix.arcanum.spell.impl.TestSpell;
 import com.tsukanix.arcanum.spell.impl.ScarletShotSpell;
@@ -72,6 +73,8 @@ public final class Spells {
 	public static final Spell TITAN_DRILL = SpellRegistry.register(new TitanDrillSpell());
 	// Vague 8b : le pendant du Soleil volé
 	public static final Spell STOLEN_MOON = SpellRegistry.register(new StolenMoonSpell());
+	// Vague 10 : la bulle de protection
+	public static final Spell WARD = SpellRegistry.register(new WardSpell());
 
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
