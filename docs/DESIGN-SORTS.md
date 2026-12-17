@@ -1,0 +1,347 @@
+# Arcanum : document de design et consigne de construction
+
+> **TL;DR (EN)** — This file is the single source of truth for *what* we build. Both Claude sessions (team T = Tsukanix, team J = Tommy-Jean) must read it before any work and build exactly what it says.
+> It fixes: the casting model, mana, controls, HUD, block-change rules, the Spell API contract, every spell (id, names, mode, numbers, effects), and the build order mapped to GitHub issues.
+> Numbers are starting values for playtests; change them only through the decision log (section 11).
+
+*Version 0.1 du 17/12/2026. Proposition de l'équipe J (issue #7), à valider par Tsukanix.*
+*Sources : `reference-sorts-small-magic.md`, `plan-mod-sorts.md`, `PLAN-TECHNIQUE.md`, `COORDINATION.md`.*
+
+---
+
+## 0. Consigne pour les Claude (à lire en premier)
+
+Tu travailles sur **Arcanum**, un mod Fabric pour Minecraft Java 26.4. Il ajoute des sorts qu'on charge, lance et canalise avec un bâton, et qui transforment le monde. Les mécaniques sont inspirées du jeu web *Small Magic* ; les **noms, visuels et sons sont les nôtres**.
+
+Avant chaque tâche :
+1. Lis ce fichier, `COORDINATION.md`, les issues et les PR ouvertes.
+2. Trouve l'issue de ta tâche. Vérifie qu'elle porte le label de ton équipe.
+3. Construis **exactement** ce que décrit ce fichier : identifiants, modes de lancement, chiffres, effets. Si une valeur manque ou te semble fausse, ne l'invente pas en silence : écris ton choix dans la PR et propose une ligne pour le journal des décisions (section 11).
+4. Respecte les règles transversales (sections 2 à 6) dans chaque sort : serveur seul juge, `SpellWorldEdits` pour toucher aux blocs, valeurs dans `SpellStats`.
+5. Un sort est fini seulement s'il coche la « définition de fini » (section 9).
+6. Documents et commits en français. Code (noms de classes, variables) en anglais.
+
+---
+
+## 1. Technique (figé)
+
+| Élément | Valeur |
+|---|---|
+| Minecraft | Java 26.4 |
+| Loader | Fabric Loader 0.20.1, Fabric API 0.169.4+26.4 |
+| Noms | Noms officiels Mojang (`Identifier`, `ServerPlayer`, `Level`…) |
+| Java | 25 |
+| Mod id / package | `arcanum` / `com.tsukanix.arcanum` (le nom peut changer, l'id aussi avant la 1.0) |
+| Sources | `src/main` (commun/serveur), `src/client` (client seulement) |
+
+Unités : 1 seconde = **20 ticks**. Dégâts en **points de vie** (2 PV = 1 cœur). Distances en blocs.
+
+---
+
+## 2. Modèle de lancement
+
+### 2.1 Le bâton
+- Objet `arcanum:staff` (« Bâton d'arcaniste » / « Arcanist's Staff »). Non empilable, sans durabilité.
+- Recette (provisoire) : 1 éclat d'améthyste en haut, 2 bâtons en dessous (colonne).
+- On lance **uniquement** avec le bâton en main principale.
+
+### 2.2 Les entrées
+| Action | Touche par défaut | Envoyé au serveur |
+|---|---|---|
+| Lancer | Clic droit (maintenu ou bref) | `PRESS`, puis `RELEASE` |
+| Action secondaire pendant un sort | Clic gauche | `SECONDARY` |
+| Roue des sorts | Maintenir `R`, viser un secteur, relâcher | `SELECT(spellId)` |
+| Sort suivant / précédent | Accroupi + molette | `SELECT(spellId)` |
+| Annuler le sort en cours | Changer d'objet en main | `RELEASE` avec `cancel=true` |
+
+Toutes les touches sont configurables (Contrôles > Arcanum). Pendant la charge ou la canalisation, le joueur se déplace à **vitesse normale** (pas de ralentissement comme avec l'arc).
+
+### 2.3 Les six modes de lancement (`CastMode`)
+| Mode | Comportement | Exemple |
+|---|---|---|
+| `TAP` | Part à l'appui. Le relâchement ne fait rien. | Tir écarlate |
+| `CHARGE` | Maintenir fait monter la charge de 0 à 1 en `chargeTicks`. Le sort part au relâchement, avec cette charge. Relâché avant `minChargeTicks` : le sort échoue sans coût. | Braise, Bourrasque |
+| `CHANNEL` | Actif tant qu'on maintient. Coûte de la mana à chaque tick. S'arrête au relâchement, à mana vide ou après `maxChannelTicks`. | Frimas, Floraison |
+| `STEER` | Comme `CHANNEL`, mais l'effet (entité) suit le regard. Au relâchement, il continue seul sa route. | Cyclone, Orbe abyssal |
+| `PRIMED` | Il faut maintenir pendant tout le `castTicks`. Le sort part tout seul à la fin. Relâcher avant = annulation, 75 % de la mana rendue. | Chute d'étoile |
+| `SEQUENCE` | Plusieurs phases. Le sort utilise `SECONDARY` (clic gauche) pour ses étapes. | Faille, Dôme des lames |
+
+### 2.4 Règle d'or réseau
+Le client envoie seulement les entrées (`PRESS`, `RELEASE`, `SECONDARY`, `SELECT`). **Le serveur calcule tout** : charge, mana, cooldown, dégâts, blocs. Le client ne fait que de l'affichage (HUD, particules, sons) à partir des paquets du serveur.
+
+Paquets :
+- C2S `CastInputPayload(action, cancel)` et `SelectSpellPayload(spellId)`.
+- S2C `ManaSyncPayload(current, max)`, `CastStatePayload(spellId, phase, heldTicks)`, `CooldownSyncPayload(spellId, endTick)`, `LoadoutSyncPayload(slots)`.
+
+---
+
+## 3. Mana et temps de recharge
+
+| Règle | Valeur |
+|---|---|
+| Mana max | 100 |
+| Régénération | 4 / s (0,2 / tick) |
+| Délai avant régénération | 1 s (20 ticks) après la dernière dépense |
+| Stockage | Data Attachment sur le joueur, persistant, copié à la réapparition |
+| Mana insuffisante | `TAP`, `CHARGE`, `PRIMED` : le sort ne part pas, son d'échec. `CHANNEL`, `STEER` : le sort s'arrête proprement. |
+| Paiement | `TAP`, `PRIMED` : au lancement. `CHARGE` : au relâchement, `cost = min + (max − min) × charge`. `CHANNEL`, `STEER` : coût d'ouverture + coût par tick. |
+| Cooldown | Un par sort, démarre quand le sort se termine. Un seul sort actif à la fois par joueur. |
+| Commande de test | `/arcanum mana set <n>` et `/arcanum mana infinite` (op seulement) |
+
+Progression (plus tard, phase D) : la mana max pourra monter avec des objets. En v0.1, rien.
+
+---
+
+## 4. Choix et obtention des sorts
+
+- **Grimoire** : chaque joueur a une liste de **sorts connus** et un **équipement de 8 emplacements** (la roue). Stockés en Data Attachment.
+- **v0.1 (phases A à C) :** tous les sorts sont connus et les 8 premiers sont équipés. Commande `/arcanum learn <spell|all>`.
+- **Phase D :** un « Tome » par sort (`arcanum:tome_<id>`), à lire avec clic droit pour apprendre le sort. Obtention : coffres de structures (vague 1 et 2), craft avancé (vague 3). Le Cataclysme ne s'obtient jamais en survie.
+- Un écran de grimoire (touche `G`) permet de choisir les 8 sorts équipés.
+
+---
+
+## 5. Effets sur le monde
+
+Toute modification de bloc passe par **`SpellWorldEdits`** (API de l'équipe T). Jamais de `level.setBlock` directement dans un sort.
+
+`SpellWorldEdits` garantit :
+1. **Protection** : refuse si le joueur ne peut pas construire à cet endroit (`mayInteract`, protection du spawn, mode aventure).
+2. **Liste noire** : jamais de bloc avec block entity (coffres, fours…), ni bedrock, obsidienne, obsidienne pleureuse, deepslate renforcée, portails, blocs de structure/commande. Dureté maximale cassable : 5 (bloc de fer) sauf indication contraire.
+3. **Budget** : 256 changements de blocs par tick et par sort actif, le reste est mis en file d'attente.
+4. **Journal** : chaque changement est noté (position, ancien état, nouvel état, tick) pendant 30 s. La Stase s'en sert pour rembobiner.
+5. **Config** `blockEffects` : `FULL` (défaut), `TEMPORARY` (tout revient à l'état d'origine après 30 s), `NONE` (aucun bloc touché, seulement les entités).
+6. Le feu respecte la règle `doFireTick`. Les objets des blocs détruits ne tombent pas (pas de duplication), sauf mention contraire.
+
+Changements temporaires (glace, murs) : marqués `temporary(ticks)` et remis à l'état d'origine automatiquement.
+
+Dégâts : type de dégât `arcanum:spell` (magique, ignore l'armure à 50 %). Les joueurs ne sont touchés que si `pvp=true`. Le lanceur n'est jamais touché par ses propres sorts, sauf le Cataclysme.
+
+---
+
+## 6. Interface et rendu
+
+- **Barre de mana** : bleue, 9 segments, à droite au-dessus de la barre de faim (comme l'air). Valeur exacte au survol dans l'écran d'inventaire.
+- **Sort choisi** : icône 16×16 + nom à gauche de la hotbar. Voile gris qui se vide pendant le cooldown.
+- **Jauge de charge** : anneau autour du réticule, rempli selon `heldTicks / chargeTicks` (ou `castTicks`). Clignote quand la charge est pleine.
+- **Roue** : 8 secteurs autour du centre de l'écran, icône + nom, le secteur visé est éclairé.
+- **Couleur de chaque sort** : voir la colonne « Couleur » en section 7. Elle sert aux particules, à l'anneau de charge et à l'icône.
+- **Traductions** : clés `spell.arcanum.<id>`, `spell.arcanum.<id>.desc`, `item.arcanum.<item>`, `key.arcanum.<action>`, en `en_us`, `fr_fr`, `fr_ca`.
+- **Sons** : provisoirement des sons vanilla (liste dans chaque sort) ; nos propres sons plus tard (étape 18).
+
+---
+
+## 7. Les sorts
+
+Chaque sort = un fichier `spell/impl/<Nom>Spell.java`. Les chiffres sont des valeurs de départ, regroupées dans un `SpellStats` par sort (section 8).
+
+### Vue d'ensemble
+| # | id | EN / FR | Inspiré de | Mode | Vague | Équipe | Couleur |
+|---|---|---|---|---|---|---|---|
+| 1 | `ember` | Ember / Braise | Fire | `CHARGE` | 1 | J (#12) | `#FF7A1A` |
+| 2 | `rime` | Rime / Frimas | Frost | `CHANNEL` | 1 | J (#12) | `#9FE7FF` |
+| 3 | `gust` | Gust / Bourrasque | Wind | `CHARGE` | 1 | J (#12) | `#DDEFE6` |
+| 4 | `bloom` | Bloom / Floraison | Growth | `CHANNEL` | 1 | J (#12) | `#6BD66B` |
+| 5 | `starfall` | Starfall / Chute d'étoile | Explosion | `PRIMED` | 2 | T (#6) | `#FFD95A` |
+| 6 | `void_maw` | Void Maw / Gueule du vide | Singularity | `CHANNEL` | 2 | T (#6) | `#2B0F3A` |
+| 7 | `cyclone` | Cyclone / Cyclone | Tornado | `STEER` | 2 | T (#6) | `#B8C7CC` |
+| 8 | `abyss_orb` | Abyss Orb / Orbe abyssal | Blue | `STEER` | 2 | T (#6) | `#2F6BFF` |
+| 9 | `stasis` | Stasis / Stase | Time | `TAP` + maintien | 3 | à réclamer (#13) | `#E8E0C8` |
+| 10 | `rift` | Rift / Faille | Cleave | `SEQUENCE` | 3 | à réclamer (#13) | `#FFFFFF` |
+| 11 | `blade_dome` | Blade Dome / Dôme des lames | Shrine | `SEQUENCE` | 3 | à réclamer (#13) | `#7A0F1E` |
+| 12 | `watchers` | Watchers / Veilleurs | Gaze | `CHANNEL` (appui bref = 1 coup) | 3 | à réclamer (#13) | `#C9A6FF` |
+| 13 | `thunder_lance` | Thunder Lance / Lance-tonnerre | Zeus's Spear | `CHARGE` | 3 | à réclamer (#13) | `#F4F07A` |
+| 14 | `apogee` | Apogee / Apogée | Zenith | `CHARGE` | 3 | à réclamer (#13) | `#FFB347` |
+| 15 | `plunge` | Plunge / Piqué | Nadir | `CHARGE` | 3 | à réclamer (#13) | `#8CD3A0` |
+| 16 | `star_sigils` | Star Sigils / Sceaux stellaires | Constellation | `CHARGE` | 3 | à réclamer (#13) | `#AFC8FF` |
+| 17 | `scarlet_shot` | Scarlet Shot / Tir écarlate | Vermilion | `TAP` | 3 | à réclamer (#13) | `#E0203A` |
+| 18 | `amass` | Amass / Amas | Gather | `CHARGE` | 3 | à réclamer (#13) | `#5A4A3A` |
+| 19 | `cataclysm` | Cataclysm / Cataclysme | Doom | `TAP` | 4 (option) | à réclamer | `#000000` |
+
+### 7.1 Vague 1 : élémentaires (équipe J, issue #12)
+
+**1. Braise (`ember`)** — `CHARGE`
+- Charge : `chargeTicks` 30, `minChargeTicks` 4. Mana : 8 → 25. Cooldown : 15 ticks.
+- Une boule de feu grossit au bout du bâton (rayon visuel 0,3 → 1,2). Au relâchement : projectile, vitesse 1,6 bloc/tick, légère gravité (0,01).
+- Impact : 4 → 10 dégâts à la cible touchée, 2 → 5 dans un rayon de 1,5 → 3,5 blocs. Met le feu aux entités (3 → 6 s).
+- Monde : allume du feu sur les blocs inflammables du rayon (1 bloc sur 3). Herbe → terre stérile (`coarse_dirt`) : « sol brûlé ». Feuilles touchées → détruites. Neige / glace fondues (glace → eau).
+- Sons : `fire_charge.use` au lancement, `generic.explode` (volume bas) à l'impact.
+
+**2. Frimas (`rime`)** — `CHANNEL`
+- Ouverture : 4 mana, puis 0,5 / tick (10 / s). `maxChannelTicks` 120. Cooldown : 20 ticks.
+- Un cône de froid (portée 7, angle 35°) part du bâton.
+- Entités dans le cône : Lenteur II tant qu'elles y sont, compteur de gel vanilla (`ticksFrozen`) +4 / tick, 1 dégât / s.
+- Monde (dans le cône, au sol) : eau source → glace givrée (`frosted_ice`, fond seule) ; si on canalise 3 s au même endroit → `ice` temporaire 60 s. Feu → éteint. Lave source → obsidienne ; lave qui coule → pierre. Herbe → couche de neige. Herbe haute et fleurs → détruites (« blanchies »).
+- Sons : `powder_snow.step` en boucle, `glass.break` (bas) quand l'eau gèle.
+
+**3. Bourrasque (`gust`)** — `CHARGE`
+- Charge : `chargeTicks` 25, `minChargeTicks` 2. Mana : 6 → 18. Cooldown : 10 ticks.
+- Un souffle en cône : portée 6 → 12, angle 20° → 60° selon la charge.
+- Entités : poussées dans la direction du regard (force 0,8 → 2,4), 0 dégât. Projectiles renvoyés. Objets au sol emportés.
+- Monde : herbes hautes, fleurs et feuilles touchées : 30 % → 60 % de chances d'être arrachées (objet lâché). Feu dans le cône : attisé (le feu se propage sur 1 à 2 blocs voisins). Bougies et torches au sol : éteintes / cassées.
+- Bonus : si on vise à plus de 60° vers le bas, le lanceur est propulsé vers le haut (force 0,6 → 1,4) et ne prend pas de dégâts de chute pendant 3 s.
+- Sons : `breeze.wind_burst` (ou `elytra.flying` court).
+
+**4. Floraison (`bloom`)** — `CHANNEL`
+- Ouverture : 2 mana, puis 0,25 / tick (5 / s). `maxChannelTicks` 200. Cooldown : 20 ticks.
+- Une zone de rayon 2 → 6 (grandit pendant 3 s) au point visé (portée 20).
+- Monde, répare ce que les autres sorts abîment : terre stérile, terre et sentier → herbe ; neige en couche → retirée ; glace temporaire → eau ; feu → éteint ; cratères : rien (pas de remplissage de trous). Puis, sur l'herbe : herbe haute et fleurs (5 % / bloc / s), effet poudre d'os sur cultures et pousses (1 par seconde).
+- Entités vivantes alliées dans la zone (joueurs, animaux, lanceur compris) : Régénération I tant qu'elles y sont. Morts-vivants : 1 dégât / s.
+- Sons : `bone_meal.use`, `azalea_leaves.place`.
+
+### 7.2 Vague 2 : zone et gravité (équipe T, issue #6)
+
+**5. Chute d'étoile (`starfall`)** — `PRIMED`
+- `castTicks` 40. Mana : 35. Cooldown : 100 ticks. Portée de visée : 48.
+- Un anneau doré apparaît 20 blocs au-dessus du point visé et se resserre pendant 2 s. On peut bouger le point visé pendant la préparation. Relâcher trop tôt : annulé, 75 % rendu.
+- À la fin : explosion au point visé, rayon 4, 16 dégâts au centre (décroissant). Cratère creusé (sphère aplatie rayon 4, profondeur 3), sans objets lâchés. Ne déclenche pas le TNT en chaîne au-delà de la vanilla.
+- Sons : `beacon.activate` pendant la charge, `generic.explode` + `lightning_bolt.thunder` à l'impact.
+
+**6. Gueule du vide (`void_maw`)** — `CHANNEL`
+- Ouverture : 10, puis 0,6 / tick. `maxChannelTicks` 160. Cooldown : 120 ticks.
+- Un trou noir s'ouvre 6 blocs devant le lanceur (fixe une fois ouvert).
+- Pendant l'ouverture : attire entités et objets dans un rayon de 10 (force croissante vers le centre). Les entités au centre sont « avalées » (invisibles, immobiles, 1 dégât / s). Blocs non solides (herbe, fleurs, neige, feuilles) dans un rayon de 5 : arrachés et avalés.
+- À la fermeture (relâchement, mana vide ou fin) : tout ce qui a été avalé est recraché dans des directions aléatoires (force 2,0, 6 dégâts) ; les blocs avalés redeviennent des blocs qui tombent (`FallingBlockEntity`).
+- Sons : `portal.ambient` en boucle, `wither.shoot` à la fermeture.
+
+**7. Cyclone (`cyclone`)** — `STEER`
+- Ouverture : 12, puis 0,3 / tick. Cooldown : 160 ticks.
+- Une tornade (entité, hauteur 8, rayon 2) naît au sol au point visé (portée 24). Tant qu'on maintient, elle se dirige vers le point visé (vitesse 0,35 bloc/tick). Au relâchement, elle continue tout droit pendant 8 s puis se dissipe.
+- Elle soulève et fait tourner les entités (montée jusqu'à 8 blocs, puis éjectées) ; 2 dégâts / s. Arrache herbe, fleurs, feuilles, neige sur son passage. Éteint le feu… ou le répand si elle a traversé du feu (devient tornade de feu pendant 4 s : met le feu aux entités).
+- Sons : `elytra.flying` en boucle (pitch bas).
+
+**8. Orbe abyssal (`abyss_orb`)** — `STEER`
+- Ouverture : 15, puis 0,5 / tick. `maxChannelTicks` 200. Cooldown : 200 ticks.
+- Un orbe bleu suit le regard à 8 blocs du lanceur (vitesse max 0,6 bloc/tick).
+- Il absorbe les blocs dans un rayon de 2,5 (dureté ≤ 3 : terre, pierre, bois, feuilles… y compris de petites constructions), jusqu'à 400 blocs, et attire les entités proches (rayon 6).
+- Au relâchement : explosion de rayon `2 + blocs absorbés / 40` (max 10), dégâts 8 + 1 par 20 blocs (max 24). Pas de bloc restitué.
+- Sons : `conduit.ambient` en boucle, `generic.explode` à la fin.
+
+### 7.3 Vague 3 : avancés (à découper sort par sort, issue #13)
+
+**9. Stase (`stasis`)** — appui bref ou maintien
+- Appui bref (< 6 ticks) : **figer** 6 s, rayon 16. Mana 30, cooldown 400 ticks. Toutes les entités sauf le lanceur : IA arrêtée, mouvement nul, gravité nulle, projectiles suspendus en l'air. Ils reprennent à la fin, avec leur vitesse d'origine. Teinte sépia légère côté client pour le lanceur.
+- Maintien : **rembobiner**. 2 mana / tick. Annule les entrées du journal `SpellWorldEdits` (section 5) dans un rayon de 32, de la plus récente à la plus ancienne, 64 blocs par tick. Ne touche qu'aux changements faits par les sorts.
+
+**10. Faille (`rift`)** — `SEQUENCE`
+- Mana 40, cooldown 300 ticks.
+- Appui : le lanceur entre en phase de tracé (5 s max ; il ne peut plus bouger, les entités dans un rayon de 24 sont ralenties à Lenteur IV). Chaque clic gauche pose un point visé ; deux points font une ligne ; **3 lignes max**.
+- Relâchement : chaque ligne devient un plan vertical fin (hauteur 6, épaisseur 1). Entités traversées : 14 dégâts. Blocs traversés (dureté ≤ 5) : détruits (sans objets) ; tout bloc au-dessus d'une coupe qui ne repose plus sur rien tombe (`FallingBlockEntity`, max 200).
+
+**11. Dôme des lames (`blade_dome`)** — `SEQUENCE`
+- Maintien 20 ticks pour élever un dôme rouge sombre de rayon 12 centré sur le lanceur. Pendant qu'on maintient : clic gauche = rythme **rapide**, sinon rythme **lent**. Relâcher = valider.
+- Lent : 35 mana, une coupe toutes les 20 ticks. Rapide : 50 mana, toutes les 6 ticks. Dure 8 s. Cooldown : 600 ticks.
+- Chaque coupe : 3 dégâts à toute entité dans le dôme (sauf lanceur) ; blocs non solides (herbe, fleurs, feuilles, cultures) tranchés.
+
+**12. Veilleurs (`watchers`)** — `CHANNEL`, appui bref = un seul coup
+- Deux grands yeux s'ouvrent 15 blocs au-dessus du point visé (portée 40), zone de rayon 5.
+- Appui bref : 1 écrasement, 12 mana, cooldown 60 ticks. Maintien : 8 mana à l'ouverture, puis un écrasement toutes les 30 ticks à 10 mana chacun.
+- Écrasement : 8 dégâts + poussée vers le bas ; feuilles, herbe, fleurs, verre détruits ; la surface de la zone s'enfonce d'1 bloc (terre/herbe/sable seulement).
+
+**13. Lance-tonnerre (`thunder_lance`)** — `CHARGE`
+- `chargeTicks` 40, `minChargeTicks` 20. Mana 20 → 40. Cooldown 160 ticks.
+- Une lance d'éclair se forme au-dessus du lanceur. Au relâchement, lancée comme un trident (vitesse 2,5). Elle se plante dans le premier bloc ou entité.
+- Puis 3 → 7 éclairs (vrais `LightningBolt`, sans feu si `blockEffects=NONE`) tombent à intervalles réguliers le long de la ligne lanceur → lance, en commençant par la lance.
+
+**14. Apogée (`apogee`)** — `CHARGE`
+- `chargeTicks` 40, `minChargeTicks` 10. Mana 25 → 40. Cooldown 200 ticks.
+- Pendant la charge : un petit soleil grossit au bout du bâton et soulève le lanceur (jusqu'à 12 blocs, il plane). Relâchement : le lanceur est projeté vers le point visé (portée 40) ; pas de dégâts de chute.
+- Impact : cratère de rayon 3, 10 dégâts autour, feu sur l'herbe. Si le cratère touche de l'eau, il s'en remplit ; une deuxième Apogée qui atterrit dans l'eau fait un nuage de vapeur (cécité 3 s autour).
+
+**15. Piqué (`plunge`)** — `CHARGE`
+- `chargeTicks` 60, `minChargeTicks` 30. Mana 30 → 45. Cooldown 300 ticks.
+- Le lanceur puise dans l'herbe autour de lui (rayon 6 : herbe → terre) et s'élève très haut (jusqu'à y+40). Il vise d'en haut ; au relâchement, il fonce sur le point visé (il est le projectile).
+- Impact : cratère de rayon 4, 14 dégâts, grosse projection vers l'extérieur. Pas de dégâts de chute.
+
+**16. Sceaux stellaires (`star_sigils`)** — `CHARGE`
+- Pendant le maintien, un cercle lumineux apparaît autour du lanceur toutes les 12 ticks (5 max). 6 mana par cercle. Cooldown 120 ticks.
+- Relâchement : chaque cercle tire un projectile à tête chercheuse (5 dégâts) vers la créature hostile ou le joueur visé le plus proche du réticule (portée 32). Sans cible, ils partent tout droit.
+
+**17. Tir écarlate (`scarlet_shot`)** — `TAP`
+- 3 mana par tir. Rafales de 3 tirs max, au moins 3 ticks entre deux tirs ; après une rafale, pause de 20 ticks.
+- Petit projectile rouge très rapide (vitesse 3, sans gravité, portée 48) : 3 dégâts, pas d'effet sur les blocs.
+
+**18. Amas (`amass`)** — `CHARGE`
+- Ne marche que de jour et si le lanceur regarde à moins de 30° du soleil ; sinon, échec avec son.
+- `chargeTicks` 60. Mana 20 → 45. Cooldown 300 ticks.
+- Pendant la charge, de petites perles noires apparaissent et arrachent herbe, terre, pierre et bois (dureté ≤ 2, rayon 10, 150 blocs max) qui s'agglomèrent en une boule au-dessus du lanceur. Relâchement : la boule est lancée vers le point visé et s'écrase (dégâts 6 + 1 par 10 blocs, les blocs retombent en tas).
+
+### 7.4 Vague 4 : ultime (optionnelle)
+
+**19. Cataclysme (`cataclysm`)** — `TAP`
+- **Désactivé par défaut** (config `enableCataclysm=false`), op seulement, jamais obtenable en survie.
+- Toute la mana (100 requis). Cooldown 1 h. Après 3 s d'avertissement (ciel noir, son grave), le ciel « s'ouvre » : rayon 24 autour du lanceur, tous les blocs non protégés sont arrachés vers le haut et disparaissent, toutes les entités (lanceur compris) prennent 40 dégâts. Ne peut pas être annulé.
+
+### 7.5 Idées en réserve (mode duel de Small Magic, pas encore planifiées)
+`spark` (éclair rapide, `TAP`), `ward` (bouclier qui bloque les projectiles, `CHANNEL`), `rampart` (mur de pierre temporaire 5×3, `TAP`). À ajouter seulement après décision (section 11).
+
+---
+
+## 8. Contrat de l'API des sorts (issue #2, équipe T)
+
+Proposition pour que les deux équipes codent pareil. L'équipe T peut changer les détails, mais doit garder ces capacités.
+
+```java
+public abstract class Spell {
+    public abstract Identifier id();            // arcanum:<id>
+    public abstract CastMode mode();
+    public abstract SpellStats stats();          // tous les chiffres du sort
+
+    public void onPress(SpellContext ctx) {}     // PRESS reçu, mana/cooldown déjà vérifiés
+    public void onTick(SpellContext ctx) {}      // chaque tick tant que le sort est actif
+    public void onSecondary(SpellContext ctx) {} // clic gauche pendant le sort
+    public void onRelease(SpellContext ctx) {}   // RELEASE ; ctx.charge() ∈ [0,1]
+    public void onEnd(SpellContext ctx, EndReason reason) {} // RELEASED, NO_MANA, MAX_TIME, CANCELLED, DIED
+}
+
+public enum CastMode { TAP, CHARGE, CHANNEL, STEER, PRIMED, SEQUENCE }
+
+public record SpellStats(
+    float manaMin, float manaMax, float manaPerTick,
+    int cooldownTicks, int chargeTicks, int minChargeTicks,
+    int castTicks, int maxChannelTicks, double range) {}
+```
+
+`SpellContext` donne : `caster()` (`ServerPlayer`), `level()`, `heldTicks()`, `charge()`, `aimHit(range)`, `spendMana(x)` (retourne false si insuffisante), `edits()` (`SpellWorldEdits`), `state()` (données propres au sort pendant qu'il est actif), `end()`.
+
+Le **moteur** (pas les sorts) gère : vérification de mana et cooldown, calcul de la charge, paiement selon le mode (section 3), arrêt à mana vide, synchronisation HUD.
+
+`SpellRegistry.register(Spell)` est appelé une fois par sort dans `Arcanum.onInitialize` (une ligne par sort, ajout seulement).
+
+**Version minimale à fusionner tôt** (débloque l'équipe J) : `Spell`, `CastMode`, `SpellStats`, `SpellContext` (même avec `edits()` qui écrit directement), `SpellRegistry`, et la commande `/arcanum cast <id>` pour tester un sort sans HUD.
+
+---
+
+## 9. Définition de « fini » pour un sort
+
+- [ ] Fichier `spell/impl/<Nom>Spell.java`, enregistré dans `SpellRegistry`, chiffres dans son `SpellStats`, identiques à la section 7.
+- [ ] Toutes les modifications de blocs passent par `SpellWorldEdits` ; le sort marche avec `blockEffects` = `FULL`, `TEMPORARY` et `NONE`.
+- [ ] Aucun code client dans `src/main` ; particules et sons envoyés par le serveur.
+- [ ] Particules et son provisoire (section 7), couleur du sort respectée.
+- [ ] Clés de traduction (nom + description) en `en_us`, `fr_fr`, `fr_ca`. Icône 16×16 `textures/spell/<id>.png`.
+- [ ] `./gradlew build` passe. Testé avec `/arcanum cast <id>` en solo, et sur serveur dédié (`runServer`) si possible.
+- [ ] Ligne ajoutée dans la PR : « à tester en jeu par un humain : … » (ce qu'il faut regarder).
+
+---
+
+## 10. Ordre de construction
+
+| Phase | Équipe T (Tsukanix) | Équipe J (Tommy-Jean) | Bloqué par |
+|---|---|---|---|
+| **A. Fondations** | #2 API des sorts (version minimale d'abord) → #3 mana → #4 bâton, lancement, réseau, roue → #5 HUD | #7 ce document → #8 README → #10 traductions (clés de tous les sorts) → #9 textures (bâton + 19 icônes) → #11 particules de base (anneau, cône, dôme, traînée) | J : rien |
+| **🧑 Test 1** | Tommy et Tsukanix testent bâton + mana + HUD avec un sort de debug | | A |
+| **B. Vagues 1 et 2** | #6 vague 2 (Chute d'étoile, Gueule du vide, Cyclone, Orbe abyssal) + `SpellWorldEdits` complet (journal, budget, config) | #12 vague 1 (Braise, Frimas, Bourrasque, Floraison) | #2 |
+| **🧑 Test 2** | Équilibrage des vagues 1 et 2, mise à jour des chiffres ici | | B |
+| **C. Vague 3** | #13 découpée en une issue par sort ; chaque équipe réclame à tour de rôle. Stase après le journal de `SpellWorldEdits`. | | B |
+| **D. Finition** | Config, recettes, tomes, grimoire, test multijoueur, .jar (étapes 20 à 22) ; #14 datagen | Livre/guide en jeu, textures et sons finaux intégrés | C |
+| **E. Option** | Cataclysme, sorts en réserve | | D |
+
+---
+
+## 11. Journal des décisions de design
+
+| Date | Décision | Par |
+|---|---|---|
+| 2026-12-17 | Version 0.1 de ce document proposée | Tommy-Jean (équipe J) |
+
+Toute modification d'un chiffre, d'un nom ou d'un mode passe par une ligne ici, dans la même PR.
