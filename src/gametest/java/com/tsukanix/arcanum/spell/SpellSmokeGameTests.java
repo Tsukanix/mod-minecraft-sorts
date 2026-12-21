@@ -104,6 +104,100 @@ public class SpellSmokeGameTests {
 		run(helper, "void_maw", -1, 90);
 	}
 
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void singularityFloor(GameTestHelper helper) {
+		var start = helper.absolutePos(new net.minecraft.core.BlockPos(4, 0, 4));
+		var edge = helper.absolutePos(new net.minecraft.core.BlockPos(0, 0, 0));
+		scripted(helper, "singularity", 20, 90, LINGER, (player, t) -> {
+			if (t == 19) helper.assertFalse(helper.getLevel().getBlockState(edge).isAir(), "Sol arraché pendant la visée");
+			if (t == 22) player.snapTo(helper.absoluteVec(new Vec3(7.5, 1, 7.5)));
+			if (t == 300) {
+				helper.assertTrue(SpellCaster.isActive(player), "Fin prématurée");
+				helper.assertFalse(helper.getLevel().getBlockState(start).isAir(), "Appui de départ perdu");
+				helper.assertTrue(helper.getLevel().getBlockState(edge).isAir(), "Aucune destruction hors appui");
+			}
+		});
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void singularityCancel(GameTestHelper helper) {
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(5.5, 1, 4.5));
+		pig.setNoAi(true);
+		float initial = pig.getHealth();
+		scripted(helper, "singularity", 20, 90, LINGER, (player, t) -> {
+			if (t == 23) {
+				helper.assertTrue(SpellCaster.isActive(player), "Trou absent");
+				helper.assertTrue(pig.getDeltaMovement().y > 0, "Aspiration absente");
+				SpellCaster.active(player).cancel();
+			}
+			if (t == 25) {
+				helper.assertFalse(SpellCaster.isActive(player), "Annulation ignorée");
+				helper.assertTrue(pig.isAlive() && pig.getHealth() == initial, "Onde de choc pendant l’annulation");
+				pig.discard();
+			}
+		});
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void singularityEscape(GameTestHelper helper) {
+		jumpLane(helper, false);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void singularityCeiling(GameTestHelper helper) {
+		jumpLane(helper, true);
+	}
+
+	private static void jumpLane(GameTestHelper helper, boolean roof) {
+		// Le gabarit du test est entouré de barrières. Même piste au-dessus dans les deux cas.
+		var level = helper.getLevel();
+		var floor = helper.absolutePos(new net.minecraft.core.BlockPos(4, 18, 7));
+		var lane = net.minecraft.core.BlockPos.betweenClosed(floor.offset(-1, 0, -7), floor.offset(1, 0, 0));
+		for (var pos : lane) {
+			level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+			if (roof) level.setBlockAndUpdate(pos.above(3), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		}
+		scripted(helper, "singularity", 20, 0, LINGER, (player, t) -> {
+			if (t == 19) {
+				player.snapTo(Vec3.atBottomCenterOf(floor.above()));
+				player.setDeltaMovement(Vec3.ZERO);
+				player.getAbilities().flying = false;
+				player.setOnGround(true);
+				// Mesurer immédiatement, avant toute impulsion d’un sort voisin.
+				SpellCaster.release(player, false);
+				Vec3 kick = player.getDeltaMovement();
+				SpellCaster.active(player).cancel();
+				for (var pos : lane) {
+					level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+					if (roof) level.setBlockAndUpdate(pos.above(3), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+				}
+				if (roof) helper.assertTrue(kick.y < 0.1, "Saut sous plafond " + kick);
+				else helper.assertTrue(kick.y > 1 && kick.z < -0.5, "Pas de recul en terrain dégagé " + kick);
+			}
+		});
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void singularityOrbit(GameTestHelper helper) {
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(5.5, 1, 4.5));
+		pig.setNoAi(true);
+		scripted(helper, "singularity", 20, 90, LINGER, (player, t) -> {
+			if (t == 20) {
+				pig.snapTo(player.position().add(5, 16 - pig.getBbHeight() / 2, 0));
+				pig.setDeltaMovement(Vec3.ZERO);
+			}
+			if (t >= 22 && t <= 32) {
+				Vec3 v = pig.getDeltaMovement();
+				helper.assertTrue(v.lengthSqr() <= 2.16 * 2.16, "Orbite instable " + v);
+				if (t == 22) helper.assertTrue(v.z > 0.1 && v.y > 0, "Tangente inclinée absente " + v);
+			}
+			if (t == 32) {
+				pig.discard();
+				SpellCaster.active(player).cancel();
+			}
+		});
+	}
+
 	/** Vague 12 : deux fois plus gros (sphère de 32 blocs, aspiration à 52) : à part, comme la tornade. */
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void singularity(GameTestHelper helper) {

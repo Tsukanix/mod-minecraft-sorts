@@ -1,4 +1,12 @@
 {
+  "music.singularity.pull": {
+    "subtitle": "subtitles.arcanum.music.singularity",
+    "sounds": [{ "name": "arcanum:music/singularity_pull", "stream": true }]
+  },
+  "music.singularity.collapse": {
+    "subtitle": "subtitles.arcanum.music.singularity",
+    "sounds": [{ "name": "arcanum:music/singularity_collapse", "stream": true }]
+  },
   "music.stolen_sun.rise": {
     "subtitle": "subtitles.arcanum.music.stolen_sun",
     "sounds": [

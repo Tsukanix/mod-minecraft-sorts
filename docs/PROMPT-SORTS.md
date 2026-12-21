@@ -240,8 +240,16 @@ Statistiques : `charge(manaMin, manaMax, ticksDeCharge, chargeMin, recharge, por
 #### Singularité (`singularity`) : CHANNEL
 - **Identité** : `charge(80, 80, 20, 10, 300, 30)`. 5/s en orbite, 30 à l'effondrement (onde 9 à 30). 15 s.
   Disque 9, aspiration 52, sphère de blocs 32, 200 blocs par tick, effondrement 44.
-- **Optimisation** : 200 blocs/tick en débris : vérifier que le plafond FxScope tient ; l'onde de choc fait une
-  recherche de 44 blocs : une fois, pas par tick.
+  Refonte « Horizon de verre » (kit de Tsukanix, décembre 2026) : cœur noir HD 1024 px, deux voiles de filaments,
+  contraction finale (26 ticks) ; orbite inclinée de 20° plafonnée à 2,15 blocs/tick (attraction 1,65) ; saut de recul
+  d'environ 7 blocs si le lanceur est au bord et qu'un atterrissage sûr existe (pas accroupi) ; colonnes d'appui
+  épargnées ; **l'onde finale seulement si le cycle de 300 ticks va au bout** (une annulation n'en fait pas).
+  Musique « Horizon de verre » (montée 15 s, effondrement 4,5 s). Réglages `singularity.escape`, `.terrain`, `.fx`
+  (1 à 3), `.music`.
+- **Optimisation** : 200 blocs/tick au plus, 8 000 positions examinées ; débris et éclats plafonnés par qualité
+  (`singularity.fx=2` : 4 débris, 8 éclats par tick). Textures légères (512 et 256 px) dans le kit si la carte graphique
+  peine. L'onde de choc fait une recherche de 44 blocs : une fois, pas par tick.
+- **Acceptation** : `singularityFloor`, `singularityCancel`, `singularityEscape`, `singularityCeiling`, `singularityOrbit`.
 
 #### Soleil volé (`stolen_sun`) : CHARGE
 - **Identité** : `charge(100, 100, 30, 30, 400, 160)`. Jusqu'à 1000 au centre, 150 au moins dans l'onde. Cratère de

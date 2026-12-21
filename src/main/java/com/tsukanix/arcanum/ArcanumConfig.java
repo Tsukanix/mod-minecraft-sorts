@@ -34,6 +34,10 @@ public final class ArcanumConfig {
 	private static final Map<String, String> DEFAULTS = new LinkedHashMap<>();
 
 	static {
+		DEFAULTS.put("singularity.music", "true");
+		DEFAULTS.put("singularity.escape", "true");
+		DEFAULTS.put("singularity.terrain", "true");
+		DEFAULTS.put("singularity.fx", "2");
 		DEFAULTS.put("damageMultiplier", Float.toString(SpellDamage.DEFAULT_MULTIPLIER));
 		DEFAULTS.put("terrain", "true");
 		DEFAULTS.put("thunderDragon.damage", "18");
@@ -84,6 +88,11 @@ public final class ArcanumConfig {
 		}
 		SpellDamage.setMultiplier(number("damageMultiplier"));
 	}
+
+	public static boolean singularityMusic() { return flag("singularity.music"); }
+	public static boolean singularityEscape() { return flag("singularity.escape"); }
+	public static boolean singularityTerrain() { return terrain() && flag("singularity.terrain"); }
+	public static int singularityFx() { return Math.clamp((int) number("singularity.fx"), 1, 3); }
 
 	/** Vague 9 : vue dégagée pendant la charge (voir SpellViewGuard). */
 	public static boolean clearAim() {

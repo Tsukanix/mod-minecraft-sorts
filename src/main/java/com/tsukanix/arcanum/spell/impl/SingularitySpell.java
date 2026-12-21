@@ -1,7 +1,7 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.particle.SoftParticles;
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
@@ -12,7 +12,11 @@ import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
-import com.tsukanix.arcanum.spell.EntityHold;
+import com.tsukanix.arcanum.ArcanumConfig;
+import com.tsukanix.arcanum.fx.SpellMusic;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
@@ -33,28 +37,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Singularité (vague 7, demande de Tsukanix : « un deuxième trou noir, mais plus large ») — CHANNEL.
- *
- * <p>Un trou noir s'ouvre {@link #HOVER} blocs au-dessus du point visé : un disque noir cerclé de deux anneaux de lumière,
- * toujours tourné vers chaque joueur ({@link BlackHoleDisc} ; inspiration : docs/inspiration/trou-noir-anneau.png).
- * Tant qu'on maintient, il grandit et engloutit tout :
- * <ul>
- * <li>les créatures et les objets jusqu'à {@link #PULL_RADIUS} blocs sont attirés ; les créatures avalées restent au
- * cœur et souffrent, les objets avalés disparaissent ;</li>
- * <li>tous les blocs d'une sphère qui s'élargit jusqu'à {@link #BLOCK_RADIUS} (2 fois la Gueule du vide) sont arrachés,
- * du centre vers l'extérieur, et montent en spirale vers lui. Seuls les blocs protégés résistent (bedrock, obsidienne,
- * coffres…, voir SpellWorldEdits), et les blocs juste sous les pieds du lanceur sont épargnés.</li>
- * </ul>
- * Contrairement à la Gueule du vide, <b>rien ne ressort</b> : les blocs sont détruits (des milliers d'objets au sol
- * feraient ramer le jeu). Au relâchement, il s'effondre : éclat de lumière, onde de choc, et les créatures avalées
- * sont projetées.
- *
- * <p>Vague 12 (demande de Tsukanix) : <b>deux fois plus gros</b> (disque, aspiration, sphère de blocs, onde de choc), et on
- * <b>vise</b> comme la Gueule du vide : une sphère suit le regard à {@link #AIM_RANGE} blocs tant qu'on maintient, le trou
- * s'ouvre au relâchement et vit {@link #DURATION} ticks. Les créatures tournoient autour en souffrant, puis sont projetées
- * très haut à l'effondrement.
- */
+/** Visée libre, puis 300 ticks d’accrétion au relâchement. Seul un cycle terminé produit l’onde finale. */
 public class SingularitySpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(80, 80, 20, 10, 300, 30);
 	static final double AIM_RANGE = 30;
@@ -79,7 +62,7 @@ public class SingularitySpell extends Spell {
 	/** Rayon du disque noir : au départ et à pleine force. */
 	static final float DISC_MIN = 2.4F;
 	static final float DISC_MAX = 9.0F;
-	static final int MAX_SWALLOWED_ENTITIES = 64;
+	static final int CONTRACT = 26;
 	static final float HOLD_DAMAGE = 2;
 	static final double COLLAPSE_RADIUS = 44;
 	static final float COLLAPSE_DAMAGE = 12;
@@ -108,7 +91,13 @@ public class SingularitySpell extends Spell {
 		BlackHoleDisc disc;
 		/** Tick (activeTicks) de l'ouverture ; -1 tant qu'on vise. */
 		int openedAt = -1;
-		final List<LivingEntity> orbiters = new ArrayList<>();
+		final LinkedHashSet<LivingEntity> orbiters = new LinkedHashSet<>();
+		final SpellMusic.HorizonScore music = new SpellMusic.HorizonScore();
+		final int quality = ArcanumConfig.singularityFx();
+		Vec3 origin;
+		Vec3 landing;
+		int guard;
+		boolean complete;
 		/** Prochain décalage de {@link #SHELLS} à examiner. */
 		int cursor;
 		int devoured;
@@ -136,6 +125,9 @@ public class SingularitySpell extends Spell {
 		hole.center = aim(ctx.caster());
 		hole.openedAt = ctx.activeTicks();
 		ctx.keepAlive();
+		hole.origin = ctx.caster().position();
+		hole.music.start(level, hole.center, ctx.caster());
+		escape(ctx.caster(), hole);
 		hole.disc = ctx.fx().blackHole(hole.center, DISC_MIN, ctx.color());
 		SpellFx.sound(level, hole.center, "block.respawn_anchor.deplete", 3.0F, 0.4F);
 		SpellFx.sound(level, hole.center, "entity.warden.sonic_boom", 2.0F, 0.3F);
@@ -159,29 +151,37 @@ public class SingularitySpell extends Spell {
 		}
 		int ticks = ctx.activeTicks() - hole.openedAt;
 		if (ticks >= DURATION) {
+			hole.complete = true;
 			ctx.end();
 			return;
 		}
 		RandomSource random = level.getRandom();
 		Vec3 c = hole.center;
 		float t = Math.min(1F, ticks / (float) GROW_TICKS);
-		float discRadius = DISC_MIN + (DISC_MAX - DISC_MIN) * t;
+		if (hole.guard > 0) {
+			hole.guard--;
+			if ((ticks > 3 && caster.onGround()) || caster.isPassenger() || caster.isFallFlying()
+					|| caster.getY() < hole.origin.y - 1.5 || caster.distanceToSqr(hole.origin) > 324) hole.guard = 0;
+			else caster.resetFallDistance();
+		}
+		float u = Math.max(0F, (ticks - DURATION + CONTRACT) / (float) CONTRACT);
+		float discRadius = (DISC_MIN + (DISC_MAX - DISC_MIN) * t) * (1F - 0.76F * u * u * u);
 		if (hole.disc != null && !hole.disc.isRemoved()) {
 			hole.disc.setRadius(discRadius);
 		}
 
-		stage(ctx, level, random, c, ticks, t, discRadius);
+		stage(ctx, level, random, c, ticks, t, discRadius, hole.quality);
 		pull(ctx, level, caster, hole, c, ticks, t, discRadius);
-		devourBlocks(ctx, level, caster, random, hole, c, ticks);
+		if (ArcanumConfig.singularityTerrain()) devourBlocks(ctx, level, caster, random, hole, c, ticks);
 	}
 
-	/** Disque d'accrétion, traînées, éclairs, obscurité et grondement. Environ 120 particules par tick. */
-	private static void stage(SpellContext ctx, ServerLevel level, RandomSource random, Vec3 c, int ticks, float t, float discRadius) {
+	/** Disque d'accrétion, traînées, éclairs, obscurité et grondement. Densité réglable sans changer les dégâts. */
+	private static void stage(SpellContext ctx, ServerLevel level, RandomSource random, Vec3 c, int ticks, float t, float discRadius, int quality) {
 		var wisp = ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1.4F);
 		var pale = ArcanumParticles.of(ArcanumParticles.VOID_WISP, 0xF0E6FF, 1.1F);
 		double inner = discRadius * 1.3;
 		double outer = discRadius * 3.2;
-		for (int i = 0; i < 28; i++) {
+		for (int i = 0; i < 4 + quality * 8; i++) {
 			double a = random.nextDouble() * Math.PI * 2;
 			double r = inner + (outer - inner) * random.nextDouble();
 			Vec3 radial = DISK_U.scale(Math.cos(a)).add(DISK_V.scale(Math.sin(a)));
@@ -191,7 +191,7 @@ public class SingularitySpell extends Spell {
 			level.sendParticles(i % 3 == 0 ? pale : wisp, true, true, p.x, p.y, p.z, 0, v.x, v.y, v.z, 1.0);
 		}
 		// Lueurs qui tombent en spirale vers l'horizon.
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < 2 + quality * 2; i++) {
 			Vec3 dir = randomUnit(random);
 			Vec3 p = c.add(dir.scale(outer * (1.0 + random.nextDouble())));
 			Vec3 v = c.subtract(p).scale(0.08).add(dir.cross(new Vec3(0, 1, 0)).scale(0.25));
@@ -199,7 +199,7 @@ public class SingularitySpell extends Spell {
 		}
 		level.sendParticles(SoftParticles.SQUID_INK, c.x, c.y, c.z, 6, discRadius * 0.4, discRadius * 0.4, discRadius * 0.4, 0.0);
 		// Éclairs autour de l'horizon, et de temps en temps un grand arc jusqu'au sol arraché.
-		if (ticks % 2 == 0) {
+		if (ticks % (8 - quality * 2) == 0) {
 			Lightning.arc(level, c.add(randomUnit(random).scale(discRadius * 1.1)), c.add(randomUnit(random).scale(discRadius * 2.4)),
 				random.nextBoolean() ? ctx.color() : 0xF0E4FF, 1.2F + t);
 		}
@@ -209,10 +209,10 @@ public class SingularitySpell extends Spell {
 			SpellFx.sound(level, to, "entity.lightning_bolt.impact", 0.8F, 1.3F);
 		}
 		if (ticks % 10 == 1) {
-			ScreenFx.vignette(level, c, PULL_RADIUS * 2, 0.85F * Math.max(0.3F, t), 0x14041F, 14);
+			ScreenFx.vignette(level, c, PULL_RADIUS * 2, 0.60F * Math.max(0.3F, t), 0x14041F, 14);
 		}
 		if (ticks % 20 == 1) {
-			ScreenFx.shake(level, c, PULL_RADIUS * 1.5, 0.3F + 0.6F * t, 20);
+			ScreenFx.shake(level, c, PULL_RADIUS * 1.5, 0.12F + 0.24F * t, 20);
 		}
 		if (ticks % 40 == 1) {
 			SpellFx.sound(level, c, "block.portal.ambient", 2.0F, 0.35F);
@@ -223,6 +223,7 @@ public class SingularitySpell extends Spell {
 	/** Attire créatures et objets ; les créatures se mettent en orbite et souffrent, les objets avalés disparaissent. */
 	private static void pull(SpellContext ctx, ServerLevel level, ServerPlayer caster, Hole hole, Vec3 c, int ticks, float t,
 			float discRadius) {
+		hole.orbiters.removeIf(e -> !ctx.canAffect(e) || e.distanceToSqr(c) > PULL_RADIUS * PULL_RADIUS);
 		double orbitRadius = discRadius * 2.0 + 2.0;
 		for (Entity e : level.getEntities(caster, new AABB(c, c).inflate(PULL_RADIUS),
 				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e) && !hole.orbiters.contains(e))) {
@@ -241,18 +242,99 @@ public class SingularitySpell extends Spell {
 				e.discard();
 				continue;
 			}
-			double strength = (0.06 + 0.32 * (1 - dist / PULL_RADIUS)) * (0.3 + 0.7 * t);
-			SpellFx.push(e, to.normalize().scale(strength));
+			// Champ adouci, accélération tangentielle faible pour ne pas bloquer les objets en orbite.
+			double strength = (0.11 + 0.38 / (1 + dist * dist / 225)) * (0.52 + 0.48 * t);
+			Vec3 radial = to.normalize();
+			Vec3 side = DISK_U.scale(radial.dot(DISK_V)).subtract(DISK_V.scale(radial.dot(DISK_U)));
+			Vec3 v = e.getDeltaMovement().scale(0.95).add(radial.scale(strength))
+					.add(side.scale(strength * (e instanceof ItemEntity ? 0.08 : 0.35))).add(0, e instanceof ItemEntity ? 0.04 : 0.08, 0);
+			move(e, v, 1.65);
 		}
 		for (LivingEntity e : hole.orbiters) {
-			if (!e.isAlive()) {
-				continue;
-			}
-			Orbits.orbit(e, c, orbitRadius, ORBIT_SPEED, ticks);
+			Vec3 offset = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(c);
+			double a = offset.dot(DISK_U), b = offset.dot(DISK_V);
+			double r = Math.hypot(a, b);
+			Vec3 flat = DISK_U.scale(a).add(DISK_V.scale(b));
+			Vec3 radial = r < 1.0e-5 ? DISK_U : flat.scale(1 / r);
+			Vec3 tangent = DISK_V.scale(radial.dot(DISK_U)).subtract(DISK_U.scale(radial.dot(DISK_V)));
+			double speed = ORBIT_SPEED * Math.clamp(Math.sqrt(15 / orbitRadius), 0.85, 1.55);
+			Vec3 target = tangent.scale(speed).add(radial.scale(Math.clamp((orbitRadius - r) * 0.28, -2, 1)
+					- speed * speed / (2 * Math.max(2, r)))).add(flat.subtract(offset).scale(0.23));
+			move(e, e.getDeltaMovement().lerp(target, 0.49).add(0, 0.08, 0), 2.15);
+			e.resetFallDistance();
 			if (ticks % 20 == 0) {
 				ctx.damage(e, HOLD_DAMAGE);
 			}
 		}
+	}
+
+	private static void move(Entity e, Vec3 v, double limit) {
+		e.setDeltaMovement(v.lengthSqr() > limit * limit ? v.normalize().scale(limit) : v);
+		e.needsSync = true;
+		if (e instanceof ServerPlayer player) player.connection.send(new ClientboundSetEntityMotionPacket(player));
+	}
+
+	private static boolean protectedFooting(Vec3 block, Vec3 foot) {
+		if (foot == null) return false;
+		double dx = block.x - foot.x, dz = block.z - foot.z;
+		return block.y <= foot.y + 1 && dx * dx + dz * dz <= CASTER_SAFE_RADIUS * CASTER_SAFE_RADIUS;
+	}
+
+	/** Un seul saut, seulement si le bord est accessible. À défaut, conserver la colonne d’appui. */
+	private static void escape(ServerPlayer p, Hole hole) {
+		if (!ArcanumConfig.singularityEscape() || !ArcanumConfig.singularityTerrain()
+				|| !p.onGround() || p.isPassenger() || p.getAbilities().flying || p.isFallFlying()
+				|| p.isInWater() || p.isInLava() || p.isShiftKeyDown() || p.isSleeping()) return;
+		Vec3 from = hole.origin;
+		if (from.distanceToSqr(hole.center) > (BLOCK_RADIUS + 1) * (BLOCK_RADIUS + 1)) return;
+		Vec3 back = from.subtract(hole.center).multiply(1, 0, 1).normalize();
+		if (back.lengthSqr() < 0.5 || Math.abs(from.y - Math.rint(from.y)) > 0.001) return;
+		for (double speed : new double[] {0.93, 1.33, 1.67}) {
+			Vec3 kick = back.scale(speed).add(0, 1.16, 0);
+			Vec3 pad = landing(p, kick);
+			if (pad == null || pad.distanceToSqr(hole.center) < (BLOCK_RADIUS + 2) * (BLOCK_RADIUS + 2)) continue;
+			hole.landing = pad;
+			hole.guard = 36;
+			p.resetFallDistance();
+			move(p, kick, 2.1);
+			SpellFx.sound(p.level(), from, "block.beacon.activate", 0.75F, 1.65F);
+			return;
+		}
+	}
+
+	/** Modèle sans commande de direction. Le volume balayé doit rester dans les chunks chargés. */
+	private static Vec3 landing(ServerPlayer p, Vec3 kick) {
+		ServerLevel level = p.level();
+		Vec3 start = p.position(), at = start, v = kick;
+		for (int i = 0; i < 35; ++i) {
+			Vec3 next = at.add(v);
+			boolean down = v.y < 0 && next.y <= start.y;
+			if (down) next = new Vec3(next.x, start.y, next.z);
+			AABB box = p.getBoundingBox().move(at.subtract(start)).expandTowards(next.subtract(at)).deflate(0.001);
+			if (!level.getWorldBorder().isWithinBounds(box)) return null;
+			for (BlockPos q : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ),
+					BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+				if (!level.isInWorldBounds(q) || !level.isLoaded(q)) return null;
+				BlockState b = level.getBlockState(q);
+				if (!b.getFluidState().isEmpty() || b.is(BlockTags.FIRE) || b.is(Blocks.CACTUS)
+						|| b.is(Blocks.COBWEB) || b.is(Blocks.POWDER_SNOW) || b.is(Blocks.SWEET_BERRY_BUSH)) return null;
+			}
+			if (!level.noCollision(p, box)) return null;
+			if (down) {
+				BlockPos center = BlockPos.containing(next).below();
+				for (BlockPos q : BlockPos.betweenClosed(center.offset(-1, 0, -1), center.offset(1, 0, 1))) {
+					if (!level.isLoaded(q) || !level.getWorldBorder().isWithinBounds(q)) return null;
+					BlockState b = level.getBlockState(q);
+					if (!b.isCollisionShapeFullBlock(level, q) || !b.getFluidState().isEmpty() || b.is(Blocks.MAGMA_BLOCK)
+							|| b.is(Blocks.SLIME_BLOCK) || b.getBlock() instanceof net.minecraft.world.level.block.FallingBlock) return null;
+				}
+				return next;
+			}
+			at = next;
+			double drag = i == 0 ? 0.546 : 0.91;
+			v = new Vec3(v.x * drag, (v.y - 0.08) * 0.98, v.z * drag);
+		}
+		return null;
 	}
 
 	/** Tous les blocs de la sphère qui grandit, du centre vers l'extérieur ; une partie s'envole en spirale vers le trou. */
@@ -263,6 +345,8 @@ public class SingularitySpell extends Spell {
 		Vec3 feet = caster.position();
 		int done = 0;
 		int scanned = 0;
+		int debrisLeft = 2 * hole.quality;
+		int chipsLeft = 4 * hole.quality;
 		while (hole.cursor < SHELLS.size() && done < CAPTURE_PER_TICK && scanned < SCAN_PER_TICK) {
 			BlockPos offset = SHELLS.get(hole.cursor);
 			if (offset.distSqr(BlockPos.ZERO) > reach * reach) {
@@ -271,7 +355,9 @@ public class SingularitySpell extends Spell {
 			hole.cursor++;
 			scanned++;
 			BlockPos p = center.offset(offset);
-			if (Vec3.atCenterOf(p).distanceToSqr(feet) < CASTER_SAFE_RADIUS * CASTER_SAFE_RADIUS) {
+			Vec3 mid = Vec3.atCenterOf(p);
+			if (!level.isInWorldBounds(p) || !level.isLoaded(p) || protectedFooting(mid, feet)
+					|| protectedFooting(mid, hole.origin) || protectedFooting(mid, hole.landing)) {
 				continue;
 			}
 			BlockState state = level.getBlockState(p);
@@ -283,12 +369,14 @@ public class SingularitySpell extends Spell {
 			if (!state.getFluidState().isEmpty()) {
 				continue;
 			}
-			if (random.nextInt(3) == 0) {
+			if (chipsLeft > 0 && random.nextInt(3) == 0) {
+				chipsLeft--;
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
 					3, 0.3, 0.3, 0.3, 0.05);
 			}
-			if (random.nextInt(2) == 0) {
-				BlockDebris debris = ctx.fx().debrisTo(state, Vec3.atCenterOf(p), c, 18 + random.nextInt(12), 0.9F);
+			if (debrisLeft > 0 && random.nextInt(2) == 0) {
+				debrisLeft--;
+				BlockDebris debris = ctx.fx().debrisTo(state, mid, c, 12 + (int) (mid.distanceTo(c) * 0.5), 0.9F);
 				if (debris != null) {
 					debris.shrink().swirl(300F + random.nextFloat() * 240F);
 				}
@@ -310,9 +398,13 @@ public class SingularitySpell extends Spell {
 		RandomSource random = level.getRandom();
 		Vec3 c = hole.center;
 
+		boolean collapse = hole.complete && reason == EndReason.RELEASED;
+		hole.music.finish(level, collapse);
+		if (!collapse) return;
+
 		// Effondrement : les créatures en orbite sont projetées très haut, l'onde de choc frappe et repousse tout autour.
 		for (LivingEntity e : hole.orbiters) {
-			if (e.isAlive()) {
+			if (ctx.canAffect(e) && e.distanceToSqr(c) <= PULL_RADIUS * PULL_RADIUS) {
 				ctx.damage(e, COLLAPSE_DAMAGE);
 				Orbits.launch(e, c, random, LAUNCH_UP, LAUNCH_OUT);
 			}
@@ -335,7 +427,7 @@ public class SingularitySpell extends Spell {
 		for (int i = 0; i < 6; i++) {
 			Lightning.arc(level, c, c.add(randomUnit(random).scale(COLLAPSE_RADIUS * 0.6)), i % 2 == 0 ? 0xF4EEFF : ctx.color(), 2.4F);
 		}
-		ScreenFx.flash(level, c, COLLAPSE_RADIUS * 3, 0.8F, 0xF0E4FF);
+		ScreenFx.flash(level, c, COLLAPSE_RADIUS * 3, 0.51F, 0xF0E4FF);
 		ScreenFx.shake(level, c, COLLAPSE_RADIUS * 3, 1.8F, 25);
 		SpellFx.sound(level, c, "entity.warden.sonic_boom", 4.0F, 0.5F);
 		SpellFx.sound(level, c, "entity.generic.explode", 4.0F, 0.6F);

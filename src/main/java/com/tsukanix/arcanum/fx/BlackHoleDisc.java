@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Trou noir vu de face (vague 7, Singularité) : un disque noir (l'horizon) et deux anneaux de lumière qui tournent en sens
  * opposés, <b>toujours tournés vers chaque joueur</b> ({@link Display.BillboardConstraints#CENTER}), sur le modèle plat
- * {@code arcanum:fx/plane}. Textures dessinées par tools/textures/singularite.ps1.
+ * {@code arcanum:fx/plane}. Le cœur reste lisible pendant la rotation des deux voiles.
  *
  * <p>{@link #setRadius} = rayon du disque noir en blocs ; les anneaux suivent. À la fermeture du sort, il s'effondre :
  * un sursaut, puis il se réduit à rien en {@link #CLOSE_TICKS} ticks.
@@ -114,7 +114,7 @@ public final class BlackHoleDisc extends FxObject {
 		} else {
 			radius += (targetRadius - radius) * 0.25F;
 		}
-		spin += 9F;
+		spin += 3F + 10F / (1F + radius * 0.42F);
 		if (!isUpdateTick()) {
 			return true;
 		}
