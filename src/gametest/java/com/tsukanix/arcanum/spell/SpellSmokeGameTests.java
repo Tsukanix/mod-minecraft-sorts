@@ -493,6 +493,42 @@ public class SpellSmokeGameTests {
 			}
 		});
 	}
+	/** Une charge complète doit réellement lancer la perceuse, même si le faux client ne simule pas le saut. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void titanDrillFires(GameTestHelper helper) {
+		scripted(helper, "titan_drill", 5, 90, LINGER, (player, tick) -> {
+			if (tick == 69) {
+				helper.assertTrue(SpellCaster.isActive(player), "Tir annulé en terrain dégagé");
+				helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,
+					player.getBoundingBox().inflate(34)).stream().anyMatch(d ->
+					Arcanum.id("fx/mecha_drill").equals(d.getSlot(0).get().get(net.minecraft.core.component.DataComponents.ITEM_MODEL))),
+					"Foreuse géante absente après le saut");
+			}
+		});
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void titanDrillCeiling(GameTestHelper helper) {
+		for (int z = 0; z < 8; z++) for (int x = 0; x < 8; x++)
+			helper.setBlock(x, 3, z, net.minecraft.world.level.block.Blocks.STONE);
+		scripted(helper, "titan_drill", 5, 90, LINGER, (player, tick) -> {
+			if (tick == 60) helper.assertFalse(SpellCaster.isActive(player), "Tir sous plafond dangereux");
+		});
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void titanDrillCancel(GameTestHelper helper) {
+		scripted(helper, "titan_drill", 90, 90, LINGER, (player, tick) -> {
+			if (tick == 70) {
+				helper.assertTrue(SpellCaster.isActive(player), "Aucun tir à interrompre");
+				SpellCaster.release(player, true);
+				helper.assertFalse(SpellCaster.isActive(player), "Foreuse toujours active");
+			}
+			if (tick == 88) helper.assertTrue(Fx.entityCount(player.getUUID()) == 0, "Effets résiduels après annulation");
+		});
+	}
+
+
 	/** Des blocs qui tombent (lancés par un sort) près du test ? */
 	private static boolean blocksInFlight(GameTestHelper helper) {
 		Vec3 c = helper.absoluteVec(new Vec3(4, 1, 4));

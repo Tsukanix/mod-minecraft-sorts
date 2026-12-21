@@ -40,6 +40,8 @@ public final class ArcanumConfig {
 		DEFAULTS.put("spectralColossus.breathDamage", "6");
 		DEFAULTS.put("spectralColossus.slashDamage", "20");
 		DEFAULTS.put("titanDrill.damage", "40");
+		DEFAULTS.put("titanDrill.music", "true");
+		DEFAULTS.put("titanDrill.fx", "2");
 		DEFAULTS.put("titanDrill.terrain", "true");
 		DEFAULTS.put("stolenMoon.damage", "40");
 		DEFAULTS.put("stolenMoon.pillarDamage", "24");
@@ -111,6 +113,15 @@ public final class ArcanumConfig {
 
 	public static float titanDrillDamage() {
 		return number("titanDrill.damage");
+	}
+
+	public static boolean titanDrillMusic() {
+		return flag("titanDrill.music");
+	}
+
+	/** Densité côté serveur, de 1 (réduite) à 3 (haute). */
+	public static int drillFx() {
+		return Math.clamp((int) number("titanDrill.fx"), 1, 3);
 	}
 
 	public static boolean titanDrillTerrain() {

@@ -7,7 +7,7 @@ Les tests tournent dans un **vrai serveur Minecraft de test**, sans fenêtre, av
 ```
 
 Le résultat apparaît à la fin du log : `All N required tests passed :)` ou la liste des tests échoués.
-`.\gradlew.bat build` les lance aussi. **63 tests** à la vague 15 (décembre 2026).
+`.\gradlew.bat build` les lance aussi. **66 tests** (vague 15 et refonte de la Foreuse titan) (décembre 2026).
 
 **Règle de l'équipe T :** on lance `build` en local et on pousse dès que tout passe. La CI GitHub les relance à chaque
 push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).

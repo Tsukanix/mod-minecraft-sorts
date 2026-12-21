@@ -235,5 +235,7 @@
   "spell.arcanum.mana_bulwark.defense": "60% of damage absorbed; lethal blow prevented (20 mana)",
   "spell.arcanum.mana_bulwark.duration": "while held (up to 30 s)",
   "item.arcanum.mana_bulwark_staff": "Staff: Mana Bulwark",
-  "item.arcanum.staff.unlimited": "Casts: unlimited (tier 1)"
+  "item.arcanum.staff.unlimited": "Casts: unlimited (tier 1)",
+  "subtitles.arcanum.music.titan_drill": "Titan Drill · Ember Helix",
+  "message.arcanum.drill_clearance": "No safe escape route. Mana refunded."
 }

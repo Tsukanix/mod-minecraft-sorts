@@ -271,9 +271,15 @@ Statistiques : `charge(manaMin, manaMax, ticksDeCharge, chargeMin, recharge, por
   les 2 ticks en marche et tous les 4 à l'arrêt (garder).
 
 #### Foreuse titan (`titan_drill`) : TAP
-- **Identité** : `tap(60, 160, 30)`. 100 au contact. 45 s de forage. Aussi large que le Soleil volé.
-- **Optimisation** : déjà sur `BulkEdits` ; `allowUpTo(128)` objets d'effet : c'est le plafond le plus haut du mod,
-  à surveiller sur les petites machines.
+- **Identité** : `tap(60, 160, 30)`. 100 au contact. 45 s de forage. Rayon 68 blocs, fin à 136 blocs du poignet.
+  Refonte « mécha » (décembre 2026) : armure rouge, visière jaune, réacteur vert, foreuse à 24 étages. Au tick 55 le
+  lanceur bondit en arrière (environ 12 blocs de haut) ; au tick 64 le tir part s'il est hors du volume de forage et
+  que l'appui est praticable, sinon le sort s'annule et rend la mana. Musique « Hélice de braise » (montée, forage,
+  fin), coupable par `titanDrill.music=false`.
+- **Optimisation** : `BulkEdits` traite **une tranche à la fois** ; la vitesse suit la dureté des blocs retirés.
+  `titanDrill.fx` (1, 2 ou 3, défaut 2) règle la densité des effets. `allowUpTo(128)` objets d'effet : plafond le
+  plus haut du mod. Si la géométrie coûte trop, réduire les étages du modèle `mecha_drill` avant le tunnel.
+- **Acceptation** : `titanDrillFires`, `titanDrillCeiling` (refus sous plafond bas), `titanDrillCancel` (nettoyage).
 
 ---
 

@@ -235,5 +235,7 @@
   "spell.arcanum.mana_bulwark.defense": "60 % des dégâts absorbés ; coup mortel évité (20 mana)",
   "spell.arcanum.mana_bulwark.duration": "tant que vous maintenez (30 s au plus)",
   "item.arcanum.mana_bulwark_staff": "Bâton : Rempart de mana",
-  "item.arcanum.staff.unlimited": "Lancements : illimités (tier 1)"
+  "item.arcanum.staff.unlimited": "Lancements : illimités (tier 1)",
+  "subtitles.arcanum.music.titan_drill": "Foreuse titan · Hélice de braise",
+  "message.arcanum.drill_clearance": "Pas de trajectoire de repli sûre. Mana remboursée."
 }
