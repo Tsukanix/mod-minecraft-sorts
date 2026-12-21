@@ -14,6 +14,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -68,16 +69,23 @@ public final class MedievalRealm {
 
 	/** Centre de la place du quartier central (posé au tronçon 0, 0), au-dessus du sol. */
 	static BlockPos cityCenter(ServerLevel level, Structure city) {
-		ChunkAccess chunk = level.getChunk(0, 0);
-		StructureStart start = chunk.getStartForStructure(city);
+		// Optimisation : le départ de la structure suffit (étape STRUCTURE_STARTS), sans forcer la génération complète.
+		ChunkAccess chunk = level.getChunk(0, 0, ChunkStatus.STRUCTURE_STARTS, true);
+		StructureStart start = chunk == null ? null : chunk.getStartForStructure(city);
 		if (start == null || start.getPieces().isEmpty()) {
 			return null;
 		}
 		BoundingBox box = start.getPieces().get(0).getBoundingBox();
 		int x = (box.minX() + box.maxX()) / 2;
 		int z = (box.minZ() + box.maxZ()) / 2;
-		level.getChunk(x >> 4, z >> 4);
-		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		int y;
+		if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) != null) {
+			y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		} else {
+			// Tronçon pas encore construit : hauteur du relief calculée par le générateur, sans le construire.
+			y = Math.max(box.minY() + 1, level.getChunkSource().getGenerator().getFirstFreeHeight(x, z,
+					Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState()));
+		}
 		return new BlockPos(x, y, z);
 	}
 }

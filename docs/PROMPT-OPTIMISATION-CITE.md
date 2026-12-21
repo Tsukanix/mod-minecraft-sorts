@@ -37,7 +37,28 @@ Dis clairement ce qui n'a pas été vérifié en jeu.
 
 ---
 
-## 2. État actuel (vague 15)
+## 0. Résultat (21 décembre 2026, équipe T)
+
+Mesuré par le banc d'essai `src/gametest/java/.../world/CityGenBench.java` (vrai générateur « monde normal » avec le
+relief du pack ; lancer avec la variable d'environnement `ARCANUM_BENCH=1` puis `.\gradlew.bat runGameTest`).
+
+| Découpage | Quartiers | Pièces | Surface bâtie | Assemblage total | Pire quartier | « Barbe »/tronçon |
+|---|---|---|---|---|---|---|
+| Avant : profondeur 14, rayon 116, pas 15 | 37 | 14 800 à 16 600 | 13 000 à 14 600 | **37 à 41 s** | **5,4 à 6,4 s** | 0,06 à 0,08 ms |
+| **Après : profondeur 5, rayon 40, pas 5** | 341 | 23 200 | 21 700 | **8 à 14 s** | **0,14 à 0,18 s** | 0,05 ms |
+
+- **Cause réelle** : l'assemblage jigsaw (environ 450 pièces par quartier, coût qui croît plus vite que le nombre de
+  pièces). Un tronçon voisin attend que son quartier soit assemblé : c'est le « pire quartier » qui fige le monde.
+- **Fausse piste** : `beard_box` coûte moins de 0,1 ms par tronçon. Gardé.
+- **Relief du pack** : environ 1,6 fois le coût d'une colonne vanilla (0,93 à 1,03 ms contre 0,61 à 0,64 ms). Laissé
+  tel quel (les montagnes hautes sont voulues) ; piste suivante si besoin.
+- **Fait** : 341 petits quartiers espacés de 80 blocs (aucun chevauchement : rayon 40), même disque de 52 tronçons ;
+  la plupart démarrent sur un carrefour (une place avec golem pour ~1 quartier sur 5) ; l'apparition ne force plus la
+  génération complète des tronçons (`MedievalRealm.cityCenter`). Générateur Python et JSON à jour.
+- **Pas vu en jeu** : temps réel de création d'un monde, aspect de la ville (plus de rues, moins de grandes places).
+  Les écarts entre deux mesures viennent de la charge de la machine (Minecraft ouvert pendant la mesure).
+
+## 2. État avant l'optimisation (vague 15)
 
 | Élément | Valeur | Où |
 |---|---|---|

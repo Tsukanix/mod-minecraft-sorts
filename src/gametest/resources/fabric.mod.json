@@ -11,7 +11,8 @@
 			"com.tsukanix.arcanum.spell.SpellSmokeGameTests",
 			"com.tsukanix.arcanum.spell.TeamJSpellGameTests",
 			"com.tsukanix.arcanum.spell.GameplayGameTests",
-			"com.tsukanix.arcanum.world.MedievalRealmGameTests"
+			"com.tsukanix.arcanum.world.MedievalRealmGameTests",
+			"com.tsukanix.arcanum.world.CityGenBench"
 		]
 	},
 	"depends": {

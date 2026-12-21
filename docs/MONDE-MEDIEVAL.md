@@ -32,3 +32,7 @@ Sans le pack, le monde est un monde normal. Trouver une cité : `/locate structu
   `python3 tools/medieval/generer_cite.py --vanilla <mcmeta 26.4-data> --blocs <mcmeta 26.4-summary>/blocks/data.json`.
 - `world/MedievalRealm.java` enregistre le pack intégré (désactivé par défaut).
 - Test : `MedievalRealmGameTests` pose une cité entière dans le monde de test et compte villageois et golems.
+
+## Optimisation (21 décembre 2026)
+
+La métropole est faite de **341 petits quartiers** (jigsaw de profondeur 5, rayon 40 blocs) posés tous les 5 tronçons dans un disque de 52 tronçons autour de l'origine, au lieu de 37 gros quartiers. Création du monde beaucoup plus fluide : voir `docs/PROMPT-OPTIMISATION-CITE.md` §0 pour les mesures.

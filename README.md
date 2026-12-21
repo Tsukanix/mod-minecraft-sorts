@@ -10,7 +10,7 @@ Arcanum ajoute **30 sorts** qu'on **charge en maintenant**, qu'on **lance en rel
 **dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
 Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
-**État : en développement, version 0.1.0 (vague 15, décembre 2026).** Jouable en solo et en multijoueur. 66 tests
+**État : en développement, version 0.1.0 (vague 15, décembre 2026).** Jouable en solo et en multijoueur. 67 tests
 automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT-EQUILIBRAGE.md`](docs/PROMPT-EQUILIBRAGE.md)).
 
 ---
@@ -27,7 +27,7 @@ automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT
 | **Sanctuaires** | Petits autels d'améthyste générés dans le monde, avec un coffre de 1 à 4 bâtons. |
 | **Colisée** | `/arcanum colisee start [rayon]` : joueurs dispersés, 10 bâtons vierges chacun (4 / 3 / 2 / 1 par tier), dont on choisit le sort une seule fois. La carte est cherchée par l'équipe J. |
 | **Armure d'archimage** | 4 pièces. Panoplie complète : double appui sur Sauter = saut très haut ; double appui sur une flèche = esquive de 50 blocs ; 5 s de recharge chacun, pas de dégâts de chute. |
-| **Royaume médiéval** | Pack de données à activer à la création du monde : montagnes plus hautes et **une** métropole d'une quarantaine de quartiers, centrée sur l'origine ; on y apparaît. |
+| **Royaume médiéval** | Pack de données à activer à la création du monde : montagnes plus hautes et **une** métropole d'environ 340 petits quartiers (~1 700 blocs de large), centrée sur l'origine ; on y apparaît. |
 | **Musiques** | Soleil volé (« Caelum Ruens »), Lune volée (« L'Astre de Givre ») et Foreuse titan (« Hélice de braise »), pistes de Tsukanix, calées sur l'impact. |
 
 ### Les sorts par tier
@@ -95,7 +95,7 @@ Pas de mappings Yarn : depuis la 26.1, Minecraft est livré avec ses noms offici
 ```bash
 git clone https://github.com/Tsukanix/mod-minecraft-sorts.git
 cd mod-minecraft-sorts
-./gradlew build          # compile ET lance les 66 tests automatiques (Windows : .\gradlew.bat build)
+./gradlew build          # compile ET lance les 67 tests automatiques (Windows : .\gradlew.bat build)
 ./gradlew runClient      # Minecraft avec le mod (créez un monde créatif plat pour tester)
 ./gradlew runGameTest    # seulement les tests
 ```
