@@ -62,7 +62,7 @@
   "commands.arcanum.mana.infinite_on": "Mana infinie : activée",
   "commands.arcanum.mana.infinite_off": "Mana infinie : désactivée",
   "spell.arcanum.stolen_sun": "Soleil volé",
-  "spell.arcanum.stolen_sun.desc": "Face au soleil, maintenez pour l'arracher du ciel : il grandit jusqu'à couvrir le ciel. Relâchez pour le jeter : onde de choc, cratère gigantesque de 68 blocs, et la nuit tombe d'un coup.",
+  "spell.arcanum.stolen_sun.desc": "Face au soleil, maintenez pour l'arracher du ciel : il grandit jusqu'à couvrir le ciel. Relâchez pour le jeter : un éclair aveuglant, un cratère de 68 blocs, une onde de poussière qui file au ras du sol et un champignon qui reste 45 secondes dans le ciel. La nuit tombe d'un coup. Sur 1000 blocs autour, la terre est brûlée : plus d'herbe ni de feuilles, des souches calcinées, quelques petits feux, et les bâtiments s'effondrent (presque tous près du cratère, peu au bord).",
   "spell.arcanum.annihilation": "Annihilation",
   "spell.arcanum.annihilation.desc": "Maintenez : une sphère rouge et une sphère bleue tournent l'une autour de l'autre, puis fusionnent en une sphère mauve instable qui grossit. Relâchez pour la lancer droit devant sur 100 blocs : elle efface chaque bloc et déchiquette chaque créature sur son passage.",
   "spell.arcanum.golden_stream": "La piss à Mick",

@@ -46,6 +46,11 @@ import net.minecraft.world.phys.Vec3;
  * <p>Vague 9 : <b>musique</b> (« Caelum Ruens », piste de Tsukanix, voir SpellMusic). La montée démarre quand on commence
  * à arracher le soleil ; à l'impact, elle laisse place à la chute, dont la reprise forte tombe avec l'explosion et le
  * silence avec la nuit ; sur son dernier coup (16,2 s après l'impact), une ultime onde de lumière part du cratère.
+ *
+ * <p>Décembre 2026 (demande de Tommy-Jean) : explosion « nucléaire » ({@link NukeBlast} : flash, halo de condensation, mur
+ * de poussière au ras du sol, boule de feu qui refroidit, champignon de ~150 blocs qui tient 45 s, bruit en retard selon
+ * la distance), onde de choc qui frappe quand le mur de poussière arrive, et 1000 blocs de terre brûlée et de ruines
+ * autour du cratère ({@link com.tsukanix.arcanum.spell.Wasteland}).
  */
 public class StolenSunSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(100, 100, 30, 30, 400, 160);
@@ -57,22 +62,19 @@ public class StolenSunSpell extends Spell {
 	static final double SHOCK_RADIUS = 136.0;
 	static final float CORE_DAMAGE = 400.0F;
 	static final long MIDNIGHT = 18000L;
-	/** Onde de choc visible : vitesse d'ouverture (blocs par tick) jusqu'à {@link #SHOCK_RADIUS}. */
-	static final double WAVE_SPEED = 2.4;
-	/** Sphère de choc : vitesse d'ouverture (blocs par tick) et points au plus par tick. */
-	static final double SPHERE_SPEED = 1.8;
-	static final int SPHERE_POINTS = 140;
+	/**
+	 * Onde de choc (décembre 2026) : elle frappe chaque créature quand le mur de poussière l'atteint (même vitesse que
+	 * {@link NukeBlast#DUST_SPEED}), pas toutes à l'impact. Dans le cratère, tout de suite.
+	 */
+	static final double WAVE_SPEED = NukeBlast.DUST_SPEED;
 	/** Disque du soleil (vague 6) : distance au lanceur et rayon final (≈ 70° de demi-angle : tout l'écran). */
 	static final double DISC_DISTANCE = 90.0;
 	static final float DISC_MAX_RADIUS = 260F;
 	static final int DISC_COLOR = 0xFFF0C8;
-	/** Durée du champignon de fumée après l'impact (ticks). */
-	static final int CLOUD_TICKS = 220;
 	/** Voile de lumière à l'impact (vague 7) : durée minimale côté serveur, couleur, portée. */
 	static final int VEIL_TICKS = 40;
 	static final int VEIL_COLOR = 0xFFF4D6;
 	static final double VEIL_RADIUS = SHOCK_RADIUS * 3;
-	static final double CLOUD_HEIGHT = 70.0;
 	/** Vague 9 : les joueurs à moins de cette distance du lanceur entendent la montée (la chute : 2 × SHOCK_RADIUS). */
 	static final double MUSIC_RADIUS = 96.0;
 	/** Dernier coup de la chute, en nanosecondes après l'impact (horloge réelle : le creusement peut faire ramer). */
@@ -116,6 +118,13 @@ public class StolenSunSpell extends Spell {
 		Set<UUID> fallHeard;
 		long impactNanos;
 		boolean finaleDone;
+		/** Créatures déjà frappées par l'onde de choc. */
+		final Set<Integer> shocked = new java.util.HashSet<>();
+	}
+
+	/** Explosion indépendante du sort (champignon de 45 s). Appelé par Arcanum au démarrage. */
+	public static void init() {
+		NukeBlast.init();
 	}
 
 	// ------------------------------------------------------------------ le soleil dans le ciel
@@ -335,24 +344,11 @@ public class StolenSunSpell extends Spell {
 			blast.flash().setRadius((float) SHOCK_RADIUS).setSpin(12F).close(40);
 		}
 		SpellStage.debrisBurst(ctx, at, 14.0, 28, 3.0);
-		ScreenFx.flash(level, at, SHOCK_RADIUS * 2, 0.9F, 0xFFF2C0);
-		ScreenFx.shake(level, at, SHOCK_RADIUS * 2, 2.5F, 50);
-		SpellFx.sound(level, at, "entity.generic.explode", 16.0F, 0.3F);
-		SpellFx.sound(level, at, "entity.warden.sonic_boom", 16.0F, 0.5F);
-		SpellFx.sound(level, at, "entity.generic.explode", 16.0F, 0.5F);
-		SpellFx.sound(level, at, "entity.lightning_bolt.thunder", 16.0F, 0.6F);
-
-		// Onde de choc.
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(SHOCK_RADIUS),
-				e -> ctx.canAffect(e) && e.distanceToSqr(at) <= SHOCK_RADIUS * SHOCK_RADIUS)) {
-			double d = Math.sqrt(e.distanceToSqr(at));
-			double falloff = d <= CRATER_RADIUS ? 1.0 : 1.0 - (d - CRATER_RADIUS) / (SHOCK_RADIUS - CRATER_RADIUS);
-			ctx.damage(e, (float) (CORE_DAMAGE * Math.max(0.15, falloff)));
-			e.igniteForSeconds(10.0F);
-			Vec3 out = e.position().subtract(at);
-			out = out.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : out.normalize();
-			SpellFx.push(e, new Vec3(out.x * (0.5 + 3.0 * falloff), 0.6 + 1.5 * falloff, out.z * (0.5 + 3.0 * falloff)));
-		}
+		// Décembre 2026 : flash blanc visible de très loin, bruit en retard selon la distance, halo de condensation, mur de
+		// poussière au ras du sol, boule de feu puis champignon de 45 s (NukeBlast, indépendant du sort).
+		NukeBlast.start(level, at);
+		// Le cratère lui-même est vaporisé tout de suite ; au-delà, l'onde frappe quand le mur de poussière arrive.
+		shockwave(ctx, st, 0);
 
 		// Vague 7 : le voile part avant le creusement (le paquet est envoyé tout de suite, même si le serveur peine ensuite).
 		ScreenFx.veil(level, at, VEIL_RADIUS, 1F, VEIL_COLOR, VEIL_TICKS);
@@ -364,6 +360,30 @@ public class StolenSunSpell extends Spell {
 			st.impactNanos = System.nanoTime();
 		}
 		carveAll(ctx, level, st.center);
+		// Décembre 2026 : 1000 blocs de terre brûlée et de ruines autour du cratère (en tâche de fond, sauvegardé).
+		com.tsukanix.arcanum.spell.Wasteland.create(level, st.center);
+	}
+
+	/**
+	 * Onde de choc : les créatures que le front ({@code CRATER_RADIUS} à l'impact, puis {@link #WAVE_SPEED} blocs par tick)
+	 * vient d'atteindre sont frappées une fois : dégâts (pleins dans le cratère, de moins en moins jusqu'à
+	 * {@link #SHOCK_RADIUS}), feu, projetées vers l'extérieur.
+	 */
+	private static void shockwave(SpellContext ctx, State st, int t) {
+		ServerLevel level = ctx.level();
+		Vec3 at = st.impact;
+		double front = Math.min(SHOCK_RADIUS, CRATER_RADIUS + t * WAVE_SPEED);
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(front),
+				e -> ctx.canAffect(e) && e.distanceToSqr(at) <= front * front && !st.shocked.contains(e.getId()))) {
+			st.shocked.add(e.getId());
+			double d = Math.sqrt(e.distanceToSqr(at));
+			double falloff = d <= CRATER_RADIUS ? 1.0 : 1.0 - (d - CRATER_RADIUS) / (SHOCK_RADIUS - CRATER_RADIUS);
+			ctx.damage(e, (float) (CORE_DAMAGE * Math.max(0.15, falloff)));
+			e.igniteForSeconds(10.0F);
+			Vec3 out = e.position().subtract(at);
+			out = out.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : out.normalize();
+			SpellFx.push(e, new Vec3(out.x * (0.5 + 3.0 * falloff), 0.6 + 1.5 * falloff, out.z * (0.5 + 3.0 * falloff)));
+		}
 	}
 
 	/**
@@ -376,21 +396,21 @@ public class StolenSunSpell extends Spell {
 			st.finaleDone = true;
 			finale(ctx, st);
 		}
+		int t = ++st.afterTicks;
+		if (CRATER_RADIUS + (t - 1) * WAVE_SPEED < SHOCK_RADIUS) {
+			shockwave(ctx, st, t);
+		}
 		if (st.veilTicks < VEIL_TICKS) {
 			ServerLevel level = ctx.level();
 			if (st.veilTicks % 5 == 0) {
 				ScreenFx.veil(level, st.impact, VEIL_RADIUS, 1F, VEIL_COLOR, 8);
-				ScreenFx.shake(level, st.impact, SHOCK_RADIUS * 2, 1.2F, 8);
-			}
-			if (st.veilTicks % 10 == 0) {
-				SpellFx.sound(level, st.impact, "entity.warden.sonic_boom", 10.0F, 0.3F + st.veilTicks * 0.004F);
 			}
 			st.veilTicks++;
 			return;
 		}
-		stageAftermath(ctx, st);
-		// Avec la musique, le sort attend son dernier coup (l'ultime onde) avant de finir.
-		if (st.afterTicks >= CLOUD_TICKS && (st.fallHeard == null || st.finaleDone)) {
+		// L'explosion (champignon) vit sans le sort ; avec la musique, le sort attend son dernier coup (l'ultime onde).
+		boolean waveDone = CRATER_RADIUS + t * WAVE_SPEED >= SHOCK_RADIUS;
+		if (waveDone && (st.fallHeard == null || st.finaleDone)) {
 			ctx.end();
 		}
 	}
@@ -450,87 +470,6 @@ public class StolenSunSpell extends Spell {
 			}
 		}
 		Arcanum.LOGGER.info("Soleil volé : {} blocs effacés d'un coup en {} ms", broken, (System.nanoTime() - t0) / 1_000_000L);
-	}
-
-	/**
-	 * Après l'impact (#37) : l'onde de choc s'ouvre jusqu'à {@link #SHOCK_RADIUS} en ~40 ticks (anneaux de poussière,
-	 * de feu et d'explosions), puis un champignon de fumée et de feu monte au-dessus du cratère.
-	 * Particules visibles de loin, au plus ~200 par appel.
-	 */
-	private static void stageAftermath(SpellContext ctx, State st) {
-		if (st.impact == null || st.afterTicks >= CLOUD_TICKS) {
-			return;
-		}
-		ServerLevel level = ctx.level();
-		Vec3 at = st.impact;
-		int t = st.afterTicks++;
-
-		// Sphère de choc : une bulle de lumière et de feu qui grandit depuis l'impact jusqu'à SHOCK_RADIUS.
-		double bubble = 4.0 + t * SPHERE_SPEED;
-		if (bubble <= SHOCK_RADIUS) {
-			shockSphere(level, at, bubble, t, ctx.color());
-			if (t % 8 == 0) {
-				ScreenFx.shake(level, at, SHOCK_RADIUS * 1.5, (float) Math.max(0.4, 2.0 - bubble / SHOCK_RADIUS * 1.6), 10);
-				SpellFx.sound(level, at, "entity.warden.sonic_boom", 8.0F, 0.4F + t * 0.005F);
-			}
-		}
-
-		double wave = t * WAVE_SPEED;
-		if (wave <= SHOCK_RADIUS) {
-			Vec3 ground = at.add(0, 0.5, 0);
-			// Budget #29 (~200 particules par tick) : nuage à chaque tick, feu et couleur un tick sur deux.
-			farRing(level, SoftParticles.CLOUD, ground, wave, (int) Math.min(110, 24 + wave), 0.15);
-			if (t % 2 == 1) {
-				farRing(level, SoftParticles.FLAME, ground.add(0, 1.0, 0), wave * 0.96, (int) Math.min(60, 12 + wave * 0.5), 0.05);
-				farRing(level, SpellColors.dust(ctx.color(), 3.0F), ground.add(0, 2.0, 0), wave * 0.98, (int) Math.min(40, 8 + wave * 0.3), 0.0);
-			}
-			if (t % 3 == 0) {
-				farRing(level, SoftParticles.EXPLOSION, ground, wave, (int) Math.min(24, 8 + wave * 0.15), 0.0);
-			}
-			if (t % 6 == 0) {
-				SpellFx.sound(level, at, "entity.generic.explode", 6.0F, 0.4F + t * 0.01F);
-			}
-		}
-
-		// Champignon : colonne qui monte, chapeau qui s'élargit.
-		double rise = Math.min(CLOUD_HEIGHT, t * 0.9);
-		double cap = 6.0 + Math.min(26.0, t * 0.22);
-		SpellStage.far(level, SoftParticles.CAMPFIRE_SIGNAL_SMOKE, at.add(0, rise * 0.5, 0), 10, 3.0, rise * 0.25, 3.0, 0.02);
-		SpellStage.far(level, SoftParticles.FLAME, at.add(0, rise * 0.4, 0), 12, 2.5, rise * 0.2, 2.5, 0.02);
-		SpellStage.far(level, SoftParticles.LARGE_SMOKE, at.add(0, rise, 0), 30, cap * 0.5, cap * 0.18, cap * 0.5, 0.03);
-		if (t < CLOUD_TICKS / 2 && t % 2 == 0) {
-			SpellStage.far(level, SoftParticles.FLAME, at.add(0, rise, 0), 30, cap * 0.4, cap * 0.15, cap * 0.4, 0.04);
-			SpellStage.far(level, SoftParticles.LAVA, at.add(0, rise * 0.8, 0), 6, cap * 0.3, cap * 0.1, cap * 0.3, 0.0);
-		}
-		if (t % 10 == 0) {
-			ParticleShapes.ring(level, SoftParticles.CAMPFIRE_COSY_SMOKE, at.add(0, rise, 0), cap, (int) Math.min(80, cap * 3), t * 0.05);
-		}
-	}
-
-	/**
-	 * Coquille sphérique (spirale de Fibonacci qui tourne) : poussière couleur du sort, flammes et lumière.
-	 * Seule la moitié au-dessus du sol (y &gt; -0,3 r) est dessinée : on ne voit pas l'autre. Au plus {@link #SPHERE_POINTS}.
-	 */
-	private static void shockSphere(ServerLevel level, Vec3 at, double radius, int t, int color) {
-		int n = SPHERE_POINTS;
-		double spin = t * 0.13;
-		var dust = SpellColors.dust(color, 4.0F);
-		var white = SpellColors.dust(0xFFF6D8, 4.0F);
-		for (int i = 0; i < n; i++) {
-			double y = 1 - 1.3 * (i + 0.5) / n; // de +1 à -0,3
-			double ring = Math.sqrt(Math.max(0, 1 - y * y));
-			double a = i * Math.PI * (3 - Math.sqrt(5)) + spin;
-			double x = at.x + Math.cos(a) * ring * radius;
-			double z = at.z + Math.sin(a) * ring * radius;
-			double py = at.y + y * radius;
-			net.minecraft.core.particles.ParticleOptions p = switch (i % 4) {
-				case 0 -> SoftParticles.FLAME;
-				case 1 -> white;
-				case 2 -> SoftParticles.END_ROD;
-				default -> dust;
-			};
-			level.sendParticles(p, true, true, x, py, z, 1, 0.0, 0.0, 0.0, 0.0);
-		}
 	}
 
 	/** Anneau horizontal de particules qui filent vers l'extérieur, visible de loin. */

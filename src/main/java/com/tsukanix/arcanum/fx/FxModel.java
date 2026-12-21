@@ -35,6 +35,7 @@ public final class FxModel extends FxObject {
 	private static final int CLOSE_TICKS = 6;
 
 	private final Display.ItemDisplay display;
+	private final String model;
 	private final Matrix4f pose = new Matrix4f();
 	private Vec3 pos;
 	private boolean posDirty;
@@ -47,20 +48,38 @@ public final class FxModel extends FxObject {
 
 	FxModel(ServerLevel level, FxScope scope, String model, Vec3 pos, Matrix4fc pose, int color, float viewRange) {
 		super(level, scope);
+		this.model = model;
 		this.pos = pos;
 		this.pose.set(pose);
-		ItemStack stack = new ItemStack(Items.PAPER);
-		stack.set(DataComponents.ITEM_MODEL, Arcanum.id("fx/" + model));
-		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(color & 0xFFFFFF)));
 		Display.ItemDisplay d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
-		d.setItemStack(stack);
+		d.setItemStack(stack(model, color));
 		d.setPosRotInterpolationDuration(Fx.UPDATE_INTERVAL);
 		d.setTransformation(new Transformation(this.pose));
 		this.display = Fx.spawn(level, d, pos, viewRange);
 		entities.add(d);
 	}
 
+	private static ItemStack stack(String model, int color) {
+		ItemStack stack = new ItemStack(Items.PAPER);
+		stack.set(DataComponents.ITEM_MODEL, Arcanum.id("fx/" + model));
+		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(color & 0xFFFFFF)));
+		return stack;
+	}
+
 	// ---------- Commandes ----------
+
+	/** Nouvelle teinte (RGB), envoyée tout de suite (ex. boule de feu qui refroidit : blanc → orange → rouge → gris). */
+	public FxModel color(int rgb) {
+		display.setItemStack(stack(model, rgb));
+		return this;
+	}
+
+	/** Luminosité forcée (0 à 15) ; 15 = pleine lumière (par défaut). Plus bas : fumée qui ne brille plus la nuit. */
+	public FxModel brightness(int light) {
+		int l = Math.max(0, Math.min(15, light));
+		display.setBrightnessOverride(new net.minecraft.util.Brightness(l, l));
+		return this;
+	}
 
 	/** Nouvelle position de l'origine. */
 	public FxModel moveTo(Vec3 pos) {
