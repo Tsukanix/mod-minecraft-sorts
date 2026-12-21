@@ -6,6 +6,9 @@
 	"description": "Tests GameTest d'Arcanum. Chargé seulement par gradlew runGameTest, jamais livré aux joueurs.",
 	"environment": "*",
 	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.tsukanix.arcanum.client.BlastLab"
+		],
 		"fabric-gametest": [
 			"com.tsukanix.arcanum.spell.EngineGameTests",
 			"com.tsukanix.arcanum.spell.SpellSmokeGameTests",

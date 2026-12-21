@@ -49,3 +49,6 @@ desktop.ini
 # Python
 __pycache__/
 *.pyc
+
+# Journaux locaux
+logs/

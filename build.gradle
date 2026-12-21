@@ -29,7 +29,7 @@ fabricApi {
 		createSourceSet = true
 		modId = "arcanum-gametest"
 		enableGameTests = true
-		enableClientGameTests = false
+		enableClientGameTests = true // `gradlew runClientGameTest` : vrai client, captures du champignon (src/gametest, jamais livré)
 	}
 }
 
