@@ -35,13 +35,20 @@ public final class ArcanumConfig {
 	private static final Map<String, String> DEFAULTS = new LinkedHashMap<>();
 
 	static {
+		DEFAULTS.put("singularity.music", "true");
+		DEFAULTS.put("singularity.escape", "true");
+		DEFAULTS.put("singularity.terrain", "true");
+		DEFAULTS.put("singularity.fx", "2");
 		DEFAULTS.put("damageMultiplier", Float.toString(SpellDamage.DEFAULT_MULTIPLIER));
 		DEFAULTS.put("terrain", "true");
 		DEFAULTS.put("thunderDragon.damage", "18");
 		DEFAULTS.put("spectralColossus.breathDamage", "6");
 		DEFAULTS.put("spectralColossus.slashDamage", "20");
 		DEFAULTS.put("titanDrill.damage", "40");
+		DEFAULTS.put("titanDrill.music", "true");
+		DEFAULTS.put("titanDrill.fx", "2");
 		DEFAULTS.put("titanDrill.terrain", "true");
+		DEFAULTS.put("city.pregenerate", "true");
 		DEFAULTS.put("stolenMoon.damage", "40");
 		DEFAULTS.put("stolenMoon.pillarDamage", "24");
 		DEFAULTS.put("stolenMoon.terrain", "true");
@@ -84,6 +91,11 @@ public final class ArcanumConfig {
 		SpellDamage.setMultiplier(number("damageMultiplier"));
 	}
 
+	public static boolean singularityMusic() { return flag("singularity.music"); }
+	public static boolean singularityEscape() { return flag("singularity.escape"); }
+	public static boolean singularityTerrain() { return terrain() && flag("singularity.terrain"); }
+	public static int singularityFx() { return Math.clamp((int) number("singularity.fx"), 1, 3); }
+
 	/** Vague 9 : vue dégagée pendant la charge (voir SpellViewGuard). */
 	public static boolean clearAim() {
 		return flag("fx.clearAim");
@@ -118,6 +130,20 @@ public final class ArcanumConfig {
 
 	public static float titanDrillDamage() {
 		return number("titanDrill.damage");
+	}
+
+	public static boolean titanDrillMusic() {
+		return flag("titanDrill.music");
+	}
+
+	/** Densité côté serveur, de 1 (réduite) à 3 (haute). */
+	public static int drillFx() {
+		return Math.clamp((int) number("titanDrill.fx"), 1, 3);
+	}
+
+	/** Royaume médiéval : générer toute la métropole pendant l'écran de chargement d'un monde neuf. */
+	public static boolean cityPregenerate() {
+		return flag("city.pregenerate");
 	}
 
 	public static boolean titanDrillTerrain() {

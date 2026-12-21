@@ -104,6 +104,127 @@ public class SpellSmokeGameTests {
 		run(helper, "void_maw", -1, 90);
 	}
 
+	// Lot à part : les trous noirs de 32 blocs des tests voisins faussaient le résultat.
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_1")
+	public void singularityFloor(GameTestHelper helper) {
+		var start = helper.absolutePos(new net.minecraft.core.BlockPos(4, 0, 4));
+		var edge = helper.absolutePos(new net.minecraft.core.BlockPos(0, 0, 0));
+		scripted(helper, "singularity", 20, 90, LINGER, (player, t) -> {
+			if (t == 19) helper.assertFalse(helper.getLevel().getBlockState(edge).isAir(), "Sol arraché pendant la visée");
+			if (t == 22) player.snapTo(helper.absoluteVec(new Vec3(7.5, 1, 7.5)));
+			if (t == 300) {
+				helper.assertTrue(SpellCaster.isActive(player), "Fin prématurée");
+				helper.assertFalse(helper.getLevel().getBlockState(start).isAir(), "Appui de départ perdu");
+				helper.assertTrue(helper.getLevel().getBlockState(edge).isAir(), "Aucune destruction hors appui");
+			}
+		});
+	}
+
+	// Lot à part : les trous noirs de 32 blocs des tests voisins faussaient le résultat.
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_2")
+	public void singularityCancel(GameTestHelper helper) {
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(5.5, 1, 4.5));
+		pig.setNoAi(true);
+		float initial = pig.getHealth();
+		scripted(helper, "singularity", 20, 90, LINGER, (player, t) -> {
+			if (t == 23) {
+				helper.assertTrue(SpellCaster.isActive(player), "Trou absent");
+				helper.assertTrue(pig.getDeltaMovement().y > 0, "Aspiration absente");
+				SpellCaster.active(player).cancel();
+			}
+			if (t == 25) {
+				helper.assertFalse(SpellCaster.isActive(player), "Annulation ignorée");
+				helper.assertTrue(pig.isAlive() && pig.getHealth() == initial, "Onde de choc pendant l’annulation");
+				pig.discard();
+			}
+		});
+	}
+
+	// Lot à part : les trous noirs de 32 blocs des tests voisins faussaient le résultat.
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_3")
+	public void singularityEscape(GameTestHelper helper) {
+		jumpLane(helper, false);
+	}
+
+	// Lot à part : les trous noirs de 32 blocs des tests voisins faussaient le résultat.
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_4")
+	public void singularityCeiling(GameTestHelper helper) {
+		jumpLane(helper, true);
+	}
+
+	private static void jumpLane(GameTestHelper helper, boolean roof) {
+		// Le gabarit du test est entouré de barrières. Même piste au-dessus dans les deux cas.
+		var level = helper.getLevel();
+		var floor = helper.absolutePos(new net.minecraft.core.BlockPos(4, 18, 7));
+		var lane = net.minecraft.core.BlockPos.betweenClosed(floor.offset(-1, 0, -7), floor.offset(1, 0, 0));
+		for (var pos : lane) {
+			level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+			if (roof) level.setBlockAndUpdate(pos.above(3), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		}
+		scripted(helper, "singularity", 20, 0, LINGER, (player, t) -> {
+			if (t == 19) {
+				player.snapTo(Vec3.atBottomCenterOf(floor.above()));
+				player.setDeltaMovement(Vec3.ZERO);
+				player.getAbilities().flying = false;
+				player.setOnGround(true);
+				// Mesurer immédiatement, avant toute impulsion d’un sort voisin.
+				SpellCaster.release(player, false);
+				Vec3 kick = player.getDeltaMovement();
+				SpellCaster.active(player).cancel();
+				for (var pos : lane) {
+					level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+					if (roof) level.setBlockAndUpdate(pos.above(3), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+				}
+				if (roof) helper.assertTrue(kick.y < 0.1, "Saut sous plafond " + kick);
+				else helper.assertTrue(kick.y > 1 && kick.z < -0.5, "Pas de recul en terrain dégagé " + kick);
+			}
+		});
+	}
+
+	// Lot à part : les trous noirs de 32 blocs des tests voisins faussaient le résultat.
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_5")
+	public void singularityOrbit(GameTestHelper helper) {
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(5.5, 1, 4.5));
+		pig.setNoAi(true);
+		scripted(helper, "singularity", 20, 90, LINGER, (player, t) -> {
+			if (t == 20) {
+				pig.snapTo(player.position().add(5, 16 - pig.getBbHeight() / 2, 0));
+				pig.setDeltaMovement(Vec3.ZERO);
+			}
+			if (t >= 22 && t <= 32) {
+				Vec3 v = pig.getDeltaMovement();
+				helper.assertTrue(v.lengthSqr() <= 2.16 * 2.16, "Orbite instable " + v);
+				if (t == 22) helper.assertTrue(v.z > 0.1 && v.y > 0, "Tangente inclinée absente " + v);
+			}
+			if (t == 32) {
+				pig.discard();
+				SpellCaster.active(player).cancel();
+			}
+		});
+	}
+
+	/** 21 déc. 2026 : le lanceur est épargné 5 s, puis aspiré lui aussi, sans jamais perdre de vie ; il redescend doucement. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_6")
+	public void singularityTakesCaster(GameTestHelper helper) {
+		// Le faux joueur n'a pas de physique côté serveur : on regarde l'élan que le trou lui impose à chaque tick.
+		float[] health = {0};
+		Vec3[] last = {Vec3.ZERO};
+		scripted(helper, "singularity", 20, 90, LINGER, (player, t) -> {
+			if (t == 20) health[0] = player.getHealth();
+			if (t == 104 || t == 199) last[0] = player.getDeltaMovement();
+			if (t == 105) helper.assertTrue(player.getDeltaMovement().equals(last[0]), "Lanceur aspiré avant 5 s");
+			if (t == 200) {
+				helper.assertFalse(player.getDeltaMovement().equals(last[0]), "Lanceur pas aspiré après 5 s");
+				helper.assertTrue(player.getDeltaMovement().y > 0, "Pas attiré vers le trou " + player.getDeltaMovement());
+				helper.assertTrue(player.getHealth() >= health[0], "Le lanceur a pris des dégâts : " + player.getHealth());
+				SpellCaster.active(player).cancel();
+			}
+			if (t == 202) {
+				helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "Chute non protégée");
+				helper.assertTrue(player.getHealth() >= health[0], "Dégâts à la fin : " + player.getHealth());
+			}
+		});
+	}
 	/** Vague 12 : deux fois plus gros (sphère de 32 blocs, aspiration à 52) : à part, comme la tornade. */
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void singularity(GameTestHelper helper) {
@@ -511,6 +632,42 @@ public class SpellSmokeGameTests {
 			}
 		});
 	}
+	/** Une charge complète doit réellement lancer la perceuse, même si le faux client ne simule pas le saut. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void titanDrillFires(GameTestHelper helper) {
+		scripted(helper, "titan_drill", 5, 90, LINGER, (player, tick) -> {
+			if (tick == 69) {
+				helper.assertTrue(SpellCaster.isActive(player), "Tir annulé en terrain dégagé");
+				helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,
+					player.getBoundingBox().inflate(34)).stream().anyMatch(d ->
+					Arcanum.id("fx/mecha_drill").equals(d.getSlot(0).get().get(net.minecraft.core.component.DataComponents.ITEM_MODEL))),
+					"Foreuse géante absente après le saut");
+			}
+		});
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void titanDrillCeiling(GameTestHelper helper) {
+		for (int z = 0; z < 8; z++) for (int x = 0; x < 8; x++)
+			helper.setBlock(x, 3, z, net.minecraft.world.level.block.Blocks.STONE);
+		scripted(helper, "titan_drill", 5, 90, LINGER, (player, tick) -> {
+			if (tick == 60) helper.assertFalse(SpellCaster.isActive(player), "Tir sous plafond dangereux");
+		});
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void titanDrillCancel(GameTestHelper helper) {
+		scripted(helper, "titan_drill", 90, 90, LINGER, (player, tick) -> {
+			if (tick == 70) {
+				helper.assertTrue(SpellCaster.isActive(player), "Aucun tir à interrompre");
+				SpellCaster.release(player, true);
+				helper.assertFalse(SpellCaster.isActive(player), "Foreuse toujours active");
+			}
+			if (tick == 88) helper.assertTrue(Fx.entityCount(player.getUUID()) == 0, "Effets résiduels après annulation");
+		});
+	}
+
+
 	/** Des blocs qui tombent (lancés par un sort) près du test ? */
 	private static boolean blocksInFlight(GameTestHelper helper) {
 		Vec3 c = helper.absoluteVec(new Vec3(4, 1, 4));

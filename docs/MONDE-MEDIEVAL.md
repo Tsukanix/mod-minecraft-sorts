@@ -32,3 +32,22 @@ Sans le pack, le monde est un monde normal. Trouver une cité : `/locate structu
   `python3 tools/medieval/generer_cite.py --vanilla <mcmeta 26.4-data> --blocs <mcmeta 26.4-summary>/blocks/data.json`.
 - `world/MedievalRealm.java` enregistre le pack intégré (désactivé par défaut).
 - Test : `MedievalRealmGameTests` pose une cité entière dans le monde de test et compte villageois et golems.
+
+## Optimisation (21 décembre 2026)
+
+La métropole est faite de **341 petits quartiers** (jigsaw de profondeur 5, rayon 40 blocs) posés tous les 5 tronçons dans un disque de 52 tronçons autour de l'origine, au lieu de 37 gros quartiers. Création du monde beaucoup plus fluide : voir `docs/PROMPT-OPTIMISATION-CITE.md` §0 pour les mesures.
+
+**Prégénération :** à la création d'un monde avec le pack, toute la métropole (~9 800 tronçons) est générée sous l'écran de chargement, une seule fois. La création est plus longue, le jeu est fluide ensuite. Couper avec `city.pregenerate=false` dans `config/arcanum.properties`.
+
+## Îlots et moins de villageois (21 décembre 2026)
+
+Demande de Tsukanix : de plus gros bâtiments et moins de villageois, le monde ramant encore à la création.
+- **Six îlots** de 3 ou 4 maisons accolées (17 à 29 blocs de façade) : `ilot_rangee`, `ilot_bourgeois`,
+  `ilot_marchand`, `ilot_artisans`, `ilot_grand_hotel`, `ilot_savants`. Ils sont prioritaires dans `houses.json` ; les
+  maisons seules (poids 1) bouchent les trous. Une seule porte de rue et un villageois au plus par îlot.
+- **Villageois** : aucun dans les maisons seules ni les rues (sauf grande maison et taverne : 1) ; places : 1 sur 4 ;
+  un golem par place, plus aucun aux portes ; chats divisés par deux.
+- Mesure (`CityGenBench`, 341 quartiers) : **créatures 9 378 → 1 349 (−86 %)**, pièces 23 228 → 12 657 (−46 %),
+  surface bâtie identique, assemblage 13,3 s → 11,4 s.
+- Reproduire après `generer_cite.py` : `tools/medieval/optimiser_cite.ps1` (s'appuie sur `tools/medieval/NbtTool.java`,
+  lancé avec `java NbtTool.java`, sans dépendance).

@@ -11,6 +11,11 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import com.tsukanix.arcanum.fx.SpellMusic;
+import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.spell.EndReason;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.ArcanumConfig;
 import com.tsukanix.arcanum.fx.FxModel;
@@ -60,7 +65,8 @@ public class TitanDrillSpell extends Spell {
 	static final int SUMMON = 15;
 	static final int RAISE = SUMMON;
 	static final int SPIN = RAISE + 20;
-	static final int LAUNCH = SPIN + 20;
+	static final int LAUNCH = SPIN + 20; // impulsion du lanceur
+	static final int FIRE = LAUNCH + 9;
 	/** Perceuse géante : rayon (celui du cratère du Soleil volé), début de l'entonnoir et fin du tunnel (blocs depuis le poignet). */
 	static final double BORE_RADIUS = StolenSunSpell.CRATER_RADIUS;
 	static final double BORE_START = 6;
@@ -125,6 +131,10 @@ public class TitanDrillSpell extends Spell {
 		double tip;
 		double length;
 		double radius;
+		final SpellMusic.DrillScore score = new SpellMusic.DrillScore();
+		Vec3 pad, depart;
+		int guard;
+		double speed = 0.24;
 		boolean finished;
 		final Set<UUID> hit = new HashSet<>();
 		final List<MagicCircle> rings = new ArrayList<>();
@@ -141,6 +151,7 @@ public class TitanDrillSpell extends Spell {
 		ctx.fx().allowUpTo(128);
 		State s = new State();
 		ctx.setState(s);
+		s.score.start(level, caster);
 		s.yaw = (float) -Math.toRadians(caster.getYRot());
 		s.pitch = (float) Math.toRadians(Math.clamp(caster.getXRot(), -MAX_PITCH, MAX_PITCH));
 		float yr = (float) Math.toRadians(caster.getYRot());
@@ -230,6 +241,7 @@ public class TitanDrillSpell extends Spell {
 			ctx.end();
 			return;
 		}
+		guardJump(ctx.caster(), s);
 		int t = ++s.t;
 		s.spin += s.spinRate;
 		switch (s.phase) {
@@ -240,7 +252,16 @@ public class TitanDrillSpell extends Spell {
 					tickRaise(ctx, s, t - RAISE);
 				} else if (t < LAUNCH) {
 					tickSpin(ctx, s, t - SPIN);
+				} else if (t == LAUNCH) {
+					eject(ctx, s);
+				} else if (t < FIRE) {
+					pose(s, 1);
+					helix(ctx, s, 1.95F);
 				} else {
+					if (s.pad == null || !padSafe(ctx.caster(), s.pad) || !clear(ctx.caster().position(), s.wrist0, s.dir)) {
+						abortJump(ctx);
+						return;
+					}
 					s.phase = Phase.DRIVE;
 					s.k = 0;
 					launch(ctx, s);
@@ -248,7 +269,8 @@ public class TitanDrillSpell extends Spell {
 			}
 			case DRIVE -> {
 				tickDrive(ctx, s, s.k++);
-				if (s.finished || s.k > MAX_DRIVE_TICKS) {
+				if (s.k > MAX_DRIVE_TICKS && !s.finished) { ctx.end(); return; }
+				if (s.finished) {
 					s.phase = Phase.POSE;
 					s.k = 0;
 				}
@@ -324,25 +346,130 @@ public class TitanDrillSpell extends Spell {
 		}
 	}
 
+	/** Le saut ne déplace ni le poignet de référence ni la direction du tir. */
+	private static void eject(SpellContext ctx, State s) {
+		ServerPlayer p = ctx.caster();
+		Vec3 back = new Vec3(-s.dir.x, 0, -s.dir.z).normalize();
+		for (double rise : new double[] {1.52, 1.07, 0.69, 0.42}) {
+			for (double speed : new double[] {0.54, 0.34, 0.18}) {
+				Vec3 kick = back.scale(speed).add(0, rise, 0);
+				Vec3 pad = landing(p, s.wrist0, s.dir, kick);
+				if (pad == null || p.isPassenger() || p.isFallFlying() || p.isInWater() || p.isInLava()) continue;
+				s.pad = pad;
+				s.depart = p.position();
+				s.guard = 46;
+				p.fallDistance = 0;
+				p.setDeltaMovement(kick);
+				p.connection.send(new ClientboundSetEntityMotionPacket(p));
+				SpellFx.sound(ctx.level(), p.position(), "entity.firework_rocket.launch", 0.85F, 1.25F);
+				ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.SPIRAL_ENERGY, GREEN, 1.4F),
+					p.getX(), p.getY(), p.getZ(), 24, 0.42, 0.14, 0.42, 0.16);
+				return;
+			}
+		}
+		abortJump(ctx);
+	}
+
+	private static void abortJump(SpellContext ctx) {
+		ServerPlayer p = ctx.caster();
+		if (!Mana.creative(p) && !Mana.get(p).infinite()) Mana.refund(p, STATS.manaMin());
+		p.sendSystemMessage(Component.translatable("message.arcanum.drill_clearance"), true);
+		ctx.cancel();
+	}
+
+	/** Marge autour du joueur et de ses appuis, y compris aux extrémités du tunnel. */
+	static boolean clear(Vec3 foot, Vec3 origin, Vec3 dir) {
+		Vec3 rel = foot.add(0, 0.5, 0).subtract(origin);
+		double u = rel.dot(dir);
+		if (u < BORE_START - 2 || u > BORE_END + 2) return true;
+		double r = boreRadius(Math.clamp(u + 2, BORE_START, BORE_END)) + 2;
+		return rel.lengthSqr() - u * u > r * r;
+	}
+
+	private static boolean open(ServerPlayer p, AABB space) {
+		ServerLevel level = p.level();
+		if (!level.getWorldBorder().isWithinBounds(space)) return false;
+		for (BlockPos q : BlockPos.betweenClosed(BlockPos.containing(space.minX, space.minY, space.minZ),
+				BlockPos.containing(space.maxX, space.maxY, space.maxZ))) {
+			if (!level.isInWorldBounds(q) || !level.isLoaded(q)) return false;
+			BlockState b = level.getBlockState(q);
+			if (!b.getFluidState().isEmpty() || b.is(BlockTags.FIRE) || b.is(Blocks.POWDER_SNOW)
+					|| b.is(Blocks.CACTUS) || b.is(Blocks.SWEET_BERRY_BUSH) || b.is(Blocks.COBWEB)) return false;
+		}
+		return level.noCollision(p, space);
+	}
+
+	private static boolean padSafe(ServerPlayer p, Vec3 pad) {
+		ServerLevel level = p.level();
+		if (!open(p, new AABB(pad.x - 0.4, pad.y + 0.01, pad.z - 0.4, pad.x + 0.4, pad.y + 1.9, pad.z + 0.4))) return false;
+		for (double dx : new double[]{-0.39, 0.39}) for (double dz : new double[]{-0.39, 0.39}) {
+			BlockPos q = BlockPos.containing(pad.x + dx, pad.y - 0.05, pad.z + dz);
+			if (!level.isLoaded(q)) return false;
+			BlockState b = level.getBlockState(q);
+			if (!b.isCollisionShapeFullBlock(level, q) || !b.getFluidState().isEmpty()
+					|| b.is(Blocks.MAGMA_BLOCK) || b.is(Blocks.CACTUS) || b.is(Blocks.SLIME_BLOCK)
+					|| b.getBlock() instanceof net.minecraft.world.level.block.FallingBlock) return false;
+		}
+		return true;
+	}
+
+	/** Simulation prudente sans entrée clavier. Vérifie chaque volume balayé et un sol plein au retour. */
+	static Vec3 landing(ServerPlayer p, Vec3 origin, Vec3 axis, Vec3 kick) {
+		Vec3 from = p.position(), at = from, v = kick;
+		if (!clear(from, origin, axis)) return null;
+		for (int i = 0; i < 43; i++) {
+			Vec3 next = at.add(v);
+			boolean down = v.y < 0 && next.y <= Math.ceil(from.y - 0.001);
+			if (down) next = new Vec3(next.x, Math.ceil(from.y - 0.001), next.z);
+			AABB box = p.getBoundingBox().move(at.subtract(from)).expandTowards(next.subtract(at)).deflate(0.001);
+			if (!clear(next, origin, axis) || !open(p, box)) return null;
+			if (down) return padSafe(p, next) ? next : null;
+			at = next;
+			double drag = i == 0 && p.onGround() ? 0.546 : 0.91;
+			v = new Vec3(v.x * drag, (v.y - 0.08) * 0.98, v.z * drag);
+		}
+		return null;
+	}
+
+	private static void guardJump(ServerPlayer p, State s) {
+		if (s.guard <= 0) return;
+		s.guard--;
+		if (p.getY() < s.depart.y - 1.5 || p.distanceToSqr(s.depart) > 400 || p.isFallFlying() || p.isPassenger()) {
+			s.guard = 0;
+			return;
+		}
+		p.fallDistance = 0;
+		if (p.onGround() && s.t > LAUNCH + 3) s.guard = 0;
+	}
+
+	@Override
+	public void onEnd(SpellContext ctx, EndReason reason) {
+		State s = ctx.state();
+		if (s == null) return;
+		if (s.bore != null) s.bore.cancelled = true;
+		if (!s.finished || reason != EndReason.RELEASED) s.score.stop(ctx.level());
+		ctx.setState(null);
+	}
+
 	/** Lancement : la perceuse quitte le bras et devient la perceuse géante ; le creusement commence. */
 	private static void launch(SpellContext ctx, State s) {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 		s.lean = 0.25F;
 		pose(s, 2);
-		s.length = drillLength(s);
+		s.length = BORE_START - 1.5;
 		s.radius = MODEL_RADIUS * BODY_SCALE * s.drillScale;
-		s.tip = s.length;
+		s.tip = BORE_START;
+		s.score.change(level, SpellMusic.DRILL_DRIVE);
 		if (s.drill != null) {
 			s.drill.close(3);
 		}
 		s.giant = ctx.fx().model("mecha_drill", giantCenter(s), giantMatrix(s), 0xFFFFFF, 8F);
 		if (s.giant != null) {
-			s.giant.everyTick().glow(GREEN);
+			s.giant.everyTick(); // Le relief reste lisible sans contour à travers les murs.
 		}
 		if (ArcanumConfig.titanDrillTerrain()) {
 			s.bore = new Bore(caster, s.wrist0, s.dir);
-			BulkEdits.submit(s.bore);
 		}
 		ScreenFx.flash(level, s.mecha, 48, 0.5F, GREEN);
 		ScreenFx.speed(level, caster.position(), 8, 1F, PALE, 20);
@@ -360,38 +487,58 @@ public class TitanDrillSpell extends Spell {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 		RandomSource r = level.getRandom();
-		double front = s.bore == null ? BORE_END : s.bore.front();
-		double want = Math.min(BORE_END, Math.max(s.length, front + 6));
-		s.tip = Math.min(want, s.tip + DRIVE_SPEED);
-		// Longueur et rayon : un cône à 45°, limité par la place devant le mecha et par le rayon final.
-		s.length = Math.max(drillLength(s), Math.min(BORE_RADIUS, s.tip - 1.5));
-		s.radius = Math.max(MODEL_RADIUS * BODY_SCALE * s.drillScale, s.length);
-		s.spinRate = 0.9F;
+		if ((s.bore != null && s.bore.cancelled) || !clear(caster.position(), s.wrist0, s.dir)) {
+			ctx.end();
+			return;
+		}
+		int quality = ArcanumConfig.drillFx();
+		// Une seule tranche en vol. La vitesse dépend de la résistance mesurée au passage précédent.
+		double factor = s.bore == null ? 1 : 1 / (1 + 0.07 * Math.min(9, s.bore.resistance));
+		s.speed += 0.23 * (DRIVE_SPEED * factor - s.speed);
+		if (s.bore == null) {
+			s.tip = Math.min(BORE_END, s.tip + s.speed);
+		} else {
+			s.tip = s.bore.front();
+			if (!s.bore.busy && !s.bore.done()) s.bore.request(Math.min(BORE_END, s.tip + s.speed));
+		}
+		// Le mandrin reste dans la section disponible au niveau de la base, loin du joueur.
+		s.length = Math.min(BORE_RADIUS, Math.max(4.5, (s.tip - BORE_START) * 0.49));
+		s.radius = Math.max(1.5, boreRadius(s.tip - s.length));
+		s.spinRate = (float) (0.74 + 0.29 * factor);
 		if (s.giant != null && !s.giant.isClosing()) {
 			s.giant.moveTo(giantCenter(s)).interpolation(1).pose(giantMatrix(s));
 		}
-		pose(s, 2);
+		if (k % 3 == 0) {
+			s.lean = 0.25F * (float) Math.exp(-k * 0.11);
+			pose(s, 3);
+		}
 
 		Vec3 tip = s.wrist0.add(s.dir.scale(s.tip));
 		Vec3 base = s.wrist0.add(s.dir.scale(s.tip - s.length));
-		// Front : poussière, éclats, étincelles sur le pourtour de la perceuse, visibles de loin.
-		for (int i = 0; i < 6; i++) {
-			double f = r.nextDouble();
-			Vec3 p = ring(s, base.lerp(tip, f), s.radius * (1 - f) * (0.85 + r.nextDouble() * 0.2), r.nextDouble() * Math.PI * 2);
-			BlockState debris = s.bore != null && s.bore.lastState != null ? s.bore.lastState : null;
-			if (debris != null) {
-				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, debris), true, true, p.x, p.y, p.z, 20, 1.5, 1.5, 1.5, 0.3);
+		if (s.bore != null && s.bore.contact != null) {
+			Vec3 point = s.bore.contact;
+			BlockState material = s.bore.lastState;
+			s.bore.contact = null;
+			Vec3 radial = point.subtract(s.wrist0);
+			Vec3 tangent = s.dir.cross(radial).normalize();
+			Vec3 out = tangent.scale(0.37).subtract(s.dir.scale(0.46)).add(0, 0.17, 0);
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, material), point.x, point.y, point.z,
+				4 * quality, 0.4, 0.35, 0.4, 0.2);
+			if (material.getBlock().defaultDestroyTime() >= 1.4F)
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.DRILL_SPARK, 0xFFAB40, 1.6F),
+					point.x, point.y, point.z, 3 * quality, 0.28, 0.25, 0.28, 0.37);
+			if (quality > 1 && k % (quality == 3 ? 2 : 4) == 0 && level.isLoaded(BlockPos.containing(point.add(out.scale(9))))) {
+				ctx.fx().debrisThrown(material, point, out, 10, 0.48F);
 			}
-			level.sendParticles(ArcanumParticles.of(ArcanumParticles.DRILL_SPARK, 0xFFFFFF, 3F), true, true, p.x, p.y, p.z, 8, 1, 1, 1, 0.8);
+			if (k % 4 == 0) SpellFx.sound(level, point, "block.stone.break", 1.5F, 0.72F);
 		}
-		SpellStage.far(level, SoftParticles.CLOUD, tip, 30, s.radius * 0.3, 0.3);
-		SpellStage.far(level, ArcanumParticles.of(ArcanumParticles.SPIRAL_ENERGY, 0xFFFFFF, 4F), base.lerp(tip, 0.3), 24, s.radius * 0.4,
-			0.2);
-		if (k % 4 == 0) {
-			SpellStage.far(level, SoftParticles.EXPLOSION_EMITTER, tip, 2, s.radius * 0.3, 0);
+		if (k % (4 - quality) == 0) {
+			SpellStage.far(level, SoftParticles.CLOUD, tip, 4 * quality, s.radius * 0.3, 0.24);
+			SpellStage.far(level, ArcanumParticles.of(ArcanumParticles.SPIRAL_ENERGY, 0xFFFFFF, 3F),
+				base.lerp(tip, 0.3), 4 * quality, s.radius * 0.43, 0.17);
 		}
 		// Anneaux d'onde de choc autour de la base, qui s'élargissent puis se referment.
-		if (k % 5 == 0) {
+		if (k % (11 - 2 * quality) == 0) {
 			MagicCircle ring = ctx.fx().circle("titan_drill", base, s.dir, (float) Math.max(1.5, s.radius * 0.9), GREEN);
 			if (ring != null) {
 				ring.setSpin(18F).flash();
@@ -412,7 +559,6 @@ public class TitanDrillSpell extends Spell {
 		}
 		if (k % 3 == 0) {
 			SpellFx.sound(level, s.mecha, "block.grindstone.use", 1.5F, 0.5F + r.nextFloat() * 0.3F);
-			SpellFx.sound(level, tip, "block.stone.break", 3.0F, 0.4F);
 		}
 		strike(ctx, s);
 
@@ -420,6 +566,7 @@ public class TitanDrillSpell extends Spell {
 		if (carved && s.tip >= BORE_END - 0.01) {
 			finale(ctx, s, tip);
 			s.finished = true;
+			s.score.change(level, SpellMusic.DRILL_END);
 		}
 	}
 
@@ -443,13 +590,6 @@ public class TitanDrillSpell extends Spell {
 		if (s.bore != null) {
 			Arcanum.LOGGER.info("Foreuse titan : {} blocs creusés en {} ticks", s.bore.writer.changed(), s.k);
 		}
-	}
-
-	/** Point à {@code radius} de l'axe autour de {@code at}, à l'angle {@code a}. */
-	private static Vec3 ring(State s, Vec3 at, double radius, double a) {
-		Vec3 u = Math.abs(s.dir.y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(-s.dir.z, 0, s.dir.x).normalize();
-		Vec3 w = s.dir.cross(u).normalize();
-		return at.add(u.scale(Math.cos(a) * radius)).add(w.scale(Math.sin(a) * radius));
 	}
 
 	/** Centre du modèle de la perceuse géante (le centre du modèle est au milieu de la perceuse). */
@@ -514,13 +654,13 @@ public class TitanDrillSpell extends Spell {
 		float dmg = ArcanumConfig.titanDrillDamage();
 		Vec3 a = s.wrist0.add(s.dir.scale(Math.max(0, s.tip - s.length)));
 		Vec3 b = s.wrist0.add(s.dir.scale(s.tip));
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(s.radius + 2),
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(Math.max(s.radius, boreRadius(s.tip)) + 2),
 				e -> ctx.canAffect(e) && !s.hit.contains(e.getUUID()))) {
 			Vec3 c = e.getBoundingBox().getCenter();
 			Vec3 rel = c.subtract(s.wrist0);
 			double u = rel.dot(s.dir);
 			double lim = boreRadius(u);
-			if (u > s.tip + 2 || lim < 0 || rel.subtract(s.dir.scale(u)).length() > lim + e.getBbWidth() / 2) {
+			if (u > s.tip || lim < 0 || rel.subtract(s.dir.scale(u)).length() > lim + e.getBbWidth() / 2) {
 				continue;
 			}
 			s.hit.add(e.getUUID());
@@ -541,6 +681,7 @@ public class TitanDrillSpell extends Spell {
 		private static final double HALF_DIAGONAL = 8 * Math.sqrt(3);
 		final BulkEdits.Writer writer;
 		private final ServerLevel level;
+		private final ServerPlayer owner;
 		private final Vec3 origin;
 		private final Vec3 dir;
 		private final long[] sections;
@@ -551,6 +692,7 @@ public class TitanDrillSpell extends Spell {
 		BlockState lastState;
 
 		Bore(ServerPlayer caster, Vec3 origin, Vec3 dir) {
+			this.owner = caster;
 			this.writer = new BulkEdits.Writer(caster);
 			this.level = caster.level();
 			this.origin = origin;
@@ -584,48 +726,61 @@ public class TitanDrillSpell extends Spell {
 			}
 		}
 
-		/** Jusqu'où (blocs le long de l'axe) le trou est sûrement creusé. */
-		double front() {
-			return index >= sections.length ? BORE_END : Math.max(0, minU[index]);
-		}
+		// Une tâche ne traite qu'une tranche de la course. Le serveur ne peut pas excaver la suivante
+		// tant que le sort n'a pas lu le front et mis à jour la position de la pointe.
+		boolean busy, cancelled;
+		private double completed = BORE_START, target = BORE_START;
+		private int first;
+		private boolean initial = true;
+		private double resistance, hardness;
+		private int materialCount;
+		private Vec3 contact;
 
-		boolean done() {
-			return index >= sections.length;
+		double front() { return completed; }
+		boolean done() { return completed >= BORE_END; }
+
+		void request(double limit) {
+			if (cancelled || busy || limit <= completed) return;
+			target = Math.min(limit, BORE_END);
+			while (first < sections.length && minU[first] + 2 * HALF_DIAGONAL < completed) first++;
+			index = first;
+			layer = 15;
+			materialCount = 0;
+			hardness = 0;
+			busy = true;
+			BulkEdits.submit(this);
 		}
 
 		@Override
 		public boolean step(long deadline) {
-			while (index < sections.length) {
+			if (cancelled || !owner.isAlive() || owner.isRemoved() || owner.level() != level
+					|| !clear(owner.position(), origin, dir) || !ArcanumConfig.titanDrillTerrain()) {
+				cancelled = true;
+				busy = false;
+				return true;
+			}
+			while (index < sections.length && minU[index] <= target) {
 				long key = sections[index];
-				int sx = SectionPos.x(key);
-				int sy = SectionPos.y(key);
-				int sz = SectionPos.z(key);
-				LevelChunkSection section = null;
-				if (writer.allowed(sx * 16 + 8, sz * 16 + 8)) {
-					LevelChunk chunk = level.getChunkSource().getChunkNow(sx, sz);
-					int si = level.getSectionIndexFromSectionY(sy);
-					if (chunk != null && si >= 0 && si < chunk.getSections().length) {
-						section = chunk.getSection(si);
-						if (section.hasOnlyAir()) {
-							section = null;
-						}
-					}
-				}
-				if (section != null) {
-					while (layer >= 0) {
-						carveLayer(section, sx, sy, sz, layer);
-						layer--;
-						if (System.nanoTime() >= deadline) {
-							return false;
+				int sx = SectionPos.x(key), sy = SectionPos.y(key), sz = SectionPos.z(key);
+				int si = level.getSectionIndexFromSectionY(sy);
+				LevelChunk chunk = level.getChunkSource().getChunkNow(sx, sz);
+				if (chunk != null && si >= 0 && si < chunk.getSections().length && writer.allowed(sx * 16 + 8, sz * 16 + 8)) {
+					LevelChunkSection section = chunk.getSection(si);
+					if (!section.hasOnlyAir()) {
+						while (layer >= 0) {
+							carveLayer(section, sx, sy, sz, layer--);
+							if (System.nanoTime() >= deadline) return false;
 						}
 					}
 				}
 				index++;
 				layer = 15;
-				if (System.nanoTime() >= deadline) {
-					return index >= sections.length;
-				}
+				if (System.nanoTime() >= deadline) return false;
 			}
+			completed = target;
+			resistance = materialCount == 0 ? 0 : hardness / materialCount;
+			initial = false;
+			busy = false;
 			return true;
 		}
 
@@ -636,10 +791,15 @@ public class TitanDrillSpell extends Spell {
 			for (int lz = 0; lz < 16; lz++) {
 				int z = sz * 16 + lz;
 				double rz = z + 0.5 - origin.z;
+				double rowU = ry * dir.y + rz * dir.z;
+				double middle = rowU + (sx * 16 + 8 - origin.x) * dir.x;
+				double half = 7.5001 * Math.abs(dir.x);
+				if (middle + half < completed || middle - half > target) continue;
 				for (int lx = 0; lx < 16; lx++) {
 					int x = sx * 16 + lx;
 					double rx = x + 0.5 - origin.x;
-					double u = rx * dir.x + ry * dir.y + rz * dir.z;
+					double u = rx * dir.x + rowU;
+					if (u > target || (initial ? u < completed : u <= completed)) continue;
 					double lim = boreRadius(u);
 					if (lim < 0 || rx * rx + ry * ry + rz * rz - u * u > lim * lim) {
 						continue;
@@ -650,7 +810,11 @@ public class TitanDrillSpell extends Spell {
 					}
 					m.set(x, y, z);
 					if (writer.set(m, Blocks.AIR.defaultBlockState())) {
-						lastState = state;
+						hardness += Math.min(9, state.getBlock().defaultDestroyTime());
+						if (level.getRandom().nextInt(++materialCount) == 0) {
+							lastState = state;
+							contact = Vec3.atCenterOf(m);
+						}
 					}
 				}
 			}

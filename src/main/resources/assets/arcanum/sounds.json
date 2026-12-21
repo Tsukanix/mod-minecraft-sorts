@@ -1,4 +1,12 @@
 {
+  "music.singularity.pull": {
+    "subtitle": "subtitles.arcanum.music.singularity",
+    "sounds": [{ "name": "arcanum:music/singularity_pull", "stream": true }]
+  },
+  "music.singularity.collapse": {
+    "subtitle": "subtitles.arcanum.music.singularity",
+    "sounds": [{ "name": "arcanum:music/singularity_collapse", "stream": true }]
+  },
   "music.stolen_sun.rise": {
     "subtitle": "subtitles.arcanum.music.stolen_sun",
     "sounds": [
@@ -31,6 +39,33 @@
     "sounds": [
       {
         "name": "arcanum:music/stolen_moon_fall",
+        "stream": true
+      }
+    ]
+  },
+  "music.titan_drill.rise": {
+    "subtitle": "subtitles.arcanum.music.titan_drill",
+    "sounds": [
+      {
+        "name": "arcanum:music/titan_drill_rise",
+        "stream": true
+      }
+    ]
+  },
+  "music.titan_drill.drive": {
+    "subtitle": "subtitles.arcanum.music.titan_drill",
+    "sounds": [
+      {
+        "name": "arcanum:music/titan_drill_drive",
+        "stream": true
+      }
+    ]
+  },
+  "music.titan_drill.end": {
+    "subtitle": "subtitles.arcanum.music.titan_drill",
+    "sounds": [
+      {
+        "name": "arcanum:music/titan_drill_end",
         "stream": true
       }
     ]

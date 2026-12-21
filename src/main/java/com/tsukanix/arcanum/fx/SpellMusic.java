@@ -28,6 +28,36 @@ import net.minecraft.world.phys.Vec3;
  * (tools/audio/soleil_vole_musique.ps1) : la montée pendant qu'on arrache le soleil, la chute à l'impact.
  */
 public final class SpellMusic {
+	private static final Holder<SoundEvent> PULL = register("music.singularity.pull");
+	private static final Holder<SoundEvent> COLLAPSE = register("music.singularity.collapse");
+
+	/** Seule la dernière musique entendue peut lancer son dénouement. */
+	public static final class HorizonScore {
+		private static final java.util.Map<ServerPlayer, HorizonScore> OWNERS = new java.util.WeakHashMap<>();
+		private Set<UUID> audience = Set.of();
+
+		public void start(ServerLevel level, Vec3 center, ServerPlayer caster) {
+			if (!com.tsukanix.arcanum.ArcanumConfig.singularityMusic()) return;
+			audience = play(level, center, 52, PULL, caster);
+			for (ServerPlayer p : level.players()) {
+				if (audience.contains(p.getUUID())) OWNERS.put(p, this);
+			}
+		}
+
+		public void finish(ServerLevel level, boolean completed) {
+			for (UUID id : audience) {
+				ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+				if (p == null || !OWNERS.remove(p, this)) continue;
+				p.connection.send(new ClientboundStopSoundPacket(PULL.value().location(), SoundSource.RECORDS));
+				if (completed && p.level() == level && p.isAlive()) {
+					p.connection.send(new ClientboundSoundPacket(COLLAPSE, SoundSource.RECORDS,
+						p.getX(), p.getY(), p.getZ(), 1F, 1F, level.getRandom().nextLong()));
+				}
+			}
+			audience = Set.of();
+		}
+	}
+
 	/** Montée : de 0 à 31 s de la piste (31 s, fondu de sortie 0,5 s). */
 	public static final Holder<SoundEvent> STOLEN_SUN_RISE = register("music.stolen_sun.rise");
 	/** Chute : de 38 s à la fin (24,35 s) ; la reprise forte tombe à 0,15 s, le dernier coup à {@link #FALL_FINAL_HIT_TICKS}. */
@@ -41,6 +71,53 @@ public final class SpellMusic {
 	 */
 	public static final Holder<SoundEvent> STOLEN_MOON_RISE = register("music.stolen_moon.rise");
 	public static final Holder<SoundEvent> STOLEN_MOON_FALL = register("music.stolen_moon.fall");
+
+	public static final Holder<SoundEvent> DRILL_RISE = register("music.titan_drill.rise");
+	public static final Holder<SoundEvent> DRILL_DRIVE = register("music.titan_drill.drive");
+	public static final Holder<SoundEvent> DRILL_END = register("music.titan_drill.end");
+
+	/** Un seul lancement musical à la fois par auditeur, même avec deux foreuses simultanées. */
+	public static final class DrillScore {
+		private static final java.util.Map<ServerPlayer, DrillScore> OWNERS = new java.util.WeakHashMap<>();
+		private final Set<UUID> audience = new HashSet<>();
+		private Holder<SoundEvent> track;
+
+		public void start(ServerLevel level, ServerPlayer caster) {
+			if (!com.tsukanix.arcanum.ArcanumConfig.titanDrillMusic()) return;
+			track = DRILL_RISE;
+			for (ServerPlayer p : level.players()) {
+				if (p != caster && p.distanceToSqr(caster) > 48 * 48) continue;
+				p.connection.send(new ClientboundStopSoundPacket(null, SoundSource.MUSIC));
+				stopAll(p);
+				OWNERS.put(p, this);
+				audience.add(p.getUUID());
+				send(p);
+			}
+		}
+
+		private void send(ServerPlayer p) {
+			p.connection.send(new ClientboundSoundPacket(track, SoundSource.RECORDS, p.getX(), p.getY(), p.getZ(),
+				0.73F, 1.0F, p.level().getRandom().nextLong()));
+		}
+
+		public void change(ServerLevel level, Holder<SoundEvent> next) {
+			if (track == null) return;
+			Holder<SoundEvent> old = track;
+			track = next;
+			for (UUID id : audience) {
+				ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+				if (p == null || OWNERS.get(p) != this) continue;
+				p.connection.send(new ClientboundStopSoundPacket(old.value().location(), SoundSource.RECORDS));
+				if (p.level() == level && p.isAlive() && next != null) send(p);
+				else OWNERS.remove(p);
+			}
+		}
+
+		public void stop(ServerLevel level) {
+			change(level, null);
+			audience.clear();
+		}
+	}
 
 	private SpellMusic() {
 	}
@@ -88,9 +165,16 @@ public final class SpellMusic {
 	}
 
 	private static void stopAll(ServerPlayer p) {
+		DrillScore.OWNERS.remove(p);
+		for (var cue : java.util.List.of(DRILL_RISE, DRILL_DRIVE, DRILL_END)) {
+			p.connection.send(new ClientboundStopSoundPacket(cue.value().location(), SoundSource.RECORDS));
+		}
 		p.connection.send(new ClientboundStopSoundPacket(STOLEN_SUN_RISE.value().location(), SoundSource.RECORDS));
 		p.connection.send(new ClientboundStopSoundPacket(STOLEN_SUN_FALL.value().location(), SoundSource.RECORDS));
 		p.connection.send(new ClientboundStopSoundPacket(STOLEN_MOON_RISE.value().location(), SoundSource.RECORDS));
 		p.connection.send(new ClientboundStopSoundPacket(STOLEN_MOON_FALL.value().location(), SoundSource.RECORDS));
+		HorizonScore.OWNERS.remove(p);
+		p.connection.send(new ClientboundStopSoundPacket(PULL.value().location(), SoundSource.RECORDS));
+		p.connection.send(new ClientboundStopSoundPacket(COLLAPSE.value().location(), SoundSource.RECORDS));
 	}
 }

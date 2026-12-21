@@ -27,6 +27,33 @@
         "projection": "rigid"
       },
       "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "arcanum:medieval/streets/crossroad",
+        "processors": "arcanum:medieval_street",
+        "projection": "terrain_matching"
+      },
+      "weight": 8
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "arcanum:medieval/streets/t_junction",
+        "processors": "arcanum:medieval_street",
+        "projection": "terrain_matching"
+      },
+      "weight": 6
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "arcanum:medieval/streets/small_square",
+        "processors": "arcanum:medieval_street",
+        "projection": "terrain_matching"
+      },
+      "weight": 6
     }
   ]
 }

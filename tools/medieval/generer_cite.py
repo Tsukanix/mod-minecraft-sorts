@@ -1069,8 +1069,22 @@ def main():
     print(f"{tot} blocs écrits dans les gabarits")
 
     pools = "worldgen/template_pool/medieval"
+    # La plupart des petits quartiers démarrent sur un carrefour : une place (et ses golems) pour environ 1 quartier sur 5.
+    centres += [
+        element(f"{NS}:medieval/streets/crossroad", 8, "terrain_matching", street_proc),
+        element(f"{NS}:medieval/streets/t_junction", 6, "terrain_matching", street_proc),
+        element(f"{NS}:medieval/streets/small_square", 6, "terrain_matching", street_proc),
+    ]
     ecrire_json(f"data/{NS}/{pools}/centers.json", {"fallback": "minecraft:empty", "elements": centres})
     ecrire_json(f"data/{NS}/{pools}/streets.json", {"fallback": f"{NS}:medieval/terminators", "elements": rues})
+    # Optimisation (21 déc. 2026) : îlots de 3-4 maisons créés ensuite par tools/medieval/optimiser_cite.ps1 (NbtTool.java),
+    # prioritaires ; les maisons seules ne servent plus qu à boucher les trous. Les poids ci-dessous sont ceux du pack.
+    for e in maisons:
+        if e["element"]["location"].split("/")[-1] not in ("grande_maison", "taverne"):
+            e["weight"] = 1
+    for nom, poids in (("ilot_rangee", 6), ("ilot_bourgeois", 6), ("ilot_marchand", 5), ("ilot_artisans", 5),
+                       ("ilot_grand_hotel", 4), ("ilot_savants", 5)):
+        maisons.append(element(f"{NS}:medieval/houses/{nom}", poids, "rigid", house_proc))
     ecrire_json(f"data/{NS}/{pools}/houses.json", {"fallback": "minecraft:empty", "elements": maisons})
     ecrire_json(f"data/{NS}/{pools}/terminators.json", {"fallback": "minecraft:empty", "elements": fins})
 
@@ -1090,9 +1104,11 @@ def main():
     ecrire_json(f"data/{NS}/worldgen/structure/medieval_city.json", {
         "type": "minecraft:jigsaw",
         "biomes": "#minecraft:is_overworld",  # vague 15 : métropole unique, tous les biomes
-        "max_distance_from_center": 116,  # + 12 de bordure beard_box <= 128
+        # Optimisation (21 déc. 2026, docs/PROMPT-OPTIMISATION-CITE.md) : petits quartiers (rayon 40, profondeur 5) tous les
+        # 5 tronçons (80 blocs) au lieu de 37 gros (116, 14) : assemblage 4,5 fois moins cher, pire quartier 40 fois moins long.
+        "max_distance_from_center": 40,
         "project_start_to_heightmap": "WORLD_SURFACE_WG",
-        "size": 14,
+        "size": 5,
         "spawn_overrides": {},
         "start_height": {"absolute": 0},
         "start_pool": f"{NS}:medieval/centers",
@@ -1102,7 +1118,7 @@ def main():
     })
     ecrire_json(f"data/{NS}/worldgen/structure_set/medieval_cities.json", {
         # Vague 14 (Tsukanix) : métropole = grappe de ~40 cités (CityClusterPlacement.java), ~50 fois la surface d'une cité.
-        "placement": {"type": "arcanum:city_cluster", "salt": 41813371, "cell": 200, "radius": 52, "step": 15, "single": True},
+        "placement": {"type": "arcanum:city_cluster", "salt": 41813371, "cell": 200, "radius": 52, "step": 5, "single": True},
         "structures": [{"structure": f"{NS}:medieval_city", "weight": 1}],
     })
     ecrire_json(f"data/{NS}/tags/worldgen/biome/has_structure/medieval_city.json", {
