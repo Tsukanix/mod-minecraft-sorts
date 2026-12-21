@@ -62,7 +62,7 @@
   "commands.arcanum.mana.infinite_on": "Infinite mana: on",
   "commands.arcanum.mana.infinite_off": "Infinite mana: off",
   "spell.arcanum.stolen_sun": "Stolen Sun",
-  "spell.arcanum.stolen_sun.desc": "Facing the sun, hold to tear it from the sky: it grows until it fills the sky. Release to throw it: a blinding flash, a 68-block crater, a dust shockwave racing along the ground and a mushroom cloud that hangs in the sky for 45 seconds. Night falls at once. For 1000 blocks around, the land is scorched: no grass or leaves, burnt stumps, a few small fires, and buildings collapse (almost all near the crater, few at the edge).",
+  "spell.arcanum.stolen_sun.desc": "Facing the sun, hold to tear it from the sky: it grows until it fills the sky. Release to throw it: a blinding flash, a 68-block crater, and a mushroom cloud that hangs in the sky for 45 seconds. Night falls at once. A shockwave of dust races out 1000 blocks at 50 blocks per second and scorches the land as it passes: no grass or leaves, burnt stumps, a few fires around the crater, and buildings collapse (almost all near the crater, few at the edge).",
   "spell.arcanum.annihilation": "Annihilation",
   "spell.arcanum.annihilation.desc": "Hold: a red sphere and a blue sphere circle each other, then merge into an unstable purple sphere that keeps growing. Release to launch it straight ahead for 100 blocks: it erases every block and shreds every creature in its path.",
   "spell.arcanum.golden_stream": "La piss à Mick",

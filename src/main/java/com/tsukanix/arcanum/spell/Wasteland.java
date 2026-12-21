@@ -3,6 +3,7 @@ package com.tsukanix.arcanum.spell;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -41,19 +42,28 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <li>jusqu'à {@link #SCORCH_RADIUS} : terre grossière et plaques de cendre, souches de basalte d'un bloc, troncs couchés ;</li>
  * <li>au-delà : terre morte, souches carbonisées de 1 à 3 blocs (bois de chêne noir écorcé), plus de troncs couchés.</li>
  * </ul>
- * Partout : plus d'herbe, de feuilles, de fleurs, de cultures, de lianes ni de neige. Un peu de feu (quelques feux par
- * tronçon, plus près du cratère) qui ne peut pas se propager : jamais à moins de 2 blocs de ce qui brûle ; la plupart
- * s'éteignent seuls, environ un sur cinq brûle pour toujours sur un bloc de magma (sans tick : aucun coût).
+ * Partout : plus d'herbe, de feuilles, de fleurs, de cultures, de lianes ni de neige. Le feu (feux au sol, braises de magma,
+ * feux de camp qui fument) reste <b>dans le cratère et juste autour</b> : partout jusqu'au bord du cratère, de moins en
+ * moins jusqu'à {@link #FIRE_RADIUS} blocs, plus rien au-delà (retour de Tommy-Jean). Il ne peut pas se propager : jamais
+ * à moins de 2 blocs de ce qui brûle ; la plupart s'éteignent seuls, environ un sur cinq brûle pour toujours sur un bloc
+ * de magma (sans tick : aucun coût).
  *
  * <p><b>Bâtiments</b> : les blocs construits (tout ce qui n'est ni du sol naturel, ni de la végétation, ni un tronc) sont
  * détruits par grappes de 3 × 3 × 3 (murs et toits effondrés, pas des trous isolés) : ~90 % près du cratère, ~10 % au
  * bord ; le haut et les blocs qui brûlent (planches, laine…) partent en premier. Restent intacts : minerais, eau et lave,
  * blocs incassables, blocs à inventaire (coffres, tonneaux…), bulles d'Égide et sanctuaires.
  *
- * <p><b>Performances</b> : tronçon par tronçon, du centre vers l'extérieur, dans le budget de {@link BulkEdits} (15 ms par
- * tick), écritures sans mise à jour des voisins. Seuls les tronçons chargés sont traités ; ceux qui se chargent plus tard
- * (même des jours après) le sont à leur premier chargement. Les zones (monde) et les tronçons déjà faits (tronçon) sont
- * sauvegardés : la terre brûlée survit à un redémarrage. Pas de journal : la Stase ne la rembobine pas.
+ * <p><b>L'onde</b> (retour de Tommy-Jean) : la terre brûle <b>au passage du front de l'onde de choc</b>, qui part du centre
+ * au moment de l'explosion et file à {@link #FRONT_SPEED} blocs par tick (50 blocs par seconde, ~20 s jusqu'au bord) :
+ * derrière le front, le sol est brûlé ; devant, il est encore intact. Chaque colonne est traitée quand le front l'atteint
+ * ({@link Wave}), dans le budget de {@link BulkEdits} (15 ms par tick), écritures sans mise à jour des voisins. Si le
+ * budget ne suffit pas (beaucoup de tronçons chargés sur le cercle du front), le front visuel garde sa vitesse et le sol
+ * rattrape son retard juste derrière (retard maximal noté dans le journal du serveur).
+ *
+ * <p>Seuls les tronçons chargés sont traités (jamais de chargement forcé) ; ceux qui se chargent plus tard (même des jours
+ * après) le sont à leur premier chargement ; un tronçon qui se charge devant le front pendant l'onde attend le front. Les
+ * zones (monde) et les tronçons déjà faits (tronçon) sont sauvegardés : la terre brûlée survit à un redémarrage. Pas de
+ * journal : la Stase ne la rembobine pas.
  */
 public final class Wasteland {
 	public static final int RADIUS = 1000;
@@ -61,6 +71,10 @@ public final class Wasteland {
 	public static final int EDGE_MIN = 900;
 	public static final int GLASS_RADIUS = 130;
 	public static final int SCORCH_RADIUS = 450;
+	/** Plus aucun feu, braise ni feu de camp au-delà (distance au centre de l'impact). */
+	public static final int FIRE_RADIUS = 100;
+	/** Vitesse du front de l'onde de choc, en blocs par tick : 2,5, soit 50 blocs par seconde. */
+	public static final double FRONT_SPEED = 2.5;
 	/** Bord du cratère (pour la ruine des bâtiments : ~90 % ici). */
 	static final int CRATER = 68;
 	/** Cendre : poudre de béton grise et noire. */
@@ -101,6 +115,8 @@ public final class Wasteland {
 	/** Tronçons chargés après coup, à traiter (on ne touche pas au monde pendant l'événement de chargement). */
 	private static final Map<ServerLevel, ArrayDeque<Long>> LOADED = new HashMap<>();
 	private static final Map<ServerLevel, LongOpenHashSet> QUEUED = new HashMap<>();
+	/** Ondes en cours, par zone : la terre brûle au passage de leur front. */
+	private static final Map<Long, Wave> WAVES = new HashMap<>();
 
 	/** Statistiques (journal du serveur, tests). */
 	private static long statChunks;
@@ -134,12 +150,14 @@ public final class Wasteland {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LOADED.clear();
 			QUEUED.clear();
+			WAVES.clear();
 		});
 	}
 
 	/**
-	 * Nouvelle zone autour de l'impact : enregistrée dans le monde, puis les tronçons déjà chargés sont brûlés du centre
-	 * vers l'extérieur. Rien si l'option {@code stolenSun.wasteland} (ou {@code terrain}) est coupée.
+	 * Nouvelle zone autour de l'impact : enregistrée dans le monde tout de suite, puis la terre brûle au passage du front de
+	 * l'onde, qui part maintenant (même tick que l'explosion). Rien si l'option {@code stolenSun.wasteland} (ou
+	 * {@code terrain}) est coupée.
 	 */
 	public static void create(ServerLevel level, BlockPos center) {
 		if (!ArcanumConfig.stolenSunWasteland()) {
@@ -153,59 +171,227 @@ public final class Wasteland {
 		}
 		zones.add(zone);
 		level.setAttached(ZONES, zones);
-		BulkEdits.submit(new FirstPass(level, zone));
-		Arcanum.LOGGER.info("Terre brûlée : nouvelle zone de {} blocs autour de {}", RADIUS, center.toShortString());
+		Wave wave = new Wave(level, zone, level.getGameTime(), null, null);
+		WAVES.put(zone.id(), wave);
+		BulkEdits.submit(wave);
+		Arcanum.LOGGER.info("Terre brûlée : nouvelle zone de {} blocs autour de {}, l'onde part ({} blocs/s)", RADIUS,
+			center.toShortString(), (int) (FRONT_SPEED * 20));
 	}
 
-	/** Les tronçons déjà chargés, du centre vers l'extérieur. Ceux qui ne le sont pas attendent leur chargement. */
-	private static final class FirstPass implements BulkEdits.Job {
-		private final ServerLevel level;
-		private final Zone zone;
+	/** Distance du point du tronçon le plus proche du centre de la zone. */
+	static double chunkNear(Zone zone, int cx, int cz) {
+		int x0 = cx << 4;
+		int z0 = cz << 4;
+		double dx = Math.max(Math.max(x0 - zone.x(), zone.x() - (x0 + 15)), 0);
+		double dz = Math.max(Math.max(z0 - zone.z(), zone.z() - (z0 + 15)), 0);
+		return Math.sqrt(dx * dx + dz * dz);
+	}
+
+	/**
+	 * L'onde : à chaque tick, son front est à {@code (tick - départ) × FRONT_SPEED} blocs du centre. Les tronçons chargés
+	 * que le front atteint entrent en travail ; chacun brûle ses colonnes (rangées par distance) dès que le front les a
+	 * dépassées, puis ses troncs couchés, feux et feux de camp quand le front l'a traversé en entier. Les tronçons non chargés
+	 * au passage du front attendent leur chargement. Tout tient dans le budget de {@link BulkEdits} : en cas de manque, les
+	 * colonnes les plus proches du centre passent d'abord et le sol rattrape le front.
+	 */
+	static final class Wave implements BulkEdits.Job {
+		final ServerLevel level;
+		final Zone zone;
+		final long start;
+		/** Tests : seulement cette boîte, sans troncs couchés ni feux, et rien n'est marqué fait. */
+		final BlockPos clipMin;
+		final BlockPos clipMax;
 		private final long[] order;
-		private int index;
+		private final double[] near;
+		private int next;
+		private final List<ChunkWork> active = new ArrayList<>();
+		private final LongOpenHashSet activeKeys = new LongOpenHashSet();
 		private final long t0 = System.nanoTime();
 		private final long blocks0 = statBlocks;
+		private int chunks;
+		private double behind;
+		private double maxBehind;
+		private double maxBehindAt;
 
-		FirstPass(ServerLevel level, Zone zone) {
+		Wave(ServerLevel level, Zone zone, long start, BlockPos clipMin, BlockPos clipMax) {
 			this.level = level;
 			this.zone = zone;
-			int r = (RADIUS >> 4) + 2;
-			int ccx = zone.x() >> 4;
-			int ccz = zone.z() >> 4;
-			List<long[]> cells = new ArrayList<>();
-			for (int dx = -r; dx <= r; dx++) {
-				for (int dz = -r; dz <= r; dz++) {
-					if (zone.touches(ccx + dx, ccz + dz)) {
-						cells.add(new long[] { (long) dx * dx + (long) dz * dz, ChunkPos.pack(ccx + dx, ccz + dz) });
+			this.start = start;
+			this.clipMin = clipMin;
+			this.clipMax = clipMax;
+			List<double[]> cells = new ArrayList<>();
+			if (clipMin != null) {
+				for (int cx = clipMin.getX() >> 4; cx <= clipMax.getX() >> 4; cx++) {
+					for (int cz = clipMin.getZ() >> 4; cz <= clipMax.getZ() >> 4; cz++) {
+						cells.add(new double[] { chunkNear(zone, cx, cz), ChunkPos.pack(cx, cz) });
+					}
+				}
+			} else {
+				int r = (RADIUS >> 4) + 2;
+				int ccx = zone.x() >> 4;
+				int ccz = zone.z() >> 4;
+				for (int dx = -r; dx <= r; dx++) {
+					for (int dz = -r; dz <= r; dz++) {
+						if (zone.touches(ccx + dx, ccz + dz)) {
+							cells.add(new double[] { chunkNear(zone, ccx + dx, ccz + dz), ChunkPos.pack(ccx + dx, ccz + dz) });
+						}
 					}
 				}
 			}
-			cells.sort((a, b) -> Long.compare(a[0], b[0]));
+			cells.sort((a, b) -> Double.compare(a[0], b[0]));
 			order = new long[cells.size()];
+			near = new double[cells.size()];
 			for (int i = 0; i < order.length; i++) {
-				order[i] = cells.get(i)[1];
+				near[i] = cells.get(i)[0];
+				order[i] = (long) cells.get(i)[1];
 			}
+		}
+
+		/** Rayon du front maintenant. */
+		double front() {
+			return Math.max(0L, level.getGameTime() - start) * FRONT_SPEED;
+		}
+
+		/** Retard du sol sur le front au dernier tick (blocs). */
+		double behind() {
+			return behind;
+		}
+
+		boolean owns(long key) {
+			return activeKeys.contains(key);
+		}
+
+		boolean inClip(int x, int z) {
+			return clipMin == null || (x >= clipMin.getX() && x <= clipMax.getX() && z >= clipMin.getZ() && z <= clipMax.getZ());
+		}
+
+		int topY() {
+			return clipMin == null ? Integer.MAX_VALUE : clipMax.getY();
 		}
 
 		@Override
 		public boolean step(long deadline) {
-			while (index < order.length) {
-				long key = order[index++];
+			double front = front();
+			while (next < order.length && near[next] <= front) {
+				long key = order[next++];
 				LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
-				if (chunk != null) {
-					applyIfNeeded(level, zone, chunk);
+				if (chunk == null) {
+					continue; // brûlera à son chargement
 				}
-				if ((index & 7) == 0 && System.nanoTime() >= deadline) {
-					return false;
+				if (clipMin == null) {
+					List<Long> done = chunk.getAttached(DONE);
+					if (done != null && done.contains(zone.id())) {
+						continue;
+					}
+				}
+				active.add(new ChunkWork(this, chunk, key));
+				activeKeys.add(key);
+			}
+			Iterator<ChunkWork> it = active.iterator();
+			while (it.hasNext() && System.nanoTime() < deadline) {
+				ChunkWork w = it.next();
+				if (w.advance(front, deadline) != 0) {
+					it.remove();
+					activeKeys.remove(w.key);
 				}
 			}
-			Arcanum.LOGGER.info("Terre brûlée : tronçons chargés faits en {} ms ({} blocs) ; les autres brûleront à leur chargement",
-				(System.nanoTime() - t0) / 1_000_000L, statBlocks - blocks0);
-			logStats();
-			return true;
+			double lagging = front;
+			for (ChunkWork w : active) {
+				lagging = Math.min(lagging, w.pending());
+			}
+			behind = Math.max(0.0, front - lagging);
+			if (behind > maxBehind) {
+				maxBehind = behind;
+				maxBehindAt = front;
+			}
+			if (next >= order.length && active.isEmpty()) {
+				if (clipMin == null) {
+					WAVES.remove(zone.id(), this);
+					Arcanum.LOGGER.info("Terre brûlée : onde finie en {} s, {} tronçons chargés brûlés ({} blocs), retard maximal du sol"
+						+ " sur le front {} blocs (front à {} blocs) ; les autres brûleront à leur chargement",
+						(System.nanoTime() - t0) / 1_000_000_000L, chunks, statBlocks - blocks0, (int) Math.ceil(maxBehind),
+						(int) maxBehindAt);
+					logStats();
+				}
+				return true;
+			}
+			return false;
 		}
 	}
 
+	/** Un tronçon que le front traverse : ses colonnes, rangées par distance au centre. */
+	private static final class ChunkWork {
+		final Wave wave;
+		final LevelChunk chunk;
+		final long key;
+		final int cx;
+		final int cz;
+		final Pass pass;
+		final int[] cols = new int[256];
+		final double[] ds = new double[256];
+		int ptr;
+		long nanos;
+
+		ChunkWork(Wave wave, LevelChunk chunk, long key) {
+			this.wave = wave;
+			this.chunk = chunk;
+			this.key = key;
+			this.cx = chunk.getPos().x();
+			this.cz = chunk.getPos().z();
+			long t = System.nanoTime();
+			this.pass = new Pass(wave.level, wave.zone.id());
+			pass.findSanctuaries(cx, cz);
+			Integer[] idx = new Integer[256];
+			double[] d = new double[256];
+			for (int i = 0; i < 256; i++) {
+				idx[i] = i;
+				d[i] = wave.zone.distance((cx << 4) + (i & 15), (cz << 4) + (i >> 4));
+			}
+			java.util.Arrays.sort(idx, (a, b) -> Double.compare(d[a], d[b]));
+			for (int i = 0; i < 256; i++) {
+				cols[i] = idx[i];
+				ds[i] = d[idx[i]];
+			}
+			nanos = System.nanoTime() - t;
+		}
+
+		/** Prochaine colonne à brûler (distance au centre). */
+		double pending() {
+			return ptr < 256 ? ds[ptr] : Double.MAX_VALUE;
+		}
+
+		/** 1 : fini ; 0 : en cours ; -1 : tronçon déchargé entre-temps (il brûlera en entier à son prochain chargement). */
+		int advance(double front, long deadline) {
+			if (wave.level.getChunkSource().getChunkNow(cx, cz) != chunk) {
+				return -1;
+			}
+			long t = System.nanoTime();
+			while (ptr < 256 && ds[ptr] <= front) {
+				int c = cols[ptr];
+				int x = (cx << 4) + (c & 15);
+				int z = (cz << 4) + (c >> 4);
+				if (wave.inClip(x, z)) {
+					pass.scorchColumn(wave.zone, chunk, x, z, ds[ptr], wave.topY());
+				}
+				ptr++;
+				if ((ptr & 15) == 0 && System.nanoTime() >= deadline) {
+					break;
+				}
+			}
+			nanos += System.nanoTime() - t;
+			if (ptr < 256) {
+				return 0;
+			}
+			if (wave.clipMin == null) {
+				long t2 = System.nanoTime();
+				pass.finishChunk(wave.zone, chunk);
+				nanos += System.nanoTime() - t2;
+				markDone(wave.zone, chunk, pass, nanos);
+				wave.chunks++;
+			}
+			return 1;
+		}
+	}
 	/** Travail permanent : les tronçons de zone chargés après coup. */
 	private static boolean drainLoaded(long deadline) {
 		for (Map.Entry<ServerLevel, ArrayDeque<Long>> e : LOADED.entrySet()) {
@@ -220,10 +406,19 @@ public final class Wasteland {
 				LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
 				List<Zone> zones = level.getAttached(ZONES);
 				if (chunk != null && zones != null) {
+					int cx = chunk.getPos().x();
+					int cz = chunk.getPos().z();
 					for (Zone zone : zones) {
-						if (zone.touches(chunk.getPos().x(), chunk.getPos().z())) {
-							applyIfNeeded(level, zone, chunk);
+						if (!zone.touches(cx, cz)) {
+							continue;
 						}
+						// Onde en cours : un tronçon devant le front l'attend (elle le prendra s'il est encore chargé), un
+						// tronçon qu'elle traverse est à elle.
+						Wave wave = WAVES.get(zone.id());
+						if (wave != null && wave.level == level && (wave.owns(key) || chunkNear(zone, cx, cz) > wave.front())) {
+							continue;
+						}
+						applyIfNeeded(level, zone, chunk);
 					}
 				}
 				if (System.nanoTime() >= deadline) {
@@ -245,13 +440,18 @@ public final class Wasteland {
 		long t0 = System.nanoTime();
 		Pass pass = new Pass(level, zone.id());
 		pass.scorchChunk(zone, chunk);
+		markDone(zone, chunk, pass, System.nanoTime() - t0);
+	}
+
+	/** Le tronçon est fait pour cette zone (sauvegardé avec lui) ; statistiques. */
+	private static void markDone(Zone zone, LevelChunk chunk, Pass pass, long took) {
+		List<Long> done = chunk.getAttached(DONE);
 		List<Long> marked = new ArrayList<>();
 		if (done != null) {
 			marked.addAll(done);
 		}
 		marked.add(zone.id());
 		chunk.setAttached(DONE, marked);
-		long took = System.nanoTime() - t0;
 		statChunks++;
 		statBlocks += pass.changed;
 		statNanos += took;
@@ -292,9 +492,19 @@ public final class Wasteland {
 		}
 		pass.fallenLogs();
 		if (fires) {
-			pass.fires(min, max, distance);
+			pass.fires(min, max, distance, (x, z) -> distance);
 		}
 		return pass.changed;
+	}
+
+	/**
+	 * Tests : une onde qui part maintenant de {@code center}, limitée aux colonnes de la boîte (rien d'autre n'est touché,
+	 * rien n'est sauvegardé).
+	 */
+	static Wave testWave(ServerLevel level, BlockPos center, BlockPos min, BlockPos max) {
+		Wave wave = new Wave(level, new Zone(0x7E57L, center.getX(), center.getY(), center.getZ()), level.getGameTime(), min, max);
+		BulkEdits.submit(wave);
+		return wave;
 	}
 
 	/** Tests : pose un feu au sol s'il ne peut rien enflammer autour (false sinon). */
@@ -304,6 +514,19 @@ public final class Wasteland {
 	}
 
 	// ------------------------------------------------------------------ le travail sur un tronçon
+
+	/** Distance d'une colonne au centre de l'impact. */
+	interface Distance {
+		double at(int x, int z);
+	}
+
+	/** Chance de feu, de braise ou de feu de camp : 1 jusqu'au bord du cratère, puis de moins en moins, 0 à {@link #FIRE_RADIUS}. */
+	static double fireChance(double d) {
+		if (d <= CRATER) {
+			return 1.0;
+		}
+		return d >= FIRE_RADIUS ? 0.0 : (FIRE_RADIUS - d) / (FIRE_RADIUS - CRATER);
+	}
 
 	private static final class Pass {
 		final ServerLevel level;
@@ -319,6 +542,7 @@ public final class Wasteland {
 			this.seed = seed;
 		}
 
+		/** Tout le tronçon d'un coup (tronçon chargé après le passage du front). */
 		void scorchChunk(Zone zone, LevelChunk chunk) {
 			int cx = chunk.getPos().x();
 			int cz = chunk.getPos().z();
@@ -327,24 +551,35 @@ public final class Wasteland {
 				for (int lz = 0; lz < 16; lz++) {
 					int x = (cx << 4) + lx;
 					int z = (cz << 4) + lz;
-					double d = zone.distance(x, z);
-					double edge = EDGE_MIN + (RADIUS - EDGE_MIN) * noise(x / 96.0, z / 96.0, seed ^ 0xED6EL);
-					if (d > edge) {
-						continue;
-					}
-					// Bord effiloché : sur les 60 derniers blocs, de moins en moins de colonnes touchées.
-					if (d > edge - 60 && rnd(hash(seed ^ 0xF4DEL, x, 0, z)) < (d - (edge - 60)) / 60.0) {
-						continue;
-					}
-					if (inSanctuary(x, z)) {
-						continue;
-					}
-					column(chunk, x, z, d, Integer.MAX_VALUE);
+					scorchColumn(zone, chunk, x, z, zone.distance(x, z), Integer.MAX_VALUE);
 				}
 			}
+			finishChunk(zone, chunk);
+		}
+
+		/** Une colonne (sanctuaires déjà trouvés) : bord effiloché, sanctuaire, puis le travail. */
+		void scorchColumn(Zone zone, LevelChunk chunk, int x, int z, double d, int maxY) {
+			double edge = EDGE_MIN + (RADIUS - EDGE_MIN) * noise(x / 96.0, z / 96.0, seed ^ 0xED6EL);
+			if (d > edge) {
+				return;
+			}
+			// Bord effiloché : sur les 60 derniers blocs, de moins en moins de colonnes touchées.
+			if (d > edge - 60 && rnd(hash(seed ^ 0xF4DEL, x, 0, z)) < (d - (edge - 60)) / 60.0) {
+				return;
+			}
+			if (inSanctuary(x, z)) {
+				return;
+			}
+			column(chunk, x, z, d, maxY);
+		}
+
+		/** Quand toutes les colonnes du tronçon sont faites : troncs couchés, feux (près du cratère), feu de camp. */
+		void finishChunk(Zone zone, LevelChunk chunk) {
+			int cx = chunk.getPos().x();
+			int cz = chunk.getPos().z();
 			fallenLogs();
-			double dc = zone.distance((cx << 4) + 8, (cz << 4) + 8);
-			fires(new BlockPos(cx << 4, 0, cz << 4), new BlockPos((cx << 4) + 15, 0, (cz << 4) + 15), dc);
+			double dc = chunkNear(zone, cx, cz);
+			fires(new BlockPos(cx << 4, 0, cz << 4), new BlockPos((cx << 4) + 15, 0, (cz << 4) + 15), dc, zone::distance);
 			campfire(dc, cx, cz);
 		}
 
@@ -491,7 +726,8 @@ public final class Wasteland {
 						set(x, y - 1, z, Blocks.GLASS.defaultBlockState());
 					}
 				} else if (soil || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.GRAVEL) || s.is(Blocks.SNOW_BLOCK)) {
-					BlockState out = r < 0.04 ? Blocks.MAGMA_BLOCK.defaultBlockState()
+					// Braises de magma : seulement dans le cratère et juste autour (de moins en moins jusqu'à FIRE_RADIUS).
+					BlockState out = r < 0.04 * fireChance(d) ? Blocks.MAGMA_BLOCK.defaultBlockState()
 						: r < 0.26 ? Blocks.BASALT.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y)
 						: r < 0.85 ? Blocks.BLACKSTONE.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
 					if (soil || r < 0.6) {
@@ -565,16 +801,15 @@ public final class Wasteland {
 			}
 		}
 
-		/** Quelques feux dans la boîte (un tronçon) : plus près du cratère, plus il y en a. */
-		void fires(BlockPos min, BlockPos max, double d) {
-			int count;
-			if (d < SCORCH_RADIUS) {
-				count = 3;
-			} else if (d < 800) {
-				count = 1;
-			} else {
-				count = rnd(hash(seed ^ 0xF12EL, min.getX(), 0, min.getZ())) < 0.4 ? 1 : 0;
+		/**
+		 * Quelques feux dans la boîte (un tronçon), seulement dans le cratère et juste autour : chaque emplacement tiré est
+		 * gardé avec la chance {@link #fireChance} de sa propre distance. {@code d} : point le plus proche de la boîte.
+		 */
+		void fires(BlockPos min, BlockPos max, double d, Distance dist) {
+			if (d >= FIRE_RADIUS) {
+				return;
 			}
+			int count = 2;
 			int w = max.getX() - min.getX() + 1;
 			int l = max.getZ() - min.getZ() + 1;
 			int placed = 0;
@@ -582,6 +817,9 @@ public final class Wasteland {
 				long h = hash(seed ^ 0xF1AEL, min.getX() + tries, tries, min.getZ());
 				int x = min.getX() + (int) Math.floorMod(h, (long) w);
 				int z = min.getZ() + (int) Math.floorMod(h >>> 16, (long) l);
+				if (rnd(h >>> 4) >= fireChance(dist.at(x, z))) {
+					continue;
+				}
 				LevelChunk c = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
 				if (c == null) {
 					continue;
@@ -629,14 +867,33 @@ public final class Wasteland {
 			return true;
 		}
 
-		/** Une souche sur trois ou quatre tronçons fume (feu de camp allumé posé dessus), entre 130 et 700 blocs. */
-		private void campfire(double d, int cx, int cz) {
-			if (stumps.isEmpty() || d < GLASS_RADIUS || d > 700 || rnd(hash(seed ^ 0xCA3FL, cx, 0, cz)) >= 0.3) {
+		/**
+		 * Près du cratère, un tronçon sur trois fume : feu de camp allumé (il ne propage rien) sur une souche s'il y en a,
+		 * sinon sur le sol ; de plus en plus rare jusqu'à {@link #FIRE_RADIUS} blocs, plus rien au-delà.
+		 */
+		void campfire(double d, int cx, int cz) {
+			if (d >= FIRE_RADIUS || rnd(hash(seed ^ 0xCA3FL, cx, 0, cz)) >= 0.3 * fireChance(d)) {
 				return;
 			}
-			int[] st = stumps.get((int) Math.floorMod(hash(seed, cx, 1, cz), (long) stumps.size()));
-			BlockPos pos = new BlockPos(st[0], st[1] + 1, st[2]);
-			if (!level.getBlockState(pos).isAir() || Wards.protects(level, pos)) {
+			BlockPos pos;
+			if (!stumps.isEmpty()) {
+				int[] st = stumps.get((int) Math.floorMod(hash(seed, cx, 1, cz), (long) stumps.size()));
+				pos = new BlockPos(st[0], st[1] + 1, st[2]);
+			} else {
+				LevelChunk c = level.getChunkSource().getChunkNow(cx, cz);
+				if (c == null) {
+					return;
+				}
+				long h = hash(seed ^ 0xCA4FL, cx, 2, cz);
+				int x = (cx << 4) + (int) Math.floorMod(h, 16L);
+				int z = (cz << 4) + (int) Math.floorMod(h >>> 8, 16L);
+				pos = new BlockPos(x, c.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) + 1, z);
+				BlockPos below = pos.below();
+				if (!level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) || level.getBlockState(below).ignitedByLava()) {
+					return;
+				}
+			}
+			if (!level.isLoaded(pos) || !level.getBlockState(pos).isAir() || Wards.protects(level, pos)) {
 				return;
 			}
 			if (level.setBlock(pos, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true), Block.UPDATE_CLIENTS)) {

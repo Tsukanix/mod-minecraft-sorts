@@ -12,11 +12,13 @@ import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.SoftParticles;
+import com.tsukanix.arcanum.spell.Wasteland;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -36,7 +38,9 @@ import net.minecraft.world.phys.Vec3;
  *
  * <ul>
  * <li>flash blanc visible de très loin, halo de condensation qui s'ouvre dans l'air juste après ;</li>
- * <li>mur de poussière qui file au ras du sol (il suit le relief) jusqu'à {@link #DUST_RADIUS} blocs ;</li>
+ * <li>onde de choc visible dès l'explosion : mur de poussière qui file au ras du sol (il suit le relief) et anneau de
+ * pression pâle dans l'air, à {@link #FRONT_SPEED} blocs par tick (50 blocs/s) jusqu'à 1000 blocs ; la terre brûle à son
+ * passage ;</li>
  * <li>boule de feu qui monte et refroidit (blanc → orange → rouge sombre → fumée grise), puis devient le chapeau d'un
  * <b>champignon</b> : tige épaisse et chapeau en anneau qui s'enroule sur lui-même en montant jusqu'à ~150 blocs ; il tient
  * {@link #HOLD_TICKS} ticks (45 s), puis s'efface en {@link #FADE_TICKS} ;</li>
@@ -48,8 +52,22 @@ import net.minecraft.world.phys.Vec3;
 public final class NukeBlast {
 	static final int HOLD_TICKS = 900;
 	static final int FADE_TICKS = 200;
-	static final double DUST_RADIUS = 260.0;
-	static final double DUST_SPEED = 2.4;
+	/**
+	 * Front de l'onde de choc (retour de Tommy-Jean) : il part du centre au tick de l'explosion et file à 2,5 blocs par tick
+	 * (50 blocs par seconde) jusqu'au bord de la terre brûlée, qui brûle à son passage ({@link Wasteland}). Même vitesse
+	 * pour les dégâts du Soleil volé.
+	 */
+	public static final double FRONT_SPEED = Wasteland.FRONT_SPEED;
+	static final double FRONT_MAX = Wasteland.RADIUS;
+	/** Mur de poussière : on ne le dessine que sur la partie du cercle à moins de cette distance de chaque joueur. */
+	static final double WALL_VIEW = 300.0;
+	/** Bouffées du mur par joueur et par tick (basses), et pour tous les joueurs réunis. */
+	static final int WALL_PER_PLAYER = 64;
+	static final int WALL_BUDGET = 360;
+	/** Anneau de pression : hauteur au-dessus de l'impact. */
+	static final double RING_HEIGHT = 34.0;
+	/** Flash de l'explosion : force (le client l'efface en ~5 ticks : il ne cache plus l'onde). */
+	static final float FLASH = 0.5F;
 	static final double SOUND_SPEED = 8.5;
 	static final double HEARD_RADIUS = 2000.0;
 	static final double CAP_HEIGHT = 140.0;
@@ -70,6 +88,7 @@ public final class NukeBlast {
 	private final RandomSource random;
 	private int age;
 	private int budget;
+	private long wallSent;
 
 	private record Boom(UUID player, int tick, double distance) {
 	}
@@ -93,7 +112,32 @@ public final class NukeBlast {
 				booms.add(new Boom(p.getUUID(), (int) (d / SOUND_SPEED), d));
 			}
 		}
-		ScreenFx.flash(level, at, HEARD_RADIUS * 0.75, 1F, 0xFFFFFF);
+		ScreenFx.flash(level, at, HEARD_RADIUS * 0.75, FLASH, 0xFFFFFF);
+		// Anneau de pression pâle dans l'air : un seul envoi par joueur, il s'ouvre tout seul chez le client au rythme du front.
+		int ticks = (int) Math.ceil(FRONT_MAX / FRONT_SPEED);
+		ClientboundLevelParticlesPacket ring = new ClientboundLevelParticlesPacket(
+			ArcanumParticles.of(ArcanumParticles.PRESSURE_RING, 0xF2F4F8, 1F), true, true, at.x, at.y + RING_HEIGHT, at.z,
+			(float) FRONT_MAX, ticks, 1F, 1F, 0);
+		for (ServerPlayer p : level.players()) {
+			if (p.position().distanceTo(at) <= HEARD_RADIUS) {
+				p.connection.send(ring);
+			}
+		}
+	}
+
+	/** Rayon du front de l'onde {@code t} ticks après l'explosion. */
+	public static double frontRadius(int t) {
+		return t * FRONT_SPEED;
+	}
+
+	/** Rayon du front de cette explosion maintenant. */
+	public double front() {
+		return frontRadius(age);
+	}
+
+	/** Bouffées du mur de poussière envoyées par cette explosion (tests). */
+	public long wallParticles() {
+		return wallSent;
 	}
 
 	static void init() {
@@ -105,8 +149,10 @@ public final class NukeBlast {
 	}
 
 	/** Démarre l'explosion à l'impact. */
-	public static void start(ServerLevel level, Vec3 at) {
-		BLASTS.add(new NukeBlast(level, at));
+	public static NukeBlast start(ServerLevel level, Vec3 at) {
+		NukeBlast blast = new NukeBlast(level, at);
+		BLASTS.add(blast);
+		return blast;
 	}
 
 	/** Explosions encore visibles (tests). */
@@ -157,8 +203,8 @@ public final class NukeBlast {
 		if (t < 40) {
 			condensationRing(t);
 		}
-		if (t * DUST_SPEED < DUST_RADIUS) {
-			dustWall(t);
+		if (frontRadius(t) <= FRONT_MAX + 10) {
+			frontWall(t);
 		}
 		cloud(t);
 		return t < HOLD_TICKS + FADE_TICKS;
@@ -212,28 +258,61 @@ public final class NukeBlast {
 		ring(white, at.add(0, 48 + t * 1.2, 0), r * 0.72, points / 2, 0.0);
 	}
 
-	/** Mur de poussière au ras du sol : chaque point est posé sur le relief (chunks chargés seulement). */
-	private void dustWall(int t) {
-		double r = 6 + t * DUST_SPEED;
-		int points = (int) Math.min(80, 24 + r * 0.4);
-		ParticleOptions dust = ArcanumParticles.of(ArcanumParticles.PUFF, 0x9A8A78, 4.2F);
-		ParticleOptions high = ArcanumParticles.of(ArcanumParticles.PUFF, 0x7C6E62, 6.5F);
-		double spin = random.nextDouble();
-		for (int i = 0; i < points && budget > 0; i++) {
-			double a = Math.PI * 2 * (i + spin) / points;
-			double x = at.x + Math.cos(a) * r;
-			double z = at.z + Math.sin(a) * r;
-			double gy = groundY(x, z);
-			if (Double.isNaN(gy)) {
-				continue;
+	/**
+	 * Mur de poussière au ras du sol, sur le front de l'onde : grosses bouffées douces (sprites face à la caméra, pas de
+	 * modèles), posées sur le relief (chunks chargés seulement), lancées vers l'extérieur à la vitesse du front ; elles
+	 * ralentissent derrière lui, ce qui fait un mur épais de ~15 blocs de haut. Pour ne rien gaspiller, chaque joueur ne
+	 * reçoit que la partie du cercle à moins de {@link #WALL_VIEW} blocs de lui.
+	 */
+	private void frontWall(int t) {
+		double r = Math.max(3.0, frontRadius(t));
+		ParticleOptions low = ArcanumParticles.of(ArcanumParticles.DUST_WALL, 0xB4A088, 22F);
+		ParticleOptions high = ArcanumParticles.of(ArcanumParticles.DUST_WALL, 0x9A8874, 34F);
+		int total = WALL_BUDGET;
+		for (ServerPlayer p : level.players()) {
+			if (total <= 0) {
+				break;
 			}
-			emit(dust, x, gy + 1.2, z, Math.cos(a) * 0.5, 0.06, Math.sin(a) * 0.5);
-			if (i % 2 == t % 2) {
-				emit(high, x, gy + 4.5, z, Math.cos(a) * 0.35, 0.12, Math.sin(a) * 0.35);
+			double px = p.getX() - at.x;
+			double pz = p.getZ() - at.z;
+			double dp = Math.sqrt(px * px + pz * pz);
+			double half;
+			if (dp < 1.0) {
+				half = Math.PI;
+			} else {
+				double cos = (r * r + dp * dp - WALL_VIEW * WALL_VIEW) / (2 * r * dp);
+				if (cos > 1) {
+					continue; // le front est trop loin de ce joueur
+				}
+				half = cos <= -1 ? Math.PI : Math.acos(cos);
 			}
-			if (i % 7 == 0 && t % 3 == 0) {
-				emit(SoftParticles.EXPLOSION, x, gy + 1.0, z, 0, 0, 0);
+			double facing = Math.atan2(pz, px);
+			int points = (int) Math.min(WALL_PER_PLAYER, Math.max(10, 2 * half * r / 4.0));
+			for (int i = 0; i < points && total > 0; i++) {
+				double a = facing - half + 2 * half * (i + random.nextDouble()) / points;
+				double cx = Math.cos(a);
+				double sz = Math.sin(a);
+				double x = at.x + cx * r;
+				double z = at.z + sz * r;
+				double gy = groundY(x, z);
+				if (Double.isNaN(gy)) {
+					continue;
+				}
+				double v = FRONT_SPEED * 0.9;
+				send(p, low, x, gy + 2.5, z, cx * v, 0.04, sz * v);
+				total--;
+				if ((i & 1) == (t & 1)) {
+					send(p, high, x, gy + 10.0, z, cx * v * 0.85, 0.08, sz * v * 0.85);
+					total--;
+				}
 			}
+		}
+	}
+
+	/** Une particule pour un seul joueur, visible de loin (jusqu'à 512 blocs). */
+	private void send(ServerPlayer p, ParticleOptions o, double x, double y, double z, double vx, double vy, double vz) {
+		if (level.sendParticles(p, o, true, true, x, y, z, 0, vx, vy, vz, 1.0)) {
+			wallSent++;
 		}
 	}
 
