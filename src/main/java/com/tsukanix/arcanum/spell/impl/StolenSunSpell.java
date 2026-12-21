@@ -39,9 +39,9 @@ import net.minecraft.world.phys.Vec3;
  * sphère qui grandit, cratère de rayon 68 (≈ 5000 TNT) creusé d'un seul coup, et il fait nuit tout de suite.
  * Vague 5 (docs/PROMPT-SPECTACLE.md) : charge 1,5 s, vol 5 s max plus rapide, recharge 20 s.
  *
- * <p>Vague 7 (docs/PROMPT-VAGUE7.md) : à l'impact, un <b>voile de lumière</b> couvre l'écran des joueurs proches pendant
- * au moins {@link #VEIL_TICKS} ticks, et reste tant que leur jeu reconstruit l'affichage des blocs du cratère (voir
- * ScreenFxClient). Quand il se lève, il fait nuit, et l'onde de choc et le champignon (plus lents, plus longs) se jouent.
+ * <p>Vague 7 : un voile de lumière couvrait l'écran jusqu'à la fin de la reconstruction des blocs du cratère. Retiré en
+ * décembre 2026 (retour de Tommy-Jean) : avec la terre brûlée qui change des milliers de tronçons, il restait jusqu'à
+ * ~11 s et cachait toute l'onde de choc. Il ne reste qu'un flash court (NukeBlast).
  *
  * <p>Vague 9 : <b>musique</b> (« Caelum Ruens », piste de Tsukanix, voir SpellMusic). La montée démarre quand on commence
  * à arracher le soleil ; à l'impact, elle laisse place à la chute, dont la reprise forte tombe avec l'explosion et le
@@ -63,18 +63,16 @@ public class StolenSunSpell extends Spell {
 	static final float CORE_DAMAGE = 400.0F;
 	static final long MIDNIGHT = 18000L;
 	/**
-	 * Onde de choc (décembre 2026) : elle frappe chaque créature quand le mur de poussière l'atteint (même vitesse que
-	 * {@link NukeBlast#DUST_SPEED}), pas toutes à l'impact. Dans le cratère, tout de suite.
+	 * Onde de choc (décembre 2026) : elle frappe chaque créature quand le front de l'onde l'atteint (même vitesse que
+	 * {@link NukeBlast#FRONT_SPEED}, 50 blocs par seconde depuis le centre), pas toutes à l'impact. Dans le cratère, tout
+	 * de suite.
 	 */
-	static final double WAVE_SPEED = NukeBlast.DUST_SPEED;
+	static final double WAVE_SPEED = NukeBlast.FRONT_SPEED;
 	/** Disque du soleil (vague 6) : distance au lanceur et rayon final (≈ 70° de demi-angle : tout l'écran). */
 	static final double DISC_DISTANCE = 90.0;
 	static final float DISC_MAX_RADIUS = 260F;
 	static final int DISC_COLOR = 0xFFF0C8;
-	/** Voile de lumière à l'impact (vague 7) : durée minimale côté serveur, couleur, portée. */
-	static final int VEIL_TICKS = 40;
-	static final int VEIL_COLOR = 0xFFF4D6;
-	static final double VEIL_RADIUS = SHOCK_RADIUS * 3;
+
 	/** Vague 9 : les joueurs à moins de cette distance du lanceur entendent la montée (la chute : 2 × SHOCK_RADIUS). */
 	static final double MUSIC_RADIUS = 96.0;
 	/** Dernier coup de la chute, en nanosecondes après l'impact (horloge réelle : le creusement peut faire ramer). */
@@ -112,7 +110,7 @@ public class StolenSunSpell extends Spell {
 		Vec3 impact;
 		int afterTicks;
 		/** Ticks de voile écoulés depuis l'impact (vague 7). */
-		int veilTicks;
+
 		/** Vague 9 : joueurs qui entendent la montée, puis la chute ; heure de l'impact ; ultime onde jouée. */
 		Set<UUID> riseHeard;
 		Set<UUID> fallHeard;
@@ -350,8 +348,6 @@ public class StolenSunSpell extends Spell {
 		// Le cratère lui-même est vaporisé tout de suite ; au-delà, l'onde frappe quand le mur de poussière arrive.
 		shockwave(ctx, st, 0);
 
-		// Vague 7 : le voile part avant le creusement (le paquet est envoyé tout de suite, même si le serveur peine ensuite).
-		ScreenFx.veil(level, at, VEIL_RADIUS, 1F, VEIL_COLOR, VEIL_TICKS);
 		// Vague 9 : la montée s'arrête, la chute part avec l'explosion (avant le creusement, pour la même raison).
 		SpellMusic.stop(level, SpellMusic.STOLEN_SUN_RISE, st.riseHeard);
 		st.riseHeard = null;
@@ -365,14 +361,14 @@ public class StolenSunSpell extends Spell {
 	}
 
 	/**
-	 * Onde de choc : les créatures que le front ({@code CRATER_RADIUS} à l'impact, puis {@link #WAVE_SPEED} blocs par tick)
+	 * Onde de choc : les créatures que le front ({@link #WAVE_SPEED} blocs par tick depuis le centre, le cratère tout de suite)
 	 * vient d'atteindre sont frappées une fois : dégâts (pleins dans le cratère, de moins en moins jusqu'à
 	 * {@link #SHOCK_RADIUS}), feu, projetées vers l'extérieur.
 	 */
 	private static void shockwave(SpellContext ctx, State st, int t) {
 		ServerLevel level = ctx.level();
 		Vec3 at = st.impact;
-		double front = Math.min(SHOCK_RADIUS, CRATER_RADIUS + t * WAVE_SPEED);
+		double front = Math.min(SHOCK_RADIUS, Math.max(CRATER_RADIUS, NukeBlast.frontRadius(t)));
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(front),
 				e -> ctx.canAffect(e) && e.distanceToSqr(at) <= front * front && !st.shocked.contains(e.getId()))) {
 			st.shocked.add(e.getId());
@@ -387,9 +383,8 @@ public class StolenSunSpell extends Spell {
 	}
 
 	/**
-	 * Après l'impact : il ne reste que la mise en scène (le cratère est déjà creusé). D'abord le voile (vague 7), renvoyé
-	 * tous les 5 ticks : ces envois partent après les blocs changés, donc le jeu de chaque joueur garde le voile jusqu'à
-	 * avoir reçu et affiché tout le cratère. Puis l'onde de choc et le champignon.
+	 * Après l'impact : le cratère est déjà creusé ; l'onde de choc frappe au passage de son front (le champignon et la terre
+	 * brûlée vivent sans le sort).
 	 */
 	private void tickCrater(SpellContext ctx, State st) {
 		if (st.fallHeard != null && !st.finaleDone && System.nanoTime() - st.impactNanos >= FINAL_HIT_NANOS) {
@@ -397,19 +392,11 @@ public class StolenSunSpell extends Spell {
 			finale(ctx, st);
 		}
 		int t = ++st.afterTicks;
-		if (CRATER_RADIUS + (t - 1) * WAVE_SPEED < SHOCK_RADIUS) {
+		if (NukeBlast.frontRadius(t - 1) < SHOCK_RADIUS) {
 			shockwave(ctx, st, t);
 		}
-		if (st.veilTicks < VEIL_TICKS) {
-			ServerLevel level = ctx.level();
-			if (st.veilTicks % 5 == 0) {
-				ScreenFx.veil(level, st.impact, VEIL_RADIUS, 1F, VEIL_COLOR, 8);
-			}
-			st.veilTicks++;
-			return;
-		}
 		// L'explosion (champignon) vit sans le sort ; avec la musique, le sort attend son dernier coup (l'ultime onde).
-		boolean waveDone = CRATER_RADIUS + t * WAVE_SPEED >= SHOCK_RADIUS;
+		boolean waveDone = NukeBlast.frontRadius(t) >= SHOCK_RADIUS;
 		if (waveDone && (st.fallHeard == null || st.finaleDone)) {
 			ctx.end();
 		}

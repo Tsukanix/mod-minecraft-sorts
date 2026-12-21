@@ -108,6 +108,120 @@ public class WastelandGameTests {
 		});
 	}
 
+	/** Le feu reste dans le cratère et juste autour : des feux à 40 blocs du centre, aucun feu, braise ni feu de camp à 150 ou 600. */
+	@GameTest(maxTicks = 20)
+	public void fireOnlyNearCrater(GameTestHelper helper) {
+		java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> burning = s -> s.is(Blocks.FIRE)
+			|| s.is(Blocks.MAGMA_BLOCK) || s.is(Blocks.CAMPFIRE);
+		int near = 0;
+		for (long seed = 1; seed <= 4; seed++) {
+			clear(helper);
+			floor(helper, Blocks.GRASS_BLOCK);
+			scorch(helper, 40, seed, true);
+			near += count(helper, burning);
+		}
+		helper.assertTrue(near >= 1, "il faut du feu dans le cratère (" + near + ")");
+		for (double d : new double[] { Wasteland.FIRE_RADIUS + 1, 150, 600 }) {
+			for (long seed = 1; seed <= 4; seed++) {
+				clear(helper);
+				floor(helper, Blocks.GRASS_BLOCK);
+				scorch(helper, d, seed, true);
+				int far = count(helper, burning);
+				helper.assertValueEqual(far, 0, "feux, braises ou feux de camp à " + (int) d + " blocs");
+			}
+		}
+		Arcanum.LOGGER.info("Test terre brûlée : {} feux/braises à 40 blocs (4 essais), aucun au-delà de {} blocs", near,
+			Wasteland.FIRE_RADIUS);
+		helper.succeed();
+	}
+
+	private static void clear(GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				for (int y = 0; y < 8; y++) {
+					helper.setBlock(x, y, z, Blocks.AIR);
+				}
+			}
+		}
+	}
+
+	/**
+	 * La terre brûle au passage du front : le front avance de 2,5 blocs par tick (50 blocs/s), rien n'est brûlé devant lui,
+	 * et tout ce qu'il a dépassé de plus de {@link #GROUND_LAG} blocs est brûlé. Centre de l'onde à 40 blocs du test, onde
+	 * limitée aux 64 colonnes du test.
+	 */
+	@GameTest(maxTicks = 60)
+	public void groundFollowsFront(GameTestHelper helper) {
+		floor(helper, Blocks.GRASS_BLOCK);
+		ServerLevel level = helper.getLevel();
+		BlockPos center = abs(helper, -40, 0, 4);
+		Wasteland.Wave wave = Wasteland.testWave(level, center, abs(helper, 0, 0, 0), abs(helper, 7, 7, 7));
+		long start = level.getGameTime();
+		int[] maxLag = { 0 };
+		for (int tick = 1; tick <= 30; tick++) {
+			helper.runAfterDelay(tick, () -> {
+				double front = wave.front();
+				helper.assertTrue(Math.abs(front - (level.getGameTime() - start) * 2.5) < 1.0E-6,
+					"le front doit avancer de 2,5 blocs par tick (" + front + ")");
+				for (int x = 0; x < 8; x++) {
+					for (int z = 0; z < 8; z++) {
+						BlockPos p = abs(helper, x, 0, z);
+						double d = Math.sqrt((p.getX() - center.getX()) * (double) (p.getX() - center.getX())
+							+ (p.getZ() - center.getZ()) * (double) (p.getZ() - center.getZ()));
+						boolean grass = level.getBlockState(p).is(Blocks.GRASS_BLOCK);
+						if (d > front) {
+							helper.assertTrue(grass, "colonne à " + (int) d + " blocs brûlée devant le front (" + front + ")");
+						} else if (!grass) {
+							continue;
+						} else {
+							maxLag[0] = Math.max(maxLag[0], (int) Math.ceil(front - d));
+							helper.assertTrue(front - d <= GROUND_LAG, "colonne à " + (int) d + " blocs encore verte, front à " + front);
+						}
+					}
+				}
+			});
+		}
+		helper.runAfterDelay(31, () -> {
+			helper.assertValueEqual(count(helper, s -> s.is(Blocks.GRASS_BLOCK)), 0, "herbe restante après le passage du front");
+			Arcanum.LOGGER.info("Test onde : front à 2,5 blocs/tick, sol brûlé au plus {} blocs derrière lui", maxLag[0]);
+			helper.succeed();
+		});
+	}
+
+	/** Retard admis du sol sur le front : le travail se fait en fin de tick, après la lecture du test (2 ticks + marge). */
+	private static final double GROUND_LAG = 7.5;
+
+	/**
+	 * L'onde de choc se voit : son front grandit à 50 blocs/s et le mur de poussière est envoyé au joueur qui le voit
+	 * passer, bien après la fin du flash (~5 ticks).
+	 */
+	@GameTest(maxTicks = 60)
+	public void shockwaveVisible(GameTestHelper helper) {
+		floor(helper, Blocks.GRASS_BLOCK);
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 4.5), 0);
+		Vec3 at = Vec3.atCenterOf(abs(helper, -36, 1, 4));
+		com.tsukanix.arcanum.spell.impl.NukeBlast blast = com.tsukanix.arcanum.spell.impl.NukeBlast.start(helper.getLevel(), at);
+		long[] sentAtFlashEnd = new long[1];
+		helper.runAfterDelay(6, () -> sentAtFlashEnd[0] = blast.wallParticles());
+		helper.runAfterDelay(10, () -> {
+			double front = blast.front();
+			helper.assertTrue(front >= 20 && front <= 30, "front à ~25 blocs après 10 ticks (" + front + ")");
+		});
+		helper.runAfterDelay(24, () -> {
+			try {
+				double front = blast.front();
+				long sent = blast.wallParticles() - sentAtFlashEnd[0];
+				Arcanum.LOGGER.info("Test onde : front à {} blocs après 24 ticks, {} bouffées de poussière envoyées après le flash",
+					(int) front, sent);
+				helper.assertTrue(front >= 55 && front <= 65, "front à ~60 blocs après 24 ticks (" + front + ")");
+				helper.assertTrue(sent > 50, "le mur de poussière doit passer devant le joueur après le flash (" + sent + ")");
+			} finally {
+				GameTestSupport.remove(helper, player);
+			}
+			helper.succeed();
+		});
+	}
+
 	/** Bulle d'Égide et coffres : rien n'y est touché ; à côté, l'herbe brûle. */
 	@GameTest(maxTicks = 20)
 	public void sparesAegisAndChests(GameTestHelper helper) {
