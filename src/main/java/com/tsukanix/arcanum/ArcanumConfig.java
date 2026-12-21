@@ -43,6 +43,7 @@ public final class ArcanumConfig {
 		DEFAULTS.put("titanDrill.music", "true");
 		DEFAULTS.put("titanDrill.fx", "2");
 		DEFAULTS.put("titanDrill.terrain", "true");
+		DEFAULTS.put("city.pregenerate", "true");
 		DEFAULTS.put("stolenMoon.damage", "40");
 		DEFAULTS.put("stolenMoon.pillarDamage", "24");
 		DEFAULTS.put("stolenMoon.terrain", "true");
@@ -122,6 +123,11 @@ public final class ArcanumConfig {
 	/** Densité côté serveur, de 1 (réduite) à 3 (haute). */
 	public static int drillFx() {
 		return Math.clamp((int) number("titanDrill.fx"), 1, 3);
+	}
+
+	/** Royaume médiéval : générer toute la métropole pendant l'écran de chargement d'un monde neuf. */
+	public static boolean cityPregenerate() {
+		return flag("city.pregenerate");
 	}
 
 	public static boolean titanDrillTerrain() {

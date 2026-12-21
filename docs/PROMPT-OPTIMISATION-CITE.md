@@ -58,6 +58,17 @@ relief du pack ; lancer avec la variable d'environnement `ARCANUM_BENCH=1` puis 
 - **Pas vu en jeu** : temps réel de création d'un monde, aspect de la ville (plus de rues, moins de grandes places).
   Les écarts entre deux mesures viennent de la charge de la machine (Minecraft ouvert pendant la mesure).
 
+### Étape 2 : prégénération (même jour, demande de Tsukanix)
+
+Les performances en jeu restaient mauvaises. Désormais **toute la métropole est générée pendant l'écran de chargement
+d'un monde neuf** (`world/CityPregen.java`, appelé par `mixin/MinecraftServerMixin` à la fin de `prepareLevels`) :
+disque de 56 tronçons de rayon (~9 800 tronçons), par lots de 16 × 16 du centre vers l'extérieur, chaque lot relâché,
+déchargé et sauvegardé (mémoire basse). La barre de chargement montre la progression ; le journal donne le temps
+restant. Fichiers `arcanum_city_pregen.started` / `.done` dans le dossier du monde : une seule fois, reprise si le jeu
+est fermé pendant la génération. Seulement pour un monde neuf qui génère vraiment la métropole (pack actif, pas un monde
+plat). Réglage `city.pregenerate` (vrai par défaut). Non vu en jeu : la durée réelle de création (attendue de l'ordre
+de quelques minutes selon la machine).
+
 ## 2. État avant l'optimisation (vague 15)
 
 | Élément | Valeur | Où |

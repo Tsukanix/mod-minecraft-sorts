@@ -33,12 +33,15 @@ import net.minecraft.world.level.storage.LevelData;
 public final class MedievalRealm {
 	public static final Identifier PACK_ID = Arcanum.id("medieval_realm");
 	public static final Identifier CITY = Arcanum.id("medieval_city");
+	public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.structure.StructureSet> CITY_SET =
+			net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE_SET, Arcanum.id("medieval_cities"));
 
 	private MedievalRealm() {
 	}
 
 	public static void init() {
 		CityClusterPlacement.init(); // vague 14 : métropole en grappe de cités
+		CityPregen.init(); // métropole générée pendant l'écran de chargement d'un monde neuf
 		boolean ok = ResourceLoader.registerBuiltinPack(PACK_ID,
 				FabricLoader.getInstance().getModContainer(Arcanum.MOD_ID).orElseThrow(),
 				Component.translatable("pack.arcanum.medieval_realm"), PackActivationType.NORMAL);

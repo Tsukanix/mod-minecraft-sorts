@@ -49,4 +49,53 @@ public class MedievalRealmGameTests {
 		// Depuis l'optimisation (petits quartiers), seul ~1 quartier sur 5 démarre sur une place gardée par un golem.
 		helper.succeed();
 	}
+
+	/** Les lots couvrent tout le disque de la métropole, sans doublon, en partant du centre. */
+	@GameTest(maxTicks = 20)
+	public void cityPregenBatches(GameTestHelper helper) {
+		var batches = CityPregen.batches(CityPregen.RADIUS);
+		java.util.Set<Long> seen = new java.util.HashSet<>();
+		int n = 0;
+		for (var b : batches) {
+			for (var p : b) {
+				helper.assertTrue(seen.add(p.pack()), "tronçon en double dans la prégénération : " + p);
+				n++;
+			}
+		}
+		int r = CityPregen.RADIUS;
+		helper.assertTrue(Math.abs(n - Math.PI * r * r) < 4 * r, n + " tronçons pour un disque de rayon " + r);
+		helper.assertTrue(batches.subList(0, 4).stream().flatMap(java.util.List::stream).anyMatch(p -> p.x() == 0 && p.z() == 0),
+				"les 4 premiers lots (autour de l'origine) doivent contenir le centre");
+		helper.succeed();
+	}
+
+	/** La boucle de prégénération génère un petit lot jusqu'au bout, puis le relâche. */
+	@GameTest(maxTicks = 20)
+	public void cityPregenLoop(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		java.util.List<net.minecraft.world.level.ChunkPos> batch = new java.util.ArrayList<>();
+		for (int x = 0; x < 3; x++) {
+			for (int z = 0; z < 3; z++) {
+				batch.add(new net.minecraft.world.level.ChunkPos(-4000 + x, -4000 + z));
+			}
+		}
+		int[] last = { 0 };
+		var listener = new net.minecraft.server.level.progress.LevelLoadListener() {
+			public void start(Stage stage, int total) {
+			}
+
+			public void update(Stage stage, int ready, int total) {
+				last[0] = ready;
+			}
+
+			public void finish(Stage stage) {
+			}
+
+			public void updateFocus(ResourceKey<net.minecraft.world.level.Level> dim, net.minecraft.world.level.ChunkPos pos) {
+			}
+		};
+		helper.assertTrue(CityPregen.generate(level.getServer(), level, java.util.List.of(batch), listener), "prégénération interrompue");
+		helper.assertTrue(last[0] == batch.size(), "progression finale " + last[0] + " / " + batch.size());
+		helper.succeed();
+	}
 }
