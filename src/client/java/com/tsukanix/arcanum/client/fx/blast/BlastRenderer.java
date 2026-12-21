@@ -164,6 +164,7 @@ public final class BlastRenderer {
 		SmokeBatch.Light light = batch.light;
 		var fog = state.cameraRenderState.fogData.color;
 		light.haze.set(fog.x, fog.y, fog.z);
+		light.night = 0F;
 		if (state.skyRenderState.skybox != DimensionType.Skybox.OVERWORLD) {
 			light.sun.set(0, 1, 0);
 			light.sunColor.set(0.35F, 0.33F, 0.32F);
@@ -181,6 +182,7 @@ public final class BlastRenderer {
 		light.skyColor.set(0.98F, 0.95F - 0.05F * low, 0.92F - 0.12F * low).mul(day * (0.55F + 0.45F * clear));
 		light.groundColor.set(0.88F, 0.78F, 0.68F - 0.08F * low).mul(day * (0.55F + 0.45F * clear));
 		float night = 1F - day;
+		light.night = night;
 		if (height < 0) {
 			light.sun.negate(); // la lune
 		}

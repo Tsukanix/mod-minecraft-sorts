@@ -1,130 +1,508 @@
 package com.tsukanix.arcanum.client;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Map;
+import java.util.OptionalLong;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.client.fx.blast.BlastRenderer;
 import com.tsukanix.arcanum.fx.BlastCloud;
+import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.network.BlastPayload;
+import com.tsukanix.arcanum.spell.SpellCaster;
+import com.tsukanix.arcanum.spell.SpellRegistry;
 
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
-import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.client.InactivityFpsLimit;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /**
- * Laboratoire du champignon du Soleil volé : fait apparaître le nuage seul, sans lancer le sort, à l'âge voulu, puis prend
- * des captures et mesure les images par seconde. Vrai client, dans build/run/clientGameTest : jamais les mondes du joueur.
+ * Laboratoire du Soleil volé : pilote un vrai client (pas de cadence de test : les images par seconde sont réelles) dans
+ * un monde neuf de graine fixe, sous build/run/labo. Jamais les mondes du joueur, jamais livré.
  *
- * <p>Usage : {@code gradlew runClientGameTest}. Variables : ARCANUM_LAB_OUT (dossier des captures), ARCANUM_LAB_SHOTS
- * (liste « distance:secondes:heure » séparée par des virgules), ARCANUM_LAB_FPS=1 (mesures).
+ * <p>{@code gradlew runLabo}, inactif sans la variable ARCANUM_LAB. Travaux séparés par des virgules :
+ * <ul>
+ * <li>{@code cloud:distance:secondes:heure} : le nuage seul, à l'âge voulu ;</li>
+ * <li>{@code fps:distance} : images par seconde sans nuage, puis avec, aux trois réglages ;</li>
+ * <li>{@code bench:forest} ou {@code bench:village} : le vrai sort, durée des ticks, images par seconde, entités ;</li>
+ * <li>{@code wave:lieu:vue:heure} : le vrai sort, captures de l'onde (vue : sol ou ciel ; heure : jour ou nuit).</li>
+ * </ul>
+ * ARCANUM_LAB_OUT : dossier des captures. ARCANUM_LAB_TIMES : instants des captures de l'onde, séparés par « ; ».
  */
-public class BlastLab implements FabricClientGameTest {
-	private static final String DEFAULT_SHOTS = "150:3:8300,150:10:8300,150:30:8300,300:3:8300,300:10:8300,300:30:8300,"
-		+ "1000:3:8300,1000:10:8300,1000:30:8300,300:30:18000";
-	private static final AtomicInteger FRAMES = new AtomicInteger();
+public final class BlastLab implements ClientModInitializer {
+	private static final Minecraft MC = Minecraft.getInstance();
+	private static final long SEED = 424242L;
 	private static int id = 1_000_000;
 
+	/** Durée de chaque image (ns), pendant une mesure. */
+	private static final List<Long> FRAMES = new ArrayList<>();
+	private static volatile boolean framing;
+	private static long lastFrame;
+	/** Durée de chaque tick du serveur (ns), avec tout ce que le mod fait en fin de tick. */
+	private static final List<Long> TICKS = new ArrayList<>();
+	private static volatile boolean ticking;
+	private static long tickStart;
+	private static final Map<String, Integer> SPAWNED = new HashMap<>();
+	private static final Map<String, Integer> PEAK = new HashMap<>();
+	private static volatile long impactTick = -1;
+	private static long lastClock = -1;
+	private static BlockPos target;
+
 	@Override
-	public void runTest(ClientGameTestContext context) {
-		LevelRenderEvents.END_MAIN.register(c -> FRAMES.incrementAndGet());
-		context.runOnClient(mc -> {
-			mc.options.renderDistance().set(12);
-			mc.options.enableVsync().set(false);
-			mc.options.framerateLimit().set(260);
-		});
-		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false)
-			.adjustSettings(s -> s.setSeed("424242")).create()) {
-			world.getServer().runCommand("gamemode spectator @a");
-			world.getServer().runCommand("gamerule advance_time false");
-			world.getServer().runCommand("gamerule advance_weather false");
-			int ground = world.getServer().computeOnServer(server -> {
-				server.overworld().getChunk(0, 0);
-				return server.overworld().getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0);
-			});
-			Arcanum.LOGGER.info("[labo] sol à l'impact : y = {}", ground);
-			String shots = System.getenv().getOrDefault("ARCANUM_LAB_SHOTS", DEFAULT_SHOTS);
-			int last = -1;
-			for (String shot : shots.split(",")) {
-				String[] p = shot.trim().split(":");
-				int distance = Integer.parseInt(p[0]);
-				if (distance != last) {
-					stand(context, world, distance, ground);
-					last = distance;
+	public void onInitializeClient() {
+		String plan = System.getenv("ARCANUM_LAB");
+		if (plan == null || plan.isBlank()) {
+			return;
+		}
+		LevelRenderEvents.END_MAIN.register(c -> {
+			long now = System.nanoTime();
+			if (framing && lastFrame != 0) {
+				synchronized (FRAMES) {
+					FRAMES.add(now - lastFrame);
 				}
-				double seconds = Double.parseDouble(p[1]);
-				world.getServer().runCommand("time set " + p[2]);
-				cloud(context, world, ground, seconds);
-				context.waitTicks(3);
-				String name = String.format(Locale.ROOT, "nuage_%04d_blocs_%02ds_%s", distance, (int) seconds,
-					Integer.parseInt(p[2]) > 13000 ? "nuit" : "jour");
-				var options = TestScreenshotOptions.of(name).disableCounterPrefix().withSize(1600, 900);
-				String out = System.getenv("ARCANUM_LAB_OUT");
-				if (out != null) {
-					options.withDestinationDir(Path.of(out));
-				}
-				Arcanum.LOGGER.info("[labo] {} ({} sprites)", context.takeScreenshot(options), BlastRenderer.sprites());
 			}
-			if ("1".equals(System.getenv("ARCANUM_LAB_FPS"))) {
-				world.getServer().runCommand("time set 8300");
-				for (int distance : new int[] {150, 300, 1000}) {
-					stand(context, world, distance, ground);
-					BlastRenderer.clear();
-					fps(context, distance + " blocs, sans nuage");
-					for (BlastRenderer.Quality q : BlastRenderer.Quality.values()) {
-						BlastRenderer.setQuality(q);
-						cloud(context, world, ground, 20);
-						context.waitTicks(5);
-						fps(context, distance + " blocs, " + q);
-					}
-					BlastRenderer.clear();
-					fps(context, distance + " blocs, sans nuage (contrôle)");
-				}
+			lastFrame = now;
+		});
+		ServerTickEvents.START_SERVER_TICK.register(server -> tickStart = System.nanoTime());
+		Thread thread = new Thread(() -> {
+			try {
+				run(plan);
+			} catch (Throwable e) {
+				Arcanum.LOGGER.error("[labo] arrêté", e);
+			}
+			Arcanum.LOGGER.info("[labo] terminé");
+			MC.execute(MC::stop);
+		}, "labo");
+		thread.setDaemon(true);
+		thread.start();
+	}
+
+	private static void run(String plan) throws Exception {
+		client(() -> {
+			MC.options.onboardAccessibility = false; // premier démarrage : pas d’écran d’accueil
+			return null;
+		});
+		await(() -> MC.gui != null && client(() -> MC.gui.screen() instanceof TitleScreen), 120);
+		Thread.sleep(1500);
+		// Après l'initialisation du mod : ces mesures passent en dernier, donc comptent tout le travail du tick.
+		ServerTickEvents.END_SERVER_TICK.register(BlastLab::endTick);
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (ticking) {
+				SPAWNED.merge(kind(entity), 1, Integer::sum);
+			}
+		});
+		int distance = Integer.parseInt(System.getenv().getOrDefault("ARCANUM_LAB_VIEW", "12"));
+		client(() -> {
+			var o = MC.options;
+			o.renderDistance().set(distance);
+			o.simulationDistance().set(distance);
+			o.enableVsync().set(false);
+			o.framerateLimit().set(260);
+			o.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
+			o.pauseOnLostFocus = false;
+			return null;
+		});
+		String open = null;
+		for (String job : plan.split(",")) {
+			String[] p = job.trim().split(":");
+			boolean blast = p[0].equals("bench") || p[0].equals("wave");
+			if (open == null || blast || open.equals("blast")) {
+				world(); // une explosion abîme le monde : on repart à neuf
+				open = blast ? "blast" : "calm";
+			}
+			Arcanum.LOGGER.info("[labo] {}", job);
+			switch (p[0]) {
+				case "cloud" -> cloudShot(Integer.parseInt(p[1]), Double.parseDouble(p[2]), Integer.parseInt(p[3]));
+				case "fps" -> cloudFps(Integer.parseInt(p[1]));
+				case "bench" -> bench(p[1]);
+				case "wave" -> wave(p[1], p[2], p[3]);
+				default -> throw new IllegalArgumentException(job);
 			}
 		}
 	}
 
-	/** Place le joueur à l'est de l'impact, tourné vers lui, un peu au-dessus du relief. */
-	private static void stand(ClientGameTestContext context, TestSingleplayerContext world, int distance, int ground) {
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-			server.overworld().getChunk(distance >> 4, 0);
-			int y = Math.max(ground, server.overworld().getHeight(Heightmap.Types.WORLD_SURFACE, distance, 0)) + 12;
-			double pitch = -Math.toDegrees(Math.atan2(ground + BlastCloud.HEIGHT * 0.45 - y, distance));
-			server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
-				String.format(Locale.ROOT, "tp %s %d %d 0 90 %.1f", player.getScoreboardName(), distance, y, pitch));
+	// ------------------------------------------------------------------ travaux
+
+	private static void cloudShot(int distance, double seconds, int time) throws Exception {
+		int ground = ground(0, 0);
+		command("time set " + time);
+		look(distance + 0.5, 0.5, overlook(distance), 0.5, 0.5, ground + BlastCloud.HEIGHT * 0.45);
+		settle();
+		cloud(ground, seconds);
+		Thread.sleep(500); // l'âge envoyé en tient compte
+		shot(String.format(Locale.ROOT, "nuage_%04d_blocs_%02ds_%s", distance, (int) seconds, time > 13000 && time < 23000 ? "nuit" : "jour"));
+		client(() -> {
+			BlastRenderer.clear();
+			return null;
 		});
-		context.waitTicks(10);
-		world.getConnection().waitForChunksDownload();
-		world.getConnection().waitForChunksRender(false, 2400);
 	}
 
-	/** Remplace le nuage par un nouveau, déjà âgé de tant de secondes (même graine : captures comparables). */
-	private static void cloud(ClientGameTestContext context, TestSingleplayerContext world, int ground, double seconds) {
-		context.runOnClient(mc -> BlastRenderer.clear());
-		world.getServer().runOnServer(server -> {
-			var level = server.overworld();
-			var payload = new BlastPayload(++id, 0.5, ground, 0.5, 20261221L, level.getGameTime() - (long) (seconds * 20), BlastCloud.HEIGHT);
-			for (ServerPlayer player : level.players()) {
-				ServerPlayNetworking.send(player, payload);
+	private static void cloudFps(int distance) throws Exception {
+		int ground = ground(0, 0);
+		command("time set 8300");
+		look(distance + 0.5, 0.5, overlook(distance), 0.5, 0.5, ground + BlastCloud.HEIGHT * 0.45);
+		settle();
+		Arcanum.LOGGER.info("[labo] FPS {} blocs, sans nuage : {}", distance, fps(6));
+		for (BlastRenderer.Quality q : BlastRenderer.Quality.values()) {
+			client(() -> {
+				BlastRenderer.setQuality(q);
+				return null;
+			});
+			cloud(ground, 18);
+			Thread.sleep(1000);
+			Arcanum.LOGGER.info("[labo] FPS {} blocs, {} : {} ({} sprites)", distance, q, fps(6), BlastRenderer.sprites());
+			client(() -> {
+				BlastRenderer.clear();
+				return null;
+			});
+		}
+		client(() -> {
+			BlastRenderer.setQuality(BlastRenderer.Quality.MEDIUM);
+			return null;
+		});
+		Arcanum.LOGGER.info("[labo] FPS {} blocs, sans nuage (contrôle) : {}", distance, fps(6));
+	}
+
+	private static void bench(String place) throws Exception {
+		locate(place);
+		stand(100, 35);
+		settle();
+		Arcanum.LOGGER.info("[labo] {} : avant, FPS {}", place, fps(8));
+		TICKS.clear();
+		ticking = true;
+		Thread.sleep(5000);
+		Arcanum.LOGGER.info("[labo] {} : avant, ticks {}", place, ticks(0, TICKS.size()));
+		ticking = false;
+		cast();
+		TICKS.clear();
+		SPAWNED.clear();
+		PEAK.clear();
+		impactTick = -1;
+		ticking = true;
+		await(() -> impactTick >= 0, 30);
+		String early = fps(5);
+		String wave = fps(15);
+		String late = fps(10);
+		ticking = false;
+		int from = (int) impactTick;
+		int end = TICKS.size();
+		Arcanum.LOGGER.info("[labo] {} : FPS 0-5 s {} | 5-20 s {} | 20-30 s {} ({} sprites)", place, early, wave, late, BlastRenderer.sprites());
+		Arcanum.LOGGER.info("[labo] {} : tick de l'impact {} ms", place, TICKS.get(from) / 100_000 / 10.0);
+		Arcanum.LOGGER.info("[labo] {} : ticks 0-2 s {}", place, ticks(from, Math.min(end, from + 40)));
+		Arcanum.LOGGER.info("[labo] {} : ticks 0-30 s {}", place, ticks(from, end));
+		Arcanum.LOGGER.info("[labo] {} : entités créées {} ; au plus en même temps {}", place, SPAWNED, PEAK);
+		Path out = out();
+		if (out != null) {
+			StringBuilder csv = new StringBuilder("tick,ms\n");
+			for (int i = 0; i < end; i++) {
+				csv.append(i - from).append(',').append(TICKS.get(i) / 1e6).append('\n');
 			}
-		});
-		world.getConnection().waitForClientboundPackets();
+			Files.writeString(out.resolve("ticks_" + place + ".csv"), csv);
+		}
 	}
 
-	private static void fps(ClientGameTestContext context, String label) {
-		context.waitTicks(10);
-		FRAMES.set(0);
-		long t0 = System.nanoTime();
-		context.waitTicks(100);
-		double seconds = (System.nanoTime() - t0) / 1e9;
-		Arcanum.LOGGER.info(String.format(Locale.ROOT, "[labo] FPS %s : %.0f images/s (%d images, %.1f s, %d sprites)", label,
-			FRAMES.get() / seconds, FRAMES.get(), seconds, BlastRenderer.sprites()));
+	private static void wave(String place, String view, String hour) throws Exception {
+		locate(place);
+		boolean sky = view.equals("ciel");
+		stand(sky ? 130 : 110, sky ? 150 : 8);
+		settle();
+		cast();
+		impactTick = -1;
+		TICKS.clear();
+		ticking = true;
+		await(() -> impactTick >= 0, 30);
+		long start = server(s -> s.overworld().getGameTime());
+		if (hour.equals("jour")) {
+			command("time set 8300");
+		}
+		for (String t : System.getenv().getOrDefault("ARCANUM_LAB_TIMES", "0.2;1;2;4;10").split(";")) {
+			double seconds = Double.parseDouble(t);
+			long at = start + Math.round(seconds * 20);
+			await(() -> MC.level.getGameTime() >= at, 60);
+			shot(String.format(Locale.ROOT, "onde_%s_%s_%s_%04.1fs", place, view, hour, seconds));
+		}
+		ticking = false;
+	}
+
+	// ------------------------------------------------------------------ monde, joueur, sort
+
+	private static void world() throws Exception {
+		if (client(() -> MC.level != null)) {
+			client(() -> {
+				MC.disconnectFromWorld(Component.empty());
+				return null;
+			});
+			await(() -> MC.level == null && MC.getSingleplayerServer() == null, 120);
+			Thread.sleep(1000);
+		}
+		String name = "labo" + System.currentTimeMillis();
+		client(() -> {
+			MC.createWorldOpenFlows().createFreshLevel(name,
+				new LevelSettings(name, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,
+					WorldDataConfiguration.DEFAULT),
+				new WorldOptions(SEED, true, false).withSeed(OptionalLong.of(SEED)), WorldPresets::createNormalWorldDimensions, new TitleScreen());
+			return null;
+		});
+		await(() -> MC.level != null && MC.player != null && MC.getSingleplayerServer() != null
+			&& !MC.getSingleplayerServer().getPlayerList().getPlayers().isEmpty(), 180);
+		Thread.sleep(2000);
+		// Mêmes conditions à chaque fois : ni météo, ni apparitions, ni temps qui passe.
+		for (String rule : new String[] {"advance_time", "advance_weather", "spawn_mobs", "send_command_feedback"}) {
+			command("gamerule " + rule + " false");
+		}
+		client(() -> {
+			if (!MC.gui.hud.isHidden()) {
+				MC.gui.hud.toggle();
+			}
+			return null;
+		});
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.getAbilities().flying = true;
+			p.onUpdateAbilities();
+			Mana.setInfinite(p, true);
+			return null;
+		});
+	}
+
+	private static void locate(String place) throws Exception {
+		target = server(s -> {
+			ServerLevel level = s.overworld();
+			BlockPos p = place.equals("village") ? level.findNearestMapStructure(StructureTags.VILLAGE, BlockPos.ZERO, 100, false)
+				: level.findClosestBiome3d(b -> b.is(Biomes.FOREST), new BlockPos(0, 80, 0), 6400, 64, 64).getFirst();
+			level.getChunk(p.getX() >> 4, p.getZ() >> 4);
+			return new BlockPos(p.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()), p.getZ());
+		});
+		Arcanum.LOGGER.info("[labo] {} : cible {}", place, target.toShortString());
+	}
+
+	private static void stand(int distance, int above) throws Exception {
+		look(target.getX() + distance, target.getZ(), Math.max(target.getY(), ground(target.getX() + distance, target.getZ())) + above,
+			target.getX(), target.getZ(), target.getY());
+	}
+
+	/** Place le joueur, les yeux près de la hauteur {@code y}, tourné vers un point. */
+	private static void look(double x, double z, double y, double tx, double tz, double ty) throws Exception {
+		double dx = tx - x;
+		double dz = tz - z;
+		double yaw = Math.toDegrees(Math.atan2(-dx, dz));
+		double pitch = -Math.toDegrees(Math.atan2(ty - y - 1.62, Math.sqrt(dx * dx + dz * dz)));
+		turn(x, y, z, yaw, pitch);
+	}
+
+	private static void turn(double x, double y, double z, double yaw, double pitch) throws Exception {
+		server(s -> {
+			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), String.format(Locale.ROOT, "tp %s %.2f %.2f %.2f %.2f %.2f",
+				player(s).getScoreboardName(), x, y, z, yaw, pitch));
+			player(s).getAbilities().flying = true; // toucher le sol coupe le vol
+			player(s).onUpdateAbilities();
+			return null;
+		});
+	}
+
+	/** Le vrai sort : on fait face au soleil le temps de la charge, puis on vise la cible et on relâche. */
+	private static void cast() throws Exception {
+		command("time set 3000");
+		double[] pos = server(s -> new double[] {player(s).getX(), player(s).getY(), player(s).getZ(), player(s).getYRot(), player(s).getXRot()});
+		// Même calcul que StolenSunSpell.sunDirection, pour 3000 ticks.
+		double t = 3000 / 24000.0 - 0.25;
+		t -= Math.floor(t);
+		double angle = (t * 2 + 0.5 - Math.cos(t * Math.PI) / 2) / 3 * Math.PI * 2;
+		double sx = -Math.sin(angle);
+		turn(pos[0], pos[1], pos[2], sx > 0 ? -90 : 90, -Math.toDegrees(Math.asin(Math.cos(angle))));
+		Thread.sleep(500);
+		boolean ok = server(s -> {
+			SpellCaster.clearCooldowns(player(s));
+			return SpellCaster.press(player(s), SpellRegistry.get(Arcanum.id("stolen_sun")));
+		});
+		if (!ok) {
+			throw new IllegalStateException("sort refusé");
+		}
+		Thread.sleep(2500);
+		turn(pos[0], pos[1], pos[2], pos[3], pos[4]);
+		Thread.sleep(300);
+		lastClock = server(s -> s.overworld().getOverworldClockTime());
+		server(s -> {
+			SpellCaster.release(player(s), false);
+			return null;
+		});
+	}
+
+	private static void cloud(int ground, double seconds) throws Exception {
+		server(s -> {
+			ServerLevel level = s.overworld();
+			var payload = new BlastPayload(++id, 0.5, ground, 0.5, 20261221L, level.getGameTime() - (long) (seconds * 20) + 10, BlastCloud.HEIGHT);
+			for (ServerPlayer p : level.players()) {
+				ServerPlayNetworking.send(p, payload);
+			}
+			return null;
+		});
+	}
+
+	// ------------------------------------------------------------------ mesures
+
+	private static void endTick(MinecraftServer server) {
+		long took = System.nanoTime() - tickStart;
+		if (!ticking) {
+			return;
+		}
+		TICKS.add(took);
+		long clock = server.overworld().getOverworldClockTime();
+		if (impactTick < 0 && Math.floorMod(clock, 24000L) == 18000L && clock != lastClock) {
+			impactTick = TICKS.size() - 1; // le soleil a touché : le sort vient de faire tomber la nuit
+		}
+		Map<String, Integer> now = new HashMap<>();
+		for (Entity e : server.overworld().getAllEntities()) {
+			now.merge(kind(e), 1, Integer::sum);
+		}
+		now.forEach((k, v) -> PEAK.merge(k, v, Math::max));
+	}
+
+	private static String kind(Entity e) {
+		return e instanceof ItemEntity ? "objets" : e instanceof ExperienceOrb ? "orbes" : e instanceof FallingBlockEntity ? "blocs qui tombent"
+			: e instanceof Display ? "effets" : "autres";
+	}
+
+	private static String ticks(int from, int to) {
+		long[] t = TICKS.subList(from, to).stream().mapToLong(Long::longValue).sorted().toArray();
+		double mean = Arrays.stream(t).average().orElse(0) / 1e6;
+		return String.format(Locale.ROOT, "moyenne %.1f ms, 95 %% %.1f ms, pire %.1f ms, %d ticks sur %d au-dessus de 50 ms", mean,
+			t[(int) (t.length * 0.95)] / 1e6, t[t.length - 1] / 1e6, Arrays.stream(t).filter(v -> v > 50_000_000L).count(), t.length);
+	}
+
+	private static String fps(int seconds) throws Exception {
+		synchronized (FRAMES) {
+			FRAMES.clear();
+		}
+		framing = true;
+		Thread.sleep(seconds * 1000L);
+		framing = false;
+		long[] f;
+		synchronized (FRAMES) {
+			f = FRAMES.stream().mapToLong(Long::longValue).sorted().toArray();
+		}
+		double total = Arrays.stream(f).sum() / 1e9;
+		return String.format(Locale.ROOT, "%.0f images/s (1 %% les plus lentes : %.1f ms, pire : %.0f ms)", f.length / total,
+			f[(int) (f.length * 0.99)] / 1e6, f[f.length - 1] / 1e6);
+	}
+
+	// ------------------------------------------------------------------ outils
+
+	private static Path out() throws Exception {
+		String out = System.getenv("ARCANUM_LAB_OUT");
+		return out == null ? null : Files.createDirectories(Path.of(out));
+	}
+
+	private static void shot(String name) throws Exception {
+		Path dir = out() == null ? Files.createDirectories(Path.of("captures")) : out();
+		CompletableFuture<Void> done = new CompletableFuture<>();
+		MC.execute(() -> Screenshot.takeScreenshot(MC.gameRenderer.mainRenderTarget(), image -> {
+			try (image) {
+				image.writeToFile(dir.resolve(name + ".png"));
+				done.complete(null);
+			} catch (Exception e) {
+				done.completeExceptionally(e);
+			}
+		}));
+		done.get();
+		Arcanum.LOGGER.info("[labo] capture {} ({} sprites)", name, BlastRenderer.sprites());
+	}
+
+	/** Attend que tous les tronçons visibles soient reçus et affichés. */
+	private static void settle() throws Exception {
+		Thread.sleep(3000);
+		int[] quiet = {0};
+		int[] chunks = {-1};
+		await(() -> {
+			int n = MC.level.getChunkSource().getLoadedChunksCount();
+			boolean calm = n == chunks[0] && client(() -> MC.levelRenderer.hasRenderedAllSections());
+			chunks[0] = n;
+			quiet[0] = calm ? quiet[0] + 1 : 0;
+			return quiet[0] >= 60;
+		}, 300);
+		Arcanum.LOGGER.info("[labo] {} tronçons affichés", chunks[0]);
+	}
+
+	private static int ground(int x, int z) throws Exception {
+		return server(s -> {
+			s.overworld().getChunk(x >> 4, z >> 4);
+			return s.overworld().getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+		});
+	}
+
+	/** Hauteur d'œil au-dessus de tout le relief entre l'impact et le joueur : on voit le pied du nuage. */
+	private static int overlook(int distance) throws Exception {
+		int top = 0;
+		for (int x = 48; x <= distance + 16; x += 16) {
+			for (int z = -16; z <= 16; z += 16) {
+				top = Math.max(top, ground(x, z));
+			}
+		}
+		return top + 14;
+	}
+
+	private static ServerPlayer player(MinecraftServer s) {
+		return s.getPlayerList().getPlayers().getFirst();
+	}
+
+	private static void command(String command) throws Exception {
+		server(s -> {
+			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), command);
+			return null;
+		});
+	}
+
+	private static <T> T server(Function<MinecraftServer, T> work) {
+		MinecraftServer s = MC.getSingleplayerServer();
+		return s.submit(() -> work.apply(s)).join();
+	}
+
+	private static <T> T client(Supplier<T> work) {
+		return MC.submit(work::get).join();
+	}
+
+	private static void await(BooleanSupplier ready, int seconds) throws Exception {
+		long end = System.nanoTime() + seconds * 1_000_000_000L;
+		while (!ready.getAsBoolean()) {
+			if (System.nanoTime() > end) {
+				throw new IllegalStateException("attente trop longue");
+			}
+			Thread.sleep(25);
+		}
 	}
 }

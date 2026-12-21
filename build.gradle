@@ -29,7 +29,17 @@ fabricApi {
 		createSourceSet = true
 		modId = "arcanum-gametest"
 		enableGameTests = true
-		enableClientGameTests = true // `gradlew runClientGameTest` : vrai client, captures du champignon (src/gametest, jamais livré)
+		enableClientGameTests = false
+	}
+}
+
+// Laboratoire du Soleil volé (src/gametest, BlastLab) : `gradlew runLabo`, vrai client dans build/run/labo. Jamais livré.
+loom.runs {
+	labo {
+		inherit client
+		source sourceSets.gametest
+		runDir "build/run/labo"
+		programArgs "--width", "1920", "--height", "1080"
 	}
 }
 

@@ -53,6 +53,7 @@ final class MushroomCloud {
 	private double oz;
 	private float groundY;
 	private float keep;
+	private float night;
 
 	MushroomCloud(long seed) {
 		Random random = new Random(seed);
@@ -78,6 +79,7 @@ final class MushroomCloud {
 		this.oz = z;
 		this.groundY = (float) y;
 		this.keep = detail;
+		this.night = batch.light.night;
 		// 0 à 2 s : boule de feu ; 2 à 12 s : montée ; 12 à 45 s : le chapeau s'élargit ; puis il se dissipe en 15 s.
 		double ball = 1 - Math.exp(-age * 2.6);
 		double rise = easeRise((age - 0.7) / 11.3);
@@ -325,5 +327,10 @@ final class MushroomCloud {
 		// Blanc brûlant, puis orange, puis rouge sombre.
 		s.heat.set(k * 1.05F, k * k * 0.80F + k * 0.12F, k * k * k * 0.55F);
 		s.heat.add(joint * 0.62F, joint * 0.17F, joint * 0.035F);
+		// La fumée éclairée de l'intérieur : du foyer (là où la tige entre dans le chapeau) vers les bords. De jour, presque rien.
+		float near = (float) Math.exp(-Math.sqrt(x * x + z * z + jy * jy) / 0.30);
+		float ember = (0.30F + 0.70F * (float) Math.exp(-t / 22)) * (0.10F + 0.90F * night) * fade;
+		float lit = ember * (0.30F + 0.95F * near) * (1.05F - 0.35F * outward);
+		s.fire.set(lit * 0.92F, lit * 0.46F, lit * 0.23F);
 	}
 }

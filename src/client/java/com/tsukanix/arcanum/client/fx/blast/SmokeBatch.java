@@ -63,6 +63,8 @@ final class SmokeBatch {
 		final Vector3f skyColor = new Vector3f();
 		final Vector3f groundColor = new Vector3f();
 		final Vector3f haze = new Vector3f();
+		/** Part de nuit, de 0 à 1 : le nuage n'est alors éclairé que par son propre feu. */
+		float night;
 	}
 
 	/** Un sprite à ajouter ; réutilisé d'un appel à l'autre, sans allocation. Couleurs de 0 à 1. */
@@ -89,6 +91,8 @@ final class SmokeBatch {
 		float open;
 		/** Lumière propre (chaleur). */
 		final Vector3f heat = new Vector3f();
+		/** Lumière du feu de l'explosion reçue par la fumée (surtout visible la nuit). */
+		final Vector3f fire = new Vector3f();
 		/** Hauteur du sol sous le sprite, relative à la caméra (NaN = sans objet) : fondu au contact du sol. */
 		float ground;
 	}
@@ -225,6 +229,7 @@ final class SmokeBatch {
 			float albedo = s.core.get(i) + (s.rim.get(i) - s.core.get(i)) * mix;
 			float lit = light.sunColor.get(i) * (direct + back * 0.45F)
 				+ (light.groundColor.get(i) + (light.skyColor.get(i) - light.groundColor.get(i)) * up) * ambient;
+			lit += s.fire.get(i) * (1.15F - 0.5F * up) * (1F - 0.45F * edge);
 			float color = albedo * lit;
 			color += (light.haze.get(i) - color) * hazeAmount;
 			color += s.heat.get(i);
