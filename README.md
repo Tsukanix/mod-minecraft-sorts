@@ -27,7 +27,7 @@ automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT
 | **Sanctuaires** | Petits autels d'améthyste générés dans le monde, avec un coffre de 1 à 4 bâtons. |
 | **Colisée** | `/arcanum colisee start [rayon]` : joueurs dispersés, 10 bâtons vierges chacun (4 / 3 / 2 / 1 par tier), dont on choisit le sort une seule fois. La carte est cherchée par l'équipe J. |
 | **Armure d'archimage** | 4 pièces. Panoplie complète : double appui sur Sauter = saut très haut ; double appui sur une flèche = esquive de 50 blocs ; 5 s de recharge chacun, pas de dégâts de chute. |
-| **Royaume médiéval** | Pack de données à activer à la création du monde : montagnes plus hautes et **une** métropole d'environ 340 petits quartiers (~1 700 blocs de large), centrée sur l'origine ; on y apparaît. Elle est **entièrement générée pendant le chargement d'un monde neuf** (plus long à créer, fluide ensuite ; `city.pregenerate=false` pour couper). |
+| **Royaume médiéval** | Pack de données à activer à la création du monde : montagnes plus hautes et **une** métropole d'environ 340 petits quartiers (~1 700 blocs de large) faite surtout de grands îlots de maisons accolées, avec peu de villageois, centrée sur l'origine ; on y apparaît. Elle est **entièrement générée pendant le chargement d'un monde neuf** (plus long à créer, fluide ensuite ; `city.pregenerate=false` pour couper). |
 | **Musiques** | Soleil volé (« Caelum Ruens »), Lune volée (« L'Astre de Givre ») et Foreuse titan (« Hélice de braise »), Singularité (« Horizon de verre »), pistes de Tsukanix, calées sur l'impact. |
 
 ### Les sorts par tier

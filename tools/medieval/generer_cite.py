@@ -1077,6 +1077,14 @@ def main():
     ]
     ecrire_json(f"data/{NS}/{pools}/centers.json", {"fallback": "minecraft:empty", "elements": centres})
     ecrire_json(f"data/{NS}/{pools}/streets.json", {"fallback": f"{NS}:medieval/terminators", "elements": rues})
+    # Optimisation (21 déc. 2026) : îlots de 3-4 maisons créés ensuite par tools/medieval/optimiser_cite.ps1 (NbtTool.java),
+    # prioritaires ; les maisons seules ne servent plus qu à boucher les trous. Les poids ci-dessous sont ceux du pack.
+    for e in maisons:
+        if e["element"]["location"].split("/")[-1] not in ("grande_maison", "taverne"):
+            e["weight"] = 1
+    for nom, poids in (("ilot_rangee", 6), ("ilot_bourgeois", 6), ("ilot_marchand", 5), ("ilot_artisans", 5),
+                       ("ilot_grand_hotel", 4), ("ilot_savants", 5)):
+        maisons.append(element(f"{NS}:medieval/houses/{nom}", poids, "rigid", house_proc))
     ecrire_json(f"data/{NS}/{pools}/houses.json", {"fallback": "minecraft:empty", "elements": maisons})
     ecrire_json(f"data/{NS}/{pools}/terminators.json", {"fallback": "minecraft:empty", "elements": fins})
 

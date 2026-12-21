@@ -104,7 +104,8 @@ public class SpellSmokeGameTests {
 		run(helper, "void_maw", -1, 90);
 	}
 
-	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	// Lot à part : les trous noirs de 32 blocs des tests voisins faussaient le résultat.
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_1")
 	public void singularityFloor(GameTestHelper helper) {
 		var start = helper.absolutePos(new net.minecraft.core.BlockPos(4, 0, 4));
 		var edge = helper.absolutePos(new net.minecraft.core.BlockPos(0, 0, 0));
@@ -119,7 +120,8 @@ public class SpellSmokeGameTests {
 		});
 	}
 
-	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	// Lot à part : les trous noirs de 32 blocs des tests voisins faussaient le résultat.
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_2")
 	public void singularityCancel(GameTestHelper helper) {
 		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(5.5, 1, 4.5));
 		pig.setNoAi(true);
@@ -138,12 +140,14 @@ public class SpellSmokeGameTests {
 		});
 	}
 
-	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	// Lot à part : les trous noirs de 32 blocs des tests voisins faussaient le résultat.
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_3")
 	public void singularityEscape(GameTestHelper helper) {
 		jumpLane(helper, false);
 	}
 
-	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	// Lot à part : les trous noirs de 32 blocs des tests voisins faussaient le résultat.
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_4")
 	public void singularityCeiling(GameTestHelper helper) {
 		jumpLane(helper, true);
 	}
@@ -177,7 +181,8 @@ public class SpellSmokeGameTests {
 		});
 	}
 
-	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	// Lot à part : les trous noirs de 32 blocs des tests voisins faussaient le résultat.
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_5")
 	public void singularityOrbit(GameTestHelper helper) {
 		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(5.5, 1, 4.5));
 		pig.setNoAi(true);

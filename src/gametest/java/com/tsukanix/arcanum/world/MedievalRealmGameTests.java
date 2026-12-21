@@ -45,8 +45,15 @@ public class MedievalRealmGameTests {
 		int villagers = level.getEntities(EntityTypes.VILLAGER, zone, e -> true).size();
 		int golems = level.getEntities(EntityTypes.IRON_GOLEM, zone, e -> true).size();
 		Arcanum.LOGGER.info("Cité médiévale de test : {} villageois, {} golems", villagers, golems);
-		helper.assertTrue(villagers >= 3, "trop peu de villageois dans la cité : " + villagers + " (si 0 : /" + cmd + " a échoué, voir le log)");
-		// Depuis l'optimisation (petits quartiers), seul ~1 quartier sur 5 démarre sur une place gardée par un golem.
+		// Optimisation (21 déc. 2026) : peu de villageois (îlots : un au plus), donc on vérifie que des bâtiments se posent.
+		int top = y;
+		for (int dx = -40; dx <= 40; dx += 4) {
+			for (int dz = -40; dz <= 40; dz += 4) {
+				top = Math.max(top, level.getHeight(Heightmap.Types.WORLD_SURFACE, CX + dx, CZ + dz));
+			}
+		}
+		helper.assertTrue(top >= y + 6, "aucun bâtiment posé (si rien : /" + cmd + " a échoué, voir le log)");
+		helper.assertTrue(villagers + golems <= 12, "trop de créatures pour un seul quartier : " + (villagers + golems));
 		helper.succeed();
 	}
 

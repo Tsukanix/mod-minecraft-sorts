@@ -106,6 +106,8 @@ public class CityGenBench {
 			long worst = 0;
 			List<StructureStart> built = new ArrayList<>();
 			int pieces = 0;
+			int mobs = 0;
+			int islands = 0;
 			java.util.Set<Long> cover = new java.util.HashSet<>();
 			for (ChunkPos c : starts) {
 				long t0 = System.nanoTime();
@@ -116,6 +118,13 @@ public class CityGenBench {
 					built.add(st);
 					pieces += st.getPieces().size();
 					for (StructurePiece p : st.getPieces()) {
+						String el = p instanceof PoolElementStructurePiece pe ? pe.getElement().toString() : "";
+						if (el.contains("villagers") || el.contains("iron_golem") || el.contains("cats")) {
+							mobs++;
+						}
+						if (el.contains("ilot_")) {
+							islands++;
+						}
 						BoundingBox b = p.getBoundingBox();
 						for (int x = b.minX() >> 3; x <= b.maxX() >> 3; x++) {
 							for (int z = b.minZ() >> 3; z <= b.maxZ() >> 3; z++) {
@@ -126,8 +135,8 @@ public class CityGenBench {
 				}
 			}
 			long assembly = System.nanoTime() - t;
-			Arcanum.LOGGER.info("[bench] profondeur {}, rayon {}, pas {} : {} quartiers, {} pièces, surface bâtie {} cases de 8×8, assemblage {} ms (pire quartier {} ms), barbe {} µs/tronçon",
-					depth, cfg[1], cfg[2], built.size(), pieces, cover.size(), assembly / 1_000_000, worst / 1_000_000,
+			Arcanum.LOGGER.info("[bench] profondeur {}, rayon {}, pas {} : {} quartiers, {} pièces ({} créatures, {} îlots), surface bâtie {} cases de 8×8, assemblage {} ms (pire quartier {} ms), barbe {} µs/tronçon",
+					depth, cfg[1], cfg[2], built.size(), pieces, mobs, islands, cover.size(), assembly / 1_000_000, worst / 1_000_000,
 					beardCost(built, TerrainAdjustment.BEARD_BOX, level.getMinY(), level.getMaxY()));
 		}
 		helper.succeed();
