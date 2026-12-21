@@ -6,86 +6,86 @@
 > mode and an optional "Medieval Realm" world with one huge city. Mechanics are inspired by the web game *Small Magic*;
 > names, visuals and sounds are our own. Quick start: Java 25, clone, `./gradlew runClient`.
 
-Arcanum ajoute **30 sorts** qu'on **charge en maintenant**, qu'on **lance en relÃ¢chant**, qu'on **canalise** ou qu'on
-**dirige du regard**. Ils **transforment le dÃ©cor** : cratÃ¨res, champs de glace, montagnes tranchÃ©es, trous noirs.
-Les mÃ©caniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nÃ´tres.
+Arcanum ajoute **30 sorts** qu'on **charge en maintenant**, qu'on **lance en relâchant**, qu'on **canalise** ou qu'on
+**dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
+Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
-**Ã‰tat : en dÃ©veloppement, version 0.1.0 (vague 15, dÃ©cembre 2026).** Jouable en solo et en multijoueur. 66 tests
-automatiques passent. L'Ã©quilibrage chiffrÃ© reste Ã  faire (voir [`docs/PROMPT-EQUILIBRAGE.md`](docs/PROMPT-EQUILIBRAGE.md)).
+**État : en développement, version 0.1.0 (vague 15, décembre 2026).** Jouable en solo et en multijoueur. 66 tests
+automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT-EQUILIBRAGE.md`](docs/PROMPT-EQUILIBRAGE.md)).
 
 ---
 
 ## Ce qu'il y a dans le mod
 
-| Ã‰lÃ©ment | En bref |
+| Élément | En bref |
 |---|---|
-| **BÃ¢ton maÃ®tre** | DonnÃ© Ã  la premiÃ¨re connexion. Lance n'importe quel sort, sans limite de lancements ni recharge. **R** ouvre l'Ã©cran des sorts. |
-| **BÃ¢tons de sort** | Un par sort, avec sa propre texture. Lancements limitÃ©s selon le tier (tier 1 illimitÃ©), recharge visible dans la barre d'objets. |
-| **Mana** | Barre collÃ©e Ã  celle d'expÃ©rience. Toujours pleine en crÃ©atif. |
-| **Tiers** | 4 tiers selon la zone d'effet et les dÃ©gÃ¢ts. Lancements : illimitÃ© / 14 / 8 / 3. |
-| **Table de rechargement** | BÃ¢ton + ingrÃ©dients de son tier dans l'Ã©cran 3 Ã— 3 : recharge complÃ¨te. Recette : catalyseur de sculk, 4 Ã©toiles du Nether, totem d'immortalitÃ©. |
-| **Sanctuaires** | Petits autels d'amÃ©thyste gÃ©nÃ©rÃ©s dans le monde, avec un coffre de 1 Ã  4 bÃ¢tons. |
-| **ColisÃ©e** | `/arcanum colisee start [rayon]` : joueurs dispersÃ©s, 10 bÃ¢tons vierges chacun (4 / 3 / 2 / 1 par tier), dont on choisit le sort une seule fois. La carte est cherchÃ©e par l'Ã©quipe J. |
-| **Armure d'archimage** | 4 piÃ¨ces. Panoplie complÃ¨te : double appui sur Sauter = saut trÃ¨s haut ; double appui sur une flÃ¨che = esquive de 50 blocs ; 5 s de recharge chacun, pas de dÃ©gÃ¢ts de chute. |
-| **Royaume mÃ©diÃ©val** | Pack de donnÃ©es Ã  activer Ã  la crÃ©ation du monde : montagnes plus hautes et **une** mÃ©tropole d'une quarantaine de quartiers, centrÃ©e sur l'origine ; on y apparaÃ®t. |
-| **Musiques** | Soleil volÃ© (Â« Caelum Ruens Â»), Lune volÃ©e (Â« L'Astre de Givre Â») et Foreuse titan (Â« HÃ©lice de braise Â»), pistes de Tsukanix, calÃ©es sur l'impact. |
+| **Bâton maître** | Donné à la première connexion. Lance n'importe quel sort, sans limite de lancements ni recharge. **R** ouvre l'écran des sorts. |
+| **Bâtons de sort** | Un par sort, avec sa propre texture. Lancements limités selon le tier (tier 1 illimité), recharge visible dans la barre d'objets. |
+| **Mana** | Barre collée à celle d'expérience. Toujours pleine en créatif. |
+| **Tiers** | 4 tiers selon la zone d'effet et les dégâts. Lancements : illimité / 14 / 8 / 3. |
+| **Table de rechargement** | Bâton + ingrédients de son tier dans l'écran 3 × 3 : recharge complète. Recette : catalyseur de sculk, 4 étoiles du Nether, totem d'immortalité. |
+| **Sanctuaires** | Petits autels d'améthyste générés dans le monde, avec un coffre de 1 à 4 bâtons. |
+| **Colisée** | `/arcanum colisee start [rayon]` : joueurs dispersés, 10 bâtons vierges chacun (4 / 3 / 2 / 1 par tier), dont on choisit le sort une seule fois. La carte est cherchée par l'équipe J. |
+| **Armure d'archimage** | 4 pièces. Panoplie complète : double appui sur Sauter = saut très haut ; double appui sur une flèche = esquive de 50 blocs ; 5 s de recharge chacun, pas de dégâts de chute. |
+| **Royaume médiéval** | Pack de données à activer à la création du monde : montagnes plus hautes et **une** métropole d'une quarantaine de quartiers, centrée sur l'origine ; on y apparaît. |
+| **Musiques** | Soleil volé (« Caelum Ruens »), Lune volée (« L'Astre de Givre ») et Foreuse titan (« Hélice de braise »), pistes de Tsukanix, calées sur l'impact. |
 
 ### Les sorts par tier
 | Tier | Sorts |
 |---|---|
-| **1 : de base** (illimitÃ©) | Braise, Frimas, Bourrasque, Floraison, Tir Ã©carlate, ApogÃ©e, PiquÃ©, Rempart de mana |
-| **2 : avancÃ©** (14) | Chute d'Ã©toile, Lance-tonnerre, Veilleurs, Amas, Orbe abyssal, Ã‰gide |
-| **3 : majeur** (8) | DÃ´me des lames, Faille, Stase, Cyclone, Gueule du vide, La piss Ã  Mick, Dragon-Tonnerre, Sceaux stellaires |
-| **4 : ultime** (3) | SingularitÃ©, Soleil volÃ©, Lune volÃ©e, Annihilation, Colosse spectral, Foreuse titan |
+| **1 : de base** (illimité) | Braise, Frimas, Bourrasque, Floraison, Tir écarlate, Apogée, Piqué, Rempart de mana |
+| **2 : avancé** (14) | Chute d'étoile, Lance-tonnerre, Veilleurs, Amas, Orbe abyssal, Égide |
+| **3 : majeur** (8) | Dôme des lames, Faille, Stase, Cyclone, Gueule du vide, La piss à Mick, Dragon-Tonnerre, Sceaux stellaires |
+| **4 : ultime** (3) | Singularité, Soleil volé, Lune volée, Annihilation, Colosse spectral, Foreuse titan |
 
-Chaque bÃ¢ton affiche dans son info-bulle : description, dÃ©gÃ¢ts, dÃ©fense, durÃ©e, recharge, lancements restants et
-ingrÃ©dients de recharge. Fiches dÃ©taillÃ©es : [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md).
+Chaque bâton affiche dans son info-bulle : description, dégâts, défense, durée, recharge, lancements restants et
+ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md).
 
 ### Commandes
-| ContrÃ´le | Effet |
+| Contrôle | Effet |
 |---|---|
-| Clic droit (maintenu) | Charger, canaliser ou lancer le sort du bÃ¢ton |
-| Clic gauche | Action secondaire (Faille, DÃ´me des lames, Colosse spectralâ€¦) |
-| **Q** | CapacitÃ© du sort actif (souffle du colosse, pilier de glace de la Lune volÃ©e) |
-| **R** | Ã‰cran des sorts du bÃ¢ton maÃ®tre |
+| Clic droit (maintenu) | Charger, canaliser ou lancer le sort du bâton |
+| Clic gauche | Action secondaire (Faille, Dôme des lames, Colosse spectral…) |
+| **Q** | Capacité du sort actif (souffle du colosse, pilier de glace de la Lune volée) |
+| **R** | Écran des sorts du bâton maître |
 
-| Commande (opÃ©rateur) | Effet |
+| Commande (opérateur) | Effet |
 |---|---|
 | `/arcanum cast <sort>` | Lance un sort |
-| `/arcanum staffs` | Donne le bÃ¢ton maÃ®tre et tous les bÃ¢tons de sort |
-| `/arcanum recharge` | Remet le bÃ¢ton en main Ã  plein |
-| `/arcanum mana set <n>` Â· `full` Â· `half` Â· `empty` Â· `infinite` | RÃ¨gle la mana |
-| `/arcanum colisee start [rayon]` Â· `stop` Â· `kit` | Partie de ColisÃ©e |
+| `/arcanum staffs` | Donne le bâton maître et tous les bâtons de sort |
+| `/arcanum recharge` | Remet le bâton en main à plein |
+| `/arcanum mana set <n>` · `full` · `half` · `empty` · `infinite` | Règle la mana |
+| `/arcanum colisee start [rayon]` · `stop` · `kit` | Partie de Colisée |
 
-### RÃ©glages du serveur
-`config/arcanum.properties`, crÃ©Ã© au premier lancement : multiplicateur de dÃ©gÃ¢ts (`damageMultiplier`, 2,5),
-destruction du terrain (`terrain`, `titanDrill.terrain`, `stolenMoon.terrain`), dÃ©gÃ¢ts de quelques ultimes,
-musiques (`stolenSun.music`, `titanDrill.music`), densitÃ© des effets de la Foreuse (`titanDrill.fx`), vue dÃ©gagÃ©e pendant la charge (`fx.clearAim`).
+### Réglages du serveur
+`config/arcanum.properties`, créé au premier lancement : multiplicateur de dégâts (`damageMultiplier`, 2,5),
+destruction du terrain (`terrain`, `titanDrill.terrain`, `stolenMoon.terrain`), dégâts de quelques ultimes,
+musiques (`stolenSun.music`, `titanDrill.music`), densité des effets de la Foreuse (`titanDrill.fx`), vue dégagée pendant la charge (`fx.clearAim`).
 
 ---
 
 ## Installer le mod pour jouer
 1. Installer [Fabric Loader 0.20.1](https://fabricmc.net/use/) pour Minecraft 26.4.
 2. Mettre dans `%APPDATA%\.minecraft\mods` : **Fabric API 0.169.4+26.4** et `arcanum-0.1.0.jar`
-   (compilÃ© dans `build/libs/`).
-3. Lancer le profil Fabric. Remplacer le jar seulement **jeu fermÃ©**.
+   (compilé dans `build/libs/`).
+3. Lancer le profil Fabric. Remplacer le jar seulement **jeu fermé**.
 
 ## Versions
-| Ã‰lÃ©ment | Version |
+| Élément | Version |
 |---|---|
 | Minecraft Java | 26.4 |
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.169.4+26.4 |
-| Java | 25 (Temurin conseillÃ©) |
-| Gradle | fourni par `gradlew`, rien Ã  installer |
+| Java | 25 (Temurin conseillé) |
+| Gradle | fourni par `gradlew`, rien à installer |
 
-Pas de mappings Yarn : depuis la 26.1, Minecraft est livrÃ© avec ses noms officiels (Mojang).
+Pas de mappings Yarn : depuis la 26.1, Minecraft est livré avec ses noms officiels (Mojang).
 
 ---
 
-## DÃ©velopper
+## Développer
 ### Installer le poste (une seule fois)
-1. **Java 25** : `winget install EclipseAdoptium.Temurin.25.JDK`, puis vÃ©rifier avec `java -version`.
+1. **Java 25** : `winget install EclipseAdoptium.Temurin.25.JDK`, puis vérifier avec `java -version`.
 2. **Git** : `winget install Git.Git`.
 3. **VS Code** et l'extension **Extension Pack for Java** (IntelliJ IDEA marche aussi).
 
@@ -96,46 +96,46 @@ Pas de mappings Yarn : depuis la 26.1, Minecraft est livrÃ© avec ses noms offi
 git clone https://github.com/Tsukanix/mod-minecraft-sorts.git
 cd mod-minecraft-sorts
 ./gradlew build          # compile ET lance les 66 tests automatiques (Windows : .\gradlew.bat build)
-./gradlew runClient      # Minecraft avec le mod (crÃ©ez un monde crÃ©atif plat pour tester)
+./gradlew runClient      # Minecraft avec le mod (créez un monde créatif plat pour tester)
 ./gradlew runGameTest    # seulement les tests
 ```
-Le premier build tÃ©lÃ©charge Minecraft (5 Ã  15 min). Le mod compilÃ© est dans `build/libs/arcanum-0.1.0.jar`.
-`runServer` demande d'accepter l'EULA de Minecraft dans `run/eula.txt` : c'est Ã  la personne qui lance de le faire.
+Le premier build télécharge Minecraft (5 à 15 min). Le mod compilé est dans `build/libs/arcanum-0.1.0.jar`.
+`runServer` demande d'accepter l'EULA de Minecraft dans `run/eula.txt` : c'est à la personne qui lance de le faire.
 
-**RÃ¨gle de l'Ã©quipe T (dÃ©cembre 2026) :** on teste en local (`build`), et on pousse dÃ¨s que tout passe, sans attendre
-la CI GitHub (`.github/workflows/build.yml` la relance quand mÃªme Ã  chaque push).
+**Règle de l'équipe T (décembre 2026) :** on teste en local (`build`), et on pousse dès que tout passe, sans attendre
+la CI GitHub (`.github/workflows/build.yml` la relance quand même à chaque push).
 
 ### Organisation du code
 ```
 src/main/java/com/tsukanix/arcanum/
-  Arcanum.java, ArcanumCommands.java, ArcanumConfig.java   entrÃ©e, commandes /arcanum, rÃ©glages
-  spell/            moteur : Spell, SpellContext, SpellStats, SpellTiers, SpellWorldEdits, BulkEdits, Wardsâ€¦
+  Arcanum.java, ArcanumCommands.java, ArcanumConfig.java   entrée, commandes /arcanum, réglages
+  spell/            moteur : Spell, SpellContext, SpellStats, SpellTiers, SpellWorldEdits, BulkEdits, Wards…
   spell/impl/       un fichier par sort
-  item/             bÃ¢tons (maÃ®tre, par sort), lancements (StaffCharges)
-  mana/             mana (attachement de donnÃ©es, rÃ©gÃ©nÃ©ration, synchro)
-  network/          paquets (appui, relÃ¢che, clic gauche, Q)
-  fx/               cercles magiques, modÃ¨les et rayons d'effet, musique, effets d'Ã©cran
+  item/             bâtons (maître, par sort), lancements (StaffCharges)
+  mana/             mana (attachement de données, régénération, synchro)
+  network/          paquets (appui, relâche, clic gauche, Q)
+  fx/               cercles magiques, modèles et rayons d'effet, musique, effets d'écran
   particle/         particules et couleurs des sorts
   block/            table de rechargement
   gear/             armure d'archimage
-  arena/            ColisÃ©e, bÃ¢tons vierges
-  world/            sanctuaires, Royaume mÃ©diÃ©val (placement en grappe)
-  mixin/            crochets dans Minecraft (dÃ©gÃ¢ts, glace, effets)
-src/client/java/â€¦/client/    touches, HUD, Ã©crans, rendu (code client seulement)
-src/gametest/java/â€¦          tests automatiques (GameTest)
-src/main/resources/          langues (fr_ca, fr_fr, en_us), modÃ¨les, textures, sons, pack medieval_realm
-tools/                       scripts : textures HD (tools/textures/hd), audio, gÃ©nÃ©ration de la citÃ©
+  arena/            Colisée, bâtons vierges
+  world/            sanctuaires, Royaume médiéval (placement en grappe)
+  mixin/            crochets dans Minecraft (dégâts, glace, effets)
+src/client/java/…/client/    touches, HUD, écrans, rendu (code client seulement)
+src/gametest/java/…          tests automatiques (GameTest)
+src/main/resources/          langues (fr_ca, fr_fr, en_us), modèles, textures, sons, pack medieval_realm
+tools/                       scripts : textures HD (tools/textures/hd), audio, génération de la cité
 ```
-**RÃ¨gle d'or :** le client n'envoie que les entrÃ©es du joueur ; **le serveur calcule tout** (mana, dÃ©gÃ¢ts, blocs).
+**Règle d'or :** le client n'envoie que les entrées du joueur ; **le serveur calcule tout** (mana, dégâts, blocs).
 
 ### Ajouter ou modifier un sort
-Suivre le **prompt commun** de [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) Â§1. En rÃ©sumÃ© :
-1. `spell/impl/<Nom>Spell.java` (hÃ©rite de `Spell`), une ligne dans `spell/Spells.java` ;
+Suivre le **prompt commun** de [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) §1. En résumé :
+1. `spell/impl/<Nom>Spell.java` (hérite de `Spell`), une ligne dans `spell/Spells.java` ;
 2. un tier dans `SpellTiers`, une couleur dans `SpellColors` ;
-3. le bÃ¢ton : `items/<id>_staff.json`, `models/item/staff/<id>.json`, texture par `tools/textures/hd/batons.ps1` ;
-4. les clÃ©s `spell.arcanum.<id>` (+ `.desc`, `.damage`, `.defense`, `.duration`) et `item.arcanum.<id>_staff`
+3. le bâton : `items/<id>_staff.json`, `models/item/staff/<id>.json`, texture par `tools/textures/hd/batons.ps1` ;
+4. les clés `spell.arcanum.<id>` (+ `.desc`, `.damage`, `.defense`, `.duration`) et `item.arcanum.<id>_staff`
    dans les 3 langues ;
-5. un test fumÃ©e dans `SpellSmokeGameTests` (sinon `everySpellIsCovered` Ã©choue).
+5. un test fumée dans `SpellSmokeGameTests` (sinon `everySpellIsCovered` échoue).
 
 ---
 
@@ -143,23 +143,24 @@ Suivre le **prompt commun** de [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) Â
 | Fichier | Contenu |
 |---|---|
 | [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) | **Prompt par sort** : chiffres actuels, intention, spectacle, optimisation, tests |
-| [`docs/DESIGN-SORTS.md`](docs/DESIGN-SORTS.md) | Design des sorts et **journal des dÃ©cisions** (une ligne par changement) |
-| [`docs/PROMPT-EQUILIBRAGE.md`](docs/PROMPT-EQUILIBRAGE.md) | Phase Ã©quilibrage et gameplay : tiers, recharge, sanctuaires, ColisÃ©e |
-| [`docs/PROMPT-OPTIMISATION.md`](docs/PROMPT-OPTIMISATION.md) | RÃ¨gles de performance (budget de blocs, plafonds d'effets) |
+| [`docs/DESIGN-SORTS.md`](docs/DESIGN-SORTS.md) | Design des sorts et **journal des décisions** (une ligne par changement) |
+| [`docs/PROMPT-EQUILIBRAGE.md`](docs/PROMPT-EQUILIBRAGE.md) | Phase équilibrage et gameplay : tiers, recharge, sanctuaires, Colisée |
+| [`docs/PROMPT-OPTIMISATION.md`](docs/PROMPT-OPTIMISATION.md) | Règles de performance (budget de blocs, plafonds d'effets) |
 | [`docs/TESTS.md`](docs/TESTS.md) | Tests automatiques : quoi, comment en ajouter |
-| [`docs/MONDE-MEDIEVAL.md`](docs/MONDE-MEDIEVAL.md) | Pack Â« Royaume mÃ©diÃ©val Â» |
+| [`docs/MONDE-MEDIEVAL.md`](docs/MONDE-MEDIEVAL.md) | Pack « Royaume médiéval » |
+| [`docs/PROMPT-OPTIMISATION-CITE.md`](docs/PROMPT-OPTIMISATION-CITE.md) | Prompt : rendre fluide la génération de la métropole |
 | [`docs/PROMPT-ANIMATIONS.md`](docs/PROMPT-ANIMATIONS.md), [`docs/PROMPT-SPECTACLE.md`](docs/PROMPT-SPECTACLE.md) | Cercles magiques, effets visuels |
-| [`COORDINATION.md`](COORDINATION.md) | Qui fait quoi entre les Ã©quipes T (Tsukanix) et J (Tommy-Jean) |
-| [`PLAN-TECHNIQUE.md`](PLAN-TECHNIQUE.md), [`plan-mod-sorts.md`](plan-mod-sorts.md) | Architecture et Ã©tapes d'origine (historique) |
+| [`COORDINATION.md`](COORDINATION.md) | Qui fait quoi entre les équipes T (Tsukanix) et J (Tommy-Jean) |
+| [`PLAN-TECHNIQUE.md`](PLAN-TECHNIQUE.md), [`plan-mod-sorts.md`](plan-mod-sorts.md) | Architecture et étapes d'origine (historique) |
 | [`reference-sorts-small-magic.md`](reference-sorts-small-magic.md) | Les sorts de *Small Magic* qui nous inspirent |
 
 ## Contribuer
-Deux Ã©quipes, chacune avec son Claude, travaillent sur ce dÃ©pÃ´t : lire [`COORDINATION.md`](COORDINATION.md) et
+Deux équipes, chacune avec son Claude, travaillent sur ce dépôt : lire [`COORDINATION.md`](COORDINATION.md) et
 l'issue #51 (fil de coordination) avant de commencer.
-- Changer un chiffre, un nom ou un mode de sort : seulement Ã  la demande de Tsukanix, et une ligne dans le journal
+- Changer un chiffre, un nom ou un mode de sort : seulement à la demande de Tsukanix, et une ligne dans le journal
   de `docs/DESIGN-SORTS.md`.
-- Documents et commits en **franÃ§ais**, code en **anglais**.
-- Fichiers partagÃ©s (`build.gradle`, `fabric.mod.json`, `Arcanum.java`, langues) : ajouts minimaux.
+- Documents et commits en **français**, code en **anglais**.
+- Fichiers partagés (`build.gradle`, `fabric.mod.json`, `Arcanum.java`, langues) : ajouts minimaux.
 
 ## Licence
-Tous droits rÃ©servÃ©s (pour l'instant). Les noms, visuels et sons de *Small Magic* ne sont pas utilisÃ©s.
+Tous droits réservés (pour l'instant). Les noms, visuels et sons de *Small Magic* ne sont pas utilisés.
