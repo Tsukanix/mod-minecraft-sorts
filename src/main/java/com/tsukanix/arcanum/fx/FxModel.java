@@ -62,6 +62,12 @@ public final class FxModel extends FxObject {
 
 	// ---------- Commandes ----------
 
+	/** Oriente ce modèle face à chaque observateur, sans changer la pose des autres modèles. */
+	public FxModel faceViewer() {
+		display.setBillboardConstraints(Display.BillboardConstraints.CENTER);
+		return this;
+	}
+
 	/** Nouvelle position de l'origine. */
 	public FxModel moveTo(Vec3 pos) {
 		if (!pos.equals(this.pos)) {

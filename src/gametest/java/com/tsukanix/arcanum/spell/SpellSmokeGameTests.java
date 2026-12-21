@@ -272,6 +272,24 @@ public class SpellSmokeGameTests {
 		run(helper, "annihilation", 12, 90);
 	}
 
+	/** Charge complète en zone isolée. Le test court existant garde le chemin de fusion accélérée. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
+	public void annihilationPlasma(GameTestHelper helper) {
+		scripted(helper, "annihilation", 64, 90, LINGER, (player, t) -> {
+			if (t != 12 && t != 50 && t != 69) {
+				return;
+			}
+			var models = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,
+				player.getBoundingBox().inflate(32)).stream()
+				.map(d -> d.getSlot(0).get().get(net.minecraft.core.component.DataComponents.ITEM_MODEL))
+				.filter(id -> id != null && id.getNamespace().equals("arcanum") && id.getPath().startsWith("fx/annihilation_"))
+				.map(Identifier::getPath).sorted().toList();
+			var expected = t == 12 ? List.of("fx/annihilation_blue", "fx/annihilation_red")
+				: List.of("fx/annihilation_corona", "fx/annihilation_violet");
+			helper.assertTrue(models.equals(expected), "Annihilation au tick " + t + " : " + models + " au lieu de " + expected);
+		});
+	}
+
 	@GameTest(maxTicks = MAX)
 	public void goldenStream(GameTestHelper helper) {
 		run(helper, "golden_stream", -1, 30);
