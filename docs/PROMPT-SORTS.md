@@ -249,7 +249,11 @@ Statistiques : `charge(manaMin, manaMax, ticksDeCharge, chargeMin, recharge, por
 - **Optimisation** : 200 blocs/tick au plus, 8 000 positions examinées ; débris et éclats plafonnés par qualité
   (`singularity.fx=2` : 4 débris, 8 éclats par tick). Textures légères (512 et 256 px) dans le kit si la carte graphique
   peine. L'onde de choc fait une recherche de 44 blocs : une fois, pas par tick.
-- **Acceptation** : `singularityFloor`, `singularityCancel`, `singularityEscape`, `singularityCeiling`, `singularityOrbit`.
+  21 déc. 2026 (Tsukanix) : **visée sur le viseur** (sur une surface, le trou naît juste devant le point visé, 3 blocs
+  au-dessus au plus ; il ne flotte à 16 blocs que si l'on vise ses pieds) ; **après 5 s le lanceur est aspiré** dans
+  l'orbite comme les autres, **sans aucun dégât** (ni d'orbite, ni d'onde, ni de chute : chute lente 12 s à la fin).
+- **Acceptation** : `singularityFloor`, `singularityCancel`, `singularityEscape`, `singularityCeiling`, `singularityOrbit`,
+  `singularityTakesCaster`.
 
 #### Soleil volé (`stolen_sun`) : CHARGE
 - **Identité** : `charge(100, 100, 30, 30, 400, 160)`. Jusqu'à 1000 au centre, 150 au moins dans l'onde. Cratère de

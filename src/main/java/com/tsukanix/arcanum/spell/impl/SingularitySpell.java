@@ -28,6 +28,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ClipContext;
@@ -68,6 +70,10 @@ public class SingularitySpell extends Spell {
 	static final float COLLAPSE_DAMAGE = 12;
 	/** Les blocs à moins de ce rayon des pieds du lanceur ne sont pas arrachés (il ne tombe pas dans son propre trou). */
 	static final double CASTER_SAFE_RADIUS = 4;
+	/** Demande de Tsukanix (21 déc. 2026) : après 5 s le lanceur est aspiré lui aussi, mais sans dégâts. */
+	static final int CASTER_PULL_DELAY = 100;
+	/** Le trou visé sur une surface naît au plus haut de ce nombre de blocs au-dessus d'elle. */
+	static final double AIM_LIFT = 3;
 	/** Plan du disque d'accrétion : incliné de 20° sur l'horizontale. */
 	private static final Vec3 DISK_U = new Vec3(1, 0, 0);
 	private static final Vec3 DISK_V = new Vec3(0, Math.sin(Math.toRadians(20)), Math.cos(Math.toRadians(20)));
@@ -101,6 +107,8 @@ public class SingularitySpell extends Spell {
 		/** Prochain décalage de {@link #SHELLS} à examiner. */
 		int cursor;
 		int devoured;
+		/** Le lanceur a été pris dans l'orbite : on le protège de la chute à la fin. */
+		boolean casterTaken;
 	}
 
 	@Override
@@ -110,12 +118,22 @@ public class SingularitySpell extends Spell {
 		ctx.setState(hole);
 	}
 
-	/** Centre visé : à {@link #AIM_RANGE} blocs ; si le regard touche le sol, le trou flotte {@link #HOVER} blocs au-dessus. */
-	private static Vec3 aim(ServerPlayer caster) {
+	/**
+	 * Centre visé, <b>sur le viseur</b> (correctif du 21 déc. 2026 : avant, dès que le regard touchait le sol, le trou montait
+	 * {@link #HOVER} blocs au-dessus du point visé, loin du viseur). Dans le vide : à {@link #AIM_RANGE} blocs. Sur une surface :
+	 * juste devant le point visé, relevé au plus de {@link #AIM_LIFT} blocs pour ne pas naître enterré. Regard presque à la
+	 * verticale vers le bas (on viserait ses propres pieds) : le trou flotte {@link #HOVER} blocs au-dessus, comme avant.
+	 */
+	static Vec3 aim(ServerPlayer caster) {
 		Vec3 eye = caster.getEyePosition();
-		Vec3 far = eye.add(caster.getLookAngle().normalize().scale(AIM_RANGE));
+		Vec3 look = caster.getLookAngle().normalize();
+		Vec3 far = eye.add(look.scale(AIM_RANGE));
 		BlockHitResult hit = caster.level().clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-		return hit.getType() == HitResult.Type.MISS ? far : hit.getLocation().add(0, HOVER, 0);
+		if (hit.getType() == HitResult.Type.MISS) return far;
+		Vec3 surface = hit.getLocation();
+		if (look.y < -0.87) return surface.add(0, HOVER, 0);
+		Vec3 p = surface.subtract(look.scale(Math.min(2.0, surface.distanceTo(eye) * 0.5)));
+		return p.y < surface.y + AIM_LIFT ? new Vec3(p.x, surface.y + AIM_LIFT, p.z) : p;
 	}
 
 	@Override
@@ -223,10 +241,12 @@ public class SingularitySpell extends Spell {
 	/** Attire créatures et objets ; les créatures se mettent en orbite et souffrent, les objets avalés disparaissent. */
 	private static void pull(SpellContext ctx, ServerLevel level, ServerPlayer caster, Hole hole, Vec3 c, int ticks, float t,
 			float discRadius) {
-		hole.orbiters.removeIf(e -> !ctx.canAffect(e) || e.distanceToSqr(c) > PULL_RADIUS * PULL_RADIUS);
+		boolean takeCaster = ticks >= CASTER_PULL_DELAY && caster.isAlive() && !caster.isSpectator() && !caster.getAbilities().flying;
+		hole.orbiters.removeIf(e -> !(e == caster ? takeCaster : ctx.canAffect(e)) || e.distanceToSqr(c) > PULL_RADIUS * PULL_RADIUS);
 		double orbitRadius = discRadius * 2.0 + 2.0;
-		for (Entity e : level.getEntities(caster, new AABB(c, c).inflate(PULL_RADIUS),
-				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e) && !hole.orbiters.contains(e))) {
+		for (Entity e : level.getEntities((Entity) null, new AABB(c, c).inflate(PULL_RADIUS),
+				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && (e == caster ? takeCaster : ctx.canAffect(e))
+						&& !hole.orbiters.contains(e))) {
 			Vec3 to = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
 			double dist = to.length();
 			if (dist > PULL_RADIUS) {
@@ -262,7 +282,9 @@ public class SingularitySpell extends Spell {
 					- speed * speed / (2 * Math.max(2, r)))).add(flat.subtract(offset).scale(0.23));
 			move(e, e.getDeltaMovement().lerp(target, 0.49).add(0, 0.08, 0), 2.15);
 			e.resetFallDistance();
-			if (ticks % 20 == 0) {
+			if (e == caster) {
+				hole.casterTaken = true; // le lanceur tourne avec les autres, sans dégâts
+			} else if (ticks % 20 == 0) {
 				ctx.damage(e, HOLD_DAMAGE);
 			}
 		}
@@ -400,6 +422,13 @@ public class SingularitySpell extends Spell {
 
 		boolean collapse = hole.complete && reason == EndReason.RELEASED;
 		hole.music.finish(level, collapse);
+		ServerPlayer caster = ctx.caster();
+		if (hole.casterTaken && caster.isAlive()) {
+			// Aucun dégât pour le lanceur, chute comprise : il redescend doucement.
+			caster.resetFallDistance();
+			caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 240, 0, false, true));
+			if (collapse) Orbits.launch(caster, c, random, LAUNCH_UP, LAUNCH_OUT);
+		}
 		if (!collapse) return;
 
 		// Effondrement : les créatures en orbite sont projetées très haut, l'onde de choc frappe et repousse tout autour.

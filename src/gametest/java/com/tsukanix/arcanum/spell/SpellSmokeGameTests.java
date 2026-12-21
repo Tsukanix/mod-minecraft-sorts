@@ -203,6 +203,28 @@ public class SpellSmokeGameTests {
 		});
 	}
 
+	/** 21 déc. 2026 : le lanceur est épargné 5 s, puis aspiré lui aussi, sans jamais perdre de vie ; il redescend doucement. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:singularity_6")
+	public void singularityTakesCaster(GameTestHelper helper) {
+		// Le faux joueur n'a pas de physique côté serveur : on regarde l'élan que le trou lui impose à chaque tick.
+		float[] health = {0};
+		Vec3[] last = {Vec3.ZERO};
+		scripted(helper, "singularity", 20, 90, LINGER, (player, t) -> {
+			if (t == 20) health[0] = player.getHealth();
+			if (t == 104 || t == 199) last[0] = player.getDeltaMovement();
+			if (t == 105) helper.assertTrue(player.getDeltaMovement().equals(last[0]), "Lanceur aspiré avant 5 s");
+			if (t == 200) {
+				helper.assertFalse(player.getDeltaMovement().equals(last[0]), "Lanceur pas aspiré après 5 s");
+				helper.assertTrue(player.getDeltaMovement().y > 0, "Pas attiré vers le trou " + player.getDeltaMovement());
+				helper.assertTrue(player.getHealth() >= health[0], "Le lanceur a pris des dégâts : " + player.getHealth());
+				SpellCaster.active(player).cancel();
+			}
+			if (t == 202) {
+				helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "Chute non protégée");
+				helper.assertTrue(player.getHealth() >= health[0], "Dégâts à la fin : " + player.getHealth());
+			}
+		});
+	}
 	/** Vague 12 : deux fois plus gros (sphère de 32 blocs, aspiration à 52) : à part, comme la tornade. */
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void singularity(GameTestHelper helper) {
