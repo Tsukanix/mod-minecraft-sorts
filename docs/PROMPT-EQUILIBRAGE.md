@@ -11,7 +11,7 @@
 ## 0. Où on en est
 
 > **Vague 13 (17 décembre 2026) : la phase a démarré.** Déjà dans le mod :
-> - **Tiers** dans `spell/SpellTiers.java` (seul endroit), lancements par tier 20 / 14 / 8 / 3 ;
+> - **Tiers** dans `spell/SpellTiers.java` (seul endroit), lancements par tier : illimité (tier 1, vague 14) / 14 / 8 / 3 ;
 > - **table de rechargement** (`block/RechargeTable.java`) ;
 > - **sanctuaires** (`world/Sanctuary.java`) ;
 > - **bâtons vierges du Colisée** et `/arcanum colisee start|stop|kit` (`arena/`).
@@ -163,6 +163,7 @@ Chaque étape fait une PR à part, avec un gametest. On ne fusionne qu'avec une 
 | 2026-12-17 | Recette de la table de rechargement : 1 catalyseur de sculk, 4 étoiles du Nether, 1 totem d'immortalité. | Tsukanix |
 | 2026-12-17 | Vague 12 : temps de recharge sur les bâtons de sort (pas sur le bâton maître), visibles dans la barre d'objets ; descriptions avec dégâts, défense, durée et recharge. Les temps sont ceux de `SpellStats.cooldownTicks()` (Égide : 30 s). | Tsukanix (demande), équipe T |
 | 2026-12-17 | **Vague 13, mise en place de la phase** : tiers selon zone d'effet et dégâts (`SpellTiers`) ; lancements 20 / 14 / 8 / 3. | Tsukanix (demande), équipe T |
+| 2026-12-18 | **Vague 14** : tier 1 illimité ; Sceaux stellaires (100 étoiles) passent en tier 3 ; nouveau sort de tier 1 Rempart de mana (défense payée en mana, coup mortel évité). | Tsukanix (demande), équipe T |
 | 2026-12-17 | **Table de rechargement** : l'écran 3 × 3 du distributeur. On y pose le bâton et les ingrédients de son tier, et la recharge se fait dès que tout y est. Recharge totale et illimitée. Ingrédients par tier, dans `RechargeTable` (en Java pour l'instant, pas encore en JSON) : T1 2 améthystes + 2 lapis · T2 4 améthystes + 4 poudres lumineuses + 1 lingot d'or · T3 2 diamants + 4 perles de l'Ender + 4 poudres de blaze + 1 bloc d'améthyste · T4 1 étoile du Nether + 2 éclats d'écho + 4 diamants + 4 perles + 2 blocs d'améthyste. | équipe T |
 | 2026-12-17 | **Sanctuaire** : autel de 7 × 7 posé par le code à la génération d'un tronçon, à raison d'1 sur 450, sur sol sec. Il ne passe pas par le format des « features » JSON, qui a changé en 26.4. Son coffre contient de 1 à 4 bâtons pleins, tirés avec les poids T1 50 / T2 30 / T3 15 / T4 5. | équipe T |
 | 2026-12-17 | **Colisée** : la carte est trouvée par Thom. Les bâtons vierges `blank_staff_t1..t4` deviennent, au clic droit, le bâton dédié du sort choisi (choix définitif). `/arcanum colisee start [rayon]` téléporte les joueurs et donne le kit 4 / 3 / 2 / 1, avec vie et mana pleines. **Pas de protection des blocs dans l'arène** (décision de Tsukanix). | Tsukanix, équipe T |

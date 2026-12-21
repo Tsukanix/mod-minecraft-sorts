@@ -7,7 +7,10 @@ Les tests tournent dans un **vrai serveur Minecraft de test**, sans fenêtre, av
 ```
 
 Le résultat apparaît à la fin du log : `All N required tests passed :)` ou la liste des tests échoués.
-La CI GitHub les lance à chaque push et à chaque PR, après `build`.
+`.\gradlew.bat build` les lance aussi. **63 tests** à la vague 15 (décembre 2026).
+
+**Règle de l'équipe T :** on lance `build` en local et on pousse dès que tout passe. La CI GitHub les relance à chaque
+push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
 
 ## Ce qui est testé
 
@@ -15,6 +18,8 @@ La CI GitHub les lance à chaque push et à chaque PR, après `build`.
 |---|---|
 | `src/gametest/java/.../spell/SpellSmokeGameTests.java` | **Chaque sort** est lancé par un joueur de test, maintenu, reçoit deux clics gauches, puis est relâché. Le test échoue si le sort lance une exception ou ne se termine pas. |
 | `src/gametest/java/.../spell/EngineGameTests.java` | Moteur : mana (dépense, plafond, régénération, toujours 100 % en créatif), recharge (coupée par défaut en vague 6, mais le mécanisme est encore testé), dégâts ×2,5, un seul sort à la fois, isolation des exceptions, `SpellWorldEdits` (liste noire, dureté, coffres, journal, `take`), `SpellBudget` (256 blocs/tick puis file), `EntityHold`, `canAffect` (règle JcJ), commandes `/arcanum`. |
+| `src/gametest/java/.../spell/GameplayGameTests.java` | Vagues 13 à 15 : table de rechargement (ingrédients consommés, recharge à plein), sanctuaire (coffre de 1 à 4 bâtons pleins), bâton vierge du Colisée (seulement un sort de son tier, choix définitif), armure d'archimage (saut, esquive, recharges séparées, pas de dégâts de chute), Rempart de mana (40 % passent, coup mortel → demi-cœur contre 20 mana), métropole unique (30 à 50 quartiers, centrée sur l'origine). |
+| `src/gametest/java/.../world/MedievalRealmGameTests.java` | Équipe J : le pack « Royaume médiéval » se charge et une cité entière se pose (`/place structure`), avec villageois et golems. |
 | `src/gametest/java/.../spell/TeamJSpellGameTests.java` | Effets précis des sorts de l'équipe J : Braise touche sa cible, Frimas gèle l'eau, Rafale repousse, Floraison donne Régénération, Soleil volé raté rend la mana sans cooldown. |
 
 - **Effets** (#37) : chaque test fumée vérifie que le sort affiche son cercle de lancement et qu'aucune entité d'effet (`arcanum.fx`) ne reste 60 ticks après sa fin. `fxScopeCleansUp` vérifie les plafonds et la fermeture ; `orphanFxEntityIsRemoved` vérifie le nettoyage après un arrêt brutal.
@@ -42,4 +47,6 @@ Pour tester un comportement précis (bloc gelé, dégâts infligés…), ajouter
 ## Limites
 
 - Le joueur de test est un faux joueur, en mode créatif : rien côté client n'est testé (rendu, particules affichées, touches, molette).
+- Il est protégé 3 s après son arrivée : pour tester des dégâts, appeler directement le calcul (ex. `ManaBulwarkSpell.absorb`) plutôt que `hurtServer`.
+- La génération du monde réel n'est pas testée (le monde de test est plat) : le placement de la métropole est vérifié par calcul, l'apparition au centre ne l'est qu'en jeu.
 - Les tests vérifient que le jeu ne plante pas et que les règles du moteur sont respectées, pas que le sort est amusant. **Le test en jeu par un humain reste nécessaire.**
