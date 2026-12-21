@@ -143,6 +143,7 @@ Suivre le **prompt commun** de [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) §
 | Fichier | Contenu |
 |---|---|
 | [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) | **Prompt par sort** : chiffres actuels, intention, spectacle, optimisation, tests |
+| [`docs/PROMPT-RESULTAT-PRECIS.md`](docs/PROMPT-RESULTAT-PRECIS.md) | **Obtenir un résultat précis** : modèle de prompt à remplir, avec le Soleil volé en exemple |
 | [`docs/DESIGN-SORTS.md`](docs/DESIGN-SORTS.md) | Design des sorts et **journal des décisions** (une ligne par changement) |
 | [`docs/PROMPT-EQUILIBRAGE.md`](docs/PROMPT-EQUILIBRAGE.md) | Phase équilibrage et gameplay : tiers, recharge, sanctuaires, Colisée |
 | [`docs/PROMPT-OPTIMISATION.md`](docs/PROMPT-OPTIMISATION.md) | Règles de performance (budget de blocs, plafonds d'effets) |
