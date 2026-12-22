@@ -8,6 +8,8 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.raid.RaidOptions;
+import com.tsukanix.arcanum.raid.Raids;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -327,6 +329,54 @@ public final class SandTempleGameTests {
 			.thenExecuteAfter(ArenaRules.VICTORY_TICKS + 10, () -> {
 				helper.assertFalse(Colosseum.active(), "Une élimination : la partie est finie");
 				all.forEach(p -> helper.assertTrue(p.level() != level, "Chacun est rentré"));
+				all.forEach(server.getPlayerList()::remove);
+			})
+			.thenSucceed();
+	}
+
+	/** Les veilleurs du raid sortent des camps, contournent les paravents et rejoignent huit joueurs dans la cour. Mesure le temps par tick. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:sand_temple_raid")
+	public void march(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = IntStream.range(0, 8).mapToObj(i -> ArenaGameTests.player(helper)).toList();
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("sand_temple", RaidOptions.Variant.WAVES, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		Set<java.util.UUID> came = new HashSet<>();
+		Set<java.util.UUID> seen = new HashSet<>();
+		int[] age = new int[1];
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(all.getFirst()) != null && Raids.of(all.getFirst()).alive() > 0))
+			.thenExecute(() -> {
+				tickTotal = tickMax = 0;
+				ticks = 0;
+			})
+			.thenExecuteFor(600, () -> {
+				age[0]++;
+				for (int i = 0; i < all.size(); i++) {
+					ServerPlayer p = all.get(i);
+					p.setHealth(p.getMaxHealth());
+					double a = i * Math.PI / 4;
+					p.teleportTo(p.level(), 0.5 + Math.cos(a) * 5, SandTemplePlan.FLOOR, 0.5 + Math.sin(a) * 5, Set.of(), 0F, 0F, true);
+				}
+				for (var c : Raids.of(all.getFirst()).creatures()) {
+					if (age[0] < 200) {
+						seen.add(c.getUUID());
+					}
+					if (Math.hypot(c.getX(), c.getZ()) < 30) {
+						came.add(c.getUUID());
+					}
+				}
+			})
+			.thenExecute(() -> {
+				long n = seen.stream().filter(came::contains).count();
+				Arcanum.LOGGER.info("[temple] {} veilleurs sur {} arrivés dans la cour en 30 s ; {} ms par tick en moyenne, {} au pire, à 8 joueurs", n, seen.size(), tickTotal / ticks / 10_000 / 100.0,
+					tickMax / 10_000 / 100.0);
+				helper.assertTrue(n * 10 >= seen.size() * 9L && n > 0, "Des veilleurs perdus en route : " + n + " sur " + seen.size());
+				// le pire tick est celui où toute une vague cherche son chemin d'un coup : c'est le moteur des raids, pas la carte
+				helper.assertTrue(tickTotal / ticks < 25_000_000L, "Trop lent : " + tickTotal / ticks / 1_000_000 + " ms par tick");
+				ticks = -1;
+				Raids.stop(server);
 				all.forEach(server.getPlayerList()::remove);
 			})
 			.thenSucceed();
