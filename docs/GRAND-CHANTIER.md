@@ -7,7 +7,7 @@
 
 ## Point de reprise
 
-**Étape en cours :** bases (étape 1).
+**Étape en cours :** la boucle (étape 3). Raids de la Forge, de la Forêt et de la Cathédrale codés et testés ; les vrais décors de la Forêt et de la Cathédrale restent à dessiner (`WorldTreesPlan.draw`, `CathedralPlan.draw` sont provisoires : garder leurs constantes).
 **Ensuite :** voir la première case vide ci-dessous.
 
 ## Étape 0 : préparation
@@ -38,7 +38,7 @@
 - [ ] Laboratoire visuel étendu : combat, salle, menus, cartes et sorts (trois vues, jour et nuit) marchent ; les 30 sorts regardés (tiers 2 et 3 de jour seulement) ; aussi `raid:<carte>` et `site:<raid>` pour le lieu en survie
 - [ ] Musique d'Annihilation
 - [ ] Musique du Colosse spectral
-- [ ] Réglage pour couper les musiques, emplacement facile à remplacer
+- [x] Réglage pour couper les musiques (touche N, chacun chez soi), emplacement facile à remplacer (`docs/MUSIQUES.md`)
 - [x] Équipes en PVP (sans tir ami, sauf option)
 - [x] Menu PVP / Raid (touche N)
 - [x] Mode aventure minimal (premier bâton à fabriquer)
@@ -51,7 +51,7 @@
 
 ### Les 30 nouveaux sorts
 Fiches : `docs/FICHES-SORTS.md`.
-- [ ] Tier 1 (8) : 1 / 8 (Grappin runique)
+- [ ] Tier 1 (8) : 5 / 8 (Grappin runique, Éventail d'acier, Fouet d'eau, Croissant de vent, Rune-piège)
 - [ ] Tier 2 (6) : 1 / 6 (Mur levé)
 - [ ] Tier 3 (9) : 1 / 9 (Mascaret)
 - [ ] Tier 4 (7) : 1 / 7 (Orgue des tempêtes)
@@ -83,8 +83,8 @@ Fiches : `docs/FICHES-SORTS.md`.
 - [x] Un raid et une partie PVP en même temps
 
 ### La progression et l'histoire
-- [ ] Grimoire, succès, mana qui augmente : faits. Restent : plusieurs armures de mage, recettes pour tout
-- [ ] Histoire (`docs/HISTOIRE.md`) : les douze livres sont dans le jeu, 2 lieux sur 11 ; restent les personnages et Hautaccord
+- [ ] Grimoire, succès, mana qui augmente, quatre armures de mage, améliorations de bâton : faits. Reste : recettes pour tout
+- [ ] Histoire (`docs/HISTOIRE.md`) : les douze livres sont dans le jeu, 5 lieux sur 11 ; restent les personnages et Hautaccord
 - [ ] Partie complète sans commande
 
 ## Étape 4 : finition
@@ -106,6 +106,11 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | Menu sur la touche N ; ses boutons passent par les commandes | Mêmes droits et mêmes règles partout |
 | 2026-12-22 | Chaque raid a son lieu en survie, avec un sceau qui ouvre le raid sans commande ; une boussole montre le prochain | Le mod doit se finir sans commande |
 | 2026-12-22 | La petite table recharge les tiers 1 et 2 ; les grands sorts gardent la grande table | Les deux restent utiles |
+
+| 2026-12-22 | Trois armures avant celle d'archimage : apprenti (mana +25 %), garde-rune (une demi-parade toutes les 10 s), serment (15 % de dégâts en moins en raid). Rien en JcJ | Une tenue par moment de l'aventure |
+| 2026-12-22 | Améliorations de bâton sur la table : 3 éclats de serment + bloc de lapis (un lancement) ou horloge (recharge -10 %), deux au plus | Donne une suite après les raids ; sans effet en JcJ |
+| 2026-12-22 | Cœur-racine : la prison d'écorce cloue 2 s au lieu de demander à un allié de la casser | Jouable seul |
+| 2026-12-22 | Cathédrale : l'eau se sert de la même marée que la lave (`ArenaTide`, `ArenaPlan.tideFluid`) | Un seul système à garder juste |
 
 ## Écrire un raid
 
