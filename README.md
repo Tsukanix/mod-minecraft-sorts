@@ -55,7 +55,7 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 | `/arcanum staffs` | Donne le bâton maître et tous les bâtons de sort |
 | `/arcanum recharge` | Remet le bâton en main à plein |
 | `/arcanum mana set <n>` · `full` · `half` · `empty` · `infinite` | Règle la mana |
-| `/arcanum colisee start [rayon] [vies]` · `stop` · `kit` | Partie de Colisée |
+| `/arcanum colisee …` | Comme `/arcanum pvp` ; `kit` donne l'équipement, à garder (opérateurs) |
 | `/arcanum pvp start [éliminations]` · `stop` | Grand Colisée, dans sa propre dimension (l'hôte du monde, même sans triche) |
 | `/arcanum pvp join` · `leave` | Rejoindre ou quitter le grand Colisée (tout le monde) |
 

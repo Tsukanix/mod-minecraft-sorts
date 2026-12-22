@@ -39,7 +39,7 @@ public final class ArcanumCommands {
 				dispatcher.register(
 			Commands.literal(Arcanum.MOD_ID)
 				// Le droit d'opérateur est demandé par sous-commande : join et leave du grand Colisée sont pour tous.
-				.then(com.tsukanix.arcanum.arena.PvpCommands.build())
+				.then(com.tsukanix.arcanum.arena.PvpCommands.build("pvp"))
 				.then(op("cast")
 					.then(Commands.argument("spell", IdentifierArgument.id())
 						.suggests(SUGGEST_SPELLS)
@@ -66,21 +66,9 @@ public final class ArcanumCommands {
 						com.tsukanix.arcanum.item.StaffCharges.refill(stack);
 						return 1;
 					}))
-				// Vague 13 : Colisée. La carte vient de Thom ; la partie se centre sur celui qui tape la commande.
-				.then(op("colisee")
-					.then(Commands.literal("start")
-						.executes(c -> startArena(c.getSource(), com.tsukanix.arcanum.arena.Colosseum.DEFAULT_RADIUS, com.tsukanix.arcanum.arena.ArenaMatch.DEFAULT_LIVES))
-						.then(Commands.argument("rayon", FloatArgument.floatArg(5, 500))
-							.executes(c -> startArena(c.getSource(), FloatArgument.getFloat(c, "rayon"), com.tsukanix.arcanum.arena.ArenaMatch.DEFAULT_LIVES))
-							.then(Commands.argument("vies", FloatArgument.floatArg(1, 20))
-								.executes(c -> startArena(c.getSource(), FloatArgument.getFloat(c, "rayon"), (int) FloatArgument.getFloat(c, "vies"))))))
-					.then(Commands.literal("stop")
-						.executes(c -> {
-							com.tsukanix.arcanum.arena.Colosseum.stop();
-							c.getSource().sendSuccess(() -> Component.translatable("command.arcanum.colosseum.stop"), true);
-							return 1;
-						}))
-					.then(Commands.literal("kit")
+				// Vague 13 : Colisée, premier nom de la commande pvp (mêmes règles) ; kit donne l'équipement, à garder.
+				.then(com.tsukanix.arcanum.arena.PvpCommands.build("colisee")
+					.then(op("kit")
 						.executes(c -> {
 							com.tsukanix.arcanum.arena.Colosseum.giveKit(c.getSource().getPlayerOrException());
 							return 1;
@@ -110,14 +98,6 @@ public final class ArcanumCommands {
 		return Commands.literal(name).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
 	}
 
-	private static int startArena(CommandSourceStack source, double radius, int lives) {
-		int n = com.tsukanix.arcanum.arena.Colosseum.start(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()), radius, lives);
-		source.sendSuccess(() -> Component.translatable("command.arcanum.colosseum.start", n, (int) radius), true);
-		if (!source.getLevel().isPvpAllowed()) {
-			source.sendFailure(Component.translatable("command.arcanum.colosseum.no_pvp"));
-		}
-		return n;
-	}
 
 	private static int showMana(CommandSourceStack source) throws CommandSyntaxException {
 		ManaData data = Mana.get(source.getPlayerOrException());

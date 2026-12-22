@@ -19,7 +19,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -37,20 +37,19 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Vague 13 : le Colisée, mode de combat (docs/PROMPT-EQUILIBRAGE.md §4).
  *
- * <p>La <b>carte</b> est cherchée par Thom (équipe J) : ce code marche sur n'importe quelle carte. {@code /arcanum colisee
- * start [rayon] [vies]} lance une partie centrée sur la position de celui qui tape la commande. Les règles (préparation,
- * vies, score, réapparition, fin) sont dans {@link ArenaMatch}, l'équipement dans {@link ArenaKit} ; ici : les bâtons vierges et la
- * partie en cours.
+ * <p>{@code /arcanum pvp start [éliminations]} (ou {@code colisee}) : l'arène a sa propre dimension ({@link ArenaLevel}), son
+ * plan est dans {@link ColosseumPlan}. Les nombres sont dans {@link ArenaRules}, le déroulement dans {@link ArenaMatch},
+ * l'équipement dans {@link ArenaKit} ; ici : les bâtons vierges et la partie en cours.
  *
- * <p>Décision de Tsukanix : <b>pas de protection des blocs</b> dans l'arène (les sorts y cassent tout, comme ailleurs).
+ * <p>Décision de Tsukanix : <b>pas de protection des blocs</b> dans l'arène (les sorts y cassent tout, comme ailleurs). Elle se
+ * répare ensuite toute seule ({@link ArenaRepair}).
  */
 public final class Colosseum {
-	public static final int DEFAULT_RADIUS = 40;
 
 	private static final BlankStaffItem[] BLANKS = new BlankStaffItem[SpellTiers.MAX + 1];
 
 	/** La partie en cours, ou null. Une seule à la fois. */
-	private static ArenaMatch match;
+	private static @Nullable ArenaMatch match;
 
 	private Colosseum() {
 	}
@@ -84,17 +83,14 @@ public final class Colosseum {
 		PayloadTypeRegistry.serverboundPlay().register(ChooseBlankSpellPayload.TYPE, ChooseBlankSpellPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ChooseBlankSpellPayload.TYPE, (payload, context) -> choose(context.player(), payload.spellId()));
 		// STOPPING et non STOPPED : les joueurs doivent retrouver leur mode de jeu avant d'être sauvegardés.
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			ArenaLevel.cancel(server);
-			stop();
-		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(Colosseum::stop);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			ArenaKit.tickReturning(server);
-			tick();
+			tick(server);
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			if (match != null) {
-				match.leave(handler.player);
+				match.leave(handler.player, false);
 			}
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof Player p && isProtected(p)));
@@ -123,6 +119,7 @@ public final class Colosseum {
 		ItemStack bound = new ItemStack(staff);
 		if (held.has(ArenaKit.MATCH_ITEM)) {
 			bound.set(ArenaKit.MATCH_ITEM, true);
+			ArenaKit.fill(bound);
 		}
 		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bound);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 1.2F);
@@ -131,29 +128,11 @@ public final class Colosseum {
 		return true;
 	}
 
-	/** Lance une partie avec tous les joueurs de la dimension (sauf spectateurs). Une partie en cours est arrêtée. */
-	public static int start(ServerLevel level, BlockPos center, double radius, int lives) {
-		stop(); // d'abord : les éliminés de la partie précédente ne sont plus spectateurs
-		List<ServerPlayer> players = new ArrayList<>(level.players());
-		players.removeIf(ServerPlayer::isSpectator);
-		if (!players.isEmpty()) {
-			start(level, center, radius, lives, players);
-		}
-		return players.size();
-	}
-
-	/** Lance une partie avec ces joueurs-là (tests, futures équipes). */
-	public static ArenaMatch start(ServerLevel level, BlockPos center, double radius, int lives, List<ServerPlayer> players) {
-		stop();
-		match = new ArenaMatch(level, center, radius, ArenaRules.classic(lives), players);
-		return match;
-	}
-
 	/**
-	 * Grand Colisée : construit ou répare l'arène, puis fait entrer tous les joueurs du serveur (sauf spectateurs).
+	 * Construit ou répare l'arène, puis fait entrer tous les joueurs du serveur (sauf spectateurs).
 	 * Faux si le monde n'a pas la dimension, ou si une partie ou une construction est déjà en cours.
 	 */
-	public static boolean startPvp(MinecraftServer server, int kills) {
+	public static boolean start(MinecraftServer server, int kills) {
 		ServerLevel level = server.getLevel(ArenaLevel.KEY);
 		if (level == null || match != null || ArenaLevel.preparing()) {
 			return false;
@@ -164,67 +143,58 @@ public final class Colosseum {
 			}
 			List<ServerPlayer> players = new ArrayList<>(server.getPlayerList().getPlayers());
 			players.removeIf(p -> p.isSpectator() || !p.isAlive());
-			startPvp(ready, ArenaRules.pvp(kills), players);
+			match = new ArenaMatch(ready, kills, players);
 		});
 		return true;
 	}
 
-	/** Lance la partie du grand Colisée avec ces joueurs-là, dans une arène déjà prête. */
-	public static ArenaMatch startPvp(ServerLevel level, ArenaRules rules, List<ServerPlayer> players) {
-		stop();
-		match = new ArenaMatch(level, new BlockPos(0, ColosseumPlan.FLOOR, 0), ColosseumPlan.A, rules, players);
-		return match;
-	}
-
-	/** La partie du grand Colisée en cours, ou null. */
-	private static @Nullable ArenaMatch pvp() {
-		return match != null && match.rules().colosseum() && !match.over() ? match : null;
-	}
-
+	/** Entrer dans la partie en cours, ou y revenir. */
 	public static boolean join(ServerPlayer p) {
-		return pvp() != null && match.enter(p);
+		return match != null && match.enter(p);
 	}
 
+	/** Sortir : le joueur retrouve tout tout de suite, son score et ses sorts l'attendent. */
 	public static boolean leave(ServerPlayer p) {
-		return pvp() != null && match.quit(p, true);
+		return match != null && match.leave(p, true);
 	}
 
-	/** Arrête le grand Colisée : résultats, puis chacun rentre. Faux s'il n'y avait rien à arrêter. */
-	public static boolean stopPvp(MinecraftServer server) {
+	/** Résultats, puis chacun rentre. Faux s'il n'y avait rien à arrêter. */
+	public static boolean stop(MinecraftServer server) {
 		boolean building = ArenaLevel.preparing();
 		if (building) {
 			ArenaLevel.cancel(server);
 		}
-		if (pvp() == null) {
+		if (match == null) {
 			return building;
 		}
-		match.results();
-		stop();
+		match.stop();
+		match = null;
+		ArenaLevel.release(server);
 		return true;
 	}
 
 	static boolean canReturn(ServerPlayer p) {
-		return pvp() != null && match.waitsFor(p);
+		return match != null && match.waitsFor(p);
 	}
 
-	/** Deux combattants du grand Colisée : ils peuvent se blesser, quelle que soit la règle JcJ du monde. */
+	/** Deux combattants : ils peuvent se blesser, quelle que soit la règle JcJ du monde. */
 	public static boolean rivals(Player a, Player b) {
-		return a != b && pvp() != null && match.has(a) && match.has(b);
+		return a != b && fights(a) && fights(b);
 	}
 
-	/** Combattant du grand Colisée ? */
-	public static boolean inPvp(Player p) {
-		return pvp() != null && match.has(p);
+	/** Ce joueur est-il dans la partie ? */
+	public static boolean fights(Player p) {
+		return match != null && match.has(p);
 	}
 
 	/** Distance de l'esquive de l'armure d'archimage pour ce joueur. */
 	public static double dodge(Player p, double normal) {
-		return inPvp(p) ? match.rules().dodge() : normal;
+		return fights(p) ? ArenaRules.DODGE : normal;
 	}
 
-	/** Le grand Colisée interdit-il ce sort maintenant (loge d'attente, ciel déjà pris) ? Prévient le joueur. */
+	/** Le Colisée interdit-il ce sort maintenant (loge d'attente, ciel déjà pris) ? Prévient le joueur. */
 	public static boolean forbids(ServerPlayer p, Spell spell) {
-		if (!inPvp(p)) {
+		if (!fights(p)) {
 			return false;
 		}
 		if (match.preparing()) {
@@ -243,28 +213,12 @@ public final class Colosseum {
 		ArenaKit.give(p);
 	}
 
-	/** Arrête la partie sans classement ; chacun retrouve son mode de jeu et sa place. */
-	public static void stop() {
-		if (match != null) {
-			ArenaMatch m = match;
-			match = null;
-			m.finish(false);
-			closed(m);
-		}
-	}
-
-	private static void closed(ArenaMatch m) {
-		if (m.rules().colosseum()) {
-			ArenaLevel.release(m.server());
-		}
-	}
-
-	private static void tick() {
+	private static void tick(MinecraftServer server) {
 		if (match != null) {
 			match.tick();
-			if (match != null && match.over()) {
-				closed(match);
+			if (match.over()) {
 				match = null;
+				ArenaLevel.release(server);
 			}
 		}
 	}
@@ -273,10 +227,6 @@ public final class Colosseum {
 		return match != null;
 	}
 
-	/** Rayon de la partie en cours (0 sans partie). */
-	public static double radius() {
-		return match == null ? 0 : match.radius();
-	}
 
 	/** Combattant intouchable en ce moment (préparation, réapparition) ? */
 	public static boolean isProtected(Player p) {

@@ -140,8 +140,9 @@ public class ArenaGameTests {
 		helper.assertTrue(pvp.getChild("join").canUse(source) && pvp.getChild("leave").canUse(source), "join et leave sont pour tous");
 		helper.assertFalse(pvp.getChild("start").canUse(source) || pvp.getChild("stop").canUse(source), "start et stop sont pour l'hôte");
 		for (var child : root.getChildren()) {
-			helper.assertTrue(child == pvp || !child.canUse(source), "/arcanum " + child.getName() + " doit rester aux opérateurs");
+			helper.assertTrue(child == pvp || child.getName().equals("colisee") || !child.canUse(source), "/arcanum " + child.getName() + " doit rester aux opérateurs");
 		}
+		helper.assertFalse(root.getChild("colisee").getChild("start").canUse(source) || root.getChild("colisee").getChild("kit").canUse(source), "colisee start et kit");
 		server.getPlayerList().remove(p);
 		helper.succeed();
 	}
@@ -159,26 +160,38 @@ public class ArenaGameTests {
 		BlockPos hole = new BlockPos(30, ColosseumPlan.FLOOR - 1, 20);
 		List<String> kit = new ArrayList<>();
 		ArenaMatch[] match = new ArenaMatch[1];
-		helper.assertTrue(Colosseum.startPvp(server, 2), "La partie doit se préparer");
+		helper.assertTrue(Colosseum.start(server, 2), "La partie doit se préparer");
 		helper.startSequence()
-			.thenWaitUntil(() -> built(helper, () -> Colosseum.inPvp(a) && Colosseum.inPvp(b)))
+			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a) && Colosseum.fights(b)))
 			.thenExecute(() -> {
 				helper.assertTrue(a.level() == arena && Math.abs(a.getY() - ColosseumPlan.lodge().getY()) < 2, "On attend dans la loge : " + a.position());
-				helper.assertTrue(staffs(b).size() == 10 && staffs(b).getLast().startsWith("9:"), "10 bâtons, le dernier dans le sac : " + staffs(b));
-				helper.assertTrue(b.getInventory().getItem(9).is(Colosseum.blank(4)) && b.getInventory().countItem(Colosseum.blank(4)) == 1, "Un seul bâton de tier 4");
-				helper.assertTrue(b.getOffhandItem().isEmpty() && b.getInventory().countItem(Items.GOLDEN_APPLE) == 0, "Ni main gauche ni pommes d'or");
+				helper.assertTrue(staffs(b).size() == 11 && staffs(b).getLast().startsWith("10:"), "11 bâtons, les deux derniers dans le sac : " + staffs(b));
+				helper.assertTrue(b.getInventory().getItem(9).is(Colosseum.blank(4)) && b.getInventory().countItem(Colosseum.blank(4)) == 2, "Deux bâtons de tier 4");
+				helper.assertTrue(b.getOffhandItem().isEmpty() && b.getInventory().countItem(Items.GOLDEN_APPLE) == 64, "Main gauche libre et 64 pommes d'or");
+				b.getInventory().setSelectedSlot(0);
+				b.getInventory().setItem(0, b.getInventory().getItem(9));
+				b.getInventory().setItem(9, ItemStack.EMPTY);
+				helper.assertTrue(Colosseum.choose(b, Arcanum.id("stolen_sun")) && b.getMainHandItem().has(ArenaKit.MATCH_ITEM), "Le bâton choisi reste un bâton de partie");
 				helper.assertTrue(ArchmageArmor.wearsFullSet(b) && b.getMaxHealth() == 60F && b.getHealth() == 60F, "60 de vie : " + b.getHealth() + "/" + b.getMaxHealth());
 				helper.assertTrue(Colosseum.isProtected(b) && !SpellCaster.press(a, SpellRegistry.get(Arcanum.id("ember"))), "Ni dégâts ni sorts dans la loge");
 				helper.assertTrue(Colosseum.dodge(b, 50) == 20 && ArenaLevel.time(arena) == ArenaLevel.DAY, "Esquive de 20 blocs, et le matin");
 				a.getInventory().setItem(0, ItemStack.EMPTY);
 			})
-			.thenExecuteAfter(ArenaMatch.PREP_TICKS + ArenaMatch.SHIELD_TICKS + 5, () -> {
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
 				helper.assertTrue(ColosseumPlan.depth(b.getX(), b.getZ()) < 0 && b.getY() < ColosseumPlan.FLOOR + 8, "Le combat est sur la piste : " + b.position());
 				helper.assertTrue(a.canHarmPlayer(b) && !Colosseum.isProtected(b), "Les combattants peuvent se toucher");
-				ItemStack staff = b.getInventory().getItem(9);
-				b.getInventory().setItem(9, ItemStack.EMPTY);
+				ItemStack staff = b.getInventory().getItem(0);
+				b.getInventory().setItem(0, ItemStack.EMPTY);
 				b.getInventory().setItem(20, staff); // rangé ailleurs : il doit y rester
-				kit.addAll(staffs(b));
+				for (int i = 0; i < 40; i++) {
+					com.tsukanix.arcanum.item.StaffCharges.consume(staff);
+				}
+				for (int i = 0; i < 36; i++) {
+					if (b.getInventory().getItem(i).is(Items.GOLDEN_APPLE)) {
+						b.getInventory().getItem(i).shrink(50);
+					}
+				}
+				kit.addAll(staffs(b)); // un bâton de tier 1 manque : son contenu a été remplacé plus haut
 				helper.assertFalse(kill(b, a), "La vraie mort doit être refusée");
 				arena.setBlock(hole, Blocks.AIR.defaultBlockState(), 3);
 				for (BlockPos p : BlockPos.betweenClosed(hole.offset(20, -4, -6), hole.offset(32, 6, 6))) {
@@ -192,7 +205,12 @@ public class ArenaGameTests {
 			})
 			.thenExecuteAfter(65, () -> {
 				helper.assertTrue(b.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && Colosseum.isProtected(b) && b.getHealth() == 60F, "Réapparu, protégé, en pleine vie");
-				helper.assertTrue(kit.equals(staffs(b)), "Mêmes sorts aux mêmes places : " + kit + " puis " + staffs(b));
+				helper.assertTrue(staffs(b).containsAll(kit) && staffs(b).size() == 11, "Mêmes sorts aux mêmes places, bâton perdu redonné : " + kit + " puis " + staffs(b));
+				ItemStack sun = b.getInventory().getItem(20);
+				helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(sun) == com.tsukanix.arcanum.item.StaffCharges.max(sun), "Bâton rechargé");
+				helper.assertTrue(b.getInventory().countItem(Items.GOLDEN_APPLE) == 64, "Pommes d'or redonnées");
+				kit.clear();
+				kit.addAll(staffs(b));
 				float mana = b.getAttached(ArenaKit.STASH).body().orElseThrow().mana(); // elle remontait avant l'entrée
 				helper.assertTrue(Colosseum.leave(b), "Le joueur peut sortir");
 				helper.assertTrue(Mana.get(b).current() == mana, "Mana rendue : " + mana + " puis " + Mana.get(b).current());
@@ -206,7 +224,7 @@ public class ArenaGameTests {
 				}
 				helper.assertFalse(kill(b, a), "La vraie mort doit être refusée");
 			})
-			.thenExecuteAfter(ArenaMatch.VICTORY_TICKS + 10, () -> {
+			.thenExecuteAfter(ArenaRules.VICTORY_TICKS + 10, () -> {
 				helper.assertFalse(Colosseum.active(), "Deux éliminations : la partie doit être finie");
 				same(helper, beforeA, a, "Fin de partie");
 				same(helper, beforeB, b, "Fin de partie");
@@ -225,17 +243,17 @@ public class ArenaGameTests {
 		String before = state(b);
 		CompoundTag[] saved = new CompoundTag[1];
 		ServerPlayer[] back = new ServerPlayer[1];
-		helper.assertTrue(Colosseum.startPvp(server, 10), "La partie doit se préparer");
+		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
-			.thenWaitUntil(() -> built(helper, () -> Colosseum.inPvp(b)))
+			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(b)))
 			.thenExecuteAfter(10, () -> {
 				// Ce que le jeu écrit sur le disque à cet instant ; ensuite, plus rien n'existe que ce fichier.
 				TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, b.registryAccess());
 				b.saveWithoutId(out);
 				saved[0] = out.buildResult();
 				ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(b.connection, server);
-				helper.assertTrue(Colosseum.active() && !Colosseum.inPvp(b), "La partie continue sans le joueur parti");
-				Colosseum.stopPvp(server);
+				helper.assertTrue(Colosseum.active() && !Colosseum.fights(b), "La partie continue sans le joueur parti");
+				Colosseum.stop(server);
 				server.getPlayerList().remove(b);
 				back[0] = player(helper);
 				back[0].load(TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), saved[0]));
@@ -250,6 +268,97 @@ public class ArenaGameTests {
 			.thenSucceed();
 	}
 
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_4")
+	public void repairStolenSun(GameTestHelper helper) {
+		repaired(helper, "stolen_sun", 60, 2000);
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_5")
+	public void repairStolenMoon(GameTestHelper helper) {
+		repaired(helper, "stolen_moon", 80, 2000);
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_6")
+	public void repairTitanDrill(GameTestHelper helper) {
+		repaired(helper, "titan_drill", 70, 500);
+	}
+
+	/**
+	 * Le vrai sort, dans une vraie partie : il abîme l'arène, puis tout redevient exactement comme sur le plan, partout, sans
+	 * objet au sol. Ces sorts écrivent les blocs chacun à leur façon, sans le journal des sorts.
+	 */
+	private static void repaired(GameTestHelper helper, String id, int hold, int least) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerLevel arena = server.getLevel(ArenaLevel.KEY);
+		ServerPlayer a = player(helper);
+		int[] worst = new int[1];
+		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.startSequence()
+			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a)))
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + 5, () -> {
+				// Objets qui ne tiennent pas tout seuls : retirés par NoDrops, ou par la réparation.
+				for (int i = -3; i <= 3; i++) {
+					arena.setBlock(new BlockPos(i * 3, ColosseumPlan.FLOOR, 30), Blocks.TORCH.defaultBlockState(), 2);
+					arena.setBlock(new BlockPos(i * 3, ColosseumPlan.FLOOR + 6, 32), Blocks.SAND.defaultBlockState(), 2);
+				}
+				a.teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 60.5, java.util.Set.of(), 180F, 0F, true);
+				Mana.setInfinite(a, true);
+				SpellCaster.clearCooldowns(a);
+				look(a, id);
+				helper.assertTrue(SpellCaster.press(a, SpellRegistry.get(Arcanum.id(id))), "Le sort doit partir");
+			})
+			.thenExecuteFor(hold, () -> look(a, id))
+			.thenExecute(() -> {
+				a.setYRot(180F);
+				a.setXRot(20F);
+				SpellCaster.release(a, false);
+			})
+			.thenWaitUntil(() -> {
+				// Laisse le temps réel au creusement et au serveur de lumière, puis attend la fin des dégâts et de la réparation.
+				java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
+				if (arena.getGameTime() % 20 == 0) {
+					worst[0] = Math.max(worst[0], damage(arena));
+				}
+				helper.assertTrue(worst[0] >= least && !SpellCaster.isActive(a) && ArenaRepair.idle() && damage(arena) == 0,
+					id + " : au plus " + worst[0] + " blocs abîmés, encore " + damage(arena));
+			})
+			.thenExecuteAfter(100, () -> {
+				helper.assertTrue(damage(arena) == 0, id + " : l'arène s'abîme encore après la réparation (" + damage(arena) + " blocs)");
+				helper.assertTrue(arena.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(net.minecraft.world.entity.item.ItemEntity.class),
+					e -> true).isEmpty(), id + " : objets au sol");
+				Arcanum.LOGGER.info("[colisée] {} : {} blocs abîmés, tous réparés", id, worst[0]);
+				Colosseum.stop(server);
+				worst[0] = (int) ArenaRepair.fixed();
+				a.snapTo(helper.absoluteVec(new Vec3(4.5, 1, 4.5)));
+			})
+			// Tronçons déchargés puis rechargés : la partie suivante s'ouvre sur une arène intacte.
+			.thenExecuteAfter(200, () -> helper.assertTrue(Colosseum.start(server, 10), "Deuxième partie"))
+			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a)))
+			.thenExecuteAfter(20, () -> {
+				helper.assertTrue(ArenaRepair.fixed() == worst[0] && damage(arena) == 0,
+					id + " : le sort abîme encore l'arène à la partie suivante (" + (ArenaRepair.fixed() - worst[0]) + " blocs)");
+				Colosseum.stop(server);
+				server.getPlayerList().remove(a);
+			})
+			.thenSucceed();
+	}
+
+	/** Regard qu'il faut pendant l'appui : vers le soleil, vers la lune, ou devant soi. */
+	private static void look(ServerPlayer a, String id) {
+		Vec3 to = id.equals("stolen_sun") ? com.tsukanix.arcanum.spell.impl.SkyAim.sun(a.level())
+			: id.equals("stolen_moon") ? com.tsukanix.arcanum.spell.impl.SkyAim.moon(a.level()) : new Vec3(0, -0.35, -1).normalize();
+		a.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+		a.setXRot((float) -Math.toDegrees(Math.asin(to.y)));
+	}
+
+	/** Blocs de l'arène différents du plan. */
+	private static int damage(ServerLevel arena) {
+		return ColosseumPlan.chunks().stream().mapToInt(p -> {
+			var chunk = arena.getChunkSource().getChunkNow(p.x(), p.z());
+			return chunk == null ? 0 : ArenaRepair.differences(chunk, Integer.MAX_VALUE).size();
+		}).sum();
+	}
+
 	/** Soleil volé : la nuit tombe dans l'arène seulement, un autre joueur doit attendre, puis le soleil revient. */
 	@GameTest(maxTicks = 6000, environment = "arcanum:arena_3")
 	public void pvpSky(GameTestHelper helper) {
@@ -258,10 +367,10 @@ public class ArenaGameTests {
 		ServerPlayer a = player(helper);
 		ServerPlayer b = player(helper);
 		long[] overworld = new long[2];
-		helper.assertTrue(Colosseum.startPvp(server, 10), "La partie doit se préparer");
+		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
-			.thenWaitUntil(() -> built(helper, () -> Colosseum.inPvp(a)))
-			.thenExecuteAfter(ArenaMatch.PREP_TICKS + 5, () -> {
+			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a)))
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + 5, () -> {
 				overworld[0] = server.overworld().getOverworldClockTime();
 				overworld[1] = server.overworld().getGameTime();
 				helper.assertTrue(ArenaLevel.hasSky(arena) && !ArenaLevel.skyBusy(b, SpellRegistry.get(Arcanum.id("stolen_moon"))), "Le ciel est libre");
@@ -277,7 +386,7 @@ public class ArenaGameTests {
 				helper.assertTrue(ArenaLevel.time(arena) == ArenaLevel.DAY, "Le soleil est revenu : " + ArenaLevel.time(arena));
 				long moved = server.overworld().getOverworldClockTime() - overworld[0];
 				helper.assertTrue(moved >= 0 && moved <= server.overworld().getGameTime() - overworld[1], "L'heure du monde normal ne doit pas changer : " + moved);
-				Colosseum.stopPvp(server);
+				Colosseum.stop(server);
 				server.getPlayerList().remove(a);
 				server.getPlayerList().remove(b);
 			})

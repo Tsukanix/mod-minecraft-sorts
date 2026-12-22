@@ -117,7 +117,7 @@ public final class ArenaRepair {
 	}
 
 	/** Blocs différents du plan (au plus {@code max}). */
-	private static LongArrayList differences(LevelChunk chunk, int max) {
+	static LongArrayList differences(LevelChunk chunk, int max) {
 		LongArrayList out = new LongArrayList();
 		int cx = chunk.getPos().x();
 		int cz = chunk.getPos().z();

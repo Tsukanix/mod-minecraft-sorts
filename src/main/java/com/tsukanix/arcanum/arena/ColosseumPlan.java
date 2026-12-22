@@ -134,8 +134,26 @@ public final class ColosseumPlan {
 		return c == null ? STATES[AIR] : STATES[c[i << 8 | (z & 15) << 4 | x & 15]];
 	}
 
+	private static volatile List<ChunkPos> all = List.of();
+
+	/** Calcule tout le plan d'avance (à appeler hors du fil du serveur). */
+	static void warm() {
+		if (all.isEmpty()) {
+			all = List.copyOf(chunkList());
+		}
+	}
+
+	static boolean ready() {
+		return !all.isEmpty();
+	}
+
 	/** Tronçons du Colisée, du centre vers l'extérieur. */
 	public static List<ChunkPos> chunks() {
+		warm();
+		return all;
+	}
+
+	private static List<ChunkPos> chunkList() {
 		List<ChunkPos> out = new ArrayList<>();
 		int rx = (A + RING + PLAZA >> 4) + 1;
 		int rz = (B + RING + PLAZA >> 4) + 1;

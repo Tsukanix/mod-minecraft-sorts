@@ -17,15 +17,16 @@ import net.minecraft.server.permissions.PermissionLevel;
 
 /**
  * {@code /arcanum pvp} : start et stop pour l'hôte (même sans triche), join et leave pour tout le monde.
+ * {@code /arcanum colisee} est la même commande, sous son premier nom.
  */
 public final class PvpCommands {
 	private PvpCommands() {
 	}
 
-	public static LiteralArgumentBuilder<CommandSourceStack> build() {
-		return Commands.literal("pvp")
+	public static LiteralArgumentBuilder<CommandSourceStack> build(String name) {
+		return Commands.literal(name)
 			.then(Commands.literal("start").requires(HOST)
-				.executes(c -> start(c.getSource(), ArenaRules.DEFAULT_KILLS))
+				.executes(c -> start(c.getSource(), ArenaRules.KILLS))
 				.then(Commands.argument("kills", FloatArgument.floatArg(1, 100))
 					.executes(c -> start(c.getSource(), Math.round(FloatArgument.getFloat(c, "kills"))))))
 			.then(Commands.literal("stop").requires(HOST)
@@ -52,7 +53,7 @@ public final class PvpCommands {
 		if (source.getServer().getLevel(ArenaLevel.KEY) == null) {
 			return fail(source, "command.arcanum.pvp.no_dimension");
 		}
-		if (!Colosseum.startPvp(source.getServer(), kills)) {
+		if (!Colosseum.start(source.getServer(), kills)) {
 			return fail(source, "command.arcanum.pvp.busy");
 		}
 		source.sendSuccess(() -> Component.translatable("command.arcanum.pvp.start", kills), true);
@@ -60,7 +61,7 @@ public final class PvpCommands {
 	}
 
 	private static int stop(CommandSourceStack source) {
-		if (!Colosseum.stopPvp(source.getServer())) {
+		if (!Colosseum.stop(source.getServer())) {
 			return fail(source, "command.arcanum.pvp.none");
 		}
 		source.sendSuccess(() -> Component.translatable("command.arcanum.pvp.stop"), true);

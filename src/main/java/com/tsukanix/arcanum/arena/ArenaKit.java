@@ -62,18 +62,17 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Équipement d'une partie de Colisée (demande de Tsukanix, 21 décembre 2026) : 11 bâtons vierges dont 2 de tier 4, l'armure
- * d'archimage portée d'office (elle double la vie), 64 pommes d'or. Rendu au complet à chaque réapparition.
+ * d'archimage portée d'office, 64 pommes d'or ({@link ArenaRules}). Rendu au complet à chaque réapparition.
  *
  * <p>Les affaires du joueur sont mises de côté pendant la partie dans un attachement <b>sauvegardé avec le joueur</b>
  * ({@link #STASH}) : même si le jeu plante, elles reviennent à la prochaine connexion.
  */
 final class ArenaKit {
-	/** L'équipement de {@code /arcanum colisee kit}. */
-	private static final ArenaRules CLASSIC = ArenaRules.classic(ArenaMatch.DEFAULT_LIVES);
+
 	/** Copies de secours gardées par joueur. */
 	private static final int BACKUPS = 5;
 	private static final EquipmentSlot[] ARMOR_SLOTS = { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
-	private static final Identifier DOUBLE_HEALTH = Arcanum.id("colosseum_health");
+	private static final Identifier MATCH_HEALTH = Arcanum.id("colosseum_health");
 
 	/** Marque les objets donnés par une partie : ils sont repris à la fin. */
 	static final DataComponentType<Boolean> MATCH_ITEM = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Arcanum.id("match_item"),
@@ -87,7 +86,7 @@ final class ArenaKit {
 			Body.CODEC.optionalFieldOf("body").forGetter(Stash::body)).apply(i, Stash::new));
 	}
 
-	/** Grand Colisée : l'état exact du joueur avant d'entrer. */
+	/** L'état exact du joueur avant d'entrer. */
 	record Body(ResourceKey<Level> world, Vec3 at, float yaw, float pitch, float health, float absorption, Food food, Xp xp,
 			List<MobEffectInstance> effects, float mana, int fire, int slot, boolean flying) {
 		record Food(int level, float saturation) {
@@ -253,7 +252,7 @@ final class ArenaKit {
 	}
 
 	/** Met les affaires du joueur de côté et vide son inventaire. */
-	static void stash(ServerPlayer p, ArenaRules rules) {
+	static void stash(ServerPlayer p) {
 		if (p.hasAttached(STASH)) {
 			return;
 		}
@@ -262,55 +261,40 @@ final class ArenaKit {
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			items.add(inventory.getItem(i).copy());
 		}
-		Optional<Body> body = rules.colosseum() ? Optional.of(Body.of(p)) : Optional.empty();
-		p.setAttached(STASH, new Stash(List.copyOf(items), p.gameMode.getGameModeForPlayer(), body));
+		p.setAttached(STASH, new Stash(List.copyOf(items), p.gameMode.getGameModeForPlayer(), Optional.of(Body.of(p))));
 		inventory.clearContent();
-		if (rules.colosseum()) {
-			p.stopRiding();
-			p.setExperienceLevels(0);
-			p.setExperiencePoints(0);
-		}
+		p.stopRiding();
+		p.setExperienceLevels(0);
+		p.setExperiencePoints(0);
 	}
 
 	/**
-	 * Reprend l'équipement de partie et rend au joueur ses affaires et son mode de jeu. Sans effet hors partie.
-	 * Vrai s'il a aussi été ramené à sa place, dans l'état exact où il était (grand Colisée).
+	 * Reprend l'équipement de partie et rend au joueur ses affaires, son mode de jeu, sa place et son état d'avant. Rien de
+	 * l'arène ne sort avec lui. Sans effet hors partie.
 	 */
-	static boolean unstash(ServerPlayer p) {
+	static void unstash(ServerPlayer p) {
 		Stash stash = p.getAttached(STASH);
 		if (stash == null) {
-			return false;
+			return;
 		}
 		p.closeContainer(); // un objet tenu par la souris retourne dans l'inventaire
 		p.removeAttached(STASH);
 		Inventory inventory = p.getInventory();
-		List<ItemStack> found = new ArrayList<>(); // ramassé pendant la partie : le joueur le garde
-		for (int i = 0; i < inventory.getContainerSize(); i++) {
-			ItemStack stack = inventory.getItem(i);
-			if (!stack.isEmpty() && !stack.has(MATCH_ITEM)) {
-				found.add(stack.copy());
-			}
-		}
+
 		inventory.clearContent();
 		for (int i = 0; i < stash.items().size(); i++) {
 			inventory.setItem(i, stash.items().get(i).copy());
 		}
 		p.setGameMode(stash.mode());
-		updateHealth(p, null);
-		if (stash.body().isPresent()) {
-			// Rien à garder de l'arène (tout s'y répare) : le joueur repart exactement comme il est venu.
-			stash.body().get().give(p);
-			return true;
-		}
-		found.forEach(stack -> addOrDrop(p, stack));
-		return false;
+		updateHealth(p, false);
+		stash.body().ifPresent(body -> body.give(p)); // absent : affaires mises de côté par une version d'avant le grand Colisée
 	}
 
 	/**
 	 * Donne ou complète l'équipement : bâtons déjà choisis gardés et remis à plein, bâtons manquants redonnés vierges,
 	 * armure neuve et portée, 64 pommes d'or.
 	 */
-	static void refresh(ServerPlayer p, ArenaRules rules) {
+	static void refresh(ServerPlayer p) {
 		Inventory inventory = p.getInventory();
 		int[] owned = new int[SpellTiers.MAX + 1];
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
@@ -319,7 +303,7 @@ final class ArenaKit {
 				continue;
 			}
 			if (stack.getItem() instanceof SpellStaffItem s) {
-				StaffCharges.refill(stack);
+				fill(stack);
 				owned[SpellTiers.of(s.spell())]++;
 			} else if (stack.getItem() instanceof BlankStaffItem b) {
 				owned[b.tier()]++;
@@ -335,51 +319,51 @@ final class ArenaKit {
 			}
 		}
 		for (int tier = SpellTiers.MIN; tier <= SpellTiers.MAX; tier++) {
-			for (int n = owned[tier]; n < rules.staffs()[tier]; n++) {
+			for (int n = owned[tier]; n < ArenaRules.STAFFS[tier]; n++) {
 				addOrDrop(p, marked(new ItemStack(Colosseum.blank(tier))));
 			}
 		}
-		if (rules.apples() > 0) {
-			addOrDrop(p, marked(new ItemStack(Items.GOLDEN_APPLE, rules.apples())));
+		if (ArenaRules.APPLES > 0) {
+			addOrDrop(p, marked(new ItemStack(Items.GOLDEN_APPLE, ArenaRules.APPLES)));
 		}
-		updateHealth(p, rules);
+		updateHealth(p, true);
+	}
+
+	/** Bâton de partie remis à plein. */
+	static void fill(ItemStack staff) {
+		if (ArenaRules.TIER_4_CASTS > 0 && staff.getItem() instanceof SpellStaffItem s && SpellTiers.of(s.spell()) == SpellTiers.MAX) {
+			staff.set(StaffCharges.MAX, ArenaRules.TIER_4_CASTS);
+		}
+		StaffCharges.refill(staff);
 	}
 
 	/** Le même équipement, hors partie et à garder ({@code /arcanum colisee kit}). */
 	static void give(ServerPlayer p) {
 		for (int tier = SpellTiers.MIN; tier <= SpellTiers.MAX; tier++) {
-			for (int n = 0; n < CLASSIC.staffs()[tier]; n++) {
+			for (int n = 0; n < ArenaRules.STAFFS[tier]; n++) {
 				addOrDrop(p, new ItemStack(Colosseum.blank(tier)));
 			}
 		}
 		ArchmageArmor.items().forEach(item -> addOrDrop(p, new ItemStack(item)));
-		addOrDrop(p, new ItemStack(Items.GOLDEN_APPLE, CLASSIC.apples()));
+		if (ArenaRules.APPLES > 0) {
+			addOrDrop(p, new ItemStack(Items.GOLDEN_APPLE, ArenaRules.APPLES));
+		}
 	}
 
 	/**
-	 * Vie de partie : doublée tant que l'armure complète est portée, ou fixe si les règles donnent un nombre.
-	 * {@code rules} null : hors partie, vie normale. Jamais sauvegardée avec le joueur.
+	 * Vie de partie ({@link ArenaRules#HEALTH}) ou vie normale. Jamais sauvegardée avec le joueur.
 	 */
-	static void updateHealth(ServerPlayer p, @Nullable ArenaRules rules) {
+	private static void updateHealth(ServerPlayer p, boolean fighting) {
 		AttributeInstance health = p.getAttribute(Attributes.MAX_HEALTH);
-		boolean fixed = rules != null && rules.health() > 0;
-		boolean wanted = rules != null && (fixed || ArchmageArmor.wearsFullSet(p));
-		if (health == null || health.hasModifier(DOUBLE_HEALTH) == wanted) {
+		if (health == null || health.hasModifier(MATCH_HEALTH) == fighting) {
 			return;
 		}
-		if (fixed) {
-			health.addTransientModifier(new AttributeModifier(DOUBLE_HEALTH, rules.health() - health.getValue(), AttributeModifier.Operation.ADD_VALUE));
-		} else if (wanted) {
-			health.addTransientModifier(new AttributeModifier(DOUBLE_HEALTH, 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		if (fighting) {
+			health.addTransientModifier(new AttributeModifier(MATCH_HEALTH, ArenaRules.HEALTH - health.getValue(), AttributeModifier.Operation.ADD_VALUE));
 		} else {
-			health.removeModifier(DOUBLE_HEALTH);
+			health.removeModifier(MATCH_HEALTH);
 			p.setHealth(Math.min(p.getHealth(), p.getMaxHealth()));
 		}
-	}
-
-	/** Fin de partie : l'équipement jeté au sol disparaît. */
-	static void sweep(ServerLevel level, AABB area) {
-		level.getEntitiesOfClass(ItemEntity.class, area, e -> e.getItem().has(MATCH_ITEM)).forEach(ItemEntity::discard);
 	}
 
 	private static ItemStack marked(ItemStack stack) {

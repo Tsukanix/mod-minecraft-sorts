@@ -62,11 +62,13 @@ public final class ArenaLevel {
 	/** Tronçons demandés peu à peu, puis vérifiés avec le plan. */
 	private static final class Build {
 		final ServerLevel level;
-		final List<ChunkPos> chunks = ColosseumPlan.chunks();
+		List<ChunkPos> chunks = List.of();
 		final Consumer<ServerLevel> then;
 		final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("message.arcanum.pvp.building", 0),
 			BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
 		final long start = System.nanoTime();
+		/** Le plan se calcule à part : le premier calcul prend trop longtemps pour un tick. */
+		final java.util.concurrent.CompletableFuture<Void> plan = java.util.concurrent.CompletableFuture.runAsync(ColosseumPlan::warm, net.minecraft.util.Util.backgroundExecutor());
 		int asked;
 		boolean checking;
 
@@ -195,7 +197,6 @@ public final class ArenaLevel {
 
 	/** Charge toute l'arène (construite la première fois, réparée ensuite), puis appelle {@code then}. */
 	static void prepare(ServerLevel level, Consumer<ServerLevel> then) {
-		cancel(level.getServer());
 		build = new Build(level, then);
 	}
 
@@ -214,7 +215,7 @@ public final class ArenaLevel {
 	/** Fin de partie : les tronçons peuvent se décharger (sauvegardés par le jeu). */
 	static void release(MinecraftServer server) {
 		ServerLevel level = server.getLevel(KEY);
-		if (level != null) {
+		if (level != null && ColosseumPlan.ready()) {
 			ColosseumPlan.chunks().forEach(p -> level.getChunkSource().removeTicketWithRadius(TICKET, p, 0));
 		}
 	}
@@ -234,6 +235,13 @@ public final class ArenaLevel {
 	}
 
 	private static void tickBuild(Build b) {
+		if (!b.plan.isDone()) {
+			return;
+		}
+		b.plan.join(); // une erreur du plan s'arrête ici, pas en silence
+		if (b.chunks.isEmpty()) {
+			b.chunks = ColosseumPlan.chunks();
+		}
 		for (int i = 0; i < TICKETS_PER_TICK && b.asked < b.chunks.size(); i++) {
 			b.level.getChunkSource().addTicketWithRadius(TICKET, b.chunks.get(b.asked++), 0);
 		}

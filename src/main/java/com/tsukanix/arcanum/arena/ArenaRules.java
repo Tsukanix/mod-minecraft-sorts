@@ -1,35 +1,35 @@
 package com.tsukanix.arcanum.arena;
 
-/**
- * Ce qui change d'un mode de Colisée à l'autre ; le déroulement ({@link ArenaMatch}) et l'équipement ({@link ArenaKit})
- * sont les mêmes.
- *
- * @param lives vies par joueur, ou 0 : réapparitions sans fin
- * @param killGoal éliminations pour gagner, ou 0
- * @param fightTicks durée au plus du combat
- * @param respawnTicks attente en spectateur avant de réapparaître
- * @param staffs bâtons vierges par tier (index 1 à 4)
- * @param apples pommes d'or
- * @param health vie maximale fixe pendant la partie, ou 0 : doublée par l'armure complète
- * @param dodge distance de l'esquive de l'armure d'archimage
- * @param colosseum grande arène ({@link ArenaLevel}) : loge d'attente, points d'apparition fixes, barrière, retour en cours
- *        de partie, position et état du joueur rendus à l'identique
- */
-public record ArenaRules(int lives, int killGoal, int fightTicks, int respawnTicks, int[] staffs, int apples, float health,
-		double dodge, boolean colosseum) {
-	public static final int DEFAULT_KILLS = 10;
+/** Les réglages du Colisée, tous ici (règles de Tommy-Jean, équipement de Tsukanix). Changer un nombre suffit. */
+public final class ArenaRules {
+	/** Éliminations pour gagner, si l'hôte n'en donne pas. */
+	public static final int KILLS = 10;
+	/** Temps pour choisir ses sorts dans la loge : ni dégâts ni sorts. */
+	public static final int PREP_TICKS = 20 * 30;
+	/** Au bout de ce temps, le meilleur score gagne. */
+	public static final int FIGHT_TICKS = 20 * 60 * 15;
+	/** Attente après une mort. */
+	public static final int RESPAWN_TICKS = 20 * 3;
+	/** Protection après une réapparition. */
+	public static final int SHIELD_TICKS = 20 * 3;
+	/** Écran de victoire avant que chacun rentre. */
+	public static final int VICTORY_TICKS = 20 * 10;
 
-	/** {@code /arcanum colisee} : les règles de Tsukanix. */
-	public static ArenaRules classic(int lives) {
-		return new ArenaRules(lives, 0, ArenaMatch.FIGHT_TICKS, 0, new int[] { 0, 4, 3, 2, 2 }, 64, 0, 50, false);
+	/** Bâtons vierges donnés à chaque joueur, par tier (index 1 à 4). */
+	static final int[] STAFFS = { 0, 4, 3, 2, 2 };
+	/** Lancements d'un bâton de tier 4 par vie ; 0 : ceux de son tier, comme hors du Colisée. */
+	static final int TIER_4_CASTS = 0;
+	/** Pommes d'or par vie. */
+	static final int APPLES = 64;
+	/** Vie maximale (2 par cœur) ; l'armure ne la double pas. */
+	static final float HEALTH = 60;
+	/** Esquive de l'armure d'archimage, en blocs (50 hors du Colisée). */
+	static final double DODGE = 20;
+
+	private ArenaRules() {
 	}
 
-	/** {@code /arcanum pvp} : les règles de Tommy-Jean, dans la grande arène. */
-	public static ArenaRules pvp(int kills) {
-		return new ArenaRules(0, kills, 20 * 60 * 15, 20 * 3, new int[] { 0, 4, 3, 2, 1 }, 0, 60, 20, true);
-	}
-
-	public boolean endless() {
-		return lives == 0;
+	static int staffs() {
+		return java.util.Arrays.stream(STAFFS).sum();
 	}
 }
