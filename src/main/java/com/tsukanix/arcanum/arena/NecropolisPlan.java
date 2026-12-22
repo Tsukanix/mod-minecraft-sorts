@@ -8,7 +8,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 
@@ -100,12 +99,10 @@ public final class NecropolisPlan extends ArenaCanvas {
 	private final byte snow = add(Blocks.SNOW_BLOCK);
 	private final byte snowBrick = add(Blocks.SNOW_BRICKS);
 	private final byte snowSlab = add(Blocks.SNOW_BRICK_SLAB);
-	private final byte[] snowStair = stairs(Blocks.SNOW_BRICK_STAIRS);
 	private final byte cover = add(Blocks.CARPET.white());
 	private final byte ice = add(Blocks.PACKED_ICE);
 	private final byte iceBrick = add(Blocks.PACKED_ICE_BRICKS);
 	private final byte iceCarved = add(Blocks.CHISELED_PACKED_ICE);
-	private final byte iceSlab = add(Blocks.PACKED_ICE_BRICK_SLAB);
 	private final byte blueIce = add(Blocks.BLUE_ICE);
 	private final byte gSky = add(Blocks.STAINED_GLASS.lightBlue());
 	private final byte gWhite = add(Blocks.STAINED_GLASS.white());
@@ -122,13 +119,11 @@ public final class NecropolisPlan extends ArenaCanvas {
 	private final byte tip = add(Blocks.STAINED_GLASS_PANE.lightBlue());
 	private final byte sea = add(Blocks.SEA_LANTERN);
 	private final byte ember = add(Blocks.SHROOMLIGHT);
-	private final byte ochre = add(Blocks.OCHRE_FROGLIGHT);
 	private final byte pearl = add(Blocks.PEARLESCENT_FROGLIGHT);
 	private final byte lantern = add(Blocks.LANTERN);
 	private final byte hung = add(Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 	private final byte soulLantern = add(Blocks.SOUL_LANTERN);
 	private final byte soulHung = add(Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-	private final byte torch = add(Blocks.TORCH);
 	private final byte soulSoil = add(Blocks.SOUL_SOIL);
 	/** Toujours hors de portée de main : il brûle celui qui le touche. */
 	private final byte soulFire = add(Blocks.SOUL_FIRE);
@@ -136,8 +131,6 @@ public final class NecropolisPlan extends ArenaCanvas {
 	private final byte blueCandle = add(Blocks.DYED_CANDLE.lightBlue().defaultBlockState().setValue(CandleBlock.CANDLES, 4).setValue(CandleBlock.LIT, true));
 	private final byte glow = add(Blocks.LIGHT);
 	private final byte chain = add(Blocks.IRON_CHAIN);
-	private final byte barsX = add(Blocks.IRON_BARS.defaultBlockState().setValue(CrossCollisionBlock.EAST, true).setValue(CrossCollisionBlock.WEST, true));
-	private final byte barsZ = add(Blocks.IRON_BARS.defaultBlockState().setValue(CrossCollisionBlock.NORTH, true).setValue(CrossCollisionBlock.SOUTH, true));
 	private final byte twig = fence(Blocks.SPRUCE_FENCE);
 	private final byte wood = add(Blocks.SPRUCE_WOOD);
 	private final byte plank = add(Blocks.SPRUCE_PLANKS);
@@ -1261,7 +1254,7 @@ public final class NecropolisPlan extends ArenaCanvas {
 				put(cu + u, -1, cz + z, dress.tileB);
 				for (int h = 0; h < bell + 7; h++) {
 					int along = Math.abs(u) == 3 ? z : u;
-					boolean open = h >= bell && h < bell + 5 && Math.abs(along) <= 1 || Math.abs(along) <= 0 && h % 5 == 3 && h < bell - 1 && h > 6;
+					boolean open = h >= bell && h < bell + 5 && Math.abs(along) <= 1 || along == 0 && h % 5 == 3 && h < bell - 1 && h > 6;
 					put(cu + u, h, cz + z, !rim ? AIR : corner ? dress.pillar : h == bell - 1 || h == bell + 5 ? dress.trim : open ? AIR : wall(side * (cu + u), h, cz + z));
 				}
 				if (corner) {
@@ -1294,7 +1287,7 @@ public final class NecropolisPlan extends ArenaCanvas {
 		fill(cu + 3, UPPER, cz - 1, cu + 3, UPPER + 2, cz + 1, AIR); // porte du pont
 		fill(cu + 2, UPPER - 1, cz - 1, cu + 2, UPPER - 1, cz + 1, (x, h, z) -> z == cz ? dress.trim : KEEP);
 		for (int h = 3; h < bell; h += 5) {
-			put(cu, h, cz, h == 13 ? dress.glow : dress.glow);
+			put(cu, h, cz, dress.glow);
 		}
 		fill(cu, 0, cz, cu, bell - 2, cz, (x, h, z) -> h % 5 == 3 ? dress.glow : dress.pillar);
 		// la cloche, prise dans la glace
@@ -1745,7 +1738,7 @@ public final class NecropolisPlan extends ArenaCanvas {
 				byte under = get(x, h - 1, z);
 				boolean roofed = h > 2 && terrace(Math.abs(x), z) != h;
 				double n = noise(x, z, 5, 161) + (speck(x, 162, z) - 0.5) * 0.35;
-				boolean lamp = under == sea || under == ember || under == pearl || under == ochre;
+				boolean lamp = under == sea || under == ember || under == pearl;
 				if (!lamp && under != snow && under != ice && under != blueIce && roofed && n > 0.32) {
 					set(x, h, z, cover);
 				}
@@ -1881,7 +1874,7 @@ public final class NecropolisPlan extends ArenaCanvas {
 				}
 				for (int h = f + 2; h <= f + 5; h++) {
 					for (int t = 1; t <= 3; t++) {
-						put(w, h, z + t - 2 + (z < LODGE_Z ? 2 : -2) - 0, h == f + 5 && t != 2 ? dress.trim : tint(h + t));
+						put(w, h, z + t - 2 + (z < LODGE_Z ? 2 : -2), h == f + 5 && t != 2 ? dress.trim : tint(h + t));
 						put(w + 1, h, z + t - 2 + (z < LODGE_Z ? 2 : -2), h == f + 3 && t == 2 ? dress.glow : AIR);
 					}
 				}
@@ -1903,8 +1896,8 @@ public final class NecropolisPlan extends ArenaCanvas {
 			fill(8, f, z0 + 1, 8, f + 6, z0 + 1, dress.pillar);
 			fill(4, f + 1, z0 + 1, 6, f + 6, z0 + 1, (x, h, z) -> h == f + 6 ? dress.clothTrim : Math.abs(x) == 5 && h == f + 4 ? dress.glow : dress.cloth);
 			for (int z = LODGE_Z - 5; z <= LODGE_Z + 5; z += 5) {
-				put(14, f, z + (z < LODGE_Z ? -1 : z > LODGE_Z ? 1 : 0) * 1, z == LODGE_Z ? AIR : dress.pillar);
-				put(14, f + 1, z + (z < LODGE_Z ? -1 : z > LODGE_Z ? 1 : 0) * 1, z == LODGE_Z ? AIR : dress.stand);
+				put(14, f, z + (z < LODGE_Z ? -1 : z > LODGE_Z ? 1 : 0), z == LODGE_Z ? AIR : dress.pillar);
+				put(14, f + 1, z + (z < LODGE_Z ? -1 : z > LODGE_Z ? 1 : 0), z == LODGE_Z ? AIR : dress.stand);
 			}
 			for (int h = 6; h < f - 3; h += 7) { // dehors, des lumières prises dans la falaise
 				for (int u = 5; u <= 15; u += 5) {
