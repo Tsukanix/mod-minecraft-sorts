@@ -291,6 +291,9 @@ public final class Raid {
 
 	/** Une créature vient de tomber. */
 	void fallen(RaidCreature c) {
+		if (c.getLastHurtByPlayer() instanceof ServerPlayer p) {
+			c.sealed = Relics.sealed(p);
+		}
 		ParticleShapes.sphere(level, ArcanumParticles.of(ArcanumParticles.GLOW, 0xE9D9A8, 1.2F), c.getBoundingBox().getCenter(), 0.8, 24);
 	}
 

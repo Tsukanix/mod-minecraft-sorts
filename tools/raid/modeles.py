@@ -828,6 +828,162 @@ def sleep_chain():
     m.save()
 
 
-ALL = {f.__name__: f for f in (leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
+FROST, BONE = Material("#a8d8f0", "metal", 0.08, 0.4), Material("#cfd6d4", "skin", 0.12, 0.12)
+
+
+def rime(rng, share=0.3):
+    """Givre accroché au bord haut des pavés, en dents inégales."""
+    teeth = [rng.random() for _ in range(64)]
+
+    def paint(side, x, y, w, h):
+        if side == "top":
+            return rgb("#e6f6ff") if teeth[(x * 3 + y) % 64] < 0.7 else None
+        return rgb("#dff2ff") if side != "bottom" and y < h * share * teeth[x % 64] * 1.6 else None
+    return paint
+
+
+def frozen_dead():
+    """Veillé : un mort calme, linceul bleu-gris noué à la taille, bandeau sur les yeux, pièces de monnaie gelées, givre aux épaules."""
+    m = Model("frozen_dead", seed=71)
+    shroud, tie = Material("#7f93a6", "cloth", 0.16, 0.15), Material("#46566a", "cloth", 0.15, 0.15)
+
+    def face(side, x, y, w, h):
+        if side in ("front", "left", "right") and 6 <= y <= 9:
+            return (rgb("#a8ecff"), True) if side == "front" and y in (7, 8) and x in (3, 4, w - 5, w - 4) else rgb("#e8eef2")
+        if side == "front" and y == 12 and 5 <= x <= w - 6:
+            return rgb("#7c8886")
+        return None
+    humanoid(m, shroud, shroud, tie, wide=7, arm=3)
+    m.box("head", (-4, -8, -4), (8, 8, 8), BONE, -0.2, face)
+    m.box("head", (-4, -9, -3), (8, 6, 8), shroud, 0.35, rime(m.random))
+    m.box("body", (-4, -13, -3), (8, 4, 6), shroud, 0.3, rime(m.random, 0.6))
+    m.bone("skirt_f", "body", (0, -1, -2.6))
+    m.box("skirt_f", (-3, 0, 0), (6, 11, 1), shroud, 0, lambda s, x, y, w, h: tie.color if y > h - 4 and (x * 3 + y) % 5 else None)
+    m.bone("skirt_b", "body", (0, -1, 1.8))
+    m.box("skirt_b", (-4, 0, 0), (8, 12, 1), shroud)
+    for s in "rl":
+        m.box("arm_" + s, (-2, -3, -3), (4, 4, 6), FROST, -0.1, rime(m.random, 0.8))
+        m.box("fore_" + s, (-2, 2, -2), (4, 3, 4), tie, 0.1)
+    weapons(m, FROST, Material("#3a4452", "wood", 0.15, 0.1), Material("#5a6a80", "metal"))
+    crossbow(m, "fore_r")
+    m.save()
+
+
+def gravedigger():
+    """Le fossoyeur : dos rond, grand chapeau couvert de neige, lanterne à la ceinture, une pelle plus haute que lui."""
+    m = Model("gravedigger", seed=72, size=256)
+    coat, dark = Material("#4c4438", "leather", 0.18, 0.15), Material("#2c2a2c", "cloth", 0.15, 0.15)
+
+    def face(side, x, y, w, h):
+        if side == "front" and y in (8, 9) and (3 <= x <= 4 or w - 5 <= x <= w - 4):
+            return rgb("#ffcf6a"), True
+        return rgb("#5a5046") if side == "front" and y > 10 and x % 2 else None
+    humanoid(m, coat, coat, dark, wide=10, arm=5)
+    m.box("head", (-4, -7, -5), (8, 8, 8), BONE, 0, face)
+    m.box("head", (-8, -8, -9), (16, 1, 16), dark, 0.2, rime(m.random, 1))
+    m.box("head", (-4, -13, -4), (8, 5, 8), dark, 0.2, rime(m.random, 0.5))
+    m.box("body", (-7, -14, -3), (14, 8, 9), coat, 0.2, rime(m.random, 0.3))
+    m.box("body", (-6, -4, -3), (12, 2, 6), LEATHER, 0.2)
+    m.box("body", (4, -2, -5), (3, 5, 3), Material("#ffcf6a", glow=True), 0, lambda s, x, y, w, h: rgb("#3a3430") if x in (0, w - 1) or y in (0, h - 1) else None)
+    m.bone("skirt_b", "body", (0, -1, 2.4))
+    m.box("skirt_b", (-6, 0, 0), (12, 11, 1), coat)
+    m.bone("skirt_f", "body", (0, -1, -3))
+    m.box("skirt_f", (-5, 0, 0), (10, 8, 1), LEATHER)
+    b = m.bone("shovel", "fore_r", (0, 5, 0), (85, 0, 0))
+    m.box(b, (-1, -24, -1), (2, 34, 2), WOOD)
+    m.box(b, (-5, -36, -1), (10, 13, 2), Material("#6a7480", "metal", 0.15, 0.5), 0, lambda s, x, y, w, h: rgb("#4a3a2a") if y < 6 and (x * 5 + y * 3) % 4 else None)
+    m.box(b, (-3, 9, -1), (6, 2, 2), WOOD)
+    m.save()
+
+
+def tombless_king():
+    """Hector Lys : très grand, maigre, manteau de deuil sans fin, couronne de stalactites, une clé de tombeau en guise de lance, une dalle dans le dos."""
+    m = Model("tombless_king", seed=73, size=256)
+    robe, lining = Material("#2b3350", "cloth", 0.15, 0.2), Material("#6d7fae", "cloth", 0.12, 0.15)
+    slab_, silver = Material("#5d6570", "stone", 0.22, 0.35), Material("#c6d2de", "metal", 0.08, 0.4)
+
+    def face(side, x, y, w, h):
+        if side != "front":
+            return None
+        if y in (7, 8) and (2 <= x <= 5 or 10 <= x <= 13):
+            return (rgb("#bfeaff"), True) if x in (3, 4, 11, 12) else rgb("#3a4452")
+        if y == 6 and (2 <= x <= 5 or 10 <= x <= 13):
+            return rgb("#8f9a9a")
+        if y == 13 and 5 <= x <= 10:
+            return rgb("#6d7876")
+        return None
+
+    def trim(side, x, y, w, h):
+        return silver.color if y >= h - 1 or side == "front" and abs(x - w / 2 + .5) < 1 and y % 4 < 2 else None
+    humanoid(m, robe, robe, lining, wide=8, arm=4)
+    m.box("head", (-4, -8, -4), (8, 8, 8), BONE, 0, face)
+    m.box("head", (-4, -4, -5), (8, 7, 2), Material("#dfe8ea", "hair", 0.15, 0.1))
+    m.box("head", (-5, -10, -5), (10, 2, 10), silver, 0.1)
+    for i, (x, z, h) in enumerate(((-5, -5, 6), (-2, -6, 9), (1, -6, 11), (4, -5, 7), (5, -1, 9), (5, 3, 6), (-6, -1, 8), (-6, 3, 6), (-1, 4, 8))):
+        m.box("head", (x, -10 - h, z), (2, h, 2), Material("#bfe6ff", "metal", 0.05, 0.5, glow=i % 3 == 1))
+    m.box("body", (-7, -14, -4), (14, 5, 8), Material("#dfe8ea", "hair", 0.2, 0.15), 0.2, rime(m.random, 0.5))
+    m.box("body", (-5, -9, -3), (10, 6, 1), robe, 0, trim)
+    m.box("body", (-7, -20, 4), (14, 22, 3), slab_, 0, lambda s, x, y, w, h: rgb("#39414c") if s == "back" and (4 < y < 7 and 5 < x < w - 6 or y in (12, 16) and 7 < x < w - 8) else rgb("#e6f6ff") if s == "top" else None)
+    for s in "rl":
+        m.box("fore_" + s, (-3, 1, -3), (6, 6, 7), robe, 0.1, trim)
+    m.bone("skirt_f", "body", (0, -1, -3))
+    m.box("skirt_f", (-5, 0, 0), (10, 13, 1), robe, 0, trim)
+    m.bone("cape", "body", (0, -10, 7))
+    m.box("cape", (-8, 0, 0), (16, 22, 1), robe, 0, lambda s, x, y, w, h: rgb("#cfe6f4") if y > h - 5 - (x * 7) % 5 else lining.color if (x * 5 + y * 3) % 37 == 0 else None)
+    b = m.bone("key", "fore_r", (0, 5, 0), (85, 0, 0))
+    m.box(b, (-1, -34, -1), (2, 44, 2), silver)
+    m.box(b, (-1, -34, -8), (2, 3, 7), silver)
+    m.box(b, (-1, -28, -7), (2, 3, 6), silver)
+    m.box(b, (-1, -22, -5), (2, 2, 4), silver)
+    for y, z, h, d in ((10, -4, 2, 8), (16, -4, 2, 8), (12, -4, 4, 2), (12, 2, 4, 2)):
+        m.box(b, (-1, y, z), (2, h, d), Material("#a99aff", glow=True) if d == 2 else silver)
+    m.save()
+
+
+def brazier():
+    """Brasero : trois pieds de fer, une vasque, du charbon ; forme 1 : allumé."""
+    m = Model("brazier", rig="plant", seed=74)
+    iron, coal = Material("#3c4048", "metal", 0.15, 0.4), Material("#1e1c20", grain=0.3)
+    m.bone("root")
+    for i in range(3):
+        b = m.bone(f"leg{i}", "root", (0, 14, 0), (0, i * 120, 0))
+        k = m.bone(f"leg{i}b", b, (0, 0, 3), (18, 0, 0))
+        m.box(k, (-1, -1, -1), (2, 11, 2), iron)
+    m.box("root", (-6, 8, -6), (12, 5, 12), iron, 0, lambda s, x, y, w, h: rgb("#6a7480") if y == 2 or s != "top" and x % 6 == 0 else None)
+    m.box("root", (-5, 6, -5), (10, 3, 10), coal)
+    f = m.bone("form_1_fire", "root")
+    m.box(f, (-4, 5, -4), (8, 2, 8), Material("#ff9a3a", glow=True))
+    m.bone("beat", f, (0, 6, 0))
+    m.box("beat", (-3, -6, -3), (6, 7, 6), Material("#ffc25a", glow=True))
+    m.box("beat", (-1, -11, -1), (3, 6, 3), Material("#fff0b0", glow=True))
+    m.save()
+
+
+def tomb():
+    """Tombeau debout : une porte entre deux colonnes ; l'emblème sur la porte dit qui est dedans (1 lances, 2 épées, 4 arcs)."""
+    m = Model("tomb", rig="plant", seed=75, size=128)
+    stone_, door = Material("#6a727c", "stone", 0.2, 0.3), Material("#444c56", "stone", 0.18, 0.3)
+    m.bone("root")
+    m.box("root", (-9, 0, -4), (18, 24, 9), stone_, 0, rime(m.random, 0.2))
+    m.box("root", (-6, 5, -5), (12, 19, 2), door)
+    for x in (-11, 8):
+        m.box("root", (x, 0, -6), (3, 24, 3), stone_)
+    m.box("root", (-12, -4, -7), (24, 4, 13), stone_, 0, rime(m.random, 1))
+    m.box("root", (-7, -8, -5), (14, 4, 9), stone_, 0, rime(m.random, 1))
+    lit = Material("#a8ecff", glow=True)
+    a, b, c = m.bone("form_1_a", "root"), m.bone("form_2_b", "root"), m.bone("form_4_c", "root")
+    m.box(a, (-1, 8, -6), (2, 13, 1), lit)
+    m.box(a, (-2, 9, -6), (4, 3, 1), lit)
+    k = m.bone("form_2_x", b, (0, 14, 0), (0, 0, 40))
+    j = m.bone("form_2_y", b, (0, 14, 0), (0, 0, -40))
+    m.box(k, (-1, -6, -6), (2, 12, 1), lit)
+    m.box(j, (-1, -6, -7), (2, 12, 1), lit)
+    for x, y, h in ((-3, 8, 2), (-2, 9, 11), (-3, 19, 2)):
+        m.box(c, (x, y, -6), (2, h, 1), lit)
+    m.box(c, (-3, 13, -6), (8, 1, 1), lit)
+    m.save()
+
+
+ALL = {f.__name__: f for f in (frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
 for name in sys.argv[1:] or ALL:
     ALL[name]()

@@ -400,6 +400,62 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** La Nécropole : les feux, un tombeau choisi, le fossoyeur, puis le roi : ses morts se relèvent, il souffle les braseros, trois chutes dans la fosse. */
+	@GameTest(maxTicks = 16000, environment = "arcanum:raid_12")
+	public void king(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<Integer> phases = new HashSet<>();
+		boolean[] seen = new boolean[3];
+		Raid[] raid = new Raid[1];
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("necropolis", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> raid[0] = Raids.of(a))
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				a.setHealth(a.getMaxHealth());
+				Vec3 middle = Vec3.atBottomCenterOf(r.map().plan.stage());
+				if (r.fighting() && r.stage() instanceof PointsStage points && points.next() != null) {
+					to(a, points.next());
+				}
+				String pits = "";
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying() || c.model().equals("brazier")) {
+						continue;
+					}
+					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain brain) {
+						phases.add(brain.phase());
+						pits = brain.pits() + " fosses, " + brain.burning() + " braseros";
+						Vec3 away = c.position().subtract(middle).multiply(1, 0, 1);
+						to(a, brain.phase() == 2 && away.length() > 1 ? c.position().add(away.normalize().scale(2)) : c.position().add(2, 0, 0));
+						if (brain.phase() == 0) { // un mort loin des flammes doit se relever
+							seen[0] |= r.creatures().stream().anyMatch(o -> o.model().equals("frozen_dead"));
+							if (!seen[0]) {
+								continue;
+							}
+						}
+						seen[1] |= brain.phase() == 1 && brain.burning() < 6;
+						seen[2] |= brain.pits() == 3;
+					}
+					hit(c, a, 5000);
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + " " + r.stage().progress() + ", phases " + phases + ", vu " + java.util.Arrays.toString(seen) + ", " + pits + ", créatures " + r.alive()
+						+ ", résultat " + r.result() + r.creatures().stream().filter(c -> !c.model().equals("brazier")).map(c -> c.model() + " " + c.position() + " " + c.getHealth()).toList());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(phases.size() == 3 && seen[0] && seen[1] && seen[2], "Phases " + phases + " " + java.util.Arrays.toString(seen));
+				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_necropolis"), "Le succès du gardien");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
 	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
 	public void seal(GameTestHelper helper) {

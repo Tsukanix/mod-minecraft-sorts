@@ -39,11 +39,13 @@ public final class Relics {
 	public static Item SEED;
 	public static Item MOUTH;
 	public static Item FEATHER;
+	public static Item KEY;
 
 	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
 	private static final int RIBBON_TICKS = 400;
 	private static final float RIBBON_MANA = 15;
 	private static final float MOUTH_MANA = 10;
+	private static final float KEY_MANA = 3;
 	private static final int FEATHER_TICKS = 20 * 60 * 5;
 
 	private Relics() {
@@ -92,6 +94,7 @@ public final class Relics {
 		SEED = relic("world_trees", "patient_seed");
 		MOUTH = relic("cathedral", "silver_mouth");
 		FEATHER = relic("sky_isles", "anchor_feather");
+		KEY = relic("necropolis", "pit_key");
 	}
 
 	public static @Nullable Item of(String raid) {
@@ -156,6 +159,15 @@ public final class Relics {
 	/** Plume d'ancre : hors d'un raid, une chute mortelle est annulée, toutes les 5 minutes. */
 	public static boolean caught(ServerPlayer p) {
 		return use(p, FEATHER, FEATHER_TICKS);
+	}
+
+	/** Clé de fosse : celui qu'il achève ne se relève pas, et rend un peu de mana. */
+	public static boolean sealed(ServerPlayer p) {
+		if (!has(p, KEY)) {
+			return false;
+		}
+		Mana.refund(p, KEY_MANA);
+		return true;
 	}
 
 	/** Une parade réussie. */

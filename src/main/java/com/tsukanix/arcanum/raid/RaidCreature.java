@@ -74,6 +74,8 @@ public final class RaidCreature extends Monster {
 	/** La vie ne descend pas plus bas tant que la phase n'a pas changé (part de la vie totale). */
 	private float floor;
 	private boolean untouchable;
+	/** Achevée par un porteur de la Clé de fosse : rien ne la relève. */
+	boolean sealed;
 	private float bonus = 1;
 	private int interrupts;
 	private Vec3 kept = Vec3.ZERO;
@@ -275,6 +277,10 @@ public final class RaidCreature extends Monster {
 		if (first && brain != null && !level().isClientSide()) {
 			brain.gone();
 		}
+	}
+
+	public boolean sealed() {
+		return sealed;
 	}
 
 	void resetInterrupts() {

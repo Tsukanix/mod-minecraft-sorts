@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 72034179,
+    "spacing": 38,
+    "separation": 15,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  },
+  "structures": [
+    {
+      "structure": "arcanum:raid_necropolis",
+      "weight": 1
+    }
+  ]
+}

@@ -42,13 +42,14 @@ public final class SiegeRaid {
 		return new Vec3(x + 0.5, y, z + 0.5);
 	}
 
-	private static void soldier(Raid raid, String model, Vec3 at, int weapon) {
+	static @org.jspecify.annotations.Nullable RaidCreature soldier(Raid raid, String model, Vec3 at, int weapon) {
 		var random = raid.level().getRandom();
 		RaidCreature c = raid.spawn(model, at.add(random.nextDouble() * 2 - 1, 0, random.nextDouble() * 2 - 1), weapon == StatueBrain.HAMMER ? 65 : 34, false, 1,
 			(body, r) -> new StatueBrain(body, r, weapon));
 		if (c != null) {
 			c.form(weapon);
 		}
+		return c;
 	}
 
 	static void archers(Raid raid, int wave) {

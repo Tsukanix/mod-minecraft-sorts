@@ -1,0 +1,8 @@
+{
+  "type": "arcanum:raid_site",
+  "raid": "necropolis",
+  "biomes": "#arcanum:has_structure/raid_necropolis",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

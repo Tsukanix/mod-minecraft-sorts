@@ -29,6 +29,8 @@ public final class ArenaMaps {
 	public static final ArenaMap CATHEDRAL = add(new ArenaMap("cathedral", new CathedralPlan(), 6000));
 	/** Plein jour, au-dessus des nuages. */
 	public static final ArenaMap SKY_ISLES = add(new ArenaMap("sky_isles", new SkyIslesPlan(), 4500));
+	/** Un soir d'hiver qui ne finit pas. */
+	public static final ArenaMap NECROPOLIS = add(new ArenaMap("necropolis", new NecropolisPlan(), 13200));
 
 	static {
 		// Chaque raid a deux copies du décor : la sienne, et celle de l'équipe adverse pour la course.

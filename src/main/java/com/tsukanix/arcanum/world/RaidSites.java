@@ -51,6 +51,7 @@ public final class RaidSites {
 		ALL.put("world_trees", new HollowTree());
 		ALL.put("cathedral", new Belfry());
 		ALL.put("sky_isles", new BrokenBridge());
+		ALL.put("necropolis", new StelePath());
 	}
 
 	// ------------------------------------------------------------------ outils de dessin
@@ -160,6 +161,86 @@ public final class RaidSites {
 				return riser && h > 0 ? step(noise(x, h, z) > 0.75 ? Blocks.SANDSTONE_STAIRS : Blocks.SMOOTH_SANDSTONE_STAIRS, x, z) : Blocks.SMOOTH_SANDSTONE.defaultBlockState();
 			}
 			return h == top + 1 && ruin > 2.5 && noise(x, 9, z) > 0.9 ? Blocks.SANDSTONE_WALL.defaultBlockState() : AIR;
+		}
+	}
+
+	// ------------------------------------------------------------------ 7. l'allée de stèles d'Hector Lys
+
+	/** Une allée entre deux rangs de stèles ; au bout, une arche et une tombe ouverte et vide : la sienne. Le sceau est devant. */
+	private static final class StelePath extends Shape {
+		private static final int GRAVE = -12;
+
+		@Override
+		public int radius() {
+			return 19;
+		}
+
+		@Override
+		public int height() {
+			return 14;
+		}
+
+		@Override
+		public BlockState under() {
+			return Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+		}
+
+		private static BlockState dark(int x, int h, int z) {
+			return pick(noise(x, h, z), Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_TILES, Blocks.POLISHED_DEEPSLATE, Blocks.CRACKED_DEEPSLATE_BRICKS);
+		}
+
+		@Override
+		public @Nullable BlockState at(int x, int h, int z) {
+			int a = Math.abs(x);
+			double r = Math.hypot(x, z);
+			if (r > 18.5) {
+				return null;
+			}
+			// L'arche, derrière la tombe.
+			if (z == GRAVE - 3 && a <= 5) {
+				double arc = Math.hypot(a, Math.max(0, h - 6));
+				if (h <= 6 ? a >= 4 && h > 0 : arc >= 3.5 && arc < 5.6) {
+					return dark(x, h, z);
+				}
+				if (h == 7 && x == 0) {
+					return Blocks.SOUL_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true);
+				}
+				if (h == 8 && x == 0 || h == 9 && x == 0) {
+					return Blocks.IRON_CHAIN.defaultBlockState();
+				}
+			}
+			// La tombe ouverte.
+			if (a <= 2 && Math.abs(z - GRAVE) <= 2) {
+				boolean rim = a == 2 || Math.abs(z - GRAVE) == 2;
+				return h == 0 ? rim ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : Blocks.SOUL_SAND.defaultBlockState() : h == 1 && rim ? Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState() : AIR;
+			}
+			if (x == 0 && z == GRAVE + 5 && h == 1) {
+				return seal("necropolis");
+			}
+			// Les stèles : cinq paires, chacune un peu différente ; de vieux feux entre elles.
+			int row = Math.floorMod(z + 4, 5);
+			if (z > GRAVE + 2 && z <= 15) {
+				if ((a == 5 || a == 6) && row == 0) {
+					int top = 3 + (int) (noise(x > 0 ? 1 : -1, 1, z) * 3);
+					if (h > 0 && h <= top) {
+						return h == top && a == 6 && top > 3 ? Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState() : dark(x, h, z);
+					}
+					if (h == top + 1 && a == 5) {
+						return Blocks.SNOW.defaultBlockState();
+					}
+				}
+				if (a == 4 && row == 0 && h == 1) {
+					return noise(x, 2, z) > 0.5 ? Blocks.SOUL_LANTERN.defaultBlockState() : Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState();
+				}
+			}
+			if (h == 0) {
+				double edge = patch(x, z);
+				if (a <= 2) {
+					return noise(x, 0, z) > 0.2 ? dark(x, h, z) : Blocks.SNOW_BLOCK.defaultBlockState();
+				}
+				return r < 15 + edge * 3 ? pick(noise(x, 0, z), Blocks.SNOW_BLOCK, Blocks.SNOW_BLOCK, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.DEEPSLATE_BRICKS) : null;
+			}
+			return r < 14 || a <= 3 ? AIR : null;
 		}
 	}
 

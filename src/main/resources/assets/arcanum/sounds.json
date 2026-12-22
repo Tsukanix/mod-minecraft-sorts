@@ -103,6 +103,26 @@
     "subtitle": "subtitles.arcanum.music.raid.sky_isles",
     "sounds": [{ "name": "arcanum:music/raid_sky_isles_end", "stream": true }]
   },
+  "music.raid.necropolis.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.necropolis",
+    "sounds": [{ "name": "arcanum:music/raid_necropolis_stages", "stream": true }]
+  },
+  "music.raid.necropolis.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.necropolis",
+    "sounds": [{ "name": "arcanum:music/raid_necropolis_boss_1", "stream": true }]
+  },
+  "music.raid.necropolis.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.necropolis",
+    "sounds": [{ "name": "arcanum:music/raid_necropolis_boss_2", "stream": true }]
+  },
+  "music.raid.necropolis.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.necropolis",
+    "sounds": [{ "name": "arcanum:music/raid_necropolis_boss_3", "stream": true }]
+  },
+  "music.raid.necropolis.end": {
+    "subtitle": "subtitles.arcanum.music.raid.necropolis",
+    "sounds": [{ "name": "arcanum:music/raid_necropolis_end", "stream": true }]
+  },
   "music.raid.citadel.stages": {
     "subtitle": "subtitles.arcanum.music.raid.citadel",
     "sounds": [{ "name": "arcanum:music/raid_citadel_stages", "stream": true }]

@@ -10,6 +10,7 @@ import com.tsukanix.arcanum.arena.ArenaMaps;
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.raid.boss.ChampionRaid;
 import com.tsukanix.arcanum.raid.boss.CantorRaid;
+import com.tsukanix.arcanum.raid.boss.KingRaid;
 import com.tsukanix.arcanum.raid.boss.MagmaRaid;
 import com.tsukanix.arcanum.raid.boss.RootRaid;
 import com.tsukanix.arcanum.raid.boss.SiegeRaid;
@@ -69,6 +70,7 @@ public final class Raids {
 		add(RootRaid.DEF);
 		add(CantorRaid.DEF);
 		add(SkyRaid.DEF);
+		add(KingRaid.DEF);
 		ServerTickEvents.END_SERVER_TICK.register(Raids::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(Raids::stopAll);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> back(handler.player)));

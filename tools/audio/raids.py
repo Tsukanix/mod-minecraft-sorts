@@ -110,6 +110,14 @@ RAIDS = {
         boss=[dict(lead='bowed', choir=0, drums=2, pulse=.8, hits={'ram': (0, 2)}),
               dict(lead='bowed', octave=12, choir=.4, drums=2, pulse=1, hits={'ram': (0,), 'anvil': (1, 3)}),
               dict(lead='brass', choir=.8, drums=3, pulse=1, hits={'ram': (0, 2, 3)})]),
+    # Célesta et violoncelle, des pas dans la neige ; les cloches comptent ceux qui se relèvent.
+    'necropolis': dict(beat=12, seed=5700, gain=.5,
+        chords=[(33, (57, 60, 64)), (41, (57, 60, 65)), (38, (57, 62, 65)), (40, (56, 59, 64)), (33, (57, 60, 64)), (36, (55, 60, 64)), (41, (53, 57, 60)), (40, (56, 59, 62))],
+        theme=[(69, 2), (76, 2), (77, 1), (76, 1), (72, 2), (74, 3), (72, 1), (71, 2), (68, 2), (69, 1), (72, 1), (76, 2), (79, 2), (76, 2), (77, 1), (72, 1), (69, 2), (71, 3), (68, 1)],
+        stages=dict(lead='celesta', choir=.25, drums=0, pulse=.2, hits={}),
+        boss=[dict(lead='celesta', choir=.4, drums=1, pulse=.6, hits={}),
+              dict(lead='bowed', octave=-12, choir=.8, drums=2, pulse=.7, hits={'ram': (0,)}),
+              dict(lead='bell', choir=1.1, drums=3, pulse=.9, hits={'ram': (0, 2)})]),
     # Cuivres lointains, vent et grands silences ; le thème monte par sauts, comme on passe d'une île à l'autre.
     'sky_isles': dict(beat=11, seed=5600, gain=.5,
         chords=[(40, (59, 64, 67)), (36, (60, 64, 67)), (43, (59, 62, 67)), (38, (57, 62, 66)), (40, (59, 64, 71)), (45, (57, 60, 64)), (36, (60, 67, 71)), (35, (59, 63, 66))],
