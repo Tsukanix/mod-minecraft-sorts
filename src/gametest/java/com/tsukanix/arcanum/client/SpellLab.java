@@ -186,7 +186,17 @@ final class SpellLab {
 	}
 
 	/** Points de vue propres à une carte : nom, puis x, y, z de l'œil et x, y, z regardés. */
-	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("world_trees", new Object[][] {
+	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("necropolis", new Object[][] {
+		{"a_camp_ouest", -68, 68, 10, -84, 70, -3}, {"b_camp_est", 68, 68, 10, 84, 70, -3}, {"c_place", -19, 67, 13, 14, 71, -18}, {"d_place_haut", 0, 90, 36, 0, 64, -6},
+		{"e_chapelle", 0, 67, -20, 0, 76, -56}, {"f_nef", -4, 66, -38, 3, 71, -62}, {"g_avenue", 24, 67, 1, 48, 70, 0}, {"h_avenue_ouest", -24, 67, 1, -48, 70, 0},
+		{"i_cour_est", 34, 67, -35, 46, 71, -46}, {"j_cour_ouest", -34, 67, -35, -46, 71, -46}, {"k_butte", 36, 74, 26, 52, 79, 56}, {"l_butte_ouest", -36, 74, 26, -52, 79, 56},
+		{"m_lac", -13, 73, 27, 5, 63, 48}, {"n_fente", 9, 67, 31, 8, 58, 42}, {"o_grotte", -11, 57, 45, 6, 57, 45}, {"p_anneau", 11, 57, 4, 4, 57, -12},
+		{"q_salle_est", 23, 57, 5, 33, 57, -5}, {"r_salle_ouest", -23, 57, 5, -33, 57, -5}, {"s_cimetiere", 35, 57, -9, 45, 57, -19}, {"t_couloir", 9, 57, -31, 30, 57, -31},
+		{"u_dessus", 0, 185, 1, 0, 64, 0}, {"v_ouest", -140, 115, 60, 0, 72, 0}, {"w_sud", 20, 115, 125, 0, 72, 0}, {"x_biais", -50, 96, 44, 8, 66, -14},
+		{"y_loge", 9, 97, -94, -3, 96, -71}, {"ya_loge_fond", -8, 97, -74, 3, 96, -97}, {"yb_depuis_loge", 0, 96, -72, 0, 68, 10}, {"z_beffroi", 13, 82, -35, 0, 66, 10},
+		{"za_tour", 13, 66, -33, 12, 71, -37}, {"zb_pont", 52, 72, -9, 52, 70, -40}, {"zc_terrasse", 40, 72, -52, 58, 71, -42}, {"zd_tombes", 30, 67, 25, 45, 65, 10},
+		{"ze_tombes_ouest", -30, 67, 25, -45, 65, 10}, {"zf_rempart", 63, 72, 30, 63, 70, -10}, {"zg_mausolee", 44, 66, 1, 52, 63, -2}, {"zh_rue", 21, 67, -23, 21, 70, -60},
+		{"zi_aurore", 0, 70, 24, -10, 104, -90}, {"zj_salle_vide", 51, 57, 38, 54, 57, 45}, {"zk_loge_dehors", 0, 84, -40, 0, 94, -84}, {"zl_tombeau_vide", 50, 78, 47, 50, 80, 60}, {"zm_large", 24, 80, 26, -12, 76, -48}, {"zn_large_ouest", -60, 76, 22, -8, 76, -40}, {"zo_pleureuse", 41, 73, -35, 47, 76, -47}}, "world_trees", new Object[][] {
 		{"a_camp_ouest", -87, 70, 9, -60, 68, 0}, {"b_camp_est", 87, 70, 9, 60, 68, 0}, {"c_porte", 74, 66, 0, 40, 67, 0}, {"d_scene", -23, 66, 9, 20, 70, -8},
 		{"e_scene_haut", 0, 98, 34, 0, 64, -4}, {"f_nord", 5, 68, -14, 0, 80, -48}, {"g_passerelle", 43, 79, -14, 0, 77, -48}, {"h_pont", 47, 79, 14, 56, 78, 0},
 		{"i_source_sol", -36, 67, 26, -44, 64, 34}, {"j_source_milieu", 38, 80, 17, 46, 77, 22}, {"k_source_haut", 9, 95, -40, 0, 90, -48}, {"l_spirale", 38, 66, -28, 31, 73, -24},
