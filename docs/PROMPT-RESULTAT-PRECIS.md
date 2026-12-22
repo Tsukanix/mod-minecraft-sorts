@@ -17,12 +17,15 @@
 | 2 | « Un peu de feu », assez pour que ce soit beau, sans lag | Limite écrite : quelques petits feux par tronçon, sans propagation | Aucun | Claude rend un plan chiffré et 4 questions |
 | 3 | Bâtiments détruits à 90 % près du centre, 10 % au bord, puis « go » | La règle « blocs naturels seulement » est remplacée par un dégradé | `NukeBlast`, `Wasteland` (`ea99198`) | 69 tests verts ; mesuré 96 % / 18 % |
 | 4 | Essai en jeu : nuage en cubes, feu trop étendu, onde de choc invisible (capture à l'appui) | Le nuage reçoit son propre prompt, écrit d'après la capture | Feu limité à 100 blocs du centre ; cause de l'onde invisible cherchée avant de la refaire | Un voile blanc de la vague 7 cachait l'onde pendant ~11 s |
-| 5 | Moins de lag, aucun objet au sol | Sections NO DROPS et PERFORMANCE, avec mesures avant / après | Prévu avec le nuage | En cours |
+| 5 | Moins de lag, aucun objet au sol | Sections NO DROPS et PERFORMANCE, avec mesures avant / après | `NoDrops`, cratère creusé derrière le front (`3ea6f8a`) | Pire tick 903 → 42 ms en forêt, 970 → 25 ms au village |
 | 6 | Onde visible dès l'impact, 50 blocs/s, la terre brûle à son passage | Section TIMELINE et une formule commune : rayon = 50 × secondes | Voile retiré, front à 2,5 blocs/tick, `Wasteland.Wave` (`9730679`) | 73 tests verts ; pas encore vu en jeu |
-| 7 | « go » sur le prompt complet | Version finale (§4.2) | Nuage de fumée dessiné par le client | En cours, pas encore dans cette branche |
+| 7 | « go » sur le prompt complet | Version finale (§4.2) | Nuage de fumée et mur de poussière dessinés par le client, un paquet par explosion (`3ea6f8a`) | 78 tests verts ; cible de FPS manquée (−41 % près du nuage au village, but : −20 %) ; pas encore vu en jeu par Tommy-Jean |
 
 Le tour 4 est le plus instructif : **69 tests verts, et pourtant trois défauts visibles dès le premier essai**. Les tests
 prouvent les règles (dégâts, blocs, durée), pas l'allure.
+
+Le tour 7 montre l'intérêt des cibles chiffrées : celle des ticks est atteinte, celle des FPS ne l'est pas, et on le sait
+avant l'essai en jeu.
 
 ## 2. Ce qu'on en retient
 

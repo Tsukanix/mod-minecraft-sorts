@@ -31,6 +31,8 @@ public final class ArcanumNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(SelectSpellPayload.TYPE, SelectSpellPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(BlastPayload.TYPE, BlastPayload.CODEC);
+		com.tsukanix.arcanum.fx.BlastCloud.init(); // champignon du Soleil volé (dessiné par le client)
 		PayloadTypeRegistry.clientboundPlay().register(SpellControlsPayload.TYPE, SpellControlsPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(CastInputPayload.TYPE, (payload, context) -> {

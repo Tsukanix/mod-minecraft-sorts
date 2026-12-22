@@ -22,6 +22,7 @@ push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
 | `src/gametest/java/.../world/CityGenBench.java` | Banc d'essai de la génération de la métropole : ne fait rien sauf avec `ARCANUM_BENCH=1` ; écrit les temps dans le log (`[bench]`). |
 | `src/gametest/java/.../world/MedievalRealmGameTests.java` | Équipe J : le pack « Royaume médiéval » se charge et une cité entière se pose (`/place structure`), avec villageois et golems. |
 | `src/gametest/java/.../spell/TeamJSpellGameTests.java` | Effets précis des sorts de l'équipe J : Braise touche sa cible, Frimas gèle l'eau, Rafale repousse, Floraison donne Régénération, Soleil volé raté rend la mana sans cooldown. |
+| `src/gametest/java/.../spell/StolenSunBlastGameTests.java` | Explosion du Soleil volé, en petit : rien ne tombe (coffre plein, torches, sable, arbre, créatures), butin normal pour les autres morts, sol et dégâts qui suivent le front. |
 
 - **Effets** (#37) : chaque test fumée vérifie que le sort affiche son cercle de lancement et qu'aucune entité d'effet (`arcanum.fx`) ne reste 60 ticks après sa fin. `fxScopeCleansUp` vérifie les plafonds et la fermeture ; `orphanFxEntityIsRemoved` vérifie le nettoyage après un arrêt brutal.
 
@@ -51,3 +52,4 @@ Pour tester un comportement précis (bloc gelé, dégâts infligés…), ajouter
 - Il est protégé 3 s après son arrivée : pour tester des dégâts, appeler directement le calcul (ex. `ManaBulwarkSpell.absorb`) plutôt que `hurtServer`.
 - La génération du monde réel n'est pas testée (le monde de test est plat) : le placement de la métropole est vérifié par calcul, l'apparition au centre ne l'est qu'en jeu.
 - Les tests vérifient que le jeu ne plante pas et que les règles du moteur sont respectées, pas que le sort est amusant. **Le test en jeu par un humain reste nécessaire.**
+- `gradlew runLabo` (variable `ARCANUM_LAB`, voir `BlastLab`) lance le vrai sort dans un vrai client, avec un monde neuf sous `build/run/labo` : captures, durée des ticks, images par seconde. Jamais livré.
