@@ -186,7 +186,20 @@ final class SpellLab {
 	}
 
 	/** Points de vue propres à une carte : nom, puis x, y, z de l'œil et x, y, z regardés. */
-	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("necropolis", new Object[][] {
+	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("bridge", new Object[][] {
+		{"a_camp_ouest", -62, 68, 9, -84, 71, -4}, {"b_camp_est", 62, 68, 9, 84, 71, -4}, {"c_porte_ouest", -34, 67, -4, -50, 72, 2}, {"d_porte_est", 34, 67, -4, 50, 72, 2},
+		{"e_tablier", 27, 66, -3, -30, 68, 2}, {"f_breche", 37, 66, -1, 26, 63, 3}, {"g_place", -13, 67, 14, 8, 76, -40}, {"h_place_sud", 8, 67, -14, -8, 69, 26},
+		{"i_place_haut", 0, 96, 30, 0, 66, -12}, {"j_arcade", 16, 65.7, 20, -4, 67, 25.5}, {"k_echoppes", 30, 65.7, 5, 36, 66, 13}, {"l_corniche", 28, 75, 12, 4, 74, 28},
+		{"m_corniche_abri", -16, 75, 20, -30, 75, 12}, {"n_hune", 29, 83, -15, 2, 84, -48}, {"o_chaine", 38, 83, -15, 24, 86, -19}, {"p_epaule", 27, 84, -44, 0, 90, -46},
+		{"q_visage", 0, 78, -14, 0, 90, -48}, {"r_coursive", 20, 65.7, -36, -10, 66, -37}, {"s_passerelle", 32, 65.7, -12, 20, 72, -46}, {"t_genoux", 10, 52, 8, -6, 54, -40},
+		{"ta_genoux_nord", -12, 51, -22, 8, 58, -40}, {"u_cale", -12, 55, 9, 8, 54, -6}, {"v_galerie", 16, 60, -16, -12, 59, -20}, {"w_galerie_sud", 42, 60, 16, 24, 60, 16},
+		{"x_suspendue", 32, 55, 0, 8, 54, 1}, {"y_contrepoids", 53, 56, 7, 46, 54, -6}, {"z_reserve", 58, 55, 9, 69, 54, 4}, {"za_escalier", 59, 55, 0, 70, 62, 0},
+		{"zb_tour_salle", 46, 66, 15, 53, 68, 11}, {"zc_hourd", 49, 82.7, -19, 30, 76, -10}, {"zd_ronde", 49, 75, 0, 49, 76, 14}, {"ze_chemin_cour", 80, 71, -15, 58, 70, -12},
+		{"zf_maison", 36, 66, -8, 40, 67, -16}, {"zg_maison_dedans", 40, 66, -12, 37, 65, -18}, {"zh_grue", 70, 76, -26, 60, 72, -16}, {"zi_dessous", 48, 34, 44, 0, 52, 0},
+		{"zj_dessous_nord", -46, 40, -36, 0, 54, -8}, {"zk_jambes", 0, 30, 52, 0, 44, 8}, {"zl_dessus", 0, 190, 1, 0, 64, 0}, {"zm_ouest", -110, 104, 52, 0, 66, -6},
+		{"zn_sud", 14, 96, 82, 0, 66, -10}, {"zo_large", -44, 88, 26, 14, 70, -24}, {"zp_large_est", 46, 84, 30, -10, 72, -26}, {"zq_bas", -34, 58, 40, 6, 64, -10},
+		{"zr_loge", 11, 92, 66, -5, 91, 46}, {"zs_loge_fond", -8, 92, 48, 4, 92, 70}, {"zt_depuis_loge", 0, 91.7, 47, 0, 72, -20}, {"zu_loge_dehors", 22, 94, 22, 0, 90, 56},
+		{"zv_loin", 76, 86, -30, -60, 60, -84}, {"zw_porteur", 30, 52, 22, 38, 50, 13}}, "necropolis", new Object[][] {
 		{"a_camp_ouest", -68, 68, 10, -84, 70, -3}, {"b_camp_est", 68, 68, 10, 84, 70, -3}, {"c_place", -19, 67, 13, 14, 71, -18}, {"d_place_haut", 0, 90, 36, 0, 64, -6},
 		{"e_chapelle", 0, 67, -20, 0, 76, -56}, {"f_nef", -4, 66, -38, 3, 71, -62}, {"g_avenue", 24, 67, 1, 48, 70, 0}, {"h_avenue_ouest", -24, 67, 1, -48, 70, 0},
 		{"i_cour_est", 34, 67, -35, 46, 71, -46}, {"j_cour_ouest", -34, 67, -35, -46, 71, -46}, {"k_butte", 36, 74, 26, 52, 79, 56}, {"l_butte_ouest", -36, 74, 26, -52, 79, 56},
@@ -241,6 +254,10 @@ final class SpellLab {
 	private static final Object[][] BACK_VIEWS = {
 		{"a_large", -46, 118, 34, 0, 100, -4}, {"b_flanc", 52, 98, -10, 0, 98, -8}, {"c_tete", -24, 108, -74, 0, 100, -40}, {"d_queue", 26, 116, 84, 0, 100, 30}, {"e_arrivee", 0, 106, 30, 0, 104, 0},
 		{"f_marche", 3, 106, 2, 0, 104, -28}, {"g_corvin", 4, 106, -20, 0, 104, -34}, {"h_dessous", 30, 78, -30, 0, 96, 0}, {"i_dessus", 0, 175, 1, 0, 100, 0}, {"j_oeil", 34, 100, -58, 12, 99, -48}};
+
+	/** Le bras de la géante, posé contre la place. */
+	private static final Object[][] ARM_VIEWS = {{"a_place", 6, 66, -4, -20, 72, -26}, {"b_coude", -8, 72, -18, -26, 73, -30}, {"c_epaule", -26, 74, -27, -12, 80, -43}, {"d_nuque", -10, 81, -42, 11, 82, -46},
+		{"e_large", -44, 92, 8, -8, 76, -38}, {"f_dessus", -8, 110, -34, -8, 64, -36}};
 
 	/** Va au point de vue dont le nom commence ainsi. */
 	private static void view(String id, String start) throws Exception {
@@ -337,7 +354,7 @@ final class SpellLab {
 				return null;
 			});
 			await(() -> map.repair.idle(), 60);
-			for (Object[] v : BACK_VIEWS) {
+			for (Object[] v : id.startsWith("bridge") ? ARM_VIEWS : BACK_VIEWS) {
 				double[] at = java.util.Arrays.stream(v).skip(1).mapToDouble(o -> ((Number) o).doubleValue()).toArray();
 				look(at[0] + 0.5, at[2] + 0.5, at[1] - 1.62, at[3] + 0.5, at[5] + 0.5, at[4]);
 				settle();

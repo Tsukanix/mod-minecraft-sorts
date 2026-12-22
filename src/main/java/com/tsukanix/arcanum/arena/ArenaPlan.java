@@ -121,6 +121,11 @@ public abstract class ArenaPlan {
 		return false;
 	}
 
+	/** Le décor de ses copies pour le raid : le même, sauf ce que le boss apporte lui-même. */
+	public ArenaPlan forRaid() {
+		return this;
+	}
+
 	/** Le vide sous la carte tue-t-il en JcJ ? Sinon la barrière ramène. */
 	public boolean abyss() {
 		return false;
