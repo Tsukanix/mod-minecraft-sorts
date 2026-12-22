@@ -611,6 +611,9 @@ final class SpellLab {
 					p.setPos(p.position().add(p.getDeltaMovement().multiply(1, 0, 1))); // il n'a pas de client pour bouger
 				}
 				var ctx = SpellCaster.active(p);
+				if (ctx != null && ctx.spell().id().getPath().equals("twin_gates") && ctx.activeTicks() == 8) {
+					SpellCaster.secondary(p); // la seconde porte, là où il regarde
+				}
 				if (ctx != null && ctx.spell().id().getPath().equals("sealed_court") && ctx.activeTicks() >= 80 && ctx.activeTicks() <= 170 && ctx.activeTicks() % 30 == 20) {
 					p.hurtServer(p.level(), p.level().damageSources().mobAttack(target(p.level(), X, TARGET_Z)), 0.5F); // la cible porte un coup : une lame
 				}
