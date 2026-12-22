@@ -292,6 +292,8 @@ public final class Combat {
 
 	/** Un sort vient d'être payé : un sort ultime laisse son lanceur ouvert un instant. */
 	public static void launched(SpellContext ctx) {
+		com.tsukanix.arcanum.raid.Raids.launched(ctx.caster(), ctx.spell());
+		com.tsukanix.arcanum.progress.Relics.noted(ctx.caster(), ctx.spell());
 		if (SpellTiers.of(ctx.spell()) >= 4) {
 			CombatState s = CombatState.of(ctx.caster());
 			s.openUntil = s.now() + CombatRules.of(ctx.caster()).openingTicks();

@@ -167,6 +167,26 @@
     "subtitle": "subtitles.arcanum.music.raid.bridge",
     "sounds": [{ "name": "arcanum:music/raid_bridge_end", "stream": true }]
   },
+  "music.raid.library.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.library",
+    "sounds": [{ "name": "arcanum:music/raid_library_stages", "stream": true }]
+  },
+  "music.raid.library.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.library",
+    "sounds": [{ "name": "arcanum:music/raid_library_boss_1", "stream": true }]
+  },
+  "music.raid.library.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.library",
+    "sounds": [{ "name": "arcanum:music/raid_library_boss_2", "stream": true }]
+  },
+  "music.raid.library.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.library",
+    "sounds": [{ "name": "arcanum:music/raid_library_boss_3", "stream": true }]
+  },
+  "music.raid.library.end": {
+    "subtitle": "subtitles.arcanum.music.raid.library",
+    "sounds": [{ "name": "arcanum:music/raid_library_end", "stream": true }]
+  },
   "music.raid.citadel.stages": {
     "subtitle": "subtitles.arcanum.music.raid.citadel",
     "sounds": [{ "name": "arcanum:music/raid_citadel_stages", "stream": true }]

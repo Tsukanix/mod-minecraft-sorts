@@ -35,6 +35,8 @@ public final class ArenaMaps {
 	public static final ArenaMap SAND_TEMPLE = add(new ArenaMap("sand_temple", new SandTemplePlan(), 7500));
 	/** Fin de journée, au-dessus du vide. */
 	public static final ArenaMap BRIDGE = add(new ArenaMap("bridge", new BridgePlan(), 11200));
+	/** Toujours le soir, sous les lampes. */
+	public static final ArenaMap LIBRARY = add(new ArenaMap("library", new LibraryPlan(), 14000));
 
 	static {
 		// Chaque raid a deux copies du décor : la sienne, et celle de l'équipe adverse pour la course.

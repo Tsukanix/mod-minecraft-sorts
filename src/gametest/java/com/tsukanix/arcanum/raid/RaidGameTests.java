@@ -569,6 +569,84 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** La Bibliothèque : quatre livres, trois énigmes, l'index, puis l'Archiviste, qui copie, emprunte (jamais le seul sort) et relit les ultimes. */
+	@GameTest(maxTicks = 20000, environment = "arcanum:raid_15")
+	public void archivist(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<Integer> phases = new HashSet<>();
+		Set<String> moves = new HashSet<>();
+		boolean[] seen = new boolean[3];
+		Raid[] raid = new Raid[1];
+		var ember = com.tsukanix.arcanum.spell.SpellRegistry.get(com.tsukanix.arcanum.Arcanum.id("ember"));
+		var rime = com.tsukanix.arcanum.spell.SpellRegistry.get(com.tsukanix.arcanum.Arcanum.id("rime"));
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("library", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> {
+				raid[0] = Raids.of(a);
+				Raids.launched(a, ember);
+				helper.assertTrue(raid[0].borrow(a, 100) == null, "Jamais le seul sort d'un joueur");
+				Raids.launched(a, rime);
+			})
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				a.setHealth(a.getMaxHealth());
+				if (r.fighting() && r.stage() instanceof PointsStage points && points.next() != null) {
+					to(a, points.next());
+				}
+				if (r.fighting() && r.stage() instanceof com.tsukanix.arcanum.raid.boss.ArchivistRaid.TitlesStage titles && titles.next() != null) {
+					to(a, titles.next());
+				}
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying()) {
+						continue;
+					}
+					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.ArchivistBrain brain) {
+						phases.add(brain.phase());
+						String move = brain.current();
+						if (move != null) {
+							moves.add(move.startsWith("ultimate") ? "ultimate" : move);
+						}
+						if (brain.phase() == 0 && !moves.contains("copy")) {
+							if (!seen[0]) {
+								seen[0] = true;
+								Raids.launched(a, ember);
+								Raids.launched(a, rime);
+							}
+							continue; // attendre la copie
+						}
+						if (brain.phase() == 1 && !seen[2]) {
+							if (!seen[1]) {
+								seen[1] = r.owes(a) && Raids.borrowed(a, rime) && !Raids.borrowed(a, ember);
+							} else {
+								to(a, Vec3.atBottomCenterOf(com.tsukanix.arcanum.arena.LibraryPlan.BOOKS.getFirst()));
+								seen[2] = !r.owes(a);
+							}
+							continue;
+						}
+						if (brain.phase() == 2 && !moves.contains("ultimate")) {
+							continue;
+						}
+					}
+					hit(c, a, 5000);
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + " " + r.stage().progress() + ", phases " + phases + ", attaques " + moves + ", emprunt " + seen[1] + seen[2] + ", résultat " + r.result());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(phases.size() == 3, "Phases " + phases);
+				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_library"), "Le succès du gardien");
+				helper.assertTrue(a.getInventory().hasAnyMatching(s -> s.is(com.tsukanix.arcanum.progress.Relics.PAGE)), "La relique");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
 	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
 	public void seal(GameTestHelper helper) {

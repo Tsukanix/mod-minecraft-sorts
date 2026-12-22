@@ -213,7 +213,7 @@ public final class SpellCaster {
 	 */
 	public static boolean press(ServerPlayer player, Spell spell, Predicate<ServerPlayer> holdCondition) {
 		if (!player.isAlive() || player.isSpectator() || !canCombo(player, spell) || cooldownLeft(player, spell) > 0
-				|| com.tsukanix.arcanum.arena.Colosseum.forbids(player, spell)) {
+				|| com.tsukanix.arcanum.arena.Colosseum.forbids(player, spell) || com.tsukanix.arcanum.raid.Raids.borrowed(player, spell)) {
 			return false;
 		}
 		if (com.tsukanix.arcanum.combat.Combat.staggered(player)) {

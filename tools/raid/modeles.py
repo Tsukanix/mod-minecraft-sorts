@@ -1343,6 +1343,93 @@ def last_chain():
     m.save()
 
 
-ALL = {f.__name__: f for f in (chain_guard, jailer, chained_titan, titan_hand, body_seal, last_chain, sand_watcher, sand_beast, thousand_eyed, watch_eye, sun_mirror, stone_lid, trap_idol, frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
+PAPER, INKED = Material("#e8dcb8", "cloth", 0.12, 0.1), Material("#2b2440", "cloth", 0.16, 0.2)
+
+
+def written(share=0.5):
+    """Des lignes d'écriture sur du papier."""
+    return lambda s, x, y, w, h: INKED.color if y % 3 == 1 and 0 < x < w - 1 and (x * 5 + y * 3) % 11 < 11 * share + 2 else None
+
+
+def copyist():
+    """Copiste : une robe d'encre, un encrier en guise de tête, des feuilles cousues sur les épaules."""
+    m = Model("copyist", seed=101)
+    humanoid(m, INKED, INKED, PAPER, wide=7, arm=3)
+    m.box("head", (-4, -7, -4), (8, 8, 8), Material("#3c4a6a", "metal", 0.1, 0.5), 0, lambda s, x, y, w, h: (rgb("#ffe6a0"), True) if s == "front" and y == 3 and x in (1, 2, w - 3, w - 2) else None)
+    m.box("head", (-3, -9, -3), (6, 2, 6), BRASS if "BRASS" in globals() else GOLD)
+    q = m.bone("quill", "head", (1, -9, 0), (0, 0, 18))
+    m.box(q, (-1, -12, 0), (3, 12, 1), PAPER)
+    m.bone("skirt_f", "body", (0, -1, -3))
+    m.box("skirt_f", (-4, 0, 0), (8, 11, 1), PAPER, 0, written())
+    for s in "rl":
+        m.box("arm_" + s, (-3, -3, -3), (5, 2, 6), PAPER, 0, written())
+        m.box("arm_" + s, (-3, -1, -4), (5, 5, 1), PAPER, 0, written())
+    weapons(m, IRON, WOOD, GOLD)
+    crossbow(m, "fore_r")
+    m.save()
+
+
+def index_swarm():
+    """L'index : une tour de tiroirs ouverts d'où s'échappent des fiches."""
+    m = Model("index_swarm", rig="plant", seed=102, size=256)
+    drawer = Material("#7a5230", grain=0.2)
+    m.bone("root")
+    m.box("root", (-7, -6, -6), (14, 26, 12), drawer, 0, lambda s, x, y, w, h: rgb("#4a3020") if y % 6 == 5 or x == w // 2 else GOLD.color if s == "front" and y % 6 == 2 and x in (3, w - 4) else None)
+    m.box("root", (-8, -8, -7), (16, 2, 14), WOOD)
+    m.bone("beat", "root", (0, 4, -6))
+    m.box("beat", (-3, -3, -3), (6, 6, 4), Material("#ffd98a", glow=True))
+    for i in range(4):
+        d = m.bone(f"drawer{i}", "root", (0, 0, 0), (0, i * 90 + 20, 0))
+        m.box(d, (-3, -3 + i * 5, -13), (6, 4, 8), drawer)
+        m.box(d, (-2, -6 + i * 5, -12), (4, 4, 5), PAPER, 0, written())
+    for i in range(10):
+        b = m.bone(f"branch_{i}", "root", (0, -4 + i * 2, 0), (0, i * 47, 0))
+        m.box(b, (-3, -2, 11 + i % 3 * 3), (6, 4, 1), PAPER, 0, written())
+    m.save()
+
+
+def archivist():
+    """Ephraïm Quill : très maigre, une robe de pages, des lunettes rondes, une plume plus grande que lui ; formes 1 et 2 : livres volés, page déchirée."""
+    m = Model("archivist", seed=103, size=256)
+    skin = Material("#c9b49a", "skin" if False else "cloth", 0.08, 0.1)
+    humanoid(m, INKED, PAPER, skin, wide=7, arm=3)
+
+    def face(side, x, y, w, h):
+        if side != "front":
+            return rgb("#d8d4cc") if y < 4 or side in ("left", "right", "back") and y < 6 else None
+        if y in (3, 4) and x in (1, 2, w - 3, w - 2):
+            return rgb("#fff0b8"), True
+        return rgb("#d8d4cc") if y < 1 else None
+    m.box("head", (-4, -8, -4), (8, 9, 8), skin, 0, face)
+    for x in (-4, 0):
+        m.box("head", (x, -6, -5), (4, 1, 1), GOLD)
+        m.box("head", (x, -3, -5), (4, 1, 1), GOLD)
+    m.box("head", (-3, 0, -5), (6, 7, 2), Material("#d8d4cc", "cloth", 0.12))
+    m.box("head", (-5, -10, -5), (10, 3, 10), INKED)
+    m.box("head", (-6, -11, -6), (12, 1, 12), GOLD)
+    m.box("body", (-5, -13, -3), (10, 13, 6), INKED)
+    m.box("body", (-3, -13, -4), (6, 13, 1), PAPER, 0, written(0.8))
+    m.bone("skirt_f", "body", (0, -1, -4))
+    m.box("skirt_f", (-6, 0, 0), (12, 13, 1), PAPER, 0, written())
+    m.bone("skirt_b", "body", (0, -1, 3))
+    m.box("skirt_b", (-6, 0, 0), (12, 13, 1), PAPER, 0, written())
+    for s in "rl":
+        m.box("arm_" + s, (-3, -3, -3), (5, 5, 6), INKED)
+        m.box("fore_" + s, (-3, 0, -3), (6, 5, 6), PAPER, 0, written())
+    q = m.bone("pen", "fore_r", (0, 6, 0), (75, 0, 0))
+    m.box(q, (-0.5, -8, -0.5), (1, 14, 1), GOLD)
+    m.box(q, (-3, -34, 0), (6, 27, 1), PAPER, 0, lambda s, x, y, w, h: rgb("#8a80b0") if x == w // 2 or (x + y) % 6 == 0 else None)
+    for n in (1, 2):
+        f = m.bone(f"form_{n}_books", "body", (0, -8, 6))
+        for i in range(4):
+            col = Material(("#7a2f34", "#2f5a7a", "#3c6a3a", "#6a4a86")[i], "leather", 0.14)
+            b = m.bone(f"form_{n}_book{i}", f, (0, 0, 0), (0, 0, i * 90 + 45))
+            m.box(b, (-3, -18, 0), (7, 9, 3), col, 0, lambda s, x, y, w, h: GOLD.color if s in ("front", "back") and (x in (1, w - 2) or y in (1, h - 2)) else None)
+    t = m.bone("form_2_page", "body", (0, -7, -6))
+    m.box(t, (-3, -4, 0), (6, 8, 1), Material("#ffd98a", glow=True), 0, written(0.9))
+    m.save()
+
+
+ALL = {f.__name__: f for f in (copyist, index_swarm, archivist, chain_guard, jailer, chained_titan, titan_hand, body_seal, last_chain, sand_watcher, sand_beast, thousand_eyed, watch_eye, sun_mirror, stone_lid, trap_idol, frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
 for name in sys.argv[1:] or ALL:
     ALL[name]()

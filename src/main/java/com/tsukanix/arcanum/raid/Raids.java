@@ -15,6 +15,7 @@ import com.tsukanix.arcanum.raid.boss.MagmaRaid;
 import com.tsukanix.arcanum.raid.boss.RootRaid;
 import com.tsukanix.arcanum.raid.boss.SiegeRaid;
 import com.tsukanix.arcanum.raid.boss.SkyRaid;
+import com.tsukanix.arcanum.raid.boss.ArchivistRaid;
 import com.tsukanix.arcanum.raid.boss.TitanRaid;
 import com.tsukanix.arcanum.raid.boss.WardenRaid;
 
@@ -75,6 +76,7 @@ public final class Raids {
 		add(KingRaid.DEF);
 		add(WardenRaid.DEF);
 		add(TitanRaid.DEF);
+		add(ArchivistRaid.DEF);
 		ServerTickEvents.END_SERVER_TICK.register(Raids::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(Raids::stopAll);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> back(handler.player)));
@@ -125,6 +127,24 @@ public final class Raids {
 	}
 
 	// ------------------------------------------------------------------ questions
+
+	/** Un joueur vient de lancer un sort : son raid le retient. */
+	public static void launched(ServerPlayer p, com.tsukanix.arcanum.spell.Spell spell) {
+		Raid raid = of(p);
+		if (raid != null) {
+			raid.launched(p, spell);
+		}
+	}
+
+	/** Ce sort lui a-t-il été emprunté pour l'instant ? */
+	public static boolean borrowed(ServerPlayer p, com.tsukanix.arcanum.spell.Spell spell) {
+		Raid raid = of(p);
+		if (raid == null || !raid.borrowed(p, spell)) {
+			return false;
+		}
+		p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("raid.arcanum.archivist.taken").withStyle(net.minecraft.ChatFormatting.RED));
+		return true;
+	}
 
 	/** Le raid où joue ce joueur, ou null. */
 	public static @Nullable Raid of(@Nullable Entity e) {

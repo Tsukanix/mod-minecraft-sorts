@@ -42,12 +42,14 @@ public final class Relics {
 	public static Item KEY;
 	public static Item LID;
 	public static Item LINK;
+	public static Item PAGE;
 
 	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
 	private static final int RIBBON_TICKS = 400;
 	private static final float RIBBON_MANA = 15;
 	private static final float MOUTH_MANA = 10;
 	private static final float KEY_MANA = 3;
+	private static final int PAGE_TICKS = 20 * 30;
 	private static final int LINK_TICKS = 20 * 60;
 	private static final int LID_TICKS = 100;
 	private static final int FEATHER_TICKS = 20 * 60 * 5;
@@ -101,6 +103,7 @@ public final class Relics {
 		KEY = relic("necropolis", "pit_key");
 		LID = relic("sand_temple", "golden_lid");
 		LINK = relic("bridge", "broken_link");
+		PAGE = relic("library", "torn_page");
 	}
 
 	public static @Nullable Item of(String raid) {
@@ -222,6 +225,33 @@ public final class Relics {
 			}
 			return;
 		}
+	}
+
+	private record Noted(com.tsukanix.arcanum.spell.Spell spell, int at) {
+	}
+
+	private static final java.util.Map<java.util.UUID, Noted> NOTED = new java.util.HashMap<>();
+
+	/** Page arrachée : ce sort de tier 1 repartira tout seul, sans mana. */
+	public static void noted(ServerPlayer p, com.tsukanix.arcanum.spell.Spell spell) {
+		if (com.tsukanix.arcanum.spell.SpellTiers.of(spell) == 1 && !NOTED.containsKey(p.getUUID()) && use(p, PAGE, PAGE_TICKS)) {
+			NOTED.put(p.getUUID(), new Noted(spell, p.tickCount + 15));
+		}
+	}
+
+	/** À chaque tick : relance le sort noté dès que le joueur a les mains libres. */
+	public static void reread(ServerPlayer p) {
+		Noted n = NOTED.get(p.getUUID());
+		if (n == null || p.tickCount >= n.at && p.tickCount < n.at + 100 && (com.tsukanix.arcanum.spell.SpellCaster.isActive(p) || !p.isAlive()) || p.tickCount < n.at && p.tickCount > n.at - 16) {
+			return;
+		}
+		if (p.tickCount <= n.at + 100 && p.tickCount >= n.at && has(p, PAGE)) {
+			float mana = com.tsukanix.arcanum.mana.Mana.get(p).current();
+			com.tsukanix.arcanum.mana.Mana.set(p, 100_000); // plafonné au maximum du joueur
+			com.tsukanix.arcanum.spell.SpellCaster.castInstant(p, n.spell);
+			com.tsukanix.arcanum.mana.Mana.set(p, mana);
+		}
+		NOTED.remove(p.getUUID()); // après le lancer : il ne se note pas lui-même
 	}
 
 	/** Une parade réussie. */

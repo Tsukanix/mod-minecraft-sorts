@@ -67,6 +67,55 @@ public final class Raid {
 
 	private @Nullable Vec3 refuge;
 
+	/** Le boss qui écoute les sorts lancés, ou null. */
+	public java.util.function.@Nullable BiConsumer<ServerPlayer, com.tsukanix.arcanum.spell.Spell> listener;
+
+	private record Loan(net.minecraft.resources.Identifier spell, int until) {
+	}
+
+	private final Map<UUID, Loan> loans = new java.util.HashMap<>();
+	/** Les sorts lancés par chacun pendant ce raid, le plus récent en dernier. */
+	private final Map<UUID, java.util.LinkedHashSet<net.minecraft.resources.Identifier>> cast = new java.util.HashMap<>();
+
+	void launched(ServerPlayer p, com.tsukanix.arcanum.spell.Spell spell) {
+		var mine = cast.computeIfAbsent(p.getUUID(), k -> new java.util.LinkedHashSet<>());
+		mine.remove(spell.id());
+		mine.add(spell.id());
+		if (listener != null) {
+			listener.accept(p, spell);
+		}
+	}
+
+	/** Emprunte le dernier sort de ce joueur, jamais son seul sort. Rend le sort pris, ou null. */
+	public net.minecraft.resources.@Nullable Identifier borrow(ServerPlayer p, int length) {
+		var mine = cast.get(p.getUUID());
+		if (mine == null || mine.size() < 2) {
+			return null;
+		}
+		loans.put(p.getUUID(), new Loan(mine.getLast(), ticks + length));
+		return mine.getLast();
+	}
+
+	boolean borrowed(ServerPlayer p, com.tsukanix.arcanum.spell.Spell spell) {
+		Loan loan = loans.get(p.getUUID());
+		return loan != null && ticks < loan.until && loan.spell.equals(spell.id());
+	}
+
+	/** Un sort de ce joueur est-il encore emprunté ? */
+	public boolean owes(ServerPlayer p) {
+		Loan loan = loans.get(p.getUUID());
+		return loan != null && ticks < loan.until;
+	}
+
+	/** Rend son sort à ce joueur, ou à tous. */
+	public void giveBack(@Nullable ServerPlayer p) {
+		if (p == null) {
+			loans.clear();
+		} else {
+			loans.remove(p.getUUID());
+		}
+	}
+
 	static final class Member {
 		final UUID id;
 		final String name;

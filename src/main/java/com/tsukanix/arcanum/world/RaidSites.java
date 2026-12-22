@@ -54,6 +54,7 @@ public final class RaidSites {
 		ALL.put("necropolis", new StelePath());
 		ALL.put("sand_temple", new BuriedGate());
 		ALL.put("bridge", new StoneHand());
+		ALL.put("library", new LoneDoor());
 	}
 
 	// ------------------------------------------------------------------ outils de dessin
@@ -252,6 +253,73 @@ public final class RaidSites {
 				return r < 16 + patch(x, z) * 4 ? pick(noise(x, 0, z), Blocks.TUFF, Blocks.GRAVEL, Blocks.ANDESITE, Blocks.COARSE_DIRT) : null;
 			}
 			return r < 14 ? AIR : null;
+		}
+	}
+
+	// ------------------------------------------------------------------ 10. la porte seule
+
+	/** Une porte debout, sans mur, au fond d'une crypte ouverte : des marches, des niches de livres, et le sceau à la place de la serrure. */
+	private static final class LoneDoor extends Shape {
+		@Override
+		public int radius() {
+			return 15;
+		}
+
+		@Override
+		public int height() {
+			return 13;
+		}
+
+		@Override
+		public BlockState under() {
+			return Blocks.COBBLED_DEEPSLATE.defaultBlockState();
+		}
+
+		private static BlockState brick(int x, int h, int z) {
+			return pick(noise(x, h, z), Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_TILES);
+		}
+
+		@Override
+		public @Nullable BlockState at(int x, int h, int z) {
+			double r = Math.hypot(x, z);
+			if (r > 14.5) {
+				return null;
+			}
+			if (x == 0 && z == 0 && h == 2) {
+				return seal("library");
+			}
+			// L'estrade et ses deux marches.
+			int step = Math.max(Math.abs(x), Math.abs(z + 2));
+			if (h == 0) {
+				return r < 11 + patch(x, z) * 3 || step < 9 ? brick(x, 0, z) : null;
+			}
+			if (h == 1 && step <= 5) {
+				return z == 3 && Math.abs(x) <= 2 ? step(Blocks.DEEPSLATE_BRICK_STAIRS, 0, -1) : brick(x, 1, z);
+			}
+			// La porte : un cadre de chêne noir, deux battants de livres fermés.
+			if (z == -3 && Math.abs(x) <= 3 && h >= 2 && h <= 10) {
+				if (Math.abs(x) == 3 || h == 10) {
+					return Blocks.DARK_OAK_LOG.defaultBlockState();
+				}
+				return h == 6 ? Blocks.GOLD_BLOCK.defaultBlockState() : x == 0 ? Blocks.DARK_OAK_PLANKS.defaultBlockState() : Blocks.BOOKSHELF.defaultBlockState();
+			}
+			if (z == -3 && h == 11 && Math.abs(x) <= 4) {
+				return Blocks.DEEPSLATE_TILES.defaultBlockState();
+			}
+			// La crypte : un demi-cercle de murs brisés, avec des niches de livres.
+			if (r > 10.5 && r <= 12.5 && z < 6) {
+				double ruin = 4 + patch(x + 40, z) * 6 - Math.max(0, z) * 0.6;
+				if (h <= ruin) {
+					boolean niche = r < 11.5 && h >= 2 && h <= 4 && Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(z, x))), 30) < 16;
+					return niche ? h == 3 && noise(x, 9, z) > 0.75 ? Blocks.COBWEB.defaultBlockState() : Blocks.BOOKSHELF.defaultBlockState() : brick(x, h, z);
+				}
+			}
+			for (int side = -1; side <= 1; side += 2) {
+				if (x == side * 5 && z == 3 && h <= 4) {
+					return h == 4 ? Blocks.SOUL_LANTERN.defaultBlockState() : Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState();
+				}
+			}
+			return r < 12 ? AIR : null;
 		}
 	}
 
