@@ -103,7 +103,7 @@ public final class TitanBrain extends RaidBrain {
 	}
 
 	private static Vec3 rest(int i) {
-		return new Vec3(i == 0 ? -17 : 17, BridgePlan.FLOOR + 9, -26);
+		return new Vec3(i == 0 ? -21 : 21, BridgePlan.FLOOR + 3, -26);
 	}
 
 	// ------------------------------------------------------------------ à chaque tick
@@ -116,7 +116,7 @@ public final class TitanBrain extends RaidBrain {
 		face(0);
 		if (hands[0] == null) {
 			for (int i = 0; i < 2; i++) {
-				hands[i] = raid.spawn("titan_hand", rest(i), 520, true, 2.4, (b, r) -> new Part(b, r, false));
+				hands[i] = raid.spawn("titan_hand", rest(i), 520, true, 3, (b, r) -> new Part(b, r, false));
 				hands[i].floor(0.02F);
 			}
 		}

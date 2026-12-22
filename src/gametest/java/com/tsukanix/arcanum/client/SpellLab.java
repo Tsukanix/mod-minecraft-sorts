@@ -358,7 +358,7 @@ final class SpellLab {
 		BlastLab.dimension = "arcanum:" + id + "_raid";
 		await(() -> server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)).alive() > 0), 60);
 		for (int i = 0; i < 4; i++) {
-			ticks(i == 0 ? 10 : 35);
+			ticks(i > 0 ? 35 : id.equals("bridge") ? 220 : 10); // le pont est long
 			watch("");
 			shot("raid_" + id + "_vague_" + i);
 		}

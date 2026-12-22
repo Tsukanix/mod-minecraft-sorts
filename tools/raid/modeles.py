@@ -1291,6 +1291,11 @@ def titan_hand():
     t = m.bone("thumb", "root", (-11, 19, 2), (0, 50, 0))
     m.box(t, (-3, -3, -12), (6, 7, 13), ROCK, 0, w8)
     m.box("root", (-8, 11, 11), (16, 12, 14), ROCK, 0, w8)
+    # Le poignet et l'avant-bras, qui repartent vers elle.
+    arm = m.bone("forearm", "root", (0, 17, 24), (-14, 0, 0))
+    m.box(arm, (-7, -5, -2), (14, 12, 24), ROCK, 0, w8)
+    m.box(arm, (-9, -7, 20), (18, 15, 26), ROCK, 0, w8)
+    m.box(arm, (-6, -9, 24), (12, 3, 18), MOSS)
     b = m.bone("form_0_cuff", "root")
     m.box(b, (-10, 9, 14), (20, 15, 6), IRON)
     m.box(b, (-2, 5, 15), (4, 5, 4), IRON)

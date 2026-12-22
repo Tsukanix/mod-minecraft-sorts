@@ -19,7 +19,7 @@ public final class BridgePlan extends ArenaCanvas {
 	public static final int WIDE = 9;
 	/** Le chemin sur le bras : le bord de la place, le coude, l'épaule, la nuque (pieds). Un sceau à chaque étape, sauf la première. */
 	public static final List<BlockPos> CLIMB = List.of(new BlockPos(-6, FLOOR, -18), new BlockPos(-26, FLOOR + 8, -28), new BlockPos(-12, FLOOR + 15, -43),
-		new BlockPos(11, FLOOR + 22, -42));
+		new BlockPos(11, FLOOR + 17, -46));
 	/** La tête, levée puis penchée sur la place (pieds du modèle). */
 	public static final BlockPos HEAD = new BlockPos(0, FLOOR + 12, -34);
 	public static final BlockPos LEAN = new BlockPos(0, FLOOR, -17);
@@ -41,6 +41,7 @@ public final class BridgePlan extends ArenaCanvas {
 	private final byte stone = add(Blocks.STONE_BRICKS);
 	private final byte pale = add(Blocks.POLISHED_ANDESITE);
 	private final byte skin = add(Blocks.TUFF_BRICKS);
+	private final byte moss = add(Blocks.MOSS_BLOCK);
 	private final byte half = add(Blocks.TUFF_BRICK_SLAB);
 	private final byte rail = add(Blocks.STONE_BRICK_WALL);
 	private final List<BlockPos> spawns;
@@ -167,9 +168,19 @@ public final class BridgePlan extends ArenaCanvas {
 					box(x, LODGE - 2, z, x, LODGE - 1, z, stone);
 				}
 				// Le torse du géant : une masse ronde derrière le pont.
-				double body = Math.hypot(x / 26.0, (z + 58) / 9.0);
-				if (body <= 1) {
-					box(x, -26, z, x, (int) (17 * Math.sqrt(1 - body * body)), z, skin);
+				double chest = Math.hypot(x / 25.0, (z + 44) / 12.0);
+				if (chest <= 1) {
+					int up = (int) (-6 + 20 * Math.sqrt(1 - chest * chest));
+					box(x, -26, z, x, up, z, skin);
+					if (up > 4 && Math.floorMod(x * 7 + z * 11, 13) < 5) {
+						set(x, up, z, moss);
+					}
+				}
+				// Les épaules : deux masses rondes d'où partent les bras.
+				double shoulder = Math.hypot((Math.abs(x) - 22) / 8.0, (z + 41) / 8.0);
+				if (shoulder <= 1) {
+					double h = 9 * Math.sqrt(1 - shoulder * shoulder);
+					box(x, (int) (4 - h), z, x, (int) (4 + h), z, skin);
 				}
 				double top = arm(x, z);
 				if (top > 0) {
