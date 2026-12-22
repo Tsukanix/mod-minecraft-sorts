@@ -553,11 +553,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 		}
 		for (int k = 0; k < 9; k++) { // une lanterne par travée
 			double a = Math.toRadians(22.5 * k - 90);
-			for (double r : new double[] { 30.6 }) {
-				int u = (int) Math.round(Math.cos(a) * r);
-				int z = (int) Math.round(Math.sin(a) * r);
-				put(u, UPPER - 2, z, dress.hung);
-			}
+			put((int) Math.round(Math.cos(a) * 30.6), UPPER - 2, (int) Math.round(Math.sin(a) * 30.6), dress.hung);
 		}
 	}
 
@@ -864,7 +860,9 @@ public final class SandTemplePlan extends ArenaCanvas {
 				for (int u = 66; u <= 68; u++) {
 					int up = Math.min(UPPER - 1, w - 23);
 					for (int h = -1; h <= up; h++) {
-						put(u, h, z, h < up || w > 30 ? h == UPPER - 1 ? dress.main : wall(side * u, h, z) : step(dress.stair, z < 0 ? NORTH : SOUTH));
+						int e = u == 68 && h < up ? lid(w - 30.5, h - 3, 2.6) : 0;
+						put(u, h, z, e == 1 ? dress.dark : e == 2 ? pale : e == 4 ? gold : h < up || w > 30 ? h == UPPER - 1 ? dress.main : h == up - 1 ? dress.brick : wall(side * u, h, z)
+							: step(dress.stair, z < 0 ? NORTH : SOUTH));
 					}
 				}
 			}
@@ -943,7 +941,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 		for (int a = -2; a <= 2; a++) {
 			for (int b = -3; b <= 3; b++) {
 				int h = 4 - Math.abs(b);
-				put(u0 + a, h + (b == 0 ? 0 : 0), z0 + b, a % 2 == 0 ? dress.cloth : dress.cloth2);
+				put(u0 + a, h, z0 + b, a % 2 == 0 ? dress.cloth : dress.cloth2);
 				if (Math.abs(b) == 3) {
 					put(u0 + a, 0, z0 + b, a % 2 == 0 ? dress.cloth : dress.cloth2);
 				}
@@ -967,7 +965,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 					put(u, h, z, h == UPPER - 1 ? z == -55 ? dress.carved : Math.floorMod(u, 6) == 0 ? dress.brick : noise(x, z, 5, 81) > 0.6 ? dress.main : cut
 						: h == -1 && porch ? Math.floorMod(u + z, 4) == 0 ? dress.brick : paleBrick : porch && h >= 0 ? AIR : temple(x, h, z));
 				}
-				if ((z == -55 || u == 36 && z > -59 == false) && !(u >= 16 && u <= 20)) {
+				if ((z == -55 || u == 36 && z <= -59) && !(u >= 16 && u <= 20)) {
 					put(u, UPPER, z, u % 3 == 0 ? dress.brick : cut);
 				}
 			}
@@ -1001,7 +999,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 			put(u, UPPER + 1, -62, dress.glow);
 			put(u, UPPER + 2, -62, dress.slab);
 		}
-		head(24, 1, -36, 2.4, 1);
+		head(30, 1, -31, 2.4, 1);
 		obelisk(12, -40, 20, true);
 		obelisk(29, -49, 9, false);
 		for (int k = 0; k < 9; k++) { // sa pointe, couchée dans le sable
@@ -1149,7 +1147,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 	/** Un veilleur assis, sans tête, tourné vers {@code dir} (nord ou sud) ; {@code s} : sa taille. */
 	private void seated(int u0, int h0, int z0, int dir, double s) {
 		int q = (int) Math.ceil(s * 4);
-		for (int a = -q; a <= q; a++) {
+		for (int a = u0 == 0 ? 0 : -q; a <= q; a++) { // au milieu de la carte : une moitié par camp
 			for (int b = -q; b <= q; b++) {
 				for (int k = 0; k <= s * 9.6; k++) {
 					double r = Math.abs(a) / s;
@@ -1188,7 +1186,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 	/** Une tête de pierre aux yeux fermés, tournée vers {@code dir}. */
 	private void head(int u0, int h0, int z0, double r, int dir) {
 		int q = (int) Math.ceil(r + 1);
-		for (int a = -q; a <= q; a++) {
+		for (int a = u0 == 0 ? 0 : -q; a <= q; a++) {
 			for (int b = -q; b <= q; b++) {
 				for (int k = -q; k <= q; k++) {
 					double wide = k > 0 ? r * 1.08 : r * (1 - 0.05 * k * k / r);
@@ -1452,7 +1450,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 							b = road ? r < 4 ? r < 1.5 ? ochre : gold : Math.floorMod(u + z, 3) == 0 ? dress.brick : dress.main : water;
 						} else if (h == -4) {
 							b = near == 0 ? dress.brick : dress.cut;
-						} else if (r < 15.5 && near <= Math.max(0, h + 7) - 0 && (near == 0 || h >= -6)) {
+						} else if (r < 15.5 && near <= Math.max(0, h + 7) && (near == 0 || h >= -6)) {
 							b = near == 0 ? h == LOWER + 2 ? dress.glow : dress.brick : dress.cut;
 						} else {
 							b = AIR;
@@ -1598,11 +1596,6 @@ public final class SandTemplePlan extends ArenaCanvas {
 					set(x, h, z, b);
 				}
 			}
-			for (int h = UPPER; h < 45 && ax <= 35; h++) { // corniche entre les tours
-				if (h == 44 && ax <= 16) {
-					break;
-				}
-			}
 			// la fausse porte du guetteur, sur la terrasse
 			if (ax <= 5) {
 				for (int h = UPPER; h <= UPPER + 11 - Math.max(0, ax - 2); h++) {
@@ -1638,7 +1631,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 			}
 			// les bannières des tours
 			if (ax >= 23 && ax <= 26) {
-				for (int h = 11; h <= 20 - (ax == 23 || ax == 26 ? 0 : 0); h++) {
+				for (int h = 11; h <= 20; h++) {
 					set(x, h, -65, h == 11 && (ax == 23 || ax == 26) ? AIR : h % 4 == 3 ? dress.cloth2 : dress.cloth);
 				}
 			}
