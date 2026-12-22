@@ -62,6 +62,7 @@ public final class ModItems {
 				output.accept(STAFF);
 				SPELL_STAFFS.forEach(output::accept);
 				com.tsukanix.arcanum.gear.ArchmageArmor.items().forEach(output::accept);
+				output.accept(com.tsukanix.arcanum.block.RechargeTable.SMALL_ITEM);
 				output.accept(com.tsukanix.arcanum.block.RechargeTable.ITEM);
 				com.tsukanix.arcanum.progress.Relics.items().forEach(output::accept);
 				com.tsukanix.arcanum.arena.Colosseum.items().forEach(output::accept);

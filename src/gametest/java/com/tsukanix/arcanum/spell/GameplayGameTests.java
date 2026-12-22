@@ -52,6 +52,29 @@ public class GameplayGameTests {
 		helper.succeed();
 	}
 
+	/** La petite table recharge un tier 2, jamais un tier 3. */
+	@GameTest(maxTicks = 20)
+	public void smallRechargeTable(GameTestHelper helper) {
+		for (String spell : new String[] {"starfall", "cyclone"}) {
+			helper.setBlock(1, 1, 1, net.minecraft.world.level.block.Blocks.AIR);
+			helper.setBlock(1, 1, 1, RechargeTable.SMALL);
+			var table = (RechargeTable.TableEntity) helper.getBlockEntity(new BlockPos(1, 1, 1), RechargeTable.TableEntity.class);
+			ItemStack stack = new ItemStack(staff(spell));
+			while (StaffCharges.consume(stack)) {
+				// vider le bâton
+			}
+			int tier = com.tsukanix.arcanum.spell.SpellTiers.of(staff(spell).spell());
+			int slot = 1;
+			for (var need : RechargeTable.needs(tier)) {
+				table.setItem(slot++, new ItemStack(need.item(), need.count()));
+			}
+			table.setItem(0, stack);
+			table.setChanged();
+			helper.assertTrue(StaffCharges.left(stack) == (tier == 2 ? StaffCharges.max(stack) : 0), "Petite table, tier " + tier + " : " + StaffCharges.left(stack));
+		}
+		helper.succeed();
+	}
+
 	/** Rempart de mana : 80 % des dégâts absorbés, et un coup mortel (Soleil volé : 1000) laisse à un demi-cœur. */
 	@GameTest(maxTicks = 40)
 	public void manaBulwark(GameTestHelper helper) {

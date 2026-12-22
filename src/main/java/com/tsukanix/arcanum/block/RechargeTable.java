@@ -55,6 +55,10 @@ public final class RechargeTable {
 
 	public static Block BLOCK;
 	public static Item ITEM;
+	/** Petite table du début de partie : tiers 1 et 2 seulement. */
+	public static Block SMALL;
+	public static Item SMALL_ITEM;
+	private static final int SMALL_TIER = 2;
 	public static BlockEntityType<TableEntity> ENTITY;
 
 	private RechargeTable() {
@@ -67,8 +71,13 @@ public final class RechargeTable {
 			.lightLevel(state -> 7)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, Arcanum.id("recharge_table"));
 		ITEM = Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(BLOCK, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+		ResourceKey<Block> smallKey = ResourceKey.create(Registries.BLOCK, Arcanum.id("small_recharge_table"));
+		SMALL = Registry.register(BuiltInRegistries.BLOCK, smallKey, new TableBlock(BlockBehaviour.Properties.of().setId(smallKey)
+			.mapColor(MapColor.COLOR_PURPLE).strength(2.5F, 6.0F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.AMETHYST_BLOCK).lightLevel(state -> 4)));
+		ResourceKey<Item> smallItem = ResourceKey.create(Registries.ITEM, Arcanum.id("small_recharge_table"));
+		SMALL_ITEM = Registry.register(BuiltInRegistries.ITEM, smallItem, new BlockItem(SMALL, new Item.Properties().setId(smallItem).useBlockDescriptionPrefix()));
 		ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Arcanum.id("recharge_table"),
-			new BlockEntityType<>(TableEntity::new, Set.of(BLOCK)));
+			new BlockEntityType<>(TableEntity::new, Set.of(BLOCK, SMALL)));
 		needs = List.of(List.of(),
 			List.of(new Need(Items.AMETHYST_SHARD, 2), new Need(Items.LAPIS_LAZULI, 2)),
 			List.of(new Need(Items.AMETHYST_SHARD, 4), new Need(Items.GLOWSTONE_DUST, 4), new Need(Items.GOLD_INGOT, 1)),
@@ -113,8 +122,9 @@ public final class RechargeTable {
 		if (staff.isEmpty() || StaffCharges.unlimited(staff) || StaffCharges.left(staff) >= StaffCharges.max(staff)) {
 			return false;
 		}
-		List<Need> list = needs(SpellTiers.of(((SpellStaffItem) staff.getItem()).spell()));
-		if (list.isEmpty()) {
+		int tier = SpellTiers.of(((SpellStaffItem) staff.getItem()).spell());
+		List<Need> list = needs(tier);
+		if (list.isEmpty() || tier > SMALL_TIER && table.getBlockState().is(SMALL)) {
 			return false;
 		}
 		for (Need need : list) {
@@ -190,7 +200,7 @@ public final class RechargeTable {
 
 		@Override
 		protected Component getDefaultName() {
-			return Component.translatable("block.arcanum.recharge_table");
+			return Component.translatable(getBlockState().getBlock().getDescriptionId());
 		}
 
 		@Override

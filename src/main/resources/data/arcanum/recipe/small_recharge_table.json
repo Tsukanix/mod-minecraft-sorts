@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ALA",
+    "SCS",
+    "SSS"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "L": "minecraft:lapis_lazuli",
+    "S": "minecraft:smooth_stone",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "arcanum:small_recharge_table",
+    "count": 1
+  }
+}
