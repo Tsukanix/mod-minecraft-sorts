@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "com.tsukanix.arcanum.testmixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"GameTestServerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

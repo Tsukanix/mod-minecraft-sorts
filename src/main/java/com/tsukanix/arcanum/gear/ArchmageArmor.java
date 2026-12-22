@@ -136,7 +136,7 @@ public final class ArchmageArmor {
 				case 3 -> right.scale(-1);
 				default -> right;
 			};
-			motion = CycloneSpell.ejectVelocity(dir, 0, DODGE_DISTANCE);
+			motion = CycloneSpell.ejectVelocity(dir, 0, com.tsukanix.arcanum.arena.Colosseum.dodge(player, DODGE_DISTANCE));
 		}
 		player.setDeltaMovement(motion);
 		player.resetFallDistance();

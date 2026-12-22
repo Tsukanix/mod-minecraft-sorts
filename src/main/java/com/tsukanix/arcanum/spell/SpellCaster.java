@@ -131,7 +131,8 @@ public final class SpellCaster {
 	 *                      pendant le maintien, le sort est annulé. null = aucune.
 	 */
 	public static boolean press(ServerPlayer player, Spell spell, Predicate<ServerPlayer> holdCondition) {
-		if (!player.isAlive() || player.isSpectator() || isActive(player) || cooldownLeft(player, spell) > 0) {
+		if (!player.isAlive() || player.isSpectator() || isActive(player) || cooldownLeft(player, spell) > 0
+				|| com.tsukanix.arcanum.arena.Colosseum.forbids(player, spell)) {
 			return false;
 		}
 		SpellStats s = spell.stats();

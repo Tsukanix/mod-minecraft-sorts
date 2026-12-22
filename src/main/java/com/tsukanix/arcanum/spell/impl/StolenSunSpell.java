@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.ArenaLevel;
 import com.tsukanix.arcanum.ArcanumConfig;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.fx.ScreenFx;
@@ -28,11 +29,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.clock.WorldClock;
-import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -131,7 +130,7 @@ public class StolenSunSpell extends Spell {
 
 	/** Direction du soleil, calculée comme le jeu (heure du jour → angle). */
 	static Vec3 sunDirection(ServerLevel level) {
-		double t = Math.floorMod(level.getOverworldClockTime(), 24000L) / 24000.0 - 0.25;
+		double t = Math.floorMod(ArenaLevel.time(level), 24000L) / 24000.0 - 0.25;
 		t = t - Math.floor(t);
 		double smooth = 0.5 - Math.cos(t * Math.PI) / 2.0;
 		double timeOfDay = (t * 2.0 + smooth) / 3.0;
@@ -140,7 +139,7 @@ public class StolenSunSpell extends Spell {
 	}
 
 	static boolean facingSun(ServerLevel level, ServerPlayer caster) {
-		if (level.dimension() != Level.OVERWORLD) {
+		if (!ArenaLevel.hasSky(level)) {
 			return false;
 		}
 		Vec3 sun = sunDirection(level);
@@ -320,9 +319,10 @@ public class StolenSunSpell extends Spell {
 
 		// Plus de soleil : il fait nuit.
 		// Depuis la 26.1, l'heure est une « horloge du monde » (WorldClocks.OVERWORLD).
-		Holder<WorldClock> clock = level.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
-		long now = level.getOverworldClockTime();
+		Holder<WorldClock> clock = ArenaLevel.clock(level);
+		long now = ArenaLevel.time(level);
 		level.getServer().clockManager().setTotalTicks(clock, now - Math.floorMod(now, 24000L) + MIDNIGHT);
+		ArenaLevel.sunFell(level);
 
 		st.impact = at;
 		st.afterTicks = 0;

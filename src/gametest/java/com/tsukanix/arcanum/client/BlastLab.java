@@ -84,6 +84,7 @@ public final class BlastLab implements ClientModInitializer {
 	private static volatile long impactTick = -1;
 	private static long lastClock = -1;
 	private static BlockPos target;
+	private static String dimension = "minecraft:overworld";
 
 	@Override
 	public void onInitializeClient() {
@@ -165,12 +166,77 @@ public final class BlastLab implements ClientModInitializer {
 				case "bench" -> bench(p[1], true);
 				case "calm" -> bench(p[1], false);
 				case "wave" -> wave(p[1], p[2], p[3]);
+				case "arena" -> arena();
 				default -> throw new IllegalArgumentException(job);
 			}
 		}
 	}
 
 	// ------------------------------------------------------------------ travaux
+
+	/** Grand Colisée : construction, vues, Soleil volé, réparation, et le joueur rendu à sa place. */
+	private static void arena() throws Exception {
+		double[] home = server(s -> new double[] {player(s).getX(), player(s).getY(), player(s).getZ()});
+		for (String round : new String[] {"construction", "arène déjà construite"}) {
+			TICKS.clear();
+			ticking = true;
+			long start = System.nanoTime();
+			command("execute as " + server(s -> player(s).getScoreboardName()) + " run arcanum pvp start");
+			await(com.tsukanix.arcanum.arena.Colosseum::active, 300);
+			long took = System.nanoTime() - start;
+			Thread.sleep(3000);
+			ticking = false;
+			Arcanum.LOGGER.info("[labo] {} : {} ms ; {}", round, took / 1_000_000, ticks(0, TICKS.size()));
+			if (round.equals("construction")) {
+				settle();
+				shot("colisee-loge");
+				command("arcanum pvp stop");
+				Thread.sleep(1500);
+				double away = server(s -> player(s).level() == s.overworld() ? player(s).position().distanceTo(new net.minecraft.world.phys.Vec3(home[0], home[1], home[2])) : -1);
+				Arcanum.LOGGER.info("[labo] retour à {} blocs de la place d'origine", away);
+			}
+		}
+		// Le combat, puis un Soleil volé au centre et la réparation.
+		Thread.sleep(29_000);
+		dimension = "arcanum:colosseum";
+		look(0, 85, 74, 0, 0, 64);
+		settle();
+		shot("colisee-combat");
+		TICKS.clear();
+		ticking = true;
+		server(s -> {
+			Mana.setInfinite(player(s), true);
+			return null;
+		});
+		cast();
+		Thread.sleep(6000);
+		shot("colisee-soleil-vole");
+		Thread.sleep(9000);
+		look(0, 85, 74, 0, 0, 64);
+		Thread.sleep(500);
+		shot("colisee-cratere");
+		int sun = TICKS.size();
+		Thread.sleep(40_000);
+		ticking = false;
+		look(0, 85, 74, 0, 0, 64);
+		settle();
+		shot("colisee-repare");
+		Arcanum.LOGGER.info("[labo] Soleil volé : {}", ticks(0, sun));
+		Arcanum.LOGGER.info("[labo] réparation : {}", ticks(sun, TICKS.size()));
+		command("arcanum pvp stop");
+		Thread.sleep(1000);
+		// Les vues : hors partie, sans barrière.
+		command("gamemode spectator " + server(s -> player(s).getScoreboardName()));
+		String[] names = {"dessus", "exterieur", "piste", "gradins", "porte"};
+		double[][] views = {{0, -190, 220, 0, 0, 60}, {215, 150, 110, 0, 0, 85}, {-60, 45, 66, 20, -20, 74}, {-150, 0, 100, 40, 0, 66}, {0, -40, 68, 0, -112, 82}};
+		for (int i = 0; i < names.length; i++) {
+			double[] v = views[i];
+			look(v[0], v[1], v[2], v[3], v[4], v[5]);
+			settle();
+			shot("colisee-" + names[i]);
+		}
+		dimension = "minecraft:overworld";
+	}
 
 	private static void cloudShot(int distance, double seconds, int time) throws Exception {
 		int ground = ground(0, 0);
@@ -349,8 +415,8 @@ public final class BlastLab implements ClientModInitializer {
 
 	private static void turn(double x, double y, double z, double yaw, double pitch) throws Exception {
 		server(s -> {
-			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), String.format(Locale.ROOT, "tp %s %.2f %.2f %.2f %.2f %.2f",
-				player(s).getScoreboardName(), x, y, z, yaw, pitch));
+			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), String.format(Locale.ROOT, "execute in %s run tp %s %.2f %.2f %.2f %.2f %.2f",
+				dimension, player(s).getScoreboardName(), x, y, z, yaw, pitch));
 			player(s).getAbilities().flying = true; // toucher le sol coupe le vol
 			player(s).onUpdateAbilities();
 			return null;

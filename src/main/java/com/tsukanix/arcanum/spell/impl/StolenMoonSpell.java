@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.joml.Matrix4f;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.ArenaLevel;
 import com.tsukanix.arcanum.ArcanumConfig;
 import com.tsukanix.arcanum.effect.ArcanumEffects;
 import com.tsukanix.arcanum.fx.FxModel;
@@ -43,12 +44,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.clock.WorldClock;
-import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -162,7 +161,7 @@ public class StolenMoonSpell extends Spell {
 	}
 
 	static boolean facingMoon(ServerLevel level, ServerPlayer caster) {
-		if (level.dimension() != Level.OVERWORLD) {
+		if (!ArenaLevel.hasSky(level)) {
 			return false;
 		}
 		Vec3 moon = moonDirection(level);
@@ -171,11 +170,11 @@ public class StolenMoonSpell extends Spell {
 
 	/** S'il fait jour, la nuit tombe d'un coup : minuit, la lune au zénith. Renvoie l'heure d'avant, -1 si rien n'a changé. */
 	private static long callNight(ServerLevel level, ServerPlayer caster) {
-		if (level.dimension() != Level.OVERWORLD || moonDirection(level).y > 0.2) {
+		if (!ArenaLevel.hasSky(level) || moonDirection(level).y > 0.2) {
 			return -1;
 		}
-		Holder<WorldClock> clock = level.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
-		long now = level.getOverworldClockTime();
+		Holder<WorldClock> clock = ArenaLevel.clock(level);
+		long now = ArenaLevel.time(level);
 		long next = now - Math.floorMod(now, 24000L) + MIDNIGHT;
 		level.getServer().clockManager().setTotalTicks(clock, next < now ? next + 24000L : next);
 		ScreenFx.flash(level, caster.position(), 64, 0.6F, 0x0A1430);
@@ -193,7 +192,7 @@ public class StolenMoonSpell extends Spell {
 	}
 
 	private static void setClock(ServerLevel level, long total) {
-		Holder<WorldClock> clock = level.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
+		Holder<WorldClock> clock = ArenaLevel.clock(level);
 		level.getServer().clockManager().setTotalTicks(clock, total);
 	}
 
@@ -479,8 +478,8 @@ public class StolenMoonSpell extends Spell {
 			SpellStage.far(level, SoftParticles.CLOUD, at.add(0, 30, 0), 40, RADIUS * 0.4, 1.5, RADIUS * 0.4, 0.01);
 		}
 		if (t >= AFTER_TICKS) {
-			if (level.dimension() == Level.OVERWORLD) {
-				st.dawnFrom = level.getOverworldClockTime();
+			if (ArenaLevel.hasSky(level)) {
+				st.dawnFrom = ArenaLevel.time(level);
 				st.dawnTo = dayTarget(st.dawnFrom, st.dayBefore);
 				st.dawnTicks = 0; // vague 10 : le jour revient avant la fin du sort
 			} else {
@@ -511,8 +510,8 @@ public class StolenMoonSpell extends Spell {
 			SpellMusic.stop(level, SpellMusic.STOLEN_MOON_RISE, st.riseHeard); // annulé avant l'impact : la montée se tait
 		}
 		// Vague 10 : arrêté avant le lever du jour (annulé, mort, déconnexion) : le jour revient d'un coup.
-		if (st != null && !st.dawnDone && level.dimension() == Level.OVERWORLD && (st.dayBefore >= 0 || st.phase == Phase.FROST)) {
-			long now = level.getOverworldClockTime();
+		if (st != null && !st.dawnDone && ArenaLevel.hasSky(level) && (st.dayBefore >= 0 || st.phase == Phase.FROST)) {
+			long now = ArenaLevel.time(level);
 			setClock(level, dayTarget(now, st.dayBefore));
 		}
 		ctx.setState(null);

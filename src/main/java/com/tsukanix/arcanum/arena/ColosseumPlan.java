@@ -55,11 +55,11 @@ public final class ColosseumPlan {
 	private static final byte QUARTZ = add(Blocks.SMOOTH_QUARTZ);
 	private static final byte PILLAR = add(Blocks.QUARTZ_PILLAR);
 	private static final byte MARBLE = add(Blocks.CALCITE);
-	private static final byte SHADE = add(Blocks.BROWN_TERRACOTTA);
-	private static final byte DARK = add(Blocks.BLACK_CONCRETE);
+	private static final byte SHADE = add(Blocks.DYED_TERRACOTTA.brown());
+	private static final byte DARK = add(Blocks.CONCRETE.black());
 	private static final byte GRATE = add(Blocks.POLISHED_BLACKSTONE);
-	private static final byte CLOTH = add(Blocks.RED_WOOL);
-	private static final byte CREST = add(Blocks.YELLOW_WOOL);
+	private static final byte CLOTH = add(Blocks.WOOL.red());
+	private static final byte CREST = add(Blocks.WOOL.yellow());
 	private static final byte GOLD = add(Blocks.GOLD_BLOCK);
 	private static final byte LAMP = add(Blocks.OCHRE_FROGLIGHT);
 	private static final byte MAST = add(Blocks.STRIPPED_DARK_OAK_LOG);

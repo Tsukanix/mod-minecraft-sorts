@@ -12,7 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.FixedBiomeSource;
@@ -75,11 +75,7 @@ public final class ColosseumGenerator extends ChunkGenerator {
 
 	@Override
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
-		BlockState[] states = new BlockState[level.getHeight()];
-		for (int i = 0; i < states.length; i++) {
-			states[i] = ColosseumPlan.at(x, level.getMinY() + i, z);
-		}
-		return new NoiseColumn(level.getMinY(), states);
+		return new NoiseColumn(level.getMinY(), level.getHeight()); // ne sert qu'aux structures : il n'y en a pas ici
 	}
 
 	@Override

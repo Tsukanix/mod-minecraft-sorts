@@ -56,6 +56,8 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 | `/arcanum recharge` | Remet le bâton en main à plein |
 | `/arcanum mana set <n>` · `full` · `half` · `empty` · `infinite` | Règle la mana |
 | `/arcanum colisee start [rayon] [vies]` · `stop` · `kit` | Partie de Colisée |
+| `/arcanum pvp start [éliminations]` · `stop` | Grand Colisée, dans sa propre dimension (l'hôte du monde, même sans triche) |
+| `/arcanum pvp join` · `leave` | Rejoindre ou quitter le grand Colisée (tout le monde) |
 
 ### Réglages du serveur
 `config/arcanum.properties`, créé au premier lancement : multiplicateur de dégâts (`damageMultiplier`, 2,5),

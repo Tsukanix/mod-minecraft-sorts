@@ -170,7 +170,7 @@ public final class Wasteland {
 	 * {@code terrain}) est coupée.
 	 */
 	public static void create(ServerLevel level, BlockPos center) {
-		if (!ArcanumConfig.stolenSunWasteland()) {
+		if (!ArcanumConfig.stolenSunWasteland() || com.tsukanix.arcanum.arena.ArenaLevel.is(level)) { // dans le grand Colisée, tout se répare
 			return;
 		}
 		Zone zone = new Zone(level.getRandom().nextLong(), center.getX(), center.getY(), center.getZ(), level.getGameTime());
@@ -489,7 +489,7 @@ public final class Wasteland {
 		if (done != null && done.contains(zone.id())) {
 			return;
 		}
-		if (!ArcanumConfig.stolenSunWasteland()) {
+		if (!ArcanumConfig.stolenSunWasteland() || com.tsukanix.arcanum.arena.ArenaLevel.is(level)) { // dans le grand Colisée, tout se répare
 			return; // option coupée : le tronçon sera fait si on la remet
 		}
 		long t0 = System.nanoTime();

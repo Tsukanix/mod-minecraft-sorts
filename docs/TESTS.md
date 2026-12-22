@@ -7,7 +7,7 @@ Les tests tournent dans un **vrai serveur Minecraft de test**, sans fenêtre, av
 ```
 
 Le résultat apparaît à la fin du log : `All N required tests passed :)` ou la liste des tests échoués.
-`.\gradlew.bat build` les lance aussi. **93 tests** (vague 15, Foreuse titan, Singularité, métropole : banc d'essai et prégénération) (décembre 2026).
+`.\gradlew.bat build` les lance aussi. **98 tests** (vague 15, Foreuse titan, Singularité, métropole : banc d'essai et prégénération) (décembre 2026).
 
 **Règle de l'équipe T :** on lance `build` en local et on pousse dès que tout passe. La CI GitHub les relance à chaque
 push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
@@ -19,6 +19,7 @@ push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
 | `src/gametest/java/.../spell/SpellSmokeGameTests.java` | **Chaque sort** est lancé par un joueur de test, maintenu, reçoit deux clics gauches, puis est relâché. Le test échoue si le sort lance une exception ou ne se termine pas. |
 | `src/gametest/java/.../spell/EngineGameTests.java` | Moteur : mana (dépense, plafond, régénération, toujours 100 % en créatif), recharge (coupée par défaut en vague 6, mais le mécanisme est encore testé), dégâts ×2,5, un seul sort à la fois, isolation des exceptions, `SpellWorldEdits` (liste noire, dureté, coffres, journal, `take`), `SpellBudget` (256 blocs/tick puis file), `EntityHold`, `canAffect` (règle JcJ), commandes `/arcanum`. |
 | `src/gametest/java/.../spell/GameplayGameTests.java` | Vagues 13 à 15 : table de rechargement (ingrédients consommés, recharge à plein), sanctuaire (coffre de 1 à 4 bâtons pleins), bâton vierge du Colisée (seulement un sort de son tier, choix définitif), partie de Colisée (préparation, vies, score, équipement, réapparition, fin, départ d'un joueur, affaires rendues), armure d'archimage (saut, esquive, recharges séparées, pas de dégâts de chute), Rempart de mana (40 % passent, coup mortel → demi-cœur contre 20 mana), métropole unique (30 à 50 quartiers, centrée sur l'origine). |
+| `src/gametest/java/.../arena/ArenaGameTests.java` | Grand Colisée (`/arcanum pvp`) : plan de l'arène, droits des commandes, partie entière (loge, équipement, mort, réapparition, sortie et retour, barrière, réparation, fin), joueur rendu à l'identique même après un plantage, ciel de l'arène sans toucher l'heure du monde normal. `testmixin/GameTestServerMixin` ajoute la dimension du mod au serveur de test, qui l'ignore sinon. |
 | `src/gametest/java/.../world/CityGenBench.java` | Banc d'essai de la génération de la métropole : ne fait rien sauf avec `ARCANUM_BENCH=1` ; écrit les temps dans le log (`[bench]`). |
 | `src/gametest/java/.../world/MedievalRealmGameTests.java` | Équipe J : le pack « Royaume médiéval » se charge et une cité entière se pose (`/place structure`), avec villageois et golems. |
 | `src/gametest/java/.../spell/TeamJSpellGameTests.java` | Effets précis des sorts de l'équipe J : Braise touche sa cible, Frimas gèle l'eau, Rafale repousse, Floraison donne Régénération, Soleil volé raté rend la mana sans cooldown. |

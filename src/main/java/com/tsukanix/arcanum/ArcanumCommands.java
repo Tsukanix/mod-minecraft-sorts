@@ -38,24 +38,25 @@ public final class ArcanumCommands {
 			try {
 				dispatcher.register(
 			Commands.literal(Arcanum.MOD_ID)
-				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-				.then(Commands.literal("cast")
+				// Le droit d'opérateur est demandé par sous-commande : join et leave du grand Colisée sont pour tous.
+				.then(com.tsukanix.arcanum.arena.PvpCommands.build())
+				.then(op("cast")
 					.then(Commands.argument("spell", IdentifierArgument.id())
 						.suggests(SUGGEST_SPELLS)
 						.executes(c -> cast(c.getSource(), IdentifierArgument.getId(c, "spell")))))
 				// Vague 11 : les livres sont devenus des bâtons ; « books » reste pour les habitudes.
-				.then(Commands.literal("staffs")
+				.then(op("staffs")
 					.executes(c -> {
 						StarterBooks.giveAll(c.getSource().getPlayerOrException());
 						return 1;
 					}))
-				.then(Commands.literal("books")
+				.then(op("books")
 					.executes(c -> {
 						StarterBooks.giveAll(c.getSource().getPlayerOrException());
 						return 1;
 					}))
 				// Vague 11 : remet à plein le bâton en main (en attendant la table de rechargement).
-				.then(Commands.literal("recharge")
+				.then(op("recharge")
 					.executes(c -> {
 						var stack = c.getSource().getPlayerOrException().getMainHandItem();
 						if (!(stack.getItem() instanceof com.tsukanix.arcanum.item.SpellStaffItem)) {
@@ -66,7 +67,7 @@ public final class ArcanumCommands {
 						return 1;
 					}))
 				// Vague 13 : Colisée. La carte vient de Thom ; la partie se centre sur celui qui tape la commande.
-				.then(Commands.literal("colisee")
+				.then(op("colisee")
 					.then(Commands.literal("start")
 						.executes(c -> startArena(c.getSource(), com.tsukanix.arcanum.arena.Colosseum.DEFAULT_RADIUS, com.tsukanix.arcanum.arena.ArenaMatch.DEFAULT_LIVES))
 						.then(Commands.argument("rayon", FloatArgument.floatArg(5, 500))
@@ -84,7 +85,7 @@ public final class ArcanumCommands {
 							com.tsukanix.arcanum.arena.Colosseum.giveKit(c.getSource().getPlayerOrException());
 							return 1;
 						})))
-				.then(Commands.literal("mana")
+				.then(op("mana")
 					.executes(c -> showMana(c.getSource()))
 					// 26.4 refuse les types Brigadier bruts (FloatArgumentType) : il faut ceux de Minecraft (FloatArgument).
 					.then(Commands.literal("set")
@@ -102,6 +103,11 @@ public final class ArcanumCommands {
 				Arcanum.LOGGER.error("Commandes /arcanum non enregistrées", e);
 			}
 		});
+	}
+
+	/** Sous-commande réservée aux opérateurs. */
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> op(String name) {
+		return Commands.literal(name).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
 	}
 
 	private static int startArena(CommandSourceStack source, double radius, int lives) {

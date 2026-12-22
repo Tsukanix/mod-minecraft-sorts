@@ -240,6 +240,9 @@ public final class Crater implements BulkEdits.Job {
 		if (broken == before) {
 			return;
 		}
+		if (com.tsukanix.arcanum.arena.ArenaLevel.is(level)) {
+			com.tsukanix.arcanum.arena.ArenaRepair.touch(level, bx, bz); // écrit sans passer par Level.setBlock
+		}
 		Heightmap.primeHeightmaps(chunk, HEIGHTS);
 		chunk.getSkyLightSources().fillFrom(chunk);
 		var light = level.getChunkSource().getLightEngine();
