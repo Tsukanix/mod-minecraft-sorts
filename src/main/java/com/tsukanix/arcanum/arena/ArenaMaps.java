@@ -37,6 +37,8 @@ public final class ArenaMaps {
 	public static final ArenaMap BRIDGE = add(new ArenaMap("bridge", new BridgePlan(), 11200));
 	/** Toujours le soir, sous les lampes. */
 	public static final ArenaMap LIBRARY = add(new ArenaMap("library", new LibraryPlan(), 14000));
+	/** Un soir rouge qui ne finit pas. */
+	public static final ArenaMap BATTLEFIELD = add(new ArenaMap("battlefield", new BattlefieldPlan(), 12600));
 
 	static {
 		// Chaque raid a deux copies du décor : la sienne, et celle de l'équipe adverse pour la course.

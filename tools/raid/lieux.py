@@ -12,6 +12,7 @@ SITES = {
     "citadel": (40, 16, ["windswept_hills", "windswept_gravelly_hills", "windswept_forest", "stony_peaks", "meadow", "cherry_grove", "grove", "snowy_slopes", "old_growth_spruce_taiga", "taiga"]),
     "bridge": (42, 17, ["windswept_hills", "windswept_gravelly_hills", "stony_peaks", "stony_shore", "savanna_plateau", "windswept_savanna"]),
     "library": (44, 18, ["dark_forest", "old_growth_birch_forest", "birch_forest", "flower_forest"]),
+    "battlefield": (46, 20, ["plains", "sunflower_plains", "savanna"]),
     "sand_temple": (40, 16, ["desert"]),
     "necropolis": (38, 15, ["snowy_plains", "ice_spikes", "snowy_beach"]),
     "sky_isles": (40, 16, ["windswept_hills", "windswept_gravelly_hills", "windswept_forest", "stony_peaks", "jagged_peaks", "frozen_peaks", "snowy_slopes", "grove", "meadow", "cherry_grove", "windswept_savanna", "savanna_plateau", "plains", "taiga"]),

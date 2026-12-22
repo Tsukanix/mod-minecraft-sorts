@@ -55,6 +55,7 @@ public final class RaidSites {
 		ALL.put("sand_temple", new BuriedGate());
 		ALL.put("bridge", new StoneHand());
 		ALL.put("library", new LoneDoor());
+		ALL.put("battlefield", new BlackPlain());
 	}
 
 	// ------------------------------------------------------------------ outils de dessin
@@ -320,6 +321,53 @@ public final class RaidSites {
 				}
 			}
 			return r < 12 ? AIR : null;
+		}
+	}
+
+	// ------------------------------------------------------------------ 11. la plaine noire
+
+	/** Un cercle de terre brûlée où rien ne repousse, treize épées de pierre plantées autour du sceau. */
+	private static final class BlackPlain extends Shape {
+		@Override
+		public int radius() {
+			return 20;
+		}
+
+		@Override
+		public int height() {
+			return 10;
+		}
+
+		@Override
+		public BlockState under() {
+			return Blocks.BLACKSTONE.defaultBlockState();
+		}
+
+		@Override
+		public @Nullable BlockState at(int x, int h, int z) {
+			double r = Math.hypot(x, z);
+			if (x == 0 && z == 0 && h == 2) {
+				return seal("battlefield");
+			}
+			if (h == 0) {
+				return r < 15 + patch(x, z) * 5 ? pick(noise(x, 0, z), Blocks.BLACKSTONE, Blocks.COARSE_DIRT, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.TUFF) : null;
+			}
+			if (h == 1 && r <= 2.6) {
+				return Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+			}
+			for (int i = 0; i < 13; i++) { // treize gestes ; la place au sud est vide
+				double a = Math.PI / 2 + (i + 1) * Math.PI * 2 / 14;
+				int sx = (int) Math.round(Math.cos(a) * 11);
+				int sz = (int) Math.round(Math.sin(a) * 11);
+				int tall = 6 + i % 3;
+				if (x == sx && z == sz && h <= tall) {
+					return (h < tall - 2 ? Blocks.POLISHED_BLACKSTONE : Blocks.DEEPSLATE_BRICKS).defaultBlockState();
+				}
+				if (h == tall - 2 && Math.abs(x - sx) + Math.abs(z - sz) == 1 && (Math.abs(sx) > Math.abs(sz) ? x == sx : z == sz)) {
+					return Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+				}
+			}
+			return r < 14 ? AIR : null;
 		}
 	}
 

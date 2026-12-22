@@ -187,6 +187,30 @@
     "subtitle": "subtitles.arcanum.music.raid.library",
     "sounds": [{ "name": "arcanum:music/raid_library_end", "stream": true }]
   },
+  "music.raid.battlefield.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_stages", "stream": true }]
+  },
+  "music.raid.battlefield.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_boss_1", "stream": true }]
+  },
+  "music.raid.battlefield.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_boss_2", "stream": true }]
+  },
+  "music.raid.battlefield.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_boss_3", "stream": true }]
+  },
+  "music.raid.battlefield.boss_4": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_boss_4", "stream": true }]
+  },
+  "music.raid.battlefield.end": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_end", "stream": true }]
+  },
   "music.raid.citadel.stages": {
     "subtitle": "subtitles.arcanum.music.raid.citadel",
     "sounds": [{ "name": "arcanum:music/raid_citadel_stages", "stream": true }]

@@ -647,6 +647,55 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** Le Champ de bataille : trois fronts, deux bannières, deux lieutenants, puis le Général : quatre souvenirs, et rester près de lui sans frapper. */
+	@GameTest(maxTicks = 20000, environment = "arcanum:raid_16")
+	public void general(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<Integer> phases = new HashSet<>();
+		int[] memories = new int[1];
+		Raid[] raid = new Raid[1];
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("battlefield", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> raid[0] = Raids.of(a))
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				a.setHealth(a.getMaxHealth());
+				if (r.fighting() && r.stage() instanceof PointsStage points && points.next() != null) {
+					to(a, points.next());
+				}
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying()) {
+						continue;
+					}
+					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.GeneralBrain brain) {
+						phases.add(brain.phase());
+						memories[0] = Math.max(memories[0], brain.memories());
+						if (brain.phase() == 3) {
+							to(a, c.position().add(3, 0, 0));
+							continue; // ne plus le frapper
+						}
+						to(a, brain.glows().isEmpty() ? c.position().add(4, 0, 0) : brain.glows().getFirst());
+					}
+					hit(c, a, 5000);
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + " " + r.stage().progress() + ", phases " + phases + ", souvenirs " + memories[0] + ", créatures " + r.alive() + ", résultat " + r.result());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(phases.size() == 4 && memories[0] == 4, "Phases " + phases + ", souvenirs " + memories[0]);
+				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_battlefield"), "Le succès du gardien");
+				helper.assertTrue(a.getInventory().hasAnyMatching(s -> s.is(com.tsukanix.arcanum.progress.Relics.HELM)), "La relique");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
 	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
 	public void seal(GameTestHelper helper) {

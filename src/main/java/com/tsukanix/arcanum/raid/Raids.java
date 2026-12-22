@@ -16,6 +16,7 @@ import com.tsukanix.arcanum.raid.boss.RootRaid;
 import com.tsukanix.arcanum.raid.boss.SiegeRaid;
 import com.tsukanix.arcanum.raid.boss.SkyRaid;
 import com.tsukanix.arcanum.raid.boss.ArchivistRaid;
+import com.tsukanix.arcanum.raid.boss.GeneralRaid;
 import com.tsukanix.arcanum.raid.boss.TitanRaid;
 import com.tsukanix.arcanum.raid.boss.WardenRaid;
 
@@ -77,6 +78,7 @@ public final class Raids {
 		add(WardenRaid.DEF);
 		add(TitanRaid.DEF);
 		add(ArchivistRaid.DEF);
+		add(GeneralRaid.DEF);
 		ServerTickEvents.END_SERVER_TICK.register(Raids::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(Raids::stopAll);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> back(handler.player)));

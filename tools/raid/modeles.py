@@ -1430,6 +1430,93 @@ def archivist():
     m.save()
 
 
-ALL = {f.__name__: f for f in (copyist, index_swarm, archivist, chain_guard, jailer, chained_titan, titan_hand, body_seal, last_chain, sand_watcher, sand_beast, thousand_eyed, watch_eye, sun_mirror, stone_lid, trap_idol, frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
+CINDER, CLOTH_RED = Material("#57504c", "metal", 0.22, 0.25), Material("#7a2a24", "cloth", 0.18, 0.15)
+
+
+def cracked(share=0.08):
+    """Des fentes de braise dans la cendre."""
+    return lambda s, x, y, w, h: (EMBER.color, True) if (x * 7 + y * 3 + (x * y) % 5) % 23 < 23 * share else None
+
+
+def _ash(name, seed, scale=0, banner=False, plume=None):
+    m = Model(name, seed=seed, size=256)
+    humanoid(m, CINDER, CINDER, CINDER, wide=8 + scale, arm=4)
+    m.box("head", (-4 - scale // 2, -9, -5), (8 + scale, 10, 10), CINDER, 0.1, lambda s, x, y, w, h: (EMBER.color, True) if s == "front" and y in (4, 5) and 1 < x < w - 2 else None)
+    m.box("body", (-5 - scale // 2, -13, -3), (10 + scale, 11, 6), CINDER, 0.1, cracked(0.1))
+    for s in "rl":
+        m.box("arm_" + s, (-3 - scale // 2, -4, -3), (6 + scale // 2, 5, 6), CINDER, 0.1, cracked(0.06))
+    if plume:
+        m.box("head", (-1, -14, -4), (2, 6, 10), plume)
+    if banner:
+        b = m.bone("pole", "body", (0, -6, 4))
+        m.box(b, (-1, -30, 0), (2, 34, 2), WOOD)
+        m.box(b, (-7, -30, 0), (14, 2, 2), WOOD)
+        m.box(b, (-6, -28, 0), (12, 18, 1), CLOTH_RED, 0, lambda s, x, y, w, h: GOLD.color if abs(x - w / 2 + .5) + abs(y - 8) in (4, 4.5, 5) else None)
+    return m
+
+
+def ash_soldier():
+    """Soldat de cendre : une armure vide, deux yeux de braise."""
+    m = _ash("ash_soldier", 111)
+    weapons(m, IRON, WOOD, CINDER)
+    crossbow(m, "fore_r")
+    m.save()
+
+
+def banner_bearer():
+    """Porte-bannière : le même, une grande bannière rouge dans le dos."""
+    m = _ash("banner_bearer", 112, banner=True, plume=CLOTH_RED)
+    weapons(m, IRON, WOOD, GOLD)
+    m.save()
+
+
+def ash_lieutenant():
+    """Lieutenant : plus large, un cimier rouge."""
+    m = _ash("ash_lieutenant", 113, scale=3, plume=CLOTH_RED)
+    m.bone("skirt_f", "body", (0, -1, -4))
+    m.box("skirt_f", (-5, 0, 0), (10, 11, 1), CLOTH_RED)
+    weapons(m, STEEL, WOOD, GOLD)
+    m.save()
+
+
+def war_banner():
+    """Bannière plantée dans la cendre."""
+    m = Model("war_banner", rig="plant", seed=114)
+    m.bone("root")
+    m.box("root", (-5, 20, -5), (10, 4, 10), CINDER, 0, cracked(0.2))
+    m.box("root", (-1, -14, -1), (2, 36, 2), WOOD)
+    m.box("root", (-8, -14, -1), (16, 2, 2), WOOD)
+    c = m.bone("seg_cloth", "root", (0, -12, 1))
+    m.box(c, (-7, 0, 0), (14, 22, 1), CLOTH_RED, 0, lambda s, x, y, w, h: GOLD.color if abs(x - w / 2 + .5) + abs(y - 9) in (5, 5.5, 6) else None)
+    m.save()
+
+
+def ashen_general():
+    """Le Général : armure trop grande pour ce qu'elle contient, cape brûlée, épée de braise ; forme 2 : des lueurs bleues ; forme 3 : le casque fendu, un visage de lumière."""
+    m = _ash("ashen_general", 115, scale=2)
+    m.bone("cape", "body", (0, -12, 4), (8, 0, 0))
+    m.box("cape", (-7, 0, 0), (14, 24, 1), CLOTH_RED, 0, lambda s, x, y, w, h: rgb("#1c1816") if y > h - 3 - (x * 5) % 6 else None)
+    m.bone("skirt_f", "body", (0, -1, -4))
+    m.box("skirt_f", (-5, 0, 0), (10, 11, 1), CLOTH_RED)
+    for x in (-6, 4):
+        m.box("head", (x, -14, -2), (2, 8, 3), CINDER, 0, cracked(0.2))
+    for s, x in (("r", -6), ("l", -3)):
+        m.box("arm_" + s, (x, -7, -4), (9, 5, 8), CINDER, 0, cracked(0.14))
+    w = m.bone("sword", "fore_r", (0, 6, 0), (80, 0, 0))
+    m.box(w, (-1, -6, -1), (2, 10, 2), LEATHER)
+    m.box(w, (-5, -8, -1), (10, 2, 2), GOLD)
+    m.box(w, (-2, -36, -0.5), (4, 28, 1), CINDER, 0, lambda s, x, y, w_, h: (EMBER.color, True) if x in (1, 2) else None)
+    blue = Material("#bfe8ff", glow=True)
+    for n in (2, 3):
+        f = m.bone(f"form_{n}_memory", "body", (0, -7, 0))
+        for i in range(4):
+            b = m.bone(f"form_{n}_glow{i}", f, (0, 0, 0), (0, i * 90 + 45, 0))
+            m.box(b, (-1, -3, -10), (2, 6, 1), blue)
+    f = m.bone("form_3_face", "head")
+    m.box(f, (-2, -7, -6), (4, 7, 1), blue)
+    m.save()
+
+
+ALL = {f.__name__: f for f in (ash_soldier, banner_bearer, ash_lieutenant, war_banner, ashen_general, copyist, index_swarm, archivist, chain_guard, jailer, chained_titan, titan_hand, body_seal, last_chain, sand_watcher, sand_beast, thousand_eyed, watch_eye, sun_mirror, stone_lid, trap_idol, frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
 for name in sys.argv[1:] or ALL:
     ALL[name]()

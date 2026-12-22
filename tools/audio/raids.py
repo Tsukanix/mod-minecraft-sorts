@@ -127,6 +127,15 @@ RAIDS = {
         boss=[dict(lead='harpsichord', choir=.2, drums=1, pulse=.7, hits={'clap': (1, 3)}),
               dict(lead='harpsichord', octave=12, choir=.4, drums=2, pulse=.9, hits={'clap': (1, 2.5, 3)}),
               dict(lead='bowed', choir=.9, drums=3, pulse=1, hits={'ram': (0,), 'clap': (1, 3)})]),
+    # Marche brisée ; un thème doux qui revient par morceaux, entier seulement à la fin.
+    'battlefield': dict(beat=11, seed=6900, gain=.55,
+        chords=[(33, (57, 60, 64)), (33, (57, 60, 64)), (29, (53, 57, 60)), (31, (55, 59, 62)), (26, (53, 57, 62)), (28, (52, 56, 59)), (29, (53, 57, 60)), (28, (52, 56, 59))],
+        theme=[(69, 2), (72, 2), (76, 3), (74, 1), (72, 2), (69, 2), (71, 4), (74, 2), (77, 2), (76, 2), (71, 2), (72, 3), (69, 1), (68, 4)],
+        stages=dict(lead=None, choir=.3, drums=2, pulse=.6, hits={'ram': (0,)}),
+        boss=[dict(lead='brass', choir=.4, drums=3, pulse=.8, hits={'ram': (0, 2)}),
+              dict(lead='brass', choir=.6, drums=3, pulse=1, hits={'ram': (0,), 'anvil': (1, 3)}),
+              dict(lead='celesta', choir=.7, drums=2, pulse=.7, hits={'ram': (0,)}),
+              dict(lead='bowed', octave=12, choir=1, drums=0, pulse=.3, hits={})]),
     # Percussions sèches, luth, bourdon : une mélodie qui surveille, puis s'emballe.
     'sand_temple': dict(beat=9, seed=5900, gain=.5,
         chords=[(38, (57, 62, 69)), (38, (57, 62, 69)), (39, (58, 63, 67)), (38, (57, 62, 66)), (43, (58, 62, 67)), (39, (58, 63, 67)), (36, (55, 60, 63)), (38, (57, 62, 66))],

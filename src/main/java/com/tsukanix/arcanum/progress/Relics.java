@@ -43,6 +43,7 @@ public final class Relics {
 	public static Item LID;
 	public static Item LINK;
 	public static Item PAGE;
+	public static Item HELM;
 
 	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
 	private static final int RIBBON_TICKS = 400;
@@ -104,6 +105,7 @@ public final class Relics {
 		LID = relic("sand_temple", "golden_lid");
 		LINK = relic("bridge", "broken_link");
 		PAGE = relic("library", "torn_page");
+		HELM = relic("battlefield", "cracked_helm");
 	}
 
 	public static @Nullable Item of(String raid) {
@@ -225,6 +227,24 @@ public final class Relics {
 			}
 			return;
 		}
+	}
+
+	private static final java.util.Map<java.util.UUID, Integer> RESTING = new java.util.HashMap<>();
+
+	/** Casque fendu : accroupi, mains vides, trois secondes. Une fois par raid, tout le groupe retrouve sa mana. */
+	public static void layDown(ServerPlayer p) {
+		if (!p.isShiftKeyDown() || !p.getMainHandItem().isEmpty()) {
+			RESTING.remove(p.getUUID());
+			return;
+		}
+		var raid = com.tsukanix.arcanum.raid.Raids.of(p);
+		if (raid == null || !has(p, HELM) || raid.rested.contains(p.getUUID()) || RESTING.merge(p.getUUID(), 1, Integer::sum) < 60) {
+			return;
+		}
+		RESTING.remove(p.getUUID());
+		raid.rested.add(p.getUUID());
+		raid.players().forEach(q -> com.tsukanix.arcanum.mana.Mana.set(q, 100_000)); // plafonné au maximum de chacun
+		raid.tell(Component.translatable("item.arcanum.cracked_helm.used", p.getDisplayName()).withStyle(ChatFormatting.AQUA));
 	}
 
 	private record Noted(com.tsukanix.arcanum.spell.Spell spell, int at) {

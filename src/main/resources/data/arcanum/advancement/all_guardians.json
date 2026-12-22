@@ -1,5 +1,5 @@
 {
-  "parent": "arcanum:raid_library",
+  "parent": "arcanum:raid_battlefield",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

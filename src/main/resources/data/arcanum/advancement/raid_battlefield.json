@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:raid_library",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:cracked_helm"
+    },
+    "title": {
+      "translate": "advancement.arcanum.raid_battlefield"
+    },
+    "description": {
+      "translate": "advancement.arcanum.raid_battlefield.desc"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

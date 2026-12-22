@@ -70,6 +70,9 @@ public final class Raid {
 	/** Le boss qui écoute les sorts lancés, ou null. */
 	public java.util.function.@Nullable BiConsumer<ServerPlayer, com.tsukanix.arcanum.spell.Spell> listener;
 
+	/** Qui a déjà posé son bâton avec le Casque fendu pendant ce raid. */
+	public final java.util.Set<UUID> rested = new java.util.HashSet<>();
+
 	private record Loan(net.minecraft.resources.Identifier spell, int until) {
 	}
 
