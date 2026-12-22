@@ -24,6 +24,10 @@ final class RaidAnimator {
 			plant(m, s);
 			return;
 		}
+		if (rig.equals("wings")) {
+			wings(m, s);
+			return;
+		}
 		look(m, s);
 		humanoid(m, s);
 	}
@@ -53,6 +57,34 @@ final class RaidAnimator {
 		}
 		if (s.death > 0) {
 			turn(m, "root", 0, 0, ease(s.death / 40) * 0.5F);
+		}
+	}
+
+	/** Ce qui vole en battant des nageoires : « fin_* », « tip_* », la queue « tail0 »…, la mâchoire « jaw ». */
+	private static void wings(RaidModel m, RaidRenderState s) {
+		float age = s.ageInTicks;
+		float t = s.gestureTime;
+		float part = t / s.gestureLength;
+		float speed = s.model.equals("leviathan") ? 0.09F : 0.28F;
+		float flap = Mth.sin(age * speed) * 0.32F;
+		float late = Mth.sin(age * speed - 0.9F) * 0.36F;
+		boolean diving = s.gesture == RaidPose.SLASH;
+		float fold = diving ? ease(t / 5) * (1 - ease((part - 0.8F) / 0.2F)) : 0;
+		turn(m, "fin_r", 0, 0.5F * fold, flap * (1 - fold));
+		turn(m, "fin_l", 0, -0.5F * fold, -flap * (1 - fold));
+		turn(m, "tip_r", 0, 0.35F * fold, late * (1 - fold));
+		turn(m, "tip_l", 0, -0.35F * fold, -late * (1 - fold));
+		boolean lift = s.gesture == RaidPose.SLAM_READY;
+		float up = lift ? ease(part / 0.7F) : 0;
+		float down = s.gesture == RaidPose.SLAM ? ease(t / 3) * (1 - ease((part - 0.6F) / 0.4F)) : 0;
+		for (int i = 0; m.bone("tail" + i) != null; i++) {
+			turn(m, "tail" + i, Mth.sin(age * speed - 0.7F * i) * 0.11F + 0.34F * up - 0.3F * down, 0, 0);
+		}
+		float open = s.gesture == RaidPose.AIM ? ease(part / 0.5F) : s.gesture == RaidPose.SHOOT || s.gesture == RaidPose.CALL ? 1 - ease((part - 0.9F) / 0.1F) : 0;
+		turn(m, "jaw", 0.08F + 0.03F * Mth.sin(age * 0.05F) + 0.5F * open + Mth.sin(t * 1.6F) * 0.03F * open, 0, 0);
+		turn(m, "root", s.gesture == RaidPose.SLASH_READY ? -0.18F * ease(part) : 0.12F * fold, 0, Mth.sin(age * 0.03F) * 0.07F + (s.gesture == RaidPose.STUNNED ? 0.3F * Mth.sin(t * 0.3F) : 0));
+		if (s.death > 0) {
+			turn(m, "root", 0.5F * ease(s.death / 30), 0, 1.4F * ease(s.death / 40));
 		}
 	}
 

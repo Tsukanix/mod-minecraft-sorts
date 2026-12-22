@@ -334,6 +334,72 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** Les Îles célestes : un courant d'air porte, les îles tombent, on monte sur le dos, les chaînes, puis tout est remis à neuf. */
+	@GameTest(maxTicks = 14000, environment = "arcanum:raid_11")
+	public void leviathan(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<Integer> phases = new HashSet<>();
+		boolean[] seen = new boolean[4];
+		Raid[] raid = new Raid[1];
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("sky_isles", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> raid[0] = Raids.of(a))
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				var map = r.map();
+				var wind = map.plan.winds().getFirst();
+				a.setHealth(a.getMaxHealth());
+				if (!seen[0]) { // le vent emporte celui qui marche dessus
+					to(a, Vec3.atBottomCenterOf(wind.from()));
+					a.setOnGround(true);
+					seen[0] = map.winds.carries(a);
+					helper.assertTrue(seen[0], "Le courant d'air doit porter le joueur");
+				}
+				if (r.fighting() && r.stage() instanceof PointsStage points && points.next() != null) {
+					to(a, points.next());
+				}
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying()) {
+						continue;
+					}
+					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.LeviathanBrain brain) {
+						phases.add(brain.phase());
+						if (brain.phase() < 2) {
+							to(a, Vec3.atBottomCenterOf(map.plan.stage()));
+						}
+						if (brain.phase() == 1) {
+							seen[1] |= map.falls.gone(3) && r.level().getBlockState(com.tsukanix.arcanum.arena.SkyIslesPlan.ISLES.get(3).at().below()).isAir();
+							if (!seen[1]) {
+								continue; // la première île d'abord
+							}
+						}
+						if (brain.phase() == 2) {
+							seen[2] |= a.getY() > com.tsukanix.arcanum.arena.SkyIslesPlan.BACK_Y - 1
+								&& !r.level().getBlockState(com.tsukanix.arcanum.arena.SkyIslesPlan.TAIL.below()).isAir()
+								&& r.level().getBlockState(map.plan.stage().below()).isAir();
+							seen[3] |= !brain.chains().isEmpty() && c.left() < 0.25F;
+						}
+					}
+					hit(c, a, 5000);
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + " " + r.stage().progress() + ", phases " + phases + ", vu " + java.util.Arrays.toString(seen) + ", créatures " + r.alive()
+						+ ", résultat " + r.result() + " " + a.position() + r.creatures().stream().map(c -> c.model() + " " + c.position() + " " + c.getHealth()).toList());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(phases.size() == 3 && seen[1] && seen[2] && seen[3], "Phases " + phases + " " + java.util.Arrays.toString(seen));
+				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_sky_isles"), "Le succès du gardien");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
 	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
 	public void seal(GameTestHelper helper) {

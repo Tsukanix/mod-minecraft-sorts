@@ -65,6 +65,8 @@ public final class Raid {
 	/** Vie en plus par joueur supplémentaire. */
 	private static final float HEALTH_PER_PLAYER = 0.65F;
 
+	private @Nullable Vec3 refuge;
+
 	static final class Member {
 		final UUID id;
 		final String name;
@@ -72,6 +74,8 @@ public final class Raid {
 		boolean away;
 		int revive;
 		int shieldUntil;
+		/** Déjà rattrapé une fois par la Plume d'ancre. */
+		boolean caught;
 		@Nullable Vec3 inside;
 		/** Combien de fois il est tombé, et combien d'alliés il a relevés. */
 		int falls;
@@ -223,9 +227,34 @@ public final class Raid {
 		return c;
 	}
 
+	/** Où ramener ceux qui tombent quand il ne reste plus de sol au départ ; null : là où ils étaient. */
+	public void refuge(@Nullable Vec3 at) {
+		refuge = at;
+	}
+
+	/** Vrai une seule fois par raid et par joueur. */
+	public boolean firstFall(ServerPlayer p) {
+		Member m = members.get(p.getUUID());
+		boolean first = m != null && !m.caught;
+		if (first) {
+			m.caught = true;
+		}
+		return first;
+	}
+
+	/** Points d'apparition dont l'île n'est pas tombée. */
+	private List<BlockPos> grounds() {
+		List<BlockPos> all = map.plan.spawns();
+		if (map.falls == null) {
+			return all;
+		}
+		List<BlockPos> left = all.stream().filter(b -> map.falls.solid(Vec3.atBottomCenterOf(b))).toList();
+		return !left.isEmpty() ? left : refuge != null ? List.of(BlockPos.containing(refuge)) : all;
+	}
+
 	/** Un point d'apparition sûr, loin des joueurs. */
 	public Vec3 spawnPoint() {
-		List<BlockPos> all = map.plan.spawns();
+		List<BlockPos> all = grounds();
 		BlockPos best = all.getFirst();
 		double bestScore = -1;
 		for (int i = 0; i < 6; i++) {
@@ -338,7 +367,7 @@ public final class Raid {
 	/** Où l'équipe commence : le point d'apparition le plus proche de la base du camp 1. */
 	private BlockPos start() {
 		BlockPos base = map.plan.base(1);
-		return map.plan.spawns().stream().min(java.util.Comparator.comparingDouble(b -> b.distSqr(base))).orElse(base);
+		return grounds().stream().min(java.util.Comparator.comparingDouble(b -> b.distSqr(base))).orElse(base);
 	}
 
 	/** Sort du raid. {@code home} : il est connecté, on le ramène tout de suite. */
@@ -513,13 +542,17 @@ public final class Raid {
 		double outside = map.plan.outside(at.x, at.z);
 		if (at.y <= map.plan.minY() - 2) { // tombé dans le vide : une blessure, pas une mort
 			Vec3 back = m.inside;
+			if (back != null && map.falls != null && !map.falls.solid(back)) { // son île est tombée : la plus proche qui reste
+				Vec3 from = back;
+				back = grounds().stream().map(Vec3::atBottomCenterOf).min(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(from))).orElse(null);
+			}
 			if (back == null) {
 				place(p, m);
 			} else {
 				p.teleportTo(level, back.x, back.y, back.z, Set.of(), p.getYRot(), p.getXRot(), false);
 			}
 			p.resetFallDistance();
-			if (!m.down && !isShielded(p)) {
+			if (!m.down && !isShielded(p) && !Relics.anchored(p, this)) {
 				p.hurtServer(level, level.damageSources().fellOutOfWorld(), p.getMaxHealth() * 0.3F);
 			}
 		} else if (outside < 0 && at.y < map.plan.ceiling()) {

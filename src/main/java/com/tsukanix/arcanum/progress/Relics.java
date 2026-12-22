@@ -38,11 +38,13 @@ public final class Relics {
 	public static Item TONGS;
 	public static Item SEED;
 	public static Item MOUTH;
+	public static Item FEATHER;
 
 	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
 	private static final int RIBBON_TICKS = 400;
 	private static final float RIBBON_MANA = 15;
 	private static final float MOUTH_MANA = 10;
+	private static final int FEATHER_TICKS = 20 * 60 * 5;
 
 	private Relics() {
 	}
@@ -89,6 +91,7 @@ public final class Relics {
 		TONGS = relic("forge", "ildric_tongs");
 		SEED = relic("world_trees", "patient_seed");
 		MOUTH = relic("cathedral", "silver_mouth");
+		FEATHER = relic("sky_isles", "anchor_feather");
 	}
 
 	public static @Nullable Item of(String raid) {
@@ -143,6 +146,16 @@ public final class Relics {
 		if (p.isUnderWater() && has(p, MOUTH)) {
 			p.setAirSupply(p.getMaxAirSupply());
 		}
+	}
+
+	/** Plume d'ancre : la première chute dans le vide de chaque raid ne blesse pas. */
+	public static boolean anchored(ServerPlayer p, com.tsukanix.arcanum.raid.Raid raid) {
+		return has(p, FEATHER) && raid.firstFall(p);
+	}
+
+	/** Plume d'ancre : hors d'un raid, une chute mortelle est annulée, toutes les 5 minutes. */
+	public static boolean caught(ServerPlayer p) {
+		return use(p, FEATHER, FEATHER_TICKS);
 	}
 
 	/** Une parade réussie. */

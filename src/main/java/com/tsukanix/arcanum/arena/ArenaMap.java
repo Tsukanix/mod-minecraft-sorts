@@ -45,6 +45,9 @@ public final class ArenaMap {
 	public final ArenaRepair repair;
 	/** La lave qui monte, ou null si cette carte n'en a pas. */
 	public final @Nullable ArenaTide tide;
+	/** Morceaux qui tombent, ou null. */
+	public final @Nullable ArenaFalls falls;
+	public final ArenaWinds winds;
 	/** Heure normale de cette carte. */
 	public volatile long hour;
 
@@ -67,7 +70,9 @@ public final class ArenaMap {
 		this.clock = ResourceKey.create(Registries.WORLD_CLOCK, Arcanum.id(id));
 		this.plan = plan;
 		this.tide = plan.tide().isEmpty() ? null : new ArenaTide(this);
-		this.repair = new ArenaRepair(plan, tide);
+		this.falls = plan.pieces() == 0 ? null : new ArenaFalls(this);
+		this.winds = new ArenaWinds(this);
+		this.repair = new ArenaRepair(plan, tide, falls);
 		this.hour = hour;
 	}
 
@@ -109,9 +114,7 @@ public final class ArenaMap {
 
 	/** Charge toute la carte (construite la première fois, réparée ensuite), puis appelle {@code then}. */
 	public void prepare(ServerLevel level, Consumer<ServerLevel> then) {
-		if (tide != null) {
-			tide.reset();
-		}
+		reset();
 		build = new Build(this, level, then);
 		held = true;
 	}
@@ -131,9 +134,7 @@ public final class ArenaMap {
 	/** Plus personne n'en a besoin : les tronçons peuvent se décharger (sauvegardés par le jeu). */
 	public void release(MinecraftServer server) {
 		held = false;
-		if (tide != null) {
-			tide.reset(); // la lave encore haute disparaît à la prochaine préparation
-		}
+		reset(); // la lave encore haute et les îles tombées s'arrangent à la prochaine préparation
 		ServerLevel level = level(server);
 		if (level != null && plan.ready()) {
 			plan.chunks().forEach(p -> level.getChunkSource().removeTicketWithRadius(ArenaLevel.TICKET, p, 0));
@@ -160,10 +161,18 @@ public final class ArenaMap {
 		build = null;
 		held = false;
 		sunBack = 0;
+		reset();
+		repair.clear();
+	}
+
+	private void reset() {
 		if (tide != null) {
 			tide.reset();
 		}
-		repair.clear();
+		if (falls != null) {
+			falls.reset();
+		}
+		winds.clear();
 	}
 
 	void tick(MinecraftServer server) {
@@ -178,6 +187,12 @@ public final class ArenaMap {
 			tickSky(level);
 			if (tide != null && build == null) {
 				tide.tick(level);
+			}
+			if (falls != null && build == null) {
+				falls.tick(level);
+			}
+			if (!plan.winds().isEmpty()) {
+				winds.tick(level);
 			}
 			repair.tick(level, build != null);
 		}

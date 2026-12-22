@@ -137,7 +137,20 @@ public final class RaidCreature extends Monster {
 		super.onSyncedDataUpdated(key);
 		if (key == POSE) {
 			poseStart = tickCount;
+		} else if (key == MODEL) {
+			refreshDimensions();
 		}
+	}
+
+	/** Les corps qui ne se tiennent pas debout : plus larges que hauts. */
+	@Override
+	protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+		return switch (model()) {
+			case "leviathan" -> net.minecraft.world.entity.EntityDimensions.scalable(2.6F, 1.3F);
+			case "cloud_ray" -> net.minecraft.world.entity.EntityDimensions.scalable(1.3F, 0.7F);
+			case "storm_nest" -> net.minecraft.world.entity.EntityDimensions.scalable(1.6F, 1.6F);
+			default -> super.getDefaultDimensions(pose);
+		};
 	}
 
 	public String model() {

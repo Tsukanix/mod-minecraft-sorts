@@ -74,6 +74,11 @@ public abstract class LivingEntityMixin {
 			cir.setReturnValue(false);
 			return;
 		}
+		if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && (Object) this instanceof net.minecraft.server.level.ServerPlayer p && damage >= p.getHealth()
+			&& com.tsukanix.arcanum.progress.Relics.caught(p)) {
+			cir.setReturnValue(false);
+			return;
+		}
 		if (Wards.shields((LivingEntity) (Object) this, source)) {
 			cir.setReturnValue(false);
 		}

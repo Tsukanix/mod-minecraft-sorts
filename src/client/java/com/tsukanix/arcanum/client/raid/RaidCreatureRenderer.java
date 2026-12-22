@@ -57,6 +57,12 @@ public final class RaidCreatureRenderer extends LivingEntityRenderer<RaidCreatur
 		super.submit(s, pose, out, camera);
 	}
 
+	/** Les nageoires et la queue dépassent de loin la boîte de la créature. */
+	@Override
+	protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(RaidCreature e, float partialTicks) {
+		return super.getBoundingBoxForCulling(e, partialTicks).inflate(e.model().equals("leviathan") ? 12 : 2);
+	}
+
 	@Override
 	public Identifier getTextureLocation(RaidRenderState s) {
 		return RaidModel.get(s.model).texture;

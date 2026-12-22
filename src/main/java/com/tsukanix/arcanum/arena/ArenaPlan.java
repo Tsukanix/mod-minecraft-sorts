@@ -121,6 +121,31 @@ public abstract class ArenaPlan {
 		return false;
 	}
 
+	/** Le vide sous la carte tue-t-il en JcJ ? Sinon la barrière ramène. */
+	public boolean abyss() {
+		return false;
+	}
+
+	/** Courants d'air qui portent d'un endroit à l'autre. */
+	public List<ArenaWinds.Wind> winds() {
+		return List.of();
+	}
+
+	/** Nombre de morceaux qui peuvent tomber ({@link ArenaFalls}) ; 0 : aucun. */
+	public int pieces() {
+		return 0;
+	}
+
+	/** Morceau auquel appartient cette case, ou -1. */
+	public int piece(int x, int y, int z) {
+		return -1;
+	}
+
+	/** Morceau absent au repos, ou -1. */
+	public int hiddenPiece() {
+		return -1;
+	}
+
 	/** Ce qui monte sur cette carte : lave ou eau. */
 	public Block tideFluid() {
 		return Blocks.LAVA;

@@ -49,8 +49,10 @@ public final class ArenaRepair {
 
 	private final ArenaPlan plan;
 	private final @Nullable ArenaTide tide;
+	private final @Nullable ArenaFalls falls;
 
-	ArenaRepair(ArenaPlan plan, @Nullable ArenaTide tide) {
+	ArenaRepair(ArenaPlan plan, @Nullable ArenaTide tide, @Nullable ArenaFalls falls) {
+		this.falls = falls;
 		this.plan = plan;
 		this.tide = tide;
 	}
@@ -134,6 +136,9 @@ public final class ArenaRepair {
 	private BlockState planned(byte[] blocks, int y, int x, int z) {
 		int i = y - plan.minY();
 		byte b = blocks == null || i < 0 || i >= plan.height() ? ArenaPlan.AIR : blocks[i << 8 | (z & 15) << 4 | x & 15];
+		if (b != ArenaPlan.AIR && falls != null && falls.hides(x, y, z)) {
+			b = ArenaPlan.AIR;
+		}
 		return b == ArenaPlan.AIR && tide != null && tide.covers(x, y, z) ? tide.fluid() : plan.state(b);
 	}
 

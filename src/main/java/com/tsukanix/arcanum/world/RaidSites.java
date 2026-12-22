@@ -50,6 +50,7 @@ public final class RaidSites {
 		ALL.put("forge", new Crater());
 		ALL.put("world_trees", new HollowTree());
 		ALL.put("cathedral", new Belfry());
+		ALL.put("sky_isles", new BrokenBridge());
 	}
 
 	// ------------------------------------------------------------------ outils de dessin
@@ -159,6 +160,119 @@ public final class RaidSites {
 				return riser && h > 0 ? step(noise(x, h, z) > 0.75 ? Blocks.SANDSTONE_STAIRS : Blocks.SMOOTH_SANDSTONE_STAIRS, x, z) : Blocks.SMOOTH_SANDSTONE.defaultBlockState();
 			}
 			return h == top + 1 && ruin > 2.5 && noise(x, 9, z) > 0.9 ? Blocks.SANDSTONE_WALL.defaultBlockState() : AIR;
+		}
+	}
+
+	// ------------------------------------------------------------------ 6. le pont rompu de Corvin Hale
+
+	/** Une tour, puis un pont très haut qui s'arrête net ; l'autre bout est resté debout tout seul. Le sceau est au bord du vide. */
+	private static final class BrokenBridge extends Shape {
+		private static final int DECK = 14;
+		private static final int TOWER = -14;
+		private static final int HALF = 3;
+		/** Dernier bloc sûr du tablier. */
+		private static final int END = 5;
+
+		@Override
+		public int radius() {
+			return 21;
+		}
+
+		@Override
+		public int height() {
+			return 24;
+		}
+
+		@Override
+		public int slope() {
+			return 11;
+		}
+
+		@Override
+		public BlockState under() {
+			return Blocks.STONE_BRICKS.defaultBlockState();
+		}
+
+		private static BlockState wall(int x, int h, int z) {
+			return pick(noise(x, h, z), Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.CRACKED_STONE_BRICKS, h < 6 ? Blocks.MOSSY_STONE_BRICKS : Blocks.TUFF_BRICKS);
+		}
+
+		/** Place d'une case dans l'escalier qui tourne, de 0 à 15 depuis le coin de la porte ; -1 au milieu. */
+		private static int turn(int x, int z) {
+			if (Math.max(Math.abs(x), Math.abs(z)) != 2) {
+				return -1;
+			}
+			return z == -2 ? x + 2 : x == 2 ? z + 6 : z == 2 ? 10 - x : 14 - z;
+		}
+
+		private static @Nullable BlockState tower(int x, int h, int z) {
+			int d = Math.max(Math.abs(x), Math.abs(z));
+			if (d == HALF) {
+				boolean door = z == -HALF && x == -2 && h >= 1 && h <= 3;
+				boolean out = z == HALF && Math.abs(x) <= 1 && h > DECK;
+				boolean slit = Math.min(Math.abs(x), Math.abs(z)) == 0 && h % 5 == 3 && h < DECK;
+				if (door || slit || out) {
+					return AIR;
+				}
+				if (h <= DECK) {
+					return wall(x, h, z);
+				}
+				return h == DECK + 1 || h == DECK + 2 && (x + z & 1) == 0 ? wall(x, h, z) : AIR;
+			}
+			int k = turn(x, z);
+			if (k < 0) {
+				return h <= DECK ? wall(x, h, z) : h == DECK + 1 && x == 0 && z == 0 ? Blocks.LANTERN.defaultBlockState() : AIR;
+			}
+			for (int step = k; step <= 26; step += 16) {
+				if (h == 1 + step / 2) {
+					return Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
+						step % 2 == 0 ? net.minecraft.world.level.block.state.properties.SlabType.BOTTOM : net.minecraft.world.level.block.state.properties.SlabType.TOP);
+				}
+			}
+			return h == 0 || h == DECK && k > 10 ? wall(x, h, z) : AIR;
+		}
+
+		@Override
+		public @Nullable BlockState at(int x, int h, int z) {
+			if (Math.abs(x) <= HALF && Math.abs(z - TOWER) <= HALF) {
+				return h <= DECK + 3 ? tower(x, h, z - TOWER) : null;
+			}
+			int a = Math.abs(x);
+			// Les deux piles : l'une sous le pont, l'autre de l'autre côté du trou.
+			boolean near = a <= 2 && Math.abs(z + 2) <= 1;
+			boolean far = a <= 2 && Math.abs(z - 16) <= 2;
+			if ((near || far) && h < DECK) {
+				return wall(x, h, z);
+			}
+			if (a > 3 || z <= TOWER + HALF) {
+				return h == 0 && Math.hypot(x, z) < 19 && noise(x, 7, z) > 0.93 ? wall(x, h, z) : null;
+			}
+			double broken = noise(x, 3, z);
+			boolean deck = z <= END + (int) (broken * 3) || z >= 13 - (int) (broken * 3) && z <= 19;
+			if (!deck) {
+				return null;
+			}
+			// L'arche sous le tablier : plus épaisse près des piles.
+			double span = z < -3 ? Math.abs(z + 7) / 4.0 : z < 10 ? Math.max(0, 1 - (z + 1) / 7.0) : Math.max(0, 1 - Math.abs(z - 16) / 4.0);
+			int thick = 1 + (int) Math.round(span * span * 4);
+			if (h > DECK - thick && h <= DECK && a <= 2) {
+				return wall(x, h, z);
+			}
+			if (h == DECK && a == 3) {
+				return Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+			}
+			if (h == DECK + 1) {
+				if (x == 0 && z == END - 2) {
+					return seal("sky_isles");
+				}
+				if (a == 3) {
+					return z % 4 == 0 ? wall(x, h, z) : Blocks.STONE_BRICK_WALL.defaultBlockState();
+				}
+			}
+			if (h == DECK + 2 && a == 3 && z % 4 == 0) {
+				return z % 8 == 0 ? Blocks.SOUL_LANTERN.defaultBlockState() : Blocks.STONE_BRICK_SLAB.defaultBlockState();
+			}
+			return h > DECK && h <= DECK + 4 ? AIR : null;
 		}
 	}
 

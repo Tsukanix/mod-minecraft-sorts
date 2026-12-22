@@ -56,6 +56,11 @@ abstract class ArenaCanvas extends ArenaPlan {
 		this.deep = halfZ * 2 + 1;
 	}
 
+	/** Un bloc de chaque morceau qui flotte exprès (vraies coordonnées) : ce qui y tient n'est pas retiré. */
+	protected java.util.List<BlockPos> roots() {
+		return java.util.List.of();
+	}
+
 	/** Dessine toute la carte. Appelé une seule fois ; aucun hasard sans graine fixe. */
 	protected abstract void draw();
 
@@ -263,6 +268,13 @@ abstract class ArenaCanvas extends ArenaPlan {
 				if (n == todo.length) {
 					todo = Arrays.copyOf(todo, n * 2);
 				}
+				todo[n++] = i;
+			}
+		}
+		for (BlockPos p : roots()) {
+			int i = index(p.getX(), p.getZ()) + p.getY() - minY();
+			if (cells[i] != AIR && !held[i]) {
+				held[i] = true;
 				todo[n++] = i;
 			}
 		}

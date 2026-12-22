@@ -1,5 +1,5 @@
 {
-  "parent": "arcanum:raid_cathedral",
+  "parent": "arcanum:raid_sky_isles",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

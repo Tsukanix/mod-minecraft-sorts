@@ -651,6 +651,181 @@ def drown_bubble():
     m.save()
 
 
-ALL = {f.__name__: f for f in (drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
+SKYBACK, SKYBELLY = Material("#5f7fa6", "skin", 0.14, 0.12), Material("#e6eef4", "skin", 0.08, 0.08)
+
+
+def runes(rng, color, share):
+    """Lignes de lumière brisées sur une peau sombre."""
+    seeds = [(rng.randrange(9), rng.randrange(5, 11)) for _ in range(12)]
+
+    def paint(side, x, y, w, h):
+        k, step = seeds[(x // 9 + y // 9) % 12]
+        if (x + k) % 9 == 0 and y % step < step * share or (y + k) % 9 == 0 and x % step < step * share * 0.6:
+            return rgb(color), True
+        return None
+    return paint
+
+
+def leviathan():
+    """Le Léviathan : une baleine-raie au dos bleu d'orage, ventre de nuage, nageoires en deux temps, lignes d'éclair, une ancre et sa chaîne au cou."""
+    m = Model("leviathan", rig="wings", seed=61, size=256)
+    lines = runes(m.random, "#bff0ff", 0.55)
+    rock, iron = Material("#8d8a86", "stone", 0.2, 0.3), Material("#4a4f58", "metal", 0.12, 0.35)
+
+    def grooves(side, x, y, w, h):
+        return rgb("#c2d2de") if x % 6 < 1 else None
+
+    def head(side, x, y, w, h):
+        if side in ("left", "right"):
+            ex = w - 12 if side == "right" else 11
+            d = ((x - ex) ** 2 + (y - 13) ** 2) ** 0.5
+            if d < 1.6:
+                return rgb("#16202c")
+            if d < 3.4:
+                return rgb("#fff2b8"), True
+            if d < 4.4:
+                return rgb("#33485f")
+        return lines(side, x, y, w, h) if side == "top" else None
+    m.bone("root", "", (0, 14, 0))
+    m.box("root", (-12, -8, -18), (24, 9, 32), SKYBACK, 0, lambda s, *a: lines(s, *a) if s in ("top", "left", "right") else None)
+    m.box("root", (-11, 1, -17), (22, 5, 30), SKYBELLY, 0, grooves)
+    m.box("root", (-10, -7, -36), (20, 9, 18), SKYBACK, 0.2, head)
+    m.box("root", (-7, -5, -41), (14, 6, 5), SKYBACK, 0, None)
+    m.bone("jaw", "root", (0, 2, -18))
+    m.box("jaw", (-9, 0, -21), (18, 4, 22), SKYBELLY, 0, grooves)
+    for i, z in enumerate((-10, -2, 6)):                                   # crête de rochers, restes d'une île
+        m.box("root", (-3 + i, -11 - i % 2, z), (5, 4, 5), rock, 0, lambda s, x, y, w, h: rgb("#6f9a4a") if s == "top" or y < 2 and s != "bottom" else None)
+    m.box("root", (-13, -9, -14), (26, 17, 2), iron, 0.1, lambda s, x, y, w, h: rgb("#7a8290") if (x // 3 + y // 3) % 2 else None)
+    m.box("root", (13, -2, -15), (2, 11, 3), iron)
+    m.box("root", (13, 7, -19), (2, 3, 11), iron)
+    for side, s in (("r", -1), ("l", 1)):
+        a = m.bone("fin_" + side, "root", (s * 11, 0, -6), (0, 0, 6 * s))
+        m.box(a, (-14 if s < 0 else 0, -1, -7), (14, 3, 17), SKYBACK, 0, lambda f, *k: lines(f, *k) if f == "top" else SKYBELLY.color if f == "bottom" else None)
+        b = m.bone("tip_" + side, a, (s * 14, 0, 1))
+        m.box(b, (-11 if s < 0 else 0, -1, -6), (11, 2, 12), SKYBACK, 0, lambda f, *k: lines(f, *k) if f == "top" else SKYBELLY.color if f == "bottom" else None)
+        m.box(b, (-15 if s < 0 else 11, -1, -1), (4, 1, 8), SKYBELLY)
+    parent, z = "root", 14
+    for i, (w, h, d) in enumerate(((18, 10, 11), (13, 8, 11), (8, 6, 11), (5, 4, 7))):
+        b = m.bone(f"tail{i}", parent, (0, 0 if i else -2, z))
+        m.box(b, (-w // 2, -h // 2, -1), (w, h, d + 1), SKYBACK, 0, lambda f, *k: lines(f, *k) if f in ("top", "left", "right") else SKYBELLY.color)
+        parent, z = b, d
+    m.box(parent, (-17, -1, 4), (15, 2, 9), SKYBACK, 0, lambda f, *k: lines(f, *k) if f == "top" else None)
+    m.box(parent, (2, -1, 4), (15, 2, 9), SKYBACK, 0, lambda f, *k: lines(f, *k) if f == "top" else None)
+    m.save()
+
+
+def cloud_ray():
+    """Raie de nuage : un losange pâle, deux yeux clairs, une queue fine. Forme 1 : d'orage, avec deux cornes d'éclair."""
+    m = Model("cloud_ray", rig="wings", seed=62, size=128)
+    top, under = Material("#b9cbe0", "skin", 0.12, 0.15), Material("#f4f8fc", "skin", 0.06, 0.08)
+
+    def back(side, x, y, w, h):
+        if side == "front" and y in (2, 3) and (2 <= x <= 4 or w - 5 <= x <= w - 3):
+            return rgb("#ffe9a0"), True
+        return under.color if side == "bottom" else rgb("#7fa0c4") if (x * 5 + y * 3) % 17 == 0 else None
+    m.bone("root", "", (0, 18, 0))
+    m.box("root", (-5, -2, -8), (10, 5, 15), top, 0, back)
+    for side, s in (("r", -1), ("l", 1)):
+        a = m.bone("fin_" + side, "root", (s * 5, 0, 0))
+        m.box(a, (-8 if s < 0 else 0, -1, -5), (8, 2, 11), top, 0, back)
+        b = m.bone("tip_" + side, a, (s * 8, 0, 1))
+        m.box(b, (-6 if s < 0 else 0, -1, -3), (6, 1, 6), top, 0, back)
+        h = m.bone("form_1_horn_" + side, "root", (s * 3, -2, -7), (-35, 0, 14 * s))
+        m.box(h, (-1, -7, -1), (2, 7, 2), Material("#ffe27a", glow=True))
+        m.box(h, (-1, -11, -2), (1, 4, 1), Material("#ffffff", glow=True))
+    parent, z = "root", 7
+    for i, w in enumerate((4, 3, 2)):
+        b = m.bone(f"tail{i}", parent, (0, 0, z))
+        m.box(b, (-w // 2, -1, 0), (w, 2, 7), top)
+        parent, z = b, 7
+    m.save()
+
+
+def storm_nest():
+    """Le nid de foudre : une couronne de branches noires et de paratonnerres tordus, un œuf de foudre au milieu."""
+    m = Model("storm_nest", rig="plant", seed=63, size=256)
+    twig, rod = Material("#3a3440", "wood", 0.2, 0.2), Material("#b8794a", "metal", 0.12, 0.35)
+    m.bone("root")
+    r = m.random
+    for k in range(16):
+        b = m.bone(f"twig{k}", "root", (0, 18 - k % 3 * 3, 0), (r.randrange(-8, 9), k * 22.5, r.randrange(-6, 7)))
+        m.box(b, (-11, -1, 9 - k % 2 * 2), (22, 3, 4), twig if k % 5 else rod)
+    m.box("root", (-9, 19, -9), (18, 4, 18), twig)
+    m.bone("beat", "root", (0, 15, 0))
+    egg = lambda s, x, y, w, h: rgb("#4a6fa0") if (x * 7 + y * 5) % 23 < 2 else None
+    m.box("beat", (-5, -8, -5), (10, 12, 10), Material("#dff6ff", glow=True), 0, egg)
+    m.box("beat", (-3, -11, -3), (6, 3, 6), Material("#ffffff", glow=True))
+    for i in range(6):
+        import math
+        a = math.radians(i * 60 + 15)
+        b = m.bone(f"branch_{i}", "root", (round(12 * math.sin(a), 2), 15, round(12 * math.cos(a), 2)), (0, i * 60 + 15, 0))
+        m.box(b, (-1, -15, 0), (2, 16, 2), rod if i % 2 else twig)
+        m.box(b, (-1, -20, -3), (2, 6, 2), rod if i % 2 else twig)
+        m.box(b, (-1, -22, -3), (1, 2, 1), Material("#bfe8ff", glow=True))
+    m.save()
+
+
+def corvin():
+    """Corvin Hale endormi : assis contre un gros coquillage de nuage, manteau de voyage, foulard, sac ; un rêve luit au-dessus de lui.
+    Forme 1 : il se réveille, les yeux ouverts et le rêve brisé."""
+    m = Model("corvin", rig="plant", seed=64, size=256)
+    cloud, coat, dark = Material("#eef3f8", "cloth", 0.08, 0.1), Material("#7a4a34", "cloth", 0.15, 0.15), Material("#3c3440", "cloth", 0.15, 0.15)
+    skin, hair, scarf = Material("#c89a78", "skin", 0.08, 0.05), Material("#4a3226", "hair", 0.2, 0.1), Material("#e8b84a", "cloth", 0.15, 0.2)
+    m.bone("root")
+    for x, y, z, w, h, d in ((-13, 18, -6, 26, 6, 20), (-12, 4, 5, 24, 15, 8), (-15, 10, 0, 7, 10, 11), (8, 10, 0, 7, 10, 11), (-8, -1, 7, 16, 6, 6)):
+        m.box("root", (x, y, z), (w, h, d), cloud, 0, lambda s, a, b, c, e: rgb("#c4d4e4") if b > e - 3 else None)
+    m.box("root", (-4, 6, 0), (8, 12, 5), coat, 0.2, lambda s, x, y, w, h: rgb("#c9973a") if s == "front" and abs(x - w / 2 + .5) < 1 and y % 5 == 1 else None)
+    m.box("root", (-5, 5, -1), (10, 3, 7), scarf)
+    m.box("root", (3, 8, -2), (2, 9, 1), scarf)
+    for x in (-4, 1):
+        m.box("root", (x, 16, -8), (3, 3, 9), dark)
+        m.box("root", (x, 15, -11), (3, 4, 3), LEATHER)
+    m.box("root", (-7, 8, -3), (3, 8, 4), coat)
+    m.box("root", (4, 8, -3), (3, 8, 4), coat)
+    m.box("root", (-10, 12, -4), (5, 7, 4), LEATHER, 0, lambda s, x, y, w, h: GOLD.color if s == "front" and y == 4 else None)
+    for form in (0, 1):
+        def face(side, x, y, w, h, form=form):
+            if side == "front" and y in (7, 8) and (2 <= x <= 5 or 10 <= x <= 13):
+                if form:
+                    return (rgb("#8fe0ff"), True) if x in (3, 4, 11, 12) else rgb("#f4f4f4")
+                return rgb("#6a4634") if y == 8 else None
+            if side == "front" and y == 12 and 6 <= x <= 9:
+                return rgb("#8a5644")
+            return None
+        b = m.bone(f"form_{form}_head", "root", (0, 5, 2), (18 if form == 0 else -4, 0, 10 if form == 0 else 0))
+        m.box(b, (-4, -8, -4), (8, 8, 8), skin, 0, face)
+        m.box(b, (-4, -9, -4), (8, 4, 8), hair, 0.3)
+        m.box(b, (-4, -6, 2), (8, 6, 3), hair)
+    m.bone("beat", "root", (0, -12, 1))
+    m.box("beat", (-3, -3, -3), (6, 6, 6), Material("#c8b4ff", glow=True), 0, lambda s, x, y, w, h: rgb("#8a6af0") if (x + y) % 5 == 0 else None)
+    for i, (x, y) in enumerate(((-8, -8), (8, -10), (-5, -17), (6, -18))):
+        b = m.bone(f"branch_{i}", "root", (x, y, 2))
+        m.box(b, (-1, -1, -1), (2, 2, 2), Material("#e4d8ff", glow=True))
+    m.save()
+
+
+def sleep_chain():
+    """Chaîne de sommeil : un gros piton, cinq maillons qui ondulent, un cadenas de cristal violet."""
+    m = Model("sleep_chain", rig="plant", seed=65, size=128)
+    iron = Material("#5a6070", "metal", 0.12, 0.4)
+    m.bone("root")
+    m.box("root", (-6, 20, -6), (12, 4, 12), iron)
+    parent, y = "root", 20
+    for i in range(5):
+        b = m.bone(f"seg{i}", parent, (0, y, 0), (0, 90 * (i % 2), 0))
+        for x in (-4, 2):
+            m.box(b, (x, -8, -1), (2, 9, 2), iron)
+        m.box(b, (-2, -8, -1), (4, 2, 2), iron)
+        m.box(b, (-2, -1, -1), (4, 2, 2), iron)
+        parent, y = b, -6
+    m.bone("beat", parent, (0, -8, 0))
+    m.box("beat", (-5, -6, -3), (10, 9, 6), Material("#a884ff", glow=True), 0, lambda s, x, y, w, h: rgb("#5a34b0") if s in ("front", "back") and 8 <= x <= 11 and 6 <= y <= 12 else None)
+    m.box("beat", (-3, -11, -1), (2, 6, 2), iron)
+    m.box("beat", (1, -11, -1), (2, 6, 2), iron)
+    m.box("beat", (-3, -12, -1), (6, 2, 2), iron)
+    m.save()
+
+
+ALL = {f.__name__: f for f in (leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
 for name in sys.argv[1:] or ALL:
     ALL[name]()

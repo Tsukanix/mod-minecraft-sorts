@@ -110,6 +110,15 @@ RAIDS = {
         boss=[dict(lead='bowed', choir=0, drums=2, pulse=.8, hits={'ram': (0, 2)}),
               dict(lead='bowed', octave=12, choir=.4, drums=2, pulse=1, hits={'ram': (0,), 'anvil': (1, 3)}),
               dict(lead='brass', choir=.8, drums=3, pulse=1, hits={'ram': (0, 2, 3)})]),
+    # Cuivres lointains, vent et grands silences ; le thème monte par sauts, comme on passe d'une île à l'autre.
+    'sky_isles': dict(beat=11, seed=5600, gain=.5,
+        chords=[(40, (59, 64, 67)), (36, (60, 64, 67)), (43, (59, 62, 67)), (38, (57, 62, 66)), (40, (59, 64, 71)), (45, (57, 60, 64)), (36, (60, 67, 71)), (35, (59, 63, 66))],
+        theme=[(64, 1.5), (71, 2.5), (None, 1), (72, 1), (71, 1), (67, 1), (69, 1.5), (74, 2.5), (None, 2), (66, 1), (69, 1),
+               (76, 2), (71, 1), (67, 1), (69, 1.5), (72, 2.5), (71, 2), (67, 1), (64, 1), (66, 1), (71, 3)],
+        stages=dict(lead=None, choir=.35, drums=1, pulse=.35, hits={}),
+        boss=[dict(lead='brass', choir=.4, drums=2, pulse=.7, hits={}),
+              dict(lead='brass', choir=.7, drums=3, pulse=.9, hits={'ram': (0, 2.5)}),
+              dict(lead='flute', choir=1.1, drums=3, pulse=1, hits={'ram': (0,), 'snare': (1, 3)})]),
     # Orgue et chœur, sans presque rien d'autre : la cathédrale chante.
     'cathedral': dict(beat=12, seed=5500, gain=.5,
         chords=[(38, (57, 62, 65)), (34, (58, 62, 65)), (41, (57, 60, 65)), (36, (55, 60, 64)), (43, (58, 62, 67)), (38, (57, 62, 65)), (40, (55, 58, 64)), (45, (57, 61, 64))],

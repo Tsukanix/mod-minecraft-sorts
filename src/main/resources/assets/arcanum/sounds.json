@@ -83,6 +83,26 @@
     "subtitle": "subtitles.arcanum.music.raid.cathedral",
     "sounds": [{ "name": "arcanum:music/raid_cathedral_end", "stream": true }]
   },
+  "music.raid.sky_isles.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.sky_isles",
+    "sounds": [{ "name": "arcanum:music/raid_sky_isles_stages", "stream": true }]
+  },
+  "music.raid.sky_isles.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.sky_isles",
+    "sounds": [{ "name": "arcanum:music/raid_sky_isles_boss_1", "stream": true }]
+  },
+  "music.raid.sky_isles.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.sky_isles",
+    "sounds": [{ "name": "arcanum:music/raid_sky_isles_boss_2", "stream": true }]
+  },
+  "music.raid.sky_isles.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.sky_isles",
+    "sounds": [{ "name": "arcanum:music/raid_sky_isles_boss_3", "stream": true }]
+  },
+  "music.raid.sky_isles.end": {
+    "subtitle": "subtitles.arcanum.music.raid.sky_isles",
+    "sounds": [{ "name": "arcanum:music/raid_sky_isles_end", "stream": true }]
+  },
   "music.raid.citadel.stages": {
     "subtitle": "subtitles.arcanum.music.raid.citadel",
     "sounds": [{ "name": "arcanum:music/raid_citadel_stages", "stream": true }]

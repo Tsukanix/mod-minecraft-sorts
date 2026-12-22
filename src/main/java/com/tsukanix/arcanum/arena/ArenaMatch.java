@@ -601,6 +601,10 @@ public final class ArenaMatch {
 			f.inside = at;
 			return;
 		}
+		if (plan.abyss() && at.y <= plan.minY()) {
+			p.kill(level); // ici, tomber coûte une vie
+			return;
+		}
 		if (s >= PULL_AT || at.y <= plan.minY() || at.y >= top + 10) {
 			if (f.inside == null) {
 				place(p);
