@@ -305,7 +305,7 @@ Statistiques : `charge(manaMin, manaMax, ticksDeCharge, chargeMin, recharge, por
 | Tiers et lancements | `spell/SpellTiers.java`, `item/StaffCharges.java` | Seul endroit des tiers ; tier 1 illimité. |
 | Table de rechargement | `block/RechargeTable.java` | Ingrédients en Java (à passer en JSON pour l'équilibrage). |
 | Sanctuaires | `world/Sanctuary.java` | Construits au tick suivant la génération (jamais dans l'événement). |
-| Colisée | `arena/Colosseum.java` | Bâtons vierges 4/3/2/1 ; pas de protection des blocs ; carte : Thom. |
+| Colisée | `arena/Colosseum.java`, `ArenaMatch.java` (règles), `ArenaKit.java` (équipement) | Bâtons vierges 4/3/2/2, armure, 64 pommes d'or ; pas de protection des blocs ; carte : Thom. |
 | Armure d'archimage | `gear/ArchmageArmor.java` | Double saut, esquive de 50 blocs, 5 s chacun, sans dégâts de chute. |
 | Royaume médiéval | `world/MedievalRealm.java`, `world/CityClusterPlacement.java` | Une métropole à l'origine ; apparition au centre. |
 

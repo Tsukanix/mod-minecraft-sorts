@@ -61,7 +61,7 @@ public final class SpellContext {
 	 * Le sort a-t-il le droit d'agir sur cette entité (dégâts, poussée, aspiration, gel…) ?
 	 * Refuse : le lanceur lui-même, les entités mortes ou retirées, les spectateurs,
 	 * les joueurs quand le JcJ est désactivé (règle « pvp ») ou que les équipes l'interdisent,
-	 * les entités d'un autre monde. À appeler dans chaque boucle sur des entités.
+	 * un combattant du Colisée encore protégé, les entités d'un autre monde. À appeler dans chaque boucle sur des entités.
 	 */
 	public boolean canAffect(Entity entity) {
 		if (entity == null || entity == caster || !entity.isAlive() || entity.isRemoved() || entity.isSpectator()
@@ -69,7 +69,7 @@ public final class SpellContext {
 			return false;
 		}
 		if (entity instanceof Player target) {
-			return caster.canHarmPlayer(target);
+			return caster.canHarmPlayer(target) && !com.tsukanix.arcanum.arena.Colosseum.isProtected(target);
 		}
 		return true;
 	}

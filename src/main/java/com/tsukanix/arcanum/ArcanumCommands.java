@@ -68,9 +68,11 @@ public final class ArcanumCommands {
 				// Vague 13 : Colisée. La carte vient de Thom ; la partie se centre sur celui qui tape la commande.
 				.then(Commands.literal("colisee")
 					.then(Commands.literal("start")
-						.executes(c -> startArena(c.getSource(), com.tsukanix.arcanum.arena.Colosseum.DEFAULT_RADIUS))
+						.executes(c -> startArena(c.getSource(), com.tsukanix.arcanum.arena.Colosseum.DEFAULT_RADIUS, com.tsukanix.arcanum.arena.ArenaMatch.DEFAULT_LIVES))
 						.then(Commands.argument("rayon", FloatArgument.floatArg(5, 500))
-							.executes(c -> startArena(c.getSource(), FloatArgument.getFloat(c, "rayon")))))
+							.executes(c -> startArena(c.getSource(), FloatArgument.getFloat(c, "rayon"), com.tsukanix.arcanum.arena.ArenaMatch.DEFAULT_LIVES))
+							.then(Commands.argument("vies", FloatArgument.floatArg(1, 20))
+								.executes(c -> startArena(c.getSource(), FloatArgument.getFloat(c, "rayon"), (int) FloatArgument.getFloat(c, "vies"))))))
 					.then(Commands.literal("stop")
 						.executes(c -> {
 							com.tsukanix.arcanum.arena.Colosseum.stop();
@@ -102,9 +104,12 @@ public final class ArcanumCommands {
 		});
 	}
 
-	private static int startArena(CommandSourceStack source, double radius) {
-		int n = com.tsukanix.arcanum.arena.Colosseum.start(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()), radius);
+	private static int startArena(CommandSourceStack source, double radius, int lives) {
+		int n = com.tsukanix.arcanum.arena.Colosseum.start(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()), radius, lives);
 		source.sendSuccess(() -> Component.translatable("command.arcanum.colosseum.start", n, (int) radius), true);
+		if (!source.getLevel().isPvpAllowed()) {
+			source.sendFailure(Component.translatable("command.arcanum.colosseum.no_pvp"));
+		}
 		return n;
 	}
 

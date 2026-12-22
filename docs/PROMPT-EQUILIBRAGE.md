@@ -16,7 +16,7 @@
 > - **sanctuaires** (`world/Sanctuary.java`) ;
 > - **bâtons vierges du Colisée** et `/arcanum colisee start|stop|kit` (`arena/`).
 >
-> Il reste : le banc d'essai chiffré, et la **carte** du Colisée (Thom la cherche). Il manque aussi le score, la réapparition et la fin de partie. Les tableaux ci-dessous décrivent l'état d'origine (vague 11) ; le journal (§8) dit ce qui a été décidé.
+> Il reste : le banc d'essai chiffré, et la **carte** du Colisée (Thom la cherche). Le score, la réapparition et la fin de partie sont faits (21 décembre, voir §8). Les tableaux ci-dessous décrivent l'état d'origine (vague 11) ; le journal (§8) dit ce qui a été décidé.
 
 ### État à la vague 11
 
@@ -159,6 +159,8 @@ Chaque étape fait une PR à part, avec un gametest. On ne fusionne qu'avec une 
 
 | Date | Décision | Par |
 |---|---|---|
+| 2026-12-21 | **Colisée, équipement** : 2 bâtons de tier 4 (11 bâtons : 4 / 3 / 2 / 2), armure d'archimage portée d'office qui double la vie (seulement pendant une partie), 64 pommes d'or ; tout est rendu à chaque réapparition. | Tsukanix |
+| 2026-12-21 | **Colisée, règles** (`arena/ArenaMatch`) : 30 s de préparation sans dégâts, 3 vies (réglable), 3 s de protection après une réapparition, éliminé = spectateur, dernier en vie gagnant, 10 min au plus puis classement vies, éliminations. Seul : entraînement sans perte de vie. Inventaire, mode de jeu et position rendus à la fin, même après un plantage (inventaire et mode). | équipe T |
 | 2026-12-17 | Bâton par sort à la place des livres, bâton maître gardé ; 10 lancements par bâton pour tous les sorts en attendant le calibrage. | Tsukanix (demande), équipe T (mise en œuvre) |
 | 2026-12-17 | Recette de la table de rechargement : 1 catalyseur de sculk, 4 étoiles du Nether, 1 totem d'immortalité. | Tsukanix |
 | 2026-12-17 | Vague 12 : temps de recharge sur les bâtons de sort (pas sur le bâton maître), visibles dans la barre d'objets ; descriptions avec dégâts, défense, durée et recharge. Les temps sont ceux de `SpellStats.cooldownTicks()` (Égide : 30 s). | Tsukanix (demande), équipe T |

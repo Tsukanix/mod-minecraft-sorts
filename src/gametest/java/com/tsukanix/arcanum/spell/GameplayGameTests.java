@@ -107,6 +107,109 @@ public class GameplayGameTests {
 		helper.succeed();
 	}
 
+	@SuppressWarnings("unchecked")
+	private static final net.minecraft.core.component.DataComponentType<Boolean> MATCH_ITEM =
+		(net.minecraft.core.component.DataComponentType<Boolean>) BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Arcanum.id("match_item"));
+
+	/** Emplacements occupés par l'équipement de partie : 11 bâtons + 4 pièces d'armure + 1 pile de pommes d'or = 16. */
+	private static int matchItems(ServerPlayer player) {
+		int n = 0;
+		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+			n += player.getInventory().getItem(i).has(MATCH_ITEM) ? 1 : 0;
+		}
+		return n;
+	}
+
+	/** Coup mortel porté par {@code killer} ; vrai si le jeu laisse la vraie mort arriver. */
+	private static boolean kill(ServerPlayer victim, ServerPlayer killer) {
+		return net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.invoker()
+			.allowDeath(victim, victim.level().damageSources().indirectMagic(killer, killer), 1000F);
+	}
+
+	/** Partie de Colisée à deux : préparation protégée, vies, score, élimination, fin, et tout est rendu. */
+	@GameTest(maxTicks = 900, environment = "arcanum:colosseum")
+	public void colosseumMatch(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer a = GameTestSupport.player(helper);
+		ServerPlayer b = GameTestSupport.player(helper);
+		var mode = b.gameMode.getGameModeForPlayer();
+		Vec3 home = b.position();
+		b.getInventory().add(new ItemStack(Items.DIAMOND));
+		var match = Colosseum.start(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 4)), 5, 2, java.util.List.of(a, b));
+		helper.assertTrue(matchItems(a) == 16 && matchItems(b) == 16, "Équipement incomplet : " + matchItems(a) + " et " + matchItems(b));
+		helper.assertTrue(b.getInventory().countItem(Colosseum.blank(4)) == 2, "Il faut 2 bâtons de tier 4");
+		helper.assertTrue(b.getInventory().countItem(Items.GOLDEN_APPLE) == 64, "Il faut 64 pommes d'or");
+		helper.assertTrue(ArchmageArmor.wearsFullSet(b) && b.getMaxHealth() == 40F && b.getHealth() == 40F, "Armure portée et vie doublée (vie " + b.getHealth() + ")");
+		helper.assertTrue(b.getInventory().countItem(Items.DIAMOND) == 0, "Les affaires du joueur doivent être mises de côté");
+		helper.assertTrue(b.gameMode.getGameModeForPlayer() == net.minecraft.world.level.GameType.SURVIVAL, "Les combattants doivent être en survie");
+		SpellContext ctx = new SpellContext(Spells.EMBER, a);
+		helper.assertFalse(ctx.canAffect(b), "Un sort ne doit rien faire pendant la préparation");
+		helper.assertFalse(kill(b, a), "Pas de vraie mort pendant la préparation");
+		helper.assertTrue(match.lives(b) == 2, "Aucune vie perdue pendant la préparation");
+		int fight = com.tsukanix.arcanum.arena.ArenaMatch.PREP_TICKS + 5;
+		int shield = com.tsukanix.arcanum.arena.ArenaMatch.SHIELD_TICKS + 5;
+		helper.runAfterDelay(fight, () -> {
+			// Équipement entamé avant la mort : un bâton choisi et vidé, un bâton perdu, pommes mangées, casque retiré.
+			ItemStack used = new ItemStack(staff("starfall"));
+			used.set(MATCH_ITEM, true);
+			while (StaffCharges.consume(used)) {
+				// vider le bâton
+			}
+			b.getInventory().clearContent();
+			b.getInventory().setItem(0, used);
+			helper.assertTrue(ctx.canAffect(b), "Les sorts doivent toucher l'adversaire après la préparation");
+			helper.assertFalse(kill(b, a), "La vraie mort doit être refusée");
+			helper.assertTrue(match.lives(b) == 1 && match.kills(a) == 1, "Une vie en moins, une élimination en plus");
+			helper.assertFalse(kill(b, a), "La vraie mort doit être refusée");
+			helper.assertTrue(match.lives(b) == 1, "Protégé : pas de deuxième vie perdue tout de suite");
+			helper.assertFalse(ctx.canAffect(b), "Protégé après la réapparition");
+		});
+		helper.runAfterDelay(fight + shield, () -> {
+			helper.assertFalse(match.over(), "La partie doit continuer");
+			helper.assertTrue(matchItems(b) == 16 && b.getInventory().countItem(Items.GOLDEN_APPLE) == 64 && b.getMaxHealth() == 40F,
+				"Après la réapparition, tout l'équipement doit être rendu");
+			ItemStack staff = b.getInventory().getItem(0);
+			helper.assertTrue(staff.is(staff("starfall")) && StaffCharges.left(staff) == StaffCharges.max(staff), "Le bâton choisi doit rester choisi et être rechargé");
+			helper.assertFalse(kill(b, a), "La vraie mort doit être refusée");
+			helper.assertTrue(match.lives(b) == 0 && match.kills(a) == 2, "Dernière vie perdue");
+		});
+		helper.runAfterDelay(fight + shield + 3, () -> {
+			helper.assertTrue(match.over() && !Colosseum.active(), "La partie doit finir quand il reste un seul combattant");
+			helper.assertTrue(b.gameMode.getGameModeForPlayer() == mode, "Le mode de jeu doit être rendu");
+			helper.assertTrue(Math.hypot(b.getX() - home.x, b.getZ() - home.z) < 1, "Le joueur doit revenir à sa place");
+			helper.assertTrue(matchItems(a) == 0 && matchItems(b) == 0, "L'équipement de partie doit être repris");
+			helper.assertTrue(b.getMaxHealth() == 20F, "La vie doublée doit s'arrêter avec la partie");
+			helper.assertTrue(b.getInventory().countItem(Items.DIAMOND) == 1, "Le joueur doit retrouver ses affaires");
+			helper.assertTrue(kill(b, a), "Hors partie, la mort redevient normale");
+			GameTestSupport.remove(helper, a);
+			GameTestSupport.remove(helper, b);
+			helper.succeed();
+		});
+	}
+
+	/** Le bâton choisi pendant une partie reste un bâton de partie ; un départ rend tout et fait gagner l'autre. */
+	@GameTest(maxTicks = 40, environment = "arcanum:colosseum_2")
+	public void colosseumLeave(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer a = GameTestSupport.player(helper);
+		ServerPlayer b = GameTestSupport.player(helper);
+		var match = Colosseum.start(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 4)), 5, 3, java.util.List.of(a, b));
+		ItemStack blank = new ItemStack(Colosseum.blank(4));
+		blank.set(MATCH_ITEM, true);
+		a.setItemInHand(InteractionHand.MAIN_HAND, blank);
+		helper.assertTrue(Colosseum.choose(a, Arcanum.id("stolen_sun")) && a.getMainHandItem().has(MATCH_ITEM),
+			"Le bâton choisi doit rester un bâton de partie");
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(b.connection, helper.getLevel().getServer());
+		helper.assertTrue(matchItems(b) == 0, "Le joueur qui part doit rendre ses bâtons");
+		helper.runAfterDelay(3, () -> {
+			helper.assertTrue(match.over(), "Il ne reste qu'un combattant : la partie doit finir");
+			helper.assertTrue(matchItems(a) == 0, "Équipement repris à la fin");
+			GameTestSupport.remove(helper, a);
+			GameTestSupport.remove(helper, b);
+			helper.succeed();
+		});
+	}
+
 	/** Armure complète : double saut, esquive, temps de recharge séparés, pas de dégâts de chute. */
 	@GameTest(maxTicks = 20)
 	public void archmageArmor(GameTestHelper helper) {
