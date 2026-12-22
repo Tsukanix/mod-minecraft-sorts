@@ -7,7 +7,7 @@
 
 ## Point de reprise
 
-**Étape en cours :** la boucle (étape 3). Raids de la Forge, de la Forêt et de la Cathédrale codés et testés ; les vrais décors de la Forêt et de la Cathédrale restent à dessiner (`WorldTreesPlan.draw`, `CathedralPlan.draw` sont provisoires : garder leurs constantes).
+**Étape en cours :** la boucle (étape 3). Raids faits : Colisée à Nécropole (7 sur 11). Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `CathedralPlan` (agent en cours), `SkyIslesPlan` (avec le dos du Léviathan), `NecropolisPlan`. Raid suivant : le Gardien aux mille yeux (`SandTemplePlan`).
 **Ensuite :** voir la première case vide ci-dessous.
 
 ## Étape 0 : préparation
@@ -64,8 +64,8 @@ Fiches : `docs/FICHES-SORTS.md`.
 | Îles célestes brisées | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Forge du volcan | [x] | [x] |
 | Cathédrale engloutie | [ ] décor à faire | [ ] codé et testé, décor à faire |
-| Forêt des arbres-mondes | [ ] décor en cours | [ ] codé et testé, décor en cours |
-| Nécropole gelée | [ ] | [ ] |
+| Forêt des arbres-mondes | [x] | [x] |
+| Nécropole gelée | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Temple des sables | [ ] | [ ] |
 | Pont des titans | [ ] | [ ] |
 | Bibliothèque infinie | [ ] | [ ] |
@@ -161,3 +161,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Cour de la Citadelle dégagée pour le boss ; test de contrôle isolé (il échouait parfois). Pause à 89 % de la limite de 5 h, reprise à 07 h 22 | 165 verts, trois fois de suite | |
 | 2026-12-22 | 4 sorts de tier 1, carte et raid de la Forge, raids du Cœur-racine et de la Chantre (décor provisoire), 3 armures, améliorations de bâton, bouton des musiques | 188 verts, 4 min 16 (avec le laboratoire à côté) | sorts : 31 particules par tick au plus, 2,5 ms au pire ; pas mesuré : temps par tick pendant une montée de lave |
 | 2026-12-22 | 4 sorts (Rémanence, Paume-miroir, Fil de vie, Mines de givre), raid du Léviathan (terrain provisoire) | 203 verts avant le Léviathan | sorts : moins de 2 ms par tick en moyenne, pire 9,4 ms |
+| 2026-12-22 | Raid du Roi sans tombe (terrain provisoire), vrai décor de la Forêt des arbres-mondes, carte offerte en PVP | 209 verts, 3 min 33 | Forêt : 0,9 ms par tick en moyenne à 8, un pic à 52 ms non expliqué (à revoir à la finition) |
