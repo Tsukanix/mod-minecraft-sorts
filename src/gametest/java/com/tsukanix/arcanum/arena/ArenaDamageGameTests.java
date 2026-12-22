@@ -103,6 +103,9 @@ public class ArenaDamageGameTests {
 					Shot s = shots[at[0]];
 					float cap = ArenaDamage.cap(ArenaGameTests.spell(s.id), 1);
 					Arcanum.LOGGER.info("[plafond] {} : {} sur {} (à {} blocs)", s.id, health[1], cap, s.distance);
+					if (s.id.equals("titan_drill") && health[1] < cap - 0.05F) {
+						problems.append("titan_drill trop faible au bord ").append(health[1]).append(" ; ");
+					}
 					if (health[1] <= 0 || health[1] > cap + 0.05F) {
 						problems.append(s.id).append(' ').append(health[1]).append(" / ").append(cap).append(" ; ");
 					}
@@ -137,6 +140,9 @@ public class ArenaDamageGameTests {
 		health[1] += Math.max(0, health[0] - now);
 		health[0] = now;
 		aim(a, b.position().add(0, GROUND.contains(s.id) ? 0.1 : 1.0, 0));
+		if (s.id.equals("titan_drill")) {
+			a.setYRot(a.getYRot() + 20); // cible à 14 blocs de l'axe : plein effet quand même
+		}
 		if (s.id.equals("amass") && t < s.hold) {
 			a.setXRot(-45); // l'Amas ne commence qu'en regardant vers le ciel ; on vise la cible au relâchement
 		}

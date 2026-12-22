@@ -216,6 +216,12 @@ public class BladeDomeSpell extends Spell {
 		}
 	}
 
+	/** Pris dans le dôme d'un ennemi : ni saut, ni bond, ni esquive de l'armure d'archimage (demande de Tsukanix). */
+	public static boolean pinned(LivingEntity e) {
+		var jump = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+		return jump != null && jump.hasModifier(NO_JUMP);
+	}
+
 	private static void freeJump(LivingEntity e) {
 		var jump = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
 		if (jump != null) {

@@ -46,7 +46,7 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 |---|---|
 | Clic droit (maintenu) | Charger, canaliser ou lancer le sort du bâton |
 | Clic gauche | Action secondaire (Faille, Dôme des lames, Colosse spectral…) |
-| Changer de sort sans relâcher (accroupi + molette, ou **R**) | Combo : Frimas, Floraison, Rempart de mana et Veilleurs continuent seuls pendant qu'on lance un autre sort. Les autres sorts de tier 1, la Faille, La piss à Mick et But cosmique continuent dès qu'ils sont lancés. |
+| Changer de sort sans relâcher (accroupi + molette, ou **R**) | Combo : Frimas, Floraison, Rempart de mana et Veilleurs continuent seuls pendant qu'on lance un autre sort. Les autres sorts de tier 1, la Faille, La piss à Mick, But cosmique, Soleil volé et Lune volée continuent dès qu'ils sont lancés. |
 | **Q** | Capacité du sort actif (souffle du colosse, pilier de glace de la Lune volée) |
 | **R** | Écran des sorts du bâton maître |
 

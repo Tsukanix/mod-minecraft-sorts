@@ -148,12 +148,22 @@ public final class ArenaLevel {
 			return true;
 		}
 		for (ServerPlayer p : caster.level().players()) {
-			SpellContext active = SpellCaster.active(p);
-			if (p != caster && active != null && takesSky(active.spell())) {
+			if (p != caster && takingSky(p)) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/** Ce joueur a-t-il un sort du ciel en cours, en main ou en combo derrière un autre sort ? */
+	private static boolean takingSky(ServerPlayer p) {
+		SpellContext active = SpellCaster.active(p);
+		return active != null && takesSky(active.spell()) || SpellCaster.background(p).stream().anyMatch(c -> takesSky(c.spell()));
+	}
+
+	/** Un même lanceur ne vole pas le soleil et la lune en même temps : les deux règlent l'heure du monde. */
+	public static boolean ownSkyBusy(ServerPlayer caster, Spell spell) {
+		return takesSky(spell) && takingSky(caster);
 	}
 
 	private static boolean takesSky(Spell spell) {
@@ -182,8 +192,7 @@ public final class ArenaLevel {
 			sunBack = 0;
 		}
 		for (ServerPlayer p : level.players()) {
-			SpellContext active = SpellCaster.active(p);
-			if (active != null && takesSky(active.spell())) {
+			if (takingSky(p)) {
 				return; // la Lune volée tient le ciel, et rendra le jour elle-même
 			}
 		}

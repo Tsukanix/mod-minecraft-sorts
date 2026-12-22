@@ -45,6 +45,7 @@ import net.minecraft.world.phys.Vec3;
  * dans cette direction ;</li>
  * <li>les deux se combinent (sauter puis esquiver en l'air) : chacun a son propre temps de recharge de
  * {@link #COOLDOWN_TICKS} ticks (5 s) ;</li>
+ * <li>ni l'un ni l'autre dans le Dôme des lames d'un ennemi ;</li>
  * <li>pas de dégâts de chute (sinon chaque bond serait mortel).</li>
  * </ul>
  * Le client repère les doubles appuis ({@code client/input/ArchmageInput}) et envoie {@link ArmorMovePayload} ; le
@@ -107,6 +108,10 @@ public final class ArchmageArmor {
 	/** 0 = saut ; 1 à 4 = esquive avant, arrière, gauche, droite. */
 	public static void move(ServerPlayer player, int move) {
 		if (move < 0 || move > 4 || !player.isAlive() || player.isSpectator() || !wearsFullSet(player)) {
+			return;
+		}
+		if (com.tsukanix.arcanum.spell.impl.BladeDomeSpell.pinned(player)) {
+			player.sendSystemMessage(Component.translatable("message.arcanum.archmage.pinned").withStyle(ChatFormatting.RED), true);
 			return;
 		}
 		ServerLevel level = player.level();

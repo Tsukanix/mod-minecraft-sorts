@@ -195,6 +195,10 @@ public final class SpellCaster {
 				|| com.tsukanix.arcanum.arena.Colosseum.forbids(player, spell)) {
 			return false;
 		}
+		if (com.tsukanix.arcanum.arena.ArenaLevel.ownSkyBusy(player, spell)) {
+			player.sendSystemMessage(com.tsukanix.arcanum.arena.ArenaLevel.skyMessage(), true);
+			return false;
+		}
 		SpellContext same = null;
 		for (SpellContext b : background(player)) {
 			if (b.spell() == spell) {

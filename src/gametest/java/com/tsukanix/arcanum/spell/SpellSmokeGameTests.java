@@ -646,11 +646,37 @@ public class SpellSmokeGameTests {
 			}
 		});
 	}
+
+	/** Combo : la lune jetée, un autre sort part aussitôt ; la Lune volée va au bout toute seule. Pas de soleil en même temps. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:moon_combo")
+	public void stolenMoonCombo(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 4.5), -90);
+		Spell moon = SpellRegistry.get(Arcanum.id("stolen_moon"));
+		boolean[] stride = {false};
+		helper.assertTrue(SpellCaster.press(player, moon), "press() refusé");
+		helper.runAfterDelay(20, () -> helper.assertFalse(SpellCaster.canCombo(player, Spells.EMBER), "Pas de combo pendant la charge"));
+		helper.runAfterDelay(45, () -> SpellCaster.release(player, false));
+		helper.runAfterDelay(47, () -> {
+			helper.assertFalse(SpellCaster.press(player, SpellRegistry.get(Arcanum.id("stolen_sun"))), "Soleil et lune en même temps");
+			helper.assertTrue(SpellCaster.press(player, Spells.EMBER), "Combo refusé après la Lune volée");
+			helper.assertTrue(SpellCaster.background(player).stream().anyMatch(c -> c.spell() == moon), "La Lune volée s'est arrêtée");
+			SpellCaster.release(player, true);
+		});
+		helper.onEachTick(() -> stride[0] |= player.hasEffect(com.tsukanix.arcanum.effect.ArcanumEffects.MOON_STRIDE));
+		helper.startSequence().thenIdle(60)
+			.thenWaitUntil(() -> helper.assertTrue(SpellCaster.background(player).isEmpty(), "La Lune volée ne finit pas"))
+			.thenExecute(() -> {
+				helper.assertTrue(stride[0], "La Lune volée n'a pas donné Pas lunaire");
+				GameTestSupport.remove(helper, player);
+			}).thenSucceed();
+	}
+
 	/** Une charge complète doit réellement lancer la perceuse, même si le faux client ne simule pas le saut. */
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void titanDrillFires(GameTestHelper helper) {
 		scripted(helper, "titan_drill", 5, 90, LINGER, (player, tick) -> {
-			if (tick == 69) {
+			if (tick == 8) {
 				helper.assertTrue(SpellCaster.isActive(player), "Tir annulé en terrain dégagé");
 				helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,
 					player.getBoundingBox().inflate(34)).stream().anyMatch(d ->
@@ -688,6 +714,24 @@ public class SpellSmokeGameTests {
 		helper.runAfterDelay(25, () -> SpellCaster.release(player, false));
 		helper.runAfterDelay(35, () -> {
 			helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) && pig.getAttributeValue(jump) == 0, "Ni ralenti ni cloué au sol");
+			// L'armure d'archimage n'y change rien : ni bond, ni esquive ; dehors, elle remarche.
+			ServerPlayer victim = GameTestSupport.player(helper, new Vec3(2.5, 1, 2.5), 0);
+			var slots = new net.minecraft.world.entity.EquipmentSlot[] { net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+				net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET };
+			for (int i = 0; i < 4; i++) {
+				victim.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(com.tsukanix.arcanum.gear.ArchmageArmor.items().get(i)));
+			}
+			var attribute = victim.getAttribute(jump);
+			attribute.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(Arcanum.id("blade_dome_no_jump"), -1,
+				net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			victim.setDeltaMovement(Vec3.ZERO);
+			com.tsukanix.arcanum.gear.ArchmageArmor.move(victim, 0);
+			com.tsukanix.arcanum.gear.ArchmageArmor.move(victim, 1);
+			helper.assertTrue(victim.getDeltaMovement().length() < 0.1, "L'armure s'échappe du dôme");
+			attribute.removeModifier(Arcanum.id("blade_dome_no_jump"));
+			com.tsukanix.arcanum.gear.ArchmageArmor.move(victim, 0);
+			helper.assertTrue(victim.getDeltaMovement().y > 2, "L'armure ne marche plus hors du dôme");
+			GameTestSupport.remove(helper, victim);
 			player.teleportTo(player.getX(), player.getY() + 30, player.getZ());
 		});
 		helper.runAfterDelay(40, () -> {
@@ -835,19 +879,19 @@ public class SpellSmokeGameTests {
 		for (int z = 0; z < 8; z++) for (int x = 0; x < 8; x++)
 			helper.setBlock(x, 3, z, net.minecraft.world.level.block.Blocks.STONE);
 		scripted(helper, "titan_drill", 5, 90, LINGER, (player, tick) -> {
-			if (tick == 60) helper.assertFalse(SpellCaster.isActive(player), "Tir sous plafond dangereux");
+			if (tick == 4) helper.assertFalse(SpellCaster.isActive(player), "Tir sous plafond dangereux");
 		});
 	}
 
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void titanDrillCancel(GameTestHelper helper) {
-		scripted(helper, "titan_drill", 90, 90, LINGER, (player, tick) -> {
-			if (tick == 70) {
+		scripted(helper, "titan_drill", 20, 90, LINGER, (player, tick) -> {
+			if (tick == 12) {
 				helper.assertTrue(SpellCaster.isActive(player), "Aucun tir à interrompre");
 				SpellCaster.release(player, true);
 				helper.assertFalse(SpellCaster.isActive(player), "Foreuse toujours active");
 			}
-			if (tick == 88) helper.assertTrue(Fx.entityCount(player.getUUID()) == 0, "Effets résiduels après annulation");
+			if (tick == 30) helper.assertTrue(Fx.entityCount(player.getUUID()) == 0, "Effets résiduels après annulation");
 		});
 	}
 

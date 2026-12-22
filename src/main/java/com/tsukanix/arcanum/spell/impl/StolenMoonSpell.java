@@ -122,6 +122,12 @@ public class StolenMoonSpell extends Spell {
 		});
 	}
 
+	/** Une fois l'astre jeté, la suite se joue seule : on peut enchaîner (demande de Tsukanix). */
+	@Override
+	public boolean combo() {
+		return true;
+	}
+
 	@Override
 	public CastMode mode() {
 		return CastMode.CHARGE;

@@ -89,9 +89,9 @@ public final class SpellMusic {
 		private final Set<UUID> audience = new HashSet<>();
 		private Holder<SoundEvent> track;
 
-		public void start(ServerLevel level, ServerPlayer caster) {
+		public void start(ServerLevel level, ServerPlayer caster, Holder<SoundEvent> first) {
 			if (!com.tsukanix.arcanum.ArcanumConfig.titanDrillMusic()) return;
-			track = DRILL_RISE;
+			track = first;
 			for (ServerPlayer p : level.players()) {
 				if (p != caster && p.distanceToSqr(caster) > 48 * 48) continue;
 				p.connection.send(new ClientboundStopSoundPacket(null, SoundSource.MUSIC));
