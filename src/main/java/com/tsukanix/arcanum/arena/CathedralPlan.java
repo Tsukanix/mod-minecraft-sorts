@@ -87,6 +87,7 @@ public final class CathedralPlan extends ArenaCanvas {
 	private final byte smoothSand = add(Blocks.SMOOTH_SANDSTONE);
 	private final byte redSand = add(Blocks.CUT_RED_SANDSTONE);
 	private final byte mudBrick = add(Blocks.MUD_BRICKS);
+	private final byte slateBlue = add(Blocks.DYED_TERRACOTTA.lightBlue());
 	private final byte tuffBrick = add(Blocks.TUFF_BRICKS);
 	private final byte tuff = add(Blocks.POLISHED_TUFF);
 	private final byte prism = add(Blocks.PRISMARINE);
@@ -154,7 +155,7 @@ public final class CathedralPlan extends ArenaCanvas {
 
 	private final Dress west = new Dress(mudBrick, mud, sand, redSand, smoothSand, redSand, mudBrick, sandStair, sandSlab, ochre, red, yellow,
 		new byte[] { gRed, gOrange, gYellow, gMagenta });
-	private final Dress east = new Dress(tuffBrick, tuff, prismBrick, roof, pale, darkPrism, tuff, prismStair, prismSlab, sea, blue, sky, new byte[] { gBlue, gSky, gCyan, gWhite });
+	private final Dress east = new Dress(tuffBrick, tuff, prismBrick, slateBlue, pale, darkPrism, tuff, prismStair, prismSlab, sea, blue, sky, new byte[] { gBlue, gSky, gCyan, gWhite });
 	private final Dress middle = new Dress(brick, cracked, paleBrick, brick, calcite, andesite, slate, brickStair, brickSlab, pearl, purple, gold,
 		new byte[] { gPurple, gYellow, gCyan, gLime });
 
@@ -1618,9 +1619,6 @@ public final class CathedralPlan extends ArenaCanvas {
 	private void chandeliers() {
 		for (int v = -1; v <= 1; v += 2) {
 			wheel(0, v * 30, 21);
-			if (v < 0) {
-				wheel(0, -52, 28);
-			}
 			for (int u : new int[] { 30, 54, 78 }) {
 				turn(v);
 				wheel(u, 0, u == 78 ? 24 : 21);

@@ -199,7 +199,7 @@ final class SpellLab {
 		{"y_loge_dedans", 6, 102, -94, 0, 101, -73}, {"ya_loge_fond", 6, 102, -75, -2, 102, -99}, {"yb_depuis_loge", 0, 101, -76, 0, 76, 40}, {"z_descente", 7, 67, 23, 0, 58, 38},
 		{"za_sacristie", 70, 67, -20, 79, 67, 22}, {"zb_terrasse", 30, 90, 40, 54, 104, 54}, {"zc_puits_sud", 36, 78, 36, 43, 66, 43}, {"zd_colimacon", 40, 69, 20, 30, 72, 30},
 		{"ze_nord_ouest", -120, 100, -90, 0, 85, 0}, {"zf_tour", 100, 84, 96, 54, 100, 54}, {"zg_grand_escalier", 50, 67, 4, 70, 82, 0}, {"zh_camp_lateral", 78, 78, 40, 70, 78, 26},
-		{"zi_voile", 34, 67, -54, 30, 67, -64}, {"zj_nef_large", -15, 82, 38, 6, 74, -30}, {"zk_sortie_camp", 66, 78, 0, 20, 74, 0}, {"zl_vitraux_bas", 4, 67, 50, 0, 69, 64}}, "forge", new Object[][] {
+		{"zi_voile", 34, 67, -54, 30, 67, -64}, {"zj_nef_large", -15, 82, 38, 6, 74, -30}, {"zk_sortie_camp", 66, 78, 0, 20, 74, 0}, {"zm_orgue", 0, 72, -24, 0, 86, -60}, {"zn_haut_nef", -7, 88, 27, 6, 72, -16}, {"zo_haut_transept", 18, 90, 8, -40, 74, -4}, {"zp_haut_croisee", 0, 93, 9, 0, 74, -40}, {"zq_haut_est", -18, 90, 8, 40, 74, -4}, {"zl_vitraux_bas", 4, 67, 50, 0, 69, 64}}, "forge", new Object[][] {
 		{"a_camp_ouest", -90, 74, 14, -60, 68, 0}, {"b_camp_est", 90, 74, 14, 60, 68, 0}, {"c_chaussee", -58, 70, 0, 0, 68, 0}, {"d_scene", -22, 67, 6, 20, 68, -8},
 		{"e_scene_haut", 0, 90, 34, 0, 64, 0}, {"f_fourneau", 6, 70, -36, 0, 74, -60}, {"g_viaduc", 30, 74, -40, 64, 70, -47}, {"h_reserve", 57, 70, -47, 70, 69, -47},
 		{"i_moules_est", 32, 64, -22, 44, 60, -36}, {"j_moules_ouest", -32, 64, -22, -44, 60, -36}, {"k_anneau", -30, 55, 8, -16, 54, 22}, {"l_chambre", -13, 54, 3, 6, 53, -4},
