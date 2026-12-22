@@ -310,7 +310,7 @@ public final class BattlefieldPlan extends ArenaCanvas {
 	/** Ronds plats : { u, z, rayon }. */
 	private static final double[][] CALM = { { 0, 0, 30 }, { 52, 0, 10 }, { 34, -36, 7 }, { 0, 44, 12 }, { 34, 51, 7 }, { 47, 47, 6 }, { 55, 53, 7 } };
 	/** Cratères vitrifiés : { u, z, rayon, creux }. */
-	private static final double[][] CRATERS = { { 36, 10, 6.5, 3 }, { 41, -7, 4.6, 2 }, { 58, 12, 3.6, 2 }, { 27, -21, 4, 2 }, { 97, 12, 9, 5 }, { 74, 80, 8, 4 } };
+	private static final double[][] CRATERS = { { 36, 10, 6.5, 3 }, { 41, -7, 4.6, 2 }, { 58, 12, 3.6, 2 }, { 27, -21, 4, 2 } };
 	/** Le ruisseau de cendre. */
 	private static final double[][] BROOK = { { 92, 26 }, { 72, 40 }, { 61, 34 }, { 48, 38 }, { 36, 35 }, { 26, 41 }, { 18, 50 }, { 17, 58 }, { 22, 76 } };
 	private static final double BED = 2.4;
@@ -366,8 +366,7 @@ public final class BattlefieldPlan extends ArenaCanvas {
 		for (double[] c : CRATERS) {
 			double r = Math.hypot(u - c[0], z - c[1]) / c[2];
 			if (r < 1) {
-				double base = outside(c[0], c[1]) > 0 ? 7 : 0;
-				h = Math.min(h, base - c[3] * (1 - r * r) - 0.2);
+				h = Math.min(h, -c[3] * (1 - r * r) - 0.2);
 			} else if (r < 1.4 && brook > 5) {
 				h = Math.max(h, 1.1 * (1.4 - r) / 0.4 * noise(u, z, 3, 25) * 1.8);
 			}
@@ -421,8 +420,8 @@ public final class BattlefieldPlan extends ArenaCanvas {
 		double e = outside(x, z);
 		for (double[] c : CRATERS) { // du verre noir, encore chaud au fond
 			double r = Math.hypot(u - c[0], z - c[1]) / c[2] + (speck(x, 31, z) - 0.5) * 0.24;
-			if (r < 1.25) {
-				return r < 0.3 ? dress.glow : r < 0.62 ? obsidian : r < 0.85 ? basalt : r < 1.05 ? black : ashDark;
+			if (r < 1.12) {
+				return r < 0.34 ? dress.glow : r < 0.6 ? obsidian : r < 0.84 ? speck(x, 37, z) < 0.25 ? tuffSmooth : basalt : r < 1 ? speck(x, 37, z) < 0.5 ? black : dress.earth2 : ashDark;
 			}
 		}
 		double[] b = along(BROOK, u, z);
@@ -441,10 +440,10 @@ public final class BattlefieldPlan extends ArenaCanvas {
 			return r < 0.3 ? cobble : r < 0.45 ? brick : r < 0.55 ? cobbleMoss : r < 0.8 ? mud : coarse;
 		}
 		boolean camp = u > 60 && Math.abs(z) < 36 && e < 0;
-		if (n > (camp ? 0.72 : 0.56)) {
+		if (n > (camp ? 0.66 : 0.52)) {
 			return n > 0.9 && x > 0 ? paleMoss : moss;
 		}
-		if (n > 0.5) {
+		if (n > 0.47) {
 			return podzol;
 		}
 		double tint = noise(x, z, 6, 30) + (speck(x, 30, z) - 0.5) * 0.2;
@@ -698,7 +697,7 @@ public final class BattlefieldPlan extends ArenaCanvas {
 						}
 						boolean edge = rib == 0 || rib == 2;
 						boolean keel = u <= 1 && h > high - 2.6;
-						set(x, h, z, keel ? u == 0 ? gold : dress.trim : edge && h < 9 ? dress.trim : gap && h < 9 ? tuffCarved : plate(x, h, z));
+						set(x, h, z, keel ? u == 0 ? iron : tuffCarved : edge && h < 9 ? dress.trim : gap && h < 9 ? tuffCarved : plate(x, h, z));
 					}
 				}
 			}
@@ -794,7 +793,7 @@ public final class BattlefieldPlan extends ArenaCanvas {
 				} else if (r > 12.4 && r < 14) {
 					b = n > 0.72 ? mossy : calcite;
 				} else if (ray < 0.7 && r < 21.6) {
-					b = missing ? obsidian : r > 14 && r < 15.6 ? gold : n > 0.7 ? tuffBrick : calcite;
+					b = missing ? obsidian : r > 14 && r < 15.6 ? gold : n > 0.7 ? tuffBrick : diorite;
 				} else if (n > 0.78) {
 					b = moss;
 				} else if (n > 0.68) {
@@ -890,13 +889,13 @@ public final class BattlefieldPlan extends ArenaCanvas {
 	/** Un trébuchet brisé : ses deux chevalets, le bras rompu dans l'herbe, le contrepoids éventré. */
 	private void trebuchet() {
 		for (int z : new int[] { -15, -11 }) {
-			beam(39, 0, z, 42, 7, z, 0, charred);
-			beam(46, 0, z, 42, 7, z, 0, charred);
+			beam(39, 0, z, 42, 7, z, 0, bare);
+			beam(46, 0, z, 42, 7, z, 0, bare);
 			beam(38, 0, z, 47, 0, z, 0, dress.beam);
 			put(41, 3, z, dress.trim);
 			put(43, 3, z, dress.trim);
 		}
-		fill(42, 7, -16, 42, 7, -10, charred);
+		fill(42, 7, -16, 42, 7, -10, bare);
 		beam(42, 6, -13, 45, 1, -13, 0.6, dress.beam);
 		fill(45, 0, -14, 47, 2, -12, (x, h, z) -> h == 2 && speck(x, h, z) < 0.5 ? AIR : Math.abs(x) == 46 ? cobble : plank);
 		beam(41, 7, -13, 35, 10, -13, 0, dress.beam); // le moignon du bras, puis l'autre moitié par terre
@@ -919,16 +918,16 @@ public final class BattlefieldPlan extends ArenaCanvas {
 			for (int u = u0; u <= u1; u++) {
 				boolean rim = u == u0 || u == u1;
 				boolean rib = Math.floorMod(z, 5) == 0;
-				put(u, f - 1, z, rim || rib ? dress.beam : speck(u, 71, z) < 0.1 && z > -44 ? plankSlab : dress.plank);
+				put(u, f - 1, z, rim || rib ? bare : speck(u, 71, z) < 0.1 && z > -44 ? plankSlab : dress.plank);
 				if (z < -44 && f >= 12) {
 					continue;
 				}
 				for (int h = f; h <= f + 4; h++) {
 					byte b = AIR;
 					if (h == f + 4) {
-						b = rib || rim ? dress.beam : speck(u, 72, z) < 0.62 - (z + 45) * 0.02 ? plank : AIR;
+						b = rib ? dress.beam : rim ? bare : speck(u / 2, 72, z / 2) < 0.7 - (z + 45) * 0.02 ? Math.floorMod(z, 5) == 2 ? dress.cloth2 : dress.cloth : AIR;
 					} else if (rim) {
-						b = rib ? dress.beam : h == f || speck(u, h, z) < 0.45 ? dress.plank : AIR;
+						b = rib ? dress.beam : h == f ? dress.plank : h == f + 3 || speck(u, h, z) < 0.35 ? dress.cloth : AIR;
 					}
 					put(u, h, z, b);
 				}
@@ -998,9 +997,10 @@ public final class BattlefieldPlan extends ArenaCanvas {
 		}
 		for (int h = 0; h <= 7; h++) { // la fente
 			for (int z = cz - 2; z <= cz + 2; z++) {
-				int u = cu + (h > 4 ? h % 2 : 0);
-				if (h < 6 && see(u, h, z) != AIR) {
-					put(u, h, z, dress.glow);
+				for (int u = cu - 1; u <= cu + 1; u++) {
+					if (h < 7 && see(u, h, z) != AIR && speck(u, h, z) < (u == cu ? 1 : 0.4)) {
+						put(u, h, z, speck(u, h + 50, z) < 0.3 ? dress.flame : dress.glow);
+					}
 				}
 			}
 		}
@@ -1028,7 +1028,7 @@ public final class BattlefieldPlan extends ArenaCanvas {
 						continue;
 					}
 					int h = land(u, z);
-					if (see(u, h, z) != AIR || !full[see(u, h - 1, z)] || see(u, h + 5, z) != AIR || see(u, h + 1, z) != AIR) {
+					if (h < 0 || see(u, h, z) != AIR || !full[see(u, h - 1, z)] || see(u, h + 5, z) != AIR || see(u, h + 1, z) != AIR) {
 						continue;
 					}
 					double r = speck(u, 75, z);
@@ -1143,15 +1143,17 @@ public final class BattlefieldPlan extends ArenaCanvas {
 				if (rim && see(u, 11, z + d) == AIR) {
 					put(u, 11, z + d, u == 60 ? sack : fence);
 				}
-				int roof = 15 + Math.min(Math.min(u - 59, 66 - u), 3 - Math.abs(d));
-				put(u, roof, z + d, (u + d & 1) == 0 ? dress.cloth : dress.cloth2);
+				int roof = 14 + Math.min(Math.min(u - 59, 66 - u), 3 - Math.abs(d));
+				put(u, roof, z + d, d == 0 ? dress.cloth2 : dress.cloth);
 				if (rim) {
-					put(u, 14, z + d, dress.beam);
+					put(u, 14, z + d, d == 0 || u == 62 || u == 63 ? bare : dress.beam);
 				}
 			}
 		}
-		put(62, 18, z, dress.beam);
-		put(63, 18, z, dress.beam);
+		fill(62, 17, z, 63, 17, z, dress.trim);
+		for (int d = -2; d <= 2; d++) { // une bannière sur la face
+			fill(59, 9 - (d == 0 ? 3 : Math.abs(d) == 1 ? 2 : 1), z + d, 59, 10, z + d, Math.abs(d) == 2 ? dress.cloth2 : dress.cloth);
+		}
 		int s = z > 0 ? 1 : -1; // l'échelle, du chemin de ronde à la plate-forme
 		fill(64, 5, z - s, 64, 10, z - s, dress.beam);
 		fill(63, 5, z - s, 63, 10, z - s, ladder[side > 0 ? EAST : WEST]);
@@ -1337,7 +1339,7 @@ public final class BattlefieldPlan extends ArenaCanvas {
 		}
 		for (int u = 5; u <= 57; u++) { // sacs et gabions sur le bord
 			for (int z = 17; z <= 37; z++) {
-				if (Math.floorMod(u / 3 + z / 4, 3) == 0 || Math.hypot(u, z) < 27) {
+				if (noise(u, z, 9, 96) < 0.5 || Math.hypot(u, z) < 27) {
 					continue;
 				}
 				int h = land(u, z);
@@ -1349,7 +1351,7 @@ public final class BattlefieldPlan extends ArenaCanvas {
 					lip |= see(u + (k == 0 ? 1 : k == 1 ? -1 : 0), -1, z + (k == 2 ? 1 : k == 3 ? -1 : 0)) == AIR;
 				}
 				if (lip) {
-					put(u, h, z, speck(u / 2, 94, z / 2) < 0.4 ? gabion : speck(u, 95, z) < 0.3 ? sackSlab : sack);
+					put(u, h, z, speck(u / 2, 94, z / 2) < 0.3 ? gabion : speck(u, 95, z) < 0.25 ? sackSlab : sack);
 				}
 			}
 		}
@@ -1550,18 +1552,16 @@ public final class BattlefieldPlan extends ArenaCanvas {
 		int ah = 14;
 		beam(cu, ah, cz - 4, cu, ah, az, 0, dress.beam);
 		put(cu, ah, az, dress.trim);
+		int[][] turn = { { 0, 1 }, { 1, 0 }, { 0, -1 }, { -1, 0 } };
 		for (int arm = 0; arm < 4; arm++) {
-			double a = Math.toRadians(45 + arm * 90 + 12);
-			int length = side > 0 && arm == 2 ? 4 : side > 0 && arm == 3 ? 7 : 11;
+			int du = turn[arm][0];
+			int dh = turn[arm][1];
+			int length = side > 0 && arm == 1 ? 4 : side > 0 && arm == 0 ? 7 : 10;
 			for (int i = 1; i <= length; i++) {
-				int u = (int) Math.round(cu + Math.cos(a) * i);
-				int h = (int) Math.round(ah + Math.sin(a) * i);
-				put(u, h, az, dress.beam);
-				for (int w = 1; w <= 2; w++) {
-					int uu = (int) Math.round(cu + Math.cos(a) * i - Math.sin(a) * w);
-					int hh = (int) Math.round(ah + Math.sin(a) * i + Math.cos(a) * w);
-					if (i > 2 && see(uu, hh, az) == AIR && speck(i, arm, w + 122) < (side > 0 ? 0.45 : 0.8)) {
-						put(uu, hh, az, i % 4 == 3 ? dress.beam : w == 2 && i % 2 == 0 ? dress.cloth2 : sail);
+				put(cu + du * i, ah + dh * i, az, dress.beam);
+				for (int w = 1; w <= 3 && i > 2; w++) { // la voile, d'un seul côté, trouée à l'est
+					if (speck(i, arm, w + 122) < (side > 0 ? 0.55 : 0.9)) {
+						put(cu + du * i + dh * w, ah + dh * i - du * w, az, i % 4 == 2 ? bare : w == 3 ? dress.cloth2 : sail);
 					}
 				}
 			}
@@ -1720,7 +1720,7 @@ public final class BattlefieldPlan extends ArenaCanvas {
 					boolean band = Math.abs(h - (f - 3)) <= 0 || h == 13;
 					if (d > 1) {
 						if (brow || nose || band && d < 1.05) {
-							set(x, h, z, nose ? u == 0 ? gold : dress.trim : brow && h == f + 7 ? gold : dress.trim);
+							set(x, h, z, nose ? u == 0 ? iron : tuffCarved : brow && h == f + 7 ? iron : dress.trim);
 						}
 						continue;
 					}
@@ -1770,14 +1770,16 @@ public final class BattlefieldPlan extends ArenaCanvas {
 						continue;
 					}
 					if (h > root || air(x, h, z)) {
-						set(x, h, z, h <= root ? dress.trim : u == 0 ? gold : u == 1 ? (h + z) % 4 == 0 ? dress.cloth2 : dress.cloth : AIR);
+						set(x, h, z, h <= root ? dress.trim : u == 0 ? slate : u == 1 ? dress.cloth : AIR);
 					}
 				}
 			}
 		}
 		for (int s = -1; s <= 1; s += 2) {
 			turn(s);
-			fill(0, f, -72, 11, f, -72, (x, h, z) -> Math.abs(x) % 4 == 0 ? AIR : step(plankStair, SOUTH)); // un banc devant la baie
+			for (int u = 3; u <= 10; u++) { // des bancs tournés vers la baie
+				put(u, f, -77, u == 6 || u == 7 ? AIR : step(plankStair, NORTH));
+			}
 			for (int z : new int[] { -93, -78 }) { // piliers, lampes, étendards
 				int u = z == -93 ? 11 : 14;
 				fill(u, f, z, u, f + 8, z, dress.beam);

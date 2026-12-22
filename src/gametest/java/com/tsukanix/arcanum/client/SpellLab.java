@@ -199,7 +199,17 @@ final class SpellLab {
 	}
 
 	/** Points de vue propres à une carte : nom, puis x, y, z de l'œil et x, y, z regardés. */
-	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("bridge", new Object[][] {
+	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("battlefield", new Object[][] {
+		{"a_camp_ouest", -66, 70, 14, -84, 66, -6}, {"b_camp_est", 66, 70, 14, 84, 66, -6}, {"c_tente_ouest", -70, 66, -12, -78, 68, -26}, {"d_porte_est", 55, 66, 2, 66, 69, 0}, {"e_porte_ouest",
+		-55, 66, 2, -66, 69, 0}, {"f_place", -16, 67, 16, 6, 72, -40}, {"g_place_sud", 4, 68, -18, 0, 71, 40}, {"h_place_haut", 0, 100, 34, 0, 64, -6}, {"i_menhirs", 24, 66, 6, 34, 66, -24},
+		{"j_front_ouest", -42, 67, 5, -56, 66, -3}, {"k_front_est", 42, 68, -4, 56, 66, 3}, {"l_banniere", 38, 68, -24, 40, 70, -46}, {"m_sous_vague", 30, 66, -47, 48, 68, -48}, {"n_crete", 55, 79,
+		-52, 24, 78, -52}, {"o_tour_siege", 56, 72, -20, 44, 70, -38}, {"p_tour_dedans", 45, 66, -24, 45, 74, -42}, {"q_cuirasse", 0, 67, -27, 0, 71, -50}, {"r_cuirasse_dedans", 0, 66, -36, 3, 70,
+		-54}, {"s_cotes", 12, 66, -46, -8, 69, -46}, {"t_colosse", 26, 84, -22, -2, 74, -54}, {"u_main", 12, 68, -24, 21, 67, -30}, {"v_glace", 50, 68, -20, 58, 71, -31}, {"w_arbre", -38, 69, -8,
+		-31, 72, -19}, {"x_entaille", 27, 65, -10, 50, 60, -19}, {"y_cratere", 30, 68, 6, 37, 62, 11}, {"z_trebuchet", 30, 68, -6, 43, 68, -14}, {"za_tranchee_ouest", -50, 61.7, 25, -37, 61.5, 26},
+		{"zb_tranchee_est", 28, 61.7, 24, 42, 61.5, 24}, {"zc_boyau", 41, 61.5, 22, 37, 62, 13}, {"zd_carrefour", 9, 64, 32, -6, 65, 33}, {"ze_ruisseau", 64, 63, 34, 40, 64, 37}, {"zf_pont", 52, 67,
+		33, 42, 64, 40}, {"zg_village_ouest", -24, 70, 44, -48, 67, 54}, {"zh_village_est", 62, 72, 40, 40, 66, 54}, {"zi_moulin", -46, 71, 34, -57, 76, 50}, {"zj_maison", 34, 66, 46, 33, 67, 54},
+		{"zk_chapelle", 0, 66, 30, 0, 71, 44}, {"zl_nef", 5, 66, 39, -3, 69, 55}, {"zm_crypte", 4, 57.7, 40, -3, 57, 48}, {"zn_epee", 8, 80, 40, 0, 86, 84}, {"zo_casque", 0, 84, -34, 0, 90, -86},
+		{"zp_ensemble", -58, 96, 44, 4, 68, -20}, {"zq_ensemble_est", 60, 94, 46, -4, 68, -20}, {"zr_loge", 9, 92, -90, -4, 91, -72}, {"zs_loge_fond", -6, 92, -75, 5, 91, -95}, {"zt_depuis_loge", 0, 91.6, -72, 0, 64, 6}, {"zu_tours_est", 44, 74, 14, 62, 74, 0}, {"zu_loin_ouest", -70, 86, 0, -104, 80, -6}, {"zv_dessus", 0, 200, 1, 0, 64, 0}, {"zw_berge", 30, 67, 34, 20, 66, 48}, {"zx_rempart", 63, 71, 28, 63, 70, 0}}, "bridge", new Object[][] {
 		{"a_camp_ouest", -62, 68, 9, -84, 71, -4}, {"b_camp_est", 62, 68, 9, 84, 71, -4}, {"c_porte_ouest", -34, 67, -4, -50, 72, 2}, {"d_porte_est", 34, 67, -4, 50, 72, 2},
 		{"e_tablier", 27, 66, -3, -30, 68, 2}, {"f_breche", 37, 66, -1, 26, 63, 3}, {"g_place", -13, 67, 14, 8, 76, -40}, {"h_place_sud", 8, 67, -14, -8, 69, 26},
 		{"i_place_haut", 0, 96, 30, 0, 66, -12}, {"j_arcade", 16, 65.7, 20, -4, 67, 25.5}, {"k_echoppes", 30, 65.7, 5, 36, 66, 13}, {"l_corniche", 28, 75, 12, 4, 74, 28},

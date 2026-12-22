@@ -38,20 +38,20 @@
         "translate": "block.minecraft.bed.no_sleep"
       }
     },
-    "minecraft:visual/ambient_light_color": "#5a4844",
+    "minecraft:visual/ambient_light_color": "#5a4e54",
     "minecraft:visual/cloud_color": "#ccffffff",
     "minecraft:visual/cloud_height": 192.33,
-    "minecraft:visual/fog_color": "#6a4038",
+    "minecraft:visual/fog_color": "#e9bd97",
     "minecraft:visual/has_sky_occluder": true,
-    "minecraft:visual/sky_color": "#5a2a24",
-    "minecraft:visual/fog_start_distance": 60.0,
-    "minecraft:visual/fog_end_distance": 240.0,
+    "minecraft:visual/sky_color": "#6f86d8",
+    "minecraft:visual/fog_start_distance": 70.0,
+    "minecraft:visual/fog_end_distance": 360.0,
     "minecraft:visual/ambient_particles": [
       {
         "particle": {
-          "type": "minecraft:ash"
+          "type": "minecraft:white_ash"
         },
-        "probability": 0.01
+        "probability": 0.004
       }
     ]
   },
