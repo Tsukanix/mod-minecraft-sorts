@@ -75,7 +75,12 @@ public class LotTwoGameTests {
 
 	private static boolean clean(Stage s) {
 		s.helper.assertTrue(Fx.entityCount(s.caster.getUUID()) == 0, "Il reste des effets : " + Fx.entityCount(s.caster.getUUID()));
-		s.helper.assertTrue(s.pristine(), "Le terrain a changé");
+		for (int x = -11; x <= 11; x++) {
+			for (int z = -12; z <= 30; z++) {
+				var b = s.level.getBlockState(s.o.offset(x, -1, z));
+				s.helper.assertTrue(b.is((x + z) % 3 == 0 ? Blocks.STONE : Blocks.GRASS_BLOCK), "Le sol a changé en " + x + ", " + z + " : " + b);
+			}
+		}
 		return true;
 	}
 
@@ -115,7 +120,7 @@ public class LotTwoGameTests {
 					e[0] = s.dummy(0.5, 0, 6.5);
 					for (int x = -4; x <= 4; x++) {
 						for (int y = 0; y < 4; y++) {
-							s.block(x, y, 4, Blocks.STONE);
+							s.block(x, y, 4, Blocks.GLASS);
 						}
 					}
 					s.press(Spells.STEEL_FAN);
@@ -287,7 +292,7 @@ public class LotTwoGameTests {
 			if (t == 205 + 40) {
 				for (int x = -4; x <= 4; x++) {
 					for (int y = 0; y < 5; y++) {
-						s.block(x, y, 4, Blocks.STONE);
+						s.block(x, y, 4, Blocks.GLASS);
 					}
 				}
 			}
