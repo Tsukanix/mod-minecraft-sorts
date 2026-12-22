@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:runic_grapple_staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

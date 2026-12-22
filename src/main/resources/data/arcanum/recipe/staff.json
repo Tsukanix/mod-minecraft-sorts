@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

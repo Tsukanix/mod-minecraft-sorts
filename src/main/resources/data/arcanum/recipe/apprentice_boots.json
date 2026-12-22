@@ -11,5 +11,6 @@
   ],
   "result": {
     "id": "arcanum:apprentice_boots"
-  }
+  },
+  "show_notification": false
 }

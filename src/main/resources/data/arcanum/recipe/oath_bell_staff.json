@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:oath_bell_staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

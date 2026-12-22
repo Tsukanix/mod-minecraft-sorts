@@ -1230,5 +1230,8 @@
   "npc.arcanum.anselme.page": "Celle qui dit d'où viennent les quatorze grands gestes. Les onze élèves l'ont tous lue. Aucun n'a voulu m'en parler.",
   "npc.arcanum.ysaure.hello": "On se connaît ?\n\n... Oui. Je crois que oui. Tu as prononcé mon nom, là-bas, dans la cendre.",
   "npc.arcanum.ysaure.after.ask": "Que vas-tu faire, maintenant ?",
-  "npc.arcanum.ysaure.after": "Rien. C'est merveilleux, tu sais, rien. J'habite près du pont. Garde mes quatorze souvenirs : ils aiment sortir.\n\nEt quand tu seras fatigué, pose ton bâton contre un mur et viens boire quelque chose."
+  "npc.arcanum.ysaure.after": "Rien. C'est merveilleux, tu sais, rien. J'habite près du pont. Garde mes quatorze souvenirs : ils aiment sortir.\n\nEt quand tu seras fatigué, pose ton bâton contre un mur et viens boire quelque chose.",
+  "npc.arcanum.maud.tag": "Maud Orsel",
+  "npc.arcanum.tibalt.tag": "Tibalt le Sourd",
+  "npc.arcanum.anselme.tag": "Anselme Kerr"
 }

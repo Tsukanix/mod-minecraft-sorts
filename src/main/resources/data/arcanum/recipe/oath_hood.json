@@ -12,5 +12,6 @@
   ],
   "result": {
     "id": "arcanum:oath_hood"
-  }
+  },
+  "show_notification": false
 }

@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:mana_bulwark_staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

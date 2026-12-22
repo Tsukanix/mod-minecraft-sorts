@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:void_maw_staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

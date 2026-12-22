@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:twin_gates_staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

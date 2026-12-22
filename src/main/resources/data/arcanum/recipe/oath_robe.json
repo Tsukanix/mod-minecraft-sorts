@@ -13,5 +13,6 @@
   ],
   "result": {
     "id": "arcanum:oath_robe"
-  }
+  },
+  "show_notification": false
 }

@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:scarlet_shot_staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

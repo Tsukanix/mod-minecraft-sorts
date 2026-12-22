@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:snare_rune_staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

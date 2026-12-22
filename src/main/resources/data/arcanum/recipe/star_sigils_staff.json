@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:star_sigils_staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

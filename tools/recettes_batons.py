@@ -16,7 +16,7 @@ TIER_3 = dict(blade_dome=('ward', 'diamond_sword'), rift=('ink_doubles', 'echo_s
 
 def save(spell, pattern, key):
     with open(f'src/main/resources/data/arcanum/recipe/{spell}_staff.json', 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(dict(type='minecraft:crafting_shaped', category='equipment', pattern=pattern, key=key, result=dict(id=f'arcanum:{spell}_staff', count=1)), f, indent=2)
+        json.dump(dict(type='minecraft:crafting_shaped', category='equipment', pattern=pattern, key=key, result=dict(id=f'arcanum:{spell}_staff', count=1), show_notification=False), f, indent=2)
         f.write('\n')
 
 for spell, (base, theme) in TIER_2.items():

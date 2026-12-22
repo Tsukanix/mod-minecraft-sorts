@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:blade_dome_staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

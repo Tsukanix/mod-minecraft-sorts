@@ -15,5 +15,6 @@
   "result": {
     "id": "arcanum:frost_mines_staff",
     "count": 1
-  }
+  },
+  "show_notification": false
 }

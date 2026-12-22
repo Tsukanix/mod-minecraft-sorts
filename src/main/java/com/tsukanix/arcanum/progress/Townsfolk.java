@@ -194,7 +194,7 @@ public final class Townsfolk {
 			return false;
 		}
 		if (who != Who.PASSANTE) {
-			e.setCustomName(name(who, false));
+			e.setCustomName(Component.translatable("npc.arcanum." + who.id() + ".tag").withStyle(ChatFormatting.GOLD));
 			e.setCustomNameVisible(true);
 		}
 		return level.addFreshEntity(e);
@@ -292,7 +292,7 @@ public final class Townsfolk {
 			return;
 		}
 		for (ItemStack item : items) {
-			p.sendSystemMessage(Component.translatable("npc.arcanum.gift", Component.translatable("npc.arcanum." + from), item.getHoverName()).withStyle(ChatFormatting.GREEN));
+			p.sendSystemMessage(Component.translatable("npc.arcanum.gift", Component.translatable("npc.arcanum." + from + ".tag"), Component.translatable(item.getItem().getDescriptionId())).withStyle(ChatFormatting.GREEN));
 			if (!p.getInventory().add(item)) {
 				p.spawnAtLocation(p.level(), item);
 			}

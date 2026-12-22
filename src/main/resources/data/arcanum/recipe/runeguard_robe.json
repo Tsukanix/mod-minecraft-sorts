@@ -13,5 +13,6 @@
   ],
   "result": {
     "id": "arcanum:runeguard_robe"
-  }
+  },
+  "show_notification": false
 }

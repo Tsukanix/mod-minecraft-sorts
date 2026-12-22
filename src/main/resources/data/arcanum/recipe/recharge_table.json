@@ -13,5 +13,6 @@
   ],
   "result": {
     "id": "arcanum:recharge_table"
-  }
+  },
+  "show_notification": false
 }

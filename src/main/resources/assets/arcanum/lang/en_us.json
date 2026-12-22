@@ -1230,5 +1230,8 @@
   "npc.arcanum.anselme.page": "The one that says where the fourteen great gestures come from. The eleven students all read it. None of them would speak of it.",
   "npc.arcanum.ysaure.hello": "Have we met?\n\n... Yes. I think so. You spoke my name, over there, in the ash.",
   "npc.arcanum.ysaure.after.ask": "What will you do now?",
-  "npc.arcanum.ysaure.after": "Nothing. It is wonderful, you know, nothing. I live near the bridge. Keep my fourteen memories: they like going out.\n\nAnd when you are tired, lean your staff against a wall and come have a drink."
+  "npc.arcanum.ysaure.after": "Nothing. It is wonderful, you know, nothing. I live near the bridge. Keep my fourteen memories: they like going out.\n\nAnd when you are tired, lean your staff against a wall and come have a drink.",
+  "npc.arcanum.maud.tag": "Maud Orsel",
+  "npc.arcanum.tibalt.tag": "Tibalt the Deaf",
+  "npc.arcanum.anselme.tag": "Anselme Kerr"
 }

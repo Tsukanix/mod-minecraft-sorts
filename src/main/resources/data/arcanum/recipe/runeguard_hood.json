@@ -12,5 +12,6 @@
   ],
   "result": {
     "id": "arcanum:runeguard_hood"
-  }
+  },
+  "show_notification": false
 }

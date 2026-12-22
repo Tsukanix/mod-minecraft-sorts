@@ -12,5 +12,6 @@
   ],
   "result": {
     "id": "arcanum:oath_boots"
-  }
+  },
+  "show_notification": false
 }
