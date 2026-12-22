@@ -99,6 +99,11 @@ public abstract class RaidBrain {
 		return move == null ? null : move.name();
 	}
 
+	/** Part des dégâts reçue d'un coup venu de là (armure, point faible). */
+	public float taken(Vec3 from) {
+		return 1;
+	}
+
 	boolean interruptible() {
 		return move != null && move.interruptible();
 	}

@@ -149,6 +149,12 @@ public final class RaidCreature extends Monster {
 		return Component.translatable("raid.arcanum.creature." + model());
 	}
 
+	/** Change de corps en cours de combat. */
+	public void shape(String model, double scale) {
+		entityData.set(MODEL, model);
+		getAttribute(Attributes.SCALE).setBaseValue(scale);
+	}
+
 	public RaidPose gesture() {
 		return RaidPose.of(entityData.get(POSE) & 0xFF);
 	}
@@ -213,7 +219,7 @@ public final class RaidCreature extends Monster {
 			}
 			return false;
 		}
-		float real = damage * bonus;
+		float real = damage * bonus * (brain == null ? 1 : brain.taken(source.getEntity().position()));
 		SpellContext cast = Combat.casting();
 		if (boss) {
 			real = Math.min(real, health * HIT_CAP);

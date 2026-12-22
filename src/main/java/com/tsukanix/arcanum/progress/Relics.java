@@ -34,6 +34,7 @@ public final class Relics {
 	private static final Map<String, Item> BY_RAID = new LinkedHashMap<>();
 	public static Item OATH_SHARD;
 	public static Item RIBBON;
+	public static Item KEYSTONE;
 
 	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
 	private static final int RIBBON_TICKS = 400;
@@ -74,6 +75,7 @@ public final class Relics {
 	public static void registerItems() {
 		OATH_SHARD = item("oath_shard", false);
 		RIBBON = relic("colosseum", "garance_ribbon");
+		KEYSTONE = relic("citadel", "vault_nail");
 	}
 
 	public static @Nullable Item of(String raid) {

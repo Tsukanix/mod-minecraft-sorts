@@ -12,9 +12,11 @@ import net.minecraft.world.phys.Vec3;
 
 /** Une statue de combattant : épée (coupe courte), lance (longue bande) ou marteau (petit disque). Trois au plus frappent en même temps. */
 final class StatueBrain extends RaidBrain {
-	static final int SWORD = 1;
-	static final int SPEAR = 2;
+	/** Mêmes numéros que les armes du modèle. */
+	static final int SPEAR = 1;
+	static final int SWORD = 2;
 	static final int HAMMER = 3;
+	static final int BOW = 4;
 
 	private static final int MAX_ATTACKERS = 3;
 
@@ -40,7 +42,7 @@ final class StatueBrain extends RaidBrain {
 			walk(defense.target(), 0.9);
 			return;
 		}
-		double reach = weapon == SPEAR ? 7 : 3;
+		double reach = weapon == BOW ? 18 : weapon == SPEAR ? 7 : 3;
 		if (d > reach) {
 			walk(target.position(), weapon == SWORD ? 1.05 : 0.85);
 			return;
@@ -53,6 +55,7 @@ final class StatueBrain extends RaidBrain {
 		}
 		start(switch (weapon) {
 			case SPEAR -> new Move("spear", 40, this::spear);
+			case BOW -> new Move("bow", 50, this::bow);
 			case HAMMER -> new Move("hammer", 50, this::hammer);
 			default -> new Move("sword", 34, this::sword);
 		});
@@ -81,6 +84,25 @@ final class StatueBrain extends RaidBrain {
 			body.gesture(RaidPose.THRUST, 10);
 			sound(SoundEvents.TRIDENT_THROW.value(), 1, 0.8F);
 			hitLane(yaw, 8.5, 1.6, 6, 0.6);
+		}
+	}
+
+	private void bow(int t) {
+		if (t == 0) {
+			body.gesture(RaidPose.AIM, 26);
+			dangerLane(yaw, 20, 1.2, 26);
+		} else if (t == 26) {
+			body.gesture(RaidPose.SHOOT, 12);
+			sound(SoundEvents.CROSSBOW_SHOOT, 1, 0.9F);
+			Vec3 from = body.getEyePosition();
+			Vec3 to = from.add(Vec3.directionFromRotation(0, yaw).scale(20));
+			double far = raid.level().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+				net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getLocation().distanceTo(from); // un mur arrête le trait
+			for (int i = 1; i < far; i += 2) {
+				Vec3 p = from.add(Vec3.directionFromRotation(0, yaw).scale(i));
+				raid.level().sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+			}
+			hitLane(yaw, far, 1.2, 5, 0.3);
 		}
 	}
 

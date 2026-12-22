@@ -11,6 +11,11 @@ final class RaidAnimator {
 	}
 
 	static void animate(String rig, RaidModel m, RaidRenderState s) {
+		if (rig.equals("engine")) {
+			turn(m, "spin", s.walkAnimationPos * 0.6F, 0, 0);
+			turn(m, "root", s.gesture == RaidPose.STUNNED ? Mth.sin(s.gestureTime * 1.3F) * 0.06F : 0, 0, s.death > 0 ? ease(s.death / 15) * 1.2F : 0);
+			return;
+		}
 		look(m, s);
 		humanoid(m, s);
 	}

@@ -9,6 +9,7 @@ import com.tsukanix.arcanum.arena.ArenaMap;
 import com.tsukanix.arcanum.arena.ArenaMaps;
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.raid.boss.ChampionRaid;
+import com.tsukanix.arcanum.raid.boss.SiegeRaid;
 
 import org.jspecify.annotations.Nullable;
 
@@ -59,6 +60,7 @@ public final class Raids {
 		RaidReturn.init();
 		RaidCreature.init();
 		add(ChampionRaid.DEF);
+		add(SiegeRaid.DEF);
 		ServerTickEvents.END_SERVER_TICK.register(Raids::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(Raids::stopAll);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> back(handler.player)));
