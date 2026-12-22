@@ -13,6 +13,10 @@ final class RaidAnimator {
 	static void animate(String rig, RaidModel m, RaidRenderState s) {
 		if (rig.equals("engine")) {
 			turn(m, "spin", s.walkAnimationPos * 0.6F, 0, 0);
+			turn(m, "spin_b", s.walkAnimationPos * 0.6F, 0, 0);
+			float ready = s.gesture == RaidPose.SLAM_READY ? ease((float) s.gestureTime / s.gestureLength) : 0;
+			float slam = s.gesture == RaidPose.SLAM ? 1 - ease((float) s.gestureTime / s.gestureLength) : 0;
+			turn(m, "tilt", -0.45F * ready + 0.55F * slam + Mth.sin(s.walkAnimationPos * 0.8F) * 0.12F * Math.min(1, s.walkAnimationSpeed), 0, 0);
 			turn(m, "root", s.gesture == RaidPose.STUNNED ? Mth.sin(s.gestureTime * 1.3F) * 0.06F : 0, 0, s.death > 0 ? ease(s.death / 15) * 1.2F : 0);
 			return;
 		}

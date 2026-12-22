@@ -10,6 +10,7 @@ DATA = pathlib.Path("src/main/resources/data/arcanum")
 SITES = {
     "colosseum": (44, 18, ["plains", "sunflower_plains", "savanna", "meadow", "flower_forest", "forest", "birch_forest"]),
     "citadel": (40, 16, ["windswept_hills", "windswept_gravelly_hills", "windswept_forest", "stony_peaks", "meadow", "cherry_grove", "grove", "snowy_slopes", "old_growth_spruce_taiga", "taiga"]),
+    "forge": (42, 17, ["badlands", "eroded_badlands", "wooded_badlands", "savanna_plateau", "windswept_savanna", "savanna", "desert", "stony_shore", "stony_peaks", "windswept_hills"]),
 }
 
 

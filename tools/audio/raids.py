@@ -110,6 +110,15 @@ RAIDS = {
         boss=[dict(lead='bowed', choir=0, drums=2, pulse=.8, hits={'ram': (0, 2)}),
               dict(lead='bowed', octave=12, choir=.4, drums=2, pulse=1, hits={'ram': (0,), 'anvil': (1, 3)}),
               dict(lead='brass', choir=.8, drums=3, pulse=1, hits={'ram': (0, 2, 3)})]),
+    # Enclume, basse et chant de gorge ; le marteau tombe sur les temps.
+    'forge': dict(beat=10, seed=4300, gain=.5,
+        chords=[(31, (55, 58, 62)), (31, (55, 58, 62)), (32, (56, 60, 63)), (31, (55, 58, 62)), (36, (55, 60, 63)), (34, (53, 58, 62)), (32, (56, 60, 63)), (38, (54, 57, 62))],
+        theme=[(55, 1.5), (55, .5), (58, 1), (55, 1), (56, 1.5), (55, .5), (50, 2), (56, 1), (58, 1), (60, 2), (58, 1), (56, 1), (55, 2),
+               (60, 1.5), (60, .5), (63, 1), (60, 1), (62, 1), (58, 1), (53, 2), (56, 1), (58, 1), (60, 1), (63, 1), (62, 2), (54, 2)],
+        stages=dict(lead=None, choir=.3, drums=1, pulse=.7, hits={'anvil': (0,)}),
+        boss=[dict(lead='brass', octave=-12, choir=.5, drums=2, pulse=.7, hits={'anvil': (0, 2)}),
+              dict(lead='organ', choir=.8, drums=2, pulse=1, hits={'anvil': (0, 2, 3), 'ram': (0,)}),
+              dict(lead='brass', choir=1, drums=3, pulse=1, hits={'anvil': (0, 1, 2, 3)})]),
 }
 
 # ---------------------------------------------------------------- composition

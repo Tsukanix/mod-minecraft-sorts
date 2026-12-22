@@ -35,6 +35,7 @@ public final class Relics {
 	public static Item OATH_SHARD;
 	public static Item RIBBON;
 	public static Item KEYSTONE;
+	public static Item TONGS;
 
 	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
 	private static final int RIBBON_TICKS = 400;
@@ -78,6 +79,7 @@ public final class Relics {
 		Tomes.register();
 		RIBBON = relic("colosseum", "garance_ribbon");
 		KEYSTONE = relic("citadel", "vault_nail");
+		TONGS = relic("forge", "ildric_tongs");
 	}
 
 	public static @Nullable Item of(String raid) {
@@ -92,9 +94,24 @@ public final class Relics {
 		return out;
 	}
 
+	/** Porte-t-il cette relique, là où elle compte (partout sauf en JcJ) ? */
+	public static boolean has(ServerPlayer p, Item relic) {
+		return (!ArenaMaps.is(p.level()) || Raids.of(p) != null) && p.getInventory().hasAnyMatching(s -> s.is(relic));
+	}
+
+	/** Clou de voûte : les murs invoqués tiennent mieux. */
+	public static float wall(ServerPlayer p) {
+		return has(p, KEYSTONE) ? 1.25F : 1;
+	}
+
+	/** Pince d'Ildric : le premier coup d'un sort sur une cible gelée ou mouillée. */
+	public static float quenched(ServerPlayer p, boolean first, boolean cold) {
+		return first && cold && has(p, TONGS) ? 1.15F : 1;
+	}
+
 	/** Porte-t-il cette relique, hors JcJ, et est-elle prête ? L'utilise si oui. */
 	private static boolean use(ServerPlayer p, Item relic, int cooldown) {
-		if (ArenaMaps.is(p.level()) && Raids.of(p) == null || !p.getInventory().hasAnyMatching(s -> s.is(relic))) {
+		if (!has(p, relic)) {
 			return false;
 		}
 		ItemStack stack = new ItemStack(relic);

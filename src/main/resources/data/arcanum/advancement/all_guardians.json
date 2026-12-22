@@ -1,5 +1,5 @@
 {
-  "parent": "arcanum:raid_citadel",
+  "parent": "arcanum:raid_forge",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

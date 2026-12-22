@@ -161,6 +161,66 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** La Forge : soufflets, wagonnet, enclume, puis Ildric : un bassin refroidit son armure, la lave monte et repart, il jette son armure. */
+	@GameTest(maxTicks = 14000, environment = "arcanum:raid_8")
+	public void magma(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<Integer> phases = new HashSet<>();
+		Set<Integer> forms = new HashSet<>();
+		boolean[] lava = new boolean[2];
+		Raid[] raid = new Raid[1];
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("forge", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> raid[0] = Raids.of(a))
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				a.setHealth(a.getMaxHealth());
+				if (r.fighting() && r.stage() instanceof PointsStage points && points.next() != null) {
+					to(a, points.next());
+				} else if (r.fighting() && r.stage() instanceof EscortStage escort) {
+					to(a, escort.at().add(1.5, 0.2, 0));
+				}
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying()) {
+						continue;
+					}
+					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.MagmaBrain brain) {
+						phases.add(brain.phase());
+						forms.add(c.form());
+						to(a, c.position().add(3, 0.2, 0));
+						if (!forms.contains(2)) { // attiré dans un bassin, sans un seul coup
+							Vec3 basin = Vec3.atBottomCenterOf(com.tsukanix.arcanum.arena.ForgePlan.BASINS.getFirst());
+							c.snapTo(basin.x, basin.y, basin.z);
+							continue;
+						}
+						net.minecraft.core.BlockPos near = r.map().plan.stage().offset(5, 0, 5);
+						boolean now = r.level().getBlockState(near).is(net.minecraft.world.level.block.Blocks.LAVA);
+						lava[0] |= now;
+						lava[1] |= lava[0] && !now;
+						if (brain.phase() == 1 && !lava[1]) {
+							continue; // on attend une montée complète de la lave
+						}
+					}
+					hit(c, a, 5000);
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + " " + r.stage().progress() + ", phases " + phases + ", formes " + forms + ", lave " + lava[0] + lava[1] + ", créatures " + r.alive()
+						+ ", résultat " + r.result() + r.creatures().stream().map(c -> c.model() + " " + c.position() + " " + c.getHealth()).toList());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(phases.size() == 3 && forms.contains(1) && forms.contains(2) && forms.contains(3), "Phases " + phases + ", formes " + forms);
+				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_forge"), "Le succès du gardien");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
 	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
 	public void seal(GameTestHelper helper) {

@@ -42,9 +42,9 @@ public final class SiegeRaid {
 		return new Vec3(x + 0.5, y, z + 0.5);
 	}
 
-	private static void soldier(Raid raid, Vec3 at, int weapon) {
+	private static void soldier(Raid raid, String model, Vec3 at, int weapon) {
 		var random = raid.level().getRandom();
-		RaidCreature c = raid.spawn("defender", at.add(random.nextDouble() * 2 - 1, 0, random.nextDouble() * 2 - 1), weapon == StatueBrain.HAMMER ? 65 : 34, false, 1,
+		RaidCreature c = raid.spawn(model, at.add(random.nextDouble() * 2 - 1, 0, random.nextDouble() * 2 - 1), weapon == StatueBrain.HAMMER ? 65 : 34, false, 1,
 			(body, r) -> new StatueBrain(body, r, weapon));
 		if (c != null) {
 			c.form(weapon);
@@ -54,14 +54,19 @@ public final class SiegeRaid {
 	static void archers(Raid raid, int wave) {
 		int n = Math.min(14, 3 + wave + raid.players().size());
 		for (int i = 0; i < n; i++) {
-			soldier(raid, raid.spawnPoint(), i % 3 == 0 ? StatueBrain.SWORD : StatueBrain.BOW);
+			soldier(raid, "defender", raid.spawnPoint(), i % 3 == 0 ? StatueBrain.SWORD : StatueBrain.BOW);
 		}
 	}
 
 	static void wave(Raid raid, int wave) {
+		wave(raid, wave, "defender");
+	}
+
+	/** Une vague de soldats de ce modèle : épées, lances, arbalètes et quelques marteaux. */
+	static void wave(Raid raid, int wave, String model) {
 		int n = Math.min(24, 4 + wave + raid.players().size() * 2);
 		for (int i = 0; i < n; i++) {
-			soldier(raid, raid.spawnPoint(), i % 7 == 6 ? StatueBrain.HAMMER : i % 4 == 3 ? StatueBrain.BOW : i % 4 == 2 ? StatueBrain.SPEAR : StatueBrain.SWORD);
+			soldier(raid, model, raid.spawnPoint(), i % 7 == 6 ? StatueBrain.HAMMER : i % 4 == 3 ? StatueBrain.BOW : i % 4 == 2 ? StatueBrain.SPEAR : StatueBrain.SWORD);
 		}
 	}
 

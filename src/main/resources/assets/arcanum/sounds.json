@@ -23,6 +23,26 @@
     "subtitle": "subtitles.arcanum.music.raid.colosseum",
     "sounds": [{ "name": "arcanum:music/raid_colosseum_end", "stream": true }]
   },
+  "music.raid.forge.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.forge",
+    "sounds": [{ "name": "arcanum:music/raid_forge_stages", "stream": true }]
+  },
+  "music.raid.forge.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.forge",
+    "sounds": [{ "name": "arcanum:music/raid_forge_boss_1", "stream": true }]
+  },
+  "music.raid.forge.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.forge",
+    "sounds": [{ "name": "arcanum:music/raid_forge_boss_2", "stream": true }]
+  },
+  "music.raid.forge.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.forge",
+    "sounds": [{ "name": "arcanum:music/raid_forge_boss_3", "stream": true }]
+  },
+  "music.raid.forge.end": {
+    "subtitle": "subtitles.arcanum.music.raid.forge",
+    "sounds": [{ "name": "arcanum:music/raid_forge_end", "stream": true }]
+  },
   "music.raid.citadel.stages": {
     "subtitle": "subtitles.arcanum.music.raid.citadel",
     "sounds": [{ "name": "arcanum:music/raid_citadel_stages", "stream": true }]

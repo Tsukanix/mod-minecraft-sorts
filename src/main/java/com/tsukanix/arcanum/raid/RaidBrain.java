@@ -1,8 +1,12 @@
 package com.tsukanix.arcanum.raid;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 import com.tsukanix.arcanum.combat.Danger;
+import com.tsukanix.arcanum.combat.Element;
 
 import org.jspecify.annotations.Nullable;
 
@@ -33,6 +37,10 @@ public abstract class RaidBrain {
 	protected int rest;
 	protected int age;
 	private int stunned;
+	private final List<Later> later = new ArrayList<>();
+
+	private record Later(int when, Runnable act) {
+	}
 
 	protected RaidBrain(RaidCreature body, Raid raid) {
 		this.body = body;
@@ -42,6 +50,11 @@ public abstract class RaidBrain {
 
 	final void step() {
 		age++;
+		for (int i = later.size() - 1; i >= 0; i--) {
+			if (age >= later.get(i).when) {
+				later.remove(i).act.run();
+			}
+		}
 		if (stunned > 0) {
 			body.getNavigation().stop();
 			if (--stunned == 0) {
@@ -109,6 +122,14 @@ public abstract class RaidBrain {
 		return 1;
 	}
 
+	/** Un sort de cet élément vient de la toucher, même si l'armure arrête presque tout. */
+	protected void struck(Element element) {
+	}
+
+	/** La créature disparaît (vaincue, étape recommencée ou raid arrêté) : rendre ce qu'elle a posé. */
+	protected void gone() {
+	}
+
 	boolean interruptible() {
 		return move != null && move.interruptible();
 	}
@@ -150,6 +171,20 @@ public abstract class RaidBrain {
 
 	protected static double flat(Vec3 a, Vec3 b) {
 		return Math.hypot(a.x - b.x, a.z - b.z);
+	}
+
+	/** Fait quelque chose plus tard, même si une autre attaque commence. */
+	protected final void later(int ticks, Runnable act) {
+		later.add(new Later(age + ticks, act));
+	}
+
+	/** Quelque chose tombe ici dans {@code ticks} : zone annoncée, puis choc. {@code effect} : le bruit et la lumière du choc. */
+	protected final void drop(Vec3 at, double radius, float damage, int ticks, Consumer<Vec3> effect) {
+		dangerDisc(at, radius, ticks);
+		later(ticks, () -> {
+			effect.accept(at);
+			hitDisc(at, radius, damage, 0.8, false);
+		});
 	}
 
 	/** Direction vers un point, en degrés de Minecraft. */
