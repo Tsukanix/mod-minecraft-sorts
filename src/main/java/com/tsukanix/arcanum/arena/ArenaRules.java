@@ -29,14 +29,14 @@ public final class ArenaRules {
 	/** Ces sorts ne sont pas des attaques : ils ne lèvent pas la protection de réapparition. */
 	static final java.util.Set<String> PEACEFUL = java.util.Set.of("bloom", "mana_bulwark", "ward");
 	/** Pommes d'or par vie. */
-	static final int APPLES = 64;
+	static final int APPLES = 2;
 	/** Vie maximale (2 par cœur) ; l'armure ne la double pas. */
 	static final float HEALTH = 60;
 	/** Soin lent : après ce temps sans dégâts, un point de vie (un demi-cœur) à chaque intervalle. */
 	static final int HEAL_AFTER_TICKS = 20 * 8;
 	static final int HEAL_EVERY_TICKS = 20;
-	/** Égide : durée de la bulle (30 s hors du Colisée). */
-	static final int WARD_TICKS = 20 * 6;
+	/** Égide : durée de la bulle (60 s hors du Colisée). */
+	static final int WARD_TICKS = 20 * 12;
 	/** Stase : gel (6 s hors du Colisée). */
 	static final int STASIS_TICKS = 20 * 2;
 	/** Bourrasque : distance de projection, en blocs (100 hors du Colisée). */

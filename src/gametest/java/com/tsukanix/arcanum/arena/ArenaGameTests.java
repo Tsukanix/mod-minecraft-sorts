@@ -179,7 +179,9 @@ public class ArenaGameTests {
 			.thenExecute(() -> {
 				helper.assertTrue(a.level() == arena && Math.abs(a.getY() - ColosseumPlan.lodge().getY()) < 2, "On attend dans la loge : " + a.position());
 				helper.assertTrue(b.getMainHandItem().is(Colosseum.PVP_STAFF) && b.getInventory().countItem(Colosseum.PVP_STAFF) == 1, "Un seul bâton, en main : " + staff(b));
-				helper.assertTrue(b.getOffhandItem().isEmpty() && b.getInventory().countItem(Items.GOLDEN_APPLE) == 64, "Main gauche libre et 64 pommes d'or");
+				helper.assertTrue(b.getOffhandItem().isEmpty() && b.getInventory().countItem(Items.GOLDEN_APPLE) == 2, "Main gauche libre et 2 pommes d'or");
+				b.drop(true);
+				helper.assertTrue(b.getInventory().countItem(Colosseum.PVP_STAFF) == 1, "Le bâton jeté doit revenir");
 				// Trop de sorts, un inconnu, un doublon : seul ce qui est permis reste.
 				Colosseum.chooseSpells(b, List.of(Arcanum.id("stolen_sun"), Arcanum.id("stolen_sun"), Arcanum.id("annihilation"), Arcanum.id("singularity"), Arcanum.id("test"),
 					Arcanum.id("nothing"), Arcanum.id("ember")), false);
@@ -223,7 +225,7 @@ public class ArenaGameTests {
 			.thenExecuteAfter(65, () -> {
 				helper.assertTrue(b.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && Colosseum.isProtected(b) && b.getHealth() == 60F, "Réapparu, protégé, en pleine vie");
 				helper.assertTrue(staff(b).equals(kit[0]), "Mêmes sorts, bâton à la même place : " + kit[0] + " puis " + staff(b));
-				helper.assertTrue(b.getInventory().countItem(Items.GOLDEN_APPLE) == 64, "Pommes d'or redonnées");
+				helper.assertTrue(b.getInventory().countItem(Items.GOLDEN_APPLE) == 2, "Pommes d'or redonnées");
 				float mana = b.getAttached(ArenaKit.STASH).body().orElseThrow().mana(); // elle remontait avant l'entrée
 				helper.assertTrue(Colosseum.leave(b), "Le joueur peut sortir");
 				helper.assertTrue(Mana.get(b).current() == mana, "Mana rendue : " + mana + " puis " + Mana.get(b).current());

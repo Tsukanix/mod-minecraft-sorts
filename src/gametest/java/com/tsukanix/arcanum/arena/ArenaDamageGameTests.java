@@ -26,7 +26,7 @@ public class ArenaDamageGameTests {
 	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal");
-	private static final float[][] RANGES = { {}, { 10, 15 }, { 20, 30 }, { 35, 50 }, { 75, 90 } };
+	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
 
 	@GameTest
 	public void pvpTable(GameTestHelper helper) {
@@ -189,7 +189,7 @@ public class ArenaDamageGameTests {
 				ArenaDamage.Cast cast = Colosseum.castStarted(a, ember);
 				lost(helper, b, 4.2F, "Boule de feu à moitié", () -> Colosseum.strike(cast, a, b, ember, 5));
 				lost(helper, b, 1, "Son feu compte", () -> burn(b));
-				lost(helper, b, 3.2F, "Le reste du plafond", () -> Colosseum.strike(cast, a, b, ember, 100));
+				lost(helper, b, 7.4F, "Le reste du plafond", () -> Colosseum.strike(cast, a, b, ember, 100));
 				lost(helper, b, 0, "Plafond atteint, feu compris", () -> burn(b));
 				lost(helper, b, 0, "Plafond atteint", () -> Colosseum.strike(cast, a, b, ember, 100));
 				lost(helper, b, 8.4F, "Nouveau lancement", () -> Colosseum.strike(Colosseum.castStarted(a, ember), a, b, ember, 10));
@@ -211,9 +211,10 @@ public class ArenaDamageGameTests {
 				Wards.raise(b, 0x5CE6F0);
 			})
 			.thenExecuteAfter(110, () -> helper.assertTrue(Wards.has(b), "Égide encore là après 5,5 s"))
-			.thenExecuteAfter(15, () -> helper.assertFalse(Wards.has(b), "Égide finie après 6 s"))
-			.thenExecuteAfter(20, () -> helper.assertTrue(b.getHealth() == 30, "Pas encore de soin : " + b.getHealth()))
-			.thenExecuteAfter(100, () -> {
+			.thenExecuteAfter(35, () -> helper.assertTrue(b.getHealth() == 30, "Pas encore de soin : " + b.getHealth()))
+			.thenExecuteAfter(85, () -> helper.assertTrue(Wards.has(b), "Égide encore là après 11,5 s"))
+			.thenExecuteAfter(15, () -> {
+				helper.assertFalse(Wards.has(b), "Égide finie après 12 s");
 				helper.assertTrue(b.getHealth() > 31 && b.getHealth() < 40, "Soin lent après 8 s : " + b.getHealth());
 				helper.assertFalse(ServerLivingEntityEvents.ALLOW_DEATH.invoker().allowDeath(b, b.level().damageSources().indirectMagic(a, a), 100F), "Mort refusée");
 			})

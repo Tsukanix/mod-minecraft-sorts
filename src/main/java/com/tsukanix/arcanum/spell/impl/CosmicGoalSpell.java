@@ -62,7 +62,9 @@ public class CosmicGoalSpell extends Spell {
 	static final double MAX_RADIUS = 48;
 	/** Creux de la cuvette au centre (blocs). */
 	static final int BOWL = 10;
-	private static final float WAVE_DAMAGE = 6;
+	private static final float WAVE_DAMAGE = 9;
+	/** +50 % (demande de Tsukanix) sur le réglage {@code cosmicGoal.damage}. */
+	private static final float POWER = 1.5F;
 	/** Au Colisée : part du sort qu'enlève le but en plein centre, puis chaque onde (le total reste sous le plafond du sort). */
 	private static final float PVP_GOAL = 0.8F;
 	private static final float PVP_WAVE = 0.05F;
@@ -81,6 +83,11 @@ public class CosmicGoalSpell extends Spell {
 
 	public CosmicGoalSpell() {
 		super(Arcanum.id("cosmic_goal"));
+	}
+
+	@Override
+	public boolean combo() {
+		return true;
 	}
 
 	@Override
@@ -370,7 +377,7 @@ public class CosmicGoalSpell extends Spell {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(GOAL_RADIUS), ctx::canAffect)) {
 			double d = e.position().distanceTo(c);
 			if (d <= GOAL_RADIUS) {
-				ctx.blast(e, base * (float) (1 - 0.65 * d / GOAL_RADIUS), PVP_GOAL, d, GOAL_RADIUS);
+				ctx.blast(e, base * POWER * (float) (1 - 0.65 * d / GOAL_RADIUS), PVP_GOAL, d, GOAL_RADIUS);
 				shove(e, c, 1.5, 0.8);
 			}
 		}

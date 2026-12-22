@@ -82,7 +82,7 @@ public class RimeSpell extends Spell {
 					ParticleShapes.burst(level, SoftParticles.SNOWFLAKE, e.getBoundingBox().getCenter(), 10, 0.12);
 				}
 				if (ctx.heldTicks() % 20 == 0) {
-					ctx.damage(e, 1.0F);
+					ctx.damage(e, 1.5F);
 				}
 			}
 		}

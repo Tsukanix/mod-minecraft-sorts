@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * Dôme des lames (docs/DESIGN-SORTS.md §7.3, n° 11) — SEQUENCE. Inspiré de « Shrine ».
  * Maintenir 1 s élève un dôme rouge sombre (rayon 12) autour du lanceur. Clic gauche pendant le maintien = rythme rapide.
  * Relâcher valide : pendant 8 s, des coupes frappent tout ce qui est dans le dôme (sauf le lanceur).
+ * Il suit le lanceur ; dedans, les ennemis sont ralentis et ne peuvent plus sauter (demande de Tsukanix).
  */
 public class BladeDomeSpell extends Spell {
 	/** Mise en scène (#37) : anneaux empilés en dôme (angle depuis l'horizon, degrés). */
@@ -45,6 +46,9 @@ public class BladeDomeSpell extends Spell {
 	static final int SLOW_INTERVAL = 20;
 	static final int FAST_INTERVAL = 6;
 	static final int DURATION = 160;
+	/** Lenteur III dans le dôme. */
+	static final int SLOW = 2;
+	private static final net.minecraft.resources.Identifier NO_JUMP = Arcanum.id("blade_dome_no_jump");
 	static final float CUT_DAMAGE = 3;
 
 	public BladeDomeSpell() {
@@ -71,6 +75,8 @@ public class BladeDomeSpell extends Spell {
 		/** Rotation des couronnes d'épées (degrés). */
 		float spin;
 		int strikeIndex;
+		/** Créatures qui ne peuvent plus sauter. */
+		final java.util.Set<LivingEntity> held = new java.util.HashSet<>();
 	}
 
 	@Override
@@ -148,6 +154,9 @@ public class BladeDomeSpell extends Spell {
 			ctx.end();
 			return;
 		}
+		d.center = caster.position();
+		placeRings(d, RADIUS);
+		pin(ctx, d);
 		drawDome(level, d.center, RADIUS, 20, d.fast);
 		d.spin += d.fast ? 3.5F : 1.5F;
 		placeBlades(d, RADIUS, BLADE_SCALE);
@@ -180,6 +189,47 @@ public class BladeDomeSpell extends Spell {
 			}
 		}
 		SpellFx.sound(level, d.center, "entity.player.attack.sweep", 1.0F, d.fast ? 1.6F : 0.9F);
+	}
+
+	/** Ralentit et cloue au sol ce qui est dans le dôme ; rend le saut à ce qui en sort. */
+	private static void pin(SpellContext ctx, Dome d) {
+		java.util.Set<LivingEntity> inside = new java.util.HashSet<>(ctx.level().getEntitiesOfClass(LivingEntity.class,
+			new AABB(d.center, d.center).inflate(RADIUS), e -> ctx.canAffect(e) && e.position().distanceTo(d.center) <= RADIUS
+				&& !ManaBulwarkSpell.guarded(e)));
+		d.held.removeIf(e -> {
+			if (inside.contains(e)) {
+				return false;
+			}
+			freeJump(e);
+			return true;
+		});
+		for (LivingEntity e : inside) {
+			if (d.left % 5 == 0 || !d.held.contains(e)) {
+				e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 15, SLOW), ctx.caster());
+			}
+			var jump = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+			if (jump != null) {
+				jump.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(NO_JUMP, -1,
+					net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			}
+			d.held.add(e);
+		}
+	}
+
+	private static void freeJump(LivingEntity e) {
+		var jump = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+		if (jump != null) {
+			jump.removeModifier(NO_JUMP);
+		}
+	}
+
+	@Override
+	public void onEnd(SpellContext ctx, com.tsukanix.arcanum.spell.EndReason reason) {
+		Dome d = ctx.state();
+		if (d != null) {
+			d.held.forEach(BladeDomeSpell::freeJump);
+			d.held.clear();
+		}
 	}
 
 	/**

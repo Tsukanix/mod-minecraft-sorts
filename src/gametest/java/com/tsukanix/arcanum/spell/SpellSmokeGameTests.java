@@ -586,6 +586,10 @@ public class SpellSmokeGameTests {
 				case 80 -> helper.assertTrue(SpellCaster.use(player), "La garde du colosse est refusée");
 				case 110 -> SpellCaster.release(player, false);
 				case 120, 200 -> SpellCaster.ability(player);
+				case 220 -> player.setLastClientInput(new net.minecraft.world.entity.player.Input(false, false, false, false, true, false, false));
+				case 222 -> helper.assertFalse(player.getAbilities().flying, "Le géant ne saute pas");
+				case 230 -> player.teleportTo(player.getX(), groundY[0] + 3, player.getZ()); // la chute, que le joueur de test ne fait pas
+				case 240 -> helper.assertTrue(player.getAbilities().flying, "Le géant ne retombe pas de son saut");
 				// Vague 9 : on vole librement, mais pas plus de 6 blocs au-dessus du sol (le géant garde les pieds au sol).
 				case 5 -> groundY[0] = player.getY(); // encore au sol (le joueur de test ne bouge que par téléportation)
 				case 150 -> player.teleportTo(player.getX() + 3, player.getY() + 15, player.getZ());
@@ -656,6 +660,74 @@ public class SpellSmokeGameTests {
 		});
 	}
 
+	/** Tir écarlate à tête chercheuse : une cible à 24° de la ligne de tir est touchée. */
+	@GameTest(maxTicks = 60, environment = "arcanum:isolated")
+	public void scarletHoming(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 1.5), 0);
+		var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(7, 1, 7));
+		float life = pig.getHealth();
+		helper.assertTrue(SpellCaster.press(player, SpellRegistry.get(Arcanum.id("scarlet_shot"))), "press() refusé");
+		helper.runAfterDelay(15, () -> {
+			helper.assertTrue(pig.getHealth() < life, "L'éclat n'a pas viré vers sa cible");
+			GameTestSupport.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
+	/** Dôme des lames : ralentit, bloque le saut, suit le lanceur, et rend le saut à ce qui en sort. */
+	@GameTest(maxTicks = 120, environment = "arcanum:isolated")
+	public void bladeDomePins(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer player = GameTestSupport.player(helper);
+		var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(6.5, 1, 6.5));
+		pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+		pig.setHealth(1000);
+		var jump = net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH;
+		helper.assertTrue(SpellCaster.press(player, SpellRegistry.get(Arcanum.id("blade_dome"))), "press() refusé");
+		helper.runAfterDelay(25, () -> SpellCaster.release(player, false));
+		helper.runAfterDelay(35, () -> {
+			helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) && pig.getAttributeValue(jump) == 0, "Ni ralenti ni cloué au sol");
+			player.teleportTo(player.getX(), player.getY() + 30, player.getZ());
+		});
+		helper.runAfterDelay(40, () -> {
+			helper.assertTrue(pig.getAttributeValue(jump) > 0, "Le dôme n'a pas suivi le lanceur");
+			SpellCaster.active(player).cancel();
+			helper.runAfterDelay(2, () -> {
+				GameTestSupport.remove(helper, player);
+				helper.succeed();
+			});
+		});
+	}
+
+	/** Pilier de glace de la Lune volée : il fond après 7 s et rend le terrain. */
+	@GameTest(maxTicks = 220, environment = "arcanum:isolated")
+	public void moonPillarMelts(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 2.5), 45);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.tsukanix.arcanum.effect.ArcanumEffects.MOON_STRIDE, 100));
+		SpellCaster.ability(player);
+		helper.runAfterDelay(20, () -> helper.assertTrue(ice(helper) > 60, "Pilier trop petit : " + ice(helper)));
+		helper.runAfterDelay(140, () -> helper.assertTrue(ice(helper) > 60, "Pilier fondu trop tôt"));
+		helper.runAfterDelay(155, () -> {
+			helper.assertTrue(ice(helper) == 0, "Il reste de la glace : " + ice(helper));
+			helper.assertFalse(helper.getBlockState(new net.minecraft.core.BlockPos(4, 0, 4)).isAir(), "Le sol n'est pas rendu");
+			GameTestSupport.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
+	private static int ice(GameTestHelper helper) {
+		int n = 0;
+		for (var pos : net.minecraft.core.BlockPos.betweenClosed(-4, -2, -4, 12, 22, 12)) {
+			var state = helper.getBlockState(pos);
+			if (state.is(net.minecraft.world.level.block.Blocks.PACKED_ICE) || state.is(net.minecraft.world.level.block.Blocks.BLUE_ICE)) {
+				n++;
+			}
+		}
+		return n;
+	}
+
 	/** Demande de Tsukanix : 5 blocs en arrière et 20 de haut (élan rejoué avec la physique du joueur). */
 	@GameTest(maxTicks = MAX, environment = "arcanum:drill_jump")
 	public void titanDrillJump(GameTestHelper helper) {
@@ -718,7 +790,7 @@ public class SpellSmokeGameTests {
 				helper.assertFalse(level.getBlockState(beside).isAir(), "Sol détruit avant l'impact");
 			}
 			if (t == hit + 4) {
-				helper.assertTrue(pig.getHealth() < 930 && pig.getHealth() > 890, "Dégâts du but : " + (1000 - pig.getHealth()));
+				helper.assertTrue(pig.getHealth() < 895 && pig.getHealth() > 835, "Dégâts du but : " + (1000 - pig.getHealth()));
 				pig.snapTo(helper.absoluteVec(new Vec3(6.5, 1, 4.5)));
 			}
 			if (t == hit + 20) {

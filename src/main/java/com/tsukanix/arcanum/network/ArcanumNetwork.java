@@ -26,6 +26,15 @@ public final class ArcanumNetwork {
 		return StaffItem.isStaff(player.getMainHandItem());
 	}
 
+	/** Le sort que lancerait le bâton en main ; null sans bâton. */
+	private static Spell chosen(ServerPlayer player) {
+		if (!holdsStaff(player)) {
+			return null;
+		}
+		Spell dedicated = StaffItem.spellOf(player.getMainHandItem());
+		return dedicated != null ? dedicated : Loadout.of(player).selectedSpell();
+	}
+
 	public static void init() {
 		VersionPayload.init();
 		PayloadTypeRegistry.serverboundPlay().register(CastInputPayload.TYPE, CastInputPayload.CODEC);
@@ -43,7 +52,7 @@ public final class ArcanumNetwork {
 			switch (payload.action()) {
 				case PRESS -> {
 					// Un sort déjà lancé garde la main (sort à contrôles : clic droit = garde, etc.).
-					if (SpellCaster.isActive(player)) {
+					if (!SpellCaster.canCombo(player, chosen(player))) {
 						SpellCaster.use(player);
 						return;
 					}
@@ -91,6 +100,11 @@ public final class ArcanumNetwork {
 				}
 				case RELEASE -> SpellCaster.release(player, false);
 				case CANCEL -> SpellCaster.release(player, true);
+				case SWITCH -> {
+					if (!SpellCaster.switchAway(player)) {
+						SpellCaster.release(player, true);
+					}
+				}
 				case SECONDARY -> SpellCaster.secondary(player);
 				case SECONDARY_RELEASE -> SpellCaster.secondaryRelease(player);
 				case ABILITY -> {
@@ -103,7 +117,8 @@ public final class ArcanumNetwork {
 
 		ServerPlayNetworking.registerGlobalReceiver(SelectSpellPayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			if (!SpellCaster.isActive(player)) {
+			if (SpellCaster.canCombo(player, com.tsukanix.arcanum.spell.SpellRegistry.get(payload.spellId()))) {
+				SpellCaster.switchAway(player);
 				player.setAttached(Loadout.DATA, Loadout.of(player).select(payload.spellId()));
 			}
 		});

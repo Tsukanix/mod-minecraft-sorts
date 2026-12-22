@@ -69,7 +69,7 @@ public class RiftSpell extends Spell {
 	static final double THICKNESS_STEP = 0.75;
 	/** Pas d'échantillonnage du secteur coupé (blocs). */
 	static final double STEP = 0.6;
-	static final float CUT_DAMAGE = 14;
+	static final float CUT_DAMAGE = 21;
 	/** Rayon de la sphère sur laquelle on voit les traits pendant le tracé. */
 	static final double PREVIEW_RADIUS = 12;
 	/** En dessous, ce n'est pas un trait (simple clic : le clic-clic prend le relais). */
@@ -103,6 +103,11 @@ public class RiftSpell extends Spell {
 
 	public RiftSpell() {
 		super(Arcanum.id("rift"));
+	}
+
+	@Override
+	public boolean combo() {
+		return true;
 	}
 
 	@Override

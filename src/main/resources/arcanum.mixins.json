@@ -5,9 +5,11 @@
 	"mixins": [
 		"EntityMixin",
 		"LevelMixin",
+		"LivingEntityEffectMixin",
 		"LivingEntityMixin",
 		"MinecraftServerMixin",
 		"PlayerChunkSenderMixin",
+		"PvpStaffDropMixin",
 		"ServerLevelMixin",
 		"ServerPlayerMixin"
 	],

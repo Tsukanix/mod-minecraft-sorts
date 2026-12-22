@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Wards {
 	public static final double RADIUS = 5.0;
-	public static final int DURATION = 20 * 30;
+	public static final int DURATION = 20 * 60;
 	/** Centre de la bulle au-dessus des pieds du lanceur. */
 	static final double CENTER_HEIGHT = 1.0;
 	/** La bulle s'ouvre en RAISE_TICKS ; elle clignote pendant ses FADE_TICKS derniers ticks. */

@@ -60,7 +60,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Équipement d'une partie de Colisée : le bâton du Colisée avec les 11 sorts choisis ({@link ArenaSpells}), l'armure
- * d'archimage portée d'office, 64 pommes d'or ({@link ArenaRules}). Rendu au complet à chaque réapparition.
+ * d'archimage portée d'office, 2 pommes d'or par vie ({@link ArenaRules}). Rendu au complet à chaque réapparition.
  *
  * <p>Les affaires du joueur sont mises de côté pendant la partie dans un attachement <b>sauvegardé avec le joueur</b>
  * ({@link #STASH}) : même si le jeu plante, elles reviennent à la prochaine connexion.
@@ -326,6 +326,22 @@ final class ArenaKit {
 			addOrDrop(p, marked(new ItemStack(Items.GOLDEN_APPLE, ArenaRules.APPLES)));
 		}
 		updateHealth(p, true);
+	}
+
+	/** Le bâton ne se perd pas : remis en main s'il était tenu, sinon dans l'inventaire ; le client est resynchronisé. */
+	static void returnStaff(ServerPlayer p, ItemStack staff) {
+		Inventory inventory = p.getInventory();
+		int slot = inventory.getItem(inventory.getSelectedSlot()).isEmpty() ? inventory.getSelectedSlot() : inventory.getFreeSlot();
+		inventory.setItem(slot >= 0 ? slot : inventory.getSelectedSlot(), staff.copy());
+		p.containerMenu.sendAllDataToRemote();
+	}
+
+	/** Bâton rangé ailleurs (coffre, cadre…) : un neuf revient. */
+	static void ensureStaff(ServerPlayer p) {
+		if (p.containerMenu.getCarried().is(Colosseum.PVP_STAFF) || p.getInventory().contains(s -> s.is(Colosseum.PVP_STAFF))) {
+			return;
+		}
+		returnStaff(p, marked(new ItemStack(Colosseum.PVP_STAFF)));
 	}
 
 	/** L'équipement de Tsukanix, hors partie et à garder ({@code /arcanum colisee kit}) : des bâtons vierges, avec leurs lancements. */

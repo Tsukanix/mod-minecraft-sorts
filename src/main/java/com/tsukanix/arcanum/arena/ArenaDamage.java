@@ -28,26 +28,26 @@ public final class ArenaDamage {
 	}
 
 	static final Map<String, Rule> TABLE = Map.ofEntries(
-		// Tier 1 : 10 à 15 %
-		Map.entry("ember", new Rule(14, 10)),
-		Map.entry("rime", new Rule(10, 6)), // 6 s dans le souffle
-		Map.entry("scarlet_shot", new Rule(10, 9)), // rafale de 3
-		Map.entry("apogee", new Rule(13, 10)),
-		Map.entry("plunge", new Rule(15, 14)),
-		// Tier 2 : 20 à 30 %
+		// Tier 1 : 15 à 22 % (+50 %, demande de Tsukanix)
+		Map.entry("ember", new Rule(21, 15)),
+		Map.entry("rime", new Rule(15, 9)), // 6 s dans le souffle
+		Map.entry("scarlet_shot", new Rule(15, 13.5F)), // rafale de 3
+		Map.entry("apogee", new Rule(20, 15)),
+		Map.entry("plunge", new Rule(22, 21)),
+		// Tier 2 : 20 à 36 %
 		Map.entry("starfall", new Rule(26, 16)),
 		Map.entry("thunder_lance", new Rule(28, 11)), // la lance et son éclair
-		Map.entry("watchers", new Rule(24, 24)), // 3 écrasements
+		Map.entry("watchers", new Rule(36, 36)), // 3 écrasements
 		Map.entry("amass", new Rule(25, 21)),
 		Map.entry("abyss_orb", new Rule(27, 24)),
-		// Tier 3 : 35 à 50 %
+		// Tier 3 : 35 à 67 %
 		Map.entry("blade_dome", new Rule(45, 24)), // 8 coupes
-		Map.entry("rift", new Rule(45, 42)), // 3 traits
+		Map.entry("rift", new Rule(67, 63)), // 3 traits
 		Map.entry("thunder_dragon", new Rule(46, 18)),
 		Map.entry("star_sigils", new Rule(42, 300)), // 60 étoiles sur 100
 		Map.entry("cyclone", new Rule(38, 8)),
 		Map.entry("void_maw", new Rule(38, 18)),
-		Map.entry("golden_stream", new Rule(35, 6)),
+		Map.entry("golden_stream", new Rule(52, 9)),
 		Map.entry("sunpiercer", new Rule(48, 48)), // 16 % par balle
 		// Tier 4 : 75 à 90 % en plein centre
 		Map.entry("stolen_sun", new Rule(90, 400)),
@@ -55,7 +55,7 @@ public final class ArenaDamage {
 		Map.entry("singularity", new Rule(80, 42)),
 		Map.entry("stolen_moon", new Rule(80, 40)),
 		Map.entry("titan_drill", new Rule(80, 40)),
-		Map.entry("cosmic_goal", new Rule(80, 88)), // le but, puis 8 ondes
+		Map.entry("cosmic_goal", new Rule(90, 132)), // le but, puis 8 ondes
 		Map.entry("spectral_colossus", new Rule(75, 60)));
 
 	/** Aucun lancement n'enlève plus, même avec le Pas lunaire. */

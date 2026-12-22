@@ -52,7 +52,7 @@ public class GameplayGameTests {
 		helper.succeed();
 	}
 
-	/** Rempart de mana : 60 % des dégâts absorbés, et un coup mortel (Soleil volé : 1000) laisse à un demi-cœur. */
+	/** Rempart de mana : 80 % des dégâts absorbés, et un coup mortel (Soleil volé : 1000) laisse à un demi-cœur. */
 	@GameTest(maxTicks = 40)
 	public void manaBulwark(GameTestHelper helper) {
 		ServerPlayer player = GameTestSupport.player(helper);
@@ -62,13 +62,18 @@ public class GameplayGameTests {
 		helper.assertTrue(SpellCaster.press(player, Spells.MANA_BULWARK, p -> true), "Le Rempart de mana doit se lancer");
 		helper.runAfterDelay(3, () -> {
 			var magic = helper.getLevel().damageSources().magic();
-			helper.assertTrue(com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb(player, magic, 10F) == 4F, "Le rempart doit laisser passer 40 %");
+			helper.assertTrue(com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb(player, magic, 10F) == 2F, "Le rempart doit laisser passer 20 %");
+			helper.assertFalse(player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 100)), "Poison bloqué");
+			// Combo : on lance un autre sort sans relâcher, le rempart tient toujours.
+			helper.assertTrue(SpellCaster.switchAway(player) && SpellCaster.press(player, Spells.EMBER) && SpellCaster.background(player).size() == 1, "Combo refusé");
+			SpellCaster.release(player, true);
 			// (Le joueur de test est protégé 3 s après son arrivée : on vérifie le calcul du rempart directement.)
 			player.setHealth(20F);
 			float taken = com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb(player, magic, 1000F);
 			helper.assertTrue(taken == 19F, "Coup mortel : il doit rester un demi-cœur (dégâts reçus " + taken + ")");
 			helper.assertTrue(com.tsukanix.arcanum.mana.Mana.get(player).current() <= 80.5F, "Le sauvetage doit coûter 20 mana");
-			SpellCaster.release(player, false);
+			SpellCaster.cancelAll(player);
+			helper.assertTrue(SpellCaster.background(player).isEmpty(), "Rempart toujours là");
 			GameTestSupport.remove(helper, player);
 			helper.succeed();
 		});

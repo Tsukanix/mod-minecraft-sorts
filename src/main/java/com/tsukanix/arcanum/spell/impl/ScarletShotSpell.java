@@ -32,7 +32,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Tir écarlate (docs/DESIGN-SORTS.md §7.3, n° 17) — TAP. Inspiré de « Vermilion ».
- * Chaque appui tire un petit éclat rouge très rapide (vitesse 3, sans gravité, portée 48) : 3 dégâts, aucun bloc touché.
+ * Chaque appui tire un petit éclat rouge très rapide (vitesse 3, sans gravité, portée 48) : 4,5 dégâts, aucun bloc touché.
+ * L'éclat est à tête chercheuse : il vire vers la créature visible la plus proche de sa ligne de tir.
  * Rafales de 3 tirs au plus, au moins 3 ticks entre deux tirs (cooldown du sort) ; après le 3e tir, pause de 20 ticks
  * (le sort reste actif pendant la pause, un anneau rouge se recharge autour du lanceur).
  *
@@ -43,7 +44,11 @@ public class ScarletShotSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.tap(3, 3, 48);
 	static final double SPEED = 3.0;
 	static final int MAX_FLIGHT_TICKS = (int) Math.ceil(48 / SPEED);
-	static final float DAMAGE = 3F;
+	static final float DAMAGE = 4.5F;
+	/** Tête chercheuse : portée et demi-angle de recherche, virage maximal par tick. */
+	static final double SEEK_RANGE = 48;
+	static final double SEEK_COS = Math.cos(Math.toRadians(40));
+	static final double TURN = Math.toRadians(30);
 	static final int BURST = 3;
 	static final int BURST_PAUSE = 20;
 
@@ -84,6 +89,7 @@ public class ScarletShotSpell extends Spell {
 		Vec3 pos;
 		Vec3 vel;
 		int age;
+		LivingEntity target;
 	}
 
 	/** Pause après une rafale complète. */
@@ -180,6 +186,37 @@ public class ScarletShotSpell extends Spell {
 		}
 	}
 
+	/** Tête chercheuse : garde sa cible tant qu'elle est valable, sinon en cherche une devant lui, et vire vers elle. */
+	private static void steer(Bolt b, ServerLevel level) {
+		Vec3 dir = b.vel.normalize();
+		if (b.target == null || !b.ctx.canAffect(b.target)) {
+			b.target = null;
+			double best = SEEK_COS;
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
+					new net.minecraft.world.phys.AABB(b.pos, b.pos).inflate(SEEK_RANGE), b.ctx::canAffect)) {
+				Vec3 to = e.getBoundingBox().getCenter().subtract(b.pos);
+				double dist = to.length();
+				double cos = dist < 1.0E-3 ? 1 : to.dot(dir) / dist;
+				if (dist <= SEEK_RANGE && cos > best && level.clip(new ClipContext(b.pos, b.pos.add(to), ClipContext.Block.COLLIDER,
+						ClipContext.Fluid.NONE, b.ctx.caster())).getType() == HitResult.Type.MISS) {
+					best = cos;
+					b.target = e;
+				}
+			}
+		}
+		if (b.target == null) {
+			return;
+		}
+		Vec3 to = b.target.getBoundingBox().getCenter().subtract(b.pos);
+		if (to.lengthSqr() < 1.0E-4) {
+			return;
+		}
+		Vec3 want = to.normalize();
+		double angle = Math.acos(Math.clamp(dir.dot(want), -1.0, 1.0));
+		Vec3 turned = angle <= TURN ? want : dir.lerp(want, TURN / angle).normalize();
+		b.vel = turned.scale(Math.min(SPEED, Math.max(0.5, to.length()))); // ne dépasse pas sa cible
+	}
+
 	/** @return true si l'éclat a fini sa course. */
 	private static boolean tickBolt(Bolt b) {
 		SpellContext ctx = b.ctx;
@@ -188,6 +225,7 @@ public class ScarletShotSpell extends Spell {
 		if (caster.isRemoved() || caster.level() != level) {
 			return true;
 		}
+		steer(b, level);
 		Vec3 next = b.pos.add(b.vel);
 		if (!level.isLoaded(BlockPos.containing(next))) {
 			return true;

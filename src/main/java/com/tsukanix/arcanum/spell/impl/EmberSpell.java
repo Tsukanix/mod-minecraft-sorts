@@ -141,8 +141,8 @@ public class EmberSpell extends Spell {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 		double radius = SpellFx.lerp(charge, 1.5, 3.5);
-		float directDamage = SpellFx.lerp(charge, 4F, 10F);
-		float splashDamage = SpellFx.lerp(charge, 2F, 5F);
+		float directDamage = SpellFx.lerp(charge, 6F, 15F);
+		float splashDamage = SpellFx.lerp(charge, 3F, 7.5F);
 		float burnSeconds = SpellFx.lerp(charge, 3F, 6F);
 
 		level.sendParticles(SoftParticles.FLAME, at.x, at.y, at.z, 30 + (int) (charge * 50), radius * 0.4, radius * 0.3, radius * 0.4, 0.08);

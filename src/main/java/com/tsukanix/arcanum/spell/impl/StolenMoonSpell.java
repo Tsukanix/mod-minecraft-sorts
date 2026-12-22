@@ -96,13 +96,16 @@ public class StolenMoonSpell extends Spell {
 	static final int ICE = 0x9CC8FF;
 	static final int FROST = 0xE8F4FF;
 	/** Pilier de glace (touche Q) : hauteur de chute, durée de chute, attente entre deux piliers, rayon de l'impact. */
-	static final double PILLAR_DROP = 26;
+	static final double PILLAR_DROP = 40;
 	static final int PILLAR_FALL_TICKS = 8;
 	static final int PILLAR_COOLDOWN = 16;
-	static final double PILLAR_RADIUS = 4;
+	static final double PILLAR_RADIUS = 6.5;
+	/** Le pilier fond 7 s après son impact et rend le terrain tel qu'il était (demande de Tsukanix). */
+	static final int PILLAR_LIFE_TICKS = 20 * 7;
+	static final int PILLAR_HEIGHT = 17;
 	/** Au Colisée : part de la Lune volée qu'enlève un pilier. */
 	static final float PILLAR_PART = 0.2F;
-	static final float PILLAR_SCALE = 4.5F;
+	static final float PILLAR_SCALE = 7.5F;
 
 	public StolenMoonSpell() {
 		super(Arcanum.id("stolen_moon"));
@@ -113,6 +116,7 @@ public class StolenMoonSpell extends Spell {
 		SpellControls.register(p -> p.hasEffect(ArcanumEffects.MOON_STRIDE), StolenMoonSpell::dropPillar);
 		ServerTickEvents.END_SERVER_TICK.register(StolenMoonSpell::tickPillars);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			PILLARS.forEach(p -> melt(p, true));
 			PILLARS.clear();
 			LAST_PILLAR.clear();
 		});
@@ -694,7 +698,8 @@ public class StolenMoonSpell extends Spell {
 
 	// ------------------------------------------------------------------ pilier de glace (touche Q)
 
-	private record Pillar(ServerPlayer owner, ServerLevel level, Vec3 ground, FxScope scope, FxModel model, int[] age) {
+	private record Pillar(ServerPlayer owner, ServerLevel level, Vec3 ground, FxScope scope, FxModel model, int[] age,
+			Map<BlockPos, BlockState> placed) {
 	}
 
 	private static final List<Pillar> PILLARS = new ArrayList<>();
@@ -723,7 +728,7 @@ public class StolenMoonSpell extends Spell {
 		if (model != null) {
 			model.everyTick().glow(ICE);
 		}
-		PILLARS.add(new Pillar(player, level, ground, scope, model, new int[1]));
+		PILLARS.add(new Pillar(player, level, ground, scope, model, new int[1], new HashMap<>()));
 		// Cercle de givre au sol : là où le pilier va tomber.
 		MagicCircle mark = scope.circle("stolen_moon", ground.add(0, 0.08, 0), new Vec3(0, 1, 0), 1.5F, ICE);
 		if (mark != null) {
@@ -742,7 +747,7 @@ public class StolenMoonSpell extends Spell {
 			if (age <= PILLAR_FALL_TICKS) {
 				double f = age / (double) PILLAR_FALL_TICKS;
 				double h = PILLAR_DROP * (1 - f * f);
-				Vec3 at = p.ground().add(0, h + 5.2, 0);
+				Vec3 at = p.ground().add(0, h + PILLAR_SCALE * 1.155, 0);
 				if (p.model() != null && !p.model().isClosing()) {
 					p.model().moveTo(at);
 				}
@@ -753,10 +758,38 @@ public class StolenMoonSpell extends Spell {
 				}
 			} else if (age == PILLAR_FALL_TICKS + 3) {
 				p.scope().close(); // le modèle laisse la place aux vrais blocs
-			} else if (age > PILLAR_FALL_TICKS + 20) {
+			} else if (age >= PILLAR_FALL_TICKS + PILLAR_LIFE_TICKS && melt(p, false)) {
 				it.remove();
 			}
 		}
+	}
+
+	/**
+	 * Le pilier fond : chaque bloc encore de glace redevient ce qu'il était. Faux si une partie n'est pas chargée (on
+	 * réessaie plus tard) ; à l'arrêt du serveur, tout est rendu quand même.
+	 */
+	private static boolean melt(Pillar p, boolean stopping) {
+		ServerLevel level = p.level();
+		boolean shown = p.placed().isEmpty();
+		for (Iterator<Map.Entry<BlockPos, BlockState>> it = p.placed().entrySet().iterator(); it.hasNext();) {
+			Map.Entry<BlockPos, BlockState> e = it.next();
+			if (!stopping && !level.isLoaded(e.getKey())) {
+				continue;
+			}
+			BlockState here = level.getBlockState(e.getKey());
+			if (here.is(Blocks.PACKED_ICE) || here.is(Blocks.BLUE_ICE)) {
+				level.setBlock(e.getKey(), e.getValue(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+			}
+			it.remove();
+			if (!shown && !stopping) {
+				shown = true;
+				Vec3 c = p.ground().add(0, PILLAR_HEIGHT * 0.4, 0);
+				SpellStage.far(level, ArcanumParticles.of(ArcanumParticles.ICE_SHARD, ICE, 2F), c, 90, 2.0, 6.0, 2.0, 0.2);
+				SpellStage.far(level, SoftParticles.SNOWFLAKE, c, 90, 2.0, 6.0, 2.0, 0.05);
+				SpellFx.sound(level, p.ground(), "block.glass.break", 1.8F, 0.7F);
+			}
+		}
+		return p.placed().isEmpty();
 	}
 
 	private static void pillarImpact(Pillar p) {
@@ -775,7 +808,7 @@ public class StolenMoonSpell extends Spell {
 		SpellFx.sound(level, g, "entity.generic.explode", 1.2F, 1.3F);
 		SpellFx.sound(level, g, "block.amethyst_block.break", 2.0F, 0.6F);
 		float dmg = ArcanumConfig.moonPillarDamage() * SpellDamage.multiplier();
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(g, g).inflate(PILLAR_RADIUS, 3, PILLAR_RADIUS),
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(g, g).inflate(PILLAR_RADIUS, 6, PILLAR_RADIUS),
 				e -> e != owner && e.isAlive() && !e.isSpectator() && e.distanceToSqr(g) <= (PILLAR_RADIUS + 1) * (PILLAR_RADIUS + 1)
 					&& (!(e instanceof ServerPlayer target) || owner.canHarmPlayer(target)))) {
 			if (com.tsukanix.arcanum.arena.Colosseum.decides(e)) {
@@ -791,36 +824,47 @@ public class StolenMoonSpell extends Spell {
 			out = out.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : new Vec3(out.x, 0, out.z).normalize();
 			SpellFx.push(e, out.scale(1.2).add(0, 0.5, 0));
 		}
-		buildPillar(owner, g);
+		buildPillar(p);
 	}
 
 	/**
-	 * Le pilier reste planté : glace compacte, cœur de glace bleue, 3 × 3 évasé à la base, qui s'affine vers le haut
-	 * (10 blocs). Mêmes règles que les autres sorts (protections, budget) ; il ne remplace que l'air et les plantes.
+	 * Le pilier planté : glace compacte, cœur de glace bleue, large à la base et effilé en pointe ({@link #PILLAR_HEIGHT}
+	 * blocs). Mêmes règles que les autres sorts (protections, budget) ; il ne remplace que l'air et les plantes. Le terrain
+	 * d'avant est noté pour {@link #melt}.
 	 */
-	private static void buildPillar(ServerPlayer owner, Vec3 g) {
+	private static void buildPillar(Pillar p) {
 		if (!ArcanumConfig.stolenMoonTerrain()) {
 			return;
 		}
-		SpellWorldEdits edits = SpellWorldEdits.of(owner);
-		ServerLevel level = owner.level();
-		BlockPos base = BlockPos.containing(g.x, g.y + 0.01, g.z);
+		SpellWorldEdits edits = SpellWorldEdits.of(p.owner());
+		ServerLevel level = p.level();
+		if (p.owner().level() != level) {
+			return;
+		}
+		BlockPos base = BlockPos.containing(p.ground().x, p.ground().y + 0.01, p.ground().z);
 		BlockState packed = Blocks.PACKED_ICE.defaultBlockState();
 		BlockState blue = Blocks.BLUE_ICE.defaultBlockState();
-		for (int h = -1; h < 10; h++) {
-			int r = h < 2 ? 2 : h < 6 ? 1 : h < 8 ? 1 : 0;
-			for (int dx = -r; dx <= r; dx++) {
-				for (int dz = -r; dz <= r; dz++) {
-					int d = Math.abs(dx) + Math.abs(dz);
-					if ((r == 2 && d > 2) || (h >= 6 && h < 8 && d > 1)) {
-						continue; // base en losange, sommet en croix
+		for (int h = -1; h < PILLAR_HEIGHT; h++) {
+			double r = 0.4 + 3.4 * (1 - Math.max(0, h) / (double) PILLAR_HEIGHT);
+			int ri = (int) Math.ceil(r);
+			for (int dx = -ri; dx <= ri; dx++) {
+				for (int dz = -ri; dz <= ri; dz++) {
+					if (dx * dx + dz * dz > r * r) {
+						continue;
 					}
 					BlockPos pos = base.offset(dx, h, dz);
 					BlockState here = level.getBlockState(pos);
 					if (h >= 0 && !here.isAir() && !here.canBeReplaced()) {
 						continue;
 					}
-					edits.set(pos, dx == 0 && dz == 0 ? blue : packed);
+					// Déjà pris par un autre pilier : c'est le terrain d'avant lui qu'il faudra rendre.
+					BlockState before = here;
+					for (Pillar other : PILLARS) {
+						before = other != p && other.level() == level ? other.placed().getOrDefault(pos, before) : before;
+					}
+					if (edits.set(pos, Math.abs(dx) + Math.abs(dz) <= 1 && r > 1.5 ? blue : packed)) {
+						p.placed().put(pos, before);
+					}
 				}
 			}
 		}

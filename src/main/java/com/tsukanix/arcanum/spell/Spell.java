@@ -86,6 +86,14 @@ public abstract class Spell {
 		return false;
 	}
 
+	/**
+	 * Combos (demande de Tsukanix) : ce sort continue son effet pendant que son lanceur en lance un autre. Les sorts de
+	 * tier 1 par défaut ; un sort canalisé continue tout seul quand on change de sort sans relâcher.
+	 */
+	public boolean combo() {
+		return SpellTiers.of(this) == 1;
+	}
+
 	/** Le sort se termine, quelle qu'en soit la raison. Nettoyer ici (entités, effets temporaires). */
 	public void onEnd(SpellContext ctx, EndReason reason) {
 	}

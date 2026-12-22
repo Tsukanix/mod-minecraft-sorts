@@ -223,6 +223,15 @@ public final class Colosseum {
 
 	// ---------- Bâton du Colisée ----------
 
+	/** Un combattant ne peut pas se débarrasser du bâton : vrai s'il vient de lui être rendu. */
+	public static boolean keepStaff(ServerPlayer p, ItemStack stack) {
+		if (!stack.is(PVP_STAFF) || !fights(p)) {
+			return false;
+		}
+		ArenaKit.returnStaff(p, stack);
+		return true;
+	}
+
 	/** Choix des sorts de la partie ; sans effet hors de la loge. */
 	public static void chooseSpells(ServerPlayer p, List<net.minecraft.resources.Identifier> wanted, boolean ready) {
 		if (match != null) {

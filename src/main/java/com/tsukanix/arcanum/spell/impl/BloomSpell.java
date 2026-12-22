@@ -32,6 +32,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class BloomSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.channel(2, 0.25F, 200, 20, 20);
+	/** Soin par seconde (1 cœur et demi), en plus de Régénération II. */
+	static final float HEAL = 3F;
 	static final int GROW_TICKS = 60;
 	static final float PLANT_CHANCE = 0.05F;
 	static final int GROWTH_PER_PULSE = 1;
@@ -106,10 +108,12 @@ public class BloomSpell extends Spell {
 				if (!ctx.canAffect(e)) {
 					continue;
 				}
-				ctx.damage(e, 1.0F);
+				ctx.damage(e, 1.5F);
 			} else if (!(e instanceof Enemy) && !(e instanceof net.minecraft.world.entity.player.Player p
 					&& com.tsukanix.arcanum.arena.Colosseum.rivals(caster, p))) { // en partie, on ne soigne que soi
-				e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 30, 0), caster);
+				// Régénération I ne rend un point que toutes les 50 ticks : relancée chaque seconde, elle ne soignait rien.
+				e.heal(HEAL);
+				e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 1), caster);
 			}
 		}
 

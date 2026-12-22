@@ -1,6 +1,8 @@
 package com.tsukanix.arcanum.spell;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -20,7 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Le moteur de lancement, côté serveur (docs/DESIGN-SORTS.md §2.3 et §3).
- * Un seul sort actif par joueur. Gère : cooldown, mana, charge, paiement selon le mode, fin du sort.
+ * Un seul sort aux commandes par joueur ; ceux qui le permettent ({@link Spell#combo()}) continuent à côté. Gère : cooldown, mana, charge, paiement selon le mode, fin du sort.
  *
  * <p>Entrées : {@link #press}, {@link #release}, {@link #secondary} (paquets du bâton, livres, /arcanum cast).
  *
@@ -32,6 +34,8 @@ public final class SpellCaster {
 	public static final int MAX_LIFETIME_TICKS = 20 * 60 * 5;
 
 	private static final Map<UUID, SpellContext> ACTIVE = new HashMap<>();
+	/** Combos : sorts qui continuent leur effet pendant que le joueur en lance un autre. */
+	private static final Map<UUID, List<SpellContext>> BACKGROUND = new HashMap<>();
 	private static final Map<UUID, Map<Identifier, Long>> COOLDOWNS = new HashMap<>();
 	/**
 	 * Temps de recharge des sorts (vague 6 : retirés à la demande de Tsukanix). Les stats {@code cooldownTicks}
@@ -52,9 +56,11 @@ public final class SpellCaster {
 			if (ctx != null) {
 				finish(ctx, EndReason.CANCELLED);
 			}
+			background(handler.player).forEach(c -> finish(c, EndReason.CANCELLED));
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ACTIVE.clear();
+			BACKGROUND.clear();
 			COOLDOWNS.clear();
 		});
 	}
@@ -65,6 +71,60 @@ public final class SpellCaster {
 
 	public static SpellContext active(ServerPlayer player) {
 		return ACTIVE.get(player.getUUID());
+	}
+
+	/** Sorts de ce joueur qui continuent à côté du sort en main (copie). */
+	public static List<SpellContext> background(ServerPlayer player) {
+		return List.copyOf(BACKGROUND.getOrDefault(player.getUUID(), List.of()));
+	}
+
+	/** Le sort en cours laisse-t-il lancer {@code next} pendant qu'il continue ? (vrai aussi sans sort en cours) */
+	public static boolean canCombo(ServerPlayer player, Spell next) {
+		SpellContext ctx = active(player);
+		if (ctx == null) {
+			return true;
+		}
+		return next != null && ctx.spell() != next && ctx.spell().combo() && (!ctx.held || runsAlone(ctx.spell()));
+	}
+
+	/** Un sort maintenu qui peut continuer sans le clic (canalisé), ou qui est déjà parti (TAP). */
+	private static boolean runsAlone(Spell spell) {
+		return spell.mode() == CastMode.CHANNEL || spell.mode() == CastMode.STEER || spell.mode() == CastMode.TAP;
+	}
+
+	/**
+	 * Le joueur change de sort sans relâcher : un sort canalisé à combos continue tout seul (il coûte toujours sa mana, et
+	 * s'arrête à sa durée maximale ou si on le relance). Vrai si la main est libre.
+	 */
+	public static boolean switchAway(ServerPlayer player) {
+		SpellContext ctx = active(player);
+		if (ctx == null) {
+			return true;
+		}
+		if (!ctx.spell().combo() || !ctx.held || !runsAlone(ctx.spell())) {
+			return false;
+		}
+		toBackground(ctx);
+		return true;
+	}
+
+	private static void toBackground(SpellContext ctx) {
+		UUID id = ctx.caster().getUUID();
+		if (ACTIVE.remove(id, ctx)) {
+			ctx.holdCondition = null;
+			ctx.using = false;
+			BACKGROUND.computeIfAbsent(id, k -> new ArrayList<>()).add(ctx);
+		}
+	}
+
+	/** Arrête le sort maintenu, y compris ceux qui continuent seuls (mort ou sortie du Colisée). */
+	public static void cancelAll(ServerPlayer player) {
+		release(player, true);
+		for (SpellContext ctx : background(player)) {
+			if (ctx.held) {
+				finish(ctx, EndReason.CANCELLED);
+			}
+		}
 	}
 
 	/** Ticks de cooldown restants pour ce sort (0 = prêt). */
@@ -131,9 +191,18 @@ public final class SpellCaster {
 	 *                      pendant le maintien, le sort est annulé. null = aucune.
 	 */
 	public static boolean press(ServerPlayer player, Spell spell, Predicate<ServerPlayer> holdCondition) {
-		if (!player.isAlive() || player.isSpectator() || isActive(player) || cooldownLeft(player, spell) > 0
+		if (!player.isAlive() || player.isSpectator() || !canCombo(player, spell) || cooldownLeft(player, spell) > 0
 				|| com.tsukanix.arcanum.arena.Colosseum.forbids(player, spell)) {
 			return false;
+		}
+		SpellContext same = null;
+		for (SpellContext b : background(player)) {
+			if (b.spell() == spell) {
+				if (!b.held) {
+					return false; // ce sort-là agit encore : un combo se fait avec un autre sort
+				}
+				same = b;
+			}
 		}
 		SpellStats s = spell.stats();
 		CastMode mode = spell.mode();
@@ -145,6 +214,13 @@ public final class SpellCaster {
 			return false;
 		}
 
+		if (same != null) {
+			finish(same, EndReason.RELEASED); // canalisé qui continuait seul : on le reprend en main
+		}
+		SpellContext running = active(player);
+		if (running != null) {
+			toBackground(running);
+		}
 		SpellContext ctx = new SpellContext(spell, player);
 		ctx.fired = payNow;
 		ctx.arenaCast = com.tsukanix.arcanum.arena.Colosseum.castStarted(player, spell);
@@ -325,6 +401,15 @@ public final class SpellCaster {
 				crash(ctx, "onTick", e);
 			}
 		}
+		for (List<SpellContext> list : List.copyOf(BACKGROUND.values())) {
+			for (SpellContext ctx : List.copyOf(list)) {
+				try {
+					tickOne(ctx);
+				} catch (RuntimeException e) {
+					crash(ctx, "onTick", e);
+				}
+			}
+		}
 	}
 
 	private static void tickOne(SpellContext ctx) {
@@ -347,8 +432,11 @@ public final class SpellCaster {
 		}
 
 		if (ctx.held && ctx.holdCondition != null && !ctx.holdCondition.test(player)) {
-			release(player, true);
-			return;
+			// Autre bâton pris en main : un sort canalisé à combos continue ; sinon il est annulé.
+			if (!com.tsukanix.arcanum.item.StaffItem.isStaff(player.getMainHandItem()) || !switchAway(player)) {
+				release(player, true);
+				return;
+			}
 		}
 		if (ctx.held) {
 			ctx.heldTicks++;
@@ -403,9 +491,21 @@ public final class SpellCaster {
 		}
 	}
 
+	private static boolean leaveBackground(SpellContext ctx) {
+		UUID id = ctx.caster().getUUID();
+		List<SpellContext> list = BACKGROUND.get(id);
+		if (list == null || !list.remove(ctx)) {
+			return false;
+		}
+		if (list.isEmpty()) {
+			BACKGROUND.remove(id);
+		}
+		return true;
+	}
+
 	private static void finish(SpellContext ctx, EndReason reason) {
 		ServerPlayer player = ctx.caster();
-		if (ACTIVE.remove(player.getUUID(), ctx)) {
+		if (ACTIVE.remove(player.getUUID(), ctx) || leaveBackground(ctx)) {
 			int cd = ctx.spell().stats().cooldownTicks();
 			if (cooldownsEnabled && cd > 0 && reason != EndReason.CANCELLED) {
 				setCooldown(player, ctx.spell().id(), cd);

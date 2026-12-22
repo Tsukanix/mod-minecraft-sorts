@@ -47,6 +47,11 @@ public class GoldenStreamSpell extends Spell {
 	}
 
 	@Override
+	public boolean combo() {
+		return true;
+	}
+
+	@Override
 	public CastMode mode() {
 		return CastMode.CHARGE;
 	}
@@ -143,7 +148,7 @@ public class GoldenStreamSpell extends Spell {
 					e.clearFire();
 					e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), caster);
 					if (s.ticks % 10 == 0 && hurt.add(e.getId())) { // deux bouts de l'arc peuvent toucher la même cible
-						ctx.damage(e, 1.0F);
+						ctx.damage(e, 1.5F);
 						e.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 80, 0), caster);
 					}
 				}

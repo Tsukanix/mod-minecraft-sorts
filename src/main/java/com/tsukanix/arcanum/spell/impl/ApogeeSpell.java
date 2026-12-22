@@ -42,7 +42,7 @@ public class ApogeeSpell extends Spell {
 	static final int MAX_FLIGHT_TICKS = 60;
 	static final double CRATER_RADIUS = 3;
 	static final double DAMAGE_RADIUS = 5;
-	static final float DAMAGE = 10F;
+	static final float DAMAGE = 15F;
 	static final double STEAM_RADIUS = 6;
 	static final int STEAM_BLIND_TICKS = 60;
 

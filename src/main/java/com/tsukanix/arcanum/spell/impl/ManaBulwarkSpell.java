@@ -26,17 +26,18 @@ import net.minecraft.world.phys.Vec3;
  * Rempart de mana (vague 14, demande de Tsukanix) — CHANNEL, tier 1. Tant qu'on maintient, la mana coule en continu
  * dans une carapace autour du lanceur :
  * <ul>
- * <li>il ne subit que {@link #TAKEN} des dégâts (60 % absorbés) ;</li>
+ * <li>il ne subit que {@link #TAKEN} des dégâts (80 % absorbés) ;</li>
+ * <li>aucun effet négatif ne prend (poison, lenteur, cécité… : LivingEntityEffectMixin) ;</li>
  * <li>un coup qui le tuerait le laisse à un demi-cœur, contre {@link #SAVE_MANA} de mana : c'est ce qui permet de
  * survivre de justesse à un sort de tier 4. Sans assez de mana, pas de sauvetage.</li>
  * </ul>
- * Pendant ce temps, il ne lance pas d'autre sort (un seul sort actif à la fois).
+ * Combos : si on change de sort sans relâcher, le rempart tient seul pendant qu'on en lance un autre.
  */
 public class ManaBulwarkSpell extends Spell {
 	/** 2 mana à l'ouverture, puis 0,4 par tick (8 par seconde), 30 s au plus. */
 	private static final SpellStats STATS = SpellStats.channel(2, 0.4F, 600, 10, 0);
 	/** Part des dégâts qui passe à travers le rempart. */
-	public static final float TAKEN = 0.4F;
+	public static final float TAKEN = 0.2F;
 	/** Mana prise par un coup mortel évité. */
 	public static final float SAVE_MANA = 20F;
 

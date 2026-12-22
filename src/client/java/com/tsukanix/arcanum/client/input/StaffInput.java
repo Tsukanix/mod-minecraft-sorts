@@ -50,7 +50,7 @@ public final class StaffInput {
 		boolean active = holdsStaff(player) && mc.gui.screen() == null;
 		if (!active) {
 			if (useWasDown) {
-				send(Action.CANCEL);
+				send(mc.gui.screen() instanceof com.tsukanix.arcanum.client.screen.SpellSelectScreen ? Action.SWITCH : Action.CANCEL);
 				useWasDown = false;
 			}
 			return;

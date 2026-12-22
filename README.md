@@ -25,7 +25,7 @@ automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT
 | **Tiers** | 4 tiers selon la zone d'effet et les dégâts. Lancements : illimité / 14 / 8 / 3. |
 | **Table de rechargement** | Bâton + ingrédients de son tier dans l'écran 3 × 3 : recharge complète. Recette : catalyseur de sculk, 4 étoiles du Nether, totem d'immortalité. |
 | **Sanctuaires** | Petits autels d'améthyste générés dans le monde, avec un coffre de 1 à 4 bâtons. |
-| **Colisée** | `/arcanum colisee start [rayon] [vies]` : partie JcJ. 30 s de préparation sans dégâts, puis 3 vies chacun ; le dernier en vie gagne (10 min au plus). Équipement : 11 bâtons vierges (4 / 3 / 2 / 2 par tier) dont on choisit le sort une seule fois, armure d'archimage portée (vie doublée), 64 pommes d'or ; rendu au complet à chaque réapparition. Les affaires des joueurs leur sont rendues à la fin. La carte est cherchée par l'équipe J. |
+| **Colisée** | `/arcanum colisee start [rayon] [vies]` : partie JcJ. 30 s de préparation sans dégâts, puis 3 vies chacun ; le dernier en vie gagne (10 min au plus). Équipement : 11 bâtons vierges (4 / 3 / 2 / 2 par tier) dont on choisit le sort une seule fois, armure d'archimage portée (vie doublée), 2 pommes d'or par vie, bâton impossible à jeter ; rendu au complet à chaque réapparition. Les affaires des joueurs leur sont rendues à la fin. La carte est cherchée par l'équipe J. |
 | **Armure d'archimage** | 4 pièces. Panoplie complète : double appui sur Sauter = saut très haut ; double appui sur une flèche = esquive de 50 blocs ; 5 s de recharge chacun, pas de dégâts de chute. |
 | **Royaume médiéval** | Pack de données à activer à la création du monde : montagnes plus hautes et **une** métropole d'environ 340 petits quartiers (~1 700 blocs de large) faite surtout de grands îlots de maisons accolées, avec peu de villageois, centrée sur l'origine ; on y apparaît. Elle est **entièrement générée pendant le chargement d'un monde neuf** (plus long à créer, fluide ensuite ; `city.pregenerate=false` pour couper). |
 | **Musiques** | Soleil volé (« Caelum Ruens »), Lune volée (« L'Astre de Givre ») et Foreuse titan (« Hélice de braise »), Singularité (« Horizon de verre »), pistes de Tsukanix ; But cosmique (chanson et voix synthétisées dans `tools/audio`), calées sur l'impact. |
@@ -46,6 +46,7 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 |---|---|
 | Clic droit (maintenu) | Charger, canaliser ou lancer le sort du bâton |
 | Clic gauche | Action secondaire (Faille, Dôme des lames, Colosse spectral…) |
+| Changer de sort sans relâcher (accroupi + molette, ou **R**) | Combo : Frimas, Floraison, Rempart de mana et Veilleurs continuent seuls pendant qu'on lance un autre sort. Les autres sorts de tier 1, la Faille, La piss à Mick et But cosmique continuent dès qu'ils sont lancés. |
 | **Q** | Capacité du sort actif (souffle du colosse, pilier de glace de la Lune volée) |
 | **R** | Écran des sorts du bâton maître |
 

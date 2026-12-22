@@ -123,7 +123,7 @@ public final class ArenaMatch {
 		if (over || !p.isAlive() || f != null && !f.away) {
 			return false;
 		}
-		SpellCaster.release(p, true);
+		SpellCaster.cancelAll(p);
 		if (!ArenaKit.backup(p)) {
 			p.sendSystemMessage(Component.translatable("message.arcanum.pvp.backup_failed").withStyle(ChatFormatting.RED));
 			return false;
@@ -409,7 +409,7 @@ public final class ArenaMatch {
 				fight(f, p);
 			} else if (f.down) {
 				f.down = false;
-				SpellCaster.release(p, true);
+				SpellCaster.cancelAll(p);
 				restore(p);
 				if (choosing(f) || wonAt > 0) {
 					place(p);
@@ -428,6 +428,9 @@ public final class ArenaMatch {
 			} else {
 				keepInside(f, p);
 				heal(f, p);
+				if (ticks % 10 == 0) {
+					ArenaKit.ensureStaff(p);
+				}
 			}
 		}
 
@@ -504,7 +507,7 @@ public final class ArenaMatch {
 			return false;
 		}
 		Fighter f = fighters.get(p.getUUID());
-		SpellCaster.release(p, true);
+		SpellCaster.cancelAll(p);
 		f.kit = ArenaKit.takeKit(p);
 		f.away = true;
 		f.down = false;
@@ -578,7 +581,7 @@ public final class ArenaMatch {
 			f.bar.removeAllPlayers();
 			ServerPlayer p = player(f);
 			if (p != null) {
-				SpellCaster.release(p, true);
+				SpellCaster.cancelAll(p);
 				goHome(p);
 			}
 		}
