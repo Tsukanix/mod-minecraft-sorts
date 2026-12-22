@@ -15,6 +15,7 @@ import com.tsukanix.arcanum.raid.boss.MagmaRaid;
 import com.tsukanix.arcanum.raid.boss.RootRaid;
 import com.tsukanix.arcanum.raid.boss.SiegeRaid;
 import com.tsukanix.arcanum.raid.boss.SkyRaid;
+import com.tsukanix.arcanum.raid.boss.WardenRaid;
 
 import org.jspecify.annotations.Nullable;
 
@@ -71,6 +72,7 @@ public final class Raids {
 		add(CantorRaid.DEF);
 		add(SkyRaid.DEF);
 		add(KingRaid.DEF);
+		add(WardenRaid.DEF);
 		ServerTickEvents.END_SERVER_TICK.register(Raids::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(Raids::stopAll);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> back(handler.player)));

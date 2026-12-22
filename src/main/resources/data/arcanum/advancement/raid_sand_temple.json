@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:raid_necropolis",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:golden_lid"
+    },
+    "title": {
+      "translate": "advancement.arcanum.raid_sand_temple"
+    },
+    "description": {
+      "translate": "advancement.arcanum.raid_sand_temple.desc"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

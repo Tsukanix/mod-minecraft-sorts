@@ -123,6 +123,26 @@
     "subtitle": "subtitles.arcanum.music.raid.necropolis",
     "sounds": [{ "name": "arcanum:music/raid_necropolis_end", "stream": true }]
   },
+  "music.raid.sand_temple.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.sand_temple",
+    "sounds": [{ "name": "arcanum:music/raid_sand_temple_stages", "stream": true }]
+  },
+  "music.raid.sand_temple.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.sand_temple",
+    "sounds": [{ "name": "arcanum:music/raid_sand_temple_boss_1", "stream": true }]
+  },
+  "music.raid.sand_temple.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.sand_temple",
+    "sounds": [{ "name": "arcanum:music/raid_sand_temple_boss_2", "stream": true }]
+  },
+  "music.raid.sand_temple.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.sand_temple",
+    "sounds": [{ "name": "arcanum:music/raid_sand_temple_boss_3", "stream": true }]
+  },
+  "music.raid.sand_temple.end": {
+    "subtitle": "subtitles.arcanum.music.raid.sand_temple",
+    "sounds": [{ "name": "arcanum:music/raid_sand_temple_end", "stream": true }]
+  },
   "music.raid.citadel.stages": {
     "subtitle": "subtitles.arcanum.music.raid.citadel",
     "sounds": [{ "name": "arcanum:music/raid_citadel_stages", "stream": true }]

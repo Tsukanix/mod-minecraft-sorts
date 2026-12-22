@@ -52,6 +52,7 @@ public final class RaidSites {
 		ALL.put("cathedral", new Belfry());
 		ALL.put("sky_isles", new BrokenBridge());
 		ALL.put("necropolis", new StelePath());
+		ALL.put("sand_temple", new BuriedGate());
 	}
 
 	// ------------------------------------------------------------------ outils de dessin
@@ -161,6 +162,100 @@ public final class RaidSites {
 				return riser && h > 0 ? step(noise(x, h, z) > 0.75 ? Blocks.SANDSTONE_STAIRS : Blocks.SMOOTH_SANDSTONE_STAIRS, x, z) : Blocks.SMOOTH_SANDSTONE.defaultBlockState();
 			}
 			return h == top + 1 && ruin > 2.5 && noise(x, 9, z) > 0.9 ? Blocks.SANDSTONE_WALL.defaultBlockState() : AIR;
+		}
+	}
+
+	// ------------------------------------------------------------------ 8. la porte ensablée de Nadir Sol
+
+	/** Une porte immense penchée dans une dune ; un grand œil de cuivre au-dessus du passage. Le sceau est au bout, sous le sable. */
+	private static final class BuriedGate extends Shape {
+		private static final int FRONT = -4;
+		private static final int BACK = -9;
+
+		@Override
+		public int radius() {
+			return 20;
+		}
+
+		@Override
+		public int height() {
+			return 19;
+		}
+
+		@Override
+		public BlockState under() {
+			return Blocks.SANDSTONE.defaultBlockState();
+		}
+
+		private static BlockState stone(int x, int h, int z) {
+			return pick(noise(x, h, z), Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE);
+		}
+
+		/** Hauteur du sable : une dune derrière et à l'est, une cuvette devant la porte. */
+		private static int dune(int x, int z) {
+			double back = Math.max(0, 13 - Math.hypot((x - 7) * 0.75, z + 11)) * 0.95;
+			double west = Math.max(0, 6 - Math.hypot(x + 13, z + 4)) * 0.7;
+			return (int) (Math.max(back, west) + patch(x, z) * 1.6);
+		}
+
+		@Override
+		public @Nullable BlockState at(int x, int h, int z) {
+			double r = Math.hypot(x, z);
+			if (r > 19.5) {
+				return null;
+			}
+			int a = Math.abs(x);
+			// Le passage, sous la dune.
+			if (a <= 2 && z >= BACK && z <= FRONT + 6 && h >= 1 && h <= 6) {
+				if (x == 0 && z == BACK + 1 && h == 1) {
+					return seal("sand_temple");
+				}
+				if (a == 2 && h == 3 && Math.floorMod(z, 3) == 0 && z < FRONT) {
+					return Blocks.LANTERN.defaultBlockState();
+				}
+				return AIR;
+			}
+			// La façade : deux pylônes et un linteau.
+			boolean front = z >= BACK - 1 && z <= FRONT;
+			if (front) {
+				int lean = h / 7; // les pylônes rentrent en montant
+				int top = x > 0 ? 13 : 16 + (int) (noise(x, 5, z) * 2);
+				if (a >= 3 && a <= 9 - lean && h <= top) {
+					if (z == FRONT && h % 5 == 4) {
+						return Blocks.CHISELED_SANDSTONE.defaultBlockState();
+					}
+					return z == FRONT && a == 6 && h > 1 && h < top - 1 ? Blocks.STRIPPED_ACACIA_WOOD.defaultBlockState() : stone(x, h, z);
+				}
+				if (a <= 2 && h >= 7 && h <= 13) {
+					// L'œil : une amande de cuivre et d'or.
+					if (z == FRONT && h >= 8 && h <= 12) {
+						int e = a + Math.abs(h - 10) * 2;
+						if (e == 0) {
+							return Blocks.OBSIDIAN.defaultBlockState();
+						}
+						if (e <= 2) {
+							return Blocks.GOLD_BLOCK.defaultBlockState();
+						}
+						return e <= 4 ? Blocks.QUARTZ_BLOCK.defaultBlockState() : stone(x, h, z);
+					}
+					return stone(x, h, z);
+				}
+			}
+			int sand = dune(x, z);
+			if (h == 0) {
+				return a <= 3 && z > FRONT && z < 15 && noise(x, 0, z) > 0.3 ? stone(x, h, z) : r < 17 + patch(x, z) * 3 ? Blocks.SANDSTONE.defaultBlockState() : null;
+			}
+			if (h <= sand && r < 18) {
+				return h == sand ? Blocks.SAND.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState();
+			}
+			// Quatre colonnes brisées le long de l'allée.
+			if ((a == 6 || a == 7) && (z == 2 || z == 3 || z == 9 || z == 10)) {
+				int top = 2 + (int) (noise(x > 0 ? 1 : 0, 3, z > 5 ? 1 : 0) * 6);
+				if (h <= top) {
+					return h == top ? Blocks.CHISELED_SANDSTONE.defaultBlockState() : Blocks.CUT_SANDSTONE.defaultBlockState();
+				}
+			}
+			return r < 15 || front ? AIR : null;
 		}
 	}
 

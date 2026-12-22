@@ -1,5 +1,5 @@
 {
-  "parent": "arcanum:raid_necropolis",
+  "parent": "arcanum:raid_sand_temple",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

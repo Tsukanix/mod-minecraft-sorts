@@ -40,12 +40,14 @@ public final class Relics {
 	public static Item MOUTH;
 	public static Item FEATHER;
 	public static Item KEY;
+	public static Item LID;
 
 	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
 	private static final int RIBBON_TICKS = 400;
 	private static final float RIBBON_MANA = 15;
 	private static final float MOUTH_MANA = 10;
 	private static final float KEY_MANA = 3;
+	private static final int LID_TICKS = 100;
 	private static final int FEATHER_TICKS = 20 * 60 * 5;
 
 	private Relics() {
@@ -95,6 +97,7 @@ public final class Relics {
 		MOUTH = relic("cathedral", "silver_mouth");
 		FEATHER = relic("sky_isles", "anchor_feather");
 		KEY = relic("necropolis", "pit_key");
+		LID = relic("sand_temple", "golden_lid");
 	}
 
 	public static @Nullable Item of(String raid) {
@@ -168,6 +171,30 @@ public final class Relics {
 		}
 		Mana.refund(p, KEY_MANA);
 		return true;
+	}
+
+	/** Paupière d'or : prévient quand une créature invisible ou lointaine vise le joueur, et montre d'où. */
+	public static void watched(ServerPlayer p) {
+		if (!has(p, LID) || p.getCooldowns().isOnCooldown(new ItemStack(LID))) {
+			return;
+		}
+		for (net.minecraft.world.entity.Mob m : p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(48), m -> aims(m, p))) {
+			if (use(p, LID, LID_TICKS)) {
+				double turn = Math.toDegrees(Math.atan2(-(m.getX() - p.getX()), m.getZ() - p.getZ())) - p.getYRot();
+				String arrow = "\u2191\u2197\u2192\u2198\u2193\u2199\u2190\u2196".substring(Math.floorMod(Math.round((float) turn / 45), 8)).substring(0, 1);
+				p.sendOverlayMessage(Component.translatable("item.arcanum.golden_lid.warn", arrow).withStyle(ChatFormatting.GOLD));
+				p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL, net.minecraft.sounds.SoundSource.PLAYERS, p.getX(), p.getY(), p.getZ(), 1, 0.7F, 0));
+			}
+			return;
+		}
+	}
+
+	private static boolean aims(net.minecraft.world.entity.Mob m, ServerPlayer p) {
+		double d = m.distanceTo(p);
+		if (m instanceof com.tsukanix.arcanum.raid.RaidCreature c) {
+			return c.gesture() == com.tsukanix.arcanum.raid.RaidPose.AIM && d > 14;
+		}
+		return m.getTarget() == p && (m.isInvisible() || d > 20);
 	}
 
 	/** Une parade réussie. */

@@ -110,6 +110,15 @@ RAIDS = {
         boss=[dict(lead='bowed', choir=0, drums=2, pulse=.8, hits={'ram': (0, 2)}),
               dict(lead='bowed', octave=12, choir=.4, drums=2, pulse=1, hits={'ram': (0,), 'anvil': (1, 3)}),
               dict(lead='brass', choir=.8, drums=3, pulse=1, hits={'ram': (0, 2, 3)})]),
+    # Percussions sèches, luth, bourdon : une mélodie qui surveille, puis s'emballe.
+    'sand_temple': dict(beat=9, seed=5900, gain=.5,
+        chords=[(38, (57, 62, 69)), (38, (57, 62, 69)), (39, (58, 63, 67)), (38, (57, 62, 66)), (43, (58, 62, 67)), (39, (58, 63, 67)), (36, (55, 60, 63)), (38, (57, 62, 66))],
+        theme=[(62, 1), (63, .5), (66, .5), (67, 1), (69, 1), (69, .5), (70, .5), (69, 1), (67, .5), (66, .5), (63, 1), (67, 1.5), (66, .5), (63, 1), (62, 1), (62, 2), (None, 1), (69, 1),
+               (70, 1), (74, .5), (73, .5), (70, 1), (69, 1), (67, 1), (70, .5), (69, .5), (67, 1), (63, 1), (60, 1), (63, .5), (67, .5), (66, 1), (63, 1), (62, 3), (None, 1)],
+        stages=dict(lead='lute', choir=0, drums=1, pulse=.3, hits={'clap': (1.5, 3)}),
+        boss=[dict(lead='lute', choir=.15, drums=2, pulse=.6, hits={'clap': (1.5, 3)}),
+              dict(lead='lute', octave=12, choir=.4, drums=2, pulse=.8, hits={'clap': (.5, 1.5, 3), 'ram': (0,)}),
+              dict(lead='bowed', choir=.8, drums=3, pulse=1, hits={'clap': (1, 1.5, 3), 'ram': (0, 2.5)})]),
     # Célesta et violoncelle, des pas dans la neige ; les cloches comptent ceux qui se relèvent.
     'necropolis': dict(beat=12, seed=5700, gain=.5,
         chords=[(33, (57, 60, 64)), (41, (57, 60, 65)), (38, (57, 62, 65)), (40, (56, 59, 64)), (33, (57, 60, 64)), (36, (55, 60, 64)), (41, (53, 57, 60)), (40, (56, 59, 62))],

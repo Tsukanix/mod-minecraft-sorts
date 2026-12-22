@@ -10,9 +10,14 @@ import java.util.function.Function;
  * @param stages les étapes avant le boss
  * @param boss l'étape du boss
  * @param wave une vague de créatures de ce raid, pour les variantes « vagues » et « défense » (numéro à partir de 1)
- * @param ultimate le sort de tier 4 gagné
+ * @param ultimate le ou les sorts de tier 4 gagnés, séparés par une virgule
  */
 public record RaidDef(String id, Function<Raid, List<RaidStage>> stages, Function<Raid, RaidStage> boss, WaveMaker wave, String ultimate, RaidScore.Tracks music) {
+	/** Ce sort se gagne-t-il ici ? */
+	public boolean gives(String spell) {
+		return List.of(ultimate.split(",")).contains(spell);
+	}
+
 	@FunctionalInterface
 	public interface WaveMaker {
 		void spawn(Raid raid, int wave);

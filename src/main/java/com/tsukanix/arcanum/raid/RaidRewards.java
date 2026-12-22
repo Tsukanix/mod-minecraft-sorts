@@ -42,7 +42,7 @@ final class RaidRewards {
 			if (book != null) {
 				item(p, new ItemStack(book));
 			}
-			ModItems.spellStaffs().stream().filter(s -> s.spell().id().getPath().equals(def.ultimate())).findFirst().ifPresent(s -> item(p, new ItemStack(s)));
+			ModItems.spellStaffs().stream().filter(s -> def.gives(s.spell().id().getPath())).forEach(s -> item(p, new ItemStack(s)));
 			if (Adventure.maxMana(p) > mana) {
 				p.sendSystemMessage(Component.translatable("message.arcanum.raid.mana", Math.round(Adventure.maxMana(p))).withStyle(ChatFormatting.AQUA));
 			}

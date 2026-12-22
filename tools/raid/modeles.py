@@ -984,6 +984,184 @@ def tomb():
     m.save()
 
 
-ALL = {f.__name__: f for f in (frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
+CREAM, SANDY, OCHRE = Material("#efe3c4", "cloth", 0.12, 0.12), Material("#d9b878", grain=0.18), Material("#a8763c", grain=0.18)
+AZURE = Material("#2f7f9c", "cloth", 0.12, 0.2)
+
+
+def eye_paint(iris="#ffb52e", white="#fff6dc", lid=None):
+    """Un grand œil peint sur la face avant : blanc, iris, pupille en fente ; ``lid`` : part de paupière fermée en haut."""
+    def paint(side, x, y, w, h):
+        if side != "front":
+            return None
+        cx, cy = (w - 1) / 2, (h - 1) / 2
+        dx, dy = (x - cx) / (w / 2), (y - cy) / (h / 2)
+        if lid is not None and y < h * lid or abs(dy) > 1.02 * (1 - dx * dx) ** .5 if abs(dx) < 1 else True:
+            return None
+        r = (dx * dx * (w / h) ** 2 + dy * dy) ** .5
+        if abs(dx) * w < 1.6 and r < .62:
+            return rgb("#1c1210")
+        return (rgb(iris), True) if r < .66 else (rgb(white), True)
+    return paint
+
+
+def sand_watcher():
+    """Guetteur : manteau de sable et d'azur, turban, visage caché par une plaque de cuivre à un seul œil."""
+    m = Model("sand_watcher", seed=81)
+    copper = Material("#b9713f", "metal", 0.12, 0.35)
+    humanoid(m, CREAM, AZURE, OCHRE, wide=7, arm=3)
+    m.box("head", (-4, -8, -4), (8, 8, 8), CREAM)
+    m.box("head", (-4, -7, -5), (8, 6, 1), copper, 0, eye_paint())
+    m.box("head", (-5, -10, -4), (10, 3, 9), AZURE, 0.1, lambda s, x, y, w, h: GOLD.color if y == h - 1 else None)
+    m.box("head", (-3, -12, -3), (6, 2, 6), AZURE)
+    m.box("body", (-5, -13, -3), (10, 4, 6), CREAM, 0.2, lambda s, x, y, w, h: AZURE.color if y >= h - 2 and x % 4 < 2 else None)
+    m.bone("skirt_f", "body", (0, -1, -2.6))
+    m.box("skirt_f", (-3, 0, 0), (6, 11, 1), AZURE, 0, lambda s, x, y, w, h: GOLD.color if x in (1, w - 2) else None)
+    m.bone("skirt_b", "body", (0, -1, 1.8))
+    m.box("skirt_b", (-4, 0, 0), (8, 11, 1), CREAM)
+    for s in "rl":
+        m.box("arm_" + s, (-2, -3, -3), (4, 4, 6), copper, -0.1)
+        m.box("fore_" + s, (-2, 2, -2), (4, 3, 4), OCHRE, 0.1)
+    weapons(m, copper, Material("#6e4a2b", "wood", 0.15, 0.1), GOLD)
+    crossbow(m, "fore_r")
+    m.save()
+
+
+def sand_beast():
+    """La bête de sable : un lutteur de dune, dos en crête, poings énormes, deux cornes de grès, une gueule de lumière."""
+    m = Model("sand_beast", seed=82, size=256)
+    flow = lambda s, x, y, w, h: OCHRE.color if (y * 3 + int(2 * __import__("math").sin(x * .7))) % 9 < 2 else None
+
+    def face(side, x, y, w, h):
+        if side == "front" and y in (4, 5) and (2 <= x <= 4 or w - 5 <= x <= w - 3):
+            return rgb("#fff0b0"), True
+        if side == "front" and 9 <= y <= 13 and 2 <= x < w - 2:
+            return SANDY.color if (y in (9, 13)) and x % 2 else (rgb("#ff9a3a"), True)
+        return flow(side, x, y, w, h)
+    humanoid(m, SANDY, SANDY, OCHRE, wide=11, arm=6)
+    m.box("head", (-5, -6, -7), (10, 8, 9), SANDY, 0, face)
+    for s, x in (("r", -8), ("l", 5)):
+        m.box("head", (x, -8, -4), (3, 4, 4), OCHRE)
+        m.box("head", (x + (-1 if s == "r" else 1), -14, -5), (3, 6, 3), Material("#efe0ba", grain=0.12))
+        m.box("arm_" + s, (-5, -5, -5), (10, 8, 10), SANDY, 0.2, flow)
+        m.box("fore_" + s, (-4, 0, -5), (9, 9, 10), OCHRE, 0.2, flow)
+        m.box("shin_" + s, (-4, 3, -4), (8, 6, 8), OCHRE, 0.2)
+    m.box("body", (-10, -15, -6), (20, 11, 13), SANDY, 0.2, flow)
+    m.box("body", (-7, -5, -4), (14, 6, 9), OCHRE, 0.1, flow)
+    for i, (y, h) in enumerate(((-19, 6), (-14, 7), (-8, 6))):
+        m.box("body", (-2, y, 6), (4, h, 5 - i), Material("#efe0ba", grain=0.12))
+    m.save()
+
+
+def thousand_eyed():
+    """Nadir Sol : une haute silhouette voilée sans jambes, une couronne d'yeux en roue derrière la tête ; forme 1 : un seul œil immense."""
+    import math
+    m = Model("thousand_eyed", rig="plant", seed=83, size=512)
+    veil, gold = Material("#f3e7c9", "cloth", 0.12, 0.15), Material("#d9a441", "metal", 0.1, 0.35)
+    r = m.random
+    spots = [(r.randrange(200), r.randrange(200)) for _ in range(60)]
+
+    def eyes(side, x, y, w, h):
+        """Petits yeux brodés, tous ouverts."""
+        gx, gy = x % 7, (y + (x // 7) * 4) % 8
+        if side in ("top", "bottom") or (x // 7 * 5 + (y + (x // 7) * 4) // 8 * 3) % 4 == 0:
+            return None
+        if gy == 3 and 1 <= gx <= 5 or gy in (2, 4) and 2 <= gx <= 4:
+            return (rgb("#ff9a2e"), True) if gx == 3 else rgb("#fffaf0") if gy == 3 else rgb("#2f7f9c")
+        return None
+    m.bone("root")
+    # La robe : une cloche en quatre étages, qui ne touche pas le sol.
+    for y, hh, k in ((12, 8, 9), (4, 8, 8), (-4, 8, 7), (-14, 10, 6)):
+        m.box("root", (-k, y, -k + 1), (2 * k, hh, 2 * k - 2), veil, 0, eyes)
+        m.box("root", (-k, y + hh - 1, -k + 1), (2 * k, 1, 2 * k - 2), gold, 0.3)
+    m.box("root", (-10, -18, -5), (20, 5, 10), veil, 0.2, eyes)
+    m.box("root", (-4, -17, -7), (8, 14, 2), Material("#2f7f9c", "cloth", 0.12, 0.2), 0, lambda s, x, y, w, h: gold.color if x in (0, w - 1) or y in (0, h - 1) else None)
+    # Quatre bras longs et fins, qui se balancent.
+    for i, (x, y, z, a) in enumerate(((-10, -15, 0, 35), (10, -15, 0, -35), (-8, -9, 1, 60), (8, -9, 1, -60))):
+        m.bone(f"arm{i}", "root", (x, y, z), (0, 0, a))
+        b = m.bone(f"branch_{i}", f"arm{i}", (0, 0, 0))
+        m.box(b, (-2, 0, -2), (4, 11, 4), veil)
+        m.box(b, (-1, 11, -1), (2, 9, 2), Material("#c98f5a", "skin", 0.1, 0.1))
+        m.box(b, (-2, 19, -2), (4, 4, 3), gold, 0, eye_paint())
+    # La tête voilée et sa roue d'yeux.
+    m.bone("form_0_head", "root", (0, -18, 0))
+    m.box("form_0_head", (-5, -11, -5), (10, 11, 10), veil)
+    m.box("form_0_head", (-4, -9, -6), (8, 7, 1), gold, 0, eye_paint())
+    m.box("form_0_head", (-6, -13, -6), (12, 3, 12), Material("#2f7f9c", "cloth", 0.12, 0.2), 0, lambda s, x, y, w, h: gold.color if y == h - 1 else None)
+    m.bone("form_0_wheel", "root", (0, -26, 6))
+    for i in range(12):
+        b = m.bone(f"form_0_spoke{i}", "form_0_wheel", (0, 0, 0), (0, 0, i * 30))
+        m.box(b, (-1, -15, 0), (2, 8, 1), gold)
+        m.box(b, (-3, -20, -1), (6, 5, 2), gold, 0, eye_paint("#ffb52e" if i % 2 else "#7ad0ff"))
+    # L'œil unique.
+    m.bone("form_1_eye", "root", (0, -30, 0))
+    m.bone("beat", "form_1_eye", (0, 0, 0))
+    m.box("beat", (-12, -9, -6), (24, 18, 12), Material("#fff6dc", "skin", 0.05, 0.1), 0, eye_paint("#ff6a2a"))
+    m.box("beat", (-9, -11, -5), (18, 22, 10), Material("#fff6dc", "skin", 0.05, 0.1), -0.2)
+    for s, y in ((1, -14), (-1, 10)):
+        m.box("form_1_eye", (-13, y, -7), (26, 4, 14), veil, 0, eyes)
+        m.box("form_1_eye", (-13, y + (4 if s > 0 else -1), -8), (26, 1, 15), gold)
+    for i in range(8):
+        b = m.bone(f"form_1_ray{i}", "form_1_eye", (0, 0, 2), (0, 0, i * 45 + 22))
+        m.box(b, (-1, -25, 0), (2, 9, 1), Material("#ffd86a", glow=True))
+    m.save()
+
+
+def watch_eye():
+    """Un œil qui veille : fermé à moitié (0) ou brillant (1), avec deux petites ailes de paupière."""
+    m = Model("watch_eye", rig="plant", seed=84)
+    m.bone("root")
+    ball = Material("#fff6dc", "skin", 0.05, 0.12)
+    m.bone("beat", "root", (0, 17, 0))
+    a, b = m.bone("form_0_dim", "beat"), m.bone("form_1_lit", "beat")
+    m.box(a, (-6, -6, -6), (12, 12, 12), Material("#c9b98e", "skin", 0.08, 0.12), 0, lambda s, x, y, w, h: rgb("#6e4a2b") if s == "front" and y in (6, 7) and 2 <= x < w - 2 else None)
+    m.box(b, (-6, -6, -6), (12, 12, 12), ball, 0, eye_paint("#ff8a1e"))
+    for y in (-8, 6):
+        m.box("beat", (-7, y, -6), (14, 2, 13), GOLD, 0, lambda s, x, y, w, h: AZURE.color if (x + y) % 5 == 0 else None)
+    m.save()
+
+
+def sun_mirror():
+    """Miroir de cuivre poli sur un pied : forme 1, il renvoie la lumière."""
+    m = Model("sun_mirror", rig="plant", seed=85)
+    copper = Material("#b9713f", "metal", 0.12, 0.35)
+    m.bone("root")
+    m.box("root", (-5, 21, -5), (10, 3, 10), SANDY)
+    m.box("root", (-2, 13, -2), (4, 8, 4), copper)
+    glass = lambda s, x, y, w, h: rgb("#dff2f4") if s == "front" and 1 < x < w - 2 and 1 < y < h - 2 and (x + y) % 9 else None
+    shine = lambda s, x, y, w, h: (rgb("#fff4c0") if (x + y) % 9 else rgb("#ffffff"), True) if s == "front" and 1 < x < w - 2 and 1 < y < h - 2 else None
+    for n, paint in (("form_0_dull", glass), ("form_1_bright", shine)):
+        m.bone(n, "root")
+        m.box(n, (-7, -3, -1), (14, 16, 2), copper, 0, paint)
+        m.box(n, (-5, -5, -1), (10, 2, 2), copper)
+    m.box("root", (-9, 2, -1), (2, 7, 3), GOLD)
+    m.box("root", (7, 2, -1), (2, 7, 3), GOLD)
+    m.save()
+
+
+def stone_lid():
+    """Une paupière de pierre : grande dalle bombée, cils de cuivre au bord."""
+    m = Model("stone_lid", rig="plant", seed=86, size=256)
+    m.bone("root")
+    m.box("root", (-32, -4, -3), (64, 28, 6), SANDY, 0, lambda s, x, y, w, h: OCHRE.color if s in ("front", "back") and (abs(y - 8 - 6 * abs(x - w / 2) / w) < 1 or y == h - 3) else AZURE.color if s in ("front", "back") and y == 3 and x % 6 < 4 else None)
+    for x in range(-29, 28, 8):
+        m.box("root", (x, -9, -1), (3, 5, 2), Material("#b9713f", "metal", 0.12, 0.35))
+    m.save()
+
+
+def trap_idol():
+    """L'idole des pièges : un bloc à quatre faces, un œil sur chacune, un collier de fléchettes."""
+    m = Model("trap_idol", rig="plant", seed=87)
+    m.bone("root")
+    m.box("root", (-8, 20, -8), (16, 4, 16), OCHRE)
+    m.box("root", (-6, 2, -6), (12, 18, 12), SANDY, 0, lambda s, x, y, w, h: OCHRE.color if s != "top" and y in (12, 15) else rgb("#2a1c12") if s != "top" and y == 13 and x % 3 == 1 else None)
+    m.bone("beat", "root", (0, 6, 0))
+    four = eye_paint()
+    m.box("beat", (-7, -3, -7), (14, 8, 14), GOLD, 0, lambda s, x, y, w, h: four("front", x, y, w, h) if s in ("front", "back", "left", "right") else None)
+    m.box("root", (-7, -1, -7), (14, 3, 14), OCHRE)
+    m.box("root", (-4, -4, -4), (8, 3, 8), SANDY)
+    m.save()
+
+
+ALL = {f.__name__: f for f in (sand_watcher, sand_beast, thousand_eyed, watch_eye, sun_mirror, stone_lid, trap_idol, frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
 for name in sys.argv[1:] or ALL:
     ALL[name]()

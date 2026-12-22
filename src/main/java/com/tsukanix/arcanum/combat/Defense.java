@@ -306,6 +306,9 @@ public final class Defense {
 			Mana.refund(p, PARRY_MANA);
 			com.tsukanix.arcanum.progress.Relics.parried(p);
 			com.tsukanix.arcanum.progress.Feats.grant(p, "parry");
+			if (from instanceof com.tsukanix.arcanum.raid.RaidCreature c && c.brain() != null) {
+				c.brain().parried(p);
+			}
 			sync(p, s);
 		}
 		tell(e, from, CombatHitPayload.PARRY, damage);

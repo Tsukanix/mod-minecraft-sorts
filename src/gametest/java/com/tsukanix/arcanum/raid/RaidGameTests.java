@@ -456,6 +456,68 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** Le Temple : les dalles, les miroirs, la bête, puis le Gardien : un pilier tombe, trois regards lui reviennent. */
+	@GameTest(maxTicks = 20000, environment = "arcanum:raid_13")
+	public void warden(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<Integer> phases = new HashSet<>();
+		boolean[] seen = new boolean[3];
+		Raid[] raid = new Raid[1];
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("sand_temple", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> raid[0] = Raids.of(a))
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				a.setHealth(a.getMaxHealth());
+				Vec3 middle = Vec3.atBottomCenterOf(r.map().plan.stage());
+				String more = "";
+				if (r.fighting() && r.stage() instanceof PointsStage points && points.next() != null) {
+					to(a, points.next());
+				}
+				if (r.fighting() && r.stage() instanceof com.tsukanix.arcanum.raid.boss.WardenRaid.MirrorStage mirrors) {
+					seen[0] = true;
+					if (mirrors.wrong() != null) {
+						to(a, mirrors.wrong().position().add(2, 0, 0));
+						hit(mirrors.wrong(), a, 5);
+					}
+				}
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying() || c.model().equals("sun_mirror") || c.model().equals("stone_lid") || c.model().equals("trap_idol")) {
+						continue;
+					}
+					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.WardenBrain brain) {
+						phases.add(brain.phase());
+						seen[1] |= brain.fallen() > 0;
+						seen[2] |= brain.returned() == 3;
+						more = brain.fallen() + " piliers tombés, " + brain.returned() + " regards, " + brain.current();
+						// Toujours derrière le même pilier : c'est lui qui doit s'user.
+						to(a, brain.phase() == 2 ? brain.safe() : middle.add(15, 0, 0));
+						if (brain.phase() == 1 && !seen[1]) {
+							continue;
+						}
+					}
+					hit(c, a, 5000);
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + " " + r.stage().progress() + ", phases " + phases + ", vu " + java.util.Arrays.toString(seen) + ", " + more + ", créatures " + r.alive()
+						+ ", résultat " + r.result());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(phases.size() == 3 && seen[0] && seen[1] && seen[2], "Phases " + phases + " " + java.util.Arrays.toString(seen));
+				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_sand_temple"), "Le succès du gardien");
+				helper.assertTrue(a.getInventory().hasAnyMatching(s -> s.is(com.tsukanix.arcanum.progress.Relics.LID)), "La relique");
+				helper.assertTrue(a.getInventory().hasAnyMatching(s -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().contains("stolen_sun")), "Le Soleil volé");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
 	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
 	public void seal(GameTestHelper helper) {
