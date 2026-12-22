@@ -10,7 +10,7 @@ Arcanum ajoute **30 sorts** qu'on **charge en maintenant**, qu'on **lance en rel
 **dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
 Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
-**État : en développement, version 0.1.0 (vague 15, décembre 2026).** Jouable en solo et en multijoueur. 75 tests
+**État : en développement, version 0.1.0 (vague 15, décembre 2026).** Jouable en solo et en multijoueur. 90 tests
 automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT-EQUILIBRAGE.md`](docs/PROMPT-EQUILIBRAGE.md)).
 
 ---
@@ -95,7 +95,7 @@ Pas de mappings Yarn : depuis la 26.1, Minecraft est livré avec ses noms offici
 ```bash
 git clone https://github.com/Tsukanix/mod-minecraft-sorts.git
 cd mod-minecraft-sorts
-./gradlew build          # compile ET lance les 75 tests automatiques (Windows : .\gradlew.bat build)
+./gradlew build          # compile ET lance les 90 tests automatiques (Windows : .\gradlew.bat build)
 ./gradlew runClient      # Minecraft avec le mod (créez un monde créatif plat pour tester)
 ./gradlew runGameTest    # seulement les tests
 ```
