@@ -133,6 +133,7 @@ public final class WorldTreesPlan extends ArenaCanvas {
 	private final byte lime = add(Blocks.STAINED_GLASS.lime());
 	private final byte clear = add(Blocks.GLASS);
 	private final byte emerald = add(Blocks.CONCRETE.lime());
+	private final byte gem = add(Blocks.EMERALD_BLOCK);
 	private final byte stem = add(Blocks.MUSHROOM_STEM);
 	private final byte redCap = add(Blocks.RED_MUSHROOM_BLOCK);
 	private final byte blueCap = add(Blocks.WARPED_WART_BLOCK);
@@ -170,6 +171,7 @@ public final class WorldTreesPlan extends ArenaCanvas {
 	/** Hauteur des pieds sur le terrain, avant les arbres. */
 	private int[][] ground;
 	private boolean[] full;
+	private boolean[] hard;
 	/** Le côté en cours de dessin : 1 à l'est, -1 à l'ouest. */
 	private int side = 1;
 	private Dress dress;
@@ -256,9 +258,11 @@ public final class WorldTreesPlan extends ArenaCanvas {
 	@Override
 	protected void draw() {
 		full = new boolean[128];
+		hard = new boolean[128];
 		for (int b = 0; b < 128; b++) {
 			try {
 				full[b] = state((byte) b).isSolidRender();
+				hard[b] = full[b] || state((byte) b).getBlock() instanceof LeavesBlock;
 			} catch (IndexOutOfBoundsException e) {
 				break;
 			}
@@ -296,6 +300,7 @@ public final class WorldTreesPlan extends ArenaCanvas {
 		stageFloor();
 		stageRoots();
 		spring(0, CROWN, -48, true);
+		fillPits();
 		// 3. ce qui pousse et ce qui pend
 		undergrowth();
 		clearPlaces();
@@ -453,7 +458,7 @@ public final class WorldTreesPlan extends ArenaCanvas {
 				for (int h = -DEPTH; h < UP && h < top; h++) {
 					double in = inner + Math.max(0, h) * 0.13 + 1.3 * noise(ax, h, z, 5, 76) - (h < 5 ? (5 - h) * 0.45 * ridge : 0);
 					// le pied s'évase en grosses racines, et se resserre dessous
-					double out = 6 + 2.2 * ridge - Math.max(0, h - 6) * 0.1 + (h < 8 ? Math.pow((8 - h) / 8.0, 1.6) * (3 + 9 * ridge) : 0) - Math.max(0, -5 - h) * 1.9;
+					double out = 6 + 2.2 * ridge - Math.max(0, h - 6) * 0.1 + (h < 9 ? Math.pow((9 - h) / 15.0, 1.7) * (4 + 13 * Math.pow(ridge, 3)) : 0) - Math.max(0, -5 - h) * (1.2 + 1.9 * ridge);
 					if (s < in || s > out) {
 						continue;
 					}
@@ -514,7 +519,7 @@ public final class WorldTreesPlan extends ArenaCanvas {
 
 	private static double girth(Tree t, double turn, int h) {
 		double k = ridge(t, turn, h);
-		double thin = t.r * 0.32 * Math.clamp((h - CROWN - 4) / 26.0, 0, 1);
+		double thin = t.r * (t == D ? 0.72 : 0.32) * Math.clamp((h - CROWN - 4) / 26.0, 0, 1);
 		return t.r - thin - 1.1 * (1 - k) + t.r * 0.8 * Math.exp(-Math.max(h, 0) / 3.2) * k * k;
 	}
 
@@ -672,9 +677,10 @@ public final class WorldTreesPlan extends ArenaCanvas {
 				}
 			}
 			double r = at[i][3];
-			leafage(t.u, t.top + 1, t.z, r, r * 0.55, i % 3 == 1 ? 0.7 : 0.2);
-			leafage(t.u - Math.cos(i * 2.1) * r * 0.6, t.top - 8, t.z + Math.sin(i * 2.1) * r * 0.6, r * 0.7, 3.4, i % 3 == 1 ? 0.7 : 0.2);
-			leafage(t.u + Math.cos(i * 2.1) * r * 0.5, t.top - 15, t.z - Math.sin(i * 2.1) * r * 0.5, r * 0.6, 3, i % 3 == 1 ? 0.7 : 0.2);
+			double much = i % 3 == 1 && side < 0 ? 0.7 : 0.2;
+			leafage(t.u, t.top + 1, t.z, r, r * 0.55, much);
+			leafage(t.u - Math.cos(i * 2.1) * r * 0.6, t.top - 8, t.z + Math.sin(i * 2.1) * r * 0.6, r * 0.7, 3.4, much);
+			leafage(t.u + Math.cos(i * 2.1) * r * 0.5, t.top - 15, t.z - Math.sin(i * 2.1) * r * 0.5, r * 0.6, 3, much);
 		}
 	}
 
@@ -943,11 +949,11 @@ public final class WorldTreesPlan extends ArenaCanvas {
 			for (int z = z0 - 4; z <= z0 + 4; z++) {
 				double d = Math.hypot(u - u0, z - z0);
 				if (d <= 1.2) {
-					put(u, h - 1, z, d < 0.5 ? verdant : moss);
+					put(u, h - 1, z, d < 0.5 ? verdant : gem);
 				} else if (d <= 2.4) {
-					put(u, h - 1, z, verdant);
+					put(u, h - 1, z, speck(u, 4, z) < 0.45 ? verdant : emerald);
 				} else if (d <= 3.3) {
-					put(u, h - 1, z, speck(u, 5, z) < 0.35 ? emerald : speck(u, 5, z) < 0.6 ? verdant : moss);
+					put(u, h - 1, z, speck(u, 5, z) < 0.35 ? gem : speck(u, 5, z) < 0.55 ? emerald : moss);
 				}
 			}
 		}
@@ -956,7 +962,7 @@ public final class WorldTreesPlan extends ArenaCanvas {
 			int u = (int) Math.round(u0 + Math.cos(a) * (small ? 3.2 : 4.1));
 			int z = (int) Math.round(z0 + Math.sin(a) * (small ? 3.2 : 4.1));
 			put(u, h - 1, z, verdant);
-			put(u, h, z, i % 2 == 0 ? verdant : lime);
+			put(u, h, z, i % 2 == 0 ? gem : lime);
 			if (i % 2 == 0) {
 				put(u, h + 1, z, lime);
 			}
@@ -1236,7 +1242,7 @@ public final class WorldTreesPlan extends ArenaCanvas {
 				int g = feetAt(u, z);
 				if (solid(u, g - 1, z) && see(u, g, z) == AIR) {
 					double r = speck(u, 13, z);
-					put(u, g - 1, z, r < 0.55 ? verdant : r < 0.8 ? emerald : moss);
+					put(u, g - 1, z, r < 0.3 ? verdant : r < 0.6 ? gem : r < 0.85 ? emerald : moss);
 				}
 			}
 		}
@@ -1406,12 +1412,12 @@ public final class WorldTreesPlan extends ArenaCanvas {
 				double bend = turn + 9 * Math.sin(d * 0.55) + 14 * (noise(d, 0, 4, 172) - 0.5);
 				double gap = Math.abs(around(bend * 5 + 90 * 5) - 180) / 5 * Math.toRadians(1) * d; // cinq fentes
 				if (d > 3 && d < 19 && gap < 0.62) {
-					b = speck(x, 6, z) < 0.7 ? verdant : emerald;
+					b = speck(x, 6, z) < 0.3 ? verdant : speck(x, 6, z) < 0.62 ? gem : emerald;
 				} else if (noise(x, z, 5, 173) + (speck(x, 8, z) - 0.5) * 0.2 > 0.72 && d > 5) {
 					b = speck(x, 9, z) < 0.75 ? moss : podzol;
 				}
 				if (d < 3.2) {
-					b = d < 1.2 ? verdant : d < 2.3 ? cutDark : mudRoots;
+					b = d < 1.2 ? d < 0.5 ? verdant : gem : d < 2.3 ? cutDark : mudRoots;
 				}
 				set(x, -1, z, b);
 			}
@@ -1515,10 +1521,53 @@ public final class WorldTreesPlan extends ArenaCanvas {
 				box(s * 9, f + 1 + k, -98, s * 10, f + 1 + k, -98, k == 0 ? s < 0 ? gold : white : s < 0 ? red : blue);
 			}
 		}
+		for (int x = -4; x <= 4; x++) { // le cœur de l'arbre, au fond de la salle
+			for (int h = f; h <= f + 6; h++) {
+				double d = Math.hypot(x, h - f - 3);
+				if (d <= 3.7) {
+					set(x, h, -99, d < 0.5 ? verdant : d < 1.3 ? gem : d > 3 ? darkOak : rings(x, h, d * 1.7));
+				}
+			}
+		}
 		disc(0, LODGE_Z, 1.6, f - 1, f - 1, (x, h, z) -> verdant);
 	}
 
 	// ------------------------------------------------------------------ ce qui pousse, ce qui pend
+
+	/** Bouche les petits trous d'où l'on ne pourrait pas ressortir en sautant, surtout sur les houppiers. */
+	private void fillPits() {
+		int[][] sides = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } };
+		for (int h = -DEPTH; h < UP - 2; h++) {
+			for (int x = -HX + 1; x < HX; x++) {
+				for (int z = -HZ + 1; z < HZ; z++) {
+					if (!air(x, h, z) || !hard[get(x, h - 1, z)] || !air(x, h + 1, z)) {
+						continue;
+					}
+					List<int[]> pit = new ArrayList<>(List.of(new int[] { x, z }));
+					boolean shut = true;
+					for (int i = 0; i < pit.size() && shut; i++) {
+						for (int[] s : sides) {
+							int px = pit.get(i)[0] + s[0];
+							int pz = pit.get(i)[1] + s[1];
+							if (hard[get(px, h + 1, pz)] || pit.stream().anyMatch(p -> p[0] == px && p[1] == pz)) {
+								continue;
+							}
+							if (!air(px, h, pz) || !hard[get(px, h - 1, pz)] || pit.size() > 5) {
+								shut = false;
+								break;
+							}
+							pit.add(new int[] { px, pz });
+						}
+					}
+					if (shut) {
+						for (int[] p : pit) {
+							set(p[0], h, p[1], get(p[0], h - 1, p[1]));
+						}
+					}
+				}
+			}
+		}
+	}
 
 	private boolean kept(int x, int h, int z) {
 		if (Math.hypot(x, z) < 21.5 && h < 16 || Math.hypot(Math.abs(x) - 78, z) < 6) {

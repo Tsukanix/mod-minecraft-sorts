@@ -180,7 +180,15 @@ final class SpellLab {
 	}
 
 	/** Points de vue propres à une carte : nom, puis x, y, z de l'œil et x, y, z regardés. */
-	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("forge", new Object[][] {
+	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("world_trees", new Object[][] {
+		{"a_camp_ouest", -87, 70, 9, -60, 68, 0}, {"b_camp_est", 87, 70, 9, 60, 68, 0}, {"c_porte", 74, 66, 0, 40, 67, 0}, {"d_scene", -23, 66, 9, 20, 70, -8},
+		{"e_scene_haut", 0, 98, 34, 0, 64, -4}, {"f_nord", 5, 68, -14, 0, 80, -48}, {"g_passerelle", 43, 79, -14, 0, 77, -48}, {"h_pont", 47, 79, 14, 56, 78, 0},
+		{"i_source_sol", -36, 67, 26, -44, 64, 34}, {"j_source_milieu", 38, 80, 17, 46, 77, 22}, {"k_source_haut", 9, 95, -40, 0, 90, -48}, {"l_spirale", 38, 66, -28, 31, 73, -24},
+		{"m_terrier", 57, 58, -17, 42, 58, -11}, {"n_terrier_sud", 49, 59, 5, 49, 58, -10}, {"o_cabane", 66, 81, -30, 72, 79, -36}, {"p_cabane_ouest", -28, 82, 47, -35, 78, 40},
+		{"q_branche", 38, 93, -16, 56, 91, 0}, {"r_branche_sud", -20, 93, 38, 0, 90, 56}, {"s_racine", 78, 68, 36, 50, 76, 23}, {"t_loge", 0, 105, -82, 0, 104, -100},
+		{"u_dessus", 0, 190, 1, 0, 64, 0}, {"v_ouest", -150, 115, 50, 0, 80, 0}, {"w_sud", 20, 130, 135, 0, 75, 0}, {"x_biais", -40, 100, 46, 14, 66, -20},
+		{"y_arbre_mere", 0, 92, -20, 0, 104, -90}, {"z_dessous", 130, 55, -70, 40, 70, 0}, {"za_sous_bois", 30, 67, 20, 60, 72, 30}, {"zb_sous_bois_ouest", -48, 67, -37, -20, 72, -50},
+		{"zc_champignons", 40, 66, -40, 50, 71, -30}, {"zd_cachette", 46, 66, 20, 41, 66, 18}, {"ze_sud", 4, 67, 24, 0, 80, 56}, {"zg_clairiere", -19, 80, 25, 14, 74, -22}, {"zh_large", 25, 90, 15, -24, 78, -20}, {"zi_dehors", -128, 84, -70, 0, 84, 0}, {"zf_tronc_couche", 12, 66, -24, 20, 65, -37}}, "forge", new Object[][] {
 		{"a_camp_ouest", -90, 74, 14, -60, 68, 0}, {"b_camp_est", 90, 74, 14, 60, 68, 0}, {"c_chaussee", -58, 70, 0, 0, 68, 0}, {"d_scene", -22, 67, 6, 20, 68, -8},
 		{"e_scene_haut", 0, 90, 34, 0, 64, 0}, {"f_fourneau", 6, 70, -36, 0, 74, -60}, {"g_viaduc", 30, 74, -40, 64, 70, -47}, {"h_reserve", 57, 70, -47, 70, 69, -47},
 		{"i_moules_est", 32, 64, -22, 44, 60, -36}, {"j_moules_ouest", -32, 64, -22, -44, 60, -36}, {"k_anneau", -30, 55, 8, -16, 54, 22}, {"l_chambre", -13, 54, 3, 6, 53, -4},

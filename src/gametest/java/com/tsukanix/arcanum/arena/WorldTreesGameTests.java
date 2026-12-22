@@ -158,7 +158,7 @@ public final class WorldTreesGameTests {
 		Arcanum.LOGGER.info("[foret] {} pas jusqu'au milieu ; sol {}, passerelles {}, canopée {} cases ; {} cases praticables, {} coincées : {}", west[walk.index(center)], floors[0],
 			floors[1], floors[2], traps.walkable(), traps.stuck().size(), traps.places());
 		helper.assertTrue(floors[1] > 1500 && floors[2] > 900, "Des étages trop petits : " + Arrays.toString(floors));
-		helper.assertTrue(traps.stuck().size() < traps.walkable() * 0.015, "Trop d'endroits où rester coincé : " + traps.stuck().size() + " : " + traps.places());
+		helper.assertTrue(traps.stuck().size() < traps.walkable() * 0.001, "Trop d'endroits où rester coincé : " + traps.stuck().size() + " : " + traps.places());
 		helper.succeed();
 	}
 
@@ -202,8 +202,6 @@ public final class WorldTreesGameTests {
 			})
 			.thenExecuteAfter(FIGHT, () -> {
 				all.forEach(p -> helper.assertTrue(plan().outside(p.getX(), p.getZ()) < 0 && plan().spawns().contains(p.blockPosition()), "Sur un point d'apparition"));
-				tickTotal = tickMax = 0;
-				ticks = 0;
 				// la scène, un escalier et son feuillage, un pont : avec mises à jour, comme un sort
 				for (int[] c : new int[][] { { 0, 0, 0, 7 }, { 34, 40, -26, 8 }, { 46, 13, 8, 6 }, { -56, 26, 0, 7 } }) {
 					for (BlockPos p : BlockPos.betweenClosed(new BlockPos(c[0] - c[3], 64 + c[1] - c[3], c[2] - c[3]), new BlockPos(c[0] + c[3], 64 + c[1] + c[3], c[2] + c[3]))) {
@@ -213,10 +211,14 @@ public final class WorldTreesGameTests {
 				hole[0] = damage(level);
 				helper.assertTrue(hole[0] > 3000, "Des dégâts à réparer : " + hole[0]);
 			})
-			.thenExecuteAfter(200, () -> helper.assertTrue(true, ""))
+			.thenExecuteAfter(1, () -> { // sans compter le creusement, qui vient du test
+				tickTotal = tickMax = 0;
+				ticks = 0;
+			})
+			.thenIdle(200)
 			.thenWaitUntil(() -> {
 				java.util.concurrent.locks.LockSupport.parkNanos(500_000L);
-				helper.assertTrue(ArenaMaps.WORLD_TREES.repair.idle() && damage(level) == 0, "Réparation en cours : " + damage(level));
+				helper.assertTrue(ArenaMaps.WORLD_TREES.repair.idle() && damage(level) == 0, "Réparation en cours");
 			})
 			.thenExecuteAfter(40, () -> {
 				helper.assertTrue(damage(level) == 0, "Rien ne bouge après la réparation : " + damage(level));
