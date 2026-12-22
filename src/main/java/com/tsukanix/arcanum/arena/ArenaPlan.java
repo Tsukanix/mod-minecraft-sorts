@@ -239,11 +239,11 @@ public abstract class ArenaPlan {
 		return from;
 	}
 
-	/** Cette boîte tient-elle dans l'air du plan ? */
+	/** Un corps tient-il dans cette boîte du plan ? L'eau, les algues et les lumières ne gênent pas. */
 	public final boolean free(AABB box) {
 		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY + 0.01, box.minZ),
 			BlockPos.containing(box.maxX - 1.0E-4, box.maxY - 0.01, box.maxZ - 1.0E-4))) {
-			if (!at(p.getX(), p.getY(), p.getZ()).isAir()) {
+			if (!at(p.getX(), p.getY(), p.getZ()).getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, p).isEmpty()) {
 				return false;
 			}
 		}
