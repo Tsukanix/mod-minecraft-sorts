@@ -23,12 +23,12 @@ import net.minecraft.world.phys.Vec3;
 
 /** Équilibrage du Colisée ({@link ArenaDamage}) : le tableau, les plafonds avec les vrais sorts, le centre des sorts ultimes, les limites. */
 public class ArenaDamageGameTests {
-	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple");
+	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
-		"tempest_organ", "snare_rune");
+		"tempest_organ", "snare_rune", "frost_mines");
 	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ",
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines");
 	/** Ticks où l'adversaire est cloué par la Rune-piège. */
 	private static int rooted;
 	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
@@ -94,6 +94,63 @@ public class ArenaDamageGameTests {
 	public void pvpCaps6(GameTestHelper helper) {
 		rooted = 0;
 		caps(helper, new Shot("steel_fan", 2, 1), new Shot("water_lash", 5, 1), new Shot("wind_crescent", 8, 26), new Shot("snare_rune", 6, 40));
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_21")
+	public void pvpCaps7(GameTestHelper helper) {
+		caps(helper, new Shot("frost_mines", 10, 42));
+	}
+
+	/** Au Colisée : Fil de vie rend 12 points en 160 ticks à un allié ; une Paume-miroir réussie n'attend plus que 20 ticks. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:arena_22")
+	public void pvpSupport(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		java.util.List<ServerPlayer> all = java.util.List.of(ArenaGameTests.player(helper), ArenaGameTests.player(helper), ArenaGameTests.player(helper), ArenaGameTests.player(helper));
+		ServerPlayer a = all.getFirst();
+		ServerPlayer[] who = new ServerPlayer[2];
+		ServerLevel arena = server.getLevel(ArenaLevel.KEY);
+		helper.assertTrue(Colosseum.start(server, PvpOptions.teams(5, false)), "La partie doit se préparer");
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))
+			.thenExecute(() -> ArenaGameTests.pick(a, "life_thread", "mirror_palm"))
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
+				who[0] = all.stream().filter(p -> Colosseum.allies(a, p)).findFirst().orElseThrow();
+				who[1] = all.stream().filter(p -> p != a && !Colosseum.allies(a, p)).findFirst().orElseThrow();
+				Mana.setInfinite(a, true);
+				a.teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 30.5, Set.of(), 180F, 0F, true);
+				who[0].teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 22.5, Set.of(), 0F, 0F, true);
+				vulnerable(who[0]);
+				vulnerable(a);
+			})
+			.thenExecuteAfter(2, () -> {
+				who[0].hurtServer(arena, arena.damageSources().indirectMagic(who[1], who[1]), 1); // la vie rendue par le repos repart de zéro
+				who[0].setHealth(20);
+				aim(a, who[0].getBoundingBox().getCenter());
+				helper.assertTrue(SpellCaster.press(a, ArenaGameTests.spell("life_thread")), "Fil de vie ne part pas");
+			})
+			.thenExecuteAfter(156, () -> { // à 160 ticks, le repos rendrait déjà un point
+				float health = who[0].getHealth();
+				Arcanum.LOGGER.info("[plafond] Fil de vie : 20 -> {}", health);
+				helper.assertTrue(Math.abs(health - 31.25) <= 0.1, "Vie de l'allié : " + health + " au lieu de 31,25 (15 battements sur 16)");
+				SpellCaster.release(a, false);
+				helper.assertTrue(SpellCaster.press(a, ArenaGameTests.spell("mirror_palm")), "Paume-miroir ne part pas");
+			})
+			.thenExecuteAfter(3, () -> {
+				var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(net.minecraft.world.entity.EntityTypes.ARROW, arena);
+				arrow.setPos(0.5, ColosseumPlan.FLOOR + 1.2, 27);
+				arrow.setOwner(who[1]);
+				arrow.setDeltaMovement(0, 0, 2);
+				arena.addFreshEntity(arrow);
+			})
+			.thenExecuteAfter(20, () -> {
+				int left = Colosseum.cooldownLeft(a, ArenaGameTests.spell("mirror_palm"));
+				float health = a.getHealth();
+				Colosseum.stop(server);
+				all.forEach(p -> server.getPlayerList().remove(p));
+				helper.assertTrue(left <= 20, "Recharge : encore " + left + " ticks");
+				helper.assertTrue(health == 60, "La flèche est renvoyée : " + health);
+			})
+			.thenSucceed();
 	}
 
 	/** Chaque sort, lancé pour de vrai sur un adversaire immobile : il blesse, et jamais plus que son plafond. */
@@ -173,7 +230,8 @@ public class ArenaDamageGameTests {
 		float now = b.getHealth();
 		health[1] += Math.max(0, health[0] - now);
 		health[0] = now;
-		aim(a, b.position().add(0, GROUND.contains(s.id) ? 0.1 : 1.0, 0));
+		// Mines de givre : entre deux mines, pour que les deux partent.
+		aim(a, b.position().add(0, GROUND.contains(s.id) ? 0.1 : 1.0, s.id.equals("frost_mines") ? 2.2 : 0));
 		if (s.id.equals("titan_drill")) {
 			a.setYRot(a.getYRot() + 20); // cible à 14 blocs de l'axe : plein effet quand même
 		}

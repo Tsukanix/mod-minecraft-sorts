@@ -250,6 +250,13 @@ public final class Colosseum {
 
 	// ---------- Bâton du Colisée ----------
 
+	/** La recharge de ce sort finit au plus tard dans {@code ticks} (Paume-miroir réussie). */
+	public static void shortenCooldown(ServerPlayer p, Spell spell, int ticks) {
+		if (match != null) {
+			match.shortenCooldown(p, spell, ticks);
+		}
+	}
+
 	/** Un combattant ne peut pas se débarrasser du bâton : vrai s'il vient de lui être rendu. */
 	public static boolean keepStaff(ServerPlayer p, ItemStack stack) {
 		if (!stack.is(PVP_STAFF) || !fights(p)) {
@@ -304,6 +311,11 @@ public final class Colosseum {
 			match.attacks(p);
 		}
 		return match.cast(p, spell);
+	}
+
+	/** Un compte neuf pour un tir renvoyé, sans toucher au dernier lancement de ce joueur ; null hors d'une partie et de la salle. */
+	public static ArenaDamage.@Nullable Cast echo(ServerPlayer p, Spell spell) {
+		return fights(p) || Training.has(p) ? new ArenaDamage.Cast(spell) : null;
 	}
 
 	// ---------- Équilibrage (ArenaDamage) ----------

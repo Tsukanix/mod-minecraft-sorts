@@ -120,6 +120,7 @@ public final class SpellCaster {
 	/** Arrête le sort maintenu, y compris ceux qui continuent seuls (mort ou sortie du Colisée). */
 	public static void cancelAll(ServerPlayer player) {
 		com.tsukanix.arcanum.spell.impl.SnareRuneSpell.clear(player);
+		com.tsukanix.arcanum.spell.impl.FrostMinesSpell.clear(player);
 		release(player, true);
 		for (SpellContext ctx : background(player)) {
 			if (ctx.held) {
@@ -176,6 +177,14 @@ public final class SpellCaster {
 	private static void setCooldown(ServerPlayer player, Identifier spellId, int ticks) {
 		COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(spellId, now + ticks);
 		sendCooldown(player, spellId, ticks);
+	}
+
+	/** La recharge de ce sort finit au plus tard dans {@code ticks} (ex. Paume-miroir réussie). À appeler dans onEnd. */
+	public static void shortenCooldown(ServerPlayer player, Spell spell, int ticks) {
+		if (cooldownLeft(player, spell) > ticks) {
+			setCooldown(player, spell.id(), ticks);
+		}
+		com.tsukanix.arcanum.arena.Colosseum.shortenCooldown(player, spell, ticks);
 	}
 
 	/** Pour la barre de mana du client (temps de recharge du sort choisi). */

@@ -97,6 +97,13 @@ final class SpellFx {
 		}
 	}
 
+	/** Pour un piège. Les bêtes paisibles passent : il attend un joueur adverse, un monstre, ou une bête qui attaque. */
+	static boolean hostile(SpellContext ctx, LivingEntity e) {
+		return ctx.canAffect(e) && (e instanceof net.minecraft.world.entity.player.Player || e instanceof net.minecraft.world.entity.monster.Enemy
+			|| e instanceof net.minecraft.world.entity.decoration.Mannequin || e.entityTags().contains(com.tsukanix.arcanum.combat.CombatRules.PVP_TAG)
+			|| e.entityTags().contains(com.tsukanix.arcanum.combat.CombatRules.RAID_TAG) || e instanceof net.minecraft.world.entity.Mob m && m.getTarget() != null);
+	}
+
 	/** Le point est-il dans le cône (sommet aux yeux du lanceur, axe = regard) ? */
 	static boolean inCone(ServerPlayer caster, Vec3 point, double range, double halfAngleDeg) {
 		Vec3 to = point.subtract(caster.getEyePosition());

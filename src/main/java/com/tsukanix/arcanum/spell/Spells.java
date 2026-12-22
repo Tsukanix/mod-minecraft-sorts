@@ -95,6 +95,12 @@ public final class Spells {
 	public static final Spell WIND_CRESCENT = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.WindCrescentSpell());
 	public static final Spell SNARE_RUNE = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SnareRuneSpell());
 
+	// Troisième lot (docs/FICHES-SORTS.md)
+	public static final Spell AFTERIMAGE = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.AfterimageSpell());
+	public static final Spell MIRROR_PALM = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.MirrorPalmSpell());
+	public static final Spell LIFE_THREAD = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.LifeThreadSpell());
+	public static final Spell FROST_MINES = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.FrostMinesSpell());
+
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
 

@@ -191,6 +191,19 @@ public final class Combat {
 		s.marks.put(mark, s.now() + ticks);
 	}
 
+	/** Retire cette marque ; vrai si la cible la portait. */
+	public static boolean unmark(LivingEntity e, Mark mark) {
+		boolean fire = mark == Mark.BURNING && e.isOnFire();
+		boolean had = has(e, mark);
+		if (had) {
+			CombatState.of(e).marks.remove(mark);
+		}
+		if (fire) {
+			e.clearFire();
+		}
+		return had || fire;
+	}
+
 	private static void react(ServerPlayer caster, LivingEntity target, CombatState s, Reaction r) {
 		s.reactionAt = s.now();
 		s.marks.remove(r.uses);

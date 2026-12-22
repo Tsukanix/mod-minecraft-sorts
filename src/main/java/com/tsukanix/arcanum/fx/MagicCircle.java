@@ -78,7 +78,9 @@ public final class MagicCircle extends FxObject {
 		// Premier lot des nouveaux sorts (tools/textures/lot1.py)
 		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ",
 		// Deuxième lot, tier 1 (tools/textures/lot2.py)
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
+		// Troisième lot (tools/textures/lot3.py)
+		"afterimage", "mirror_palm", "life_thread", "frost_mines");
 
 	/**
 	 * Styles en haute définition (tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
@@ -102,7 +104,9 @@ public final class MagicCircle extends FxObject {
 		// Premier lot des nouveaux sorts (tools/textures/lot1.py)
 		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ",
 		// Deuxième lot, tier 1 (tools/textures/lot2.py)
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
+		// Troisième lot (tools/textures/lot3.py)
+		"afterimage", "mirror_palm", "life_thread", "frost_mines");
 
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;

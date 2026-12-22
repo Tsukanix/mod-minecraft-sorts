@@ -115,6 +115,50 @@
     "subtitle": "subtitles.arcanum.snare_rune.snap",
     "sounds": ["arcanum:snare_rune/snap"]
   },
+  "fterimage.dash": {
+    "subtitle": "subtitles.arcanum.fterimage.dash",
+    "sounds": ["arcanum:fterimage/dash"]
+  },
+  "fterimage.land": {
+    "subtitle": "subtitles.arcanum.fterimage.land",
+    "sounds": ["arcanum:fterimage/land"]
+  },
+  "irror_palm.open": {
+    "subtitle": "subtitles.arcanum.irror_palm.open",
+    "sounds": ["arcanum:irror_palm/open"]
+  },
+  "irror_palm.gong": {
+    "subtitle": "subtitles.arcanum.irror_palm.gong",
+    "sounds": ["arcanum:irror_palm/gong"]
+  },
+  "ife_thread.hum": {
+    "subtitle": "subtitles.arcanum.ife_thread.hum",
+    "sounds": ["arcanum:ife_thread/hum"]
+  },
+  "ife_thread.bell": {
+    "subtitle": "subtitles.arcanum.ife_thread.bell",
+    "sounds": ["arcanum:ife_thread/bell"]
+  },
+  "ife_thread.snap": {
+    "subtitle": "subtitles.arcanum.ife_thread.snap",
+    "sounds": ["arcanum:ife_thread/snap"]
+  },
+  "rost_mines.throw": {
+    "subtitle": "subtitles.arcanum.rost_mines.throw",
+    "sounds": ["arcanum:rost_mines/throw"]
+  },
+  "rost_mines.arm": {
+    "subtitle": "subtitles.arcanum.rost_mines.arm",
+    "sounds": ["arcanum:rost_mines/arm"]
+  },
+  "rost_mines.alarm": {
+    "subtitle": "subtitles.arcanum.rost_mines.alarm",
+    "sounds": ["arcanum:rost_mines/alarm"]
+  },
+  "rost_mines.burst": {
+    "subtitle": "subtitles.arcanum.rost_mines.burst",
+    "sounds": ["arcanum:rost_mines/burst"]
+  },
   "music.cosmic_goal.rise": {
     "subtitle": "subtitles.arcanum.music.cosmic_goal",
     "sounds": [{ "name": "arcanum:music/cosmic_goal_rise", "stream": true }]

@@ -28,6 +28,7 @@ public final class SpellContext {
 	boolean keepAlive;
 	boolean ended;
 	boolean cancelled;
+	private boolean echo;
 	/** Payé, donc vraiment lancé. */
 	boolean fired;
 	/** Compte de dégâts de ce lancement dans une partie de Colisée, ou null. */
@@ -49,6 +50,21 @@ public final class SpellContext {
 		this.caster = caster;
 		this.level = caster.level();
 		this.edits = new SpellWorldEdits(caster);
+	}
+
+	/**
+	 * Le même sort, renvoyé par {@code by} (Paume-miroir) : mêmes dégâts, même élément et même part de vie au Colisée, mais à son
+	 * nom et avec son propre compte. Sert seulement à {@link #damage}.
+	 */
+	public SpellContext echo(ServerPlayer by) {
+		SpellContext c = new SpellContext(spell, by);
+		c.echo = true;
+		c.arenaCast = com.tsukanix.arcanum.arena.Colosseum.echo(by, spell);
+		return c;
+	}
+
+	public boolean isEcho() {
+		return echo;
 	}
 
 	public Spell spell() {
@@ -85,6 +101,9 @@ public final class SpellContext {
 	 * Tous les sorts passent par ici : un seul réglage pour tout le mod. Vérifier {@link #canAffect} avant.
 	 */
 	public boolean damage(LivingEntity target, float base) {
+		if (com.tsukanix.arcanum.spell.impl.MirrorPalmSpell.catches(this, target, base)) {
+			return false; // renvoyé vers son tireur
+		}
 		// Combos, réactions et ouverture : docs/COMBAT.md.
 		return com.tsukanix.arcanum.combat.Combat.strike(this, target, scale -> deal(target, base * scale));
 	}
