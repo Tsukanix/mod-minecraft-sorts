@@ -37,6 +37,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -67,6 +69,12 @@ public class TitanDrillSpell extends Spell {
 	static final int SPIN = RAISE + 20;
 	static final int LAUNCH = SPIN + 20; // impulsion du lanceur
 	static final int FIRE = LAUNCH + 9;
+	/** Saut du lanceur (demande de Tsukanix, 21 déc. 2026) : 5 blocs en arrière et 20 de haut. */
+	static final double JUMP_BACK = 5;
+	/** Élan vertical qui monte à 20 blocs (gravité 0,08, frottement 0,98) ; environ 46 ticks de vol. */
+	static final double JUMP_RISE = 2.0;
+	/** Ticks où la chute est annulée : le vol, plus une marge pour la latence. */
+	static final int JUMP_GUARD = 90;
 	/** Perceuse géante : rayon (celui du cratère du Soleil volé), début de l'entonnoir et fin du tunnel (blocs depuis le poignet). */
 	static final double BORE_RADIUS = StolenSunSpell.CRATER_RADIUS;
 	static final double BORE_START = 6;
@@ -350,14 +358,16 @@ public class TitanDrillSpell extends Spell {
 	private static void eject(SpellContext ctx, State s) {
 		ServerPlayer p = ctx.caster();
 		Vec3 back = new Vec3(-s.dir.x, 0, -s.dir.z).normalize();
-		for (double rise : new double[] {1.52, 1.07, 0.69, 0.42}) {
-			for (double speed : new double[] {0.54, 0.34, 0.18}) {
-				Vec3 kick = back.scale(speed).add(0, rise, 0);
+		// Le saut complet d'abord ; moins haut ou moins loin seulement si un plafond ou un obstacle l'empêche.
+		double perBlock = 1 / (1 + (p.onGround() ? 0.546 : 0.91) / (1 - 0.91));
+		for (double rise : new double[] {JUMP_RISE, 1.52, 1.07, 0.69, 0.42}) {
+			for (double blocks : new double[] {JUMP_BACK, 3.8, 2.4, 1.3}) {
+				Vec3 kick = back.scale(blocks * perBlock).add(0, rise, 0);
 				Vec3 pad = landing(p, s.wrist0, s.dir, kick);
 				if (pad == null || p.isPassenger() || p.isFallFlying() || p.isInWater() || p.isInLava()) continue;
 				s.pad = pad;
 				s.depart = p.position();
-				s.guard = 46;
+				s.guard = JUMP_GUARD;
 				p.fallDistance = 0;
 				p.setDeltaMovement(kick);
 				p.connection.send(new ClientboundSetEntityMotionPacket(p));
@@ -413,17 +423,30 @@ public class TitanDrillSpell extends Spell {
 		return true;
 	}
 
-	/** Simulation prudente sans entrée clavier. Vérifie chaque volume balayé et un sol plein au retour. */
+	/**
+	 * Simulation prudente sans entrée clavier. Vérifie chaque volume balayé et un sol plein au retour, jusqu'à 3 blocs plus
+	 * haut ou plus bas que le départ (terrain en pente).
+	 */
 	static Vec3 landing(ServerPlayer p, Vec3 origin, Vec3 axis, Vec3 kick) {
 		Vec3 from = p.position(), at = from, v = kick;
 		if (!clear(from, origin, axis)) return null;
-		for (int i = 0; i < 43; i++) {
+		double ground = Math.ceil(from.y - 0.001);
+		for (int i = 0; i < 60; i++) {
 			Vec3 next = at.add(v);
-			boolean down = v.y < 0 && next.y <= Math.ceil(from.y - 0.001);
-			if (down) next = new Vec3(next.x, Math.ceil(from.y - 0.001), next.z);
+			boolean down = false;
+			if (v.y < 0) {
+				for (double y = Math.min(Math.floor(at.y), ground + 3); y >= Math.max(next.y, ground - 3) && !down; y--) {
+					Vec3 pad = new Vec3(next.x, y, next.z);
+					if (padSafe(p, pad)) {
+						next = pad;
+						down = true;
+					}
+				}
+				if (!down && next.y < ground - 3) return null;
+			}
 			AABB box = p.getBoundingBox().move(at.subtract(from)).expandTowards(next.subtract(at)).deflate(0.001);
 			if (!clear(next, origin, axis) || !open(p, box)) return null;
-			if (down) return padSafe(p, next) ? next : null;
+			if (down) return next;
 			at = next;
 			double drag = i == 0 && p.onGround() ? 0.546 : 0.91;
 			v = new Vec3(v.x * drag, (v.y - 0.08) * 0.98, v.z * drag);
@@ -434,7 +457,7 @@ public class TitanDrillSpell extends Spell {
 	private static void guardJump(ServerPlayer p, State s) {
 		if (s.guard <= 0) return;
 		s.guard--;
-		if (p.getY() < s.depart.y - 1.5 || p.distanceToSqr(s.depart) > 400 || p.isFallFlying() || p.isPassenger()) {
+		if (p.getY() < Math.min(s.depart.y, s.pad.y) - 1.5 || p.distanceToSqr(s.depart) > 900 || p.isFallFlying() || p.isPassenger()) {
 			s.guard = 0;
 			return;
 		}
@@ -447,6 +470,12 @@ public class TitanDrillSpell extends Spell {
 		State s = ctx.state();
 		if (s == null) return;
 		if (s.bore != null) s.bore.cancelled = true;
+		ServerPlayer p = ctx.caster();
+		if (s.guard > 0 && p.isAlive() && !p.onGround()) {
+			// Sort interrompu en plein saut : pas de dégâts de chute depuis 20 blocs.
+			p.fallDistance = 0;
+			p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, true));
+		}
 		if (!s.finished || reason != EndReason.RELEASED) s.score.stop(ctx.level());
 		ctx.setState(null);
 	}

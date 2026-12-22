@@ -646,6 +646,41 @@ public class SpellSmokeGameTests {
 		});
 	}
 
+	/** Demande de Tsukanix : 5 blocs en arrière et 20 de haut (élan rejoué avec la physique du joueur). */
+	@GameTest(maxTicks = MAX, environment = "arcanum:drill_jump")
+	public void titanDrillJump(GameTestHelper helper) {
+		for (int x = 3; x <= 5; x++) for (int z = 0; z < 8; z++)
+			helper.setBlock(x, 18, z, net.minecraft.world.level.block.Blocks.STONE);
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 19, 7.5), 0);
+		player.getAbilities().flying = false;
+		player.setOnGround(true);
+		helper.assertTrue(SpellCaster.press(player, SpellRegistry.get(Arcanum.id("titan_drill"))), "press() refusé");
+		helper.runAfterDelay(5, () -> SpellCaster.release(player, false));
+		boolean[] done = {false};
+		helper.onEachTick(() -> {
+			Vec3 v = player.getDeltaMovement();
+			if (done[0] || v.y < 0.4) return;
+			done[0] = true;
+			double y = 0, z = 0, top = 0;
+			boolean first = true;
+			do {
+				y += v.y;
+				z += v.z;
+				top = Math.max(top, y);
+				double drag = first ? 0.546 : 0.91;
+				first = false;
+				v = new Vec3(0, (v.y - 0.08) * 0.98, v.z * drag);
+			} while (y > 0);
+			SpellCaster.active(player).cancel();
+			for (int x = 3; x <= 5; x++) for (int k = 0; k < 8; k++)
+				helper.setBlock(x, 18, k, net.minecraft.world.level.block.Blocks.AIR);
+			GameTestSupport.remove(helper, player);
+			helper.assertTrue(Math.abs(top - 20) < 0.5, "Hauteur du saut : " + top);
+			helper.assertTrue(Math.abs(z + 5) < 0.3, "Recul du saut : " + z);
+			helper.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void titanDrillCeiling(GameTestHelper helper) {
 		for (int z = 0; z < 8; z++) for (int x = 0; x < 8; x++)
