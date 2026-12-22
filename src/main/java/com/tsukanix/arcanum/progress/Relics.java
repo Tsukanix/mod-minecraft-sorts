@@ -41,12 +41,14 @@ public final class Relics {
 	public static Item FEATHER;
 	public static Item KEY;
 	public static Item LID;
+	public static Item LINK;
 
 	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
 	private static final int RIBBON_TICKS = 400;
 	private static final float RIBBON_MANA = 15;
 	private static final float MOUTH_MANA = 10;
 	private static final float KEY_MANA = 3;
+	private static final int LINK_TICKS = 20 * 60;
 	private static final int LID_TICKS = 100;
 	private static final int FEATHER_TICKS = 20 * 60 * 5;
 
@@ -98,6 +100,7 @@ public final class Relics {
 		FEATHER = relic("sky_isles", "anchor_feather");
 		KEY = relic("necropolis", "pit_key");
 		LID = relic("sand_temple", "golden_lid");
+		LINK = relic("bridge", "broken_link");
 	}
 
 	public static @Nullable Item of(String raid) {
@@ -195,6 +198,30 @@ public final class Relics {
 			return c.gesture() == com.tsukanix.arcanum.raid.RaidPose.AIM && d > 14;
 		}
 		return m.getTarget() == p && (m.isInvisible() || d > 20);
+	}
+
+	/** Maillon rompu : une fois par minute, une entrave dure moitié moins. */
+	public static int loosen(ServerPlayer p, int ticks) {
+		return ticks > 10 && use(p, LINK, LINK_TICKS) ? ticks / 2 : ticks;
+	}
+
+	/** Maillon rompu, pour les entraves qui sont des effets : gros ralentissement, lévitation. */
+	public static void unchain(ServerPlayer p) {
+		if (!has(p, LINK)) {
+			return;
+		}
+		for (var kind : List.of(net.minecraft.world.effect.MobEffects.SLOWNESS, net.minecraft.world.effect.MobEffects.LEVITATION)) {
+			var e = p.getEffect(kind);
+			if (e == null || e.isInfiniteDuration() || e.getDuration() < 20 || kind == net.minecraft.world.effect.MobEffects.SLOWNESS && e.getAmplifier() < 2) {
+				continue;
+			}
+			int left = loosen(p, e.getDuration());
+			if (left < e.getDuration()) {
+				p.removeEffect(kind);
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(kind, left, e.getAmplifier(), e.isAmbient(), e.isVisible(), e.showIcon()));
+			}
+			return;
+		}
 	}
 
 	/** Une parade réussie. */

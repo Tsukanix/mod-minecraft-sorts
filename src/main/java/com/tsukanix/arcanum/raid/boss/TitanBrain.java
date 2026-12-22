@@ -247,7 +247,7 @@ public final class TitanBrain extends RaidBrain {
 				c.setHealth(c.getMaxHealth());
 			}
 			raid.tell(Component.translatable("raid.arcanum.titan.again").withStyle(ChatFormatting.RED));
-			sound(SoundEvents.CHAIN_PLACE, 4, 0.5F);
+			sound(SoundEvents.ANVIL_LAND, 4, 0.5F);
 		} else if (cut == 2) {
 			for (RaidCreature c : chains) {
 				c.discard();
@@ -255,7 +255,7 @@ public final class TitanBrain extends RaidBrain {
 			for (RaidCreature h : hands) {
 				h.discard();
 			}
-			sound(SoundEvents.CHAIN_BREAK, 4, 0.5F);
+			sound(SoundEvents.ANVIL_DESTROY, 4, 0.5F);
 			body.untouchable(false);
 			body.kill(level); // elle s'assoit
 		} else if (cut == 0) {
@@ -376,11 +376,11 @@ public final class TitanBrain extends RaidBrain {
 			yaw = body.getRandom().nextInt(8) * 45;
 			spot = spot.subtract(Vec3.directionFromRotation(0, yaw).scale(9));
 			Danger.lane(level, spot, 18, 2.4, yaw, 24, body);
-			sound(SoundEvents.CHAIN_STEP, 4, 0.6F);
+			sound(SoundEvents.ARMOR_EQUIP_CHAIN.value(), 4, 0.6F);
 		} else if (t == 24) {
 			Vec3 dir = Vec3.directionFromRotation(0, yaw);
 			ParticleShapes.line(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, GLOW, 1.8F), spot.add(0, 0.9, 0), spot.add(dir.scale(18)).add(0, 0.9, 0), 0.4);
-			level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.CHAIN_BREAK, SoundSource.HOSTILE, 3, 0.6F);
+			level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.ANVIL_DESTROY, SoundSource.HOSTILE, 3, 0.6F);
 			for (ServerPlayer p : raid.standing()) {
 				Vec3 rel = p.position().subtract(spot);
 				double along = rel.x * dir.x + rel.z * dir.z;

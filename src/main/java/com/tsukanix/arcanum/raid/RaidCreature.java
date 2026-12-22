@@ -152,6 +152,8 @@ public final class RaidCreature extends Monster {
 			case "cloud_ray" -> net.minecraft.world.entity.EntityDimensions.scalable(1.3F, 0.7F);
 			case "watch_eye" -> net.minecraft.world.entity.EntityDimensions.scalable(0.9F, 0.9F);
 			case "stone_lid" -> net.minecraft.world.entity.EntityDimensions.scalable(0.5F, 1.4F);
+			case "titan_hand" -> net.minecraft.world.entity.EntityDimensions.scalable(1.5F, 0.9F);
+			case "chained_titan" -> net.minecraft.world.entity.EntityDimensions.scalable(1.3F, 1.7F);
 			case "storm_nest" -> net.minecraft.world.entity.EntityDimensions.scalable(1.6F, 1.6F);
 			default -> super.getDefaultDimensions(pose);
 		};

@@ -110,6 +110,7 @@ public final class Mana {
 			refreshMax(player);
 			com.tsukanix.arcanum.progress.Relics.breathe(player);
 			com.tsukanix.arcanum.progress.Relics.watched(player);
+			com.tsukanix.arcanum.progress.Relics.unchain(player);
 			if (creative(player)) {
 				ManaData data = get(player);
 				if (data.current() < data.max()) {

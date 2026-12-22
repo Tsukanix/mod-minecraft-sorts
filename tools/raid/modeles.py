@@ -1162,6 +1162,182 @@ def trap_idol():
     m.save()
 
 
-ALL = {f.__name__: f for f in (sand_watcher, sand_beast, thousand_eyed, watch_eye, sun_mirror, stone_lid, trap_idol, frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
+ROCK, MOSS, IRON = Material("#8a8f86", grain=0.24), Material("#66784a", grain=0.26), Material("#4a4c54", "metal", 0.14, 0.4)
+EMBER = Material("#ff9a4a", glow=True)
+
+
+def weathered(r, moss=0.3, runes_=0.0):
+    """Pierre de géant : mousse en haut, coulures, et parfois des runes de braise."""
+    top = [r.random() for _ in range(64)]
+
+    def paint(side, x, y, w, h):
+        if side == "top" and top[(x * 5 + y * 3) % 64] < moss * 2:
+            return MOSS.color
+        if side != "bottom" and y < h * moss * top[x % 64]:
+            return MOSS.color
+        if runes_ and side in ("front", "left", "right") and (x * 7 + (y // 3) * 11) % 31 < 2 and y % 3:
+            return EMBER.color, True
+        return rgb("#6e736c") if (x * 3 + y * 7 + w) % 29 == 0 else None
+    return paint
+
+
+def chain_guard():
+    """Garde-chaîne : cuirasse de fer rouillé, heaume en cadenas, une chaîne en bandoulière."""
+    m = Model("chain_guard", seed=91)
+    cloth, rust = Material("#5a4a44", "cloth", 0.16, 0.15), Material("#8a5a3c", "metal", 0.16, 0.35)
+
+    def face(side, x, y, w, h):
+        if side == "front" and 5 <= y <= 9 and abs(x - w / 2 + .5) < (2 if y < 7 else 1):
+            return rgb("#ffb066"), True
+        return None
+    humanoid(m, cloth, cloth, IRON, wide=8, arm=4)
+    m.box("head", (-5, -8, -5), (10, 9, 10), rust, 0, face)
+    m.box("head", (-4, -13, -1), (2, 5, 2), IRON)
+    m.box("head", (2, -13, -1), (2, 5, 2), IRON)
+    m.box("head", (-4, -14, -1), (8, 2, 2), IRON)
+    m.box("body", (-5, -13, -3), (10, 9, 6), rust, 0.1)
+    for i in range(5):
+        m.box("body", (-5 + i * 2, -12 + i * 2, -5), (3, 2, 2), IRON, 0.1)
+    for s in "rl":
+        m.box("arm_" + s, (-3, -3, -3), (5, 5, 6), rust)
+        m.box("fore_" + s, (-2, 2, -2), (4, 3, 4), IRON, 0.2)
+    weapons(m, IRON, WOOD, rust)
+    crossbow(m, "fore_r")
+    m.save()
+
+
+def jailer():
+    """Le geôlier : énorme, tablier de cuir, une cage en guise de tête, un trousseau de clés et une chaîne à boulet."""
+    m = Model("jailer", seed=92, size=256)
+    hide, rust = Material("#6d5548", "leather", 0.18, 0.15), Material("#8a5a3c", "metal", 0.16, 0.35)
+    humanoid(m, hide, hide, IRON, wide=11, arm=5)
+    m.box("head", (-3, -7, -3), (6, 6, 6), EMBER)
+    for x in (-5, -2, 1, 4):
+        for z in (-5, 4):
+            m.box("head", (x, -9, z), (1, 10, 1), IRON)
+    for z in (-2, 1):
+        for x in (-5, 4):
+            m.box("head", (x, -9, z), (1, 10, 1), IRON)
+    m.box("head", (-6, -11, -6), (12, 2, 12), rust)
+    m.box("head", (-6, 0, -6), (12, 2, 12), rust)
+    m.box("body", (-9, -15, -5), (18, 9, 10), hide, 0.2)
+    m.box("body", (-6, -8, -6), (12, 9, 1), LEATHER)
+    m.bone("skirt_f", "body", (0, -1, -5))
+    m.box("skirt_f", (-6, 0, 0), (12, 12, 1), LEATHER)
+    for i in range(3):
+        m.box("body", (5 + i, -3 + i, -7), (1, 6, 2), GOLD)
+    for s in "rl":
+        m.box("arm_" + s, (-4, -5, -4), (8, 6, 8), rust, 0.1)
+        m.box("fore_" + s, (-3, 2, -3), (6, 4, 6), IRON, 0.2)
+    b = m.bone("flail", "fore_r", (0, 6, 0), (60, 0, 0))
+    for i in range(7):
+        m.box(b, (-1, -4 - i * 4, -1 + i % 2), (2, 4, 1 + i % 2), IRON)
+    m.box(b, (-5, -41, -5), (10, 10, 10), rust, 0.2)
+    m.save()
+
+
+def chained_titan():
+    """Brume Oster : tête et épaules d'une géante de pierre moussue, yeux doux, un joug de fer ; forme 1 : le joug brisé, des larmes de lumière."""
+    m = Model("chained_titan", rig="plant", seed=93, size=512)
+    w8 = weathered(m.random, 0.3)
+    m.bone("root")
+    m.box("root", (-22, 6, -5), (44, 18, 16), ROCK, 0, weathered(m.random, 0.5, 0.1))
+    m.box("root", (-28, 9, -4), (8, 14, 13), ROCK, 0.3, w8)
+    m.box("root", (20, 9, -4), (8, 14, 13), ROCK, 0.3, w8)
+    m.box("root", (-6, 1, -3), (12, 7, 10), ROCK, 0, w8)
+
+    def face(side, x, y, w, h):
+        if side != "front":
+            return w8(side, x, y, w, h)
+        if y in (9, 10) and (4 <= x <= 7 or w - 8 <= x <= w - 5):
+            return EMBER.color, True
+        if y == 8 and (3 <= x <= 8 or w - 9 <= x <= w - 4):
+            return rgb("#5a5f58")
+        if y == 17 and 8 <= x <= w - 9 or y == 16 and x in (7, w - 8):
+            return rgb("#4c514b")
+        return w8(side, x, y, w, h)
+    m.bone("head", "root", (0, 2, 0))
+    m.box("head", (-11, -21, -9), (22, 22, 19), ROCK, 0, face)
+    m.box("head", (-3, -12, -12), (6, 7, 4), ROCK)
+    m.box("head", (-12, -14, -10), (24, 2, 3), ROCK, 0.2, w8)
+    # Une chevelure de racines et un petit arbre, poussés pendant qu'elle attendait.
+    m.box("head", (-12, -25, -9), (24, 5, 21), MOSS, 0.2)
+    for i in range(6):
+        b = m.bone(f"branch_{i}", "head", (-12 if i % 2 else 12, -20, -5 + i * 3))
+        m.box(b, (-1, 0, -1), (2, 18 + i % 3 * 4, 2), MOSS)
+    m.box("head", (4, -36, 0), (2, 12, 2), WOOD)
+    m.box("head", (-1, -43, -5), (12, 9, 12), Material("#7f9a4e", grain=0.3))
+    y = m.bone("form_0_yoke", "root", (0, 0, 0))
+    m.box(y, (-18, 1, -11), (36, 5, 24), IRON, 0, lambda s, x, yy, w, h: rgb("#8a5a3c") if (x + yy) % 9 == 0 else None)
+    for x in (-17, 13):
+        m.box(y, (x, 6, -12), (4, 14, 3), IRON)
+    z = m.bone("form_1_free", "root")
+    for x in (-7, 5):
+        m.box(z, (x, -12 + 5, -10), (1, 9, 1), Material("#8fe0ff", glow=True))
+    m.save()
+
+
+def titan_hand():
+    """Une main de géante, paume au sol, un bracelet de fer ; forme 1 : clouée, le bracelet éclaté."""
+    m = Model("titan_hand", rig="plant", seed=94, size=256)
+    w8 = weathered(m.random, 0.4)
+    m.bone("root")
+    m.box("root", (-11, 14, -6), (22, 10, 18), ROCK, 0, weathered(m.random, 0.4, 0.1))
+    for i, (x, l) in enumerate(((-11, 11), (-5, 14), (1, 15), (7, 12))):
+        b = m.bone(f"finger{i}", "root", (x + 2, 17, -6), (-8, 0, 0))
+        m.box(b, (-2, -2, -l), (4, 6, l), ROCK, 0.1, w8)
+        k = m.bone(f"tip{i}", b, (0, 1, -l), (30, 0, 0))
+        m.box(k, (-2, -2, -6), (4, 5, 7), ROCK, 0, w8)
+    t = m.bone("thumb", "root", (-11, 19, 2), (0, 50, 0))
+    m.box(t, (-3, -3, -12), (6, 7, 13), ROCK, 0, w8)
+    m.box("root", (-8, 11, 11), (16, 12, 14), ROCK, 0, w8)
+    b = m.bone("form_0_cuff", "root")
+    m.box(b, (-10, 9, 14), (20, 15, 6), IRON)
+    m.box(b, (-2, 5, 15), (4, 5, 4), IRON)
+    k = m.bone("form_1_pin", "root")
+    m.box(k, (-2, -8, 0), (4, 24, 4), GOLD)
+    m.box(k, (-4, -11, -2), (8, 4, 8), EMBER)
+    m.save()
+
+
+def body_seal():
+    """Un sceau de fer planté dans la pierre : forme 1, il est fêlé et brille."""
+    m = Model("body_seal", rig="plant", seed=95)
+    m.bone("root")
+    m.box("root", (-8, 20, -8), (16, 4, 16), IRON)
+    m.box("root", (-3, 0, -3), (6, 20, 6), IRON)
+    for n, mat in (("form_0_shut", Material("#7a5a44", "metal", 0.12, 0.3)), ("form_1_open", EMBER)):
+        m.bone(n, "root")
+        m.box(n, (-6, 2, -5), (12, 10, 2), mat)
+        m.box(n, (-6, 2, 3), (12, 10, 2), mat)
+    m.bone("beat", "root", (0, 7, 0))
+    m.box("beat", (-5, -4, -5), (10, 8, 10), Material("#8a5a3c", "metal", 0.16, 0.35), 0, lambda s, x, y, w, h: EMBER.color if x == y or x == w - 1 - y else None)
+    m.save()
+
+
+def last_chain():
+    """Une chaîne tendue, plus haute qu'un homme ; forme 1 : le maillon du milieu manque."""
+    m = Model("last_chain", rig="plant", seed=96)
+    m.bone("root")
+    m.box("root", (-6, 20, -6), (12, 4, 12), ROCK, 0, weathered(m.random, 0.4))
+    for i, bone in enumerate(("root", "root", "form_0_whole", "form_0_whole", "root", "root")):
+        if bone != "root" and not any(b["name"] == bone for b in m.bones):
+            m.bone(bone, "root")
+        y = 14 - i * 6
+        a, b = ((-4, 4), (1, 1)) if i % 2 == 0 else ((0, 0), (1, 1))
+        if i % 2 == 0:
+            for x in (-4, 2):
+                m.box(bone, (x, y, -1), (2, 7, 2), IRON)
+            for yy in (y - 1, y + 6):
+                m.box(bone, (-4, yy, -1), (8, 2, 2), IRON)
+        else:
+            for z in (-4, 2):
+                m.box(bone, (-1, y, z), (2, 7, 2), IRON)
+            for yy in (y - 1, y + 6):
+                m.box(bone, (-1, yy, -4), (2, 2, 8), IRON)
+    m.save()
+
+
+ALL = {f.__name__: f for f in (chain_guard, jailer, chained_titan, titan_hand, body_seal, last_chain, sand_watcher, sand_beast, thousand_eyed, watch_eye, sun_mirror, stone_lid, trap_idol, frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
 for name in sys.argv[1:] or ALL:
     ALL[name]()

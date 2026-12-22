@@ -53,6 +53,7 @@ public final class RaidSites {
 		ALL.put("sky_isles", new BrokenBridge());
 		ALL.put("necropolis", new StelePath());
 		ALL.put("sand_temple", new BuriedGate());
+		ALL.put("bridge", new StoneHand());
 	}
 
 	// ------------------------------------------------------------------ outils de dessin
@@ -162,6 +163,95 @@ public final class RaidSites {
 				return riser && h > 0 ? step(noise(x, h, z) > 0.75 ? Blocks.SANDSTONE_STAIRS : Blocks.SMOOTH_SANDSTONE_STAIRS, x, z) : Blocks.SMOOTH_SANDSTONE.defaultBlockState();
 			}
 			return h == top + 1 && ruin > 2.5 && noise(x, 9, z) > 0.9 ? Blocks.SANDSTONE_WALL.defaultBlockState() : AIR;
+		}
+	}
+
+	// ------------------------------------------------------------------ 9. la main de Brume Oster
+
+	/** Une main de pierre géante sort du sol et porte un bout de pont. Quatre doigts debout, un pouce ; le sceau est au creux de la paume. */
+	private static final class StoneHand extends Shape {
+		private static final int PALM = 4;
+
+		@Override
+		public int radius() {
+			return 21;
+		}
+
+		@Override
+		public int height() {
+			return 21;
+		}
+
+		@Override
+		public BlockState under() {
+			return Blocks.TUFF.defaultBlockState();
+		}
+
+		private static BlockState rock(int x, int h, int z) {
+			return pick(noise(x, h, z), Blocks.TUFF, Blocks.ANDESITE, Blocks.STONE, Blocks.TUFF, Blocks.MOSSY_COBBLESTONE);
+		}
+
+		@Override
+		public @Nullable BlockState at(int x, int h, int z) {
+			double r = Math.hypot(x, z);
+			if (r > 20.5) {
+				return null;
+			}
+			if (x == 0 && z == 0 && h == PALM + 1) {
+				return seal("bridge");
+			}
+			// La paume, en cuvette, et un escalier pour y monter par le sud.
+			double palm = Math.hypot(x / 9.5, z / 8.0);
+			if (palm <= 1) {
+				int top = PALM + (palm > 0.82 ? 2 : palm > 0.68 ? 1 : 0);
+				if (Math.abs(x) <= 1 && z > 0) {
+					top = PALM; // la brèche de l'entrée
+				}
+				if (h <= top) {
+					return rock(x, h, z);
+				}
+			}
+			if (Math.abs(x) <= 1 && z >= 7 && z <= 13) {
+				int top = Math.max(0, PALM - (z - 7));
+				if (h <= top) {
+					return h == top && z > 7 ? step(Blocks.TUFF_BRICK_STAIRS, 0, -1) : rock(x, h, z);
+				}
+			}
+			// Quatre doigts au nord, qui se referment en montant.
+			for (int i = 0; i < 4; i++) {
+				double fx = -7.5 + i * 5;
+				int tall = 14 + (i == 1 || i == 2 ? 5 : i == 0 ? 0 : 2);
+				double bend = h < 9 ? 0 : (h - 9) * (h - 9) * 0.055;
+				double d = Math.hypot(x - fx * (1 - h * 0.012), z + 8.5 - bend);
+				if (h <= tall && d <= (h % 6 == 5 ? 2.6 : 2.1)) {
+					return h == tall && noise(x, 3, z) > 0.5 ? Blocks.MOSS_BLOCK.defaultBlockState() : rock(x, h, z);
+				}
+			}
+			// Le pouce, à l'ouest.
+			double lean = h * 0.35;
+			if (h <= 11 && Math.hypot(x + 12.5 - lean * 0.6, z - 1 - lean * 0.2) <= 2.5) {
+				return rock(x, h, z);
+			}
+			// Un bracelet de fer autour du poignet, et ses chaînes.
+			if (h == 1 && Math.abs(palm - 1.12) < 0.09) {
+				return Blocks.IRON_BLOCK.defaultBlockState();
+			}
+			// Le morceau de pont que la main tient encore, à l'est.
+			if (x >= 8 && x <= 18 && Math.abs(z + 2) <= 3) {
+				if (h == 9 && noise(x, 4, z) > (x - 8) * 0.05) {
+					return pick(noise(x, h, z), Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS);
+				}
+				if (h == 10 && Math.abs(z + 2) == 3 && x % 2 == 0 && x < 16) {
+					return Blocks.STONE_BRICK_WALL.defaultBlockState();
+				}
+				if (h < 9 && x >= 10 && x <= 13 && Math.abs(z + 2) <= 1) {
+					return Blocks.STONE_BRICKS.defaultBlockState();
+				}
+			}
+			if (h == 0) {
+				return r < 16 + patch(x, z) * 4 ? pick(noise(x, 0, z), Blocks.TUFF, Blocks.GRAVEL, Blocks.ANDESITE, Blocks.COARSE_DIRT) : null;
+			}
+			return r < 14 ? AIR : null;
 		}
 	}
 

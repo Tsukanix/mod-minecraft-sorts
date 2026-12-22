@@ -1,5 +1,5 @@
 {
-  "parent": "arcanum:raid_sand_temple",
+  "parent": "arcanum:raid_bridge",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

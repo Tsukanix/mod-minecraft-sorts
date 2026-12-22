@@ -110,6 +110,15 @@ RAIDS = {
         boss=[dict(lead='bowed', choir=0, drums=2, pulse=.8, hits={'ram': (0, 2)}),
               dict(lead='bowed', octave=12, choir=.4, drums=2, pulse=1, hits={'ram': (0,), 'anvil': (1, 3)}),
               dict(lead='brass', choir=.8, drums=3, pulse=1, hits={'ram': (0, 2, 3)})]),
+    # Chœur grave, fer et grosse caisse ; tout en haut, un thème doux.
+    'bridge': dict(beat=12, seed=6100, gain=.5,
+        chords=[(31, (55, 58, 62)), (31, (55, 58, 62)), (39, (55, 58, 63)), (34, (53, 58, 62)), (36, (55, 60, 63)), (31, (55, 58, 62)), (39, (55, 58, 63)), (38, (54, 57, 62))],
+        theme=[(55, 3), (58, 1), (62, 4), (63, 2), (62, 1), (58, 1), (58, 4), (60, 3), (63, 1), (62, 4), (58, 2), (63, 1), (62, 1), (57, 4)],
+        stages=dict(lead=None, choir=.5, drums=1, pulse=.3, hits={'anvil': (3,)}),
+        boss=[dict(lead='brass', choir=.7, drums=2, pulse=.6, hits={'ram': (0,), 'anvil': (3,)}),
+              dict(lead='celesta', octave=12, choir=.4, drums=1, pulse=.6, hits={'anvil': (2,)}),
+              dict(lead='brass', choir=.9, drums=3, pulse=.8, hits={'ram': (0, 2), 'anvil': (3,)}),
+              dict(lead='bowed', octave=12, choir=1, drums=1, pulse=.5, hits={'anvil': (0, 2)})]),
     # Percussions sèches, luth, bourdon : une mélodie qui surveille, puis s'emballe.
     'sand_temple': dict(beat=9, seed=5900, gain=.5,
         chords=[(38, (57, 62, 69)), (38, (57, 62, 69)), (39, (58, 63, 67)), (38, (57, 62, 66)), (43, (58, 62, 67)), (39, (58, 63, 67)), (36, (55, 60, 63)), (38, (57, 62, 66))],

@@ -122,7 +122,7 @@ public final class TitanRaid {
 				Vec3 q = body.position().add(dir.scale(d)).add(0, 1.2, 0);
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState()), true, true, q.x, q.y, q.z, 2, 0.1, 0.1, 0.1, 0);
 			}
-			sound(SoundEvents.CHAIN_PLACE, 3, 0.6F);
+			sound(SoundEvents.ANVIL_LAND, 3, 0.6F);
 		}
 
 		private void aim(int warn, double length, double width) {

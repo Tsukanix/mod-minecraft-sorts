@@ -518,6 +518,57 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** Le Pont : la traversée, les treuils, le geôlier, puis le Titan : une main clouée, trois sceaux là-haut, les deux chaînes ensemble. */
+	@GameTest(maxTicks = 20000, environment = "arcanum:raid_14")
+	public void titan(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<Integer> phases = new HashSet<>();
+		int[] seals = new int[1];
+		Raid[] raid = new Raid[1];
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("bridge", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> raid[0] = Raids.of(a))
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				a.setHealth(a.getMaxHealth());
+				if (r.fighting() && r.stage() instanceof PointsStage points && points.next() != null) {
+					to(a, points.next());
+				}
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying() || c.isInvisible()) {
+						continue;
+					}
+					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.TitanBrain brain) {
+						phases.add(brain.phase());
+						seals[0] = Math.max(seals[0], brain.broken());
+						if (brain.phase() == 1 && brain.broken() < 3) { // le chemin du bras est bien là
+							Vec3 stop = Vec3.atBottomCenterOf(com.tsukanix.arcanum.arena.BridgePlan.CLIMB.get(brain.broken() + 1));
+							to(a, stop.add(2, 0, 0));
+						} else {
+							to(a, Vec3.atBottomCenterOf(r.map().plan.stage()));
+						}
+					}
+					hit(c, a, 5000);
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + " " + r.stage().progress() + ", phases " + phases + ", sceaux " + seals[0] + ", créatures " + r.alive() + ", résultat " + r.result()
+						+ r.creatures().stream().limit(8).map(c -> c.model() + " " + c.position() + " " + c.getHealth()).toList());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(phases.size() == 4 && seals[0] == 3, "Phases " + phases + ", sceaux " + seals[0]);
+				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_bridge"), "Le succès du gardien");
+				helper.assertTrue(a.getInventory().hasAnyMatching(s -> s.is(com.tsukanix.arcanum.progress.Relics.LINK)), "La relique");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
 	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
 	public void seal(GameTestHelper helper) {

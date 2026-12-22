@@ -143,6 +143,30 @@
     "subtitle": "subtitles.arcanum.music.raid.sand_temple",
     "sounds": [{ "name": "arcanum:music/raid_sand_temple_end", "stream": true }]
   },
+  "music.raid.bridge.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_stages", "stream": true }]
+  },
+  "music.raid.bridge.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_boss_1", "stream": true }]
+  },
+  "music.raid.bridge.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_boss_2", "stream": true }]
+  },
+  "music.raid.bridge.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_boss_3", "stream": true }]
+  },
+  "music.raid.bridge.boss_4": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_boss_4", "stream": true }]
+  },
+  "music.raid.bridge.end": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_end", "stream": true }]
+  },
   "music.raid.citadel.stages": {
     "subtitle": "subtitles.arcanum.music.raid.citadel",
     "sounds": [{ "name": "arcanum:music/raid_citadel_stages", "stream": true }]

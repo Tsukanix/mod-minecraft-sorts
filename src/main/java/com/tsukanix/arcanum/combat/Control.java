@@ -69,7 +69,7 @@ public final class Control {
 			return false;
 		}
 		CombatState s = CombatState.of(e);
-		s.rootUntil = s.now() + ticks;
+		s.rootUntil = s.now() + (e instanceof net.minecraft.server.level.ServerPlayer p ? com.tsukanix.arcanum.progress.Relics.loosen(p, ticks) : ticks);
 		modify(e.getAttribute(Attributes.MOVEMENT_SPEED), true);
 		modify(e.getAttribute(Attributes.JUMP_STRENGTH), true);
 		return true;

@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:raid_sand_temple",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:broken_link"
+    },
+    "title": {
+      "translate": "advancement.arcanum.raid_bridge"
+    },
+    "description": {
+      "translate": "advancement.arcanum.raid_bridge.desc"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}
