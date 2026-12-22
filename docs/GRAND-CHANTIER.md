@@ -44,7 +44,7 @@
 - [x] Mode aventure minimal (premier bâton à fabriquer)
 
 ## Étape 2 : premier lot complet
-- [ ] 4 sorts, un par tier
+- [x] 4 sorts, un par tier (Grappin runique, Mur levé, Mascaret, Orgue des tempêtes)
 - [ ] 1 carte avec son raid et son boss
 
 ## Étape 3 : la boucle
@@ -145,4 +145,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Salle d'entraînement, base commune des cartes, combat vu en jeu ; les coups de monstres s'affichent aussi chez la victime | 133 verts, 64 s | |
 | 2026-12-22 | Équipes, six variantes PVP, menu ; tier 1 regardé au laboratoire : rien de cassé, au pire 18 ms par tick ; Floraison, Rempart et Frimas se voient mal de loin (à reprendre à la finition) | 137 verts, 80 s | |
 | 2026-12-22 | Base des raids et raid du Champion sans couronne ; mode aventure minimal (mana 60 à 100, 8 bâtons à fabriquer, relique, éclats) ; tiers 2, 3 et 4 regardés au laboratoire : rien de cassé | 142 verts, 110 s | au pire 20,4 ms par tick (sorts) |
-| 2026-12-22 | Citadelle assiégée et son raid, musiques de raid par phase, lieux en survie, boussole, grimoire, douze livres, 15 succès, petite table de recharge | SUITE | |
+| 2026-12-22 | Citadelle assiégée et son raid, musiques de raid par phase, lieux en survie, boussole, grimoire, douze livres, 15 succès, petite table de recharge | 149 verts, 2 min 42 | |

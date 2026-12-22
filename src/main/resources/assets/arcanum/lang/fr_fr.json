@@ -446,7 +446,7 @@
   "message.arcanum.raid.helping": "Sauvetage : %s %%",
   "message.arcanum.raid.stage": "Étape %s sur %s",
   "message.arcanum.raid.stage_won": "Étape réussie !",
-  "message.arcanum.raid.wiped": "Tout le monde est à terre",
+  "message.arcanum.raid.wiped": "Équipe à terre",
   "message.arcanum.raid.tries": "L'étape recommence — essais restants : %s",
   "message.arcanum.raid.won": "Raid réussi !",
   "message.arcanum.raid.lost": "Raid perdu",

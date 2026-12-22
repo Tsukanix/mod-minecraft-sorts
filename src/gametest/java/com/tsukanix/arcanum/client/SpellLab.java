@@ -274,6 +274,7 @@ final class SpellLab {
 		server(s -> com.tsukanix.arcanum.raid.Raids.stop(s));
 		Thread.sleep(1500);
 		BlastLab.say("arcanum raid start " + id + " boss");
+		BlastLab.say("effect give @s minecraft:resistance infinite 3 true"); // le mage du laboratoire ne sort pas des zones
 		await(() -> server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)) != null), 180);
 		await(() -> server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)).alive() > 0), 60);
 		ticks(5);

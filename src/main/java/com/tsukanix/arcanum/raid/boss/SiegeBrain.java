@@ -278,11 +278,11 @@ public final class SiegeBrain extends RaidBrain {
 	private void boulders(int t) {
 		if (t == 0) {
 			sound(SoundEvents.CROSSBOW_LOADING_END.value(), 2, 0.5F);
-			raid.standing().forEach(p -> drop(p.position(), 5, 13, 40));
+			raid.standing().forEach(p -> drop(p.position(), 5, 11, 40));
 		} else if (t == 20) {
 			ServerPlayer p = random();
 			if (p != null) {
-				drop(p.position().add(p.getDeltaMovement().multiply(14, 0, 14)), 5, 13, 40);
+				drop(p.position().add(p.getDeltaMovement().multiply(14, 0, 14)), 5, 8, 40); // les deux ensemble ne tuent pas un joueur en pleine forme
 			}
 		}
 	}

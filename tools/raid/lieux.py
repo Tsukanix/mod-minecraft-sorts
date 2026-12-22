@@ -24,4 +24,5 @@ for i, (raid, (spacing, separation, biomes)) in enumerate(SITES.items()):
     write(f"worldgen/structure/raid_{raid}.json", {"type": "arcanum:raid_site", "raid": raid, "biomes": f"#arcanum:has_structure/raid_{raid}",
           "spawn_overrides": {}, "step": "surface_structures", "terrain_adaptation": "beard_thin"})
     write(f"worldgen/structure_set/raid_{raid}.json", {"placement": {"type": "minecraft:random_spread", "salt": 72018341 + 7919 * i,
-          "spacing": spacing, "separation": separation}, "structures": [{"structure": f"arcanum:raid_{raid}", "weight": 1}]})
+          "spacing": spacing, "separation": separation,
+          "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 6}}, "structures": [{"structure": f"arcanum:raid_{raid}", "weight": 1}]})

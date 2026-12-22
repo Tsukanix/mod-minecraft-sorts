@@ -446,7 +446,7 @@
   "message.arcanum.raid.helping": "Rescue: %s%%",
   "message.arcanum.raid.stage": "Stage %s of %s",
   "message.arcanum.raid.stage_won": "Stage cleared!",
-  "message.arcanum.raid.wiped": "Everyone is down",
+  "message.arcanum.raid.wiped": "Party down",
   "message.arcanum.raid.tries": "The stage starts over — tries left: %s",
   "message.arcanum.raid.won": "Raid cleared!",
   "message.arcanum.raid.lost": "Raid lost",

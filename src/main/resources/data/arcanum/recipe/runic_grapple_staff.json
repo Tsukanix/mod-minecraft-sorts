@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " TF",
+    " SC",
+    "S  "
+  ],
+  "key": {
+    "T": "minecraft:iron_chain",
+    "F": "minecraft:flint",
+    "S": "minecraft:stick",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "arcanum:runic_grapple_staff",
+    "count": 1
+  }
+}
