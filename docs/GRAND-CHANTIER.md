@@ -147,3 +147,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Base des raids et raid du Champion sans couronne ; mode aventure minimal (mana 60 à 100, 8 bâtons à fabriquer, relique, éclats) ; tiers 2, 3 et 4 regardés au laboratoire : rien de cassé | 142 verts, 110 s | au pire 20,4 ms par tick (sorts) |
 | 2026-12-22 | Citadelle assiégée et son raid, musiques de raid par phase, lieux en survie, boussole, grimoire, douze livres, 15 succès, petite table de recharge | 149 verts, 2 min 42 | |
 | 2026-12-22 | Quatre nouveaux sorts fusionnés, raid de la Citadelle filmé et regardé ; version `0.2.0-pvp.6` | 165 verts, 2 min 14 | sorts : 1,0 à 1,9 ms par tick en moyenne, pire 19,7 ms |
+| 2026-12-22 | Cour de la Citadelle dégagée pour le boss ; test de contrôle isolé (il échouait parfois). Pause à 89 % de la limite de 5 h, reprise à 07 h 22 | 165 verts, trois fois de suite | |

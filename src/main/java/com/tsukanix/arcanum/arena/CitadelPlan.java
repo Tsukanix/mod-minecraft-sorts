@@ -39,6 +39,8 @@ final class CitadelPlan extends ArenaCanvas {
 	static final int WARD = 8;
 	static final int HALL = 16;
 	static final int ROOF = 34;
+	/** Rayon libre au milieu de la cour ; les abris sont juste autour. */
+	static final int STAGE = 20;
 	/** Milieu du donjon. */
 	static final int KEEP_X = 66;
 	/** Loge des officiers, dans la falaise nord. */
@@ -134,7 +136,7 @@ final class CitadelPlan extends ArenaCanvas {
 		super(FLOOR, DEPTH, UP, HX, HZ);
 		List<BlockPos> out = new ArrayList<>();
 		// ouest : le camp ; est : la haute cour. Les deux listes se répondent.
-		for (int[] p : new int[][] { { -88, 6 }, { -88, -6 }, { -80, -34 }, { -80, 34 }, { -73, -11 }, { -73, 13 }, { -86, -27 }, { -86, 27 }, { -64, -24 }, { -64, 24 } }) {
+		for (int[] p : new int[][] { { -88, 6 }, { -88, -6 }, { -80, -34 }, { -80, 34 }, { -73, -11 }, { -73, 13 }, { -92, -10 }, { -92, 10 }, { -64, -24 }, { -64, 24 } }) {
 			out.add(feet(p[0], ground(p[0], p[1]), p[1]));
 		}
 		for (int[] p : new int[][] { { 88, 7 }, { 88, -7 }, { 82, -34 }, { 80, 38 }, { 44, -22 }, { 44, 22 }, { 86, -22 }, { 87, 19 }, { 58, -28 }, { 58, 26 } }) {
@@ -167,6 +169,12 @@ final class CitadelPlan extends ArenaCanvas {
 	@Override
 	public BlockPos center() {
 		return feet(0, 0, 0);
+	}
+
+	/** Où le raid pose son boss : le milieu de la cour, plat et dégagé sur {@link #STAGE} blocs de rayon. */
+	@Override
+	public BlockPos stage() {
+		return center();
 	}
 
 	@Override
@@ -839,7 +847,7 @@ final class CitadelPlan extends ArenaCanvas {
 			}
 		}
 		// abris : boulets fichés dans le pavage, barricades, statues brisées
-		for (int[] p : new int[][] { { -13, -14 }, { 14, 15 } }) {
+		for (int[] p : new int[][] { { -17, -17 }, { 17, 17 } }) {
 			box(p[0] - 2, 0, p[1] - 2, p[0] + 2, 0, p[1] + 2, this::paving);
 			box(p[0] - 1, 1, p[1] - 1, p[0] + 1, 3, p[1] + 1, (x, h, z) -> h == 1 || h == 3 ? trim : carved);
 			for (int k = 0; k < 4; k++) { // un gardien en robe ; l'autre a perdu la tête
@@ -855,7 +863,7 @@ final class CitadelPlan extends ArenaCanvas {
 				set(p[0] + (k < 2 ? -2 : 2), 1, p[1] + (k % 2 == 0 ? -2 : 2), lantern);
 			}
 		}
-		for (int[] p : new int[][] { { 13, -14 }, { -14, 14 }, { 2, 20 }, { -3, -21 } }) {
+		for (int[] p : new int[][] { { 17, -17 }, { -17, 17 }, { -7, 25 }, { 7, -25 } }) {
 			boulder(p[0], 0, p[1], 2.3);
 			for (int x = p[0] - 5; x <= p[0] + 5; x++) {
 				for (int z = p[1] - 5; z <= p[1] + 5; z++) {
@@ -865,10 +873,10 @@ final class CitadelPlan extends ArenaCanvas {
 				}
 			}
 		}
-		barricade(-19, -8, 3, false);
-		barricade(-19, 9, 3, false);
-		barricade(17, -9, 3, false);
-		barricade(17, 9, 3, false);
+		barricade(-21, -9, 3, false);
+		barricade(-21, 9, 3, false);
+		barricade(21, -12, 3, false);
+		barricade(21, 12, 3, false);
 		cart(-9, -27, true);
 		cart(8, 27, true);
 		for (int side = -1; side <= 1; side += 2) {
@@ -2246,7 +2254,7 @@ final class CitadelPlan extends ArenaCanvas {
 		if (Math.abs(x - KEEP_X) < 15 && Math.abs(z) < 15) {
 			return true;
 		}
-		if (Math.hypot(x, z) < 12 || Math.abs(z) < 7 && x < 40 || Math.hypot(Math.abs(x) - 88, z) < 8 || Math.abs(z) < 5 && x > 78) {
+		if (Math.hypot(x, z) < STAGE + 3 || Math.abs(z) < 7 && x < 40 || Math.hypot(Math.abs(x) - 88, z) < 8 || Math.abs(z) < 5 && x > 78) {
 			return true;
 		}
 		for (BlockPos p : spawns) {
@@ -2259,7 +2267,7 @@ final class CitadelPlan extends ArenaCanvas {
 
 	/** Dernier passage : le milieu, les bases et les points d'apparition restent libres. */
 	private void clear() {
-		disc(0, 0, 9.5, 0, 12, (x, h, z) -> AIR);
+		disc(0, 0, STAGE + 0.5, 0, 12, (x, h, z) -> AIR);
 		disc(-88, 0, 4.5, 0, 8, (x, h, z) -> AIR);
 		disc(88, 0, 4.5, WARD, WARD + 8, (x, h, z) -> AIR);
 		for (BlockPos p : spawns) {
