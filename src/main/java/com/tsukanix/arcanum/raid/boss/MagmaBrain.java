@@ -272,7 +272,7 @@ public final class MagmaBrain extends RaidBrain {
 	private void flood(int t) {
 		int stay = FLOOD_WARN + FLOOD_STAY;
 		if (t == 0) {
-			sound(SoundEvents.BELL_BLOCK, 3, 0.5F);
+			sound(SoundEvents.BELL_RESONATE, 3, 0.5F);
 			body.gesture(RaidPose.CALL, FLOOD_WARN);
 			raid.tell(Component.translatable("raid.arcanum.magma.flood").withStyle(ChatFormatting.RED));
 			raid.title(Component.translatable("raid.arcanum.magma.flood.title").withStyle(ChatFormatting.RED), Component.translatable("raid.arcanum.magma.flood.sub"));
@@ -281,7 +281,7 @@ public final class MagmaBrain extends RaidBrain {
 		}
 		if (t < FLOOD_WARN) {
 			if (t % 20 == 0) {
-				sound(SoundEvents.BELL_BLOCK, 2, 0.6F + t * 0.003F);
+				sound(SoundEvents.BELL_RESONATE, 2, 0.6F + t * 0.003F);
 			}
 			if (t % 5 == 0) {
 				double r = FLOOD_RADIUS * (1 - (t % 40) / 40.0);
@@ -428,7 +428,7 @@ public final class MagmaBrain extends RaidBrain {
 	private void slag(int t) {
 		if (t == 0) {
 			body.gesture(RaidPose.SLAM_READY, 14);
-			sound(SoundEvents.BLAZE_SHOOT, 1.6F, 0.6F);
+			sound(SoundEvents.BLAZE_SHOOT.value(), 1.6F, 0.6F);
 		} else if (t == 14) {
 			body.gesture(RaidPose.SLAM, 12);
 			List<ServerPlayer> all = raid.standing();

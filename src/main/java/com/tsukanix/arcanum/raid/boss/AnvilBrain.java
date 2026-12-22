@@ -70,7 +70,7 @@ final class AnvilBrain extends RaidBrain {
 			dangerDisc(body.position(), 11, 36);
 		}
 		if (t < 36 && t % 12 == 0) {
-			sound(SoundEvents.ANVIL_PLACE, 1.6F, 0.7F + t * 0.012F);
+			sound(SoundEvents.ANVIL_USE, 1.6F, 0.7F + t * 0.012F);
 		} else if (t == 36) {
 			body.gesture(RaidPose.SLAM, 14);
 			sound(SoundEvents.BELL_BLOCK, 2, 0.5F);
