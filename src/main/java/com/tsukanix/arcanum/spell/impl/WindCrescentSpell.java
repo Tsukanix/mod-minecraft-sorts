@@ -119,7 +119,7 @@ public class WindCrescentSpell extends Spell {
 		Vec3 at = SpellFx.staffTip(p);
 		SpellFx.sound(ctx.level(), at, "entity.breeze.shoot", 0.5F, 1.5F);
 		SpellFx.ownSound(ctx.level(), at, "wind_crescent.flight", 0.9F, 1.15F);
-		ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.9F), at.x, at.y, at.z, 8, 0.2, 0.1, 0.2, 0.15);
+		ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.4F), at.x, at.y - 0.2, at.z, 3, 0.2, 0.05, 0.2, 0.05);
 	}
 
 	@Override
@@ -188,7 +188,9 @@ public class WindCrescentSpell extends Spell {
 		Vec3 shown = to.add(s.drop.scale(1 - Math.min(1, s.travelled / BLEND)));
 		pose(s, s.dir, 0);
 		s.model(shown);
-		wake(level, s, shown);
+		if (s.travelled > 4) {
+			wake(level, s, shown); // plus près, cela gênerait la vue du lanceur
+		}
 		if (stop) {
 			hang(s);
 		}
@@ -242,7 +244,7 @@ public class WindCrescentSpell extends Spell {
 			double hold = Math.max(0, 1 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
 			SpellFx.motion(e, dir.multiply(1, 0, 1).normalize().scale(PUSH * hold).add(0, Math.min(0.05, e.getDeltaMovement().y), 0));
 			Vec3 at = e.getBoundingBox().getCenter();
-			ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 1F), at.x, at.y, at.z, 10, 0.3, 0.4, 0.3, 0.2);
+			ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.7F), at.x, at.y, at.z, 8, 0.3, 0.4, 0.3, 0.2);
 			ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFFFFFF, 0.7F), at.x, at.y, at.z, 5, 0.1, 0.2, 0.1, 0.2);
 		}
 	}
@@ -258,7 +260,7 @@ public class WindCrescentSpell extends Spell {
 
 	/** Herbe et poussière soulevées sous le passage, traînée d'air derrière. */
 	private static void wake(ServerLevel level, State s, Vec3 at) {
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.8F), at.x, at.y, at.z, 3, s.width * 0.3, 0.1, s.width * 0.3, 0.03);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.55F), at.x, at.y, at.z, 3, s.width * 0.3, 0.1, s.width * 0.3, 0.03);
 		BlockHitResult floor = level.clip(new ClipContext(at, at.add(0, -3, 0), ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
 		if (floor.getType() == HitResult.Type.MISS) {
 			return;
@@ -283,7 +285,7 @@ public class WindCrescentSpell extends Spell {
 		} else {
 			SpellFx.sound(ctx.level(), s.pos, "entity.breeze.land", 0.6F, 0.8F);
 		}
-		Vec3 at = s.caught ? ctx.caster().position().add(0, 0.7, 0) : s.pos;
-		ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.8F), at.x, at.y, at.z, 12, 0.4, 0.2, 0.4, 0.12);
+		Vec3 at = s.caught ? ctx.caster().position().add(0, 0.4, 0) : s.pos;
+		ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.45F), at.x, at.y, at.z, 6, 0.4, 0.2, 0.4, 0.12);
 	}
 }

@@ -191,9 +191,9 @@ public class WaterLashSpell extends Spell {
 			Vec3 line = to.subtract(from);
 			double len = line.length();
 			if (s.ribbon[i] != null && len > 1.0E-3) {
-				float w = (float) (0.42 - 0.24 * u);
+				float w = (float) (0.46 - 0.12 * u);
 				s.ribbon[i].moveTo(from.add(line.scale(0.5)))
-					.pose(new Matrix4f().rotate(ThunderDragonSpell.facing(line)).scale(w, w, (float) (len * 1.06)));
+					.pose(new Matrix4f().rotate(ThunderDragonSpell.facing(line)).scale(w, w, (float) (len * 1.16)));
 			}
 			from = to;
 		}
@@ -212,9 +212,9 @@ public class WaterLashSpell extends Spell {
 		for (int i = 0; i < 6; i++) {
 			double u = 0.45 + 0.55 * level.getRandom().nextDouble();
 			Vec3 at = point(p, at(ANGLE, t - 1.5 * u * u - 0.5 * level.getRandom().nextDouble()), length * u);
-			level.sendParticles(ParticleTypes.FALLING_WATER, at.x, at.y, at.z, 2, 0.1, 0.1, 0.1, 0);
-			if (i < 3) {
-				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, i == 0 ? 0xFFFFFF : BLUE, 0.8F), at.x, at.y, at.z, 1, 0.1, 0.1, 0.1, 0.02);
+			level.sendParticles(ParticleTypes.FALLING_WATER, at.x, at.y, at.z, 1, 0.1, 0.1, 0.1, 0);
+			if (i < 5) {
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, i == 0 ? 0xFFFFFF : i < 3 ? PALE : BLUE, 0.8F), at.x, at.y, at.z, 1, 0.1, 0.1, 0.1, 0.02);
 			}
 		}
 	}
@@ -231,7 +231,7 @@ public class WaterLashSpell extends Spell {
 				continue;
 			}
 			Vec3 on = floor.getLocation().add(0, 0.02 + 0.004 * i, 0);
-			FxModel wet = s.stains.model("tidal_wet", on, new Matrix4f().rotateY(level.getRandom().nextFloat() * 6).scale(1.3F, 1F, 1.3F), 0xFFFFFF, 1F);
+			FxModel wet = s.stains.model("tidal_wet", on, new Matrix4f().rotateY(level.getRandom().nextFloat() * 6).scale(1.3F, 1F, 1.3F), 0xA8C4FF, 1F);
 			if (wet != null) {
 				wet.brightness(10).lifetime(20);
 			}

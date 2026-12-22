@@ -56,8 +56,8 @@ final class SpellLab {
 	/** Sorts de courte portée : le lanceur est plus près. */
 	private static final java.util.Map<String, Double> CLOSE = java.util.Map.of("water_lash", 5.0, "steel_fan", 6.0);
 	/** Sorts brefs : leurs propres instants. */
-	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {4, 6, 9, 16},
-		"wind_crescent", new int[] {3, 8, 21, 28}, "snare_rune", new int[] {10, 21, 25, 29, 42});
+	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {1, 3, 5, 12},
+		"wind_crescent", new int[] {4, 11, 21, 30}, "snare_rune", new int[] {10, 21, 25, 29, 42});
 	private static final double TARGET_Z = 26.5;
 	/** Instants des captures, en ticks après le départ du sort. */
 	private static final int[] AFTER = {3, 10, 22, 45};
