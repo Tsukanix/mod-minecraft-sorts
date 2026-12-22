@@ -33,7 +33,7 @@ automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT
 ### Les sorts par tier
 | Tier | Sorts |
 |---|---|
-| **1 : de base** (illimité) | Braise, Frimas, Bourrasque, Floraison, Tir écarlate, Apogée, Piqué, Rempart de mana, Grappin runique |
+| **1 : de base** (illimité) | Braise, Frimas, Bourrasque, Floraison, Tir écarlate, Apogée, Piqué, Rempart de mana, Grappin runique, Éventail d'acier, Fouet d'eau, Croissant de vent, Rune-piège |
 | **2 : avancé** (14) | Chute d'étoile, Lance-tonnerre, Veilleurs, Amas, Orbe abyssal, Égide, Mur levé |
 | **3 : majeur** (8) | Dôme des lames, Faille, Stase, Cyclone, Gueule du vide, La piss à Mick, Dragon-Tonnerre, Sceaux stellaires, Mascaret |
 | **4 : ultime** (3) | Singularité, Soleil volé, Lune volée, Annihilation, Colosse spectral, Foreuse titan, But cosmique, Orgue des tempêtes |

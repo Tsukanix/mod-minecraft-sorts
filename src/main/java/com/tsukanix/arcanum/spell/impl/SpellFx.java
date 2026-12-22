@@ -72,6 +72,31 @@ final class SpellFx {
 		return best;
 	}
 
+	/** Comme {@link #firstEntityOnLine}, mais compte aussi une cible collée, dont la boîte contient déjà {@code from}. */
+	static LivingEntity firstTouched(SpellContext ctx, Vec3 from, Vec3 to, double margin) {
+		LivingEntity best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (LivingEntity e : ctx.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(margin), ctx::canAffect)) {
+			AABB box = e.getBoundingBox().inflate(margin);
+			double d = box.contains(from) ? 0 : box.clip(from, to).map(from::distanceToSqr).orElse(Double.MAX_VALUE);
+			if (d < bestDist) {
+				bestDist = d;
+				best = e;
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * Avant un coup d'un sort à plusieurs coups : dès le deuxième du même lancement, l'invulnérabilité de Minecraft ne
+	 * l'arrête plus. Elle vaut toujours pour le premier.
+	 */
+	static void again(LivingEntity e, java.util.Set<LivingEntity> struck) {
+		if (!struck.add(e)) {
+			e.damageCooldownTime = 0;
+		}
+	}
+
 	/** Le point est-il dans le cône (sommet aux yeux du lanceur, axe = regard) ? */
 	static boolean inCone(ServerPlayer caster, Vec3 point, double range, double halfAngleDeg) {
 		Vec3 to = point.subtract(caster.getEyePosition());

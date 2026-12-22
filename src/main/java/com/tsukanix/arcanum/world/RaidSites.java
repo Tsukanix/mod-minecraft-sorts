@@ -47,6 +47,7 @@ public final class RaidSites {
 		RaidSeal.init();
 		ALL.put("colosseum", new Amphitheatre());
 		ALL.put("citadel", new BrokenGate());
+		ALL.put("forge", new Crater());
 	}
 
 	// ------------------------------------------------------------------ outils de dessin
@@ -156,6 +157,116 @@ public final class RaidSites {
 				return riser && h > 0 ? step(noise(x, h, z) > 0.75 ? Blocks.SANDSTONE_STAIRS : Blocks.SMOOTH_SANDSTONE_STAIRS, x, z) : Blocks.SMOOTH_SANDSTONE.defaultBlockState();
 			}
 			return h == top + 1 && ruin > 2.5 && noise(x, 9, z) > 0.9 ? Blocks.SANDSTONE_WALL.defaultBlockState() : AIR;
+		}
+	}
+
+	// ------------------------------------------------------------------ 3. le cratère habité d'Ildric Vane
+
+	/** Un petit cône noir ouvert au sud ; dedans, une forge abandonnée au-dessus d'une cheminée qui fume encore. */
+	private static final class Crater extends Shape {
+		@Override
+		public int radius() {
+			return 21;
+		}
+
+		@Override
+		public int height() {
+			return 17;
+		}
+
+		@Override
+		public int slope() {
+			return 9;
+		}
+
+		@Override
+		public BlockState under() {
+			return Blocks.BLACKSTONE.defaultBlockState();
+		}
+
+		private static BlockState rock(int x, int h, int z) {
+			double n = noise(x, h, z);
+			double p = patch(x + h * 2, z - h);
+			double vein = Math.abs(Math.sin(Math.atan2(z, x) * 4 + h * 0.16 + p * 1.6)); // des coulées qui descendent du bord
+			return vein < 0.09 && h > 1 && n > 0.15 ? Blocks.MAGMA_BLOCK.defaultBlockState()
+				: p > 0.5 ? pick(n, Blocks.BLACKSTONE, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.GILDED_BLACKSTONE, Blocks.BLACKSTONE)
+				: pick(n, Blocks.BASALT, Blocks.TUFF, Blocks.SMOOTH_BASALT, Blocks.BLACKSTONE, Blocks.TUFF);
+		}
+
+		@Override
+		public BlockState at(int x, int h, int z) {
+			double r = Math.hypot(x, z) + patch(x, z) * 2.2 - 1.1;
+			if (r > 20) {
+				return null;
+			}
+			boolean pass = z > 0 && Math.abs(x + Math.sin(z * 0.4) * 1.5) < 3; // le chemin
+			if (r >= 10 && !(pass && z > 7)) { // le cône : il monte jusqu'à la lèvre, puis retombe dedans
+				double top = r > 12.5 ? (20 - r) * 1.75 : 13.1 - (12.5 - r) * 2.2;
+				top += patch(x * 2, z * 2) * 3 - 1.5;
+				return h == 0 || h <= top ? h <= top - 2 && r < 14 && noise(x, h, z) > 0.97 ? Blocks.SHROOMLIGHT.defaultBlockState() : rock(x, h, z) : AIR;
+			}
+			if (r >= 10) {
+				return h == 0 ? pick(noise(x, 0, z), Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE, Blocks.COARSE_DIRT, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS) : AIR;
+			}
+			if (h == 0) {
+				double d = Math.hypot(x, z);
+				return d < 2.6 ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : Math.hypot(x, z + 7) < 1.6 ? Blocks.MAGMA_BLOCK.defaultBlockState()
+					: pick(noise(x, 0, z), Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BASALT);
+			}
+			if (x == 0 && z == 0) {
+				return h == 1 ? seal("forge") : AIR;
+			}
+			if (h == 1 && Math.hypot(x, z) < 1.6) {
+				return Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState();
+			}
+			// La cheminée, au nord : un foyer ouvert et son conduit, plus haut que la lèvre.
+			int cx = Math.abs(x);
+			int cz = Math.abs(z + 7);
+			if (cx <= 2 && cz <= 2) {
+				boolean wall = cx == 2 || cz == 2;
+				if (h <= 3) {
+					if (z == -5 && cx <= 1) {
+						return AIR;
+					}
+					return wall ? Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState() : h == 1 && cx == 0 && cz == 0 ? Blocks.CAMPFIRE.defaultBlockState() : AIR;
+				}
+				if (h <= 5) {
+					return wall ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState() : AIR;
+				}
+				int end = 16 - (int) (noise(x, 1, z) * 3);
+				return cx + cz == 1 || cx == 1 && cz == 1 ? h <= end ? Blocks.BRICKS.defaultBlockState() : AIR : AIR;
+			}
+			// L'atelier : enclume, bac de trempe, établi, lit, et un auvent de bois rouge.
+			if (x == -4 && z == -3 && h == 1) {
+				return Blocks.DAMAGED_ANVIL.defaultBlockState();
+			}
+			if (x == 4 && z == -4 && h == 1) {
+				return Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3);
+			}
+			if (x == 5 && z == -3 && h == 1) {
+				return Blocks.SMITHING_TABLE.defaultBlockState();
+			}
+			if (x == -6 && z == 1 && h == 1) {
+				return Blocks.BLAST_FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING, Direction.EAST);
+			}
+			if (x == -6 && z == 2 && h <= 2 || x == -6 && z == 3 && h == 1) {
+				return Blocks.HAY_BLOCK.defaultBlockState();
+			}
+			if (x >= 4 && x <= 8 && z >= -1 && z <= 4) {
+				if ((x == 4 || x == 8) && (z == -1 || z == 4) && h <= 3) {
+					return Blocks.ACACIA_FENCE.defaultBlockState();
+				}
+				if (h == 4) {
+					return noise(x, 4, z) > 0.2 ? Blocks.ACACIA_SLAB.defaultBlockState() : AIR;
+				}
+				if (h == 3 && x == 6 && z == 1) {
+					return Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
+				}
+				if (h == 1 && x == 7 && z >= 1 && z <= 3) {
+					return z == 3 ? Blocks.CRAFTING_TABLE.defaultBlockState() : Blocks.ACACIA_SLAB.defaultBlockState();
+				}
+			}
+			return AIR;
 		}
 	}
 

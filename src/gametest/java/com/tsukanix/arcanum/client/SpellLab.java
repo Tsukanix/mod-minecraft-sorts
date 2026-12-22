@@ -53,6 +53,11 @@ final class SpellLab {
 	private static final double X = 0.5;
 	/** Le lanceur, et sa cible 10 blocs devant. */
 	private static final double CASTER_Z = 36.5;
+	/** Sorts de courte portée : le lanceur est plus près. */
+	private static final java.util.Map<String, Double> CLOSE = java.util.Map.of("water_lash", 5.0, "steel_fan", 6.0);
+	/** Sorts brefs : leurs propres instants. */
+	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {1, 3, 5, 12},
+		"wind_crescent", new int[] {4, 11, 21, 30}, "snare_rune", new int[] {10, 21, 25, 29, 42});
 	private static final double TARGET_Z = 26.5;
 	/** Instants des captures, en ticks après le départ du sort. */
 	private static final int[] AFTER = {3, 10, 22, 45};
@@ -550,19 +555,20 @@ final class SpellLab {
 	private static void play(Spell spell, String view, String hour, ServerPlayer mage) throws Exception {
 		String id = spell.id().getPath();
 		boolean own = view.equals("lanceur");
+		double from = TARGET_Z + CLOSE.getOrDefault(id, CASTER_Z - TARGET_Z);
 		hud(false);
 		float[] aim = server(s -> aim(spell, player(s).level(), own ? player(s).getEyeHeight() : mage.getEyeHeight()));
 		server(s -> {
 			player(s).setGameMode(own ? GameType.SURVIVAL : GameType.SPECTATOR);
 			if (!own) {
-				place(mage, X, CASTER_Z, aim[0], aim[1]);
+				place(mage, X, from, aim[0], aim[1]);
 			}
 			return null;
 		});
 		if (own) {
-			command("execute in " + ROOM + " run tp " + server(s -> player(s).getScoreboardName()) + " " + X + " 64 " + CASTER_Z + " " + aim[0] + " " + aim[1]);
+			command("execute in " + ROOM + " run tp " + server(s -> player(s).getScoreboardName()) + " " + X + " 64 " + from + " " + aim[0] + " " + aim[1]);
 		} else if (view.equals("cible")) {
-			look(X + 2.2, TARGET_Z - 2.5, 64.2, X, CASTER_Z, 65.2);
+			look(X + 2.2, TARGET_Z - 2.5, 64.2, X, from, 65.2);
 		} else {
 			look(X + 27, 26, 75, X, 29, 66); // à l'intérieur de la colonnade
 		}
@@ -584,21 +590,21 @@ final class SpellLab {
 			server(s -> {
 				// le ciel est visé pendant la prise ; la cible, au moment du lancer
 				ServerPlayer p = own ? player(s) : mage;
-				float[] at = straight(p.getEyeHeight());
+				float[] at = straight(p.getEyeHeight(), from);
 				p.setYRot(at[0]);
 				p.setXRot(at[1]);
 				SpellCaster.release(p, false);
 				return null;
 			});
 			if (own && aim[1] < 0) {
-				command("execute in " + ROOM + " run tp " + server(s -> player(s).getScoreboardName()) + " " + X + " 64 " + CASTER_Z + " 180 5");
+				command("execute in " + ROOM + " run tp " + server(s -> player(s).getScoreboardName()) + " " + X + " 64 " + from + " 180 5");
 			}
 		} else {
 			capture(name + "0", particles);
 		}
 		int last = 0;
 		int n = 1;
-		for (int at : AFTER) {
+		for (int at : MOMENTS.getOrDefault(id, AFTER)) {
 			ticks(at - last);
 			last = at;
 			capture(name + n++, particles);
@@ -630,7 +636,11 @@ final class SpellLab {
 	}
 
 	private static float[] straight(float eye) {
-		return new float[] {180, (float) Math.toDegrees(Math.atan2(eye - 1.0, CASTER_Z - TARGET_Z))};
+		return straight(eye, CASTER_Z);
+	}
+
+	private static float[] straight(float eye, double from) {
+		return new float[] {180, (float) Math.toDegrees(Math.atan2(eye - 1.0, from - TARGET_Z))};
 	}
 
 	/** Vers la cible ; vers l'astre pour les sorts du ciel ; vers le haut pour l'Amas. */
@@ -646,7 +656,10 @@ final class SpellLab {
 			Vec3 sun = com.tsukanix.arcanum.spell.impl.SkyAim.sun(level);
 			return new float[] {(float) Math.toDegrees(Math.atan2(-sun.x, sun.z)), (float) -Math.toDegrees(Math.asin(sun.y))};
 		}
-		return straight(eye);
+		if (id.equals("snare_rune")) {
+			return new float[] {180, (float) Math.toDegrees(Math.atan2(eye, CASTER_Z - TARGET_Z - 0.3))}; // à ses pieds
+		}
+		return straight(eye, TARGET_Z + CLOSE.getOrDefault(id, CASTER_Z - TARGET_Z));
 	}
 
 	/** Tout s'arrête, la salle est remise à neuf avant le lancement suivant. */

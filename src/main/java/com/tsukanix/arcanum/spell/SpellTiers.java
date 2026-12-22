@@ -26,6 +26,7 @@ public final class SpellTiers {
 		Map.entry("ember", 1), Map.entry("rime", 1), Map.entry("gust", 1), Map.entry("bloom", 1),
 		Map.entry("scarlet_shot", 1), Map.entry("apogee", 1), Map.entry("plunge", 1), Map.entry("mana_bulwark", 1),
 		Map.entry("runic_grapple", 1),
+		Map.entry("steel_fan", 1), Map.entry("water_lash", 1), Map.entry("wind_crescent", 1), Map.entry("snare_rune", 1),
 		// Tier 2 : avancé
 		Map.entry("starfall", 2), Map.entry("thunder_lance", 2), Map.entry("watchers", 2),
 		Map.entry("amass", 2), Map.entry("abyss_orb", 2), Map.entry("ward", 2),

@@ -304,7 +304,7 @@ public class TempestOrganSpell extends Spell {
 		}
 		Vec3 mouth = s.feet[i].add(0, s.tall[i] * 3, 0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, BLUE, 2.4F), true, true, mouth.x, mouth.y, mouth.z, 6, 0.4, 0.5, 0.4, 0.06);
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, WHITE, 1.2F), true, true, mouth.x, mouth.y, mouth.z, 14, 0.4, 0.3, 0.4, 0.35);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, WHITE, 1.2F), true, true, mouth.x, mouth.y, mouth.z, 10, 0.4, 0.3, 0.4, 0.35);
 		Lightning.arc(level, mouth, s.sky, BLUE, 1.4F);
 		SpellFx.ownSound(level, p.position(), "tempest_organ.note", 3F, pitch(i));
 		if (t - s.click <= WINDOW && s.click - s.wrong > 0 && s.click - s.wrong > 2 * WINDOW) {
@@ -380,10 +380,10 @@ public class TempestOrganSpell extends Spell {
 			n.circle.flash().close(8);
 		}
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, WHITE, 1F), true, true, at.x, at.y + 0.15, at.z, 0, radius, 0, 0, 1);
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.LIGHTNING_SPARK, 0xFFFFFF, 1.3F), true, true, at.x, at.y + 0.6, at.z, 26, radius * 0.3, 0.6, radius * 0.3, 0.3);
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, VIOLET, 1.4F), true, true, at.x, at.y + 0.4, at.z, 26, 0.4, 0.3, 0.4, 0.5);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.LIGHTNING_SPARK, 0xFFFFFF, 1.3F), true, true, at.x, at.y + 0.6, at.z, 18, radius * 0.3, 0.6, radius * 0.3, 0.3);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, VIOLET, 1.4F), true, true, at.x, at.y + 0.4, at.z, 18, 0.4, 0.3, 0.4, 0.5);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, WHITE, 3F), true, true, at.x, at.y + 1, at.z, 5, 0.3, 0.8, 0.3, 0.02);
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, 0x4A4660, 1.8F), true, true, at.x, at.y + 0.3, at.z, 10, radius * 0.3, 0.2, radius * 0.3, 0.05);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, 0x4A4660, 1.8F), true, true, at.x, at.y + 0.3, at.z, 8, radius * 0.3, 0.2, radius * 0.3, 0.05);
 		ScreenFx.flash(level, at, 20, 0.22F, WHITE);
 		ScreenFx.shake(level, at, 18, 0.5F, 6);
 		SpellFx.ownSound(level, at, "tempest_organ.strike", 3.5F, pitch(i));

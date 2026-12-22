@@ -45,7 +45,7 @@ public class LotOneGameTests {
 	private static final int Y = 120;
 
 	/** Un terrain plat de pierre et d'herbe, vers +z, avec un lanceur ; tout est rendu à la fin. */
-	private static final class Stage {
+	static final class Stage {
 		final GameTestHelper helper;
 		final ServerLevel level;
 		final BlockPos o;
@@ -197,11 +197,11 @@ public class LotOneGameTests {
 		}
 	}
 
-	private static void near(GameTestHelper helper, double got, double want, double off, String what) {
+	static void near(GameTestHelper helper, double got, double want, double off, String what) {
 		helper.assertTrue(Math.abs(got - want) <= off, what + " : " + got + " au lieu de " + want);
 	}
 
-	private static float lost(LivingEntity e) {
+	static float lost(LivingEntity e) {
 		return e.getMaxHealth() - e.getHealth();
 	}
 
@@ -654,10 +654,10 @@ public class LotOneGameTests {
 		});
 	}
 
-	private static final long[] TICK = { 0, 0, 0, 0 }; // début, pire, somme, nombre
+	static final long[] TICK = { 0, 0, 0, 0 }; // début, pire, somme, nombre
 	private static boolean timed;
 
-	private static void timer() {
+	static void timer() {
 		if (!timed) {
 			timed = true;
 			ServerTickEvents.START_SERVER_TICK.register(server -> TICK[0] = System.nanoTime());
@@ -675,7 +675,7 @@ public class LotOneGameTests {
 	}
 
 	/** Particules envoyées à ce joueur depuis le dernier appel (un joueur de test garde ses paquets dans une file). */
-	private static int particles(ServerPlayer p) {
+	static int particles(ServerPlayer p) {
 		try {
 			Field c = ServerCommonPacketListenerImpl.class.getDeclaredField("connection");
 			c.setAccessible(true);

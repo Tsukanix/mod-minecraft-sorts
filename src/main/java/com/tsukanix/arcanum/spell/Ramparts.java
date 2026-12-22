@@ -55,7 +55,7 @@ public final class Ramparts {
 		private Wall(ServerPlayer owner) {
 			this.level = owner.level();
 			this.owner = owner;
-			this.max = Colosseum.fights(owner) ? ARENA_HEALTH : HEALTH;
+			this.max = Colosseum.fights(owner) ? ARENA_HEALTH : HEALTH * com.tsukanix.arcanum.progress.Relics.wall(owner);
 			this.health = max;
 		}
 

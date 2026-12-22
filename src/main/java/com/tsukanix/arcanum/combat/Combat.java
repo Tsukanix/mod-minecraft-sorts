@@ -95,7 +95,8 @@ public final class Combat {
 		Element element = Element.of(ctx.spell());
 		Reaction reaction = reaction(s, element);
 		float chain = chain(s, rules, ctx);
-		float scale = chain * (reaction == null ? 1 : 1 + rules.reaction()) * (s.now() < s.openUntil ? 1 + rules.openingBonus() : 1);
+		float scale = chain * (reaction == null ? 1 : 1 + rules.reaction()) * (s.now() < s.openUntil ? 1 + rules.openingBonus() : 1)
+			* com.tsukanix.arcanum.progress.Relics.quenched(ctx.caster(), !s.chain.containsKey(ctx), s.has(Mark.WET) || s.has(Mark.CHILLED));
 
 		float before = target.getHealth() + target.getAbsorptionAmount();
 		if (!during(ctx, () -> blow.deal(scale))) {
@@ -182,8 +183,13 @@ public final class Combat {
 
 	/** Pose une marque sans coup (zone, piège). */
 	public static void mark(LivingEntity e, Mark mark) {
+		mark(e, mark, mark.ticks);
+	}
+
+	/** Pose une marque sans coup, pour une durée choisie. */
+	public static void mark(LivingEntity e, Mark mark, int ticks) {
 		CombatState s = CombatState.of(e);
-		s.marks.put(mark, s.now() + mark.ticks);
+		s.marks.put(mark, s.now() + ticks);
 	}
 
 	private static void react(ServerPlayer caster, LivingEntity target, CombatState s, Reaction r) {

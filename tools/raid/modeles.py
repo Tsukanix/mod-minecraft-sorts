@@ -255,6 +255,176 @@ def winch():
     m.save()
 
 
-ALL = {f.__name__: f for f in (statue, champion, defender, siegewright, siege_tower, wheel, winch)}
+def lava(r, density=0.5):
+    """Fissures de lave : un chemin brillant par face, plus ou moins souvent."""
+    cracks = {}
+
+    def paint(face, x, y, w, h):
+        if face not in cracks:
+            path, cx = {}, r.randrange(w)
+            if r.random() < density:
+                for cy in range(h):
+                    path[cx, cy] = rgb("#ffb03a") if r.random() < 0.5 else rgb("#ff6a1c")
+                    if r.random() < 0.55:
+                        cx = max(0, min(w - 1, cx + r.choice((-1, 1))))
+                        path[cx, cy] = rgb("#d23a10")
+            cracks[face] = path
+        c = cracks[face].get((x, y))
+        return (c, True) if c else None
+    return paint
+
+
+def slag_worker():
+    """Ouvrier de scorie : une croûte noire autour du métal en fusion, un vieux tablier, pas de visage : une fente."""
+    m = Model("slag_worker", seed=31)
+    crust, dark = Material("#3d3735", grain=0.22), Material("#2a2527", grain=0.2)
+    apron = Material("#6a4a30", "leather", 0.18, 0.15)
+
+    def face(side, x, y, w, h):
+        if side == "front" and 7 <= y <= 9 and 2 <= x < w - 2:
+            return (rgb("#ffd27a") if y == 8 else rgb("#ff7a22")), True
+        return None
+    humanoid(m, crust, crust, dark)
+    m.box("head", (-4, -7, -4), (8, 7, 8), crust, 0, face)
+    m.box("head", (-3, -10, -2), (3, 3, 4), dark)
+    m.box("head", (1, -9, 0), (3, 2, 3), dark)
+    m.box("body", (-5, -13, -3), (10, 4, 6), dark, 0.1, lava(m.random, 0.9))
+    m.box("body", (-3, -9, -3), (6, 6, 1), dark, 0, lava(m.random, 1))
+    m.bone("skirt_f", "body", (0, -2, -2.6))
+    m.box("skirt_f", (-3, 0, 0), (6, 10, 1), apron)
+    for s in "rl":
+        m.box("arm_" + s, (-3, -3, -3), (5, 4, 6), dark, 0, lava(m.random, 0.8))
+        m.box("fore_" + s, (-2, 2, -2), (4, 5, 4), dark, 0.35, lava(m.random, 0.9))
+        m.box("shin_" + s, (-2, 1, -2), (4, 5, 4), dark, 0.3, lava(m.random, 0.6))
+    weapons(m, Material("#4a4448", "metal", 0.15, 0.4), Material("#2a2527", grain=0.2), Material("#ff8a2a", glow=True))
+    crossbow(m, "fore_r")
+    m.save()
+
+
+def magma_smith():
+    """Ildric Vane : un vieux forgeron immense, barbe de braises, tablier brûlé. Armure 1 : en fusion ; 2 : froide et fendue ; 3 : aucune."""
+    m = Model("magma_smith", seed=32, size=256)
+    skin, soot = Material("#8a4f38", "skin", 0.1, 0.08), Material("#3a2a28", "cloth", 0.2, 0.1)
+    apron, iron = Material("#5a3a24", "leather", 0.18, 0.15), Material("#55525a", "metal", 0.14, 0.4)
+
+    def face(side, x, y, w, h):
+        if side == "front":
+            if y == 7 and x in (3, 4, 11, 12):
+                return rgb("#ffe08a"), True
+            if y in (5, 6) and (2 <= x <= 5 or 10 <= x <= 13):
+                return rgb("#2a1a16")
+            if y > 9 and (x * 7 + y * 3) % 11 == 0:
+                return rgb("#5a2f22")
+        return None
+
+    def beard(side, x, y, w, h):
+        k = y / h + ((x * 5) % 4) * 0.08
+        return ((rgb("#ffd06a") if k > 0.85 else rgb("#ff8a2a") if k > 0.55 else rgb("#c8401a")), True) if (x * 3 + y) % 5 or k > 0.7 else rgb("#4a1a10")
+
+    def burnt(side, x, y, w, h):
+        if side == "front" and y > h - 6 and (x * 5) % 7 > h - y:
+            return rgb("#1a1210")
+        return rgb("#c9973a") if side == "front" and y < 2 else None
+    humanoid(m, skin, skin, soot, wide=12, arm=5)
+    m.box("head", (-4, -8, -4), (8, 8, 8), skin, 0, face)
+    m.box("head", (-5, -9, -4), (10, 2, 9), soot)                                # bandeau
+    m.bone("beard", "head", (0, -2, -4))
+    m.box("beard", (-4, -1, -2), (8, 5, 3), Material("#ff8a2a"), 0.2, beard)
+    m.box("beard", (-3, 4, -2), (6, 4, 2), Material("#ff8a2a"), 0, beard)
+    m.box("body", (-4, -9, -3), (8, 9, 1), apron, 0.1, burnt)
+    m.bone("skirt_f", "body", (0, 0, -2.8))
+    m.box("skirt_f", (-5, 0, 0), (10, 11, 1), apron, 0, burnt)
+    m.box("body", (-7, -1, -3), (14, 2, 6), Material("#3a2416", "leather"), 0.1)
+    m.box("body", (5, 0, -2), (2, 6, 1), iron)                                   # la pince, à la ceinture
+    m.box("body", (7, 0, -2), (1, 6, 1), iron)
+    for s in "rl":
+        m.box("fore_" + s, (-3, 2, -3), (6, 4, 6), soot, 0.1)
+        m.box("shin_" + s, (-3, 1, -3), (6, 5, 6), soot)
+    hammer = m.bone("hammer", "fore_r", (0, 5, 0), (85, 0, 0))
+    m.box(hammer, (-1, -19, -1), (2, 26, 2), WOOD)
+    m.box(hammer, (-5, -28, -8), (10, 10, 16), iron, 0, lava(m.random, 1))
+    m.box(hammer, (-4, -27, -9), (8, 8, 1), iron, 0, lambda s, x, y, w, h: (rgb("#ff8a2a"), True) if s == "front" and abs(x - w / 2 + .5) + abs(y - h / 2 + .5) < 5 else None)
+    for form, plate, trim in ((1, Material("#7a2a14", grain=0.25), "hot"), (2, Material("#4d535e", "metal", 0.2, 0.5), "cold")):
+        def paint(side, x, y, w, h, hot=trim == "hot", crack=lava(m.random, 1)):
+            if hot:
+                edge = min(x, y, w - 1 - x, h - 1 - y)
+                heat = y / h + ((x * 7 + y * 3) % 5) * 0.06          # le bas des plaques est encore en fusion
+                if crack(side, x, y, w, h):
+                    return rgb("#ffb84a"), True
+                if heat > 0.95:
+                    return rgb("#ff9a32"), True
+                if heat > 0.7:
+                    return rgb("#d8481a"), True
+                return rgb("#a63a1a") if edge == 0 else None
+            c = crack(side, x, y, w, h)
+            return (rgb("#bfe4ff"), True) if c else rgb("#8f9aa8") if min(x, y) == 0 else None
+        k = f"form_{form}_"
+        b = m.bone(k + "chest", "body")
+        m.box(b, (-7, -13, -4), (14, 9, 8), plate, 0.2, paint)
+        m.box(b, (-3, -16, 1), (6, 4, 4), plate, 0, paint)                       # cheminée du dos
+        b = m.bone(k + "helm", "head")
+        m.box(b, (-5, -10, -5), (10, 4, 10), plate, 0.1, paint)
+        m.box(b, (-1, -14, -4), (2, 4, 8), plate, 0, paint)
+        for s, d in (("r", -1), ("l", 1)):
+            b = m.bone(k + "arm_" + s, "arm_" + s)
+            m.box(b, (-4, -4, -4), (8, 6, 8), plate, 0.1, paint)
+            b = m.bone(k + "fore_" + s, "fore_" + s)
+            m.box(b, (-3, -1, -3), (6, 5, 6), plate, 0.4, paint)
+            b = m.bone(k + "leg_" + s, "leg_" + s)
+            m.box(b, (-3, 0, -3), (6, 6, 6), plate, -0.1, paint)
+    m.save()
+
+
+def living_anvil():
+    """L'enclume vivante : quatre pattes trapues, une gueule de forge sous la table."""
+    m = Model("living_anvil", rig="engine", seed=33, size=128)
+    iron, dark = Material("#4e4c55", "metal", 0.14, 0.45), Material("#34323a", "metal", 0.14, 0.4)
+
+    def mouth(side, x, y, w, h):
+        if side == "front":
+            cx = abs(x - w / 2 + 0.5)
+            if y in (3, 4) and 5 < cx < 8:
+                return rgb("#ffe08a"), True
+            if 8 <= y <= 13 and cx < w / 2 - 2:
+                return (rgb("#2a1210") if (x // 2) % 2 and y in (8, 9, 12, 13) else rgb("#ff7a22")), (x // 2) % 2 == 0 or y in (10, 11)
+        return None
+    m.bone("root")
+    m.bone("tilt", "root", (0, 24, 0))
+    m.box("tilt", (-8, -22, -10), (16, 5, 20), iron, 0.1, lambda s, x, y, w, h: (rgb("#ffb04a"), True) if s == "top" and (x * 11 + y * 5) % 37 == 0 else None)
+    m.box("tilt", (-3, -21, -17), (6, 4, 7), iron)
+    m.box("tilt", (-2, -20, -20), (4, 2, 3), iron)
+    m.box("tilt", (-6, -17, -7), (12, 8, 14), dark, 0, mouth)
+    m.box("tilt", (-8, -9, -9), (16, 4, 18), iron, 0, lava(m.random, 0.8))
+    for x in (-9, 5):
+        for z in (-9, 5):
+            m.box("tilt", (x, -5, z), (4, 5, 4), dark, 0, lava(m.random, 0.7))
+    m.save()
+
+
+def ice_cart():
+    """Le wagonnet de glace."""
+    m = Model("ice_cart", rig="engine", seed=34, size=128)
+    ice = Material("#a9d8f5", grain=0.08, edge=0.4)
+
+    def frost(side, x, y, w, h):
+        return (rgb("#e8f8ff"), True) if (x * 5 + y * 9) % 23 == 0 or x == y else None
+    m.bone("root")
+    m.box("root", (-8, 13, -11), (16, 2, 22), WOOD)
+    for x, w in ((-9, 2), (7, 2)):
+        m.box("root", (x, 7, -11), (w, 7, 22), WOOD, 0, lambda s, x, y, w, h: rgb("#8f8a86") if x % 14 < 2 else None)
+    m.box("root", (-7, 7, -12), (14, 7, 2), WOOD)
+    m.box("root", (-7, 7, 10), (14, 7, 2), WOOD)
+    m.box("root", (-6, 2, -9), (8, 11, 9), ice, 0, frost)
+    m.box("root", (-3, 4, 0), (9, 9, 9), ice, 0, frost)
+    m.box("root", (1, 1, -8), (5, 8, 6), ice, 0, frost)
+    for name, z in (("spin", -7), ("spin_b", 7)):
+        m.bone(name, "root", (0, 20, z))
+        for x in (-8, 6):
+            m.box(name, (x, -4, -4), (2, 8, 8), STEEL, 0, lambda s, x, y, w, h: rgb("#4a4650") if s in ("left", "right") and (abs(x - w / 2 + .5) < 1 or abs(y - h / 2 + .5) < 1) else None)
+        m.box(name, (-7, -1, -1), (14, 2, 2), STEEL)
+    m.save()
+
+
+ALL = {f.__name__: f for f in (statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
 for name in sys.argv[1:] or ALL:
     ALL[name]()

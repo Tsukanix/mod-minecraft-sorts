@@ -213,6 +213,10 @@ public final class RaidCreature extends Monster {
 		if (raid == null || isDeadOrDying() || !(source.getEntity() instanceof Player) || source.is(DamageTypeTags.IS_FALL)) {
 			return false; // ni ses alliés, ni le décor ne la blessent
 		}
+		SpellContext cast = Combat.casting();
+		if (cast != null && brain != null && !untouchable) {
+			brain.struck(Element.of(cast.spell()));
+		}
 		if (untouchable) {
 			if (tickCount % 5 == 0) {
 				level.playSound(null, getX(), getY(), getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 0.6F, 1.5F);
@@ -220,7 +224,6 @@ public final class RaidCreature extends Monster {
 			return false;
 		}
 		float real = damage * bonus * (brain == null ? 1 : brain.taken(source.getEntity().position()));
-		SpellContext cast = Combat.casting();
 		if (boss) {
 			real = Math.min(real, health * HIT_CAP);
 			if (cast != null) {
@@ -247,6 +250,15 @@ public final class RaidCreature extends Monster {
 		boolean hurt = super.hurtServer(level, source, shown);
 		damageCooldownTime = 0;
 		return hurt;
+	}
+
+	@Override
+	public void remove(RemovalReason reason) {
+		boolean first = !isRemoved();
+		super.remove(reason);
+		if (first && brain != null && !level().isClientSide()) {
+			brain.gone();
+		}
 	}
 
 	void resetInterrupts() {
