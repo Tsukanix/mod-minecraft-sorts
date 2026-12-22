@@ -36,6 +36,12 @@ import net.minecraft.world.phys.Vec3;
 
 /** Le grand Colisée ({@code /arcanum pvp}) : plan, partie, réparation, barrière, ciel, et surtout : tout est rendu. */
 public class ArenaGameTests {
+	/** Arrête la partie qu'un essai raté aurait laissée ouverte : son échec ne doit pas gêner les suivants. */
+	static boolean fresh(MinecraftServer server) {
+		Colosseum.stop(server);
+		return true;
+	}
+
 	public static ServerPlayer player(GameTestHelper helper) {
 		ServerPlayer p = helper.makeMockServerPlayerInLevel();
 		p.getAbilities().instabuild = false;
@@ -176,7 +182,7 @@ public class ArenaGameTests {
 		String beforeB = state(b);
 		BlockPos hole = new BlockPos(30, ColosseumPlan.FLOOR - 1, 20);
 		String[] kit = new String[1];
-		helper.assertTrue(Colosseum.start(server, 2), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, 2), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a) && Colosseum.fights(b)))
 			.thenExecute(() -> {
@@ -258,7 +264,7 @@ public class ArenaGameTests {
 	public void pvpTeams(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
 		List<ServerPlayer> all = List.of(player(helper), player(helper), player(helper), player(helper));
-		helper.assertTrue(Colosseum.start(server, PvpOptions.teams(2, false)), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, PvpOptions.teams(2, false)), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> built(helper, () -> all.stream().allMatch(Colosseum::fights)))
 			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
@@ -299,7 +305,7 @@ public class ArenaGameTests {
 		String before = state(b);
 		CompoundTag[] saved = new CompoundTag[1];
 		ServerPlayer[] back = new ServerPlayer[1];
-		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(b)))
 			.thenExecuteAfter(10, () -> {
@@ -334,7 +340,7 @@ public class ArenaGameTests {
 		Spell shot = spell("scarlet_shot");
 		Spell sigils = spell("star_sigils");
 		Spell ultimate = spell("spectral_colossus");
-		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a) && Colosseum.fights(b)))
 			.thenExecute(() -> {
@@ -432,7 +438,7 @@ public class ArenaGameTests {
 		} catch (ReflectiveOperationException e) {
 			throw new IllegalStateException(e);
 		}
-		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a)))
 			.thenExecuteAfter(5, () -> {
@@ -497,7 +503,7 @@ public class ArenaGameTests {
 		ServerLevel arena = server.getLevel(ArenaLevel.KEY);
 		ServerPlayer a = player(helper);
 		int[] worst = new int[1];
-		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a)))
 			.thenExecute(() -> pick(a, id))
@@ -573,7 +579,7 @@ public class ArenaGameTests {
 		ServerPlayer a = player(helper);
 		ServerPlayer b = player(helper);
 		long[] overworld = new long[2];
-		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a)))
 			.thenExecuteAfter(ArenaRules.PREP_TICKS + 5, () -> {

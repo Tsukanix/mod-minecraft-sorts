@@ -120,7 +120,7 @@ public final class CitadelGameTests {
 		List<ServerPlayer> all = IntStream.range(0, 2).mapToObj(i -> ArenaGameTests.player(helper)).toList();
 		ServerPlayer a = all.get(0);
 		ServerPlayer b = all.get(1);
-		helper.assertTrue(Colosseum.start(server, new PvpOptions(PvpMode.TEAMS, "citadel", 2, 0, false)), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, new PvpOptions(PvpMode.TEAMS, "citadel", 2, 0, false)), "La partie doit se préparer");
 		int[] broken = new int[1];
 		helper.startSequence()
 			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))

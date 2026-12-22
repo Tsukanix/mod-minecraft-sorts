@@ -349,7 +349,7 @@ public final class BridgeGameTests {
 		MinecraftServer server = helper.getLevel().getServer();
 		ServerLevel level = ArenaMaps.BRIDGE.level(server);
 		List<ServerPlayer> all = IntStream.range(0, 8).mapToObj(i -> ArenaGameTests.player(helper)).toList();
-		helper.assertTrue(Colosseum.start(server, new PvpOptions(PvpMode.TEAMS, "bridge", 1, 0, false)), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, new PvpOptions(PvpMode.TEAMS, "bridge", 1, 0, false)), "La partie doit se préparer");
 		ArenaFalls falls = ArenaMaps.BRIDGE.falls;
 		BlockPos arm = BridgePlan.CLIMB.get(1).below();
 		int[] hole = new int[1];

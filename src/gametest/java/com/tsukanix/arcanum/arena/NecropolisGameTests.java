@@ -283,7 +283,7 @@ public final class NecropolisGameTests {
 		MinecraftServer server = helper.getLevel().getServer();
 		ServerLevel level = ArenaMaps.NECROPOLIS.level(server);
 		List<ServerPlayer> all = IntStream.range(0, 8).mapToObj(i -> ArenaGameTests.player(helper)).toList();
-		helper.assertTrue(Colosseum.start(server, new PvpOptions(PvpMode.TEAMS, "necropolis", 1, 0, false)), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, new PvpOptions(PvpMode.TEAMS, "necropolis", 1, 0, false)), "La partie doit se préparer");
 		int[] hole = new int[4];
 		helper.startSequence()
 			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))

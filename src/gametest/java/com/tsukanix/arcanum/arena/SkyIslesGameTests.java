@@ -264,7 +264,7 @@ public final class SkyIslesGameTests {
 		MinecraftServer server = helper.getLevel().getServer();
 		ServerLevel level = ArenaMaps.SKY_ISLES.level(server);
 		List<ServerPlayer> all = IntStream.range(0, 8).mapToObj(i -> ArenaGameTests.player(helper)).toList();
-		helper.assertTrue(Colosseum.start(server, new PvpOptions(PvpMode.TEAMS, "sky_isles", 1, 0, false)), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, new PvpOptions(PvpMode.TEAMS, "sky_isles", 1, 0, false)), "La partie doit se préparer");
 		ArenaFalls falls = ArenaMaps.SKY_ISLES.falls;
 		int[] hole = new int[1];
 		helper.startSequence()

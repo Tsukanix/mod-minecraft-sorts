@@ -152,7 +152,7 @@ public class ArenaDamageGameTests {
 		ServerPlayer a = all.getFirst();
 		ServerPlayer[] who = new ServerPlayer[2];
 		ServerLevel arena = server.getLevel(ArenaLevel.KEY);
-		helper.assertTrue(Colosseum.start(server, PvpOptions.teams(5, false)), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, PvpOptions.teams(5, false)), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))
 			.thenExecute(() -> ArenaGameTests.pick(a, "life_thread", "mirror_palm"))
@@ -204,7 +204,7 @@ public class ArenaDamageGameTests {
 		ServerPlayer a = all.getFirst();
 		ServerPlayer[] who = new ServerPlayer[2];
 		ServerLevel arena = server.getLevel(ArenaLevel.KEY);
-		helper.assertTrue(Colosseum.start(server, PvpOptions.teams(5, false)), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, PvpOptions.teams(5, false)), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))
 			.thenExecute(() -> ArenaGameTests.pick(a, "first_dawn"))
@@ -260,7 +260,7 @@ public class ArenaDamageGameTests {
 		int[] at = { 0, 0, 0 }; // sort, tick dans ce sort, ticks depuis sa fin
 		float[] health = { 0, 0 }; // dernière vie vue, total perdu
 		StringBuilder problems = new StringBuilder();
-		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Colosseum.fights(a) && Colosseum.fights(b)))
 			.thenExecute(() -> {
@@ -391,7 +391,7 @@ public class ArenaDamageGameTests {
 		ServerPlayer b = ArenaGameTests.player(helper);
 		Spell ember = ArenaGameTests.spell("ember");
 		Spell sun = ArenaGameTests.spell("stolen_sun");
-		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Colosseum.fights(a) && Colosseum.fights(b)))
 			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
