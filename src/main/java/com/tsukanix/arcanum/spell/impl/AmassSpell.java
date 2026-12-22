@@ -125,8 +125,14 @@ public class AmassSpell extends Spell {
 
 		// Vol de la boule.
 		Vec3 next = s.pos.add(s.vel);
+		if (!level.isLoaded(BlockPos.containing(next))) {
+			// Bord des tronçons chargés : clip() forcerait un chargement qui gèle le serveur (relecture de l'équipe J, #35).
+			impact(ctx, s.pos);
+			ctx.end();
+			return;
+		}
 		BlockHitResult hit = level.clip(new ClipContext(s.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
-		LivingEntity target = SpellFx.firstEntityOnLine(level, caster, s.pos, next, 0.8);
+		LivingEntity target = SpellFx.firstEntityOnLine(ctx, s.pos, next, 0.8);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1F), s.pos.x, s.pos.y, s.pos.z, 6, 0.6, 0.6, 0.6, 0);
 		if (hit.getType() != HitResult.Type.MISS || target != null || ++s.age > 100) {
 			impact(ctx, hit.getType() != HitResult.Type.MISS ? hit.getLocation() : next);

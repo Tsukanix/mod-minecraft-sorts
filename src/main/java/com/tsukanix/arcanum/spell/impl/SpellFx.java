@@ -55,24 +55,6 @@ final class SpellFx {
 	}
 
 	/**
-	 * Ancienne version sans contexte (ignore PvP et spectateurs). Préférer {@link #firstEntityOnLine(SpellContext, Vec3, Vec3, double)}.
-	 * Gardée tant qu'un sort l'appelle encore.
-	 */
-	static LivingEntity firstEntityOnLine(ServerLevel level, Entity caster, Vec3 from, Vec3 to, double margin) {
-		LivingEntity best = null;
-		double bestDist = Double.MAX_VALUE;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.0 + margin),
-				e -> e != caster && e.isAlive())) {
-			var clip = e.getBoundingBox().inflate(margin).clip(from, to);
-			if (clip.isPresent() && from.distanceToSqr(clip.get()) < bestDist) {
-				bestDist = from.distanceToSqr(clip.get());
-				best = e;
-			}
-		}
-		return best;
-	}
-
-	/**
 	 * Première entité que le sort a le droit de toucher ({@link SpellContext#canAffect}: ni le lanceur, ni un
 	 * spectateur, ni un joueur protégé par le PvP) sur le segment from → to, ou null.
 	 */
