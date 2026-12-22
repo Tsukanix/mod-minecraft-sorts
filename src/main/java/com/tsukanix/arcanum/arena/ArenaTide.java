@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * La lave d'une carte qui monte par moments, puis redescend. Une montée est toujours annoncée {@link #WARN_TICKS} ticks avant
+ * La lave (ou l'eau) d'une carte qui monte par moments, puis redescend. Une montée est toujours annoncée {@link #WARN_TICKS} ticks avant
  * (cloche, message, étincelles là où la lave arrivera). Les hauteurs sont fixes : {@link ArenaPlan#tide()}, l'étape 0 est le repos.
  *
  * <p>Appelable par une partie PVP comme par un raid : {@link #raise}. Les cases atteintes sont calculées une fois : tout l'air relié
@@ -54,10 +54,12 @@ public final class ArenaTide {
 		REST, WARNING, RISING, HIGH, FALLING
 	}
 
-	private static final BlockState LAVA = Blocks.LAVA.defaultBlockState();
 	private static final Map<ArenaPlan, Cells> KNOWN = new ConcurrentHashMap<>();
 
 	private final ArenaMap map;
+	/** Lave ou eau ({@link ArenaPlan#tideFluid}). */
+	private final BlockState fluid;
+	private final boolean water;
 	private Phase phase = Phase.REST;
 	private int step;
 	private int timer;
@@ -72,6 +74,8 @@ public final class ArenaTide {
 
 	ArenaTide(ArenaMap map) {
 		this.map = map;
+		this.fluid = map.plan.tideFluid().defaultBlockState();
+		this.water = fluid.is(Blocks.WATER);
 		this.surface = rest();
 	}
 
@@ -158,7 +162,7 @@ public final class ArenaTide {
 	private void fall(ServerLevel level) {
 		if (phase != Phase.FALLING || step != 0) {
 			tell(level, "fall", ChatFormatting.GRAY);
-			sound(level, SoundEvents.LAVA_EXTINGUISH, 0.7F, 0.5F);
+			sound(level, water ? SoundEvents.CONDUIT_DEACTIVATE : SoundEvents.LAVA_EXTINGUISH, 0.7F, 0.5F);
 		}
 		phase = Phase.FALLING;
 		step = 0;
@@ -188,8 +192,8 @@ public final class ArenaTide {
 			}
 			case RISING -> {
 				if (timer % 30 == 1) {
-					sound(level, SoundEvents.LAVA_POP, 0.9F, 0.5F);
-					sound(level, SoundEvents.LAVA_AMBIENT, 1F, 0.6F);
+					sound(level, water ? SoundEvents.GENERIC_SPLASH : SoundEvents.LAVA_POP, 0.9F, 0.5F);
+					sound(level, water ? SoundEvents.WATER_AMBIENT : SoundEvents.LAVA_AMBIENT, 1F, 0.6F);
 				}
 				if (timer % RISE_TICKS == 1) {
 					move(level, surface + 1);
@@ -232,8 +236,8 @@ public final class ArenaTide {
 		return surface > rest() && y <= surface && cells().from(x, y, z) <= surface;
 	}
 
-	static BlockState lava() {
-		return LAVA;
+	BlockState fluid() {
+		return fluid;
 	}
 
 	private Cells cells() {
@@ -282,8 +286,8 @@ public final class ArenaTide {
 					continue; // pas chargé : la réparation s'en chargera
 				}
 				BlockState now = chunk.getBlockState(p);
-				if (up ? now.isAir() : now.is(Blocks.LAVA)) {
-					level.setBlock(p, up ? LAVA : Blocks.AIR.defaultBlockState(), BulkEdits.FLAGS);
+				if (up ? now.isAir() : now.is(fluid.getBlock())) {
+					level.setBlock(p, up ? fluid : Blocks.AIR.defaultBlockState(), BulkEdits.FLAGS);
 				}
 			}
 		} finally {
@@ -299,8 +303,8 @@ public final class ArenaTide {
 		if (silent) {
 			return;
 		}
-		Component text = Component.translatable("message.arcanum.tide.warn." + step).withStyle(ChatFormatting.GOLD);
-		Component title = Component.translatable("message.arcanum.tide.title").withStyle(ChatFormatting.RED);
+		Component text = Component.translatable((water ? "message.arcanum.flood." : "message.arcanum.tide.") + "warn." + step).withStyle(ChatFormatting.GOLD);
+		Component title = Component.translatable((water ? "message.arcanum.flood." : "message.arcanum.tide.") + "title").withStyle(ChatFormatting.RED);
 		for (ServerPlayer p : level.players()) {
 			p.connection.send(new ClientboundSetTitlesAnimationPacket(4, 50, 12));
 			p.connection.send(new ClientboundSetSubtitleTextPacket(text));
@@ -311,10 +315,10 @@ public final class ArenaTide {
 	private void warn(ServerLevel level) {
 		if (timer % 40 == 1) {
 			sound(level, SoundEvents.BELL_BLOCK, 1F, 0.5F);
-			sound(level, SoundEvents.LAVA_AMBIENT, 1F, 0.5F);
+			sound(level, water ? SoundEvents.WATER_AMBIENT : SoundEvents.LAVA_AMBIENT, 1F, 0.5F);
 		}
 		if (timer % 20 == 1 && !silent) {
-			Component left = Component.translatable("message.arcanum.tide.soon", (WARN_TICKS - timer + 20) / 20).withStyle(ChatFormatting.GOLD);
+			Component left = Component.translatable((water ? "message.arcanum.flood." : "message.arcanum.tide.") + "soon", (WARN_TICKS - timer + 20) / 20).withStyle(ChatFormatting.GOLD);
 			level.players().forEach(p -> p.sendSystemMessage(left, true));
 		}
 		// étincelles sur le bord de la future surface
@@ -324,7 +328,7 @@ public final class ArenaTide {
 		if (size <= 0 || timer % 4 != 0) {
 			return;
 		}
-		var options = ArcanumParticles.of(ArcanumParticles.GLOW, 0xFF7A20, 1.6F);
+		var options = ArcanumParticles.of(ArcanumParticles.GLOW, water ? 0x6AD0F0 : 0xFF7A20, 1.6F);
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int i = 0; i < 110; i++) {
 			cells.where(cells.order[from + level.getRandom().nextInt(size)], p);
@@ -336,7 +340,7 @@ public final class ArenaTide {
 		if (silent) {
 			return;
 		}
-		Component text = Component.translatable("message.arcanum.tide." + key).withStyle(color);
+		Component text = Component.translatable((water ? "message.arcanum.flood." : "message.arcanum.tide.") + key).withStyle(color);
 		level.players().forEach(p -> p.sendSystemMessage(text, true));
 	}
 
@@ -388,7 +392,7 @@ public final class ArenaTide {
 			IntArrayList lake = new IntArrayList();
 			for (int x = cx0 << 4; x < cx0 + across << 4; x++) {
 				for (int z = cz0 << 4; z < cz0 + deep << 4; z++) {
-					if (plan.at(x, rest, z) == LAVA) {
+					if (plan.at(x, rest, z) == plan.tideFluid().defaultBlockState()) {
 						lake.add(index(x, rest, z));
 					}
 				}

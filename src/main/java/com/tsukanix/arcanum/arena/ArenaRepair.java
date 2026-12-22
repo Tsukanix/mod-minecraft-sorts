@@ -134,7 +134,7 @@ public final class ArenaRepair {
 	private BlockState planned(byte[] blocks, int y, int x, int z) {
 		int i = y - plan.minY();
 		byte b = blocks == null || i < 0 || i >= plan.height() ? ArenaPlan.AIR : blocks[i << 8 | (z & 15) << 4 | x & 15];
-		return b == ArenaPlan.AIR && tide != null && tide.covers(x, y, z) ? ArenaTide.lava() : plan.state(b);
+		return b == ArenaPlan.AIR && tide != null && tide.covers(x, y, z) ? tide.fluid() : plan.state(b);
 	}
 
 	/** Blocs différents du plan (au plus {@code max}). */

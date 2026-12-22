@@ -276,7 +276,7 @@ public final class MagmaBrain extends RaidBrain {
 			body.gesture(RaidPose.CALL, FLOOD_WARN);
 			raid.tell(Component.translatable("raid.arcanum.magma.flood").withStyle(ChatFormatting.RED));
 			raid.title(Component.translatable("raid.arcanum.magma.flood.title").withStyle(ChatFormatting.RED), Component.translatable("raid.arcanum.magma.flood.sub"));
-			com.tsukanix.arcanum.arena.ArenaTide.raise(level, 3, FLOOD_STAY); // toute la forge monte autour
+			com.tsukanix.arcanum.arena.ArenaTide.raise(level, 3, FLOOD_STAY, true); // toute la forge monte autour
 			cells(0, FLOOD_RADIUS + 1, true, Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState());
 		}
 		if (t < FLOOD_WARN) {

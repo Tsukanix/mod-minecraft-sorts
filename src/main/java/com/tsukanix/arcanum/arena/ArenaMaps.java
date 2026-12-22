@@ -25,6 +25,8 @@ public final class ArenaMaps {
 	public static final ArenaMap FORGE = add(new ArenaMap("forge", new ForgePlan(), 12300));
 	/** Le matin : des rayons entre les troncs. */
 	public static final ArenaMap WORLD_TREES = add(new ArenaMap("world_trees", new WorldTreesPlan(), 2200));
+	/** Un jour gris, très haut au-dessus des voûtes. */
+	public static final ArenaMap CATHEDRAL = add(new ArenaMap("cathedral", new CathedralPlan(), 6000));
 
 	static {
 		// Chaque raid a deux copies du décor : la sienne, et celle de l'équipe adverse pour la course.

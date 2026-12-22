@@ -37,10 +37,12 @@ public final class Relics {
 	public static Item KEYSTONE;
 	public static Item TONGS;
 	public static Item SEED;
+	public static Item MOUTH;
 
 	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
 	private static final int RIBBON_TICKS = 400;
 	private static final float RIBBON_MANA = 15;
+	private static final float MOUTH_MANA = 10;
 
 	private Relics() {
 	}
@@ -86,6 +88,7 @@ public final class Relics {
 		KEYSTONE = relic("citadel", "vault_nail");
 		TONGS = relic("forge", "ildric_tongs");
 		SEED = relic("world_trees", "patient_seed");
+		MOUTH = relic("cathedral", "silver_mouth");
 	}
 
 	public static @Nullable Item of(String raid) {
@@ -126,6 +129,20 @@ public final class Relics {
 		}
 		p.getCooldowns().addCooldown(stack, cooldown);
 		return true;
+	}
+
+	/** Bouche d'argent : couper une attaque rend un peu de mana. */
+	public static void interrupted(ServerPlayer p) {
+		if (has(p, MOUTH)) {
+			Mana.refund(p, MOUTH_MANA);
+		}
+	}
+
+	/** Bouche d'argent : on respire sous l'eau. */
+	public static void breathe(ServerPlayer p) {
+		if (p.isUnderWater() && has(p, MOUTH)) {
+			p.setAirSupply(p.getMaxAirSupply());
+		}
 	}
 
 	/** Une parade réussie. */

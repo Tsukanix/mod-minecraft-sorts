@@ -275,6 +275,65 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** La Cathédrale : les vannes vident la nef, les cloches, puis l'eau qui monte jusqu'en haut et les vitraux qui la font redescendre. */
+	@GameTest(maxTicks = 14000, environment = "arcanum:raid_10")
+	public void cantor(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<Integer> phases = new HashSet<>();
+		boolean[] water = new boolean[3];
+		Raid[] raid = new Raid[1];
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("cathedral", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> raid[0] = Raids.of(a))
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				a.setHealth(a.getMaxHealth());
+				var stage = r.map().plan.stage();
+				if (r.fighting() && r.stage() instanceof PointsStage points && points.next() != null) {
+					water[0] |= r.level().getBlockState(stage).is(net.minecraft.world.level.block.Blocks.WATER);
+					if (water[0]) {
+						to(a, points.next());
+					}
+				} else if (r.fighting() && r.stage() instanceof SequenceStage bells) {
+					Vec3 next = bells.next();
+					to(a, next != null ? next : Vec3.atBottomCenterOf(stage));
+				}
+				boolean deep = r.level().getBlockState(stage.above(8)).is(net.minecraft.world.level.block.Blocks.WATER);
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying()) {
+						continue;
+					}
+					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.CantorBrain brain) {
+						phases.add(brain.phase());
+						to(a, c.position().add(3, 0.2, 0));
+						water[1] |= deep;
+						water[2] |= water[1] && brain.phase() == 2 && !deep;
+						if (brain.phase() == 2 && !water[2]) {
+							continue; // tout noyé d'abord, puis redescendu grâce aux vitraux
+						}
+					} else if (c.model().equals("stained_glass") && !water[1]) {
+						continue;
+					}
+					hit(c, a, 5000);
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + " " + r.stage().progress() + ", phases " + phases + ", eau " + water[0] + water[1] + water[2] + ", créatures " + r.alive()
+						+ ", résultat " + r.result() + r.creatures().stream().map(c -> c.model() + " " + c.position() + " " + c.getHealth()).toList());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(phases.size() == 3, "Phases " + phases);
+				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_cathedral"), "Le succès du gardien");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
 	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
 	public void seal(GameTestHelper helper) {

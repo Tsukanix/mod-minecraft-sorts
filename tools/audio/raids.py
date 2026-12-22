@@ -110,6 +110,14 @@ RAIDS = {
         boss=[dict(lead='bowed', choir=0, drums=2, pulse=.8, hits={'ram': (0, 2)}),
               dict(lead='bowed', octave=12, choir=.4, drums=2, pulse=1, hits={'ram': (0,), 'anvil': (1, 3)}),
               dict(lead='brass', choir=.8, drums=3, pulse=1, hits={'ram': (0, 2, 3)})]),
+    # Orgue et chœur, sans presque rien d'autre : la cathédrale chante.
+    'cathedral': dict(beat=12, seed=5500, gain=.5,
+        chords=[(38, (57, 62, 65)), (34, (58, 62, 65)), (41, (57, 60, 65)), (36, (55, 60, 64)), (43, (58, 62, 67)), (38, (57, 62, 65)), (40, (55, 58, 64)), (45, (57, 61, 64))],
+        theme=[(74, 3), (77, 1), (76, 1), (74, 1), (72, 2), (69, 3), (72, 1), (67, 4), (70, 2), (74, 1), (79, 1), (77, 2), (74, 2), (76, 1), (74, 1), (70, 2), (73, 2), (69, 2)],
+        stages=dict(lead=None, choir=.5, drums=0, pulse=.2, hits={}),
+        boss=[dict(lead='organ', choir=.6, drums=1, pulse=.4, hits={}),
+              dict(lead='organ', choir=1, drums=2, pulse=.6, hits={'ram': (0,)}),
+              dict(lead='organ', octave=-12, choir=1.2, drums=3, pulse=.8, hits={'ram': (0, 2)})]),
     # Flûtes, bois frappé, voix sans paroles.
     'world_trees': dict(beat=12, seed=4400, gain=.5,
         chords=[(40, (59, 64, 67)), (36, (55, 60, 64)), (43, (59, 62, 67)), (38, (57, 62, 66)), (40, (59, 64, 67)), (45, (57, 60, 64)), (36, (55, 60, 67)), (47, (59, 63, 66))],

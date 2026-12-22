@@ -100,6 +100,13 @@ final class RaidAnimator {
 		turn(m, "ribbon", 0.2F + walk * 0.9F, 0, Mth.sin(age * 0.15F) * 0.25F);
 		turn(m, "skirt_f", -Math.abs(Mth.cos(step)) * 0.5F * walk, 0, 0);
 		turn(m, "skirt_b", Math.abs(Mth.cos(step)) * 0.5F * walk, 0, 0);
+		for (int i = 0; m.bone("hang" + i) != null; i++) { // traîne et cheveux qui flottent
+			turn(m, "hang" + i, 0.1F + walk * 0.4F + Mth.sin(age * 0.07F - i * 0.8F) * 0.13F, 0, Mth.sin(age * 0.05F - i * 0.6F) * 0.1F);
+		}
+		for (int i = 0; m.bone("pipe" + i) != null; i++) { // les tuyaux d'orgue montent quand elle chante
+			float sing = s.gesture == RaidPose.CALL ? ease(s.gestureTime / 8) : 0;
+			move(m, "pipe" + i, 0, Mth.sin(age * 0.06F + i) * 0.4F - sing * (2.5F + 2.5F * Math.abs(Mth.sin(age * 0.35F + i * 1.3F))), 0);
+		}
 		// respiration et garde
 		turn(m, "arm_r", -0.25F, 0, 0.08F + Mth.cos(age * 0.07F) * 0.03F);
 		turn(m, "arm_l", -0.1F, 0, -0.08F - Mth.cos(age * 0.07F) * 0.03F);

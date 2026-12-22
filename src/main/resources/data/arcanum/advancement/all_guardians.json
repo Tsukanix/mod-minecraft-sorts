@@ -1,5 +1,5 @@
 {
-  "parent": "arcanum:raid_world_trees",
+  "parent": "arcanum:raid_cathedral",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

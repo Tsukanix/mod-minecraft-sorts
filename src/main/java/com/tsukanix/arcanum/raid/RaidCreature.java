@@ -239,6 +239,9 @@ public final class RaidCreature extends Monster {
 			Element element = Element.of(cast.spell());
 			if ((element == Element.FORCE || element == Element.STORM) && ++interrupts >= INTERRUPT_HITS) {
 				brain.interrupt();
+				if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
+					com.tsukanix.arcanum.progress.Relics.interrupted(p);
+				}
 			}
 		}
 		float shown = real * getMaxHealth() / health;

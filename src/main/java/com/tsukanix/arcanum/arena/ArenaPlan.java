@@ -116,6 +116,11 @@ public abstract class ArenaPlan {
 		return List.of();
 	}
 
+	/** Ce qui monte sur cette carte : lave ou eau. */
+	public Block tideFluid() {
+		return Blocks.LAVA;
+	}
+
 	/** Le drapeau du camp 1 ou 2. */
 	public BlockPos base(int team) {
 		return spawns().stream().max(java.util.Comparator.comparingInt(p -> team == 1 ? -p.getX() : p.getX())).orElse(home());

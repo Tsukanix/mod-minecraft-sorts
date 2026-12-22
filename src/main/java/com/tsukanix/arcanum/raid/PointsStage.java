@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.raid;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
@@ -21,12 +22,19 @@ public final class PointsStage extends RaidStage {
 	private final int needed;
 	private final int every;
 	private final RaidDef.WaveMaker maker;
+	private final BiConsumer<Raid, Integer> done;
 	private final int[] held;
 	private int wave;
 
 	/** @param title texte à deux trous : points faits, points en tout ; @param needed ticks à tenir par point */
 	public PointsStage(Raid raid, String title, List<Vec3> points, int needed, int every, RaidDef.WaveMaker maker) {
+		this(raid, title, points, needed, every, maker, (r, n) -> { });
+	}
+
+	/** @param done appelé au début (0), puis à chaque point fait, avec leur nombre */
+	public PointsStage(Raid raid, String title, List<Vec3> points, int needed, int every, RaidDef.WaveMaker maker, BiConsumer<Raid, Integer> done) {
 		super(raid);
+		this.done = done;
 		this.title = title;
 		this.points = points;
 		this.needed = needed;
@@ -58,6 +66,7 @@ public final class PointsStage extends RaidStage {
 	public void start() {
 		java.util.Arrays.fill(held, 0);
 		wave = 0;
+		done.accept(raid, 0);
 	}
 
 	@Override
@@ -72,6 +81,7 @@ public final class PointsStage extends RaidStage {
 			if (here && ++held[i] == needed) {
 				raid.level().playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 2, 0.6F);
 				ParticleShapes.sphere(raid.level(), ArcanumParticles.of(ArcanumParticles.GLOW, 0xFF8A3A, 2.4F), at.add(0, 2, 0), 2.2, 60);
+				done.accept(raid, (int) done());
 			}
 			if (ticks % 6 == 0) {
 				if (!finished) { // une colonne de lumière, vue de loin

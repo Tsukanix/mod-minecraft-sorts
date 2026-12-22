@@ -108,6 +108,7 @@ public final class Mana {
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			refreshMax(player);
+			com.tsukanix.arcanum.progress.Relics.breathe(player);
 			if (creative(player)) {
 				ManaData data = get(player);
 				if (data.current() < data.max()) {

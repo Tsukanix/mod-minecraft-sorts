@@ -537,6 +537,120 @@ def rootheart():
     m.save()
 
 
-ALL = {f.__name__: f for f in (thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
+PEARL, WEED = Material("#cfe0dc", "metal", 0.1, 0.35), Material("#2f6a5a", "cloth", 0.25, 0.2)
+
+
+def drowned_singer():
+    """Choriste noyé : robe de chœur délavée, col de coquillage, visage de porcelaine sans bouche, algues."""
+    m = Model("drowned_singer", seed=51)
+    robe, dark = Material("#3f6f86", "cloth", 0.15, 0.15), Material("#27475a", "cloth", 0.15, 0.15)
+
+    def face(side, x, y, w, h):
+        if side == "front" and y in (7, 8) and (3 <= x <= 5 or w - 6 <= x <= w - 4):
+            return rgb("#bff6ff") if y == 7 else rgb("#4ab8d8"), True
+        if side == "front" and y > 8 and (x + y * 3) % 11 == 0:
+            return rgb("#7fa8a8")
+        return None
+
+    def hem(side, x, y, w, h):
+        return PEARL.color if y >= h - 1 else WEED.color if (x * 5 + y * 3) % 17 == 0 else None
+    humanoid(m, robe, robe, dark, wide=7, arm=3)
+    m.box("head", (-4, -8, -4), (8, 8, 8), PEARL, -0.2, face)
+    m.box("head", (-4, -9, -3), (8, 4, 8), WEED, 0.2)
+    m.box("head", (-4, -6, 3), (8, 9, 2), WEED)
+    m.box("body", (-5, -13, -4), (10, 2, 8), PEARL, 0, lambda s, x, y, w, h: dark.color if x % 3 == 0 else None)
+    m.bone("skirt_f", "body", (0, -1, -2.6))
+    m.box("skirt_f", (-4, 0, 0), (8, 11, 1), robe, 0, hem)
+    m.bone("skirt_b", "body", (0, -1, 1.8))
+    m.box("skirt_b", (-4, 0, 0), (8, 11, 1), robe, 0, hem)
+    for s in "rl":
+        m.box("fore_" + s, (-2, 1, -3), (4, 6, 6), robe, 0.1, hem)
+    weapons(m, PEARL, dark, Material("#5ac8e8", "metal"))
+    crossbow(m, "fore_r")
+    m.save()
+
+
+def cantor():
+    """Sébille Morn : robe de nef en lambeaux qui flotte, masque de nacre à la bouche d'argent, cheveux d'eau, un orgue dans le dos."""
+    m = Model("cantor", seed=52, size=256)
+    skin, gown, deep = Material("#a9c4c4", "skin", 0.08, 0.05), Material("#1f4a66", "cloth", 0.15, 0.15), Material("#122c42", "cloth", 0.15, 0.15)
+    silver, hair = Material("#dfe8ee", "metal", 0.08, 0.4), Material("#3a8fae", "hair", 0.2, 0.1)
+
+    def face(side, x, y, w, h):
+        if side == "front":
+            if y == 7 and (2 <= x <= 5 or 10 <= x <= 13):
+                return rgb("#e8ffff"), True
+            if y == 8 and x in (3, 4, 11, 12):
+                return rgb("#5ac8e8"), True
+            if y in (11, 12, 13) and 5 <= x <= 10:
+                return rgb("#1a2430") if y == 12 and 6 <= x <= 9 else silver.color
+        return None
+
+    def lace(side, x, y, w, h):
+        if y >= h - 2 and (x // 2) % 2:
+            return silver.color
+        return (rgb("#5ac8e8"), True) if (x * 7 + y * 11) % 53 == 0 else deep.color if (x + y // 3) % 7 == 0 else None
+    humanoid(m, gown, gown, silver, wide=7, arm=3)
+    m.box("head", (-4, -8, -4), (8, 8, 8), skin, 0, face)
+    m.box("head", (-4, -10, -3), (8, 4, 8), hair, 0.3)
+    m.box("head", (-6, -10, 0), (12, 2, 2), silver)
+    for x in (-5, -2, 1, 4):
+        m.box("head", (x, -14 if abs(x) < 3 else -12, 0), (1, 5, 1), silver)
+    m.box("body", (-4, -12, -2), (8, 9, 4), gown, 0.4, lambda s, x, y, w, h: silver.color if s == "front" and abs(x - w / 2 + .5) < 1 or y >= h - 1 else None)
+    parent, y, z = "head", -6, 4
+    for i in range(3):                                             # cheveux qui flottent
+        b = m.bone(f"hang{i}", parent, (0, y, z))
+        m.box(b, (-4 + i, 0, 0), (8 - 2 * i, 8, 2), hair)
+        parent, y, z = b, 8, 0
+    for s in "rl":
+        m.box("fore_" + s, (-2, 1, -4), (4, 9, 8), gown, 0.1, lace)
+    parent, y = "body", 0
+    for i, (w, h) in enumerate(((10, 7), (13, 7), (15, 7), (12, 6))):          # la robe, sans pieds
+        b = m.bone(f"hang{i + 3}", parent, (0, y, 0))
+        m.box(b, (-w // 2, -1, -w // 2 + 1), (w, h + 1, w - 2), gown if i % 2 == 0 else deep, 0, lace)
+        parent, y = b, h
+    for i, (x, h) in enumerate(((-12, 16), (-9, 21), (-6, 26), (-3, 30), (3, 30), (6, 26), (9, 21), (12, 16))):
+        b = m.bone(f"pipe{i}", "body", (x, -4, 6 - abs(x) * 0.25))
+        m.box(b, (-1, -h, -1), (3, h, 3), silver, 0, lambda s, px, py, w, hh: (rgb("#8cecff"), True) if s == "front" and hh - 12 <= py <= hh - 9 and 1 <= px <= w - 2 else GOLD.color if py < 2 else None)
+    m.save()
+
+
+def stained_glass():
+    """Vitrail : une ogive de plomb et de verre de quatre couleurs, un œil d'eau au milieu."""
+    m = Model("stained_glass", rig="plant", seed=53, size=128)
+    m.bone("root")
+    lead_ = Material("#2a3038", "metal", 0.1, 0.3)
+    colors = [rgb(c) for c in ("#e05a6a", "#5ac8e8", "#f0c85a", "#7a6af0", "#6ae0a0")]
+
+    def glass(side, x, y, w, h):
+        if side not in ("front", "back") or x < 2 or x >= w - 2 or y < 2 or y >= h - 2:
+            return None
+        d = ((x - w / 2 + .5) ** 2 + (y - h * 0.36) ** 2) ** 0.5
+        if d < 4:
+            return rgb("#f4ffff"), True
+        if 7 < d < 8.3 or x % 8 == 0 or y % 11 == 0:
+            return lead_.color
+        return colors[(x // 8 * 3 + y // 11 * 2 + (d < 7)) % 5], True
+    m.box("root", (-10, -8, -1), (20, 32, 2), lead_, 0, glass)
+    m.box("root", (-7, -13, -1), (14, 5, 2), lead_, 0, glass)
+    m.box("root", (-3, -16, -1), (6, 3, 2), lead_)
+    m.save()
+
+
+def drown_bubble():
+    """Bulle de noyade : douze arêtes d'eau claire autour du prisonnier, qu'on voit encore."""
+    m = Model("drown_bubble", rig="plant", seed=54, size=128)
+    m.bone("root")
+    m.bone("beat", "root", (0, 8, 0))
+    w = Material("#7ae0ff", glow=True)
+    for a in (-10, 9):
+        for b in (-10, 9):
+            m.box("beat", (a, -8, b), (1, 16, 1), w)
+            m.box("beat", (-8, a, b), (16, 1, 1), w)
+            m.box("beat", (a, b, -8), (1, 1, 16), w)
+    m.save()
+
+
+ALL = {f.__name__: f for f in (drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
 for name in sys.argv[1:] or ALL:
     ALL[name]()

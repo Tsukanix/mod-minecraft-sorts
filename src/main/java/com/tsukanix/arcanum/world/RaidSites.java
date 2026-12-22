@@ -49,6 +49,7 @@ public final class RaidSites {
 		ALL.put("citadel", new BrokenGate());
 		ALL.put("forge", new Crater());
 		ALL.put("world_trees", new HollowTree());
+		ALL.put("cathedral", new Belfry());
 	}
 
 	// ------------------------------------------------------------------ outils de dessin
@@ -158,6 +159,100 @@ public final class RaidSites {
 				return riser && h > 0 ? step(noise(x, h, z) > 0.75 ? Blocks.SANDSTONE_STAIRS : Blocks.SMOOTH_SANDSTONE_STAIRS, x, z) : Blocks.SMOOTH_SANDSTONE.defaultBlockState();
 			}
 			return h == top + 1 && ruin > 2.5 && noise(x, 9, z) > 0.9 ? Blocks.SANDSTONE_WALL.defaultBlockState() : AIR;
+		}
+	}
+
+	// ------------------------------------------------------------------ 5. le clocher de Sébille Morn
+
+	/** Un clocher seul au milieu d'un étang rond : le reste de l'église est dessous. Un gué mène à la porte, au sud. */
+	private static final class Belfry extends Shape {
+		private static final int POND = 17;
+		private static final int HALF = 4;
+		private static final int BELLS = 19;
+
+		@Override
+		public int radius() {
+			return 20;
+		}
+
+		@Override
+		public int height() {
+			return 40;
+		}
+
+		@Override
+		public BlockState under() {
+			return Blocks.DARK_PRISMARINE.defaultBlockState();
+		}
+
+		private static BlockState wall(int x, int h, int z) {
+			double n = noise(x, h, z) + (h < 6 ? 0.2 : 0);
+			return (n > 0.75 ? Blocks.PRISMARINE : n > 0.2 ? Blocks.PRISMARINE_BRICKS : Blocks.DARK_PRISMARINE).defaultBlockState();
+		}
+
+		@Override
+		public @Nullable BlockState at(int x, int h, int z) {
+			int d = Math.max(Math.abs(x), Math.abs(z));
+			int side = Math.min(Math.abs(x), Math.abs(z));
+			double r = Math.hypot(x, z);
+			if (d <= HALF && h <= BELLS + 6) {
+				boolean corner = side >= HALF - 1;
+				if (d == HALF) {
+					boolean door = z == HALF && Math.abs(x) <= 1 && h >= 1 && h <= (x == 0 ? 5 : 4);
+					boolean arch = h > BELLS && h <= BELLS + (side == 0 ? 5 : side == 1 ? 4 : 3) && side <= 2;
+					boolean slit = side == 0 && (h - 8) % 5 < 3 && h >= 8 && h < BELLS - 1;
+					if (door || arch) {
+						return AIR;
+					}
+					return slit ? Blocks.STAINED_GLASS_PANE.cyan().defaultBlockState() : corner || h == BELLS || h == BELLS + 6 ? Blocks.DARK_PRISMARINE.defaultBlockState() : wall(x, h, z);
+				}
+				if (h == 0) {
+					return Blocks.PRISMARINE_BRICKS.defaultBlockState();
+				}
+				if (h == 1 && x == 0 && z == 0) {
+					return seal("cathedral");
+				}
+				if (h == 1 && r < 1.6) {
+					return Blocks.PRISMARINE_BRICK_SLAB.defaultBlockState();
+				}
+				if (h == BELLS || h == BELLS + 6) {
+					return Blocks.DARK_PRISMARINE.defaultBlockState();
+				}
+				if (h == BELLS + 5 && x == 0 && z == 0) {
+					return Blocks.SEA_LANTERN.defaultBlockState();
+				}
+				return h == BELLS - 1 && r < 1 || h == 6 && d == HALF - 1 && side == HALF - 1 ? Blocks.SEA_LANTERN.defaultBlockState() : AIR;
+			}
+			// La flèche.
+			int roof = h - BELLS - 7;
+			if (roof >= 0 && roof <= 12) {
+				double w = HALF + 0.6 - roof * 0.38;
+				if (d <= w) {
+					return (noise(x, h, z) > 0.85 ? Blocks.COPPER_BLOCK.waxed().oxidized() : Blocks.CUT_COPPER.waxed().oxidized()).defaultBlockState();
+				}
+				return d <= HALF ? AIR : null;
+			}
+			if (h == BELLS + 20 && d == 0) {
+				return Blocks.LIGHTNING_ROD.waxed().oxidized().defaultBlockState();
+			}
+			// L'étang, ses bords, le gué et des restes de murs qui dépassent.
+			double shore = POND + patch(x, z) * 2 - 1;
+			boolean ford = z > HALF && Math.abs(x) <= 1;
+			if (r > shore + 1.6) {
+				return null;
+			}
+			boolean ruin = z < -6 && Math.abs(x) == 6 && Math.floorMod(z, 4) == 0 || z == -14 && Math.abs(x) <= 6 && x % 3 == 0;
+			if (ruin) {
+				int top = 3 + (int) (noise(x, 1, z) * 5);
+				return h <= top ? wall(x, h, z) : AIR;
+			}
+			if (h == 0) {
+				if (r > shore) {
+					return pick(noise(x, 0, z), Blocks.MOSS_BLOCK, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.PRISMARINE);
+				}
+				return ford && noise(x, 2, z) > 0.12 ? pick(noise(x, 4, z), Blocks.PRISMARINE_BRICKS, Blocks.PRISMARINE, Blocks.MOSSY_STONE_BRICKS) : Blocks.WATER.defaultBlockState();
+			}
+			return h == 1 && r < shore && !ford && noise(x, 5, z) > 0.94 ? Blocks.LILY_PAD.defaultBlockState() : AIR;
 		}
 	}
 
