@@ -216,10 +216,18 @@ public final class SandTempleGameTests {
 	private static long tickTotal;
 	private static long tickMax;
 	private static int ticks = -1;
+	/** Le pire tick, expliqué : ce qui n'est pas du calcul est de l'attente (autres programmes du PC). */
+	private static String worst = "";
+	private static long cpuStart;
+
+	private static long cpu() {
+		return java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
+	}
 
 	static {
 		ServerTickEvents.START_SERVER_TICK.register(s -> {
 			tickStart = System.nanoTime();
+			cpuStart = cpu();
 			TickPause.start();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -227,7 +235,10 @@ public final class SandTempleGameTests {
 				long t = TickPause.without(System.nanoTime() - tickStart);
 				ticks++;
 				tickTotal += t;
-				tickMax = Math.max(tickMax, t);
+				if (t > tickMax) {
+					tickMax = t;
+					worst = "tick " + ticks + " : " + t / 10_000 / 100.0 + " ms, dont " + (cpu() - cpuStart) / 10_000 / 100.0 + " de calcul";
+				}
 			}
 		});
 	}
@@ -292,7 +303,7 @@ public final class SandTempleGameTests {
 				helper.assertTrue(damage(level) == 0, "Rien ne bouge après la réparation : " + damage(level));
 				Arcanum.LOGGER.info("[temple] {} blocs réparés ; {} ms par tick en moyenne, {} au pire, sur {} ticks à 8 joueurs", hole[0], tickTotal / ticks / 10_000 / 100.0, tickMax / 10_000 / 100.0,
 					ticks);
-				helper.assertTrue(tickMax < 50_000_000L, "Un tick trop long : " + tickMax / 1_000_000 + " ms");
+				helper.assertTrue(tickMax < 50_000_000L, "Un tick trop long : " + worst);
 				helper.assertTrue(tickTotal / ticks < 25_000_000L, "Trop lent : " + tickTotal / ticks / 1_000_000 + " ms par tick");
 				light(helper, level);
 			})
@@ -320,7 +331,7 @@ public final class SandTempleGameTests {
 				}
 				Arcanum.LOGGER.info("[temple] six piliers tombés puis remis ; {} ms par tick en moyenne, {} au pire, sur {} ticks", tickTotal / ticks / 10_000 / 100.0, tickMax / 10_000 / 100.0,
 					ticks);
-				helper.assertTrue(tickMax < 50_000_000L, "Un tick trop long : " + tickMax / 1_000_000 + " ms");
+				helper.assertTrue(tickMax < 50_000_000L, "Un tick trop long : " + worst);
 				ticks = -1;
 				ServerPlayer killer = all.getFirst();
 				ServerPlayer victim = all.get(1); // les camps se remplissent à tour de rôle
