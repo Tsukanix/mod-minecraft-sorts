@@ -69,7 +69,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 	private final byte trickle = add(Blocks.SANDSTONE_WALL);
 	private final byte clay = add(Blocks.DYED_TERRACOTTA.white());
 	private final byte redClay = add(Blocks.DYED_TERRACOTTA.orange());
-	private final byte jar = add(Blocks.DYED_TERRACOTTA.brown());
+	private final byte jar = add(Blocks.TERRACOTTA);
 	private final byte pale = add(Blocks.POLISHED_CALCITE);
 	private final byte paleBrick = add(Blocks.POLISHED_CALCITE_BRICKS);
 	private final byte gold = add(Blocks.GOLD_BLOCK);
@@ -97,6 +97,8 @@ public final class SandTemplePlan extends ArenaCanvas {
 	private final byte fence = fence(Blocks.SPRUCE_FENCE);
 	private final byte chain = add(Blocks.IRON_CHAIN);
 	private final byte clear = add(Blocks.GLASS);
+	/** La vitre de la loge : rien ne gêne la vue. */
+	private final byte pane = add(Blocks.BARRIER);
 	private final byte books = add(Blocks.BOOKSHELF);
 	private final byte melon = add(Blocks.MELON);
 	private final byte hay = add(Blocks.HAY_BLOCK);
@@ -106,10 +108,10 @@ public final class SandTemplePlan extends ArenaCanvas {
 
 	private final Dress west = new Dress(redSmooth, add(Blocks.CUT_RED_SANDSTONE), add(Blocks.CHISELED_RED_SANDSTONE), add(Blocks.RED_SANDSTONE), redSlab, stairs(Blocks.SMOOTH_RED_SANDSTONE_STAIRS),
 		add(Blocks.CINNABAR_BRICKS), add(Blocks.CUT_COPPER.waxed().unaffected()), add(Blocks.DYED_TERRACOTTA.red()), redClay, add(Blocks.DYED_TERRACOTTA.yellow()), add(Blocks.WOOL.red()),
-		add(Blocks.WOOL.orange()), add(Blocks.ACACIA_PLANKS), add(Blocks.ACACIA_WOOD), add(Blocks.SHROOMLIGHT), add(Blocks.LANTERN),
+		add(Blocks.WOOL.orange()), add(Blocks.ACACIA_PLANKS), add(Blocks.STRIPPED_MANGROVE_WOOD), add(Blocks.SHROOMLIGHT), add(Blocks.LANTERN),
 		add(Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true)));
 	private final Dress east = new Dress(smooth, cut, carved, rough, slab, stair, add(Blocks.PRISMARINE_BRICKS), add(Blocks.CUT_COPPER.waxed().oxidized()), add(Blocks.DARK_PRISMARINE),
-		add(Blocks.CONCRETE.cyan()), add(Blocks.DYED_TERRACOTTA.lightBlue()), add(Blocks.WOOL.cyan()), add(Blocks.WOOL.lightBlue()), add(Blocks.WARPED_PLANKS), add(Blocks.WARPED_HYPHAE),
+		add(Blocks.CONCRETE.cyan()), add(Blocks.DYED_TERRACOTTA.lightBlue()), add(Blocks.WOOL.cyan()), add(Blocks.WOOL.lightBlue()), add(Blocks.WARPED_PLANKS), add(Blocks.STRIPPED_WARPED_HYPHAE),
 		add(Blocks.SEA_LANTERN), add(Blocks.SOUL_LANTERN), add(Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true)));
 
 	private final List<BlockPos> spawns;
@@ -285,7 +287,10 @@ public final class SandTemplePlan extends ArenaCanvas {
 		if (Math.floorMod(h, 7) == 6) {
 			return n > 0.72 ? dress.rough : Math.floorMod(x + z, 3) == 0 ? dress.carved : dress.brick;
 		}
-		return n < 0.42 ? dress.main : n < 0.7 ? dress.cut : n < 0.8 ? dress.rough : smooth;
+		if (Math.floorMod(h, 7) == 0) { // une assise claire
+			return n > 0.75 ? dress.rough : side < 0 ? smooth : paleBrick;
+		}
+		return n < 0.36 ? dress.main : n < 0.64 ? dress.cut : n < 0.74 ? dress.rough : n < 0.86 ? smooth : dress.paint2 == east.paint2 ? paleBrick : clay;
 	}
 
 	/** Mur du temple : grès clair partout, avec les couleurs du camp dans les bandeaux. */
@@ -327,7 +332,9 @@ public final class SandTemplePlan extends ArenaCanvas {
 		{ 42, -58, 60, -39 }, { 26, 32, 45, 39 }, { 23, -45, 29, -39 }, { 36, 6, 47, 12 }, { 36, -12, 47, -6 }, { 36, 40, 50, 52 } };
 
 	private static double edge(double x, double z) {
-		return Math.max(Math.abs(x) - 84, Math.abs(z) - 64);
+		double qx = Math.abs(x) - 54;
+		double qz = Math.abs(z) - 34;
+		return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - 30;
 	}
 
 	private static double sandAt(double ax, double z) {
@@ -341,7 +348,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 			high = Math.max(high, d[4] * ease(1.15 - Math.hypot((ax - d[0]) / d[2], (z - d[1]) / d[3])) + 0.6 * noise(ax, z, 7, 22));
 		}
 		double e = edge(ax, z);
-		double far = e < -4 ? 0 : (8 + 7 * noise(ax, z, 24, 23)) * ease((e + 4) / 16) * (1 - 0.8 * ease((e - 14) / 10)) + 1.2 * noise(ax, z, 8, 24);
+		double far = e < -4 ? 0 : (5 + 9 * noise(ax, z, 21, 23)) * ease((e + 4) / 16) * (1 - 0.8 * ease((e - 14) / 10)) + 3.4 * noise(ax, z, 9, 24) * ease((e + 4) / 6);
 		return Math.max(far * (z < -60 && ax < 40 ? 0.4 : 1), high * ease(calm));
 	}
 
@@ -356,11 +363,13 @@ public final class SandTemplePlan extends ArenaCanvas {
 				}
 				int half = (int) Math.round(sandAt(Math.abs(x), z) * 2);
 				ground[x + HX][z + HZ] = half;
-				base(x, z, bedrock);
+				if (e < -17 || house) { // plus loin, personne n'y va : pas de socle à voir par-dessous
+					base(x, z, bedrock);
+				}
 				boolean red = red(x, z);
 				int g = Math.floorDiv(half, 2);
 				int low = -DEPTH + (e > -6 && !house ? (int) (Math.pow(1 + e / 6, 2) * 9) : 0); // le bord s'amincit
-				for (int h = low; h < g; h++) {
+				for (int h = Math.min(low, g - 3); h < g; h++) {
 					double n = noise(x, h * 2.5, z, 7, 26);
 					set(x, h, z, n < 0.3 ? cut : n < 0.36 ? clay : red && h > -7 ? n > 0.8 ? redClay : redSmooth : n > 0.8 ? smooth : rough);
 				}
@@ -518,6 +527,9 @@ public final class SandTemplePlan extends ArenaCanvas {
 					if (r < 27.6) {
 						put(u, UPPER - 2, z, Math.abs(s) < 3.4 ? r < 26.5 ? dress.cut : AIR : dress.cut);
 					}
+				}
+				if (r > 28 && r < 33.4 && Math.abs(Math.abs(s) - Math.toRadians(11.25) * r) < 0.75) {
+					put(u, UPPER - 2, z, dress.brick);
 				}
 				if (r < 26.3 && Math.floorMod((int) Math.floor(a * 2.2 / 4), 4) != 0) { // le garde-corps
 					put(u, UPPER, z, Math.floorMod((int) Math.floor(a * 2.2 / 4), 4) == 2 ? dress.brick : cut);
@@ -811,14 +823,19 @@ public final class SandTemplePlan extends ArenaCanvas {
 				boolean postern = w >= 37 && w <= 41;
 				if (!tower && (u == 60 || u == 66)) {
 					if (!gate && !postern) {
-						fill(u, -2, z, u, w % 5 == 0 ? 4 : 0, z, dress.cut);
+						fill(u, -2, z, u, w % 5 == 0 ? UPPER - 1 : 0, z, w % 5 == 0 ? dress.cut : dress.carved);
+						if (w % 5 == 0) {
+							put(u, UPPER - 2, z, dress.metal);
+							put(u, 3, z, dress.brick);
+						}
 					}
 					continue;
 				}
 				for (int h = -2; h < UPPER; h++) {
 					int arch = gate ? 7 - (w > 2 ? w - 2 : 0) : postern ? 5 - (Math.abs(w - 39) == 2 ? 1 : 0) : 0;
 					if (h < 0 || h >= arch) {
-						put(u, h, z, h == UPPER - 1 ? u == 61 || u == 65 ? dress.carved : dress.main : h == arch && arch > 0 ? dress.brick : wall(x, h, z));
+						int e = arch == 0 && (u == 61 || u == 65) && w > 15 ? lid(Math.floorMod(w, 5) - 2.5, h - 3.6, 2) : 0;
+						put(u, h, z, h == UPPER - 1 ? u == 61 || u == 65 ? dress.carved : dress.main : h == arch && arch > 0 || e == 4 ? dress.brick : e == 1 ? dress.dark : e == 2 ? pale : wall(x, h, z));
 					} else {
 						put(u, h, z, AIR);
 					}
@@ -910,6 +927,9 @@ public final class SandTemplePlan extends ArenaCanvas {
 			put(u, 9, z, gold);
 			lamp(71, z);
 		}
+		for (int[] c : new int[][] { { 83, 16, 9 }, { 83, 24, 6 }, { 83, 33, 10 }, { 83, -16, 9 }, { 83, -24, 10 }, { 83, -33, 5 } }) { // la colonnade du fond
+			column(c[0], c[1], sand(side * c[0], c[1]) / 2 - 1, c[2], 1, c[2] > 8);
+		}
 		jar(78, 0, 41, 1.9);
 		jar(74, 0, 43, 1.4);
 		fill(70, 0, 42, 71, 1, 43, hay);
@@ -981,6 +1001,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 			put(u, UPPER + 1, -62, dress.glow);
 			put(u, UPPER + 2, -62, dress.slab);
 		}
+		head(24, 1, -36, 2.4, 1);
 		obelisk(12, -40, 20, true);
 		obelisk(29, -49, 9, false);
 		for (int k = 0; k < 9; k++) { // sa pointe, couchée dans le sable
@@ -1081,6 +1102,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 	// ------------------------------------------------------------------ le marché, l'avenue
 
 	private void market() {
+		head(28, 1, 47, 2.2, 1);
 		stall(35, 45, 1);
 		stall(44, 45, 2);
 		stall(35, 53, 3);
@@ -1120,7 +1142,6 @@ public final class SandTemplePlan extends ArenaCanvas {
 	private void avenue() {
 		for (int q = -1; q <= 1; q += 2) {
 			seated(52, 0, q * 8, -q, 1);
-			head(49, 0, q * 4, 1.6, -q);
 			lamp(48, q * 5);
 		}
 	}
@@ -1327,7 +1348,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 						if (!full[see(u, h - 1, z)]) {
 							put(u, h - 1, z, dress.main);
 						}
-					} else if (pass == 2 && !wall && beat == 0 && best < 0.8 && h < -4 && full[see(u, h + 4, z)]) {
+					} else if (pass == 2 && !wall && beat == 0 && best < 0.8 && h < -6 && full[see(u, h + 4, z)]) {
 						put(u, h + 4, z, dress.glow);
 					}
 				}
@@ -1608,6 +1629,13 @@ public final class SandTemplePlan extends ArenaCanvas {
 					set(x, from - k, -66, gold);
 				}
 			}
+			if (ax > 6 && (ax < 22 || ax > 27) && ax < 36) { // une frise de petites paupières au-dessus de la terrasse
+				for (int h = UPPER + 1; h <= UPPER + 6; h++) {
+					int e = lid(Math.floorMod(ax, 7) - 3, h - UPPER - 3.4, 2.6);
+					int z = h * 0.05 + (ax <= 15 ? 1 : 0) > 0.99 ? -66 : -65;
+					set(x, h, z, h == UPPER + 6 || h == UPPER + 1 ? dress.brick : e == 1 ? dress.dark : e == 2 ? gold : e == 4 ? dress.metal : pale);
+				}
+			}
 			// les bannières des tours
 			if (ax >= 23 && ax <= 26) {
 				for (int h = 11; h <= 20 - (ax == 23 || ax == 26 ? 0 : 0); h++) {
@@ -1660,7 +1688,7 @@ public final class SandTemplePlan extends ArenaCanvas {
 			}
 			for (int h = f - 1; h <= f + 9; h++) { // la baie : claire, tenue par de fins montants
 				if (eye(x, h) <= 1 && h >= f) {
-					set(x, h, -68, ax > 0 && ax % 7 == 0 ? gold : clear);
+					set(x, h, -68, ax > 0 && ax % 7 == 0 ? gold : pane);
 					set(x, h, -67, AIR);
 				} else if (z68(x, h)) {
 					set(x, h, -68, dress.metal);

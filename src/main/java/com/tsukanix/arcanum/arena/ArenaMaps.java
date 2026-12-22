@@ -32,7 +32,7 @@ public final class ArenaMaps {
 	/** Un soir d'hiver qui ne finit pas. */
 	public static final ArenaMap NECROPOLIS = add(new ArenaMap("necropolis", new NecropolisPlan(), 13200));
 	/** Le couchant, dont le temple attendait la fin. */
-	public static final ArenaMap SAND_TEMPLE = add(new ArenaMap("sand_temple", new SandTemplePlan(), 11700));
+	public static final ArenaMap SAND_TEMPLE = add(new ArenaMap("sand_temple", new SandTemplePlan(), 12150));
 	/** Fin de journée, au-dessus du vide. */
 	public static final ArenaMap BRIDGE = add(new ArenaMap("bridge", new BridgePlan(), 11200));
 	/** Toujours le soir, sous les lampes. */
