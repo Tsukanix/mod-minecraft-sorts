@@ -112,11 +112,20 @@ public class ScarletShotSpell extends Spell {
 		}
 		if (burst.shots >= BURST) {
 			burst.shots = 0;
+			if (com.tsukanix.arcanum.arena.ArenaLevel.is(level)) {
+				return; // au Colisée, la recharge du bâton remplace cette pause
+			}
 			Reload reload = new Reload();
 			reload.ring = ctx.fx().groundCircle(caster.position().add(0, 0.08, 0), 1.2F, ctx.color());
 			ctx.setState(reload);
 			ctx.keepAlive();
 		}
+	}
+
+	@Override
+	public boolean canContinue(ServerPlayer caster) {
+		Burst burst = BURSTS.get(caster.getUUID());
+		return burst != null && burst.shots > 0;
 	}
 
 	@Override

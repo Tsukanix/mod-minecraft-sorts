@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.arena;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +11,12 @@ import java.util.UUID;
 
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.mana.ManaData;
+import com.tsukanix.arcanum.spell.Loadout;
+import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
+
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.resources.Identifier;
 
 import org.jspecify.annotations.Nullable;
 
@@ -63,12 +69,22 @@ public final class ArenaMatch {
 		List<ItemStack> kit = List.of();
 		/** Dernière bonne place, pour la barrière. */
 		@Nullable Vec3 inside;
+		/** Il choisit ses sorts dans la loge jusqu'à ce tick. */
+		int choosingUntil;
+		final ArenaSpells spells = new ArenaSpells();
+		/** Dernier joueur qui l'a touché, quand, et avec quel sort (null : à la main). */
+		@Nullable UUID hitBy;
+		int hitAt;
+		@Nullable Spell hitWith;
 
 		Fighter(ServerPlayer p) {
 			id = p.getUUID();
 			name = p.getScoreboardName();
 		}
 	}
+
+	/** Dernier choix de chacun, proposé à la partie suivante. */
+	private static final Map<UUID, List<Identifier>> LAST = new HashMap<>();
 
 	private final ServerLevel level;
 	private final int goal;
@@ -99,11 +115,18 @@ public final class ArenaMatch {
 		ArenaKit.stash(p);
 		if (f == null) {
 			f = new Fighter(p);
+			f.choosingUntil = ticks < ArenaRules.PREP_TICKS ? ArenaRules.PREP_TICKS : ticks + ArenaRules.PREP_TICKS;
+			f.spells.choose(LAST.getOrDefault(p.getUUID(), List.of()));
 			fighters.put(p.getUUID(), f);
 		} else {
 			f.away = false;
 			ArenaKit.putKit(p, f.kit);
 		}
+		if (!choosing(f)) {
+			f.spells.complete(level.getRandom()); // parti pendant le choix
+		}
+		p.setAttached(Loadout.DATA, f.spells.loadout(0));
+		sendCooldowns(p, f);
 		f.bar.addPlayer(p);
 		f.shieldUntil = ticks + ArenaRules.SHIELD_TICKS;
 		f.inside = null;
@@ -111,7 +134,86 @@ public final class ArenaMatch {
 		place(p);
 		p.sendSystemMessage(Component.translatable("message.arcanum.colosseum.start", ArenaRules.staffs()).withStyle(ChatFormatting.GOLD));
 		p.sendSystemMessage(Component.translatable("message.arcanum.pvp.rules", goal, ArenaRules.FIGHT_TICKS / 1200).withStyle(ChatFormatting.YELLOW));
+		updateBars();
+		openChoice(p);
 		return true;
+	}
+
+	// ---------- Sorts ----------
+
+	private boolean choosing(Fighter f) {
+		return ticks < f.choosingUntil;
+	}
+
+	boolean choosing(Player p) {
+		return has(p) && choosing(fighters.get(p.getUUID()));
+	}
+
+	/** Ouvre l'écran de choix ; seulement dans la loge. */
+	boolean openChoice(ServerPlayer p) {
+		if (!choosing(p)) {
+			return false;
+		}
+		if (ServerPlayNetworking.canSend(p, OpenSpellChoicePayload.TYPE)) {
+			ServerPlayNetworking.send(p, new OpenSpellChoicePayload(fighters.get(p.getUUID()).spells.chosen()));
+		}
+		return true;
+	}
+
+	/** Le choix d'un joueur, tant qu'il est dans la loge. */
+	void choose(ServerPlayer p, List<Identifier> wanted, boolean ready) {
+		if (!choosing(p)) {
+			return;
+		}
+		Fighter f = fighters.get(p.getUUID());
+		f.spells.choose(wanted);
+		p.setAttached(Loadout.DATA, f.spells.loadout(0));
+		if (ready && !preparing()) {
+			f.choosingUntil = ticks + 1; // arrivé en cours de partie : rien à attendre
+		}
+	}
+
+	List<Identifier> spells(ServerPlayer p) {
+		return has(p) ? fighters.get(p.getUUID()).spells.chosen() : List.of();
+	}
+
+	int cooldown(ServerPlayer p, Spell spell) {
+		return has(p) ? fighters.get(p.getUUID()).spells.left(spell.id(), ticks) : 0;
+	}
+
+	/** Un sort lancé dans l'arène est fini, même si son lanceur vient de partir. */
+	void castEnded(ServerPlayer p, Spell spell, boolean more) {
+		Fighter f = fighters.get(p.getUUID());
+		if (f == null || over) {
+			return;
+		}
+		int wait = f.spells.ended(spell, more, ticks);
+		if (wait > 0 && !f.away) {
+			SpellCaster.sendCooldown(p, spell.id(), wait);
+		}
+	}
+
+	private void sendCooldowns(ServerPlayer p, Fighter f) {
+		f.spells.chosen().forEach(id -> SpellCaster.sendCooldown(p, id, f.spells.left(id, ticks)));
+	}
+
+	/** Attaquer lève la protection de réapparition. */
+	void attacks(Player p) {
+		if (has(p) && !choosing(p)) {
+			Fighter f = fighters.get(p.getUUID());
+			f.shieldUntil = Math.min(f.shieldUntil, ticks);
+		}
+	}
+
+	/** Un combattant en blesse un autre ({@code spell} null : à la main). */
+	void hit(Player victim, Player attacker, @Nullable Spell spell) {
+		if (victim == attacker || !has(victim) || !fighters.containsKey(attacker.getUUID())) {
+			return;
+		}
+		Fighter f = fighters.get(victim.getUUID());
+		f.hitBy = attacker.getUUID();
+		f.hitAt = ticks;
+		f.hitWith = spell;
 	}
 
 	MinecraftServer server() {
@@ -155,7 +257,7 @@ public final class ArenaMatch {
 	}
 
 	private boolean isProtected(Fighter f) {
-		return preparing() || f.down || f.respawnAt > 0 || ticks < f.shieldUntil || wonAt > 0;
+		return choosing(f) || f.down || f.respawnAt > 0 || ticks < f.shieldUntil || wonAt > 0;
 	}
 
 	/** Coup mortel sur un combattant : retourne vrai si la partie s'en occupe (la vraie mort est alors refusée). */
@@ -169,15 +271,28 @@ public final class ArenaMatch {
 			f.down = f.respawnAt == 0; // p. ex. /kill dans la loge : replacé, sans compter de mort
 			return true;
 		}
-		Player killer = source.getEntity() instanceof Player s ? s : p.getLastHurtByPlayer();
-		Fighter k = killer == null || killer == p ? null : fighters.get(killer.getUUID());
+		if (source.getEntity() instanceof Player killer) {
+			hit(p, killer, Colosseum.hurting());
+		}
+		// Chute, feu, noyade : pour le dernier joueur qui l'a touché il y a peu.
+		Fighter k = f.hitBy != null && ticks - f.hitAt <= ArenaRules.CREDIT_TICKS ? fighters.get(f.hitBy) : null;
 		f.deaths++;
 		f.down = true;
 		if (k != null) {
 			k.kills++;
 		}
-		tell((k != null ? Component.translatable("message.arcanum.pvp.kill", k.name, f.name, k.kills)
-			: Component.translatable("message.arcanum.pvp.fall", f.name)).withStyle(ChatFormatting.RED));
+		Component message;
+		if (k == null) {
+			message = Component.translatable("message.arcanum.pvp.fall", f.name);
+		} else if (f.hitWith == null) {
+			message = Component.translatable("message.arcanum.pvp.kill", k.name, f.name, k.kills);
+		} else {
+			boolean direct = source.getEntity() instanceof Player s && s != p;
+			message = Component.translatable(direct ? "message.arcanum.pvp.kill_spell" : "message.arcanum.pvp.kill_late", k.name, f.name,
+				Component.translatable(f.hitWith.translationKey()).withStyle(ChatFormatting.GOLD), k.kills);
+		}
+		f.hitBy = null;
+		tell(message.copy().withStyle(ChatFormatting.RED));
 		return true;
 	}
 
@@ -191,11 +306,17 @@ public final class ArenaMatch {
 			if (p == null) {
 				continue;
 			}
-			if (f.down) {
+			Spell burst = f.spells.expiredBurst(ticks);
+			if (burst != null) {
+				SpellCaster.sendCooldown(p, burst.id(), ArenaRules.cooldown(burst));
+			}
+			if (ticks == f.choosingUntil) {
+				fight(f, p);
+			} else if (f.down) {
 				f.down = false;
 				SpellCaster.release(p, true);
 				restore(p);
-				if (preparing() || wonAt > 0) {
+				if (choosing(f) || wonAt > 0) {
 					place(p);
 				} else {
 					p.setGameMode(GameType.SPECTATOR);
@@ -205,20 +326,21 @@ public final class ArenaMatch {
 				f.respawnAt = 0;
 				f.shieldUntil = ticks + ArenaRules.SHIELD_TICKS;
 				p.setGameMode(GameType.SURVIVAL);
+				f.spells.respawned();
+				sendCooldowns(p, f);
 				place(p);
 			} else {
 				keepInside(f, p);
 			}
 		}
-		if (ticks == ArenaRules.PREP_TICKS) {
-			fight();
-		}
+
 		if (ticks % 20 == 0) {
 			updateBars();
 		}
 		if (wonAt == 0 && (ticks >= ArenaRules.PREP_TICKS + ArenaRules.FIGHT_TICKS || fighters.values().stream().anyMatch(f -> f.kills >= goal))) {
 			wonAt = ticks;
 			rank();
+			updateBars();
 		}
 		// Fin de l'écran de victoire, ou plus personne.
 		if (wonAt > 0 && ticks >= wonAt + ArenaRules.VICTORY_TICKS || fighters.values().stream().allMatch(f -> f.away)) {
@@ -227,16 +349,16 @@ public final class ArenaMatch {
 	}
 
 	/** De la loge à la piste. */
-	private void fight() {
-		for (Fighter f : fighters.values()) {
-			ServerPlayer p = player(f);
-			if (p != null) {
-				f.shieldUntil = ticks + ArenaRules.SHIELD_TICKS;
-				place(p);
-				title(p, Component.translatable("message.arcanum.colosseum.fight").withStyle(ChatFormatting.GOLD));
-				level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.6F, 1.4F);
-			}
-		}
+	private void fight(Fighter f, ServerPlayer p) {
+		f.down = false;
+		f.spells.complete(level.getRandom());
+		LAST.put(f.id, f.spells.chosen());
+		p.setAttached(Loadout.DATA, f.spells.loadout(0));
+		f.shieldUntil = ticks + ArenaRules.SHIELD_TICKS;
+		place(p);
+		title(p, Component.translatable("message.arcanum.colosseum.fight").withStyle(ChatFormatting.GOLD));
+		level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.6F, 1.4F);
+		updateBars(); // ferme l'écran de choix
 	}
 
 	/** Barrière : on est repoussé vers la piste, puis ramené à la dernière bonne place. */
@@ -245,7 +367,7 @@ public final class ArenaMatch {
 			place(p); // téléporté ailleurs : la partie n'est pas finie
 			return;
 		}
-		if (preparing()) {
+		if (choosing(f)) {
 			BlockPos lodge = ColosseumPlan.lodge();
 			if (p.getY() < lodge.getY() - 2 || p.getY() > lodge.getY() + 9 || Math.abs(p.getX()) > ColosseumPlan.LODGE_HALF
 				|| Math.abs(p.getZ() - lodge.getZ()) > 13) {
@@ -292,26 +414,47 @@ public final class ArenaMatch {
 		f.respawnAt = 0;
 		f.bar.removeAllPlayers();
 		if (home) {
-			ArenaKit.unstash(p);
+			goHome(p);
 			ArenaKit.save(server());
 		}
 		tell(Component.translatable("message.arcanum.colosseum.left", f.name).withStyle(ChatFormatting.GRAY));
 		return true;
 	}
 
-	/** Classement : éliminations, puis le moins de morts. */
+	/** Ses affaires, sa place, sa liste de sorts d'avant ; plus de tableau ni de recharges à l'écran. */
+	private void goHome(ServerPlayer p) {
+		Fighter f = fighters.get(p.getUUID());
+		f.spells.chosen().forEach(id -> SpellCaster.sendCooldown(p, id, 0));
+		if (ServerPlayNetworking.canSend(p, PvpStatePayload.TYPE)) {
+			ServerPlayNetworking.send(p, new PvpStatePayload(PvpStatePayload.NONE, 0, 0, List.of()));
+		}
+		p.setAttached(Loadout.DATA, Loadout.defaultLoadout());
+		ArenaKit.unstash(p);
+	}
+
+	/** Éliminations, puis le moins de morts. */
+	private static final Comparator<Fighter> BEST = Comparator.<Fighter>comparingInt(f -> f.kills).reversed().thenComparingInt(f -> f.deaths);
+
+	private List<Fighter> order() {
+		return fighters.values().stream().sorted(BEST).toList();
+	}
+
+	/** Le classement en texte ({@code /arcanum pvp score}). */
+	List<Component> scores() {
+		List<Component> lines = new ArrayList<>();
+		for (Fighter f : order()) {
+			lines.add(Component.translatable("message.arcanum.pvp.rank", lines.size() + 1, f.name, f.kills, f.deaths));
+		}
+		return lines;
+	}
+
 	private void rank() {
-		Comparator<Fighter> best = Comparator.<Fighter>comparingInt(f -> f.kills).reversed().thenComparingInt(f -> f.deaths);
-		List<Fighter> order = new ArrayList<>(fighters.values());
-		order.sort(best);
-		boolean draw = order.isEmpty() || order.getFirst().kills == 0 || order.size() > 1 && best.compare(order.get(0), order.get(1)) == 0;
+		List<Fighter> order = order();
+		boolean draw = order.isEmpty() || order.getFirst().kills == 0 || order.size() > 1 && BEST.compare(order.get(0), order.get(1)) == 0;
 		Component result = (draw ? Component.translatable("message.arcanum.colosseum.draw")
 			: Component.translatable("message.arcanum.colosseum.winner", order.getFirst().name)).withStyle(ChatFormatting.GOLD);
 		tell(result);
-		for (int i = 0; i < order.size(); i++) {
-			Fighter f = order.get(i);
-			tell(Component.translatable("message.arcanum.pvp.rank", i + 1, f.name, f.kills, f.deaths));
-		}
+		scores().forEach(this::tell);
 		for (Fighter f : order) {
 			ServerPlayer p = player(f);
 			if (p != null) {
@@ -339,7 +482,7 @@ public final class ArenaMatch {
 			ServerPlayer p = player(f);
 			if (p != null) {
 				SpellCaster.release(p, true);
-				ArenaKit.unstash(p);
+				goHome(p);
 			}
 		}
 		ArenaKit.save(server());
@@ -349,7 +492,7 @@ public final class ArenaMatch {
 	private void place(ServerPlayer p) {
 		ArenaKit.refresh(p);
 		restore(p);
-		if (preparing()) {
+		if (choosing(fighters.get(p.getUUID()))) {
 			BlockPos lodge = ColosseumPlan.lodge();
 			int n = new ArrayList<>(fighters.keySet()).indexOf(p.getUUID());
 			p.teleportTo(level, lodge.getX() + (n % 7 - 3) * 2 + 0.5, lodge.getY(), lodge.getZ() + n / 7 * 2 + 0.5, Set.of(), 0F, 10F, true);
@@ -399,11 +542,18 @@ public final class ArenaMatch {
 	}
 
 	private void updateBars() {
-		boolean prep = preparing();
-		int total = prep ? ArenaRules.PREP_TICKS : ArenaRules.FIGHT_TICKS;
-		int left = Math.max(0, prep ? total - ticks : ArenaRules.PREP_TICKS + total - ticks) / 20;
-		String clock = left / 60 + ":" + (left % 60 < 10 ? "0" : "") + left % 60;
+		List<PvpStatePayload.Row> rows = order().stream().map(f -> new PvpStatePayload.Row(f.name, f.kills, f.deaths)).toList();
 		for (Fighter f : fighters.values()) {
+			boolean prep = choosing(f);
+			int total = prep ? ArenaRules.PREP_TICKS : ArenaRules.FIGHT_TICKS;
+			int leftTicks = Math.max(0, prep ? f.choosingUntil - ticks : ArenaRules.PREP_TICKS + total - ticks);
+			ServerPlayer p = player(f);
+			if (p != null && ServerPlayNetworking.canSend(p, PvpStatePayload.TYPE)) {
+				ServerPlayNetworking.send(p, new PvpStatePayload(prep ? PvpStatePayload.CHOOSING : wonAt > 0 ? PvpStatePayload.VICTORY
+					: PvpStatePayload.FIGHT, leftTicks, goal, rows));
+			}
+			int left = leftTicks / 20;
+			String clock = left / 60 + ":" + (left % 60 < 10 ? "0" : "") + left % 60;
 			f.bar.setName(prep ? Component.translatable("message.arcanum.colosseum.bar_prep", clock)
 				: Component.translatable("message.arcanum.pvp.bar", f.kills, goal, f.deaths, clock));
 			f.bar.setColor(prep ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.RED);

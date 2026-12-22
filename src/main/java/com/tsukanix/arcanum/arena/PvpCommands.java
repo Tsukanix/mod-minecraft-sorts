@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 
 /**
- * {@code /arcanum pvp} : start et stop pour l'hôte (même sans triche), join et leave pour tout le monde.
+ * {@code /arcanum pvp} : start et stop pour l'hôte (même sans triche), join, leave, spells et score pour tout le monde.
  * {@code /arcanum colisee} est la même commande, sous son premier nom.
  */
 public final class PvpCommands {
@@ -34,7 +34,19 @@ public final class PvpCommands {
 			.then(Commands.literal("join")
 				.executes(c -> join(c.getSource())))
 			.then(Commands.literal("leave")
-				.executes(c -> leave(c.getSource())));
+				.executes(c -> leave(c.getSource())))
+			.then(Commands.literal("spells")
+				.executes(c -> Colosseum.openChoice(c.getSource().getPlayerOrException()) ? 1 : fail(c.getSource(), "command.arcanum.pvp.cannot_choose")))
+			.then(Commands.literal("score")
+				.executes(c -> score(c.getSource())));
+	}
+
+	private static int score(CommandSourceStack source) {
+		if (!Colosseum.active()) {
+			return fail(source, "command.arcanum.pvp.no_match");
+		}
+		Colosseum.scores().forEach(line -> source.sendSuccess(() -> line, false));
+		return 1;
 	}
 
 	/** Le propriétaire du monde ouvert en LAN, triche ou pas ; sur un serveur dédié, les opérateurs et la console. */

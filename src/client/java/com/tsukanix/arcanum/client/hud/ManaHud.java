@@ -36,6 +36,8 @@ public final class ManaHud {
 
 	/** Fin de recharge par sort, en temps de jeu du client (recharges coupées en vague 6, gardé pour plus tard). */
 	private static final Map<Identifier, Long> COOLDOWN_END = new HashMap<>();
+	/** Durée complète de cette recharge (ticks). */
+	private static final Map<Identifier, Integer> COOLDOWN_TOTAL = new HashMap<>();
 	/** Affichage lissé (la mana arrive par paquets de +1 toutes les 5 ticks). */
 	private static float shown = -1;
 
@@ -55,8 +57,20 @@ public final class ManaHud {
 				COOLDOWN_END.remove(payload.spellId());
 			} else {
 				COOLDOWN_END.put(payload.spellId(), level.getGameTime() + payload.ticks());
+				COOLDOWN_TOTAL.put(payload.spellId(), payload.ticks());
 			}
 		});
+	}
+
+	/** Ticks de recharge qui restent (0 : prêt). */
+	public static float cooldownLeft(Identifier id) {
+		var level = Minecraft.getInstance().level;
+		Long end = COOLDOWN_END.get(id);
+		return level == null || end == null ? 0 : Math.max(0, end - level.getGameTime());
+	}
+
+	public static float cooldownTotal(Identifier id) {
+		return Math.max(1, COOLDOWN_TOTAL.getOrDefault(id, 1));
 	}
 
 	private static boolean visible(Player player) {

@@ -39,9 +39,10 @@ public final class StaffInput {
 		return player != null && com.tsukanix.arcanum.item.StaffItem.isStaff(player.getMainHandItem());
 	}
 
-	/** Vague 11 : bâton maître en main (choix du sort : touche R, molette) ; un bâton dédié garde son sort. */
+	/** Vague 11 : bâton à plusieurs sorts en main (maître ou Colisée ; choix : touche R, molette) ; un bâton dédié garde son sort. */
 	public static boolean holdsMasterStaff(LocalPlayer player) {
-		return player != null && player.getMainHandItem().is(ModItems.STAFF);
+		return player != null && (player.getMainHandItem().is(ModItems.STAFF)
+			|| player.getMainHandItem().is(com.tsukanix.arcanum.arena.Colosseum.PVP_STAFF));
 	}
 
 	private static void tick(Minecraft mc) {

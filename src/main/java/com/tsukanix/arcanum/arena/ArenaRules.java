@@ -15,10 +15,19 @@ public final class ArenaRules {
 	/** Écran de victoire avant que chacun rentre. */
 	public static final int VICTORY_TICKS = 20 * 10;
 
-	/** Bâtons vierges donnés à chaque joueur, par tier (index 1 à 4). */
-	static final int[] STAFFS = { 0, 4, 3, 2, 2 };
-	/** Lancements d'un bâton de tier 4 par vie ; 0 : ceux de son tier, comme hors du Colisée. */
-	static final int TIER_4_CASTS = 0;
+	/** Sorts choisis par chaque joueur, par tier (index 1 à 4). */
+	public static final int[] STAFFS = { 0, 4, 3, 2, 2 };
+	/** Temps de recharge de chaque sort après son lancement, par tier (index 1 à 4). Remis à zéro à la réapparition, sauf le tier 4. */
+	static final int[] COOLDOWNS = { 0, 20 * 2, 20 * 8, 20 * 20, 20 * 60 };
+	/** Exceptions : l'Égide protège longtemps. */
+	static final java.util.Map<String, Integer> COOLDOWN_OF = java.util.Map.of("ward", 20 * 45);
+	/** Tir écarlate : temps pour continuer la rafale avant que la recharge démarre, et temps entre deux tirs. */
+	static final int BURST_TICKS = 20;
+	static final int SHOT_GAP_TICKS = 3;
+	/** Une chute ou le feu comptent pour le dernier joueur qui a touché la victime depuis ce temps. */
+	static final int CREDIT_TICKS = 20 * 10;
+	/** Ces sorts ne sont pas des attaques : ils ne lèvent pas la protection de réapparition. */
+	static final java.util.Set<String> PEACEFUL = java.util.Set.of("bloom", "mana_bulwark", "ward");
 	/** Pommes d'or par vie. */
 	static final int APPLES = 64;
 	/** Vie maximale (2 par cœur) ; l'armure ne la double pas. */
@@ -29,7 +38,12 @@ public final class ArenaRules {
 	private ArenaRules() {
 	}
 
-	static int staffs() {
+	public static int staffs() {
 		return java.util.Arrays.stream(STAFFS).sum();
+	}
+
+	/** Temps de recharge d'un sort en partie, en ticks. */
+	public static int cooldown(com.tsukanix.arcanum.spell.Spell spell) {
+		return COOLDOWN_OF.getOrDefault(spell.id().getPath(), COOLDOWNS[com.tsukanix.arcanum.spell.SpellTiers.of(spell)]);
 	}
 }

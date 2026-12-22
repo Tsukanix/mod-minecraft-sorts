@@ -47,9 +47,13 @@ import net.minecraft.world.item.ItemStack;
 public final class Colosseum {
 
 	private static final BlankStaffItem[] BLANKS = new BlankStaffItem[SpellTiers.MAX + 1];
+	/** Le bâton des parties : tous les sorts choisis. Pas dans l'onglet créatif, il ne sert qu'ici. */
+	public static PvpStaffItem PVP_STAFF;
 
 	/** La partie en cours, ou null. Une seule à la fois. */
 	private static @Nullable ArenaMatch match;
+	/** Le sort qui est en train de blesser quelqu'un ({@link #hurtBy}), ou null. */
+	private static @Nullable Spell hurting;
 
 	private Colosseum() {
 	}
@@ -60,6 +64,8 @@ public final class Colosseum {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Arcanum.id("blank_staff_t" + tier));
 			BLANKS[tier] = Registry.register(BuiltInRegistries.ITEM, key, new BlankStaffItem(tier, new Item.Properties().setId(key).stacksTo(1)));
 		}
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Arcanum.id("pvp_staff"));
+		PVP_STAFF = Registry.register(BuiltInRegistries.ITEM, key, new PvpStaffItem(new Item.Properties().setId(key).stacksTo(1)));
 	}
 
 	public static List<Item> items() {
@@ -81,6 +87,11 @@ public final class Colosseum {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ArenaKit.rejoin(handler.player));
 		PayloadTypeRegistry.clientboundPlay().register(OpenBlankStaffPayload.TYPE, OpenBlankStaffPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ChooseBlankSpellPayload.TYPE, ChooseBlankSpellPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(PvpStatePayload.TYPE, PvpStatePayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(OpenSpellChoicePayload.TYPE, OpenSpellChoicePayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ChooseSpellsPayload.TYPE, ChooseSpellsPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ChooseSpellsPayload.TYPE,
+			(payload, context) -> chooseSpells(context.player(), payload.chosen(), payload.ready()));
 		ServerPlayNetworking.registerGlobalReceiver(ChooseBlankSpellPayload.TYPE, (payload, context) -> choose(context.player(), payload.spellId()));
 		// STOPPING et non STOPPED : les joueurs doivent retrouver leur mode de jeu avant d'être sauvegardés.
 		ServerLifecycleEvents.SERVER_STOPPING.register(Colosseum::stop);
@@ -93,7 +104,22 @@ public final class Colosseum {
 				match.leave(handler.player, false);
 			}
 		});
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof Player p && isProtected(p)));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			if (match == null || !(entity instanceof Player p)) {
+				return true;
+			}
+			Player attacker = source.getEntity() instanceof Player a && a != p && rivals(a, p) ? a : null;
+			if (attacker != null && hurting == null) {
+				match.attacks(attacker); // coup à la main ; pour un sort, c'est fait au lancement
+			}
+			if (isProtected(p)) {
+				return false;
+			}
+			if (attacker != null) {
+				match.hit(p, attacker, hurting);
+			}
+			return true;
+		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer p && match != null && match.die(p, source)));
 	}
 
@@ -117,10 +143,7 @@ public final class Colosseum {
 			return false;
 		}
 		ItemStack bound = new ItemStack(staff);
-		if (held.has(ArenaKit.MATCH_ITEM)) {
-			bound.set(ArenaKit.MATCH_ITEM, true);
-			ArenaKit.fill(bound);
-		}
+
 		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bound);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 1.2F);
 		player.sendSystemMessage(Component.translatable("message.arcanum.blank_staff.bound", Component.translatable(spell.translationKey()))
@@ -192,13 +215,92 @@ public final class Colosseum {
 		return fights(p) ? ArenaRules.DODGE : normal;
 	}
 
-	/** Le Colisée interdit-il ce sort maintenant (loge d'attente, ciel déjà pris) ? Prévient le joueur. */
+	// ---------- Bâton du Colisée ----------
+
+	/** Choix des sorts de la partie ; sans effet hors de la loge. */
+	public static void chooseSpells(ServerPlayer p, List<net.minecraft.resources.Identifier> wanted, boolean ready) {
+		if (match != null) {
+			match.choose(p, wanted, ready);
+		}
+	}
+
+	/** Ouvre l'écran de choix ; faux hors de la loge. */
+	public static boolean openChoice(ServerPlayer p) {
+		return match != null && match.openChoice(p);
+	}
+
+	/** Les sorts de ce combattant. */
+	public static List<net.minecraft.resources.Identifier> spells(ServerPlayer p) {
+		return match == null ? List.of() : match.spells(p);
+	}
+
+	/** Recharge qui reste (ticks) sur ce sort en partie. */
+	public static int cooldownLeft(ServerPlayer p, Spell spell) {
+		return match == null ? 0 : match.cooldown(p, spell);
+	}
+
+	/** Clic droit avec le bâton du Colisée : vrai s'il peut lancer. Dans la loge il ouvre le choix, hors partie il ne fait rien. */
+	public static boolean staffReady(ServerPlayer p) {
+		if (!fights(p)) {
+			p.sendSystemMessage(Component.translatable("message.arcanum.pvp.staff_outside").withStyle(ChatFormatting.GOLD), true);
+			return false;
+		}
+		return !openChoice(p);
+	}
+
+	/** Classement en texte ; vide s'il n'y a pas de partie. */
+	static List<Component> scores() {
+		return match == null ? List.of() : match.scores();
+	}
+
+	/** Un sort vient de partir. */
+	public static void castStarted(ServerPlayer p, Spell spell) {
+		if (match != null && !ArenaRules.PEACEFUL.contains(spell.id().getPath())) {
+			match.attacks(p);
+		}
+	}
+
+	/** Un sort lancé pour de vrai dans ce monde est fini : sa recharge démarre. {@code more} : rafale à continuer. */
+	public static void castEnded(ServerPlayer p, Spell spell, ServerLevel level, boolean more) {
+		if (match != null && ArenaLevel.is(level)) {
+			match.castEnded(p, spell, more);
+		}
+	}
+
+	static @Nullable Spell hurting() {
+		return hurting;
+	}
+
+	/** Fait des dégâts au nom d'un sort, pour les messages d'élimination. */
+	public static boolean hurtBy(Spell spell, java.util.function.BooleanSupplier damage) {
+		Spell before = hurting;
+		hurting = spell;
+		try {
+			return damage.getAsBoolean();
+		} finally {
+			hurting = before;
+		}
+	}
+
+	/**
+	 * Le Colisée interdit-il ce sort maintenant (loge d'attente, autre bâton, recharge, ciel déjà pris) ? Prévient le joueur.
+	 */
 	public static boolean forbids(ServerPlayer p, Spell spell) {
 		if (!fights(p)) {
 			return false;
 		}
-		if (match.preparing()) {
+		if (match.choosing(p)) {
 			p.sendSystemMessage(Component.translatable("message.arcanum.pvp.wait").withStyle(ChatFormatting.GOLD), true);
+			return true;
+		}
+		if (!p.getMainHandItem().is(PVP_STAFF) || !match.spells(p).contains(spell.id())) {
+			p.sendSystemMessage(Component.translatable("message.arcanum.pvp.staff_only").withStyle(ChatFormatting.GOLD), true);
+			return true;
+		}
+		int wait = match.cooldown(p, spell);
+		if (wait > 0) {
+			p.sendSystemMessage(Component.translatable("message.arcanum.pvp.cooldown", Component.translatable(spell.translationKey()),
+				String.format(java.util.Locale.ROOT, "%.1f", wait / 20F)).withStyle(ChatFormatting.GOLD), true);
 			return true;
 		}
 		if (ArenaLevel.skyBusy(p, spell)) {

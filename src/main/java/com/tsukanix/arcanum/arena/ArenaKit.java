@@ -14,14 +14,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.gear.ArchmageArmor;
-import com.tsukanix.arcanum.item.SpellStaffItem;
-import com.tsukanix.arcanum.item.StaffCharges;
+
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
@@ -57,11 +55,11 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.phys.AABB;
+
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Équipement d'une partie de Colisée (demande de Tsukanix, 21 décembre 2026) : 11 bâtons vierges dont 2 de tier 4, l'armure
+ * Équipement d'une partie de Colisée : le bâton du Colisée avec les 11 sorts choisis ({@link ArenaSpells}), l'armure
  * d'archimage portée d'office, 64 pommes d'or ({@link ArenaRules}). Rendu au complet à chaque réapparition.
  *
  * <p>Les affaires du joueur sont mises de côté pendant la partie dans un attachement <b>sauvegardé avec le joueur</b>
@@ -263,6 +261,8 @@ final class ArenaKit {
 		}
 		p.setAttached(STASH, new Stash(List.copyOf(items), p.gameMode.getGameModeForPlayer(), Optional.of(Body.of(p))));
 		inventory.clearContent();
+		inventory.setSelectedSlot(0); // le bâton arrive là
+		p.connection.send(new ClientboundSetHeldSlotPacket(0));
 		p.stopRiding();
 		p.setExperienceLevels(0);
 		p.setExperiencePoints(0);
@@ -291,25 +291,29 @@ final class ArenaKit {
 	}
 
 	/**
-	 * Donne ou complète l'équipement : bâtons déjà choisis gardés et remis à plein, bâtons manquants redonnés vierges,
-	 * armure neuve et portée, 64 pommes d'or.
+	 * Donne ou complète l'équipement : le bâton du Colisée et les pommes d'or restent là où le joueur les a rangés, l'armure
+	 * est neuve et portée.
 	 */
 	static void refresh(ServerPlayer p) {
 		Inventory inventory = p.getInventory();
-		int[] owned = new int[SpellTiers.MAX + 1];
+		boolean staff = false;
+		boolean apples = false;
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			ItemStack stack = inventory.getItem(i);
 			if (!stack.has(MATCH_ITEM)) {
 				continue;
 			}
-			if (stack.getItem() instanceof SpellStaffItem s) {
-				fill(stack);
-				owned[SpellTiers.of(s.spell())]++;
-			} else if (stack.getItem() instanceof BlankStaffItem b) {
-				owned[b.tier()]++;
+			if (stack.is(Colosseum.PVP_STAFF) && !staff) {
+				staff = true;
+			} else if (stack.is(Items.GOLDEN_APPLE) && !apples) {
+				apples = true;
+				stack.setCount(ArenaRules.APPLES);
 			} else {
-				inventory.setItem(i, ItemStack.EMPTY); // armure et pommes : redonnées neuves ci-dessous
+				inventory.setItem(i, ItemStack.EMPTY); // armure (redonnée neuve ci-dessous) et piles en trop
 			}
+		}
+		if (!staff) {
+			addOrDrop(p, marked(new ItemStack(Colosseum.PVP_STAFF)));
 		}
 		for (int i = 0; i < ARMOR_SLOTS.length; i++) {
 			ItemStack worn = p.getItemBySlot(ARMOR_SLOTS[i]);
@@ -318,26 +322,13 @@ final class ArenaKit {
 				addOrDrop(p, worn);
 			}
 		}
-		for (int tier = SpellTiers.MIN; tier <= SpellTiers.MAX; tier++) {
-			for (int n = owned[tier]; n < ArenaRules.STAFFS[tier]; n++) {
-				addOrDrop(p, marked(new ItemStack(Colosseum.blank(tier))));
-			}
-		}
-		if (ArenaRules.APPLES > 0) {
+		if (!apples && ArenaRules.APPLES > 0) {
 			addOrDrop(p, marked(new ItemStack(Items.GOLDEN_APPLE, ArenaRules.APPLES)));
 		}
 		updateHealth(p, true);
 	}
 
-	/** Bâton de partie remis à plein. */
-	static void fill(ItemStack staff) {
-		if (ArenaRules.TIER_4_CASTS > 0 && staff.getItem() instanceof SpellStaffItem s && SpellTiers.of(s.spell()) == SpellTiers.MAX) {
-			staff.set(StaffCharges.MAX, ArenaRules.TIER_4_CASTS);
-		}
-		StaffCharges.refill(staff);
-	}
-
-	/** Le même équipement, hors partie et à garder ({@code /arcanum colisee kit}). */
+	/** L'équipement de Tsukanix, hors partie et à garder ({@code /arcanum colisee kit}) : des bâtons vierges, avec leurs lancements. */
 	static void give(ServerPlayer p) {
 		for (int tier = SpellTiers.MIN; tier <= SpellTiers.MAX; tier++) {
 			for (int n = 0; n < ArenaRules.STAFFS[tier]; n++) {

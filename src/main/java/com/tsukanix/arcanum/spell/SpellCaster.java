@@ -107,7 +107,7 @@ public final class SpellCaster {
 	}
 
 	/** Pour la barre de mana du client (temps de recharge du sort choisi). */
-	private static void sendCooldown(ServerPlayer player, Identifier spellId, int ticks) {
+	public static void sendCooldown(ServerPlayer player, Identifier spellId, int ticks) {
 		if (ServerPlayNetworking.canSend(player, CooldownPayload.TYPE)) {
 			ServerPlayNetworking.send(player, new CooldownPayload(spellId, ticks));
 		}
@@ -146,6 +146,8 @@ public final class SpellCaster {
 		}
 
 		SpellContext ctx = new SpellContext(spell, player);
+		ctx.fired = payNow;
+		com.tsukanix.arcanum.arena.Colosseum.castStarted(player, spell);
 		ctx.holdCondition = holdCondition;
 		ACTIVE.put(player.getUUID(), ctx);
 		ctx.openCastCircle();
@@ -198,6 +200,7 @@ public final class SpellCaster {
 						finish(ctx, EndReason.CANCELLED);
 						return;
 					}
+					ctx.fired = true;
 					spell.onRelease(ctx);
 					endUnlessKeptAlive(ctx);
 				}
@@ -380,6 +383,7 @@ public final class SpellCaster {
 			finish(ctx, EndReason.NO_MANA);
 			return;
 		}
+		ctx.fired = true;
 		ctx.held = false;
 		ctx.spell().onRelease(ctx);
 		endUnlessKeptAlive(ctx);
@@ -397,6 +401,9 @@ public final class SpellCaster {
 			int cd = ctx.spell().stats().cooldownTicks();
 			if (cooldownsEnabled && cd > 0 && reason != EndReason.CANCELLED) {
 				setCooldown(player, ctx.spell().id(), cd);
+			}
+			if (ctx.fired && !ctx.cancelled) {
+				com.tsukanix.arcanum.arena.Colosseum.castEnded(player, ctx.spell(), ctx.level(), ctx.spell().canContinue(player));
 			}
 			try {
 				ctx.spell().onEnd(ctx, reason);

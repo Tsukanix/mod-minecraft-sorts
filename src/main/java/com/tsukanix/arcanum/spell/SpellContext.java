@@ -28,6 +28,8 @@ public final class SpellContext {
 	boolean keepAlive;
 	boolean ended;
 	boolean cancelled;
+	/** Payé, donc vraiment lancé. */
+	boolean fired;
 	/** Vague 8b : clic gauche, clic droit et Q vont au sort tant qu'il dure (voir {@link #useControls()}). */
 	boolean controls;
 	/** Clic droit maintenu après le lancement (sort à contrôles). */
@@ -79,7 +81,8 @@ public final class SpellContext {
 	 * Tous les sorts passent par ici : un seul réglage pour tout le mod. Vérifier {@link #canAffect} avant.
 	 */
 	public boolean damage(LivingEntity target, float base) {
-		return target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), base * SpellDamage.multiplier());
+		return com.tsukanix.arcanum.arena.Colosseum.hurtBy(spell,
+			() -> target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), base * SpellDamage.multiplier()));
 	}
 
 	/** Nombre de ticks pendant lesquels le clic est maintenu. */
@@ -129,7 +132,9 @@ public final class SpellContext {
 
 	/** Dépense de la mana ; false si pas assez (rien n'est dépensé). */
 	public boolean spendMana(float amount) {
-		return Mana.trySpend(caster, amount);
+		boolean paid = Mana.trySpend(caster, amount);
+		fired |= paid;
+		return paid;
 	}
 
 	/** Seule façon de modifier des blocs (docs/DESIGN-SORTS.md §5). */

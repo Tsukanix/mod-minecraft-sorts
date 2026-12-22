@@ -76,6 +76,11 @@ public abstract class Spell {
 	public void onRelease(SpellContext ctx) {
 	}
 
+	/** Rafale commencée que ce joueur peut encore continuer (ex. Tir écarlate) : au Colisée, la recharge attend sa fin. */
+	public boolean canContinue(ServerPlayer caster) {
+		return false;
+	}
+
 	/** Le sort se termine, quelle qu'en soit la raison. Nettoyer ici (entités, effets temporaires). */
 	public void onEnd(SpellContext ctx, EndReason reason) {
 	}

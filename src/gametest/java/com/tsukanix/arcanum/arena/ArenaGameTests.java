@@ -5,10 +5,13 @@ import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.gear.ArchmageArmor;
-import com.tsukanix.arcanum.item.SpellStaffItem;
+import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.spell.Loadout;
+import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellRegistry;
+import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -93,15 +96,24 @@ public class ArenaGameTests {
 		return ServerLivingEntityEvents.ALLOW_DEATH.invoker().allowDeath(victim, victim.level().damageSources().indirectMagic(killer, killer), 1000F);
 	}
 
-	private static List<String> staffs(ServerPlayer p) {
-		List<String> out = new ArrayList<>();
+	/** Où sont les bâtons du Colisée, et les sorts du joueur. */
+	private static String staff(ServerPlayer p) {
+		StringBuilder out = new StringBuilder();
 		for (int i = 0; i < 36; i++) {
-			ItemStack stack = p.getInventory().getItem(i);
-			if (stack.getItem() instanceof SpellStaffItem || stack.getItem() instanceof BlankStaffItem) {
-				out.add(i + ":" + stack.getItem());
+			if (p.getInventory().getItem(i).getItem() instanceof StaffItem) {
+				out.append(i).append(':').append(p.getInventory().getItem(i).getItem()).append(' ');
 			}
 		}
-		return out;
+		return out + "" + p.getAttached(Loadout.DATA).slots();
+	}
+
+	private static Spell spell(String id) {
+		return SpellRegistry.get(Arcanum.id(id));
+	}
+
+	/** Choisit ces sorts, le reste au hasard. */
+	private static void pick(ServerPlayer p, String... ids) {
+		Colosseum.chooseSpells(p, ArenaSpells.fill(java.util.Arrays.stream(ids).map(Arcanum::id).toList(), p.getRandom()), true);
 	}
 
 	/** Le plan : taille, socle incassable sous toute la piste, points d'apparition et loge praticables. */
@@ -137,7 +149,9 @@ public class ArenaGameTests {
 		var root = dispatcher.getRoot().getChild("arcanum");
 		var pvp = root.getChild("pvp");
 		helper.assertTrue(root.canUse(source) && pvp.canUse(source), "/arcanum pvp doit être visible pour tous");
-		helper.assertTrue(pvp.getChild("join").canUse(source) && pvp.getChild("leave").canUse(source), "join et leave sont pour tous");
+		for (String name : List.of("join", "leave", "spells", "score")) {
+			helper.assertTrue(pvp.getChild(name).canUse(source), name + " est pour tous");
+		}
 		helper.assertFalse(pvp.getChild("start").canUse(source) || pvp.getChild("stop").canUse(source), "start et stop sont pour l'hôte");
 		for (var child : root.getChildren()) {
 			helper.assertTrue(child == pvp || child.getName().equals("colisee") || !child.canUse(source), "/arcanum " + child.getName() + " doit rester aux opérateurs");
@@ -158,40 +172,43 @@ public class ArenaGameTests {
 		String beforeA = state(a);
 		String beforeB = state(b);
 		BlockPos hole = new BlockPos(30, ColosseumPlan.FLOOR - 1, 20);
-		List<String> kit = new ArrayList<>();
-		ArenaMatch[] match = new ArenaMatch[1];
+		String[] kit = new String[1];
 		helper.assertTrue(Colosseum.start(server, 2), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a) && Colosseum.fights(b)))
 			.thenExecute(() -> {
 				helper.assertTrue(a.level() == arena && Math.abs(a.getY() - ColosseumPlan.lodge().getY()) < 2, "On attend dans la loge : " + a.position());
-				helper.assertTrue(staffs(b).size() == 11 && staffs(b).getLast().startsWith("10:"), "11 bâtons, les deux derniers dans le sac : " + staffs(b));
-				helper.assertTrue(b.getInventory().getItem(9).is(Colosseum.blank(4)) && b.getInventory().countItem(Colosseum.blank(4)) == 2, "Deux bâtons de tier 4");
+				helper.assertTrue(b.getMainHandItem().is(Colosseum.PVP_STAFF) && b.getInventory().countItem(Colosseum.PVP_STAFF) == 1, "Un seul bâton, en main : " + staff(b));
 				helper.assertTrue(b.getOffhandItem().isEmpty() && b.getInventory().countItem(Items.GOLDEN_APPLE) == 64, "Main gauche libre et 64 pommes d'or");
-				b.getInventory().setSelectedSlot(0);
-				b.getInventory().setItem(0, b.getInventory().getItem(9));
-				b.getInventory().setItem(9, ItemStack.EMPTY);
-				helper.assertTrue(Colosseum.choose(b, Arcanum.id("stolen_sun")) && b.getMainHandItem().has(ArenaKit.MATCH_ITEM), "Le bâton choisi reste un bâton de partie");
+				// Trop de sorts, un inconnu, un doublon : seul ce qui est permis reste.
+				Colosseum.chooseSpells(b, List.of(Arcanum.id("stolen_sun"), Arcanum.id("stolen_sun"), Arcanum.id("annihilation"), Arcanum.id("singularity"), Arcanum.id("test"),
+					Arcanum.id("nothing"), Arcanum.id("ember")), false);
+				helper.assertTrue(Colosseum.spells(b).size() == 3, "Deux ultimes au plus, un tier 1 : " + Colosseum.spells(b));
+				helper.assertTrue(Colosseum.openChoice(b), "Le choix est ouvert dans la loge");
 				helper.assertTrue(ArchmageArmor.wearsFullSet(b) && b.getMaxHealth() == 60F && b.getHealth() == 60F, "60 de vie : " + b.getHealth() + "/" + b.getMaxHealth());
 				helper.assertTrue(Colosseum.isProtected(b) && !SpellCaster.press(a, SpellRegistry.get(Arcanum.id("ember"))), "Ni dégâts ni sorts dans la loge");
 				helper.assertTrue(Colosseum.dodge(b, 50) == 20 && ArenaLevel.time(arena) == ArenaLevel.DAY, "Esquive de 20 blocs, et le matin");
-				a.getInventory().setItem(0, ItemStack.EMPTY);
 			})
 			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
 				helper.assertTrue(ColosseumPlan.depth(b.getX(), b.getZ()) < 0 && b.getY() < ColosseumPlan.FLOOR + 8, "Le combat est sur la piste : " + b.position());
 				helper.assertTrue(a.canHarmPlayer(b) && !Colosseum.isProtected(b), "Les combattants peuvent se toucher");
+				List<net.minecraft.resources.Identifier> spells = Colosseum.spells(b);
+				for (int tier = 1; tier <= 4; tier++) {
+					int t = tier;
+					helper.assertTrue(spells.stream().filter(id -> SpellTiers.of(SpellRegistry.get(id)) == t).count() == ArenaRules.STAFFS[t], "Choix complété, tier " + t + " : " + spells);
+				}
+				helper.assertTrue(spells.contains(Arcanum.id("ember")) && spells.contains(Arcanum.id("stolen_sun")), "Le choix fait est gardé : " + spells);
+				Colosseum.chooseSpells(b, List.of(), true);
+				helper.assertTrue(!Colosseum.openChoice(b) && Colosseum.spells(b).equals(spells), "Plus de choix pendant le combat");
 				ItemStack staff = b.getInventory().getItem(0);
 				b.getInventory().setItem(0, ItemStack.EMPTY);
 				b.getInventory().setItem(20, staff); // rangé ailleurs : il doit y rester
-				for (int i = 0; i < 40; i++) {
-					com.tsukanix.arcanum.item.StaffCharges.consume(staff);
-				}
 				for (int i = 0; i < 36; i++) {
 					if (b.getInventory().getItem(i).is(Items.GOLDEN_APPLE)) {
 						b.getInventory().getItem(i).shrink(50);
 					}
 				}
-				kit.addAll(staffs(b)); // un bâton de tier 1 manque : son contenu a été remplacé plus haut
+				kit[0] = staff(b);
 				helper.assertFalse(kill(b, a), "La vraie mort doit être refusée");
 				arena.setBlock(hole, Blocks.AIR.defaultBlockState(), 3);
 				for (BlockPos p : BlockPos.betweenClosed(hole.offset(20, -4, -6), hole.offset(32, 6, 6))) {
@@ -205,18 +222,14 @@ public class ArenaGameTests {
 			})
 			.thenExecuteAfter(65, () -> {
 				helper.assertTrue(b.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && Colosseum.isProtected(b) && b.getHealth() == 60F, "Réapparu, protégé, en pleine vie");
-				helper.assertTrue(staffs(b).containsAll(kit) && staffs(b).size() == 11, "Mêmes sorts aux mêmes places, bâton perdu redonné : " + kit + " puis " + staffs(b));
-				ItemStack sun = b.getInventory().getItem(20);
-				helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(sun) == com.tsukanix.arcanum.item.StaffCharges.max(sun), "Bâton rechargé");
+				helper.assertTrue(staff(b).equals(kit[0]), "Mêmes sorts, bâton à la même place : " + kit[0] + " puis " + staff(b));
 				helper.assertTrue(b.getInventory().countItem(Items.GOLDEN_APPLE) == 64, "Pommes d'or redonnées");
-				kit.clear();
-				kit.addAll(staffs(b));
 				float mana = b.getAttached(ArenaKit.STASH).body().orElseThrow().mana(); // elle remontait avant l'entrée
 				helper.assertTrue(Colosseum.leave(b), "Le joueur peut sortir");
 				helper.assertTrue(Mana.get(b).current() == mana, "Mana rendue : " + mana + " puis " + Mana.get(b).current());
 				same(helper, beforeB, b, "Sortie");
-				helper.assertTrue(Colosseum.active(), "La partie continue sans lui");
-				helper.assertTrue(Colosseum.join(b) && kit.equals(staffs(b)), "Il revient avec ses sorts : " + staffs(b));
+				helper.assertTrue(Colosseum.active() && b.getAttached(Loadout.DATA).slots().size() == Loadout.defaultLoadout().slots().size(), "La partie continue sans lui, il retrouve sa liste de sorts");
+				helper.assertTrue(Colosseum.join(b) && kit[0].equals(staff(b)), "Il revient avec ses sorts : " + staff(b));
 			})
 			.thenExecuteAfter(ArenaRepair.DELAY + 60, () -> {
 				for (BlockPos p : BlockPos.betweenClosed(hole.offset(0, -4, -6), hole.offset(32, 6, 6))) {
@@ -268,6 +281,85 @@ public class ArenaGameTests {
 			.thenSucceed();
 	}
 
+	/** Bâton du Colisée : recharge par tier, rafale, mort et départ, attaque qui lève la protection, chute créditée, arrivée tardive. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:arena_7")
+	public void pvpStaff(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerPlayer a = player(helper);
+		ServerPlayer b = player(helper);
+		ServerPlayer[] late = new ServerPlayer[1];
+		Spell shot = spell("scarlet_shot");
+		Spell sigils = spell("star_sigils");
+		Spell ultimate = spell("spectral_colossus");
+		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.startSequence()
+			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a) && Colosseum.fights(b)))
+			.thenExecute(() -> {
+				pick(a, "scarlet_shot", "bloom", "star_sigils", "spectral_colossus");
+				pick(b);
+			})
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + 5, () -> {
+				Mana.setInfinite(a, true);
+				helper.assertTrue(Colosseum.isProtected(a), "Protégé en arrivant");
+				helper.assertTrue(SpellCaster.press(a, spell("bloom")) && Colosseum.isProtected(a), "Se soigner garde la protection");
+				SpellCaster.release(a, true);
+				helper.assertTrue(Colosseum.cooldownLeft(a, spell("bloom")) == 40, "Un sort interrompu mais déjà lancé se recharge : " + Colosseum.cooldownLeft(a, spell("bloom")));
+				helper.assertTrue(SpellCaster.press(a, shot) && !Colosseum.isProtected(a), "Attaquer lève la protection");
+				helper.assertFalse(SpellCaster.press(a, shot), "Pas deux tirs dans le même tick");
+				a.getInventory().setSelectedSlot(4);
+				helper.assertFalse(SpellCaster.press(a, sigils), "Rien sans le bâton du Colisée");
+				a.getInventory().setSelectedSlot(0);
+			})
+			.thenExecuteAfter(ArenaRules.SHOT_GAP_TICKS, () -> helper.assertTrue(SpellCaster.press(a, shot), "Deuxième tir de la rafale"))
+			.thenExecuteAfter(ArenaRules.SHOT_GAP_TICKS, () -> {
+				helper.assertTrue(SpellCaster.press(a, shot), "Troisième tir de la rafale");
+				helper.assertTrue(Colosseum.cooldownLeft(a, shot) == 40 && !SpellCaster.press(a, shot), "Rafale finie : 2 s, " + Colosseum.cooldownLeft(a, shot));
+				helper.assertTrue(SpellCaster.press(a, sigils), "Les autres sorts restent prêts");
+				SpellCaster.release(a, true);
+				helper.assertTrue(Colosseum.cooldownLeft(a, sigils) == 0, "Annulé avant de partir : pas de recharge");
+				helper.assertTrue(SpellCaster.press(a, ultimate), "Le sort ultime part");
+			})
+			.thenExecuteAfter(41, () -> {
+				helper.assertTrue(Colosseum.cooldownLeft(a, shot) == 0 && Colosseum.cooldownLeft(a, spell("bloom")) == 0, "Tier 1 prêt après 2 s");
+				// Il part en plein sort ultime, puis revient.
+				helper.assertTrue(SpellCaster.isActive(a) && Colosseum.leave(a), "Départ pendant le sort ultime");
+			})
+			.thenExecuteAfter(3, () -> {
+				helper.assertTrue(Colosseum.join(a), "Retour");
+				int left = Colosseum.cooldownLeft(a, ultimate);
+				helper.assertTrue(left > 1190 && !SpellCaster.press(a, ultimate), "Partir ne recharge pas un sort ultime : " + left);
+				SpellCaster.release(a, true);
+				helper.assertTrue(SpellCaster.press(a, shot), "Un seul tir, puis plus rien");
+				late[0] = player(helper);
+				helper.assertTrue(Colosseum.join(late[0]) && Colosseum.openChoice(late[0]), "Arrivé en cours de partie : il choisit dans la loge");
+				helper.assertTrue(late[0].getY() > ColosseumPlan.FLOOR + 8 && Colosseum.isProtected(late[0]), "Dans la loge, protégé");
+				pick(late[0], "ember");
+			})
+			.thenExecuteAfter(ArenaRules.BURST_TICKS + 2, () -> {
+				int left = Colosseum.cooldownLeft(a, shot);
+				helper.assertTrue(left > 30 && left <= 40, "Rafale abandonnée : la recharge démarre ensuite, " + left);
+				helper.assertTrue(ColosseumPlan.depth(late[0].getX(), late[0].getZ()) < 0 && !Colosseum.openChoice(late[0]), "Prêt : il entre tout de suite");
+			})
+			.thenExecuteAfter(ArenaRules.SHIELD_TICKS + 5, () -> {
+				// Touché par b, puis mort d'une chute : l'élimination est pour b.
+				a.setInvulnerableTime(0);
+				a.getAbilities().invulnerable = false;
+				Colosseum.hurtBy(spell("ember"), () -> a.hurtServer(a.level(), a.level().damageSources().indirectMagic(b, b), 5F));
+				helper.assertFalse(ServerLivingEntityEvents.ALLOW_DEATH.invoker().allowDeath(a, a.level().damageSources().fall(), 100F), "Mort refusée");
+				helper.assertTrue(Colosseum.scores().getFirst().getString().contains(b.getScoreboardName()), "La chute compte pour b : " + Colosseum.scores().getFirst().getString());
+			})
+			.thenExecuteAfter(ArenaRules.RESPAWN_TICKS + 5, () -> {
+				helper.assertTrue(a.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && Colosseum.cooldownLeft(a, shot) == 0, "Réapparu, tier 1 prêt");
+				helper.assertTrue(Colosseum.cooldownLeft(a, ultimate) > 900, "Mourir ne recharge pas un sort ultime : " + Colosseum.cooldownLeft(a, ultimate));
+				Colosseum.stop(server);
+				helper.assertFalse(Colosseum.staffReady(a), "Le bâton ne marche pas hors d'une partie");
+				server.getPlayerList().remove(a);
+				server.getPlayerList().remove(b);
+				server.getPlayerList().remove(late[0]);
+			})
+			.thenSucceed();
+	}
+
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_4")
 	public void repairStolenSun(GameTestHelper helper) {
 		repaired(helper, "stolen_sun", 60, 2000);
@@ -295,6 +387,7 @@ public class ArenaGameTests {
 		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a)))
+			.thenExecute(() -> pick(a, id))
 			.thenExecuteAfter(ArenaRules.PREP_TICKS + 5, () -> {
 				// Objets qui ne tiennent pas tout seuls : retirés par NoDrops, ou par la réparation.
 				for (int i = -3; i <= 3; i++) {
@@ -320,7 +413,7 @@ public class ArenaGameTests {
 					worst[0] = Math.max(worst[0], damage(arena));
 				}
 				helper.assertTrue(worst[0] >= least && !SpellCaster.isActive(a) && ArenaRepair.idle() && damage(arena) == 0,
-					id + " : au plus " + worst[0] + " blocs abîmés, encore " + damage(arena));
+					id + " : au plus " + worst[0] + " blocs abîmés, réparation en attente");
 			})
 			.thenExecuteAfter(100, () -> {
 				helper.assertTrue(damage(arena) == 0, id + " : l'arène s'abîme encore après la réparation (" + damage(arena) + " blocs)");
@@ -381,6 +474,7 @@ public class ArenaGameTests {
 			.thenExecuteAfter(100, () -> {
 				helper.assertTrue(Math.floorMod(ArenaLevel.time(arena), 24000L) == 18000L, "Il fait nuit dans l'arène : " + ArenaLevel.time(arena));
 				helper.assertFalse(SpellCaster.press(b, SpellRegistry.get(Arcanum.id("stolen_moon"))), "Le ciel est pris");
+				helper.assertTrue(Colosseum.cooldownLeft(b, SpellRegistry.get(Arcanum.id("stolen_moon"))) == 0, "Refusé par le ciel : le sort n'est pas perdu");
 			})
 			.thenExecuteAfter(ArenaLevel.SUN_RETURN_TICKS, () -> {
 				helper.assertTrue(ArenaLevel.time(arena) == ArenaLevel.DAY, "Le soleil est revenu : " + ArenaLevel.time(arena));

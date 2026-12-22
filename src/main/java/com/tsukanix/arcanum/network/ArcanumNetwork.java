@@ -27,6 +27,7 @@ public final class ArcanumNetwork {
 	}
 
 	public static void init() {
+		VersionPayload.init();
 		PayloadTypeRegistry.serverboundPlay().register(CastInputPayload.TYPE, CastInputPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SelectSpellPayload.TYPE, SelectSpellPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
@@ -50,6 +51,9 @@ public final class ArcanumNetwork {
 					// Vague 11 : un bâton dédié lance toujours son sort et use un de ses lancements ; le bâton maître lance
 					// le sort choisi (touche R), sans limite.
 					ItemStack stack = player.getMainHandItem();
+					if (stack.is(com.tsukanix.arcanum.arena.Colosseum.PVP_STAFF) && !com.tsukanix.arcanum.arena.Colosseum.staffReady(player)) {
+						return;
+					}
 					Spell dedicated = StaffItem.spellOf(stack);
 					Spell spell = dedicated != null ? dedicated : Loadout.of(player).selectedSpell();
 					if (spell == null) {
