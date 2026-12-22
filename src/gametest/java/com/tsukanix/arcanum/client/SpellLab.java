@@ -231,7 +231,7 @@ final class SpellLab {
 		settle();
 		int y = server(s -> {
 			for (int h = 318; h > 50; h--) {
-				for (int dz = 0; dz <= 12; dz++) { // le sceau n'est pas toujours au milieu
+				for (int dz = -14; dz <= 14; dz++) { // le sceau n'est pas toujours au milieu
 					if (com.tsukanix.arcanum.world.RaidSeal.at(s.overworld().getBlockState(net.minecraft.core.BlockPos.containing(x, h, z + dz))) != null) {
 						return h;
 					}
