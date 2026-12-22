@@ -24,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
 /** Équilibrage du Colisée ({@link ArenaDamage}) : le tableau, les plafonds avec les vrais sorts, le centre des sorts ultimes, les limites. */
 public class ArenaDamageGameTests {
 	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis");
+	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
+	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon");
 	private static final float[][] RANGES = { {}, { 10, 15 }, { 20, 30 }, { 35, 50 }, { 75, 90 } };
 
 	@GameTest
@@ -111,10 +113,11 @@ public class ArenaDamageGameTests {
 				helper.assertTrue(at[0] >= shots.length, "En cours");
 			})
 			.thenExecute(() -> {
-				helper.assertTrue(problems.isEmpty(), "Hors plafond, ou sans effet : " + problems);
+				// Avant de vérifier : une partie laissée ouverte ferait échouer les tests suivants.
 				Colosseum.stop(server);
 				server.getPlayerList().remove(a);
 				server.getPlayerList().remove(b);
+				helper.assertTrue(problems.isEmpty(), "Hors plafond, ou sans effet : " + problems);
 			})
 			.thenSucceed();
 	}
@@ -133,7 +136,10 @@ public class ArenaDamageGameTests {
 		float now = b.getHealth();
 		health[1] += Math.max(0, health[0] - now);
 		health[0] = now;
-		aim(a, b.position().add(0, s.id.equals("starfall") || s.id.equals("watchers") || s.id.startsWith("stolen") || s.id.equals("amass") ? 0.1 : 1.0, 0));
+		aim(a, b.position().add(0, GROUND.contains(s.id) ? 0.1 : 1.0, 0));
+		if (s.id.equals("amass") && t < s.hold) {
+			a.setXRot(-45); // l'Amas ne commence qu'en regardant vers le ciel ; on vise la cible au relâchement
+		}
 		if (s.id.startsWith("stolen") && t < s.hold) {
 			ArenaGameTests.look(a, s.id);
 		}
