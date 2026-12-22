@@ -343,14 +343,19 @@ def magma_smith():
     hammer = m.bone("hammer", "fore_r", (0, 5, 0), (85, 0, 0))
     m.box(hammer, (-1, -19, -1), (2, 26, 2), WOOD)
     m.box(hammer, (-5, -28, -8), (10, 10, 16), iron, 0, lava(m.random, 1))
-    m.box(hammer, (-5, -28, -9), (10, 10, 1), Material("#ff8a2a", glow=True), -0.4)
+    m.box(hammer, (-4, -27, -9), (8, 8, 1), iron, 0, lambda s, x, y, w, h: (rgb("#ff8a2a"), True) if s == "front" and abs(x - w / 2 + .5) + abs(y - h / 2 + .5) < 5 else None)
     for form, plate, trim in ((1, Material("#7a2a14", grain=0.25), "hot"), (2, Material("#4d535e", "metal", 0.2, 0.5), "cold")):
         def paint(side, x, y, w, h, hot=trim == "hot", crack=lava(m.random, 1)):
             if hot:
-                if min(x, y, w - 1 - x, h - 1 - y) == 0:
-                    return rgb("#ffc04a"), True
-                n = (x * 13 + y * 7 + (x * y) % 5) % 9
-                return ((rgb("#ff7a22") if n < 3 else rgb("#e04a14")), True) if n < 5 else None
+                edge = min(x, y, w - 1 - x, h - 1 - y)
+                heat = y / h + ((x * 7 + y * 3) % 5) * 0.06          # le bas des plaques est encore en fusion
+                if crack(side, x, y, w, h):
+                    return rgb("#ffb84a"), True
+                if heat > 0.95:
+                    return rgb("#ff9a32"), True
+                if heat > 0.7:
+                    return rgb("#d8481a"), True
+                return rgb("#a63a1a") if edge == 0 else None
             c = crack(side, x, y, w, h)
             return (rgb("#bfe4ff"), True) if c else rgb("#8f9aa8") if min(x, y) == 0 else None
         k = f"form_{form}_"
