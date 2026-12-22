@@ -1,0 +1,106 @@
+# Le grand chantier d'Arcanum
+
+> Demande complète : [`MASTER-PROMPT.md`](MASTER-PROMPT.md). **Ce fichier est la mémoire du chantier** : il est mis à jour
+> après chaque élément. Branche : `equipe-t/grand-chantier`, partie de `d640002` (`0.2.0-pvp.5`).
+> Un élément est coché seulement quand son code, son visuel, sa mesure et ses tests sont faits (section 6 de la demande).
+> S'il manque un essai en jeu, la ligne le dit.
+
+## Point de reprise
+
+**Étape en cours :** bases (étape 1).
+**Ensuite :** voir la première case vide ci-dessous.
+
+## Étape 0 : préparation
+
+- [x] Branche `equipe-t/grand-chantier`, demande copiée dans `docs/`
+- [x] 120 tests verts au départ (22 décembre 2026)
+- [x] Plan écrit
+- [ ] Plan annoncé à Thom sur l'issue #51
+
+## Étape 1 : bases
+
+### Mécaniques de combat (`combat/`, règles dans `docs/COMBAT.md`)
+- [ ] Chiffres séparés : monde, PVP, Raid
+- [ ] Impacts : son, réaction, recul, arrêt sur image, repère de coup
+- [ ] Éléments et réactions entre sorts
+- [ ] Compteur de combo et baisse des dégâts
+- [ ] Parade, garde qui se brise, esquive avec invulnérabilité
+- [ ] Interruption des charges, ouverture après un sort de tier 4
+- [ ] Protection après un contrôle
+- [ ] Mobilité enchaînée, y compris en l'air
+- [ ] Zones de danger au sol, couleurs d'équipe, « ce qui m'a touché »
+- [ ] Compensation de la latence (100 ms)
+- [ ] Salle d'entraînement : mannequins, dégâts affichés, dégâts par seconde, journal
+
+### Le reste des bases
+- [ ] Laboratoire visuel étendu : tous les sorts, trois vues, jour et nuit, combat, cartes, menus
+- [ ] Musique d'Annihilation
+- [ ] Musique du Colosse spectral
+- [ ] Réglage pour couper les musiques, emplacement facile à remplacer
+- [ ] Équipes en PVP (sans tir ami, sauf option)
+- [ ] Menu PVP / Raid
+- [ ] Mode aventure minimal (premier bâton à fabriquer)
+
+## Étape 2 : premier lot complet
+- [ ] 4 sorts, un par tier
+- [ ] 1 carte avec son raid et son boss
+
+## Étape 3 : la boucle
+
+### Les 30 nouveaux sorts
+Fiches : `docs/FICHES-SORTS.md`.
+- [ ] Tier 1 (8) : 0 / 8
+- [ ] Tier 2 (6) : 0 / 6
+- [ ] Tier 3 (9) : 0 / 9
+- [ ] Tier 4 (7) : 0 / 7
+
+### Les cartes et leurs raids
+| Carte | Carte PVP | Raid et boss |
+|---|---|---|
+| Colisée | déjà là | [ ] |
+| Citadelle assiégée | [ ] | [ ] |
+| Îles célestes brisées | [ ] | [ ] |
+| Forge du volcan | [ ] | [ ] |
+| Cathédrale engloutie | [ ] | [ ] |
+| Forêt des arbres-mondes | [ ] | [ ] |
+| Nécropole gelée | [ ] | [ ] |
+| Temple des sables | [ ] | [ ] |
+| Pont des titans | [ ] | [ ] |
+| Bibliothèque infinie | [ ] | [ ] |
+| Champ de bataille en ruine | [ ] | [ ] |
+
+### Les musiques de tier 4 (14)
+- [x] Soleil volé, Lune volée, But cosmique (déjà là)
+- [ ] À vérifier : Singularité, Foreuse titan
+- [ ] Annihilation, Colosse spectral
+- [ ] Les 7 nouveaux
+
+### Les modes
+- [ ] PVP : chacun pour soi, duel, équipes, drapeau, colline, dernière équipe debout
+- [ ] Raid : complet, boss seul, vagues, défense du cristal, course
+- [ ] Un raid et une partie PVP en même temps
+
+### La progression et l'histoire
+- [ ] Grimoire, succès, mana qui augmente, armures, recettes pour tout
+- [ ] Histoire (`docs/HISTOIRE.md`), livres, lieux, personnages
+- [ ] Partie complète sans commande
+
+## Étape 4 : finition
+- [ ] Équilibrage, traductions, README, partie complète du début à la fin
+
+## Décisions prises
+| Date | Décision | Pourquoi |
+|---|---|---|
+| 2026-12-22 | Les règles de combat vivent dans un paquet neuf, `combat/`, appelé par `SpellContext.damage` | Tous les sorts, anciens et nouveaux, en profitent sans être réécrits |
+| 2026-12-22 | Les réactions et les combos restent sous les plafonds du Colisée (`ArenaDamage`) | Règle à garder |
+
+## En attente de Tsukanix
+_(rien pour l'instant)_
+
+## À essayer par Tsukanix
+- `0.2.0-pvp.5` à deux joueurs : Dragon-Tonnerre, combos, 2 pommes d'or par vie.
+
+## Journal
+| Date | Fait | Tests | Mesures |
+|---|---|---|---|
+| 2026-12-22 | Plan écrit | 120 verts, 51 s | |
