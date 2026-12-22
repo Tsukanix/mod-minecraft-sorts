@@ -1549,7 +1549,8 @@ public final class WorldTreesPlan extends ArenaCanvas {
 						for (int[] s : sides) {
 							int px = pit.get(i)[0] + s[0];
 							int pz = pit.get(i)[1] + s[1];
-							if (hard[get(px, h + 1, pz)] || pit.stream().anyMatch(p -> p[0] == px && p[1] == pz)) {
+							boolean step = hard[get(px, h, pz)] && !hard[get(px, h + 2, pz)] && !hard[get(pit.get(i)[0], h + 2, pit.get(i)[1])];
+							if (hard[get(px, h + 1, pz)] || hard[get(px, h, pz)] && !step || pit.stream().anyMatch(p -> p[0] == px && p[1] == pz)) {
 								continue;
 							}
 							if (!air(px, h, pz) || !hard[get(px, h - 1, pz)] || pit.size() > 5) {
