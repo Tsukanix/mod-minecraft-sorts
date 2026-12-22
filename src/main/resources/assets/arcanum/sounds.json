@@ -1,4 +1,24 @@
 {
+  "music.annihilation.rise": {
+    "subtitle": "subtitles.arcanum.music.annihilation",
+    "sounds": [{ "name": "arcanum:music/annihilation_rise", "stream": true }]
+  },
+  "music.annihilation.shock": {
+    "subtitle": "subtitles.arcanum.music.annihilation",
+    "sounds": [{ "name": "arcanum:music/annihilation_shock", "stream": true }]
+  },
+  "music.spectral_colossus.rise": {
+    "subtitle": "subtitles.arcanum.music.spectral_colossus",
+    "sounds": [{ "name": "arcanum:music/spectral_colossus_rise", "stream": true }]
+  },
+  "music.spectral_colossus.march": {
+    "subtitle": "subtitles.arcanum.music.spectral_colossus",
+    "sounds": [{ "name": "arcanum:music/spectral_colossus_march", "stream": true }]
+  },
+  "music.spectral_colossus.end": {
+    "subtitle": "subtitles.arcanum.music.spectral_colossus",
+    "sounds": [{ "name": "arcanum:music/spectral_colossus_end", "stream": true }]
+  },
   "music.cosmic_goal.rise": {
     "subtitle": "subtitles.arcanum.music.cosmic_goal",
     "sounds": [{ "name": "arcanum:music/cosmic_goal_rise", "stream": true }]

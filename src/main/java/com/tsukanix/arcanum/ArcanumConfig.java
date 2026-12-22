@@ -26,6 +26,8 @@ import net.fabricmc.loader.api.FabricLoader;
  * <li>{@code stolenMoon.terrain} : la Lune volée change-t-elle la surface en glace ? (true) ;</li>
  * <li>{@code fx.clearAim} : pendant qu'un sort est maintenu, ne pas envoyer au lanceur les particules qui passent juste
  * devant ses yeux, pour qu'il voie où il va et où il vise (vague 9) ? (true) ;</li>
+ * <li>{@code spellMusic} : toutes les musiques de sorts ; false les coupe toutes, quels que soient les réglages
+ * {@code <sort>.music} (true) ;</li>
  * <li>{@code stolenSun.music} : la musique du Soleil volé (true) ;</li>
  * <li>{@code stolenSun.wasteland} : terre brûlée et ruines sur 1000 blocs autour du cratère du Soleil volé (true).</li>
  * </ul>
@@ -53,6 +55,7 @@ public final class ArcanumConfig {
 		DEFAULTS.put("stolenMoon.pillarDamage", "24");
 		DEFAULTS.put("stolenMoon.terrain", "true");
 		DEFAULTS.put("fx.clearAim", "true");
+		DEFAULTS.put("spellMusic", "true");
 		DEFAULTS.put("stolenSun.music", "true");
 		DEFAULTS.put("stolenSun.wasteland", "true");
 		DEFAULTS.put("cosmicGoal.damage", "40");
@@ -94,7 +97,12 @@ public final class ArcanumConfig {
 		SpellDamage.setMultiplier(number("damageMultiplier"));
 	}
 
-	public static boolean singularityMusic() { return flag("singularity.music"); }
+	/** Réglage commun : false coupe toutes les musiques de sorts, en plus des réglages propres à chaque sort. */
+	public static boolean spellMusic() {
+		return flag("spellMusic");
+	}
+
+	public static boolean singularityMusic() { return spellMusic() && flag("singularity.music"); }
 	public static boolean singularityEscape() { return flag("singularity.escape"); }
 	public static boolean singularityTerrain() { return terrain() && flag("singularity.terrain"); }
 	public static int singularityFx() { return Math.clamp((int) number("singularity.fx"), 1, 3); }
@@ -106,7 +114,7 @@ public final class ArcanumConfig {
 
 	/** Vague 9 : musique du Soleil volé. */
 	public static boolean stolenSunMusic() {
-		return flag("stolenSun.music");
+		return spellMusic() && flag("stolenSun.music");
 	}
 
 	/** Soleil volé : terre brûlée sur 1000 blocs autour du cratère (et bâtiments en ruine) ? */
@@ -136,7 +144,7 @@ public final class ArcanumConfig {
 	}
 
 	public static boolean titanDrillMusic() {
-		return flag("titanDrill.music");
+		return spellMusic() && flag("titanDrill.music");
 	}
 
 	/** Densité côté serveur, de 1 (réduite) à 3 (haute). */
@@ -170,7 +178,7 @@ public final class ArcanumConfig {
 	}
 
 	public static boolean cosmicGoalMusic() {
-		return flag("cosmicGoal.music");
+		return spellMusic() && flag("cosmicGoal.music");
 	}
 
 	public static boolean cosmicGoalTerrain() {

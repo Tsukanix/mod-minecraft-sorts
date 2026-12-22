@@ -1,0 +1,44 @@
+# Musiques de sorts : remplacer une piste
+
+Les pistes sont dans `src/main/resources/assets/arcanum/sounds/music/`. Pour en remplacer une, il suffit de
+mettre un fichier du **même nom** à la place, puis de reconstruire le mod. Aucun code à changer si la durée est respectée.
+
+## Format
+
+- OGG **Vorbis** (pas Opus), stéréo, 44,1 kHz, environ 128 kbit/s. Un `.mp3` ou un `.wav` renommé ne marche pas.
+- Niveau : crête sous -1,5 dB, moyenne entre -18 et -13 dB, comme les autres pistes.
+- Pas de silence au début : le premier coup tombe sur l'action.
+- Contrôle : `python tools/audio/partition.py ma_piste.ogg` affiche la durée, la crête et le niveau par seconde.
+- Encodage avec VLC : passer ensuite `python tools/audio/ogg_fin.py ma_piste.ogg` (VLC coupe aussi environ 0,1 s à la fin).
+
+## Durées et temps forts (20 ticks = 1 s)
+
+| Fichier | Durée | Temps forts |
+|---|---|---|
+| `annihilation_rise.ogg` | 3,25 s | 1,8 s : les deux sphères fusionnent ; 3 s : charge pleine, puis silence tant que le joueur attend |
+| `annihilation_shock.ogg` | 8 s (libre) | 0 s : le tir ; 2,05 s : la sphère s'effondre ; puis la retombée |
+| `spectral_colossus_rise.ogg` | 6 s + 1,6 s de queue | 0 / 0,25 / 0,5 / 0,75 / 1 s : jambes, buste, bras, tête, épée |
+| `spectral_colossus_march.ogg` | 24 s + 1,6 s de queue | commence à 6 s du sort ; 21 s : il reste 3 s |
+| `spectral_colossus_end.ogg` | 6 s (libre) | 0 s : le géant se dissout |
+
+**La queue** : le jeu lance la piste suivante à 6 s, puis relance la marche toutes les 24 s, sans couper la précédente.
+Ce qui dépasse se superpose donc : n'y mettre que la réverbération qui s'éteint, ou couper pile à la durée.
+
+Pour une autre durée, changer `COLOSSUS_RISE_TICKS` et `COLOSSUS_MARCH_TICKS` dans `SpellMusic.java` (secondes x 20).
+
+## Changer le titre affiché
+
+Clés `subtitles.arcanum.music.<sort>` dans `assets/arcanum/lang/` (`fr_fr`, `fr_ca`, `en_us`).
+
+## Couper les musiques
+
+Dans `config/arcanum.properties` du serveur : `spellMusic=false` coupe toutes les musiques de sorts. Les réglages par
+sort (`stolenSun.music`, `titanDrill.music`, `singularity.music`, `cosmicGoal.music`) restent valables.
+
+## Ajouter une musique à un sort
+
+Déclarer les pistes dans `SpellMusic.java` et `sounds.json` (avec `"stream": true`), puis utiliser `SpellMusic.SpellScore`
+comme `SpectralColossusSpell` : `start` au lancement, `tick` à chaque tick, `finish` à la fin normale, `stop` sinon.
+
+Les pistes d'Annihilation et du Colosse se régénèrent avec `tools/audio/annihilation.py` et `tools/audio/colosse_spectral.py`
+(attention : cela écrase un fichier remplacé à la main).
