@@ -80,7 +80,7 @@ public final class MagicCircle extends FxObject {
 		// Deuxième lot, tier 1 (tools/textures/lot2.py)
 		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
 		// Troisième lot (tools/textures/lot3.py)
-		"afterimage", "mirror_palm", "life_thread", "frost_mines",
+		"afterimage", "mirror_palm", "life_thread", "frost_mines", "rune_mill", "ink_doubles", "clear_rain", "twin_gates",
 		"stone_cohort", "first_dawn", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
 
 	/**
@@ -107,7 +107,7 @@ public final class MagicCircle extends FxObject {
 		// Deuxième lot, tier 1 (tools/textures/lot2.py)
 		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
 		// Troisième lot (tools/textures/lot3.py)
-		"afterimage", "mirror_palm", "life_thread", "frost_mines",
+		"afterimage", "mirror_palm", "life_thread", "frost_mines", "rune_mill", "ink_doubles", "clear_rain", "twin_gates",
 		"stone_cohort", "first_dawn", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
 
 	public static String styleOrDefault(String style) {

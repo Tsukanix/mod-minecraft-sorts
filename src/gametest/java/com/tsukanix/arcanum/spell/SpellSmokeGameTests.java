@@ -52,6 +52,8 @@ public class SpellSmokeGameTests {
 		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
 		// Troisième lot (effets précis : LotThreeGameTests)
 		"afterimage", "mirror_palm", "life_thread", "frost_mines",
+		// Quatrième lot, tier 2 (effets précis : LotFourGameTests)
+		"rune_mill", "ink_doubles", "clear_rain", "twin_gates",
 		// Ultimes des raids (effets précis : UltimatesGameTests)
 		"stone_cohort", "first_dawn", "sky_whale",
 		// Derniers ultimes (effets précis : LastUltimatesGameTests)
@@ -140,6 +142,26 @@ public class SpellSmokeGameTests {
 				com.tsukanix.arcanum.spell.impl.FrostMinesSpell.clear(player);
 			}
 		});
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot4_7")
+	public void runeMill(GameTestHelper helper) {
+		run(helper, "rune_mill", 60, 30);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot4_8")
+	public void inkDoubles(GameTestHelper helper) {
+		run(helper, "ink_doubles", 2, 30);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot4_9")
+	public void clearRain(GameTestHelper helper) {
+		run(helper, "clear_rain", 35, 60);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot4_10")
+	public void twinGates(GameTestHelper helper) {
+		run(helper, "twin_gates", 2, 30);
 	}
 
 	@GameTest(maxTicks = MAX)

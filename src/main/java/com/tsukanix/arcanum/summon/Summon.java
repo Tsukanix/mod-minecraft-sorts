@@ -41,6 +41,9 @@ public class Summon extends LivingEntity {
 	/** Sceau du Domaine du verdict : une cible sans corps, son dessin est un effet du sort. */
 	public static final EntityType<Summon> SEAL = register("court_seal", 1.8F, 2.6F, 6);
 
+	/** Porte des Deux-Portes : les projectiles la traversent, seuls les sorts et les coups la blessent. */
+	public static final EntityType<Summon> GATE = register("twin_gate", 1.6F, 2.4F, 6);
+
 	/** Geste, et un compteur au-dessus pour pouvoir rejouer le même. */
 	private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> POSE_LENGTH = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
@@ -84,7 +87,7 @@ public class Summon extends LivingEntity {
 	}
 
 	public static void init() {
-		for (EntityType<Summon> type : java.util.List.of(SOLDIER, WHALE, SEAL)) {
+		for (EntityType<Summon> type : java.util.List.of(SOLDIER, WHALE, SEAL, GATE)) {
 			FabricDefaultAttributeRegistry.register(type, LivingEntity.createLivingAttributes().add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1));
 		}
 	}
@@ -287,6 +290,11 @@ public class Summon extends LivingEntity {
 
 	@Override
 	protected void pushEntities() {
+	}
+
+	@Override
+	public boolean canBeHitByProjectile() {
+		return getType() != GATE && super.canBeHitByProjectile();
 	}
 
 	@Override

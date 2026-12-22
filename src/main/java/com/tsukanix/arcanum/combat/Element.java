@@ -42,6 +42,7 @@ public enum Element {
 		Map.entry("tempest_organ", STORM),
 		Map.entry("steel_fan", STEEL), Map.entry("water_lash", WATER), Map.entry("wind_crescent", WIND), Map.entry("snare_rune", FORCE),
 		Map.entry("afterimage", STORM), Map.entry("mirror_palm", FORCE), Map.entry("life_thread", LIFE), Map.entry("frost_mines", FROST),
+		Map.entry("rune_mill", FIRE), Map.entry("ink_doubles", VOID), Map.entry("clear_rain", WATER), Map.entry("twin_gates", STAR),
 		Map.entry("stone_cohort", FORCE), Map.entry("first_dawn", LIFE), Map.entry("sky_whale", WATER),
 		Map.entry("zenith_column", FIRE), Map.entry("horizon_cut", STEEL), Map.entry("sealed_court", VOID));
 

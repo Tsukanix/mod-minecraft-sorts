@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/gate_night","gate_night":"arcanum:item/fx/gate_night"},"elements":[{"from":[-16,-16,8],"to":[32,32,8],"faces":{"north":{"texture":"#gate_night","tintindex":0,"uv":[0,0,16,16]},"south":{"texture":"#gate_night","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

@@ -104,6 +104,11 @@ public abstract class Spell {
 		return ctx.isHeld();
 	}
 
+	/** Ce coup laisse-t-il la marque de l'élément ? Non pour les premiers traits d'une rafale (Moulin à runes). */
+	public boolean marks(SpellContext ctx, net.minecraft.world.entity.LivingEntity target) {
+		return true;
+	}
+
 	/** Des coups reçus pendant qu'il est tenu peuvent-ils couper ce sort ? Non pour une protection. */
 	public boolean interruptible() {
 		return true;

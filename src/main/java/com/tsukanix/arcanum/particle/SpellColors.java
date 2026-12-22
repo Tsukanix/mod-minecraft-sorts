@@ -61,6 +61,10 @@ public final class SpellColors {
 		Map.entry("mirror_palm", 0xFFD36B),
 		Map.entry("life_thread", 0xFFE79A),
 		Map.entry("frost_mines", 0x9FE3FF),
+		Map.entry("rune_mill", 0xFF7A1A),
+		Map.entry("ink_doubles", 0x6B4BD8),
+		Map.entry("clear_rain", 0x7FB4D9),
+		Map.entry("twin_gates", 0xFFD98A),
 		// Ultimes des raids
 		Map.entry("stone_cohort", 0x8FE8FF),
 		Map.entry("first_dawn", 0xFFE8B8), Map.entry("sky_whale", 0x4FB7D9),

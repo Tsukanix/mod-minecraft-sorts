@@ -96,6 +96,9 @@ public final class SpellContext {
 		if (entity instanceof com.tsukanix.arcanum.summon.Summon summon) {
 			return summon.hostileTo(caster); // ni la sienne, ni celle d'un allié
 		}
+		if (entity instanceof com.tsukanix.arcanum.summon.InkDouble copy) {
+			return copy.hostileTo(caster);
+		}
 		return true;
 	}
 

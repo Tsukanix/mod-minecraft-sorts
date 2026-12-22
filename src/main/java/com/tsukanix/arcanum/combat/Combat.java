@@ -114,7 +114,9 @@ public final class Combat {
 		if (reaction != null) {
 			react(ctx.caster(), target, s, reaction);
 		}
-		mark(target, s, element);
+		if (ctx.spell().marks(ctx, target)) {
+			mark(target, s, element);
+		}
 		int tier = SpellTiers.of(ctx.spell());
 		boolean interrupted = shake(target, s, rules, amount * (reaction == Reaction.SHATTER ? 2 : 1));
 		s.lastTier = tier;
@@ -295,6 +297,7 @@ public final class Combat {
 		com.tsukanix.arcanum.raid.Raids.launched(ctx.caster(), ctx.spell());
 		com.tsukanix.arcanum.progress.Relics.noted(ctx.caster(), ctx.spell());
 		com.tsukanix.arcanum.spell.impl.SealedCourtSpell.noted(ctx.caster());
+		com.tsukanix.arcanum.spell.impl.ClearRainSpell.noted(ctx);
 		if (SpellTiers.of(ctx.spell()) >= 4) {
 			CombatState s = CombatState.of(ctx.caster());
 			s.openUntil = s.now() + CombatRules.of(ctx.caster()).openingTicks();

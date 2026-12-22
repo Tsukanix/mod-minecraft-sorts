@@ -111,6 +111,12 @@ public final class Spells {
 	public static final Spell HORIZON_CUT = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.HorizonCutSpell());
 	public static final Spell SEALED_COURT = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SealedCourtSpell());
 
+	// Quatrième lot, tier 2 (docs/FICHES-SORTS.md, n° 9, 11, 12, 13)
+	public static final Spell RUNE_MILL = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.RuneMillSpell());
+	public static final Spell INK_DOUBLES = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.InkDoublesSpell());
+	public static final Spell CLEAR_RAIN = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.ClearRainSpell());
+	public static final Spell TWIN_GATES = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.TwinGatesSpell());
+
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
 

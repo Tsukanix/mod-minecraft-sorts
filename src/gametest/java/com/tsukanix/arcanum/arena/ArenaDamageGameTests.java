@@ -23,12 +23,12 @@ import net.minecraft.world.phys.Vec3;
 
 /** Équilibrage du Colisée ({@link ArenaDamage}) : le tableau, les plafonds avec les vrais sorts, le centre des sorts ultimes, les limites. */
 public class ArenaDamageGameTests {
-	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread", "first_dawn");
+	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread", "first_dawn", "clear_rain", "twin_gates");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
 		"tempest_organ", "snare_rune", "frost_mines", "sky_whale", "zenith_column");
 	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ",
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "stone_cohort", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "rune_mill", "ink_doubles", "stone_cohort", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
 	/** Ticks où l'adversaire est cloué par la Rune-piège. */
 	private static int rooted;
 	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
@@ -121,6 +121,11 @@ public class ArenaDamageGameTests {
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_5")
 	public void pvpCaps11(GameTestHelper helper) {
 		caps(helper, new Shot("sealed_court", 10, 52));
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot4_1")
+	public void pvpCaps12(GameTestHelper helper) {
+		caps(helper, new Shot("rune_mill", 6, 84), new Shot("ink_doubles", 8, 1));
 	}
 
 	/** Au Colisée : Fil de vie rend 12 points en 160 ticks à un allié ; une Paume-miroir réussie n'attend plus que 20 ticks. */

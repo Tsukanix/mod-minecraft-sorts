@@ -54,14 +54,15 @@ final class SpellLab {
 	/** Le lanceur, et sa cible 10 blocs devant. */
 	private static final double CASTER_Z = 36.5;
 	/** Sorts de courte portée : le lanceur est plus près. */
-	private static final java.util.Map<String, Double> CLOSE = java.util.Map.ofEntries(java.util.Map.entry("zenith_column", 20.0), java.util.Map.entry("horizon_cut", 14.0), java.util.Map.entry("sealed_court", 9.0), java.util.Map.entry("water_lash", 5.0), 
+	private static final java.util.Map<String, Double> CLOSE = java.util.Map.ofEntries(java.util.Map.entry("zenith_column", 20.0), java.util.Map.entry("horizon_cut", 14.0), java.util.Map.entry("sealed_court", 9.0), java.util.Map.entry("clear_rain", 9.0), java.util.Map.entry("ink_doubles", 9.0), java.util.Map.entry("water_lash", 5.0), 
 		java.util.Map.entry("steel_fan", 6.0), java.util.Map.entry("mirror_palm", 7.0), java.util.Map.entry("life_thread", 9.0), java.util.Map.entry("stone_cohort", 24.0), java.util.Map.entry("first_dawn", 14.0), java.util.Map.entry("sky_whale", 12.0));
 	/** Sorts brefs : leurs propres instants. */
 	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("stone_cohort", new int[] {12, 24, 44, 70}, "first_dawn", new int[] {10, 30, 60, 120}, "sky_whale", new int[] {2, 8, 18, 36, 74}, "water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {1, 3, 5, 12},
 		"wind_crescent", new int[] {4, 11, 21, 30}, "snare_rune", new int[] {10, 21, 25, 29, 42},
 		"afterimage", new int[] {2, 4, 6, 12, 18}, "mirror_palm", new int[] {2, 4, 5, 6, 8, 14}, "frost_mines", new int[] {5, 11, 18, 24, 27, 29, 40});
 	/** La suite (une table ne prend que dix entrées). */
-	private static final java.util.Map<String, int[]> MORE = java.util.Map.of("zenith_column", new int[] {12, 21, 24, 60, 120, 176, 196, 214}, "horizon_cut", new int[] {23, 26, 29, 32, 36, 42},
+	private static final java.util.Map<String, int[]> MORE = java.util.Map.of("zenith_column", new int[] {12, 21, 24, 60, 120, 176, 196, 214}, "horizon_cut", new int[] {10, 13, 16, 19, 23, 30},
+		"ink_doubles", new int[] {6, 11, 16, 26, 40, 60}, "clear_rain", new int[] {5, 20, 60, 120, 164, 185}, "twin_gates", new int[] {4, 9, 14, 24, 40, 60},
 		"sealed_court", new int[] {5, 14, 50, 130, 235, 262, 266, 272, 284});
 	private static final double TARGET_Z = 26.5;
 	/** Instants des captures, en ticks après le départ du sort. */
@@ -557,7 +558,7 @@ final class SpellLab {
 	}
 
 	private static int hold(Spell spell) {
-		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : spell.id().getPath().equals("sky_whale") ? 66 : 40;
+		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : spell.id().getPath().equals("rune_mill") ? 60 : List.of("ink_doubles", "twin_gates").contains(spell.id().getPath()) ? 2 : spell.id().getPath().equals("sky_whale") ? 66 : 40;
 	}
 
 	// ------------------------------------------------------------------ les sorts

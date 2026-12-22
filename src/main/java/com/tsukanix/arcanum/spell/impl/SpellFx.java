@@ -171,6 +171,21 @@ final class SpellFx {
 		}
 	}
 
+	/** Change la vitesse de marche ({@code -0.4} : 40 % de moins) ; 0 la rend. {@code name} : un par sort. À défaire dans onEnd. */
+	static void speed(LivingEntity e, String name, double part) {
+		var a = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		if (a == null) {
+			return;
+		}
+		Identifier id = com.tsukanix.arcanum.Arcanum.id("speed_" + name);
+		if (part == 0) {
+			a.removeModifier(id);
+		} else {
+			a.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, part,
+				net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
+	}
+
 	/** Pousse une entité. Pour un joueur, envoie aussi sa nouvelle vitesse à son client. */
 	static void push(Entity e, Vec3 force) {
 		e.push(force.x, force.y, force.z);

@@ -57,7 +57,7 @@ public class SpellMusicGameTests {
 			String subtitle = entry.has("subtitle") ? entry.get("subtitle").getAsString() : "";
 			helper.assertTrue(!subtitle.startsWith("subtitles.arcanum") || french.has(subtitle), "Sous-titre manquant : " + subtitle);
 		}
-		for (String spell : List.of("afterimage.dash", "mirror_palm.gong", "life_thread.bell", "frost_mines.burst")) {
+		for (String spell : List.of("afterimage.dash", "mirror_palm.gong", "life_thread.bell", "frost_mines.burst", "rune_mill.shot", "ink_doubles.hit", "clear_rain.rain", "twin_gates.pass")) {
 			helper.assertTrue(sounds.has(spell), "Sort muet : " + spell);
 		}
 		helper.succeed();

@@ -537,5 +537,69 @@
   "music.sealed_court.end": {
     "subtitle": "subtitles.arcanum.music.sealed_court",
     "sounds": [{ "name": "arcanum:music/sealed_court_end", "stream": true }]
+  },
+  "rune_mill.spin": {
+    "subtitle": "subtitles.arcanum.rune_mill.spin",
+    "sounds": ["arcanum:rune_mill/spin"]
+  },
+  "rune_mill.shot": {
+    "subtitle": "subtitles.arcanum.rune_mill.shot",
+    "sounds": ["arcanum:rune_mill/shot"]
+  },
+  "rune_mill.steam": {
+    "subtitle": "subtitles.arcanum.rune_mill.steam",
+    "sounds": ["arcanum:rune_mill/steam"]
+  },
+  "rune_mill.stop": {
+    "subtitle": "subtitles.arcanum.rune_mill.stop",
+    "sounds": ["arcanum:rune_mill/stop"]
+  },
+  "ink_doubles.drop": {
+    "subtitle": "subtitles.arcanum.ink_doubles.drop",
+    "sounds": ["arcanum:ink_doubles/drop"]
+  },
+  "ink_doubles.hit": {
+    "subtitle": "subtitles.arcanum.ink_doubles.hit",
+    "sounds": ["arcanum:ink_doubles/hit"]
+  },
+  "ink_doubles.burst": {
+    "subtitle": "subtitles.arcanum.ink_doubles.burst",
+    "sounds": ["arcanum:ink_doubles/burst"]
+  },
+  "ink_doubles.swap": {
+    "subtitle": "subtitles.arcanum.ink_doubles.swap",
+    "sounds": ["arcanum:ink_doubles/swap"]
+  },
+  "clear_rain.gather": {
+    "subtitle": "subtitles.arcanum.clear_rain.gather",
+    "sounds": ["arcanum:clear_rain/gather"]
+  },
+  "clear_rain.thunder": {
+    "subtitle": "subtitles.arcanum.clear_rain.thunder",
+    "sounds": ["arcanum:clear_rain/thunder"]
+  },
+  "clear_rain.rain": {
+    "subtitle": "subtitles.arcanum.clear_rain.rain",
+    "sounds": ["arcanum:clear_rain/rain"]
+  },
+  "clear_rain.harp": {
+    "subtitle": "subtitles.arcanum.clear_rain.harp",
+    "sounds": ["arcanum:clear_rain/harp"]
+  },
+  "twin_gates.first": {
+    "subtitle": "subtitles.arcanum.twin_gates.first",
+    "sounds": ["arcanum:twin_gates/first"]
+  },
+  "twin_gates.second": {
+    "subtitle": "subtitles.arcanum.twin_gates.second",
+    "sounds": ["arcanum:twin_gates/second"]
+  },
+  "twin_gates.pass": {
+    "subtitle": "subtitles.arcanum.twin_gates.pass",
+    "sounds": ["arcanum:twin_gates/pass"]
+  },
+  "twin_gates.close": {
+    "subtitle": "subtitles.arcanum.twin_gates.close",
+    "sounds": ["arcanum:twin_gates/close"]
   }
 }
