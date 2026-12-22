@@ -51,8 +51,8 @@
 
 ### Les 30 nouveaux sorts
 Fiches : `docs/FICHES-SORTS.md`.
-- [ ] Tier 1 (8) : 5 / 8 (Grappin runique, Éventail d'acier, Fouet d'eau, Croissant de vent, Rune-piège)
-- [ ] Tier 2 (6) : 1 / 6 (Mur levé)
+- [x] Tier 1 (8) : 8 / 8
+- [ ] Tier 2 (6) : 2 / 6 (Mur levé, Mines de givre)
 - [ ] Tier 3 (9) : 1 / 9 (Mascaret)
 - [ ] Tier 4 (7) : 1 / 7 (Orgue des tempêtes)
 
@@ -61,7 +61,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 |---|---|---|
 | Colisée | déjà là | [x] |
 | Citadelle assiégée | [x] | [x] |
-| Îles célestes brisées | [ ] | [ ] |
+| Îles célestes brisées | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Forge du volcan | [x] | [x] |
 | Cathédrale engloutie | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Forêt des arbres-mondes | [ ] décor en cours | [ ] codé et testé, décor en cours |
@@ -73,7 +73,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 
 ### Les musiques de tier 4 (14)
 - [x] Soleil volé, Lune volée, But cosmique (déjà là)
-- [ ] À vérifier : Singularité, Foreuse titan
+- [x] Singularité, Foreuse titan (fichiers présents, jamais écoutés)
 - [ ] Annihilation, Colosse spectral
 - [ ] Les 7 nouveaux
 
@@ -84,7 +84,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 
 ### La progression et l'histoire
 - [ ] Grimoire, succès, mana qui augmente, quatre armures de mage, améliorations de bâton : faits. Reste : recettes pour tout
-- [ ] Histoire (`docs/HISTOIRE.md`) : les douze livres sont dans le jeu, 5 lieux sur 11 ; restent les personnages et Hautaccord
+- [ ] Histoire (`docs/HISTOIRE.md`) : les douze livres sont dans le jeu, 6 lieux sur 11 ; restent les personnages et Hautaccord
 - [ ] Partie complète sans commande
 
 ## Étape 4 : finition
@@ -111,6 +111,10 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | Améliorations de bâton sur la table : 3 éclats de serment + bloc de lapis (un lancement) ou horloge (recharge -10 %), deux au plus | Donne une suite après les raids ; sans effet en JcJ |
 | 2026-12-22 | Cœur-racine : la prison d'écorce cloue 2 s au lieu de demander à un allié de la casser | Jouable seul |
 | 2026-12-22 | Cathédrale : l'eau se sert de la même marée que la lave (`ArenaTide`, `ArenaPlan.tideFluid`) | Un seul système à garder juste |
+
+| 2026-12-22 | Îles célestes : une île « tombée » est de l'air pour la réparation (`ArenaFalls`, `ArenaPlan.piece`) ; le dos du Léviathan est un morceau caché de la carte, montré en phase 3 | Aucun bloc à gérer à la main ; tout revient tout seul |
+| 2026-12-22 | Courants d'air (`ArenaPlan.winds`, `ArenaWinds`) : marcher dessus porte jusqu'à l'autre île, s'accroupir fait lâcher | Sert au raid et au JcJ |
+| 2026-12-22 | En JcJ sur cette carte, tomber dans le vide tue (`abyss`) ; en raid, 30 % de vie en moins et retour | Demandé : « chute mortelle » |
 
 ## Écrire un raid
 
@@ -156,3 +160,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Quatre nouveaux sorts fusionnés, raid de la Citadelle filmé et regardé ; version `0.2.0-pvp.6` | 165 verts, 2 min 14 | sorts : 1,0 à 1,9 ms par tick en moyenne, pire 19,7 ms |
 | 2026-12-22 | Cour de la Citadelle dégagée pour le boss ; test de contrôle isolé (il échouait parfois). Pause à 89 % de la limite de 5 h, reprise à 07 h 22 | 165 verts, trois fois de suite | |
 | 2026-12-22 | 4 sorts de tier 1, carte et raid de la Forge, raids du Cœur-racine et de la Chantre (décor provisoire), 3 armures, améliorations de bâton, bouton des musiques | 188 verts, 4 min 16 (avec le laboratoire à côté) | sorts : 31 particules par tick au plus, 2,5 ms au pire ; pas mesuré : temps par tick pendant une montée de lave |
+| 2026-12-22 | 4 sorts (Rémanence, Paume-miroir, Fil de vie, Mines de givre), raid du Léviathan (terrain provisoire) | 203 verts avant le Léviathan | sorts : moins de 2 ms par tick en moyenne, pire 9,4 ms |
