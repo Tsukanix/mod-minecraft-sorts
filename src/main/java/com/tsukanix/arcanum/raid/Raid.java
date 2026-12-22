@@ -69,6 +69,7 @@ public final class Raid {
 
 	/** Le boss qui écoute les sorts lancés, ou null. */
 	public java.util.function.@Nullable BiConsumer<ServerPlayer, com.tsukanix.arcanum.spell.Spell> listener;
+	private boolean skip;
 
 	/** Qui a déjà posé son bâton avec le Casque fendu pendant ce raid. */
 	public final java.util.Set<UUID> rested = new java.util.HashSet<>();
@@ -216,6 +217,11 @@ public final class Raid {
 
 	public RaidStage stage() {
 		return stages.get(Math.min(index, stages.size() - 1));
+	}
+
+	/** Passe l'étape en cours, pour l'essayer ou aider une équipe bloquée ; le boss, lui, se bat toujours. */
+	public boolean skip() {
+		return skip = fighting() && index < stages.size() - 1;
 	}
 
 	/** Une étape est en cours (pas une pause). */
@@ -545,7 +551,8 @@ public final class Raid {
 			stage.ticks++;
 			if (standing().isEmpty()) {
 				wipe(stage);
-			} else if (stage.tick()) {
+			} else if (stage.tick() || skip) {
+				skip = false;
 				clear(stage);
 				tries = 0;
 				index++;

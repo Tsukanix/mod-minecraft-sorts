@@ -1181,5 +1181,7 @@
   "entity.arcanum.falcon_shell": "Obus-faucon",
   "entity.arcanum.copper_bee": "Insecte de cuivre",
   "entity.arcanum.wind_road": "Route des vents",
-  "entity.arcanum.heartwood_tree": "Arbre-cœur"
+  "entity.arcanum.heartwood_tree": "Arbre-cœur",
+  "command.arcanum.raid.skip": "Étape passée.",
+  "command.arcanum.raid.cannot_skip": "Rien à passer : le boss se bat toujours."
 }

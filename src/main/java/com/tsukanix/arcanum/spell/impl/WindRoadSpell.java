@@ -107,8 +107,23 @@ public class WindRoadSpell extends Spell {
 
 	// ---------- Tracé ----------
 
+	/** Hauteur du ruban au-dessus du sol. */
+	private static final double ABOVE = 0.14;
+
 	private static Vec3 heading(ServerPlayer p) {
 		return Vec3.directionFromRotation(Math.clamp(p.getXRot(), -50F, 50F), p.getYRot()); // trop raide, on n'y tiendrait pas
+	}
+
+	/** Le tronçon qui part de là ne s'enfonce pas : s'il rencontre le sol, il s'y pose et court dessus. */
+	private static Vec3 over(ServerLevel level, ServerPlayer p, Vec3 head, Vec3 dir) {
+		Vec3 flat = dir.multiply(1, 0, 1).normalize();
+		Vec3 end = head.add(dir.scale(STEP));
+		HitResult ground = level.clip(new ClipContext(new Vec3(end.x, head.y + 0.6, end.z), new Vec3(end.x, end.y - ABOVE, end.z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+		if (dir.y >= 0 || ground.getType() == HitResult.Type.MISS) {
+			return dir;
+		}
+		double drop = Math.clamp(ground.getLocation().y + ABOVE - head.y, dir.y * STEP, 0);
+		return flat.scale(Math.sqrt(STEP * STEP - drop * drop)).add(0, drop, 0).scale(1 / STEP);
 	}
 
 	@Override
@@ -116,8 +131,8 @@ public class WindRoadSpell extends Spell {
 		State s = new State();
 		ctx.setState(s);
 		ServerPlayer p = ctx.caster();
+		s.head = p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(0.6)).add(0, ABOVE, 0);
 		s.dir = heading(p);
-		s.head = p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(0.6)).add(0, 0.05, 0);
 		ROADS.add(ctx);
 		SpellFx.ownSound(ctx.level(), s.head, "wind_road.blow", 1.3F, 1F);
 		begin(ctx, s);
@@ -126,6 +141,7 @@ public class WindRoadSpell extends Spell {
 	private static void begin(SpellContext ctx, State s) {
 		Piece q = new Piece();
 		q.from = s.head;
+		s.dir = over(ctx.level(), ctx.caster(), s.head, s.dir);
 		q.dir = s.dir;
 		q.model = ctx.fx().model("wind_road", s.head, pose(q, 0.05), 0xFFFFFF, 5F);
 		if (q.model != null) {
@@ -173,6 +189,7 @@ public class WindRoadSpell extends Spell {
 		}
 		s.dir = FalconShellSpell.toward(s.dir, heading(p), TURN);
 		if (q.length == 0) {
+			s.dir = over(level, p, s.head, s.dir);
 			q.dir = s.dir;
 		}
 		double step = Math.min(DRAW, STEP - q.length);

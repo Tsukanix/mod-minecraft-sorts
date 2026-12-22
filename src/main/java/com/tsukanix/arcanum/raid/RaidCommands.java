@@ -41,6 +41,14 @@ public final class RaidCommands {
 				c.getSource().sendSuccess(() -> Component.translatable("command.arcanum.raid.stop"), true);
 				return 1;
 			}))
+			.then(Commands.literal("skip").requires(HOST).executes(c -> {
+				Raid raid = Raids.any();
+				if (raid == null || !raid.skip()) {
+					return fail(c.getSource(), "command.arcanum.raid.cannot_skip");
+				}
+				c.getSource().sendSuccess(() -> Component.translatable("command.arcanum.raid.skip"), true);
+				return 1;
+			}))
 			.then(Commands.literal("join").executes(c -> join(c.getSource())))
 			.then(Commands.literal("leave").executes(c -> Raids.leave(c.getSource().getPlayerOrException()) ? 1 : fail(c.getSource(), "command.arcanum.raid.not_in")));
 	}

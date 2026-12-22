@@ -421,7 +421,7 @@ def road():
             a = np.maximum(a, (.95 - .08 * i) * np.exp(-((x - c) / .022) ** 2))
         dash = .5 + .5 * np.sin(math.tau * (2 * (y - t) + x * 3))
         edge = np.exp(-((np.minimum(x, 1 - x) - .045) / .025) ** 2)
-        body = .30 * np.clip(np.minimum(x, 1 - x) * 16, 0, 1) * (.65 + .35 * dash)
+        body = .46 * np.clip(np.minimum(x, 1 - x) * 16, 0, 1) * (.65 + .35 * dash)
         al = np.clip(body + .85 * a + edge, 0, .95)
         col = ramp(np.clip(a + .25 * dash, 0, 1), 0xA8E6DC, 0xCFF7EE, 0xFFFFFF)
         col = col * (1 - edge[..., None]) + ramp(np.clip(edge, 0, 1), 0x9FD6E6, 0xF2FCFF) * edge[..., None]

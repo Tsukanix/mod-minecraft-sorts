@@ -1181,5 +1181,7 @@
   "entity.arcanum.falcon_shell": "Falcon Shell",
   "entity.arcanum.copper_bee": "Copper Insect",
   "entity.arcanum.wind_road": "Wind Road",
-  "entity.arcanum.heartwood_tree": "Heartwood Tree"
+  "entity.arcanum.heartwood_tree": "Heartwood Tree",
+  "command.arcanum.raid.skip": "Stage skipped.",
+  "command.arcanum.raid.cannot_skip": "Nothing to skip: the boss must always be fought."
 }

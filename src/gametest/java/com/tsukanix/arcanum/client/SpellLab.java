@@ -425,17 +425,62 @@ final class SpellLab {
 		watch("boss");
 		ticks(4);
 		shot("raid_" + id + "_boss_arrive");
+		moves(id, true);
+		shot("raid_" + id + "_fin");
+		server(s -> com.tsukanix.arcanum.raid.Raids.stop(s));
+		BlastLab.dimension = "minecraft:overworld";
+	}
+
+	/** Toutes les étapes d'un raid avant son boss, l'une après l'autre : quatre vues chacune, et les gestes d'un gardien s'il y en a un. */
+	static void stages(String id) throws Exception {
+		hud(true);
+		server(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			return null;
+		});
+		BlastLab.say("arcanum raid start " + id);
+		BlastLab.say("effect give @s minecraft:resistance infinite 3 true");
+		await(() -> server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)) != null), 180);
+		BlastLab.dimension = "arcanum:" + id + "_raid";
+		for (int stage = 0; stage < 8; stage++) {
+			await(() -> server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)).fighting()), 60);
+			for (int i = 0; i < 4; i++) {
+				ticks(i == 0 ? 12 : 45);
+				watch(server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)).creatures().stream().anyMatch(c -> c.boss() && !c.isInvisible())) ? "boss" : "");
+				ticks(2);
+				shot("raid_" + id + "_etape" + stage + "_" + i);
+			}
+			moves(id + "_etape" + stage, false);
+			if (!server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)).skip())) {
+				break; // le boss
+			}
+			ticks(10);
+		}
+		server(s -> com.tsukanix.arcanum.raid.Raids.stop(s));
+		BlastLab.dimension = "minecraft:overworld";
+	}
+
+	/** Les gestes d'un boss, chacun filmé une fois. {@code finish} : on termine ses phases ; sinon on s'arrête quand il n'a plus rien de neuf. */
+	private static void moves(String id, boolean finish) throws Exception {
 		java.util.Set<String> seen = new java.util.HashSet<>();
 		int[] calm = {0};
+		String[] spells = {"ember", "rime", "gust", "thunder_lance"}; // l'Archiviste copie ce qu'on lui lance
 		for (int turn = 0; turn < 900 && seen.size() < 40; turn++) {
+			int now = turn;
 			String move = server(s -> {
 				var raid = com.tsukanix.arcanum.raid.Raids.of(player(s));
 				if (raid == null || raid.result() != null) {
 					return "fin";
 				}
-				player(s).setHealth(player(s).getMaxHealth());
-				var boss = raid.creatures().stream().filter(c -> c.boss() && !c.isDeadOrDying()).findFirst().orElse(null);
-				return boss == null ? "chute" : boss.brain().current();
+				ServerPlayer p = player(s);
+				p.setHealth(p.getMaxHealth());
+				var boss = raid.creatures().stream().filter(c -> c.boss() && !c.isDeadOrDying() && !c.isInvisible() && !c.model().equals("war_banner")).findFirst().orElse(null);
+				if (now % 25 == 5) {
+					SpellCaster.press(p, SpellRegistry.get(Arcanum.id(spells[now / 25 % spells.length])));
+				} else if (now % 25 == 8) {
+					SpellCaster.release(p, false);
+				}
+				return boss == null ? finish ? "chute" : "fin" : boss.brain().current();
 			});
 			if ("fin".equals(move)) {
 				break;
@@ -448,7 +493,27 @@ final class SpellLab {
 					shot("raid_" + id + "_" + move + "_" + i);
 				}
 			} else if (++calm[0] > 60) { // plus rien de nouveau dans cette phase : on la termine
+				if (!finish) {
+					break;
+				}
 				calm[0] = 0;
+				boolean glow = server(s -> { // le Général : marcher sur une lueur lui rend un souvenir
+					ServerPlayer p = player(s);
+					var general = com.tsukanix.arcanum.raid.Raids.of(p).creatures().stream().map(c -> c.brain()).filter(com.tsukanix.arcanum.raid.boss.GeneralBrain.class::isInstance).map(com.tsukanix.arcanum.raid.boss.GeneralBrain.class::cast).findFirst().orElse(null);
+					if (general == null || general.glows().isEmpty()) {
+						return false;
+					}
+					Vec3 at = general.glows().getFirst();
+					p.teleportTo(p.level(), at.x, at.y, at.z, Set.of(), 0, 0, true);
+					return true;
+				});
+				if (glow) {
+					for (int i = 0; i < 4; i++) {
+						ticks(4);
+						watch("boss");
+						shot("raid_" + id + "_souvenir" + turn + "_" + i);
+					}
+				}
 				server(s -> {
 					ServerPlayer p = player(s);
 					for (var c : java.util.List.copyOf(com.tsukanix.arcanum.raid.Raids.of(p).creatures())) {
@@ -461,9 +526,6 @@ final class SpellLab {
 			}
 			ticks(4);
 		}
-		shot("raid_" + id + "_fin");
-		server(s -> com.tsukanix.arcanum.raid.Raids.stop(s));
-		BlastLab.dimension = "minecraft:overworld";
 	}
 
 	/** Regarde la créature la plus proche, à une dizaine de blocs. */

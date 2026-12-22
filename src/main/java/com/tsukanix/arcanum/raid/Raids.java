@@ -148,6 +148,11 @@ public final class Raids {
 		return true;
 	}
 
+	/** Un raid en cours (il n'y en a qu'un hors des tests), ou null. */
+	static @Nullable Raid any() {
+		return RUNNING.isEmpty() ? null : RUNNING.getFirst();
+	}
+
 	/** Le raid où joue ce joueur, ou null. */
 	public static @Nullable Raid of(@Nullable Entity e) {
 		if (e instanceof ServerPlayer p) {

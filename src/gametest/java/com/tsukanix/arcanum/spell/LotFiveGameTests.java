@@ -422,6 +422,32 @@ public class LotFiveGameTests {
 
 	// ------------------------------------------------------------------ Route des vents
 
+	/** Regarder un peu vers le bas ne l'enterre pas : elle se pose et court sur le sol. */
+	@GameTest(maxTicks = 700, environment = "arcanum:lot5_19")
+	public void windRoadStaysAboveGround(GameTestHelper helper) {
+		Stage s = new Stage(helper, 80);
+		s.run(t -> {
+			if (t == 5) {
+				s.look(s.at(0.5, 0, 6));
+				s.press(Spells.WIND_ROAD);
+			}
+			if (t == 60) {
+				SpellContext ctx = cast(s);
+				int n = WindRoadSpell.pieces(ctx);
+				helper.assertTrue(n >= 15, "Tronçons : " + n);
+				for (int i = 0; i < n; i++) {
+					double y = WindRoadSpell.piece(ctx, i).getY() - s.caster.getY();
+					helper.assertTrue(y > -0.2 && y < 0.3, "Tronçon " + i + " à la hauteur " + y);
+				}
+				ctx.cancel();
+			}
+			if (t == 90) {
+				quiet(s);
+			}
+			return t == 95;
+		});
+	}
+
 	/** 64 blocs parcourus en une minute de moins : environ 58 ticks ; tronçon 10 rompu, les autres restent ; montée à 30°. */
 	@GameTest(maxTicks = 1600, environment = "arcanum:lot5_6")
 	public void windRoad(GameTestHelper helper) {
