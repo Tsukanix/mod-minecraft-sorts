@@ -421,7 +421,7 @@ final class SpellLab {
 			if (what.equals("boss") && c.model().equals("leviathan")) { // trop grand pour être vu de près
 				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 50).scale(19)).add(0, 4, 0);
 			} else if (what.equals("boss") && c.model().equals("thousand_eyed")) { // ses yeux tournent à 9 blocs de lui
-				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 25).scale(12));
+				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 25).scale(16));
 			} else if (what.equals("boss") && (d > 9 || d < 5)) {
 				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 35).scale(6.5));
 			}
