@@ -44,8 +44,8 @@ public final class ArenaMaps {
 		// Chaque raid a deux copies du décor : la sienne, et celle de l'équipe adverse pour la course.
 		for (ArenaMap map : List.copyOf(BY_ID.values())) {
 			if (!map.plan.spawns().isEmpty()) {
-				add(new ArenaMap(map.id + "_raid", map.id, map.plan, map.hour));
-				add(new ArenaMap(map.id + "_raid_2", map.id, map.plan, map.hour));
+				add(new ArenaMap(map.id + "_raid", map.id, map.plan.forRaid(), map.hour));
+				add(new ArenaMap(map.id + "_raid_2", map.id, map.plan.forRaid(), map.hour));
 			}
 		}
 	}

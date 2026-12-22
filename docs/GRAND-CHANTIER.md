@@ -69,7 +69,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 | Forêt des arbres-mondes | [x] | [x] |
 | Nécropole gelée | [x] | [x] |
 | Temple des sables | [x] | [x] |
-| Pont des titans | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : le garde-chaîne et le geôlier |
+| Pont des titans | [x] | [x] pas vus au labo : le garde-chaîne et le geôlier |
 | Bibliothèque infinie | [ ] décor à faire | [ ] codé et testé, décor à faire ; tout vu au labo |
 | Champ de bataille en ruine | [ ] décor à faire | [ ] codé et testé, décor à faire ; tout vu au labo, jusqu'à la vraie fin |
 
