@@ -15,11 +15,13 @@
 - [x] Branche `equipe-t/grand-chantier`, demande copiée dans `docs/`
 - [x] 120 tests verts au départ (22 décembre 2026)
 - [x] Plan écrit
-- [ ] Plan annoncé à Thom sur l'issue #51
+- [x] Plan annoncé à Thom sur l'issue #51
 
 ## Étape 1 : bases
 
 ### Mécaniques de combat (`combat/`, règles dans `docs/COMBAT.md`)
+> Codées et testées (9 tests), sauf la salle d'entraînement. Les cases restent vides tant que l'affichage, l'arrêt sur image
+> et les zones de danger n'ont pas été regardés dans le vrai jeu.
 - [ ] Chiffres séparés : monde, PVP, Raid
 - [ ] Impacts : son, réaction, recul, arrêt sur image, repère de coup
 - [ ] Éléments et réactions entre sorts
@@ -93,6 +95,11 @@ Fiches : `docs/FICHES-SORTS.md`.
 |---|---|---|
 | 2026-12-22 | Les règles de combat vivent dans un paquet neuf, `combat/`, appelé par `SpellContext.damage` | Tous les sorts, anciens et nouveaux, en profitent sans être réécrits |
 | 2026-12-22 | Les réactions et les combos restent sous les plafonds du Colisée (`ArenaDamage`) | Règle à garder |
+| 2026-12-22 | Garde et parade sur V, esquive sur C, bâton en main obligatoire | Touches libres, modifiables dans les options |
+| 2026-12-22 | Le boss du Colisée s'appelle « Champion sans couronne » | L'autre nom était trop proche d'un titre existant |
+| 2026-12-22 | En mode aventure, les coffres des sanctuaires ne donneront plus de sorts de tier 4 | Sinon les raids perdent leur récompense |
+| 2026-12-22 | En mode aventure, mana de départ 60, puis +10 à chacun des 4 premiers raids | La mana grandit avec l'histoire et finit à 100, comme aujourd'hui |
+| 2026-12-22 | Une petite table de recharge de début de partie sera ajoutée | L'actuelle coûte 4 étoiles du Nether, trop tard pour les sorts de tier 2 |
 
 ## En attente de Tsukanix
 _(rien pour l'instant)_
@@ -104,3 +111,5 @@ _(rien pour l'instant)_
 | Date | Fait | Tests | Mesures |
 |---|---|---|---|
 | 2026-12-22 | Plan écrit | 120 verts, 51 s | |
+| 2026-12-22 | Mécaniques de combat codées (pas encore vues en jeu) | 129 verts | |
+| 2026-12-22 | Fiches des 30 sorts, histoire, musiques d'Annihilation et du Colosse (pas encore écoutées) | voir la ligne suivante | |

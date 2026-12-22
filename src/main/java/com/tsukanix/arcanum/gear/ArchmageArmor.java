@@ -143,6 +143,9 @@ public final class ArchmageArmor {
 			};
 			motion = CycloneSpell.ejectVelocity(dir, 0, com.tsukanix.arcanum.arena.Colosseum.dodge(player, DODGE_DISTANCE));
 		}
+		if (move != 0) {
+			com.tsukanix.arcanum.combat.Defense.untouchable(player, 6); // esquive : un instant intouchable (docs/COMBAT.md)
+		}
 		player.setDeltaMovement(motion);
 		player.resetFallDistance();
 		player.needsSync = true;

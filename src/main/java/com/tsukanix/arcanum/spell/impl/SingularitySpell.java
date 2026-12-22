@@ -242,10 +242,11 @@ public class SingularitySpell extends Spell {
 	private static void pull(SpellContext ctx, ServerLevel level, ServerPlayer caster, Hole hole, Vec3 c, int ticks, float t,
 			float discRadius) {
 		boolean takeCaster = ticks >= CASTER_PULL_DELAY && caster.isAlive() && !caster.isSpectator() && !caster.getAbilities().flying;
-		hole.orbiters.removeIf(e -> !(e == caster ? takeCaster : ctx.canAffect(e)) || e.distanceToSqr(c) > PULL_RADIUS * PULL_RADIUS);
+		hole.orbiters.removeIf(e -> !(e == caster ? takeCaster : ctx.canAffect(e) && com.tsukanix.arcanum.combat.Control.hold(e, ctx)) || e.distanceToSqr(c) > PULL_RADIUS * PULL_RADIUS);
 		double orbitRadius = discRadius * 2.0 + 2.0;
 		for (Entity e : level.getEntities((Entity) null, new AABB(c, c).inflate(PULL_RADIUS),
 				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && (e == caster ? takeCaster : ctx.canAffect(e))
+						&& !(e != caster && e instanceof LivingEntity l && com.tsukanix.arcanum.combat.Control.immune(l))
 						&& !hole.orbiters.contains(e))) {
 			Vec3 to = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
 			double dist = to.length();

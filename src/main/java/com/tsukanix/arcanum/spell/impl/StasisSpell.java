@@ -126,7 +126,7 @@ public class StasisSpell extends Spell {
 		}
 		for (Frozen f : s.frozen) {
 			Entity e = f.entity();
-			if (!e.isAlive()) {
+			if (!e.isAlive() || e instanceof net.minecraft.world.entity.LivingEntity l && !com.tsukanix.arcanum.combat.Control.hold(l, ctx)) {
 				continue;
 			}
 			e.setDeltaMovement(Vec3.ZERO);
@@ -161,7 +161,8 @@ public class StasisSpell extends Spell {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 		for (Entity e : level.getEntities(caster, new AABB(caster.position(), caster.position()).inflate(FREEZE_RADIUS),
-				e -> ctx.canAffect(e) && e.distanceTo(caster) <= FREEZE_RADIUS)) {
+				e -> ctx.canAffect(e) && e.distanceTo(caster) <= FREEZE_RADIUS
+					&& !(e instanceof net.minecraft.world.entity.LivingEntity l && com.tsukanix.arcanum.combat.Control.immune(l)))) {
 			if (s.frozen.size() >= MAX_FROZEN) {
 				break;
 			}

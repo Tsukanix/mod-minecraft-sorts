@@ -5,6 +5,7 @@
 	"client": [
 		"CameraMixin",
 		"FirstPersonHandsMixin",
+		"LivingEntityRendererMixin",
 		"MouseHandlerMixin"
 	],
 	"injectors": {

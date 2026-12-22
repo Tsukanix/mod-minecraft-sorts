@@ -106,6 +106,9 @@ public class GustSpell extends Spell {
 				continue;
 			}
 			double falloff = 1.0 - 0.5 * (center.distanceTo(eye) / range);
+			if (e instanceof LivingEntity living) {
+				ctx.touch(living); // vent : ravive une brûlure
+			}
 			if (e instanceof Projectile) {
 				e.setDeltaMovement(look.scale(e.getDeltaMovement().length() + 0.5)); // renvoyé
 			} else if (e instanceof LivingEntity living) {

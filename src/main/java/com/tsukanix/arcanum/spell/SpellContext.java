@@ -85,6 +85,16 @@ public final class SpellContext {
 	 * Tous les sorts passent par ici : un seul réglage pour tout le mod. Vérifier {@link #canAffect} avant.
 	 */
 	public boolean damage(LivingEntity target, float base) {
+		// Combos, réactions et ouverture : docs/COMBAT.md.
+		return com.tsukanix.arcanum.combat.Combat.strike(this, target, scale -> deal(target, base * scale));
+	}
+
+	/** Le sort touche cette cible sans la blesser : il laisse la marque de son élément. Vérifier {@link #canAffect} avant. */
+	public void touch(LivingEntity target) {
+		com.tsukanix.arcanum.combat.Combat.touch(this, target);
+	}
+
+	private boolean deal(LivingEntity target, float base) {
 		if (com.tsukanix.arcanum.arena.Colosseum.decides(target)) {
 			return com.tsukanix.arcanum.arena.Colosseum.strike(arenaCast, caster, target, spell, base);
 		}
@@ -98,7 +108,8 @@ public final class SpellContext {
 	 */
 	public boolean blast(LivingEntity target, float base, float fraction, double distance, double radius) {
 		if (com.tsukanix.arcanum.arena.Colosseum.decides(target)) {
-			return com.tsukanix.arcanum.arena.Colosseum.blast(arenaCast, caster, target, spell, fraction, distance, radius);
+			return com.tsukanix.arcanum.combat.Combat.strike(this, target,
+				scale -> com.tsukanix.arcanum.arena.Colosseum.blast(arenaCast, caster, target, spell, fraction * scale, distance, radius));
 		}
 		return damage(target, base);
 	}

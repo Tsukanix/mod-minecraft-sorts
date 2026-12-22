@@ -127,6 +127,17 @@ public final class SpellCaster {
 		}
 	}
 
+	/** Coupe le sort encore tenu par ce joueur (combat : assez de coups reçus). Faux s'il n'y en a pas, ou s'il ne se coupe pas. */
+	public static boolean interrupt(ServerPlayer player) {
+		SpellContext ctx = ACTIVE.get(player.getUUID());
+		if (ctx == null || !ctx.held || !ctx.spell().interruptible()) {
+			return false;
+		}
+		ctx.held = false;
+		finish(ctx, EndReason.CANCELLED);
+		return true;
+	}
+
 	/** Ticks de cooldown restants pour ce sort (0 = prêt). */
 	public static long cooldownLeft(ServerPlayer player, Spell spell) {
 		Long end = COOLDOWNS.getOrDefault(player.getUUID(), Map.of()).get(spell.id());
@@ -195,6 +206,9 @@ public final class SpellCaster {
 				|| com.tsukanix.arcanum.arena.Colosseum.forbids(player, spell)) {
 			return false;
 		}
+		if (com.tsukanix.arcanum.combat.Combat.staggered(player)) {
+			return false; // interrompu ou garde brisée : un instant sans sort
+		}
 		if (com.tsukanix.arcanum.arena.ArenaLevel.ownSkyBusy(player, spell)) {
 			player.sendSystemMessage(com.tsukanix.arcanum.arena.ArenaLevel.skyMessage(), true);
 			return false;
@@ -230,6 +244,10 @@ public final class SpellCaster {
 		ctx.arenaCast = com.tsukanix.arcanum.arena.Colosseum.castStarted(player, spell);
 		ctx.holdCondition = holdCondition;
 		ACTIVE.put(player.getUUID(), ctx);
+		com.tsukanix.arcanum.combat.Defense.lower(player); // lancer un sort baisse la garde
+		if (payNow) {
+			com.tsukanix.arcanum.combat.Combat.launched(ctx);
+		}
 		ctx.openCastCircle();
 		try {
 			spell.onPress(ctx);
@@ -289,6 +307,7 @@ public final class SpellCaster {
 						return;
 					}
 					ctx.fired = true;
+					com.tsukanix.arcanum.combat.Combat.launched(ctx);
 					spell.onRelease(ctx);
 					endUnlessKeptAlive(ctx);
 				}
@@ -484,6 +503,7 @@ public final class SpellCaster {
 			return;
 		}
 		ctx.fired = true;
+		com.tsukanix.arcanum.combat.Combat.launched(ctx);
 		ctx.held = false;
 		ctx.spell().onRelease(ctx);
 		endUnlessKeptAlive(ctx);

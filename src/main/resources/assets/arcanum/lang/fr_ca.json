@@ -290,5 +290,22 @@
   "subtitles.arcanum.sunpiercer.scope": "Une lunette s'ouvre",
   "subtitles.arcanum.sunpiercer.reload": "Tir suivant prêt",
   "message.arcanum.pvp.ultimate": "⚠ %s lance %s !",
-  "message.arcanum.drill_clearance": "Pas de trajectoire de repli sûre. Mana remboursée."
+  "message.arcanum.drill_clearance": "Pas de trajectoire de repli sûre. Mana remboursée.",
+  "key.arcanum.guard": "Parade / garde (bâton)",
+  "key.arcanum.dodge": "Esquive (bâton)",
+  "combat.arcanum.reaction.overload": "SURCHARGE",
+  "combat.arcanum.reaction.shatter": "ÉCLAT",
+  "combat.arcanum.reaction.blaze": "BRASIER",
+  "combat.arcanum.reaction.execution": "EXÉCUTION",
+  "combat.arcanum.reaction.icebound": "PRIS DANS LA GLACE",
+  "combat.arcanum.interrupted": "INTERROMPU",
+  "combat.arcanum.cut": "SORT INTERROMPU",
+  "combat.arcanum.parry": "PARADE !",
+  "combat.arcanum.dodge": "ESQUIVE !",
+  "combat.arcanum.break": "GARDE BRISÉE",
+  "combat.arcanum.their_parry": "PARÉ",
+  "combat.arcanum.their_dodge": "ESQUIVÉ",
+  "combat.arcanum.their_break": "GARDE BRISÉE !",
+  "combat.arcanum.melee": "Coup",
+  "combat.arcanum.feed": "%s · %s  −%s"
 }

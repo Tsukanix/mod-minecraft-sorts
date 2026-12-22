@@ -49,6 +49,11 @@ public class ManaBulwarkSpell extends Spell {
 	}
 
 	@Override
+	public boolean interruptible() {
+		return false; // c'est une protection
+	}
+
+	@Override
 	public CastMode mode() {
 		return CastMode.CHANNEL;
 	}

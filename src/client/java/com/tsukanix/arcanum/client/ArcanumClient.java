@@ -19,5 +19,7 @@ public class ArcanumClient implements ClientModInitializer {
 		com.tsukanix.arcanum.client.fx.ScreenFxClient.init();
 		com.tsukanix.arcanum.client.fx.blast.BlastRenderer.init(); // champignon du Soleil volé
 		com.tsukanix.arcanum.client.screen.SpellSelectScreen.register();
+		com.tsukanix.arcanum.client.combat.CombatHud.init(); // grand chantier : combat
+		com.tsukanix.arcanum.client.combat.DangerRenderer.init();
 	}
 }

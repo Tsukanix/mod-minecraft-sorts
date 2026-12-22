@@ -347,7 +347,7 @@ public class CycloneSpell extends Spell {
 			t.pos.z + PULL_RADIUS);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, zone, e -> ctx.canAffect(e)
 				&& !t.captives.containsKey(e.getUUID()) && !t.released.containsKey(e.getUUID())
-				&& !ThunderDragonSpell.escaping(e))) {
+				&& !ThunderDragonSpell.escaping(e) && !com.tsukanix.arcanum.combat.Control.immune(e))) {
 			double dx = e.getX() - t.pos.x;
 			double dz = e.getZ() - t.pos.z;
 			double dist = Math.sqrt(dx * dx + dz * dz);
@@ -376,7 +376,8 @@ public class CycloneSpell extends Spell {
 		for (Iterator<Captive> it = t.captives.values().iterator(); it.hasNext();) {
 			Captive c = it.next();
 			LivingEntity e = c.entity;
-			if (!e.isAlive() || e.isRemoved() || e.level() != level || !ctx.canAffect(e) || ThunderDragonSpell.escaping(e)) {
+			if (!e.isAlive() || e.isRemoved() || e.level() != level || !ctx.canAffect(e) || ThunderDragonSpell.escaping(e)
+					|| !com.tsukanix.arcanum.combat.Control.hold(e, ctx)) {
 				it.remove();
 				continue;
 			}

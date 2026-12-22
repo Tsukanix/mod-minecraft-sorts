@@ -423,6 +423,7 @@ public final class ArenaMatch {
 				f.shieldUntil = ticks + ArenaRules.SHIELD_TICKS;
 				p.setGameMode(GameType.SURVIVAL);
 				f.spells.respawned();
+				com.tsukanix.arcanum.combat.Combat.reset(p);
 				sendCooldowns(p, f);
 				place(p);
 			} else {

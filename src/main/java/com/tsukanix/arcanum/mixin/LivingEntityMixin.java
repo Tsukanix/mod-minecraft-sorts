@@ -39,6 +39,8 @@ public abstract class LivingEntityMixin {
 	 */
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float arcanum$moonFury(float damage, ServerLevel level, DamageSource source) {
+		// Combat : parade, garde, esquive (docs/COMBAT.md). D'abord : un coup arrêté ne coûte rien au Rempart de mana.
+		damage = com.tsukanix.arcanum.combat.Defense.incoming((LivingEntity) (Object) this, source, damage);
 		if (source.getEntity() instanceof LivingEntity attacker && attacker != (Object) this && attacker.hasEffect(ArcanumEffects.MOON_STRIDE)) {
 			damage *= com.tsukanix.arcanum.arena.Colosseum.moonStride(attacker, (LivingEntity) (Object) this, 2F);
 		}
@@ -56,6 +58,10 @@ public abstract class LivingEntityMixin {
 
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
 	private void arcanum$ward(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
+		if (com.tsukanix.arcanum.combat.Defense.takeStopped()) {
+			cir.setReturnValue(false);
+			return;
+		}
 		// Vague 13 : armure d'archimage complète = pas de dégâts de chute (saut et esquive de 50 blocs).
 		if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && com.tsukanix.arcanum.gear.ArchmageArmor.wearsFullSet((LivingEntity) (Object) this)) {
 			cir.setReturnValue(false);

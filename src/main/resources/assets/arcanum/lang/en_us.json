@@ -290,5 +290,22 @@
   "subtitles.arcanum.sunpiercer.scope": "Scope opens",
   "subtitles.arcanum.sunpiercer.reload": "Next shot ready",
   "message.arcanum.pvp.ultimate": "⚠ %s is casting %s!",
-  "message.arcanum.drill_clearance": "No safe escape route. Mana refunded."
+  "message.arcanum.drill_clearance": "No safe escape route. Mana refunded.",
+  "key.arcanum.guard": "Parry / guard (staff)",
+  "key.arcanum.dodge": "Dodge (staff)",
+  "combat.arcanum.reaction.overload": "OVERLOAD",
+  "combat.arcanum.reaction.shatter": "SHATTER",
+  "combat.arcanum.reaction.blaze": "BLAZE",
+  "combat.arcanum.reaction.execution": "EXECUTION",
+  "combat.arcanum.reaction.icebound": "ICEBOUND",
+  "combat.arcanum.interrupted": "INTERRUPTED",
+  "combat.arcanum.cut": "SPELL INTERRUPTED",
+  "combat.arcanum.parry": "PARRY!",
+  "combat.arcanum.dodge": "DODGE!",
+  "combat.arcanum.break": "GUARD BROKEN",
+  "combat.arcanum.their_parry": "PARRIED",
+  "combat.arcanum.their_dodge": "DODGED",
+  "combat.arcanum.their_break": "GUARD BROKEN!",
+  "combat.arcanum.melee": "Hit",
+  "combat.arcanum.feed": "%s · %s  −%s"
 }

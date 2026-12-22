@@ -94,6 +94,16 @@ public abstract class Spell {
 		return SpellTiers.of(this) == 1;
 	}
 
+	/** Élément du sort pour les réactions (docs/COMBAT.md) ; null = celui de la table {@link com.tsukanix.arcanum.combat.Element}. */
+	public com.tsukanix.arcanum.combat.Element element() {
+		return null;
+	}
+
+	/** Des coups reçus pendant qu'il est tenu peuvent-ils couper ce sort ? Non pour une protection. */
+	public boolean interruptible() {
+		return true;
+	}
+
 	/** Le sort se termine, quelle qu'en soit la raison. Nettoyer ici (entités, effets temporaires). */
 	public void onEnd(SpellContext ctx, EndReason reason) {
 	}
