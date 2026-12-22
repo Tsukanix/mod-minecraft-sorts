@@ -154,6 +154,42 @@ final class SpellLab {
 	}
 
 	/** Une carte vue d'en haut, des bords, du sol et de chaque point d'apparition. */
+	/** Le lieu d'un raid tel que le monde l'a vraiment généré, le plus proche de l'apparition. */
+	static void site(String raid) throws Exception {
+		hud(false);
+		int[] at = server(s -> {
+			player(s).setGameMode(GameType.SPECTATOR);
+			var p = com.tsukanix.arcanum.world.RaidSite.nearest(s.overworld(), raid, new net.minecraft.core.BlockPos(0, 70, 0));
+			if (p == null) {
+				return null;
+			}
+			s.overworld().getChunk(p.getX() >> 4, p.getZ() >> 4);
+			return new int[] {p.getX(), p.getZ()};
+		});
+		if (at == null) {
+			throw new IllegalStateException("Aucun lieu pour " + raid);
+		}
+		com.tsukanix.arcanum.Arcanum.LOGGER.info("[labo] lieu {} : {} {}", raid, at[0], at[1]);
+		double x = (at[0] >> 4 << 4) + 8.5;
+		double z = (at[1] >> 4 << 4) + 8.5;
+		look(x, z - 40, 200, x, z, 100);
+		settle();
+		int y = server(s -> {
+			for (int h = 318; h > 50; h--) {
+				if (com.tsukanix.arcanum.world.RaidSeal.at(s.overworld().getBlockState(net.minecraft.core.BlockPos.containing(x, h, z))) != null) {
+					return h;
+				}
+			}
+			throw new IllegalStateException("Pas de sceau : " + s.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, (int) x, (int) z));
+		});
+		int n = 0;
+		for (double[] v : new double[][] {{0, 30, -38}, {34, 16, 20}, {-30, 8, -26}, {0, 2.5, -24}, {5, 1.7, 5}, {0, 1.7, 17}}) {
+			look(x + v[0], z + v[2], y + v[1], x, z, y + (n < 3 ? 3 : 1));
+			settle();
+			shot("lieu_" + raid + "_" + n++);
+		}
+	}
+
 	static void map(String id) throws Exception {
 		var map = com.tsukanix.arcanum.arena.ArenaMaps.byId(id);
 		hud(false);

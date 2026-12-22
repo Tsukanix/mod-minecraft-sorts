@@ -386,6 +386,7 @@ public final class Raid {
 		m.shieldUntil = ticks + 40;
 		if (by != null) {
 			members.get(by.getUUID()).saves++;
+			com.tsukanix.arcanum.progress.Feats.grant(by, "rescue");
 			tell(Component.translatable("message.arcanum.raid.raised", by.getScoreboardName(), m.name).withStyle(ChatFormatting.GREEN));
 		}
 		ParticleShapes.circle(level, ArcanumParticles.of(ArcanumParticles.GLOW, 0x9CF09C, 1.3F), p.position().add(0, 0.3, 0), new Vec3(0, 1, 0), 1.2, 24, 0);

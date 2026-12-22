@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 72026260,
+    "spacing": 40,
+    "separation": 16
+  },
+  "structures": [
+    {
+      "structure": "arcanum:raid_citadel",
+      "weight": 1
+    }
+  ]
+}

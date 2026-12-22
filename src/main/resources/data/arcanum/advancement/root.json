@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:staff"
+    },
+    "title": {
+      "translate": "advancement.arcanum.root"
+    },
+    "description": {
+      "translate": "advancement.arcanum.root.desc"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "show_toast": false,
+    "background": "minecraft:block/deepslate_tiles"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

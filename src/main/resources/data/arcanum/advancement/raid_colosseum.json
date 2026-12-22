@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:compass",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:garance_ribbon"
+    },
+    "title": {
+      "translate": "advancement.arcanum.raid_colosseum"
+    },
+    "description": {
+      "translate": "advancement.arcanum.raid_colosseum.desc"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

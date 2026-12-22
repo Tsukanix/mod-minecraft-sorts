@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "arcanum:block/raid_seal_open_top",
+    "side": "arcanum:block/raid_seal_open_side"
+  }
+}

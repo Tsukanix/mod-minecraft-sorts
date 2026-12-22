@@ -74,6 +74,8 @@ public final class Relics {
 
 	public static void registerItems() {
 		OATH_SHARD = item("oath_shard", false);
+		GuardianCompass.register();
+		Tomes.register();
 		RIBBON = relic("colosseum", "garance_ribbon");
 		KEYSTONE = relic("citadel", "vault_nail");
 	}
@@ -85,6 +87,8 @@ public final class Relics {
 	public static List<Item> items() {
 		List<Item> out = new java.util.ArrayList<>(BY_RAID.values());
 		out.addFirst(OATH_SHARD);
+		out.addFirst(GuardianCompass.ITEM);
+		out.addAll(0, Tomes.items());
 		return out;
 	}
 

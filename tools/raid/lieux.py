@@ -1,0 +1,27 @@
+"""Écrit la génération des lieux de raid : une structure, son placement et ses biomes par raid. À lancer depuis la racine du dépôt.
+
+Le dessin de chaque lieu est dans RaidSites.java. Ajouter un raid ici : une ligne.
+"""
+import json
+import pathlib
+
+DATA = pathlib.Path("src/main/resources/data/arcanum")
+# raid : (écart moyen entre deux lieux, écart minimal, en tronçons de 16 blocs ; biomes)
+SITES = {
+    "colosseum": (44, 18, ["plains", "sunflower_plains", "savanna", "meadow", "flower_forest", "forest", "birch_forest"]),
+    "citadel": (40, 16, ["windswept_hills", "windswept_gravelly_hills", "windswept_forest", "stony_peaks", "meadow", "cherry_grove", "grove", "snowy_slopes", "old_growth_spruce_taiga", "taiga"]),
+}
+
+
+def write(path, value):
+    f = DATA / path
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+for i, (raid, (spacing, separation, biomes)) in enumerate(SITES.items()):
+    write(f"tags/worldgen/biome/has_structure/raid_{raid}.json", {"values": ["minecraft:" + b for b in biomes]})
+    write(f"worldgen/structure/raid_{raid}.json", {"type": "arcanum:raid_site", "raid": raid, "biomes": f"#arcanum:has_structure/raid_{raid}",
+          "spawn_overrides": {}, "step": "surface_structures", "terrain_adaptation": "beard_thin"})
+    write(f"worldgen/structure_set/raid_{raid}.json", {"placement": {"type": "minecraft:random_spread", "salt": 72018341 + 7919 * i,
+          "spacing": spacing, "separation": separation}, "structures": [{"structure": f"arcanum:raid_{raid}", "weight": 1}]})

@@ -131,6 +131,7 @@ public final class Sanctuary {
 				slots.add(i);
 			}
 			int count = 1 + random.nextInt(4);
+			box.setItem(slots.remove(random.nextInt(slots.size())), new ItemStack(com.tsukanix.arcanum.progress.Tomes.tome(1 + random.nextInt(3)))); // histoire : livres 1 à 3
 			for (int i = 0; i < count; i++) {
 				int slot = slots.remove(random.nextInt(slots.size()));
 				box.setItem(slot, new ItemStack(pickStaff(random, com.tsukanix.arcanum.progress.Adventure.on(level.getServer()) ? ADVENTURE_WEIGHTS : TIER_WEIGHTS)));

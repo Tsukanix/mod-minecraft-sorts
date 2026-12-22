@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:tier_2",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:cyclone_staff"
+    },
+    "title": {
+      "translate": "advancement.arcanum.tier_3"
+    },
+    "description": {
+      "translate": "advancement.arcanum.tier_3.desc"
+    },
+    "frame": "task",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

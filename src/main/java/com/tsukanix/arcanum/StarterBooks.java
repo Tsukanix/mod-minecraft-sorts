@@ -18,12 +18,20 @@ public final class StarterBooks {
 	private StarterBooks() {
 	}
 
+	private static final String GUIDE_TAG = "arcanum.guide_given";
+
 	public static void init() {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> giveIfNeeded(handler.player));
 	}
 
 	private static void giveIfNeeded(ServerPlayer player) {
-		if (player.entityTags().contains(GIVEN_TAG) || com.tsukanix.arcanum.progress.Adventure.on(player.level().getServer())) {
+		if (player.entityTags().contains(GIVEN_TAG)) {
+			return;
+		}
+		if (com.tsukanix.arcanum.progress.Adventure.on(player.level().getServer())) {
+			if (player.addTag(GUIDE_TAG)) { // en aventure : seulement le grimoire, une fois
+				player.getInventory().add(new ItemStack(com.tsukanix.arcanum.progress.Tomes.GRIMOIRE));
+			}
 			return;
 		}
 		player.getInventory().add(new ItemStack(ModItems.STAFF));

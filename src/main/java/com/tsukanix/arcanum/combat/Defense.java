@@ -299,6 +299,7 @@ public final class Defense {
 		if (e instanceof ServerPlayer p) {
 			Mana.refund(p, PARRY_MANA);
 			com.tsukanix.arcanum.progress.Relics.parried(p);
+			com.tsukanix.arcanum.progress.Feats.grant(p, "parry");
 			sync(p, s);
 		}
 		tell(e, from, CombatHitPayload.PARRY, damage);

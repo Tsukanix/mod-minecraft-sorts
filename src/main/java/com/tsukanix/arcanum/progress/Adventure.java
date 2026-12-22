@@ -41,6 +41,7 @@ public final class Adventure {
 
 	public static void init() {
 		Progress.init();
+		Feats.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			ServerLevel world = server.overworld();
 			if (!world.hasAttached(DATA)) {

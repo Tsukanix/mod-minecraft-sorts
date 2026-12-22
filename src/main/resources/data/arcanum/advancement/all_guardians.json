@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:raid_citadel",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:oath_shard"
+    },
+    "title": {
+      "translate": "advancement.arcanum.all_guardians"
+    },
+    "description": {
+      "translate": "advancement.arcanum.all_guardians.desc"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

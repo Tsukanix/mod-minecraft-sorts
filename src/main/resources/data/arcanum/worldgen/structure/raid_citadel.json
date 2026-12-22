@@ -1,0 +1,8 @@
+{
+  "type": "arcanum:raid_site",
+  "raid": "citadel",
+  "biomes": "#arcanum:has_structure/raid_citadel",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

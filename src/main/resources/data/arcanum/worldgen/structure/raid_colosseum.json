@@ -1,0 +1,8 @@
+{
+  "type": "arcanum:raid_site",
+  "raid": "colosseum",
+  "biomes": "#arcanum:has_structure/raid_colosseum",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

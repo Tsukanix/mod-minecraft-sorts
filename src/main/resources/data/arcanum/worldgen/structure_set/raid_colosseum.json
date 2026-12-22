@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 72018341,
+    "spacing": 44,
+    "separation": 18
+  },
+  "structures": [
+    {
+      "structure": "arcanum:raid_colosseum",
+      "weight": 1
+    }
+  ]
+}

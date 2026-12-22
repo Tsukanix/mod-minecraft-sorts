@@ -35,7 +35,13 @@ final class RaidRewards {
 			item(p, new ItemStack(relic));
 		}
 		float mana = Adventure.maxMana(p);
-		if (Progress.won(p, def.id())) {
+		boolean first = Progress.won(p, def.id());
+		com.tsukanix.arcanum.progress.Feats.raid(p, def.id(), raid.options().difficulty().id());
+		if (first) {
+			var book = com.tsukanix.arcanum.progress.Tomes.ofRaid(def.id());
+			if (book != null) {
+				item(p, new ItemStack(book));
+			}
 			ModItems.spellStaffs().stream().filter(s -> s.spell().id().getPath().equals(def.ultimate())).findFirst().ifPresent(s -> item(p, new ItemStack(s)));
 			if (Adventure.maxMana(p) > mana) {
 				p.sendSystemMessage(Component.translatable("message.arcanum.raid.mana", Math.round(Adventure.maxMana(p))).withStyle(ChatFormatting.AQUA));

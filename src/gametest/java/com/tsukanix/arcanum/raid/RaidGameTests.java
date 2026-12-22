@@ -118,6 +118,43 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
+	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
+	public void seal(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Raids.stop(server);
+		var structures = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+		for (String id : Raids.ids()) {
+			helper.assertTrue(structures.containsKey(com.tsukanix.arcanum.Arcanum.id("raid_" + id)), "Pas de lieu en survie pour " + id);
+			var shape = com.tsukanix.arcanum.world.RaidSites.of(id);
+			int seals = 0;
+			for (int x = -shape.radius(); x <= shape.radius(); x++) {
+				for (int z = -shape.radius(); z <= shape.radius(); z++) {
+					for (int h = 0; h <= shape.height(); h++) {
+						var s = shape.at(x, h, z);
+						seals += s != null && id.equals(com.tsukanix.arcanum.world.RaidSeal.at(s)) ? 1 : 0;
+					}
+				}
+			}
+			helper.assertTrue(seals == 1, "Un seul sceau, le sien, dans le lieu de " + id + " : " + seals);
+		}
+		var pos = a.blockPosition().offset(2, 0, 0);
+		helper.getLevel().setBlockAndUpdate(pos, com.tsukanix.arcanum.world.RaidSites.of("colosseum").at(0, 1, 0));
+		for (var side : List.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.UP)) {
+			helper.getLevel().getBlockState(pos).useWithoutItem(helper.getLevel(), a, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), side, pos, false));
+		}
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> {
+				helper.assertTrue(Raids.of(a).options().difficulty() == RaidOptions.Difficulty.HEROIC, "La difficulté choisie sur le côté du sceau");
+				helper.getLevel().removeBlock(pos, false);
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** À terre au lieu de mourir, relevé par un allié ; tous à terre : l'étape recommence, puis le raid est perdu. */
 	@GameTest(maxTicks = 8000, environment = "arcanum:raid_2")
 	public void downAndLost(GameTestHelper helper) {
