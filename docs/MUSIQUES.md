@@ -1,7 +1,8 @@
 # Musiques de sorts : remplacer une piste
 
 Les pistes sont dans `src/main/resources/assets/arcanum/sounds/music/`. Pour en remplacer une, il suffit de
-mettre un fichier du **même nom** à la place, puis de reconstruire le mod. Aucun code à changer si la durée est respectée.
+mettre un fichier du **même nom** à la place, puis de reconstruire le mod. Sans reconstruire : un paquet de ressources avec
+`assets/arcanum/sounds/music/<nom>.ogg` remplace aussi la piste. Aucun code à changer si la durée est respectée.
 
 ## Format
 
@@ -33,6 +34,9 @@ Pour une autre durée, changer `COLOSSUS_RISE_TICKS` et `COLOSSUS_MARCH_TICKS` d
 Clés `subtitles.arcanum.music.<sort>` dans `assets/arcanum/lang/` (`fr_fr`, `fr_ca`, `en_us`).
 
 ## Couper les musiques
+
+Chaque joueur peut couper les musiques du mod (sorts et raids) chez lui : touche N, « Musiques du mod ». Le choix est gardé
+dans `config/arcanum-client.properties` (`music=false`).
 
 Dans `config/arcanum.properties` du serveur : `spellMusic=false` coupe toutes les musiques de sorts. Les réglages par
 sort (`stolenSun.music`, `titanDrill.music`, `singularity.music`, `cosmicGoal.music`) restent valables.

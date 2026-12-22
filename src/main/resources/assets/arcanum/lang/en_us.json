@@ -683,5 +683,6 @@
   "item.arcanum.staff.upgrades": "Upgrades: %s of %s (no effect in PvP)",
   "item.arcanum.oath_shard.use": "Recharge table, with 3 shards and a staff:",
   "item.arcanum.oath_shard.reserve": "+ lapis block: one more cast",
-  "item.arcanum.oath_shard.haste": "+ clock: 10% shorter cooldown"
+  "item.arcanum.oath_shard.haste": "+ clock: 10% shorter cooldown",
+  "screen.arcanum.menu.music": "Mod music"
 }

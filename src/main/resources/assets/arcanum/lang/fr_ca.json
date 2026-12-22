@@ -683,5 +683,6 @@
   "item.arcanum.staff.upgrades": "Améliorations : %s sur %s (sans effet en JcJ)",
   "item.arcanum.oath_shard.use": "Table de rechargement, avec 3 éclats et un bâton :",
   "item.arcanum.oath_shard.reserve": "+ bloc de lapis : un lancement de plus",
-  "item.arcanum.oath_shard.haste": "+ horloge : recharge 10 % plus courte"
+  "item.arcanum.oath_shard.haste": "+ horloge : recharge 10 % plus courte",
+  "screen.arcanum.menu.music": "Musiques du mod"
 }
