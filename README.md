@@ -1,6 +1,6 @@
 # Arcanum : mod de sorts pour Minecraft
 
-> **EN** : Arcanum is a Fabric mod for Minecraft Java 26.4 with 30 spells that you charge, cast, channel or steer,
+> **EN** : Arcanum is a Fabric mod for Minecraft Java 26.4.1 with 30 spells that you charge, cast, channel or steer,
 > and that reshape the world (craters, ice fields, cut mountains, black holes). Spells are cast with staves, split
 > into 4 tiers, and use mana. It also adds an archmage armor, a recharge table, spell sanctuaries, a Colosseum battle
 > mode and an optional "Medieval Realm" world with one huge city. Mechanics are inspired by the web game *Small Magic*;
@@ -65,17 +65,17 @@ musiques (`stolenSun.music`, `titanDrill.music`, `singularity.music`), saut de r
 ---
 
 ## Installer le mod pour jouer
-1. Installer [Fabric Loader 0.20.1](https://fabricmc.net/use/) pour Minecraft 26.4.
-2. Mettre dans `%APPDATA%\.minecraft\mods` : **Fabric API 0.169.4+26.4** et `arcanum-0.1.0.jar`
+1. Installer [Fabric Loader 0.20.1](https://fabricmc.net/use/) pour Minecraft 26.4.1.
+2. Mettre dans `%APPDATA%\.minecraft\mods` : **Fabric API 0.170.0+26.4.1** et `arcanum-0.1.0.jar`
    (compilé dans `build/libs/`).
 3. Lancer le profil Fabric. Remplacer le jar seulement **jeu fermé**.
 
 ## Versions
 | Élément | Version |
 |---|---|
-| Minecraft Java | 26.4 |
+| Minecraft Java | 26.4.1 |
 | Fabric Loader | 0.20.1 |
-| Fabric API | 0.169.4+26.4 |
+| Fabric API | 0.170.0+26.4.1 |
 | Java | 25 (Temurin conseillé) |
 | Gradle | fourni par `gradlew`, rien à installer |
 
