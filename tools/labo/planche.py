@@ -25,7 +25,7 @@ def main(source, dest, wanted):
     out.mkdir(parents=True, exist_ok=True)
     for spell, rows in shots.items():
         kept = [r for r in ROWS if r in rows]
-        columns = min(6, max(len(v) for v in rows.values()))
+        columns = min(9, max(len(v) for v in rows.values()))
         height = WIDTH * 9 // 16
         sheet = Image.new("RGB", (columns * WIDTH, len(kept) * height))
         draw = ImageDraw.Draw(sheet)

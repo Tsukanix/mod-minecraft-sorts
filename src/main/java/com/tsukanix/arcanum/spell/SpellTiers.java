@@ -25,18 +25,20 @@ public final class SpellTiers {
 		// Tier 1 : de base
 		Map.entry("ember", 1), Map.entry("rime", 1), Map.entry("gust", 1), Map.entry("bloom", 1),
 		Map.entry("scarlet_shot", 1), Map.entry("apogee", 1), Map.entry("plunge", 1), Map.entry("mana_bulwark", 1),
+		Map.entry("runic_grapple", 1),
 		// Tier 2 : avancé
 		Map.entry("starfall", 2), Map.entry("thunder_lance", 2), Map.entry("watchers", 2),
 		Map.entry("amass", 2), Map.entry("abyss_orb", 2), Map.entry("ward", 2),
+		Map.entry("raised_rampart", 2),
 		// Tier 3 : majeur
 		Map.entry("blade_dome", 3), Map.entry("rift", 3), Map.entry("stasis", 3), Map.entry("cyclone", 3),
 		Map.entry("void_maw", 3), Map.entry("golden_stream", 3), Map.entry("thunder_dragon", 3),
 		Map.entry("star_sigils", 3), // vague 14 : 100 étoiles à 200 blocs
-		Map.entry("sunpiercer", 3),
+		Map.entry("sunpiercer", 3), Map.entry("tidal_bore", 3),
 		// Tier 4 : ultime
 		Map.entry("singularity", 4), Map.entry("stolen_sun", 4), Map.entry("stolen_moon", 4), Map.entry("annihilation", 4),
 		Map.entry("spectral_colossus", 4), Map.entry("titan_drill", 4),
-		Map.entry("cosmic_goal", 4));
+		Map.entry("cosmic_goal", 4), Map.entry("tempest_organ", 4));
 
 	/** Lancements d'un bâton neuf, par tier (1 à 4). */
 	private static final int[] CHARGES = { 0, 20, 14, 8, 3 };

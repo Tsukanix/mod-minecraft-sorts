@@ -138,7 +138,11 @@ public final class BulkEdits {
 				chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
 				chunkKey = key;
 			}
-			return chunk == null ? Blocks.AIR.defaultBlockState() : chunk.getBlockState(pos);
+			BlockState state = chunk == null ? Blocks.AIR.defaultBlockState() : chunk.getBlockState(pos);
+			if (state.is(Blocks.BARRIER)) {
+				Ramparts.struck(level, pos, caster); // un sort de masse atteint un mur levé
+			}
+			return state;
 		}
 
 		/** Un sort peut-il changer ce bloc en masse ? */

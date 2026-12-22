@@ -45,7 +45,9 @@ public class SpellSmokeGameTests {
 		// Perce-soleil (équipe J)
 		"sunpiercer",
 		// Vague 16 (équipe T)
-		"cosmic_goal");
+		"cosmic_goal",
+		// Premier lot des nouveaux sorts (effets précis : LotOneGameTests)
+		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -75,6 +77,27 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX)
 	public void test(GameTestHelper helper) {
 		run(helper, "test", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void runicGrapple(GameTestHelper helper) {
+		run(helper, "runic_grapple", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void raisedRampart(GameTestHelper helper) {
+		run(helper, "raised_rampart", 2, 30);
+	}
+
+	// Lots à part : la vague et les éclairs iraient chez les voisins.
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot1_1")
+	public void tidalBore(GameTestHelper helper) {
+		run(helper, "tidal_bore", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot1_2")
+	public void tempestOrgan(GameTestHelper helper) {
+		run(helper, "tempest_organ", -1, 60);
 	}
 
 	@GameTest(maxTicks = MAX)

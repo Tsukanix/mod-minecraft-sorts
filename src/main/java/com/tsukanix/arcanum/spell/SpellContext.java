@@ -137,6 +137,16 @@ public final class SpellContext {
 		return controls;
 	}
 
+	/**
+	 * Le sort n'attend plus le clic : il continue seul jusqu'à {@link #end()} et ne se coupe plus (ex. Orgue des tempêtes à sa
+	 * première note, même si le joueur tient encore le clic).
+	 */
+	public void letGo() {
+		held = false;
+		keepAlive = true;
+		holdCondition = null;
+	}
+
 	/** Clic droit maintenu après le lancement (sort à contrôles) ? */
 	public boolean isUsing() {
 		return using;

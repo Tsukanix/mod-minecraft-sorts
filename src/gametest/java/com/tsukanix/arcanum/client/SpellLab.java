@@ -471,6 +471,7 @@ final class SpellLab {
 		}
 		enter();
 		ServerPlayer mage = server(SpellLab::mage);
+		inRhythm();
 		settle();
 		for (Spell spell : spells) {
 			for (String hour : new String[] {"jour", "nuit"}) {
@@ -495,6 +496,19 @@ final class SpellLab {
 			return Training.leave(player(s));
 		});
 		BlastLab.dimension = "minecraft:overworld";
+	}
+
+	/** Orgue des tempêtes : un clic gauche sur chaque note, pour voir les notes justes et l'accord final. */
+	private static void inRhythm() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+			for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+				var ctx = SpellCaster.active(p);
+				if (ctx != null && ctx.spell().id().getPath().equals("tempest_organ") && ctx.activeTicks() >= 40 && ctx.activeTicks() <= 136
+						&& (ctx.activeTicks() - 40) % 12 == 0) {
+					SpellCaster.secondary(p);
+				}
+			}
+		});
 	}
 
 	/** Un joueur sans client : il lance pendant que la caméra est ailleurs. */
@@ -555,9 +569,10 @@ final class SpellLab {
 		String name = String.format(Locale.ROOT, "sort_%s_%s_%s_", id, hour, view);
 		if (spell.mode() != CastMode.TAP) {
 			int hold = hold(spell);
-			ticks(hold / 2);
+			int first = id.equals("runic_grapple") ? 5 : hold / 2; // la chaîne en plein vol
+			ticks(first);
 			capture(name + "0", particles);
-			ticks(hold - hold / 2);
+			ticks(hold - first);
 			server(s -> {
 				// le ciel est visé pendant la prise ; la cible, au moment du lancer
 				ServerPlayer p = own ? player(s) : mage;
@@ -579,6 +594,16 @@ final class SpellLab {
 			ticks(at - last);
 			last = at;
 			capture(name + n++, particles);
+		}
+		if (id.equals("raised_rampart")) {
+			server(s -> {
+				SpellCaster.secondary(own ? player(s) : mage); // le mur part
+				return null;
+			});
+			for (int at : new int[] {4, 6, 5}) {
+				ticks(at);
+				capture(name + n++, particles);
+			}
 		}
 		for (int extra = 0; extra < 6 && server(s -> SpellCaster.isActive(own ? player(s) : mage)); extra++) {
 			ticks(30);

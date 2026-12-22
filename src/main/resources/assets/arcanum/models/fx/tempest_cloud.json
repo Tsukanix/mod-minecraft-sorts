@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/tempest_cloud","tempest_cloud":"arcanum:item/fx/tempest_cloud"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"faces":{"up":{"texture":"#tempest_cloud","tintindex":0,"uv":[0,0,16,16]},"down":{"texture":"#tempest_cloud","tintindex":0,"uv":[0,0,16,16]}},"light_emission":9,"shade":false}]}

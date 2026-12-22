@@ -35,7 +35,7 @@ public final class FxModel extends FxObject {
 	private static final int CLOSE_TICKS = 6;
 
 	private final Display.ItemDisplay display;
-	private final String model;
+	private String model;
 	private final Matrix4f pose = new Matrix4f();
 	private Vec3 pos;
 	private boolean posDirty;
@@ -45,10 +45,12 @@ public final class FxModel extends FxObject {
 	private int life = -1;
 	private int closing = -1;
 	private boolean everyTick;
+	private int color;
 
 	FxModel(ServerLevel level, FxScope scope, String model, Vec3 pos, Matrix4fc pose, int color, float viewRange) {
 		super(level, scope);
 		this.model = model;
+		this.color = color;
 		this.pos = pos;
 		this.pose.set(pose);
 		Display.ItemDisplay d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
@@ -76,7 +78,17 @@ public final class FxModel extends FxObject {
 
 	/** Nouvelle teinte (RGB), envoyée tout de suite (ex. boule de feu qui refroidit : blanc → orange → rouge → gris). */
 	public FxModel color(int rgb) {
+		color = rgb;
 		display.setItemStack(stack(model, rgb));
+		return this;
+	}
+
+	/** Change de modèle sur place, sans le recréer (ex. mur qui se fissure, tuyau qui s'allume). */
+	public FxModel swap(String other) {
+		if (!other.equals(model)) {
+			model = other;
+			display.setItemStack(stack(model, color));
+		}
 		return this;
 	}
 

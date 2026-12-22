@@ -51,10 +51,10 @@
 
 ### Les 30 nouveaux sorts
 Fiches : `docs/FICHES-SORTS.md`.
-- [ ] Tier 1 (8) : 0 / 8
-- [ ] Tier 2 (6) : 0 / 6
-- [ ] Tier 3 (9) : 0 / 9
-- [ ] Tier 4 (7) : 0 / 7
+- [ ] Tier 1 (8) : 1 / 8 (Grappin runique)
+- [ ] Tier 2 (6) : 1 / 6 (Mur levé)
+- [ ] Tier 3 (9) : 1 / 9 (Mascaret)
+- [ ] Tier 4 (7) : 1 / 7 (Orgue des tempêtes)
 
 ### Les cartes et leurs raids
 | Carte | Carte PVP | Raid et boss |

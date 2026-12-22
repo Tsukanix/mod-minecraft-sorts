@@ -63,6 +63,22 @@
     "subtitle": "subtitles.arcanum.music.spectral_colossus",
     "sounds": [{ "name": "arcanum:music/spectral_colossus_end", "stream": true }]
   },
+  "music.tempest_organ.rise": {
+    "subtitle": "subtitles.arcanum.music.tempest_organ",
+    "sounds": [{ "name": "arcanum:music/tempest_organ_rise", "stream": true }]
+  },
+  "music.tempest_organ.storm": {
+    "subtitle": "subtitles.arcanum.music.tempest_organ",
+    "sounds": [{ "name": "arcanum:music/tempest_organ_storm", "stream": true }]
+  },
+  "tempest_organ.note": {
+    "subtitle": "subtitles.arcanum.tempest_organ.note",
+    "sounds": ["arcanum:tempest_organ/note"]
+  },
+  "tempest_organ.strike": {
+    "subtitle": "subtitles.arcanum.tempest_organ.strike",
+    "sounds": ["arcanum:tempest_organ/strike"]
+  },
   "music.cosmic_goal.rise": {
     "subtitle": "subtitles.arcanum.music.cosmic_goal",
     "sounds": [{ "name": "arcanum:music/cosmic_goal_rise", "stream": true }]

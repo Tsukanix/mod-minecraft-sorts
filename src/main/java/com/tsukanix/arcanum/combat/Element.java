@@ -37,7 +37,9 @@ public enum Element {
 		Map.entry("star_sigils", STAR), Map.entry("sunpiercer", FIRE),
 		Map.entry("stolen_sun", FIRE), Map.entry("stolen_moon", FROST), Map.entry("annihilation", VOID),
 		Map.entry("singularity", VOID), Map.entry("spectral_colossus", STEEL), Map.entry("titan_drill", FORCE),
-		Map.entry("cosmic_goal", FORCE));
+		Map.entry("cosmic_goal", FORCE),
+		Map.entry("runic_grapple", STEEL), Map.entry("raised_rampart", FORCE), Map.entry("tidal_bore", WATER),
+		Map.entry("tempest_organ", STORM));
 
 	/** Élément du sort : celui qu'il déclare ({@link Spell#element()}), sinon celui de cette table. */
 	public static Element of(Spell spell) {

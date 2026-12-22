@@ -114,6 +114,20 @@ final class SpellFx {
 		}
 	}
 
+	/** Remplace la vitesse d'une entité. Pour un joueur, l'envoie aussi à son client. */
+	static void motion(Entity e, Vec3 v) {
+		e.setDeltaMovement(v);
+		if (e instanceof ServerPlayer player) {
+			player.connection.send(new ClientboundSetEntityMotionPacket(player));
+		}
+	}
+
+	/** Joue un de nos sons ({@code sounds.json}). */
+	static void ownSound(ServerLevel level, Vec3 at, String name, float volume, float pitch) {
+		level.playSound(null, at.x, at.y, at.z, SoundEvent.createVariableRangeEvent(com.tsukanix.arcanum.Arcanum.id(name)), SoundSource.PLAYERS,
+			volume, pitch);
+	}
+
 	/** Joue un son vanilla par son identifiant (ex. « block.glass.break »). Provisoire, en attendant nos sons. */
 	static void sound(ServerLevel level, Vec3 at, String vanillaId, float volume, float pitch) {
 		SoundEvent event = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("minecraft", vanillaId));

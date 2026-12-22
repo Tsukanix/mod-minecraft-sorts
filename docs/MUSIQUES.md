@@ -20,6 +20,8 @@ mettre un fichier du **même nom** à la place, puis de reconstruire le mod. Auc
 | `spectral_colossus_rise.ogg` | 6 s + 1,6 s de queue | 0 / 0,25 / 0,5 / 0,75 / 1 s : jambes, buste, bras, tête, épée |
 | `spectral_colossus_march.ogg` | 24 s + 1,6 s de queue | commence à 6 s du sort ; 21 s : il reste 3 s |
 | `spectral_colossus_end.ogg` | 6 s (libre) | 0 s : le géant se dissout |
+| `tempest_organ_rise.ogg` | 2,8 s + 1 s de queue | la montée jusqu'au premier éclair ; le jeu y ajoute les neuf notes `tempest_organ/note.ogg` (toutes les 12 ticks dès 2 s) |
+| `tempest_organ_storm.ogg` | 7,4 s | 0 s : premier éclair ; un coup toutes les 12 ticks, puis l'accord final |
 
 **La queue** : le jeu lance la piste suivante à 6 s, puis relance la marche toutes les 24 s, sans couper la précédente.
 Ce qui dépasse se superpose donc : n'y mettre que la réverbération qui s'éteint, ou couper pile à la durée.
@@ -40,5 +42,5 @@ sort (`stolenSun.music`, `titanDrill.music`, `singularity.music`, `cosmicGoal.mu
 Déclarer les pistes dans `SpellMusic.java` et `sounds.json` (avec `"stream": true`), puis utiliser `SpellMusic.SpellScore`
 comme `SpectralColossusSpell` : `start` au lancement, `tick` à chaque tick, `finish` à la fin normale, `stop` sinon.
 
-Les pistes d'Annihilation et du Colosse se régénèrent avec `tools/audio/annihilation.py` et `tools/audio/colosse_spectral.py`
+Les sons de l'Orgue des tempêtes se régénèrent avec `tools/audio/orgue_tempetes.py`. Les pistes d'Annihilation et du Colosse se régénèrent avec `tools/audio/annihilation.py` et `tools/audio/colosse_spectral.py`
 (attention : cela écrase un fichier remplacé à la main).
