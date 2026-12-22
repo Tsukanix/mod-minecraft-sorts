@@ -18,7 +18,10 @@ public class SpellMusicGameTests {
 		"tempest_organ.rise", "tempest_organ.storm",
 		"stone_cohort.rise", "stone_cohort.march", "stone_cohort.charge",
 		"first_dawn.rise", "first_dawn.theme", "first_dawn.end",
-		"sky_whale.rise", "sky_whale.swim", "sky_whale.plunge");
+		"sky_whale.rise", "sky_whale.swim", "sky_whale.plunge",
+		"zenith_column.rise", "zenith_column.theme", "zenith_column.end",
+		"horizon_cut.rise", "horizon_cut.cut",
+		"sealed_court.rise", "sealed_court.march", "sealed_court.end");
 
 	/** Chaque piste est enregistrée, déclarée en flux dans sounds.json, et son fichier OGG est dans le mod. */
 	@GameTest

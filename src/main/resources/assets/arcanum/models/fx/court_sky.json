@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/court_sky","court_sky":"arcanum:item/fx/court_sky"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"faces":{"up":{"texture":"#court_sky","tintindex":0,"uv":[0,0,16,16]},"down":{"texture":"#court_sky","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

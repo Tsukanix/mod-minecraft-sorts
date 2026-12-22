@@ -153,6 +153,24 @@ final class SpellFx {
 		}
 	}
 
+	private static final Identifier PLANTED = com.tsukanix.arcanum.Arcanum.id("planted");
+
+	/** Le lanceur ne peut plus ni marcher ni sauter, ou le peut de nouveau. À défaire dans onEnd. */
+	static void plant(ServerPlayer p, boolean on) {
+		for (var type : List.of(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH)) {
+			var a = p.getAttribute(type);
+			if (a == null) {
+				continue;
+			}
+			if (on) {
+				a.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(PLANTED, -1,
+					net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			} else {
+				a.removeModifier(PLANTED);
+			}
+		}
+	}
+
 	/** Pousse une entité. Pour un joueur, envoie aussi sa nouvelle vitesse à son client. */
 	static void push(Entity e, Vec3 force) {
 		e.push(force.x, force.y, force.z);

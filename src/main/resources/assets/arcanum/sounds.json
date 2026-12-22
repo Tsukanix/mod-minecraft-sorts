@@ -505,5 +505,37 @@
   "sky_whale.impact": {
     "subtitle": "subtitles.arcanum.sky_whale.impact",
     "sounds": ["arcanum:sky_whale/impact"]
+  },
+  "music.zenith_column.rise": {
+    "subtitle": "subtitles.arcanum.music.zenith_column",
+    "sounds": [{ "name": "arcanum:music/zenith_column_rise", "stream": true }]
+  },
+  "music.zenith_column.theme": {
+    "subtitle": "subtitles.arcanum.music.zenith_column",
+    "sounds": [{ "name": "arcanum:music/zenith_column_theme", "stream": true }]
+  },
+  "music.zenith_column.end": {
+    "subtitle": "subtitles.arcanum.music.zenith_column",
+    "sounds": [{ "name": "arcanum:music/zenith_column_end", "stream": true }]
+  },
+  "music.horizon_cut.rise": {
+    "subtitle": "subtitles.arcanum.music.horizon_cut",
+    "sounds": [{ "name": "arcanum:music/horizon_cut_rise", "stream": true }]
+  },
+  "music.horizon_cut.cut": {
+    "subtitle": "subtitles.arcanum.music.horizon_cut",
+    "sounds": [{ "name": "arcanum:music/horizon_cut_cut", "stream": true }]
+  },
+  "music.sealed_court.rise": {
+    "subtitle": "subtitles.arcanum.music.sealed_court",
+    "sounds": [{ "name": "arcanum:music/sealed_court_rise", "stream": true }]
+  },
+  "music.sealed_court.march": {
+    "subtitle": "subtitles.arcanum.music.sealed_court",
+    "sounds": [{ "name": "arcanum:music/sealed_court_march", "stream": true }]
+  },
+  "music.sealed_court.end": {
+    "subtitle": "subtitles.arcanum.music.sealed_court",
+    "sounds": [{ "name": "arcanum:music/sealed_court_end", "stream": true }]
   }
 }

@@ -84,6 +84,11 @@ public record CombatRules(
 		return e.entityTags().contains(PVP_TAG);
 	}
 
+	/** Un boss de raid : trop lourd pour être retenu ou déplacé. */
+	public static boolean boss(LivingEntity e) {
+		return e instanceof com.tsukanix.arcanum.raid.RaidCreature c && c.boss();
+	}
+
 	static boolean raids(LivingEntity e) {
 		return e.entityTags().contains(RAID_TAG);
 	}

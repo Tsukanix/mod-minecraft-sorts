@@ -63,7 +63,8 @@ public final class SpellColors {
 		Map.entry("frost_mines", 0x9FE3FF),
 		// Ultimes des raids
 		Map.entry("stone_cohort", 0x8FE8FF),
-		Map.entry("first_dawn", 0xFFE8B8), Map.entry("sky_whale", 0x4FB7D9));
+		Map.entry("first_dawn", 0xFFE8B8), Map.entry("sky_whale", 0x4FB7D9),
+		Map.entry("zenith_column", 0xFF9A3D), Map.entry("horizon_cut", 0xFF2D3F), Map.entry("sealed_court", 0xB9A8FF));
 
 	private SpellColors() {
 	}

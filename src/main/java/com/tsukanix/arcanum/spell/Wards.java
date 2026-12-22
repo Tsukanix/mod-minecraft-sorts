@@ -123,6 +123,27 @@ public final class Wards {
 		return false;
 	}
 
+	/**
+	 * Vu d'en haut : à quelle distance de {@code from}, vers {@code dir} (horizontal, longueur 1), commence l'ombre de la première
+	 * bulle ? {@code range} s'il n'y en a pas. La bulle où se tient déjà le lanceur ne compte pas.
+	 */
+	public static double shadow(Level level, Vec3 from, Vec3 dir, double range) {
+		double first = range;
+		for (Ward w : WARDS.values()) {
+			if (w.level != level) {
+				continue;
+			}
+			double x = w.center.x - from.x;
+			double z = w.center.z - from.z;
+			double along = x * dir.x + z * dir.z;
+			double side = x * x + z * z - along * along;
+			if (x * x + z * z > RADIUS * RADIUS && along > 0 && side < RADIUS * RADIUS) {
+				first = Math.min(first, along - Math.sqrt(RADIUS * RADIUS - side));
+			}
+		}
+		return first;
+	}
+
 	/** Cette créature est-elle à l'abri dans une bulle ? (sauf /kill et le vide, qui passent toujours) */
 	public static boolean shields(LivingEntity entity, DamageSource source) {
 		if (WARDS.isEmpty() || !(entity.level() instanceof ServerLevel level) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {

@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 /** Ultimes des raids (docs/FICHES-SORTS.md, n° 27, 28 et 30) : Cohorte de pierre, Aube première, Baleine céleste. */
 public class UltimatesGameTests {
 	/** Un adversaire blessable, tourné vers le lanceur. */
-	private static ServerPlayer foe(Stage s, double x, double z) {
+	static ServerPlayer foe(Stage s, double x, double z) {
 		ServerPlayer p = GameTestSupport.player(s.helper);
 		s.put(p, x, 0, z);
 		p.setYRot(180);
@@ -43,7 +43,7 @@ public class UltimatesGameTests {
 		return mortal(p);
 	}
 
-	private static ServerPlayer mortal(ServerPlayer p) {
+	static ServerPlayer mortal(ServerPlayer p) {
 		p.getAbilities().invulnerable = false;
 		p.hasChangedDimension();
 		p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
@@ -73,8 +73,8 @@ public class UltimatesGameTests {
 	/** Un ultime promis par un raid existe, est de tier 4, et a son bâton : la récompense le donne. */
 	@GameTest
 	public void raidsGiveUltimates(GameTestHelper helper) {
-		for (String id : List.of("citadel", "world_trees")) {
-			String ultimate = Raids.def(id).ultimate();
+		for (String id : List.of("citadel", "world_trees", "sand_temple", "bridge", "library")) {
+			String ultimate = Raids.def(id).ultimate().split(",")[0];
 			Spell spell = SpellRegistry.get(Arcanum.id(ultimate));
 			helper.assertTrue(spell != null, "Raid " + id + " : le sort " + ultimate + " n'existe pas");
 			helper.assertTrue(SpellTiers.of(spell) == 4, ultimate + " doit être de tier 4");
@@ -222,7 +222,7 @@ public class UltimatesGameTests {
 		});
 	}
 
-	private static void aim(ServerPlayer p, Vec3 at) {
+	static void aim(ServerPlayer p, Vec3 at) {
 		Vec3 to = at.subtract(p.getEyePosition()).normalize();
 		p.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
 		p.setYHeadRot(p.getYRot());

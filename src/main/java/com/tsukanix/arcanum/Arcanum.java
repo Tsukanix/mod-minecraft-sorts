@@ -55,6 +55,7 @@ public class Arcanum implements ModInitializer {
 		com.tsukanix.arcanum.spell.impl.MirrorPalmSpell.init(); // Paume-miroir : corps-à-corps reçus
 		com.tsukanix.arcanum.summon.Summon.init(); // soldats de pierre, baleine céleste
 		com.tsukanix.arcanum.spell.impl.StoneCohortSpell.init(); // Cohorte de pierre : Q ordonne la charge
+		com.tsukanix.arcanum.spell.impl.SealedCourtSpell.init(); // Domaine du verdict : coups portés par les créatures
 		com.tsukanix.arcanum.spell.FallGuard.init(); // nouveaux sorts : pas de dégâts de chute après un élan
 		com.tsukanix.arcanum.spell.impl.StolenMoonSpell.init(); // vague 8b : touche Q du Pas lunaire
 		com.tsukanix.arcanum.spell.impl.StolenSunSpell.init(); // décembre 2026 : champignon du Soleil volé

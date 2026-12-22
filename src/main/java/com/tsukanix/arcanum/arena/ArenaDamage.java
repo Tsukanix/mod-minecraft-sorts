@@ -66,6 +66,9 @@ public final class ArenaDamage {
 		Map.entry("tempest_organ", new Rule(78, 81)), // 9 notes
 		Map.entry("stone_cohort", new Rule(75, 64)), // 8 soldats au plus par victime
 		Map.entry("sky_whale", new Rule(82, 72)), // le plongeon, puis la vague
+		Map.entry("zenith_column", new Rule(85, 80)), // 8 coups dans le cœur
+		Map.entry("horizon_cut", new Rule(88, 70)), // un seul coup, plein effet jusqu'à 24 blocs
+		Map.entry("sealed_court", new Rule(80, 80)), // 4 lames au plus par victime
 		Map.entry("spectral_colossus", new Rule(75, 60)));
 
 	/** Aucun lancement n'enlève plus, même avec le Pas lunaire. */

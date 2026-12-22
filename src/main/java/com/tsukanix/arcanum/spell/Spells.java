@@ -106,6 +106,11 @@ public final class Spells {
 	public static final Spell FIRST_DAWN = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.FirstDawnSpell());
 	public static final Spell SKY_WHALE = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SkyWhaleSpell());
 
+	// Derniers ultimes (docs/FICHES-SORTS.md, n° 24 à 26)
+	public static final Spell ZENITH_COLUMN = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.ZenithColumnSpell());
+	public static final Spell HORIZON_CUT = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.HorizonCutSpell());
+	public static final Spell SEALED_COURT = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SealedCourtSpell());
+
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
 

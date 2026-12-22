@@ -132,7 +132,7 @@ public final class SpellCaster {
 	/** Coupe le sort encore tenu par ce joueur (combat : assez de coups reçus). Faux s'il n'y en a pas, ou s'il ne se coupe pas. */
 	public static boolean interrupt(ServerPlayer player) {
 		SpellContext ctx = ACTIVE.get(player.getUUID());
-		if (ctx == null || !ctx.held || !ctx.spell().interruptible()) {
+		if (ctx == null || !ctx.spell().exposed(ctx) || !ctx.spell().interruptible()) {
 			return false;
 		}
 		ctx.held = false;
@@ -218,6 +218,9 @@ public final class SpellCaster {
 		}
 		if (com.tsukanix.arcanum.combat.Combat.staggered(player)) {
 			return false; // interrompu ou garde brisée : un instant sans sort
+		}
+		if (com.tsukanix.arcanum.spell.impl.SealedCourtSpell.forbids(player, spell)) {
+			return false;
 		}
 		if (com.tsukanix.arcanum.arena.ArenaLevel.ownSkyBusy(player, spell)) {
 			player.sendSystemMessage(com.tsukanix.arcanum.arena.ArenaLevel.skyMessage(), true);

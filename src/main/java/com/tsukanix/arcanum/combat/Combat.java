@@ -253,7 +253,7 @@ public final class Combat {
 			return false;
 		}
 		SpellContext casting = SpellCaster.active(p);
-		if (casting == null || !casting.isHeld() || casting.spell().mode() == CastMode.TAP || !casting.spell().interruptible()) {
+		if (casting == null || !casting.spell().exposed(casting) || casting.spell().mode() == CastMode.TAP || !casting.spell().interruptible()) {
 			s.poise = 0;
 			return false;
 		}
@@ -294,6 +294,7 @@ public final class Combat {
 	public static void launched(SpellContext ctx) {
 		com.tsukanix.arcanum.raid.Raids.launched(ctx.caster(), ctx.spell());
 		com.tsukanix.arcanum.progress.Relics.noted(ctx.caster(), ctx.spell());
+		com.tsukanix.arcanum.spell.impl.SealedCourtSpell.noted(ctx.caster());
 		if (SpellTiers.of(ctx.spell()) >= 4) {
 			CombatState s = CombatState.of(ctx.caster());
 			s.openUntil = s.now() + CombatRules.of(ctx.caster()).openingTicks();

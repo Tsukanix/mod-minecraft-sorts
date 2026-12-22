@@ -26,9 +26,9 @@ public class ArenaDamageGameTests {
 	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread", "first_dawn");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
-		"tempest_organ", "snare_rune", "frost_mines", "sky_whale");
+		"tempest_organ", "snare_rune", "frost_mines", "sky_whale", "zenith_column");
 	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ",
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "stone_cohort", "sky_whale");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "stone_cohort", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
 	/** Ticks où l'adversaire est cloué par la Rune-piège. */
 	private static int rooted;
 	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
@@ -110,6 +110,12 @@ public class ArenaDamageGameTests {
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_3")
 	public void pvpCaps9(GameTestHelper helper) {
 		caps(helper, new Shot("sky_whale", 16, 63));
+	}
+
+	/** Derniers ultimes : la colonne reste sur sa cible, la coupe part à 20 blocs, l'accusé lance quatre sorts dans le domaine. */
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_4")
+	public void pvpCaps10(GameTestHelper helper) {
+		caps(helper, new Shot("zenith_column", 16, 62), new Shot("horizon_cut", 20, 45), new Shot("sealed_court", 10, 52));
 	}
 
 	/** Au Colisée : Fil de vie rend 12 points en 160 ticks à un allié ; une Paume-miroir réussie n'attend plus que 20 ticks. */
@@ -328,6 +334,9 @@ public class ArenaDamageGameTests {
 		}
 		if (t == 96 && s.id.equals("stone_cohort")) {
 			SpellCaster.ability(a);
+		}
+		if (s.id.equals("sealed_court") && t >= 80 && t <= 200 && t % 20 == 0) {
+			com.tsukanix.arcanum.spell.impl.SealedCourtSpell.noted(b); // l'accusé lance un sort
 		}
 		if (t == 1 + s.hold && spell.mode() != CastMode.TAP) {
 			SpellCaster.release(a, false);

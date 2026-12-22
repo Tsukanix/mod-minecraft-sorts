@@ -38,6 +38,9 @@ public class Summon extends LivingEntity {
 	public static final EntityType<Summon> SOLDIER = register("stone_soldier", 0.8F, 2.1F, 10);
 	public static final EntityType<Summon> WHALE = register("sky_whale", 6F, 4F, 14);
 
+	/** Sceau du Domaine du verdict : une cible sans corps, son dessin est un effet du sort. */
+	public static final EntityType<Summon> SEAL = register("court_seal", 1.8F, 2.6F, 6);
+
 	/** Geste, et un compteur au-dessus pour pouvoir rejouer le même. */
 	private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> POSE_LENGTH = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
@@ -81,7 +84,7 @@ public class Summon extends LivingEntity {
 	}
 
 	public static void init() {
-		for (EntityType<Summon> type : java.util.List.of(SOLDIER, WHALE)) {
+		for (EntityType<Summon> type : java.util.List.of(SOLDIER, WHALE, SEAL)) {
 			FabricDefaultAttributeRegistry.register(type, LivingEntity.createLivingAttributes().add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1));
 		}
 	}

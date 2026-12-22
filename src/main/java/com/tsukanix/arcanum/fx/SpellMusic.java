@@ -166,6 +166,20 @@ public final class SpellMusic {
 	public static final Holder<SoundEvent> WHALE_SWIM = register("music.sky_whale.swim");
 	public static final Holder<SoundEvent> WHALE_PLUNGE = register("music.sky_whale.plunge");
 
+	/** Colonne du zénith (tools/audio/derniers_ultimes.py) : montée (80 ticks), brasier (160 ticks, une frappe toutes les 20), fin. */
+	public static final Holder<SoundEvent> ZENITH_RISE = register("music.zenith_column.rise");
+	public static final Holder<SoundEvent> ZENITH_THEME = register("music.zenith_column.theme");
+	public static final Holder<SoundEvent> ZENITH_END = register("music.zenith_column.end");
+
+	/** Tranche-horizon (tools/audio/derniers_ultimes.py) : dégainé (60 ticks), coupe et résonance. */
+	public static final Holder<SoundEvent> HORIZON_RISE = register("music.horizon_cut.rise");
+	public static final Holder<SoundEvent> HORIZON_CUT = register("music.horizon_cut.cut");
+
+	/** Domaine du verdict (tools/audio/derniers_ultimes.py) : porte (50 ticks), marche (260 ticks ; les lames tombent à la fin), accord. */
+	public static final Holder<SoundEvent> COURT_RISE = register("music.sealed_court.rise");
+	public static final Holder<SoundEvent> COURT_MARCH = register("music.sealed_court.march");
+	public static final Holder<SoundEvent> COURT_END = register("music.sealed_court.end");
+
 	/**
 	 * Musique d'un sort en trois parties, réutilisable : début, boucle (facultative), fin (facultative). Une instance par
 	 * lancer, gardée dans l'état du sort :

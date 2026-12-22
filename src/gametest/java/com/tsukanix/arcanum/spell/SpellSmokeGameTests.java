@@ -53,7 +53,9 @@ public class SpellSmokeGameTests {
 		// Troisième lot (effets précis : LotThreeGameTests)
 		"afterimage", "mirror_palm", "life_thread", "frost_mines",
 		// Ultimes des raids (effets précis : UltimatesGameTests)
-		"stone_cohort", "first_dawn", "sky_whale");
+		"stone_cohort", "first_dawn", "sky_whale",
+		// Derniers ultimes (effets précis : LastUltimatesGameTests)
+		"zenith_column", "horizon_cut", "sealed_court");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -169,6 +171,21 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = 900, environment = "arcanum:ultimes_9")
 	public void skyWhale(GameTestHelper helper) {
 		scripted(helper, "sky_whale", 63, 10, 420, null);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_20")
+	public void zenithColumn(GameTestHelper helper) {
+		run(helper, "zenith_column", -1, 10);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_21")
+	public void horizonCut(GameTestHelper helper) {
+		run(helper, "horizon_cut", -1, 45);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_22")
+	public void sealedCourt(GameTestHelper helper) {
+		run(helper, "sealed_court", -1, 10);
 	}
 
 	@GameTest(maxTicks = MAX)

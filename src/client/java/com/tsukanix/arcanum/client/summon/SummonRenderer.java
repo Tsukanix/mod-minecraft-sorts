@@ -33,6 +33,7 @@ public class SummonRenderer extends LivingEntityRenderer<Summon, SummonRenderSta
 	}
 
 	public static void init() {
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Summon.SEAL, net.minecraft.client.renderer.entity.NoopRenderer::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Summon.SOLDIER,
 			c -> new SummonRenderer(c, SummonModel.load("stone_soldier", true, RenderTypes::entityCutout), 0.6F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Summon.WHALE, c -> new SummonRenderer(c, SummonModel.load("sky_whale", false, RenderTypes::entityTranslucent), 0) {

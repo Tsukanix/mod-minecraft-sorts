@@ -99,6 +99,11 @@ public abstract class Spell {
 		return null;
 	}
 
+	/** Peut-on encore couper ce sort par des coups ? Tant qu'il est tenu, sauf pour un ultime que son lanceur guide sans bouger. */
+	public boolean exposed(SpellContext ctx) {
+		return ctx.isHeld();
+	}
+
 	/** Des coups reçus pendant qu'il est tenu peuvent-ils couper ce sort ? Non pour une protection. */
 	public boolean interruptible() {
 		return true;
