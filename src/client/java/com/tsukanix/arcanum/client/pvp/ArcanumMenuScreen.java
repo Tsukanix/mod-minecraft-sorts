@@ -88,7 +88,9 @@ public final class ArcanumMenuScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.translatable("screen.arcanum.menu.raid"), b -> go(Page.RAID)).pos(x + half + 6, top + 30).size(half, 50).build());
 		Button training = row(3, Component.translatable("screen.arcanum.menu.training"), () -> send(MenuActionPayload.of(MenuActionPayload.TRAINING)));
 		training.active = state.host() && !state.inside();
-		row(4, Component.translatable("gui.done"), this::onClose);
+		addRenderableWidget(CycleButton.onOffBuilder(com.tsukanix.arcanum.client.fx.MusicSwitch.on()).create(x, top + 114, W, 20,
+			Component.translatable("screen.arcanum.menu.music"), (self, value) -> com.tsukanix.arcanum.client.fx.MusicSwitch.set(value)));
+		row(5, Component.translatable("gui.done"), this::onClose);
 	}
 
 	private void pvp() {

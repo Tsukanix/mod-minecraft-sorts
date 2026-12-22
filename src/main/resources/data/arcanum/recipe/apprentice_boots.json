@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "A": "minecraft:amethyst_shard"
+  },
+  "pattern": [
+    "W W",
+    "A A"
+  ],
+  "result": {
+    "id": "arcanum:apprentice_boots"
+  }
+}

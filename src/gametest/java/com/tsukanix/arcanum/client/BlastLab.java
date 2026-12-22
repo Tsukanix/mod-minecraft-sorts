@@ -64,6 +64,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code goal:lieu} : le But cosmique, du bâton à la fin du concert (captures et durée des ticks) ;</li>
  * <li>{@code wave:lieu:vue:heure} : le vrai sort, captures de l'onde (vue : sol ou ciel ; heure : jour ou nuit).</li>
  * <li>{@code room} : la salle d'entraînement et le combat (coups, réaction, zone de danger, parade, esquive) ;</li>
+ * <li>{@code armor} : les armures de mage, portées, de face et de dos ;</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
  * ARCANUM_LAB_OUT : dossier des captures. ARCANUM_LAB_TIMES : instants des captures de l'onde, séparés par « ; ».
@@ -174,6 +175,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "goal" -> goal(p[1]);
 				case "room" -> SpellLab.room();
 				case "menu" -> SpellLab.menu();
+				case "armor" -> SpellLab.armor();
 				case "raid" -> SpellLab.raid(p[1]);
 				case "map" -> SpellLab.map(p[1]);
 				case "site" -> SpellLab.site(p[1]);

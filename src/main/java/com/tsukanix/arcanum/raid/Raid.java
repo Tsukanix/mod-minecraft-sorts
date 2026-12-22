@@ -248,7 +248,7 @@ public final class Raid {
 		if (m == null || m.down || ticks < m.shieldUntil) {
 			return false;
 		}
-		if (!p.hurtServer(level, new DamageSource(level.registryAccess().getOrThrow(DAMAGE), by), damage * options.difficulty().damage)) {
+		if (!p.hurtServer(level, new DamageSource(level.registryAccess().getOrThrow(DAMAGE), by), damage * options.difficulty().damage * com.tsukanix.arcanum.gear.MageArmor.raid(p))) {
 			return false;
 		}
 		if (push > 0 && !m.down) {

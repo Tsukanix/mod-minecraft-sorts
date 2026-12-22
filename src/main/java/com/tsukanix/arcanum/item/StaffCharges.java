@@ -27,6 +27,14 @@ public final class StaffCharges {
 	/** Lancements d'un bâton plein (pour la barre et l'info-bulle). */
 	public static final DataComponentType<Integer> MAX = register("max_charges");
 
+	/** Améliorations faites avec des éclats de serment : lancements en plus, et recharges raccourcies. */
+	public static final DataComponentType<Integer> RESERVE = register("reserve");
+	public static final DataComponentType<Integer> HASTE = register("haste");
+	/** Améliorations au plus par bâton, éclats pour chacune, part de recharge gagnée. */
+	public static final int UPGRADES = 2;
+	public static final int SHARDS = 3;
+	private static final double HASTE_CUT = 0.1;
+
 	private StaffCharges() {
 	}
 
@@ -45,6 +53,29 @@ public final class StaffCharges {
 	 */
 	public static int cooldownFor(Spell spell) {
 		return Math.max(0, spell.stats().cooldownTicks());
+	}
+
+	/** Temps de recharge de ce bâton-ci, avec ses améliorations. */
+	public static int cooldownFor(ItemStack stack, Spell spell) {
+		return (int) Math.round(cooldownFor(spell) * (1 - HASTE_CUT * stack.getOrDefault(HASTE, 0)));
+	}
+
+	public static int upgrades(ItemStack stack) {
+		return stack.getOrDefault(RESERVE, 0) + stack.getOrDefault(HASTE, 0);
+	}
+
+	/** Améliore ce bâton d'un cran ; faux si c'est impossible (déjà au plus, ou rien à gagner). */
+	public static boolean upgrade(ItemStack stack, boolean haste) {
+		if (!(stack.getItem() instanceof SpellStaffItem s) || upgrades(stack) >= UPGRADES || (haste ? cooldownFor(s.spell()) <= 0 : unlimited(stack))) {
+			return false;
+		}
+		DataComponentType<Integer> kind = haste ? HASTE : RESERVE;
+		stack.set(kind, stack.getOrDefault(kind, 0) + 1);
+		if (!haste) {
+			stack.set(MAX, max(stack) + 1);
+			stack.set(LEFT, left(stack) + 1);
+		}
+		return true;
 	}
 
 	/** Vague 14 : bâton d'un sort de tier 1, lancements illimités. */

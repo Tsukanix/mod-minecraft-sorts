@@ -188,7 +188,7 @@ public final class RaidSites {
 			double n = noise(x, h, z);
 			double p = patch(x + h * 2, z - h);
 			double vein = Math.abs(Math.sin(Math.atan2(z, x) * 4 + h * 0.16 + p * 1.6)); // des coulées qui descendent du bord
-			return vein < 0.09 && h > 1 && n > 0.15 ? Blocks.MAGMA_BLOCK.defaultBlockState()
+			return vein < 0.2 && h > 1 && n > 0.12 ? Blocks.MAGMA_BLOCK.defaultBlockState()
 				: p > 0.5 ? pick(n, Blocks.BLACKSTONE, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.GILDED_BLACKSTONE, Blocks.BLACKSTONE)
 				: pick(n, Blocks.BASALT, Blocks.TUFF, Blocks.SMOOTH_BASALT, Blocks.BLACKSTONE, Blocks.TUFF);
 		}

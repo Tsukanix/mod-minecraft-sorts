@@ -6,7 +6,8 @@
 		"CameraMixin",
 		"FirstPersonHandsMixin",
 		"LivingEntityRendererMixin",
-		"MouseHandlerMixin"
+		"MouseHandlerMixin",
+		"SoundManagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -44,6 +44,7 @@ public abstract class LivingEntityMixin {
 		if (source.getEntity() instanceof LivingEntity attacker && attacker != (Object) this && attacker.hasEffect(ArcanumEffects.MOON_STRIDE)) {
 			damage *= com.tsukanix.arcanum.arena.Colosseum.moonStride(attacker, (LivingEntity) (Object) this, 2F);
 		}
+		damage = com.tsukanix.arcanum.gear.MageArmor.rune((LivingEntity) (Object) this, source, damage);
 		// Vague 14 : Rempart de mana (60 % absorbés, coup mortel évité contre de la mana).
 		return com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb((LivingEntity) (Object) this, source, damage);
 	}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "minecraft:diamond",
+    "S": "arcanum:oath_shard",
+    "B": "arcanum:runeguard_leggings"
+  },
+  "pattern": [
+    "DSD",
+    " B "
+  ],
+  "result": {
+    "id": "arcanum:oath_leggings"
+  }
+}

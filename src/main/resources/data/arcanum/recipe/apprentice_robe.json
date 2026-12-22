@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "A": "minecraft:amethyst_shard"
+  },
+  "pattern": [
+    "W W",
+    "WAW",
+    "WWW"
+  ],
+  "result": {
+    "id": "arcanum:apprentice_robe"
+  }
+}

@@ -105,6 +105,27 @@ final class SpellLab {
 	// ------------------------------------------------------------------ menus, partie, cartes
 
 	/** Les pages du menu, puis une vraie partie de drapeau lancée depuis le menu. */
+	static void armor() throws Exception {
+		hud(false);
+		command("time set noon");
+		command("fill -8 199 -8 8 199 8 minecraft:smooth_stone");
+		String[] sets = {"apprentice", "runeguard", "oath", "archmage"};
+		for (int i = 0; i < sets.length; i++) {
+			for (int back = 0; back < 2; back++) {
+				String id = "arcanum:" + sets[i] + "_";
+				command(String.format(java.util.Locale.ROOT, "summon minecraft:armor_stand %.1f 200 %d {Rotation:[%sf,0f],ShowArms:1b,NoBasePlate:1b,equipment:{"
+					+ "head:{id:\"%shood\"},chest:{id:\"%srobe\"},legs:{id:\"%sleggings\"},feet:{id:\"%sboots\"}}}",
+					i * 1.6 - 2.4, back * 3, back == 0 ? "180" : "0", id, id, id, id));
+			}
+		}
+		look(0, -4.5, 200, 0, 0, 201);
+		settle();
+		shot("armures_face");
+		look(0, 7.5, 200, 0, 3, 201);
+		Thread.sleep(800);
+		shot("armures_dos");
+	}
+
 	static void menu() throws Exception {
 		hud(true);
 		server(s -> {
