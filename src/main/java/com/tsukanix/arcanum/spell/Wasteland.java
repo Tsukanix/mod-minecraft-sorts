@@ -12,6 +12,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.ArcanumConfig;
 
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -21,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -30,6 +32,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Terre brûlée du Soleil volé (demande de Tommy-Jean, décembre 2026) : sur {@link #RADIUS} blocs autour du cratère, la
@@ -83,13 +86,14 @@ public final class Wasteland {
 	/** Hauteur maximale lue sous la surface d'une colonne (tours, falaises). */
 	static final int MAX_SCAN = 96;
 
-	/** Une zone de terre brûlée : centre de l'impact, graine du bruit. */
-	public record Zone(long id, int x, int y, int z) {
+	/** Une zone de terre brûlée : centre de l'impact, graine du bruit, tick de l'impact (l'onde reprend après un redémarrage). */
+	public record Zone(long id, int x, int y, int z, long start) {
 		static final Codec<Zone> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.LONG.fieldOf("id").forGetter(Zone::id),
 			Codec.INT.fieldOf("x").forGetter(Zone::x),
 			Codec.INT.fieldOf("y").forGetter(Zone::y),
-			Codec.INT.fieldOf("z").forGetter(Zone::z)).apply(i, Zone::new));
+			Codec.INT.fieldOf("z").forGetter(Zone::z),
+			Codec.LONG.optionalFieldOf("start", Long.MIN_VALUE / 2).forGetter(Zone::start)).apply(i, Zone::new)); // absent : zone d'avant, onde finie
 
 		double distance(int bx, int bz) {
 			double dx = bx - x;
@@ -146,7 +150,13 @@ public final class Wasteland {
 				}
 			}
 		});
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> BulkEdits.submit(Wasteland::drainLoaded));
+		Crater.init();
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			BulkEdits.submit(Wasteland::drainLoaded);
+			for (ServerLevel level : server.getAllLevels()) {
+				resume(level);
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LOADED.clear();
 			QUEUED.clear();
@@ -163,7 +173,7 @@ public final class Wasteland {
 		if (!ArcanumConfig.stolenSunWasteland()) {
 			return;
 		}
-		Zone zone = new Zone(level.getRandom().nextLong(), center.getX(), center.getY(), center.getZ());
+		Zone zone = new Zone(level.getRandom().nextLong(), center.getX(), center.getY(), center.getZ(), level.getGameTime());
 		List<Zone> zones = new ArrayList<>();
 		List<Zone> old = level.getAttached(ZONES);
 		if (old != null) {
@@ -171,11 +181,53 @@ public final class Wasteland {
 		}
 		zones.add(zone);
 		level.setAttached(ZONES, zones);
-		Wave wave = new Wave(level, zone, level.getGameTime(), null, null);
-		WAVES.put(zone.id(), wave);
-		BulkEdits.submit(wave);
+		launch(level, zone);
 		Arcanum.LOGGER.info("Terre brûlée : nouvelle zone de {} blocs autour de {}, l'onde part ({} blocs/s)", RADIUS,
 			center.toShortString(), (int) (FRONT_SPEED * 20));
+	}
+
+	private static void launch(ServerLevel level, Zone zone) {
+		Wave wave = new Wave(level, zone, zone.start(), null, null);
+		WAVES.put(zone.id(), wave);
+		BulkEdits.submitFirst(wave);
+	}
+
+	/** Partie relancée pendant une onde : elle reprend là où elle en est, à partir de l'heure de l'impact sauvegardée. */
+	private static void resume(ServerLevel level) {
+		List<Zone> zones = level.getAttached(ZONES);
+		if (zones == null) {
+			return;
+		}
+		for (Zone zone : zones) {
+			double front = (level.getGameTime() - zone.start()) * FRONT_SPEED;
+			if (front >= 0 && front < RADIUS + 50 && ArcanumConfig.stolenSunWasteland()) {
+				launch(level, zone);
+				Arcanum.LOGGER.info("Terre brûlée : l'onde reprend à {} blocs de {}, {}, {}", (int) front, zone.x(), zone.y(), zone.z());
+			}
+		}
+	}
+
+	/** Des tronçons chargés après coup attendent-ils d'être brûlés ? */
+	public static boolean waiting() {
+		for (LongOpenHashSet set : QUEUED.values()) {
+			if (!set.isEmpty()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Ce tronçon attend-il ? On ne l'envoie pas aux joueurs avant : ils ne doivent pas le voir encore vert. */
+	public static boolean waiting(LevelChunk chunk) {
+		LongOpenHashSet set = chunk.getLevel() instanceof ServerLevel level ? QUEUED.get(level) : null;
+		return set != null && set.contains(ChunkPos.pack(chunk.getPos().x(), chunk.getPos().z()));
+	}
+
+	/** Coffre posé sur un bloc d'améthyste, ou ce bloc : un sanctuaire, que rien ne touche. */
+	static boolean sanctuary(LevelChunk chunk, BlockPos pos) {
+		BlockState s = chunk.getBlockState(pos);
+		return s.is(Blocks.CHEST) && chunk.getBlockState(pos.below()).is(Blocks.AMETHYST_BLOCK)
+			|| s.is(Blocks.AMETHYST_BLOCK) && chunk.getBlockState(pos.above()).is(Blocks.CHEST);
 	}
 
 	/** Distance du point du tronçon le plus proche du centre de la zone. */
@@ -365,6 +417,9 @@ public final class Wasteland {
 			if (wave.level.getChunkSource().getChunkNow(cx, cz) != chunk) {
 				return -1;
 			}
+			if (wave.clipMin == null && Crater.pending(wave.level, key)) {
+				return 0; // d'abord le cratère, ensuite on vitrifie son fond
+			}
 			long t = System.nanoTime();
 			while (ptr < 256 && ds[ptr] <= front) {
 				int c = cols[ptr];
@@ -490,6 +545,7 @@ public final class Wasteland {
 				}
 			}
 		}
+		pass.settle();
 		pass.fallenLogs();
 		if (fires) {
 			pass.fires(min, max, distance, (x, z) -> distance);
@@ -502,7 +558,7 @@ public final class Wasteland {
 	 * rien n'est sauvegardé).
 	 */
 	static Wave testWave(ServerLevel level, BlockPos center, BlockPos min, BlockPos max) {
-		Wave wave = new Wave(level, new Zone(0x7E57L, center.getX(), center.getY(), center.getZ()), level.getGameTime(), min, max);
+		Wave wave = new Wave(level, new Zone(0x7E57L, center.getX(), center.getY(), center.getZ(), level.getGameTime()), level.getGameTime(), min, max);
 		BulkEdits.submit(wave);
 		return wave;
 	}
@@ -535,6 +591,8 @@ public final class Wasteland {
 		/** Souches posées : (x, y du haut, z, bois). */
 		final List<int[]> stumps = new ArrayList<>();
 		final List<int[]> sanctuaries = new ArrayList<>();
+		/** Blocs restés debout qui peuvent ne plus tenir (torches, portes, rails, panneaux, sable…). */
+		final LongArrayFIFOQueue loose = new LongArrayFIFOQueue();
 		int changed;
 
 		Pass(ServerLevel level, long seed) {
@@ -577,10 +635,20 @@ public final class Wasteland {
 		void finishChunk(Zone zone, LevelChunk chunk) {
 			int cx = chunk.getPos().x();
 			int cz = chunk.getPos().z();
+			settle();
+			for (HangingEntity e : level.getEntitiesOfClass(HangingEntity.class,
+					new AABB(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 16, level.getMaxY() + 1, (cz << 4) + 16).inflate(1), e -> !e.survives())) {
+				e.discard(); // cadre ou tableau dont le mur est tombé : sans rien laisser
+			}
 			fallenLogs();
 			double dc = chunkNear(zone, cx, cz);
 			fires(new BlockPos(cx << 4, 0, cz << 4), new BlockPos((cx << 4) + 15, 0, (cz << 4) + 15), dc, zone::distance);
 			campfire(dc, cx, cz);
+		}
+
+		/** Ce qui ne tient plus disparaît tout de suite, sans objet. */
+		void settle() {
+			changed += NoDrops.settle(level, loose);
 		}
 
 		/** Sanctuaires (coffre posé sur un bloc d'améthyste) de ce tronçon et des voisins chargés : jamais touchés. */
@@ -653,6 +721,8 @@ public final class Wasteland {
 						built = java.util.Arrays.copyOf(built, builtCount * 2);
 					}
 					built[builtCount++] = y;
+				} else if (s.hasBlockEntity()) {
+					loose.enqueue(BlockPos.asLong(x, y, z)); // panneau, lit, bannière : il part si son support part
 				}
 			}
 
@@ -695,7 +765,19 @@ public final class Wasteland {
 				}
 				double v = rnd(hash(seed ^ 0xB1D6L, Math.floorDiv(x, 3), Math.floorDiv(y, 3), Math.floorDiv(z, 3)));
 				if (v < chance) {
-					set(x, y, z, Blocks.AIR.defaultBlockState());
+					if (set(x, y, z, Blocks.AIR.defaultBlockState())) {
+						// Au bord du tronçon : le voisin, peut-être déjà traité, tenait peut-être à ce bloc.
+						int lx = x & 15;
+						int lz = z & 15;
+						if (lx == 0 || lx == 15) {
+							loose.enqueue(BlockPos.asLong(lx == 0 ? x - 1 : x + 1, y, z));
+						}
+						if (lz == 0 || lz == 15) {
+							loose.enqueue(BlockPos.asLong(x, y, lz == 0 ? z - 1 : z + 1));
+						}
+					}
+				} else if (NoDrops.fragile(s)) {
+					loose.enqueue(BlockPos.asLong(x, y, z));
 				}
 			}
 

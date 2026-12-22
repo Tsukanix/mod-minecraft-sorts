@@ -191,37 +191,6 @@ public class WastelandGameTests {
 	/** Retard admis du sol sur le front : le travail se fait en fin de tick, après la lecture du test (2 ticks + marge). */
 	private static final double GROUND_LAG = 7.5;
 
-	/**
-	 * L'onde de choc se voit : son front grandit à 50 blocs/s et le mur de poussière est envoyé au joueur qui le voit
-	 * passer, bien après la fin du flash (~5 ticks).
-	 */
-	@GameTest(maxTicks = 60)
-	public void shockwaveVisible(GameTestHelper helper) {
-		floor(helper, Blocks.GRASS_BLOCK);
-		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 4.5), 0);
-		Vec3 at = Vec3.atCenterOf(abs(helper, -36, 1, 4));
-		com.tsukanix.arcanum.spell.impl.NukeBlast blast = com.tsukanix.arcanum.spell.impl.NukeBlast.start(helper.getLevel(), at);
-		long[] sentAtFlashEnd = new long[1];
-		helper.runAfterDelay(6, () -> sentAtFlashEnd[0] = blast.wallParticles());
-		helper.runAfterDelay(10, () -> {
-			double front = blast.front();
-			helper.assertTrue(front >= 20 && front <= 30, "front à ~25 blocs après 10 ticks (" + front + ")");
-		});
-		helper.runAfterDelay(24, () -> {
-			try {
-				double front = blast.front();
-				long sent = blast.wallParticles() - sentAtFlashEnd[0];
-				Arcanum.LOGGER.info("Test onde : front à {} blocs après 24 ticks, {} bouffées de poussière envoyées après le flash",
-					(int) front, sent);
-				helper.assertTrue(front >= 55 && front <= 65, "front à ~60 blocs après 24 ticks (" + front + ")");
-				helper.assertTrue(sent > 50, "le mur de poussière doit passer devant le joueur après le flash (" + sent + ")");
-			} finally {
-				GameTestSupport.remove(helper, player);
-			}
-			helper.succeed();
-		});
-	}
-
 	/** Bulle d'Égide et coffres : rien n'y est touché ; à côté, l'herbe brûle. */
 	@GameTest(maxTicks = 20)
 	public void sparesAegisAndChests(GameTestHelper helper) {
@@ -240,26 +209,6 @@ public class WastelandGameTests {
 			GameTestSupport.remove(helper, player);
 		}
 		helper.succeed();
-	}
-
-	/**
-	 * Champignon du Soleil volé : l'explosion tourne 80 ticks sans erreur (une exception l'arrêterait), ses modèles existent,
-	 * et elle ne touche à aucun bloc (tout est visuel).
-	 */
-	@GameTest(maxTicks = 120)
-	public void nukeCloudRuns(GameTestHelper helper) {
-		floor(helper, Blocks.GRASS_BLOCK);
-		int before = com.tsukanix.arcanum.spell.impl.NukeBlast.active();
-		long t0 = System.nanoTime();
-		com.tsukanix.arcanum.spell.impl.NukeBlast.start(helper.getLevel(), Vec3.atCenterOf(abs(helper, 4, 1, 4)));
-		helper.runAfterDelay(80, () -> {
-			int fx = com.tsukanix.arcanum.spell.impl.NukeBlast.puffs();
-			Arcanum.LOGGER.info("Test champignon : 80 ticks, {} modèles, {} ms au total", fx, (System.nanoTime() - t0) / 1_000_000L);
-			helper.assertTrue(com.tsukanix.arcanum.spell.impl.NukeBlast.active() > before, "l'explosion doit encore tourner");
-			helper.assertTrue(fx > 0, "le champignon doit avoir des modèles");
-			helper.assertValueEqual(count(helper, s -> s.is(Blocks.GRASS_BLOCK)), 64, "blocs d'herbe intacts");
-			helper.succeed();
-		});
 	}
 
 	/** Bâtiment près du cratère : presque tout effondré. */

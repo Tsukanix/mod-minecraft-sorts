@@ -15,7 +15,6 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Rendu des particules maison ({@link ArcanumParticles}) : une seule classe, un comportement par type.
@@ -28,15 +27,8 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		RUNE, STAR_SPARK, EMBER, ICE_SHARD, VOID_WISP, BLADE_SLASH, WIND_STREAK, PETAL, SHOCKWAVE, ARC, TWISTER, TWISTER_BIT,
 		DRAGON, DRAGON_SCALE, LIGHTNING_SPARK, SPECTRAL_FLAME, SPIRAL_ENERGY, HELIX, DRILL_SPARK, WARD, WARD_CELL,
 		// Vague 11 : remplaçantes lisses des particules de Minecraft (SoftParticles), même mouvement que l'originale
-		GLOW, GLINT, PUFF, FLARE, MAGMA, SNOW, ZAP, BLAST, BLAST_EMITTER, MOTE_IN, MOTE_OUT, GUST,
-		// Décembre 2026 : onde de choc du Soleil volé
-		DUST_WALL, PRESSURE_RING
+		GLOW, GLINT, PUFF, FLARE, MAGMA, SNOW, ZAP, BLAST, BLAST_EMITTER, MOTE_IN, MOTE_OUT, GUST
 	}
-
-	/** Mur de poussière : lumière fixe (ciel 10, bloc 10), pour rester visible la nuit sans briller. */
-	private static final int DUST_LIGHT = 0xA000A0;
-	/** Anneau de pression : rayon de l'anneau dessiné dans sa texture, en fraction de la demi-largeur. */
-	private static final float RING_EDGE = 0.9F;
 
 	/** Égide : alvéoles par émetteur (option Particules : Toutes). */
 	private static final int WARD_CELLS = 120;
@@ -52,11 +44,6 @@ public final class ArcanumParticle extends SingleQuadParticle {
 	private float spin;
 	/** Onde de choc : rayon final. */
 	private float waveRadius;
-	/** Anneau de pression : rayon de départ, centre de l'anneau (la particule elle-même suit la caméra, voir tickRing). */
-	private float startRadius;
-	private double ringX;
-	private double ringY;
-	private double ringZ;
 	/** Morceau de tornade : axe (x, z), rayon et angle de l'orbite, vitesse angulaire (rad/tick), montée (bloc/tick). */
 	private double axisX;
 	private double axisZ;
@@ -151,29 +138,6 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				xd = yd = zd = 0;
 				friction = 0F;
 				quadSize = 0.3F;
-			}
-			case DUST_WALL -> {
-				// Bouffée du mur de poussière : part avec la vitesse donnée (celle du front), ralentit, gonfle et monte un peu.
-				lifetime = 60 + random.nextInt(40);
-				quadSize = (0.26F + random.nextFloat() * 0.12F) * s;
-				gravity = -0.03F;
-				friction = 0.955F;
-				setSprite(sprites.get(random));
-				roll = random.nextFloat() * Mth.TWO_PI;
-				oRoll = roll;
-				spin = (random.nextFloat() - 0.5F) * 0.03F;
-			}
-			case PRESSURE_RING -> {
-				// (xa, ya, za) = (rayon final, durée en ticks, rayon de départ) : l'anneau s'ouvre à vitesse constante.
-				waveRadius = (float) Math.max(1.0, Math.abs(xa));
-				lifetime = Math.max(10, (int) Math.abs(ya));
-				startRadius = (float) Math.max(0.5, Math.abs(za));
-				ringX = x;
-				ringY = y;
-				ringZ = z;
-				xd = yd = zd = 0;
-				friction = 0F;
-				quadSize = startRadius / RING_EDGE;
 			}
 			case ARC -> {
 				lifetime = 3 + random.nextInt(3);
@@ -439,10 +403,6 @@ public final class ArcanumParticle extends SingleQuadParticle {
 			tickMote();
 			return;
 		}
-		if (kind == Kind.PRESSURE_RING) {
-			tickRing();
-			return;
-		}
 		if (kind == Kind.BLAST_EMITTER) {
 			for (int i = 0; i < 6; i++) {
 				level.addParticle(ArcanumParticles.of(ArcanumParticles.BLAST, 0xFFFFFF, 1F),
@@ -561,10 +521,6 @@ public final class ArcanumParticle extends SingleQuadParticle {
 				quadSize = baseSize * (0.7F + 0.5F * t);
 				alpha = Math.min(1F, Math.min(t * 5F, (1F - t) * 2F)) * 0.85F;
 			}
-			case DUST_WALL -> {
-				quadSize = baseSize * (0.8F + 0.7F * (1F - (1F - t) * (1F - t)));
-				alpha = Math.min(1F, Math.min(t * 10F, (1F - t) * 1.8F)) * 0.88F;
-			}
 			default -> alpha = fade;
 		}
 	}
@@ -596,42 +552,8 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		quadSize = baseSize * (kind == Kind.MOTE_IN ? 1F - p * 0.4F : 1F - p * 0.6F);
 	}
 
-	/**
-	 * Anneau de pression : il s'ouvre à vitesse constante (comme le front de l'onde) et pâlit. Le jeu ne dessine une
-	 * particule que si son point est dans le champ de la caméra ; l'anneau fait jusqu'à 2000 blocs de large et son centre
-	 * est souvent hors champ : la particule se place donc devant la caméra, et {@link #extract} dessine l'anneau autour de
-	 * son vrai centre.
-	 */
-	private void tickRing() {
-		if (age++ >= lifetime) {
-			remove();
-			return;
-		}
-		float t = age / (float) lifetime;
-		float radius = startRadius + (waveRadius - startRadius) * t;
-		quadSize = radius / RING_EDGE;
-		alpha = Math.min(1F, age / 4F) * 0.75F * (float) Math.pow(1F - t, 0.6);
-		Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
-		if (camera != null && camera.isInitialized()) {
-			Vec3 eye = camera.position();
-			org.joml.Vector3fc f = camera.forwardVector();
-			double px = eye.x + f.x() * 4.0;
-			double py = eye.y + f.y() * 4.0;
-			double pz = eye.z + f.z() * 4.0;
-			xo = x = px;
-			yo = y = py;
-			zo = z = pz;
-		}
-	}
-
 	@Override
 	public void extract(QuadParticleRenderState state, Camera camera, float partialTick) {
-		if (kind == Kind.PRESSURE_RING) {
-			Vec3 eye = camera.position();
-			extractRotatedQuad(state, new Quaternionf().rotationX(-Mth.HALF_PI), (float) (ringX - eye.x), (float) (ringY - eye.y),
-				(float) (ringZ - eye.z), partialTick);
-			return;
-		}
 		if (kind == Kind.SHOCKWAVE) {
 			// À plat au sol.
 			extractRotatedQuad(state, camera, new Quaternionf().rotationX(-Mth.HALF_PI), partialTick);
@@ -648,11 +570,6 @@ public final class ArcanumParticle extends SingleQuadParticle {
 	@Override
 	public int getLightCoords(float partialTick) {
 		// Nuages et fumées prennent la lumière du monde, comme ceux de Minecraft ; le reste brille.
-		if (kind == Kind.DUST_WALL) {
-			// Au moins une lumière moyenne : la nuit tombe d'un coup, et la poussière doit rester visible.
-			int world = super.getLightCoords(partialTick);
-			return Math.max(world & 0xFFFF, DUST_LIGHT & 0xFFFF) | Math.max(world & 0xFFFF0000, DUST_LIGHT & 0xFFFF0000);
-		}
 		return kind == Kind.PUFF ? super.getLightCoords(partialTick) : FULL_BRIGHT;
 	}
 
@@ -888,8 +805,6 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		register(ArcanumParticles.MOTE_IN, Kind.MOTE_IN);
 		register(ArcanumParticles.MOTE_OUT, Kind.MOTE_OUT);
 		register(ArcanumParticles.GUST, Kind.GUST);
-		register(ArcanumParticles.DUST_WALL, Kind.DUST_WALL);
-		register(ArcanumParticles.PRESSURE_RING, Kind.PRESSURE_RING);
 	}
 
 	private static void register(ParticleType<ArcanumParticleOptions> type, Kind kind) {

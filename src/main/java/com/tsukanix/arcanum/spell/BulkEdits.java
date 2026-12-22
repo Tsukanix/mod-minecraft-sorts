@@ -57,6 +57,11 @@ public final class BulkEdits {
 		JOBS.add(job);
 	}
 
+	/** Travail urgent : il passe avant ceux qui sont déjà là (l'onde de choc ne doit pas attendre). */
+	static void submitFirst(Job job) {
+		JOBS.addFirst(job);
+	}
+
 	public static int pending() {
 		return JOBS.size();
 	}

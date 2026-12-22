@@ -27,11 +27,11 @@ final class MushroomCloud {
 	private static final double ROLL_SECONDS = 46;
 	private static final double CLIMB_SECONDS = 24;
 
-	private static final Vector3f CREAM = new Vector3f(1.00F, 0.965F, 0.91F);
-	private static final Vector3f PEACH = new Vector3f(1.00F, 0.84F, 0.69F);
-	private static final Vector3f BELLY = new Vector3f(0.92F, 0.71F, 0.56F);
-	private static final Vector3f TAN = new Vector3f(0.92F, 0.74F, 0.55F);
-	private static final Vector3f DUST = new Vector3f(0.76F, 0.59F, 0.43F);
+	private static final Vector3f CREAM = new Vector3f(1.00F, 0.975F, 0.94F);
+	private static final Vector3f PEACH = new Vector3f(1.00F, 0.87F, 0.76F);
+	private static final Vector3f BELLY = new Vector3f(0.97F, 0.77F, 0.64F);
+	private static final Vector3f TAN = new Vector3f(0.90F, 0.76F, 0.58F);
+	private static final Vector3f DUST = new Vector3f(0.74F, 0.60F, 0.44F);
 
 	/** Hasard fixe de chaque sprite : 8 nombres de 0 à 1. */
 	private final float[][] rnd = new float[SPRITES + LOBES + LUMPS][8];
@@ -85,14 +85,15 @@ final class MushroomCloud {
 		double rise = easeRise((age - 0.7) / 11.3);
 		double widen = Math.clamp((age - 12) / 33, 0, 1);
 		double ending = Math.clamp((age - 45) / 15, 0, 1);
-		capR = ball * (0.10 + 0.225 * rise) + 0.06 * widen + 0.05 * ending;
-		capUp = capR * (1 - 0.18 * rise);
-		capDown = capR * (1 - 0.36 * rise);
-		capY = 0.35 * capR + rise * 0.635 + 0.02 * widen + 0.03 * ending;
+		capR = ball * (0.10 + 0.265 * rise) + 0.06 * widen + 0.05 * ending;
+		capR = Math.min(capR, 0.004 + 0.10 * age); // au tout début, la boule reste à l'intérieur de l'onde de choc
+		capUp = capR * (1 - 0.35 * rise);
+		capDown = capR * (1 - 0.46 * rise);
+		capY = 0.35 * capR + rise * 0.640 + 0.02 * widen + 0.03 * ending;
 		grow = rise;
 		fade = 1F - SmokeBatch.smooth((float) ending);
 		cool = SmokeBatch.smooth((float) ((age - 1.2) / 9));
-		heat = (float) (Math.exp(-Math.max(0, age - 1.3) / 2.6) + 0.65 * Math.exp(-Math.max(0, age - 4) / 20));
+		heat = (float) (Math.exp(-Math.max(0, age - 1.3) / 2.6) + 0.85 * Math.exp(-Math.max(0, age - 4) / 38));
 		// La fin : le vent emporte la fumée.
 		ox += 0.10 * height * ending * ending;
 		oz += 0.05 * height * ending * ending;
@@ -171,6 +172,7 @@ final class MushroomCloud {
 				warmUp(s.core, 0.8F);
 				warmUp(s.rim, 0.6F);
 				glow(cx + dx * reach, cy + dy * reach, cz + dz * reach, (float) h, r[2]);
+				halo(cx + dx * reach, cy + dy * reach, cz + dz * reach);
 				s.ground = Float.NaN;
 				batch.add(s);
 			}
@@ -261,6 +263,7 @@ final class MushroomCloud {
 	/** Jupe de poussière au pied de la tige, qui s'étale lentement. */
 	private void skirt(SmokeBatch batch, int id) {
 		double spread = 0.10 + 0.15 * (1 - Math.exp(-t / 5.0)) + 0.02 * Math.clamp(t / 45, 0, 1);
+		spread = Math.min(spread, 0.12 * t);
 		float born = SmokeBatch.smooth((float) (t / 0.9));
 		float bigger = (float) Math.pow(keep, -0.42);
 		for (int i = 0; i < SKIRT; i++, id++) {
@@ -287,6 +290,43 @@ final class MushroomCloud {
 			glow(nx * d, py, nz * d, 0F, r[2]);
 			s.ground = groundY;
 			batch.add(s);
+		}
+	}
+
+	/**
+	 * Contre-jour, comme sur l'image de référence : le bord du chapeau vu d'ici est presque blanc (la lumière traverse la
+	 * fumée mince), le milieu reste pêche, et la lueur du foyer se devine à travers la fumée au-dessus de la tige.
+	 */
+	private void halo(double x, double y, double z) {
+		// Direction de la vue vers le milieu du chapeau, en unités du nuage.
+		double vx = ox / height;
+		double vy = oy / height + capY;
+		double vz = oz / height;
+		double far = Math.sqrt(vx * vx + vy * vy + vz * vz);
+		if (far < capR * 1.2) {
+			return; // caméra dans le nuage
+		}
+		vx /= far;
+		vy /= far;
+		vz /= far;
+		double qy = (y - capY) * capR / (y > capY ? capUp : capDown);
+		double along = x * vx + qy * vy + z * vz;
+		double off = Math.sqrt(Math.max(0, x * x + qy * qy + z * z - along * along)) / capR;
+		float edge = SmokeBatch.smooth((float) ((off - 0.52) / 0.38)) * cool;
+		s.core.lerp(CREAM, 0.80F * edge);
+		s.rim.lerp(CREAM, 0.90F * edge);
+		float day = 1F - night;
+		float thin = fade * cool * (0.08F + 0.24F * edge) * day;
+		float moon = fade * edge * night * (0.10F + 0.10F * (float) Math.exp(-t / 25));
+		s.heat.add(thin + moon, thin * 0.98F + moon * 0.80F, thin * 0.97F + moon * 0.66F);
+		// Foyer vu à travers la fumée, du côté de la caméra.
+		double jy = y - (capY - capDown * 0.80);
+		double d = x * vx + jy * vy + z * vz;
+		double seen = (x * x + jy * jy + z * z - d * d) / (0.115 * 0.115);
+		if (d < 0) {
+			float through = (float) Math.exp(-seen) * heat * 0.70F;
+			s.heat.add(through * 0.50F, through * 0.10F, through * 0.01F);
+			s.core.lerp(new Vector3f(1F, 0.55F, 0.36F), Math.min(0.8F, through * 1.5F));
 		}
 	}
 
@@ -329,8 +369,8 @@ final class MushroomCloud {
 		s.heat.add(joint * 0.62F, joint * 0.17F, joint * 0.035F);
 		// La fumée éclairée de l'intérieur : du foyer (là où la tige entre dans le chapeau) vers les bords. De jour, presque rien.
 		float near = (float) Math.exp(-Math.sqrt(x * x + z * z + jy * jy) / 0.30);
-		float ember = (0.30F + 0.70F * (float) Math.exp(-t / 22)) * (0.10F + 0.90F * night) * fade;
+		float ember = (0.42F + 0.58F * (float) Math.exp(-t / 24)) * (0.10F + 0.90F * night) * fade;
 		float lit = ember * (0.30F + 0.95F * near) * (1.05F - 0.35F * outward);
-		s.fire.set(lit * 0.92F, lit * 0.46F, lit * 0.23F);
+		s.fire.set(lit * 0.96F, lit * 0.54F, lit * 0.32F);
 	}
 }

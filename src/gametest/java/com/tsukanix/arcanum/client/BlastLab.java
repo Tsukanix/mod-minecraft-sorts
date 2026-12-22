@@ -60,6 +60,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code cloud:distance:secondes:heure} : le nuage seul, à l'âge voulu ;</li>
  * <li>{@code fps:distance} : images par seconde sans nuage, puis avec, aux trois réglages ;</li>
  * <li>{@code bench:forest} ou {@code bench:village} : le vrai sort, durée des ticks, images par seconde, entités ;</li>
+ * <li>{@code calm:forest} : la même mesure, sans lancer le sort (ce qui arrive tout seul dans ce monde) ;</li>
  * <li>{@code wave:lieu:vue:heure} : le vrai sort, captures de l'onde (vue : sol ou ciel ; heure : jour ou nuit).</li>
  * </ul>
  * ARCANUM_LAB_OUT : dossier des captures. ARCANUM_LAB_TIMES : instants des captures de l'onde, séparés par « ; ».
@@ -73,6 +74,7 @@ public final class BlastLab implements ClientModInitializer {
 	private static final List<Long> FRAMES = new ArrayList<>();
 	private static volatile boolean framing;
 	private static long lastFrame;
+	private static long cpu;
 	/** Durée de chaque tick du serveur (ns), avec tout ce que le mod fait en fin de tick. */
 	private static final List<Long> TICKS = new ArrayList<>();
 	private static volatile boolean ticking;
@@ -92,6 +94,7 @@ public final class BlastLab implements ClientModInitializer {
 		LevelRenderEvents.END_MAIN.register(c -> {
 			long now = System.nanoTime();
 			if (framing && lastFrame != 0) {
+				cpu += BlastRenderer.cpuNanos();
 				synchronized (FRAMES) {
 					FRAMES.add(now - lastFrame);
 				}
@@ -124,6 +127,13 @@ public final class BlastLab implements ClientModInitializer {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (ticking) {
 				SPAWNED.merge(kind(entity), 1, Integer::sum);
+				if (impactTick >= 0 && target != null && (entity instanceof ItemEntity || entity instanceof FallingBlockEntity)) {
+					double dx = entity.getX() - target.getX();
+					double dz = entity.getZ() - target.getZ();
+					Arcanum.LOGGER.info("[labo] {} {} à {} blocs, y {}, tick {} (âge {})", kind(entity),
+						entity instanceof ItemEntity i ? i.getItem() : ((FallingBlockEntity) entity).getBlockState(), (int) Math.sqrt(dx * dx + dz * dz),
+						(int) entity.getY(), TICKS.size() - impactTick, entity.tickCount);
+				}
 			}
 		});
 		int distance = Integer.parseInt(System.getenv().getOrDefault("ARCANUM_LAB_VIEW", "12"));
@@ -132,6 +142,9 @@ public final class BlastLab implements ClientModInitializer {
 			o.renderDistance().set(distance);
 			o.simulationDistance().set(distance);
 			o.enableVsync().set(false);
+			if ("non".equals(System.getenv("ARCANUM_LAB_CLOUDS"))) {
+				o.cloudStatus().set(net.minecraft.client.CloudStatus.OFF); // pour bien voir le chapeau
+			}
 			o.framerateLimit().set(260);
 			o.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
 			o.pauseOnLostFocus = false;
@@ -140,7 +153,7 @@ public final class BlastLab implements ClientModInitializer {
 		String open = null;
 		for (String job : plan.split(",")) {
 			String[] p = job.trim().split(":");
-			boolean blast = p[0].equals("bench") || p[0].equals("wave");
+			boolean blast = p[0].equals("bench") || p[0].equals("calm") || p[0].equals("wave");
 			if (open == null || blast || open.equals("blast")) {
 				world(); // une explosion abîme le monde : on repart à neuf
 				open = blast ? "blast" : "calm";
@@ -149,7 +162,8 @@ public final class BlastLab implements ClientModInitializer {
 			switch (p[0]) {
 				case "cloud" -> cloudShot(Integer.parseInt(p[1]), Double.parseDouble(p[2]), Integer.parseInt(p[3]));
 				case "fps" -> cloudFps(Integer.parseInt(p[1]));
-				case "bench" -> bench(p[1]);
+				case "bench" -> bench(p[1], true);
+				case "calm" -> bench(p[1], false);
 				case "wave" -> wave(p[1], p[2], p[3]);
 				default -> throw new IllegalArgumentException(job);
 			}
@@ -198,7 +212,7 @@ public final class BlastLab implements ClientModInitializer {
 		Arcanum.LOGGER.info("[labo] FPS {} blocs, sans nuage (contrôle) : {}", distance, fps(6));
 	}
 
-	private static void bench(String place) throws Exception {
+	private static void bench(String place, boolean blast) throws Exception {
 		locate(place);
 		stand(100, 35);
 		settle();
@@ -208,11 +222,15 @@ public final class BlastLab implements ClientModInitializer {
 		Thread.sleep(5000);
 		Arcanum.LOGGER.info("[labo] {} : avant, ticks {}", place, ticks(0, TICKS.size()));
 		ticking = false;
-		cast();
+		if (blast) {
+			cast();
+		} else {
+			command("time set 18000");
+		}
 		TICKS.clear();
 		SPAWNED.clear();
 		PEAK.clear();
-		impactTick = -1;
+		impactTick = blast ? -1 : 0;
 		ticking = true;
 		await(() -> impactTick >= 0, 30);
 		String early = fps(5);
@@ -232,16 +250,20 @@ public final class BlastLab implements ClientModInitializer {
 			for (int i = 0; i < end; i++) {
 				csv.append(i - from).append(',').append(TICKS.get(i) / 1e6).append('\n');
 			}
-			Files.writeString(out.resolve("ticks_" + place + ".csv"), csv);
+			Files.writeString(out.resolve((blast ? "ticks_" : "calme_") + place + ".csv"), csv);
 		}
 	}
 
 	private static void wave(String place, String view, String hour) throws Exception {
 		locate(place);
 		boolean sky = view.equals("ciel");
-		stand(sky ? 130 : 110, sky ? 150 : 8);
+		int far = Integer.parseInt(System.getenv().getOrDefault("ARCANUM_LAB_FROM", "230"));
+		stand(far, sky ? 85 : 14);
 		settle();
+		double[] eye = server(s -> new double[] {player(s).getX(), player(s).getY(), player(s).getZ(), player(s).getYRot(), player(s).getXRot()});
+		stand(70, 75); // on lance de haut, sans arbre sur le chemin
 		cast();
+		turn(eye[0], eye[1], eye[2], eye[3], sky ? eye[4] - 4 : -8);
 		impactTick = -1;
 		TICKS.clear();
 		ticking = true;
@@ -408,6 +430,7 @@ public final class BlastLab implements ClientModInitializer {
 	private static String fps(int seconds) throws Exception {
 		synchronized (FRAMES) {
 			FRAMES.clear();
+			cpu = 0;
 		}
 		framing = true;
 		Thread.sleep(seconds * 1000L);
@@ -417,8 +440,8 @@ public final class BlastLab implements ClientModInitializer {
 			f = FRAMES.stream().mapToLong(Long::longValue).sorted().toArray();
 		}
 		double total = Arrays.stream(f).sum() / 1e9;
-		return String.format(Locale.ROOT, "%.0f images/s (1 %% les plus lentes : %.1f ms, pire : %.0f ms)", f.length / total,
-			f[(int) (f.length * 0.99)] / 1e6, f[f.length - 1] / 1e6);
+		return String.format(Locale.ROOT, "%.0f images/s (1 %% les plus lentes : %.1f ms, pire : %.0f ms ; fumée %.2f ms au rendu, %.2f ms à côté)", f.length / total,
+			f[(int) (f.length * 0.99)] / 1e6, f[f.length - 1] / 1e6, cpu / 1e6 / f.length, BlastRenderer.workNanos() / 1e6);
 	}
 
 	// ------------------------------------------------------------------ outils
@@ -440,7 +463,7 @@ public final class BlastLab implements ClientModInitializer {
 			}
 		}));
 		done.get();
-		Arcanum.LOGGER.info("[labo] capture {} ({} sprites)", name, BlastRenderer.sprites());
+		Arcanum.LOGGER.info("[labo] capture {} ({} sprites, dont {} pour l'onde)", name, BlastRenderer.sprites(), BlastRenderer.ringSprites());
 	}
 
 	/** Attend que tous les tronçons visibles soient reçus et affichés. */

@@ -26,8 +26,8 @@ import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.MappableRingBuffer;
 
 /**
- * Lot de grands sprites de fumée face à la caméra : le champignon (et plus tard l'anneau de poussière de l'onde de choc)
- * y ajoute ses sprites à chaque image ; le lot les éclaire, les trie du plus loin au plus proche et les dessine en un appel.
+ * Lot de grands sprites de fumée face à la caméra : le champignon et l'onde de choc
+ * y ajoutent leurs sprites à chaque image ; le lot les éclaire, les trie du plus loin au plus proche et les dessine en un appel.
  *
  * <ul>
  * <li>Shader de Minecraft {@code position_tex_color} : pas de shader à nous, et pas de brouillard de terrain.</li>
@@ -75,6 +75,11 @@ final class SmokeBatch {
 		double z;
 		/** Demi-côté, en blocs. */
 		float size;
+		/** Demi-longueur le long de la direction horizontale (alongX, alongZ), en blocs ; 0 = sprite carré. */
+		float stretch;
+		float alongX;
+		float alongZ;
+		/** Rotation à l'écran ; NaN = alignée sur la direction d'étirement. */
 		float roll;
 		int billow;
 		/** Temps d'animation, en images (la partie décimale mélange deux images). */
@@ -110,6 +115,8 @@ final class SmokeBatch {
 	private GpuBuffer indices;
 	private GpuTextureView texture;
 	private int quads;
+	/** Quads envoyés, à dessiner (fil de rendu). */
+	private int shown;
 
 	/** Nouvelle image : vide le lot. {@code far} : plan lointain de la caméra. */
 	void begin(Vector3f forward, float far, boolean blendFrames) {
@@ -120,21 +127,18 @@ final class SmokeBatch {
 		quads = 0;
 	}
 
-	int sprites() {
-		return count;
-	}
-
 	private static final int FLOATS = 5 + 16 + 12; // u, v, u2, v2, mélange ; 4 coins RVBA ; 4 coins XYZ
 
-	void add(Sprite s) {
+	/** Ajoute ce sprite ; faux s'il est invisible (derrière la caméra, transparent). */
+	boolean add(Sprite s) {
 		double dist = Math.sqrt(s.x * s.x + s.y * s.y + s.z * s.z);
-		if (s.alpha <= 0.004F || s.size <= 0.05F || dist < 0.01 || s.x * forward.x + s.y * forward.y + s.z * forward.z < -s.size * 1.5F) {
-			return;
+		if (s.alpha <= 0.004F || s.size <= 0.05F || dist < 0.01 || s.x * forward.x + s.y * forward.y + s.z * forward.z < -Math.max(s.size, s.stretch) * 1.5F) {
+			return false;
 		}
 		// Caméra dans la fumée : les sprites tout proches s'effacent au lieu de se couper net.
 		float alpha = s.alpha * smooth((float) ((dist - s.size * 0.25) / (s.size * 0.9)));
 		if (alpha <= 0.004F) {
-			return;
+			return false;
 		}
 		// Base face à la caméra (et non au plan de l'écran) : tourner la tête ne fait pas tourner la fumée.
 		float vx = (float) (s.x / dist);
@@ -154,8 +158,25 @@ final class SmokeBatch {
 		float ux = -rz * vy;
 		float uy = rz * vx - rx * vz;
 		float uz = rx * vy;
-		float cos = (float) Math.cos(s.roll);
-		float sin = (float) Math.sin(s.roll);
+		// Étirement : la direction voulue, vue à l'écran (raccourcie si on la regarde en enfilade).
+		float ea = 1;
+		float eb = 0;
+		float wide = 1;
+		if (s.stretch > 0) {
+			ea = s.alongX * rx + s.alongZ * rz;
+			eb = s.alongX * ux + s.alongZ * uz;
+			float el = (float) Math.sqrt(ea * ea + eb * eb);
+			if (el > 0.01F) {
+				ea /= el;
+				eb /= el;
+				wide = Math.max(1F, s.stretch * el / s.size);
+			} else {
+				ea = 1;
+				eb = 0;
+			}
+		}
+		float cos = Float.isNaN(s.roll) ? ea : (float) Math.cos(s.roll);
+		float sin = Float.isNaN(s.roll) ? eb : (float) Math.sin(s.roll);
 		// Trop loin pour le plan lointain : on rapproche le sprite et on le rétrécit d'autant.
 		double knee = far * 0.6;
 		double shown = dist;
@@ -189,10 +210,14 @@ final class SmokeBatch {
 			float ox = rx * a + ux * b;
 			float oy = uy * b;
 			float oz = rz * a + uz * b;
-			float py = (float) s.y + oy * s.size;
-			data[o + 21 + c * 3] = ((float) s.x + ox * s.size) * k;
+			// Coin poussé le long de la direction d'étirement.
+			float extra = (a * ea + b * eb) * (wide - 1F) * s.size;
+			float more = extra * eb;
+			extra *= ea;
+			float py = (float) s.y + oy * s.size + uy * more;
+			data[o + 21 + c * 3] = ((float) s.x + ox * s.size + rx * extra + ux * more) * k;
 			data[o + 22 + c * 3] = py * k;
-			data[o + 23 + c * 3] = ((float) s.z + oz * s.size) * k;
+			data[o + 23 + c * 3] = ((float) s.z + oz * s.size + rz * extra + uz * more) * k;
 			float cornerAlpha = alpha;
 			if (!Float.isNaN(s.ground)) {
 				cornerAlpha *= smooth((py - s.ground + s.size * 0.35F) / (s.size * 1.1F));
@@ -202,6 +227,7 @@ final class SmokeBatch {
 		// Tri décroissant par distance : clé négative, indice dans les bits bas.
 		order[count] = (long) -Float.floatToIntBits((float) dist) << 32 | count;
 		count++;
+		return true;
 	}
 
 	/** Couleur d'un coin : le sprite est traité comme une boule, dont la normale penche vers ce coin. */
@@ -243,10 +269,41 @@ final class SmokeBatch {
 		return t * t * (3 - 2 * t);
 	}
 
-	/** Trie et envoie les sommets. Avant la passe de rendu. */
-	void upload() {
+	/** Image de fumée prête à envoyer : ses sommets, relatifs à la caméra qu'elle avait. Remplie par le fil de la fumée. */
+	static final class Frame {
+		private final ByteBuffer bytes = ByteBuffer.allocateDirect(MAX_QUADS * 4 * VERTEX_BYTES).order(ByteOrder.nativeOrder());
+		private int quads;
+		double camX;
+		double camY;
+		double camZ;
+		int sprites;
+		int ring;
+	}
+
+	/** Trie les sprites et écrit leurs sommets dans cette image (fil de la fumée). */
+	void write(Frame frame) {
 		quads = 0;
-		if (count == 0) {
+		Arrays.sort(order, 0, count);
+		int skip = Math.max(0, count - MAX_QUADS / 2); // trop de fumée : on garde la plus proche
+		for (int i = skip; i < count; i++) {
+			int o = (int) order[i] * FLOATS;
+			float blend = data[o + 4];
+			if (blend < 0) {
+				quad(frame.bytes, o, data[o], data[o + 1], 1F);
+			} else {
+				// Racines : à mi-chemin, les deux images ensemble restent presque aussi opaques qu'une seule.
+				quad(frame.bytes, o, data[o], data[o + 1], (float) Math.sqrt(1 - blend));
+				quad(frame.bytes, o, data[o + 2], data[o + 3], (float) Math.sqrt(blend));
+			}
+		}
+		frame.quads = quads;
+		frame.sprites = count;
+	}
+
+	/** Envoie les sommets de cette image à la carte graphique : une simple copie. Fil de rendu, avant la passe. */
+	void upload(Frame frame) {
+		shown = 0;
+		if (frame.quads == 0) {
 			return;
 		}
 		texture = SmokeTexture.prepare();
@@ -265,22 +322,10 @@ final class SmokeBatch {
 		} else {
 			vertices.rotate();
 		}
-		Arrays.sort(order, 0, count);
 		try (var mapped = vertices.currentBuffer().map(false, true)) {
-			ByteBuffer out = mapped.data();
-			int skip = Math.max(0, count - MAX_QUADS / 2); // trop de fumée : on garde la plus proche
-			for (int i = skip; i < count; i++) {
-				int o = (int) order[i] * FLOATS;
-				float blend = data[o + 4];
-				if (blend < 0) {
-					quad(out, o, data[o], data[o + 1], 1F);
-				} else {
-					// Racines : à mi-chemin, les deux images ensemble restent presque aussi opaques qu'une seule.
-					quad(out, o, data[o], data[o + 1], (float) Math.sqrt(1 - blend));
-					quad(out, o, data[o + 2], data[o + 3], (float) Math.sqrt(blend));
-				}
-			}
+			mapped.data().put(0, frame.bytes, 0, frame.quads * 4 * VERTEX_BYTES);
 		}
+		shown = frame.quads;
 	}
 
 	private void quad(ByteBuffer out, int o, float u, float v, float weight) {
@@ -302,19 +347,19 @@ final class SmokeBatch {
 		quads++;
 	}
 
-	/** Dessine dans la passe principale du monde. */
-	void draw(RenderPass pass) {
-		if (quads == 0) {
+	/** Dessine dans la passe principale du monde ; (dx, dy, dz) : de la caméra actuelle à celle de l'image calculée. */
+	void draw(RenderPass pass, float dx, float dy, float dz) {
+		if (shown == 0) {
 			return;
 		}
-		var transform = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
+		var transform = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy().translate(dx, dy, dz));
 		pass.pushDebugGroup(() -> "arcanum smoke");
 		pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
 		pass.setUniform("DynamicTransforms", transform);
 		pass.setUniform("Sampler0", texture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR, true));
 		pass.setIndexBuffer(indices, IndexType.SHORT);
 		pass.setVertexBuffer(0, vertices.currentBuffer().slice());
-		pass.drawIndexed(quads * 6, 1, 0, 0, 0);
+		pass.drawIndexed(shown * 6, 1, 0, 0, 0);
 		pass.popDebugGroup();
 	}
 }

@@ -1,8 +1,10 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.particle.SoftParticles;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.ArcanumConfig;
@@ -13,7 +15,9 @@ import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.spell.CastMode;
+import com.tsukanix.arcanum.spell.Crater;
 import com.tsukanix.arcanum.spell.EndReason;
+import com.tsukanix.arcanum.spell.NoDrops;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
@@ -26,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -36,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Soleil volé (docs/DESIGN-SORTS.md §7.4, n° 20) — CHARGE. Idée de Tommy-Jean.
  * Face au soleil pendant 1,5 s : on l'arrache du ciel. Au relâchement on le jette ; à l'impact, onde de choc en
- * sphère qui grandit, cratère de rayon 68 (≈ 5000 TNT) creusé d'un seul coup, et il fait nuit tout de suite.
+ * sphère qui grandit, cratère de rayon 68 (≈ 5000 TNT) creusé derrière le front de l'onde, et il fait nuit tout de suite.
  * Vague 5 (docs/PROMPT-SPECTACLE.md) : charge 1,5 s, vol 5 s max plus rapide, recharge 20 s.
  *
  * <p>Vague 7 : un voile de lumière couvrait l'écran jusqu'à la fin de la reconstruction des blocs du cratère. Retiré en
@@ -64,8 +69,7 @@ public class StolenSunSpell extends Spell {
 	static final long MIDNIGHT = 18000L;
 	/**
 	 * Onde de choc (décembre 2026) : elle frappe chaque créature quand le front de l'onde l'atteint (même vitesse que
-	 * {@link NukeBlast#FRONT_SPEED}, 50 blocs par seconde depuis le centre), pas toutes à l'impact. Dans le cratère, tout
-	 * de suite.
+	 * {@link NukeBlast#FRONT_SPEED}, 50 blocs par seconde depuis le centre), pas toutes à l'impact.
 	 */
 	static final double WAVE_SPEED = NukeBlast.FRONT_SPEED;
 	/** Disque du soleil (vague 6) : distance au lanceur et rayon final (≈ 70° de demi-angle : tout l'écran). */
@@ -109,8 +113,6 @@ public class StolenSunSpell extends Spell {
 		MagicCircle sun;
 		Vec3 impact;
 		int afterTicks;
-		/** Ticks de voile écoulés depuis l'impact (vague 7). */
-
 		/** Vague 9 : joueurs qui entendent la montée, puis la chute ; heure de l'impact ; ultime onde jouée. */
 		Set<UUID> riseHeard;
 		Set<UUID> fallHeard;
@@ -322,31 +324,18 @@ public class StolenSunSpell extends Spell {
 		long now = level.getOverworldClockTime();
 		level.getServer().clockManager().setTotalTicks(clock, now - Math.floorMod(now, 24000L) + MIDNIGHT);
 
-		level.sendParticles(SoftParticles.EXPLOSION_EMITTER, at.x, at.y, at.z, 6, 4.0, 4.0, 4.0, 0.0);
 		st.impact = at;
 		st.afterTicks = 0;
 		if (st.sun != null && !st.sun.isRemoved()) {
 			st.sun.flash().close(4);
 		}
-		// Éclair de lumière, boule de feu, cercles qui s'ouvrent sur toute la zone, blocs projetés.
-		SpellStage.far(level, SoftParticles.EXPLOSION_EMITTER, at, 16, 10.0, 0.0);
-		SpellStage.far(level, SoftParticles.END_ROD, at, 200, 6.0, 1.2);
-		SpellStage.far(level, SoftParticles.FLAME, at, 200, 8.0, 0.6);
-		SpellStage.far(level, SoftParticles.LAVA, at, 120, 12.0, 0.0);
 		MagicCircle rim = ctx.fx().groundCircle(at.add(0, 0.2, 0), 6F, ctx.color());
 		if (rim != null) {
 			rim.flash().setRadius(CRATER_RADIUS).setSpin(6F).close(60);
 		}
-		MagicCircle blast = ctx.fx().circle("stolen_sun", at.add(0, 0.3, 0), new Vec3(0, 1, 0), 8F, ctx.color());
-		if (blast != null) {
-			blast.flash().setRadius((float) SHOCK_RADIUS).setSpin(12F).close(40);
-		}
-		SpellStage.debrisBurst(ctx, at, 14.0, 28, 3.0);
-		// Décembre 2026 : flash blanc visible de très loin, bruit en retard selon la distance, halo de condensation, mur de
-		// poussière au ras du sol, boule de feu puis champignon de 45 s (NukeBlast, indépendant du sort).
+		// Décembre 2026 : flash, bruit en retard selon la distance, puis tout le reste est dessiné par le client (boule de
+		// feu, champignon, mur de poussière, anneau de pression), en un seul paquet et indépendamment du sort.
 		NukeBlast.start(level, at);
-		// Le cratère lui-même est vaporisé tout de suite ; au-delà, l'onde frappe quand le mur de poussière arrive.
-		shockwave(ctx, st, 0);
 
 		// Vague 9 : la montée s'arrête, la chute part avec l'explosion (avant le creusement, pour la même raison).
 		SpellMusic.stop(level, SpellMusic.STOLEN_SUN_RISE, st.riseHeard);
@@ -355,26 +344,36 @@ public class StolenSunSpell extends Spell {
 			st.fallHeard = SpellMusic.play(level, at, SHOCK_RADIUS * 2, SpellMusic.STOLEN_SUN_FALL, caster);
 			st.impactNanos = System.nanoTime();
 		}
-		carveAll(ctx, level, st.center);
-		// Décembre 2026 : 1000 blocs de terre brûlée et de ruines autour du cratère (en tâche de fond, sauvegardé).
+		// Tout part au même tick que l'onde et la suit : la terre brûlée (1000 blocs, sauvegardée) et le cratère.
 		com.tsukanix.arcanum.spell.Wasteland.create(level, st.center);
+		Crater.open(caster, st.center, CRATER_RADIUS);
+	}
+
+	/** Créatures que le front atteint, {@code t} ticks après l'impact, et qui ne sont pas encore dans {@code struck} (ajoutées). */
+	public static List<LivingEntity> reached(ServerLevel level, Vec3 at, int t, Set<Integer> struck, Predicate<LivingEntity> can) {
+		double front = Math.min(SHOCK_RADIUS, NukeBlast.frontRadius(t));
+		return level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(front),
+			e -> can.test(e) && e.distanceToSqr(at) <= front * front && struck.add(e.getId()));
 	}
 
 	/**
-	 * Onde de choc : les créatures que le front ({@link #WAVE_SPEED} blocs par tick depuis le centre, le cratère tout de suite)
-	 * vient d'atteindre sont frappées une fois : dégâts (pleins dans le cratère, de moins en moins jusqu'à
+	 * Onde de choc : les créatures que le front ({@link #WAVE_SPEED} blocs par tick depuis le centre) vient d'atteindre sont
+	 * frappées une fois : dégâts (pleins dans le cratère, de moins en moins jusqu'à
 	 * {@link #SHOCK_RADIUS}), feu, projetées vers l'extérieur.
 	 */
 	private static void shockwave(SpellContext ctx, State st, int t) {
 		ServerLevel level = ctx.level();
 		Vec3 at = st.impact;
-		double front = Math.min(SHOCK_RADIUS, Math.max(CRATER_RADIUS, NukeBlast.frontRadius(t)));
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(front),
-				e -> ctx.canAffect(e) && e.distanceToSqr(at) <= front * front && !st.shocked.contains(e.getId()))) {
-			st.shocked.add(e.getId());
+		for (LivingEntity e : reached(level, at, t, st.shocked, ctx::canAffect)) {
 			double d = Math.sqrt(e.distanceToSqr(at));
 			double falloff = d <= CRATER_RADIUS ? 1.0 : 1.0 - (d - CRATER_RADIUS) / (SHOCK_RADIUS - CRATER_RADIUS);
-			ctx.damage(e, (float) (CORE_DAMAGE * Math.max(0.15, falloff)));
+			if (e instanceof ArmorStand stand) {
+				if (!stand.isMarker() && !stand.isInvulnerable()) {
+					stand.discard(); // cassé par l'onde, sans rien laisser
+				}
+				continue;
+			}
+			NoDrops.strike(e, () -> ctx.damage(e, (float) (CORE_DAMAGE * Math.max(0.15, falloff))));
 			e.igniteForSeconds(10.0F);
 			Vec3 out = e.position().subtract(at);
 			out = out.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : out.normalize();
@@ -383,8 +382,8 @@ public class StolenSunSpell extends Spell {
 	}
 
 	/**
-	 * Après l'impact : le cratère est déjà creusé ; l'onde de choc frappe au passage de son front (le champignon et la terre
-	 * brûlée vivent sans le sort).
+	 * Après l'impact : le cratère se creuse seul derrière le front ; l'onde de choc frappe au passage de son front (le
+	 * champignon et la terre brûlée vivent sans le sort).
 	 */
 	private void tickCrater(SpellContext ctx, State st) {
 		if (st.fallHeard != null && !st.finaleDone && System.nanoTime() - st.impactNanos >= FINAL_HIT_NANOS) {
@@ -421,42 +420,6 @@ public class StolenSunSpell extends Spell {
 		SpellStage.far(level, SoftParticles.END_ROD, at.add(0, 4, 0), 160, 10.0, 0.8);
 		SpellStage.far(level, SoftParticles.FLAME, at.add(0, 2, 0), 120, 14.0, 0.3);
 		farRing(level, SoftParticles.END_ROD, at.add(0, 1, 0), CRATER_RADIUS, 96, 0.4);
-	}
-
-	/**
-	 * Creuse toute la sphère d'un seul coup (demande de Tommy-Jean : « instantané, on verra si ça plante »).
-	 * Hors budget ({@code destroyNow}), sans mise à jour des voisins. Les chunks non chargés sont sautés
-	 * (une colonne entière par test : un chunk couvre toute la hauteur). Durée notée dans le journal du serveur.
-	 */
-	private static void carveAll(SpellContext ctx, ServerLevel level, BlockPos c) {
-		long t0 = System.nanoTime();
-		int r = CRATER_RADIUS;
-		int r2 = r * r;
-		int broken = 0;
-		BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-		for (int dx = -r; dx <= r; dx++) {
-			for (int dz = -r; dz <= r; dz++) {
-				int h = dx * dx + dz * dz;
-				if (h > r2) {
-					continue;
-				}
-				m.set(c.getX() + dx, c.getY(), c.getZ() + dz);
-				if (!level.isLoaded(m)) {
-					continue;
-				}
-				int yMax = (int) Math.floor(Math.sqrt(r2 - h));
-				for (int dy = -yMax; dy <= yMax; dy++) {
-					m.set(c.getX() + dx, c.getY() + dy, c.getZ() + dz);
-					if (!level.isInWorldBounds(m) || level.getBlockState(m).isAir()) {
-						continue;
-					}
-					if (ctx.edits().destroyNow(m.immutable())) {
-						broken++;
-					}
-				}
-			}
-		}
-		Arcanum.LOGGER.info("Soleil volé : {} blocs effacés d'un coup en {} ms", broken, (System.nanoTime() - t0) / 1_000_000L);
 	}
 
 	/** Anneau horizontal de particules qui filent vers l'extérieur, visible de loin. */

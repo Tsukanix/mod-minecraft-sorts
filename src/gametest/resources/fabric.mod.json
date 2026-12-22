@@ -14,6 +14,7 @@
 			"com.tsukanix.arcanum.spell.SpellSmokeGameTests",
 			"com.tsukanix.arcanum.spell.TeamJSpellGameTests",
 			"com.tsukanix.arcanum.spell.GameplayGameTests",
+			"com.tsukanix.arcanum.spell.StolenSunBlastGameTests",
 			"com.tsukanix.arcanum.spell.WastelandGameTests",
 			"com.tsukanix.arcanum.world.MedievalRealmGameTests"
 		]

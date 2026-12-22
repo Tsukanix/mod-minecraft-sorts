@@ -110,18 +110,6 @@ public final class ArcanumParticles {
 	/** Tourbillon de vent (remplace la rafale). Teinté. */
 	public static final ParticleType<ArcanumParticleOptions> GUST = register("gust");
 
-	// ---------- Décembre 2026 : onde de choc du Soleil volé ----------
-
-	/**
-	 * Mur de poussière : grosse bouffée douce (textures de {@link #PUFF}) qui file avec la vitesse donnée, ralentit, gonfle
-	 * et monte un peu ; vit 3 à 5 s, jamais plus sombre qu'une lumière moyenne (visible la nuit). Teintée.
-	 */
-	public static final ParticleType<ArcanumParticleOptions> DUST_WALL = register("dust_wall");
-	/**
-	 * Anneau de pression : anneau plat et pâle (texture pressure_ring) qui s'ouvre à vitesse constante et pâlit. Envoyer avec count = 0 et la « vitesse » = (rayon final, durée en ticks, rayon de départ). Teinté.
-	 */
-	public static final ParticleType<ArcanumParticleOptions> PRESSURE_RING = register("pressure_ring");
-
 	public static void init() {
 	}
 

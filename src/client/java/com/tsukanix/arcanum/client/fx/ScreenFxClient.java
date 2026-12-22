@@ -60,12 +60,13 @@ public final class ScreenFxClient {
 
 	public static void init() {
 		loadConfig();
-		ClientPlayNetworking.registerGlobalReceiver(ScreenFxPayload.TYPE, (payload, context) -> receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(ScreenFxPayload.TYPE, (payload, context) -> play(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(ScreenFxClient::tick);
 		HudElementRegistry.addFirst(Arcanum.id("screen_fx"), ScreenFxClient::extract);
 	}
 
-	private static void receive(ScreenFxPayload p) {
+	/** Joue cet effet ; aussi appelé par le client lui-même (passage de l'onde du Soleil volé). */
+	public static void play(ScreenFxPayload p) {
 		float s = p.strength() * intensity;
 		if (s <= 0.001F) {
 			return;
