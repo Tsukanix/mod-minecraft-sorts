@@ -29,6 +29,13 @@ public final class PvpCommands {
 				.executes(c -> start(c.getSource(), ArenaRules.KILLS))
 				.then(Commands.argument("kills", FloatArgument.floatArg(1, 100))
 					.executes(c -> start(c.getSource(), Math.round(FloatArgument.getFloat(c, "kills"))))))
+			.then(Commands.literal("teams").requires(HOST)
+				.executes(c -> start(c.getSource(), PvpOptions.teams(ArenaRules.KILLS, false)))
+				.then(Commands.argument("kills", FloatArgument.floatArg(1, 100))
+					.executes(c -> start(c.getSource(), PvpOptions.teams(Math.round(FloatArgument.getFloat(c, "kills")), false)))
+					.then(Commands.literal("friendlyfire")
+						.executes(c -> start(c.getSource(), PvpOptions.teams(Math.round(FloatArgument.getFloat(c, "kills")), true))))))
+			.then(modes(Commands.literal("mode").requires(HOST)))
 			.then(Commands.literal("stop").requires(HOST)
 				.executes(c -> stop(c.getSource())))
 			.then(Commands.literal("join")
@@ -39,6 +46,20 @@ public final class PvpCommands {
 				.executes(c -> Colosseum.openChoice(c.getSource().getPlayerOrException()) ? 1 : fail(c.getSource(), "command.arcanum.pvp.cannot_choose")))
 			.then(Commands.literal("score")
 				.executes(c -> score(c.getSource())));
+	}
+
+	/** {@code pvp mode <variante> [but] [vies]}, avec les nombres du menu par défaut. */
+	private static LiteralArgumentBuilder<CommandSourceStack> modes(LiteralArgumentBuilder<CommandSourceStack> root) {
+		for (PvpMode mode : PvpMode.values()) {
+			root.then(Commands.literal(mode.id())
+				.executes(c -> start(c.getSource(), PvpOptions.of(mode)))
+				.then(Commands.argument("goal", FloatArgument.floatArg(0, 1000))
+					.executes(c -> start(c.getSource(), new PvpOptions(mode, "colosseum", Math.round(FloatArgument.getFloat(c, "goal")), mode.lives, false)))
+					.then(Commands.argument("lives", FloatArgument.floatArg(0, 100))
+						.executes(c -> start(c.getSource(), new PvpOptions(mode, "colosseum", Math.round(FloatArgument.getFloat(c, "goal")),
+							Math.round(FloatArgument.getFloat(c, "lives")), false))))));
+		}
+		return root;
 	}
 
 	private static int score(CommandSourceStack source) {
@@ -62,13 +83,18 @@ public final class PvpCommands {
 	static final Predicate<CommandSourceStack> HOST = PermissionPredicates.custom(PvpCommands::isHost, false);
 
 	private static int start(CommandSourceStack source, int kills) {
-		if (source.getServer().getLevel(ArenaLevel.KEY) == null) {
+		return start(source, PvpOptions.solo(kills));
+	}
+
+	private static int start(CommandSourceStack source, PvpOptions options) {
+		ArenaMap map = ArenaMaps.byId(options.map());
+		if (map == null || map.level(source.getServer()) == null) {
 			return fail(source, "command.arcanum.pvp.no_dimension");
 		}
-		if (!Colosseum.start(source.getServer(), kills)) {
+		if (!Colosseum.start(source.getServer(), options)) {
 			return fail(source, "command.arcanum.pvp.busy");
 		}
-		source.sendSuccess(() -> Component.translatable("command.arcanum.pvp.start", kills), true);
+		source.sendSuccess(() -> Component.translatable("command.arcanum.pvp.start", Component.translatable("pvp.arcanum.mode." + options.mode().id())), true);
 		return 1;
 	}
 

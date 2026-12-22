@@ -54,6 +54,8 @@ public final class Colosseum {
 
 	/** La partie en cours, ou null. Une seule à la fois. */
 	private static @Nullable ArenaMatch match;
+	/** La carte en construction pour une partie. */
+	private static @Nullable ArenaMap preparing;
 	/** Le sort qui est en train de blesser quelqu'un ({@link #hurtBy}), ou null. */
 	private static @Nullable Spell hurting;
 
@@ -102,6 +104,11 @@ public final class Colosseum {
 			ArenaKit.tickReturning(server);
 			tick(server);
 		});
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			if (!fights(handler.player)) {
+				ArenaTeams.leave(handler.player); // après un plantage en pleine partie
+			}
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			if (match != null) {
 				match.leave(handler.player, false);
@@ -112,6 +119,9 @@ public final class Colosseum {
 				return true;
 			}
 			Player attacker = source.getEntity() instanceof Player a && a != p && rivals(a, p) ? a : null;
+			if (attacker == null && source.getEntity() instanceof Player friend && allies(friend, p)) {
+				return false; // pas de tir ami
+			}
 			if (attacker != null && hurting == null) {
 				match.attacks(attacker); // coup à la main ; pour un sort, c'est fait au lancement
 			}
@@ -164,17 +174,24 @@ public final class Colosseum {
 	 * Faux si le monde n'a pas la dimension, ou si une partie ou une construction est déjà en cours.
 	 */
 	public static boolean start(MinecraftServer server, int kills) {
-		ServerLevel level = server.getLevel(ArenaLevel.KEY);
-		if (level == null || match != null || ArenaLevel.preparing()) {
+		return start(server, PvpOptions.solo(kills));
+	}
+
+	public static boolean start(MinecraftServer server, PvpOptions options) {
+		ArenaMap map = ArenaMaps.byId(options.map());
+		ServerLevel level = map == null || map.plan.spawns().isEmpty() ? null : map.level(server);
+		if (level == null || match != null || preparing != null || map.preparing()) {
 			return false;
 		}
-		ArenaLevel.prepare(level, ready -> {
+		preparing = map;
+		map.prepare(level, ready -> {
+			preparing = null;
 			if (match != null) {
 				return;
 			}
 			List<ServerPlayer> players = new ArrayList<>(server.getPlayerList().getPlayers());
 			players.removeIf(p -> p.isSpectator() || !p.isAlive());
-			match = new ArenaMatch(ready, kills, players);
+			match = new ArenaMatch(map, ready, options, players);
 		});
 		return true;
 	}
@@ -191,16 +208,18 @@ public final class Colosseum {
 
 	/** Résultats, puis chacun rentre. Faux s'il n'y avait rien à arrêter. */
 	public static boolean stop(MinecraftServer server) {
-		boolean building = ArenaLevel.preparing();
+		boolean building = preparing != null;
 		if (building) {
-			ArenaLevel.cancel(server);
+			preparing.cancel(server);
+			preparing = null;
 		}
 		if (match == null) {
 			return building;
 		}
+		ArenaMap map = match.map;
 		match.stop();
 		match = null;
-		ArenaLevel.release(server);
+		map.release(server);
 		return true;
 	}
 
@@ -210,7 +229,12 @@ public final class Colosseum {
 
 	/** Deux combattants : ils peuvent se blesser, quelle que soit la règle JcJ du monde. */
 	public static boolean rivals(Player a, Player b) {
-		return a != b && fights(a) && fights(b);
+		return match != null && match.rivals(a, b);
+	}
+
+	/** Deux combattants du même camp : les sorts de soutien les aident, les attaques les épargnent (sauf option). */
+	public static boolean allies(Player a, Player b) {
+		return match != null && match.allies(a, b);
 	}
 
 	/** Ce joueur est-il dans la partie ? */
@@ -372,7 +396,7 @@ public final class Colosseum {
 
 	/** Un sort lancé pour de vrai dans ce monde est fini : sa recharge démarre. {@code more} : rafale à continuer. */
 	public static void castEnded(ServerPlayer p, Spell spell, ServerLevel level, boolean more) {
-		if (match != null && ArenaLevel.is(level)) {
+		if (match != null && match.map.is(level)) {
 			match.castEnded(p, spell, more);
 		}
 	}
@@ -429,14 +453,24 @@ public final class Colosseum {
 		if (match != null) {
 			match.tick();
 			if (match.over()) {
+				ArenaMap map = match.map;
 				match = null;
-				ArenaLevel.release(server);
+				map.release(server);
 			}
 		}
 	}
 
 	public static boolean active() {
 		return match != null;
+	}
+
+	/** Une partie joue ou se prépare. */
+	public static boolean busy() {
+		return match != null || preparing != null;
+	}
+
+	static @Nullable ArenaMatch match() {
+		return match;
 	}
 
 

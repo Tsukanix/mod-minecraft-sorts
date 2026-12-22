@@ -73,6 +73,44 @@ public abstract class ArenaPlan {
 	/** Premier endroit sûr où poser un joueur (pieds). */
 	public abstract BlockPos home();
 
+	// ------------------------------------------------------------------ jouer sur la carte (PVP et Raid)
+
+	/** Distance au bord de la zone de jeu : négative dedans. Au-delà de 0, la barrière repousse ; de 4, elle ramène. */
+	public double outside(double x, double z) {
+		return Math.max(Math.abs(x) - halfX, Math.abs(z) - halfZ);
+	}
+
+	/** Plus haut que ça, la barrière fait redescendre. */
+	public int ceiling() {
+		return minY + height + 20;
+	}
+
+	/** Milieu de la loge, où l'on choisit ses sorts (pieds). */
+	public BlockPos lodge() {
+		return home();
+	}
+
+	/** Encore dans la loge ? */
+	public boolean inLodge(double x, double y, double z) {
+		BlockPos l = lodge();
+		return y >= l.getY() - 2 && y <= l.getY() + 9 && Math.abs(x - l.getX()) <= 17 && Math.abs(z - l.getZ()) <= 13;
+	}
+
+	/** Points d'apparition sûrs (pieds). Vide : la carte n'est pas proposée en PVP. */
+	public List<BlockPos> spawns() {
+		return List.of();
+	}
+
+	/** Le milieu de la zone de jeu : la colline à tenir. */
+	public BlockPos center() {
+		return home();
+	}
+
+	/** Le drapeau du camp 1 ou 2. */
+	public BlockPos base(int team) {
+		return spawns().stream().max(java.util.Comparator.comparingInt(p -> team == 1 ? -p.getX() : p.getX())).orElse(home());
+	}
+
 	public final int minY() {
 		return minY;
 	}

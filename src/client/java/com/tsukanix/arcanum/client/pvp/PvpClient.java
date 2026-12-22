@@ -26,7 +26,7 @@ import net.minecraft.world.entity.player.Player;
 
 /** Ce que voit un combattant du Colisée : tableau des scores en haut à droite, sorts et recharges sur le bord droit, écran de victoire. */
 public final class PvpClient {
-	private static final PvpStatePayload NOTHING = new PvpStatePayload(PvpStatePayload.NONE, 0, 0, List.of());
+	private static final PvpStatePayload NOTHING = PvpStatePayload.nothing();
 	private static PvpStatePayload state = NOTHING;
 
 	private PvpClient() {
@@ -85,20 +85,30 @@ public final class PvpClient {
 		}
 		int shown = Math.min(max, rows.size());
 		boolean extra = own >= shown;
-		int h = 14 + (shown + (extra ? 1 : 0)) * 10 + 2;
+		boolean teams = rows.stream().anyMatch(r -> r.team() != 0);
+		int top = teams ? 25 : 14;
+		int h = top + (shown + (extra ? 1 : 0)) * 10 + 2;
 		g.fill(x, y, x + w, y + h, 0xA0100C1C);
 		g.outline(x, y, w, h, 0xFF8A6A2A);
-		g.text(font, Component.translatable("screen.arcanum.pvp.board", state.goal()), x + 4, y + 3, 0xFFFFD27A, true);
+		g.text(font, Component.translatable("screen.arcanum.pvp.board." + state.mode(), state.goal()), x + 4, y + 3, 0xFFFFD27A, true);
 		String clock = clock(state.ticksLeft());
 		g.text(font, clock, x + w - 4 - font.width(clock), y + 3, 0xFFFFFFFF, true);
+		if (teams) { // le score des camps, en grand au-dessus des joueurs
+			String red = String.valueOf(state.red());
+			String blue = String.valueOf(state.blue());
+			g.fill(x + 1, y + 13, x + w / 2, y + 23, 0x80B02A2A);
+			g.fill(x + w / 2, y + 13, x + w - 1, y + 23, 0x802A5AB0);
+			g.text(font, red, x + w / 4 - font.width(red) / 2, y + 14, 0xFFFFFFFF, true);
+			g.text(font, blue, x + w * 3 / 4 - font.width(blue) / 2, y + 14, 0xFFFFFFFF, true);
+		}
 		for (int i = 0; i < shown + (extra ? 1 : 0); i++) {
 			int k = i < shown ? i : own;
 			PvpStatePayload.Row row = rows.get(k);
-			int color = k == own ? 0xFFFFE9A0 : 0xFFD8D8E0;
-			String score = row.kills() + " / " + row.deaths();
+			int color = row.team() == 1 ? k == own ? 0xFFFFC0B8 : 0xFFFF7A6E : row.team() == 2 ? k == own ? 0xFFC4DCFF : 0xFF7FB0FF : k == own ? 0xFFFFE9A0 : 0xFFD8D8E0;
+			String score = row.kills() + " / " + (row.lives() < 0 ? row.deaths() : row.lives() + "\u2764");
 			String name = k + 1 + ". " + row.name();
-			g.text(font, font.plainSubstrByWidth(name, w - 14 - font.width(score)), x + 4, y + 14 + i * 10, color, true);
-			g.text(font, score, x + w - 4 - font.width(score), y + 14 + i * 10, color, true);
+			g.text(font, font.plainSubstrByWidth(name, w - 14 - font.width(score)), x + 4, y + top + i * 10, color, true);
+			g.text(font, score, x + w - 4 - font.width(score), y + top + i * 10, color, true);
 		}
 	}
 

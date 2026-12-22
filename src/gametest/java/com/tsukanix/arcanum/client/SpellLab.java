@@ -287,7 +287,7 @@ final class SpellLab {
 		} else if (view.equals("cible")) {
 			look(X + 2.2, TARGET_Z - 2.5, 64.2, X, CASTER_Z, 65.2);
 		} else {
-			look(X + 34, 38, 76, X, 27, 65);
+			look(X + 27, 26, 75, X, 29, 66); // à l'intérieur de la colonnade
 		}
 		Thread.sleep(700);
 		BlastLab.TICKS.clear();
@@ -337,7 +337,7 @@ final class SpellLab {
 	}
 
 	private static void capture(String name, int[] particles) throws Exception {
-		particles[0] = Math.max(particles[0], client(() -> Integer.parseInt(MC.particleEngine.countParticles().replaceAll("\\D", "0"))));
+		particles[0] = Math.max(particles[0], client(() -> java.util.regex.Pattern.compile("\\d+").matcher(MC.particleEngine.countParticles()).results().mapToInt(m -> Integer.parseInt(m.group())).max().orElse(0)));
 		shot(name);
 	}
 

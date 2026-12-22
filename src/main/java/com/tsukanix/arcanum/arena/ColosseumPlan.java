@@ -87,6 +87,26 @@ public final class ColosseumPlan {
 		}
 
 		@Override
+		public double outside(double x, double z) {
+			return depth(x, z) - 43; // les gradins font partie du terrain
+		}
+
+		@Override
+		public int ceiling() {
+			return FLOOR + 110;
+		}
+
+		@Override
+		public List<BlockPos> spawns() {
+			return SPAWNS;
+		}
+
+		@Override
+		public BlockPos center() {
+			return new BlockPos(0, ColosseumPlan.standY(0, 0, FLOOR), 0);
+		}
+
+		@Override
 		public BlockState state(byte b) {
 			return ColosseumPlan.state(b);
 		}

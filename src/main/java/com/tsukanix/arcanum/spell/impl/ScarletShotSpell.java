@@ -118,7 +118,7 @@ public class ScarletShotSpell extends Spell {
 		}
 		if (burst.shots >= BURST) {
 			burst.shots = 0;
-			if (com.tsukanix.arcanum.arena.ArenaLevel.is(level)) {
+			if (com.tsukanix.arcanum.arena.Colosseum.fights(caster)) {
 				return; // au Colisée, la recharge du bâton remplace cette pause
 			}
 			Reload reload = new Reload();

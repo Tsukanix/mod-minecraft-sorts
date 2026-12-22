@@ -250,6 +250,43 @@ public class ArenaGameTests {
 			.thenSucceed();
 	}
 
+	/** Équipes : camps équilibrés, pas de tir ami, soin des alliés, score commun, couleurs rendues à la fin. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:arena_15")
+	public void pvpTeams(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = List.of(player(helper), player(helper), player(helper), player(helper));
+		helper.assertTrue(Colosseum.start(server, PvpOptions.teams(2, false)), "La partie doit se préparer");
+		helper.startSequence()
+			.thenWaitUntil(() -> built(helper, () -> all.stream().allMatch(Colosseum::fights)))
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
+				ServerPlayer a = all.get(0);
+				List<ServerPlayer> mates = all.stream().filter(p -> Colosseum.allies(a, p)).toList();
+				helper.assertTrue(mates.size() == 1, "Deux contre deux : " + mates.size() + " allié(s)");
+				ServerPlayer mate = mates.getFirst();
+				List<ServerPlayer> foes = all.stream().filter(p -> p != a && p != mate).toList();
+				ServerPlayer foe = foes.getFirst();
+				helper.assertTrue(!a.canHarmPlayer(mate) && a.canHarmPlayer(foe), "On touche un adversaire, pas un allié");
+				helper.assertFalse(mate.hurtServer(mate.level(), mate.level().damageSources().indirectMagic(a, a), 5F), "Tir ami refusé");
+				helper.assertTrue(mate.getHealth() == 60F, "L'allié n'a rien : " + mate.getHealth());
+				// Les faux joueurs portent tous le même nom : on vérifie seulement que la couleur est posée, puis retirée.
+				helper.assertTrue(server.getScoreboard().getPlayersTeam(a.getScoreboardName()) != null, "Nom coloré");
+				kill(foes.get(0), a);
+				kill(foes.get(1), mate);
+			})
+			.thenExecuteAfter(5, () -> {
+				String scores = Colosseum.scores().getFirst().getString();
+				helper.assertTrue(scores.contains("2") && scores.contains("0"), "Les éliminations d'un camp s'ajoutent : " + scores);
+			})
+			.thenExecuteAfter(ArenaRules.VICTORY_TICKS + 10, () -> {
+				helper.assertFalse(Colosseum.active(), "Une élimination chacun : le camp a gagné");
+				for (ServerPlayer p : all) {
+					helper.assertTrue(server.getScoreboard().getPlayersTeam(p.getScoreboardName()) == null, "Couleur retirée");
+					server.getPlayerList().remove(p);
+				}
+			})
+			.thenSucceed();
+	}
+
 	/** Départ du serveur, puis plantage : le joueur sauvegardé en pleine partie retrouve tout en revenant. */
 	@GameTest(maxTicks = 6000, environment = "arcanum:arena_2")
 	public void pvpCrash(GameTestHelper helper) {

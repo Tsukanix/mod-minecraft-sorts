@@ -146,24 +146,6 @@ public final class ArenaLevel {
 		return id.equals("stolen_sun") || id.equals("stolen_moon");
 	}
 
-	// ------------------------------------------------------------------ construction du Colisée
-
-	static void prepare(ServerLevel level, Consumer<ServerLevel> then) {
-		ArenaMaps.COLOSSEUM.prepare(level, then);
-	}
-
-	static boolean preparing() {
-		return ArenaMaps.COLOSSEUM.preparing();
-	}
-
-	static void cancel(MinecraftServer server) {
-		ArenaMaps.COLOSSEUM.cancel(server);
-	}
-
-	static void release(MinecraftServer server) {
-		ArenaMaps.COLOSSEUM.release(server);
-	}
-
 	/** Message quand le ciel est pris. */
 	public static Component skyMessage() {
 		return Component.translatable("message.arcanum.pvp.sky_busy").withStyle(ChatFormatting.GOLD);

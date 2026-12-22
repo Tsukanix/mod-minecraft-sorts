@@ -110,7 +110,8 @@ public class BloomSpell extends Spell {
 				}
 				ctx.damage(e, 1.5F);
 			} else if (!(e instanceof Enemy) && !(e instanceof net.minecraft.world.entity.player.Player p
-					&& com.tsukanix.arcanum.arena.Colosseum.rivals(caster, p))) { // en partie, on ne soigne que soi
+					&& com.tsukanix.arcanum.arena.Colosseum.rivals(caster, p)
+					&& !com.tsukanix.arcanum.arena.Colosseum.allies(caster, p))) { // en partie, on ne soigne que soi et son équipe
 				// Régénération I ne rend un point que toutes les 50 ticks : relancée chaque seconde, elle ne soignait rien.
 				e.heal(HEAL);
 				e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 1), caster);
