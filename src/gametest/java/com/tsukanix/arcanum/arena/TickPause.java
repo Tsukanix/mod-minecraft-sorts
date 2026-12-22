@@ -4,9 +4,16 @@ import java.lang.management.ManagementFactory;
 
 import com.tsukanix.arcanum.Arcanum;
 
-/** Les pauses de mémoire de Java pendant un tick : elles viennent de toute la suite de tests, pas de la carte mesurée. */
+/**
+ * Ce qui, dans un tick mesuré, ne vient pas de la carte : les pauses de mémoire de Java (toute la suite de tests) et l'attente du
+ * processeur quand d'autres jeux tournent sur le PC. Un tick long parce qu'il calcule reste long.
+ */
 final class TickPause {
+	/** Windows compte le calcul d'un fil par pas de 15,6 ms. */
+	private static final long GRAIN = 15_700_000L;
+	private static final long LONG = 40_000_000L;
 	private static long before;
+	private static long busy;
 
 	private TickPause() {
 	}
@@ -15,16 +22,24 @@ final class TickPause {
 		return ManagementFactory.getGarbageCollectorMXBeans().stream().filter(b -> !b.getName().contains("Concurrent")).mapToLong(b -> Math.max(0, b.getCollectionTime())).sum();
 	}
 
-	static void start() {
-		before = total();
+	private static long cpu() {
+		return ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
 	}
 
-	/** Durée du tick sans ces pauses ; un tick long est noté dans le journal avec sa part de pause. */
+	static void start() {
+		before = total();
+		busy = cpu();
+	}
+
+	/** Durée du tick sans ces pauses ; un tick long est noté dans le journal avec ce qui l'explique. */
 	static long without(long nanos) {
 		long pause = (total() - before) * 1_000_000L;
-		if (nanos > 40_000_000L) {
-			Arcanum.LOGGER.info("[tick] {} ms, dont {} ms de pause mémoire", nanos / 1_000_000, pause / 1_000_000);
+		long work = cpu() - busy;
+		long own = Math.max(0, nanos - pause);
+		if (nanos <= LONG) {
+			return own;
 		}
-		return Math.max(0, nanos - pause);
+		Arcanum.LOGGER.info("[tick] {} ms : {} ms de calcul, {} ms de pause mémoire, le reste d'attente", nanos / 1_000_000, work / 1_000_000, pause / 1_000_000);
+		return Math.min(own, work + GRAIN);
 	}
 }

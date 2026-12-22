@@ -259,7 +259,6 @@ public final class CathedralGameTests {
 					int now = water(level);
 					Arcanum.LOGGER.info("[cathedrale] étape {} : {} cases d'eau, {} au repos ; {} ms par tick en moyenne, {} au pire", s, now, low[0], mean,
 						slow[2] / 10_000 / 100.0);
-					Arcanum.LOGGER.info("[cathedrale] pire : {}", worst);
 					helper.assertTrue(map.tide.surface() == top && damage(level) == 0, "La réparation accepte l'eau haute : " + damage(level));
 					for (BlockPos p : CathedralPlan.BELLS) {
 						helper.assertTrue(level.getBlockState(new BlockPos(p.getX(), top, p.getZ())).is(Blocks.WATER) && level.getBlockState(new BlockPos(p.getX(), top + 1, p.getZ())).isAir(),
@@ -289,7 +288,7 @@ public final class CathedralGameTests {
 			})
 			.thenExecuteAfter(20, () -> {
 				helper.assertTrue(water(level) == low[0] && damage(level) == 0, "Carte remise à neuf : " + water(level) + " cases d'eau au lieu de " + low[0]);
-				helper.assertTrue(slow[2] < 50_000_000L, "Trop lent pendant la montée : " + slow[2] / 1_000_000 + " ms ; " + worst);
+				helper.assertTrue(slow[2] < 50_000_000L, "Trop lent pendant la montée : " + slow[2] / 1_000_000 + " ms");
 				map.release(server);
 			})
 			.thenSucceed();
@@ -299,18 +298,6 @@ public final class CathedralGameTests {
 	private static long tickTotal;
 	private static long tickMax;
 	private static int ticks = -1;
-	/** Le pire tick, expliqué : calcul du fil du serveur, mémoire ; le reste est de l'attente (autres programmes). */
-	private static String worst = "";
-	private static long cpuStart;
-	private static long gcStart;
-
-	private static long cpu() {
-		return java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
-	}
-
-	private static long gc() {
-		return java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream().mapToLong(g -> g.getCollectionTime()).sum();
-	}
 
 	static {
 		ServerTickEvents.START_SERVER_TICK.register(s -> { // d'un départ à l'autre : tout compris
@@ -318,14 +305,9 @@ public final class CathedralGameTests {
 			if (ticks > 0) {
 				long t = TickPause.without(now - tickStart);
 				tickTotal += t;
-				if (t > tickMax) {
-					tickMax = t;
-					worst = "tick " + ticks + " : " + t / 10_000 / 100.0 + " ms, dont " + (cpu() - cpuStart) / 10_000 / 100.0 + " de calcul et " + (gc() - gcStart) + " de ramasse-miettes";
-				}
+				tickMax = Math.max(tickMax, t);
 			}
 			tickStart = now;
-			cpuStart = cpu();
-			gcStart = gc();
 			TickPause.start();
 			ticks += ticks >= 0 ? 1 : 0;
 		});
