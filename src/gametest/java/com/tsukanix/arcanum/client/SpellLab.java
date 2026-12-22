@@ -411,7 +411,8 @@ final class SpellLab {
 			if (raid == null) {
 				return null;
 			}
-			var c = raid.creatures().stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p))).orElse(null);
+			// Le boss est toujours posé avant ses miroirs, ses braseros ou ses piliers.
+			var c = what.equals("boss") ? raid.creatures().stream().filter(e -> e.boss() && !e.isDeadOrDying()).findFirst().orElse(null) : raid.creatures().stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p))).orElse(null);
 			if (c == null) {
 				return null;
 			}
@@ -419,6 +420,8 @@ final class SpellLab {
 			double d = c.distanceTo(p);
 			if (what.equals("boss") && c.model().equals("leviathan")) { // trop grand pour être vu de près
 				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 50).scale(19)).add(0, 4, 0);
+			} else if (what.equals("boss") && c.model().equals("thousand_eyed")) { // ses yeux tournent à 9 blocs de lui
+				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 25).scale(12));
 			} else if (what.equals("boss") && (d > 9 || d < 5)) {
 				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 35).scale(6.5));
 			}
