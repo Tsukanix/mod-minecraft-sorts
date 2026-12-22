@@ -7,7 +7,7 @@
 
 ## Point de reprise
 
-**Étape en cours :** la boucle (étape 3). Raids faits : les 11 sont codés et testés. Les 60 sorts existent. Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `SandTemplePlan` et `BridgePlan` (deux agents dessus : `equipe-t/decor-temple`, `equipe-t/decor-pont`, à fusionner), puis `LibraryPlan` et `BattlefieldPlan`. Ensuite : filmer les moments de raid jamais vus, mesurer les raids à 8, musiques de tier 4, recettes, village.
+**Étape en cours :** la fin de la boucle (étape 3). Les 11 raids, les 60 sorts, les personnages et la partie complète sans commande sont faits. Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `LibraryPlan` (agent sur `equipe-t/decor-bibliotheque`, à fusionner), puis `BattlefieldPlan` (à lancer). Ensuite : filmer les étapes du Pont (`stages:bridge`), l'équilibrage, puis la liste de la section 11.
 **Ensuite :** voir la première case vide ci-dessous.
 
 **Usage (règle de Tsukanix du 2026-12-22, remplace les 90 % de la section 7)** : continuer jusqu'à 99 % de la limite de 5 h, par étapes courtes poussées dès qu'elles sont vertes, puis pause jusqu'à la remise à zéro. Arrêt à 95 % de la limite de la semaine : inchangé. Jamais d'usage payant.
@@ -87,10 +87,11 @@ Fiches : `docs/FICHES-SORTS.md`.
 ### La progression et l'histoire
 - [x] Grimoire, succès, mana qui augmente, quatre armures de mage, améliorations de bâton, recettes pour tout (`tools/recettes_batons.py`)
 - [x] Histoire (`docs/HISTOIRE.md`) : douze livres, onze lieux, quatre personnages (Maud, Tibalt, Anselme, la passante) autour du point d'apparition, avec dialogues, cadeaux et indices (`progress/Townsfolk`). Pas vus dans la vraie métropole
-- [ ] Partie complète sans commande
+- [x] Partie complète sans commande : `RaidGameTests.wholeAdventure` (joueur neuf, onze sceaux ouverts à la main dans l'ordre de la boussole, 100 de mana, 14 ultimes, 22 éclats pour 18 utiles) ; les combats sont gagnés un par un dans les autres essais. Pas encore joué par une vraie personne
 
 ## Étape 4 : finition
-- [ ] Équilibrage, traductions, README, partie complète du début à la fin
+- [x] Traductions : 1 235 textes en français, français du Canada et anglais, aucune clé manquante ; README à jour
+- [ ] Équilibrage
 
 ## Décisions prises
 | Date | Décision | Pourquoi |
@@ -180,3 +181,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Vrais décors des Îles célestes et de la Nécropole gelée, cartes offertes en PVP | voir la ligne suivante | Îles : une île qui revient coûte 21,6 ms sur un tick |
 | 2026-12-22 | Quatre derniers sorts de tier 2 (Moulin à runes, Doubles d'encre, Pluie claire, Deux-Portes) et huit de tier 3 : **les 60 sorts existent** (`docs/images/sorts-tier3.jpg`). Bâtons de tier 2 et 3 à fabriquer. Le tournage a montré deux erreurs que les tests ne voyaient pas, réparées : le jeu ne démarrait plus, et une texture manquait | 295 verts, 6 min 56 (avec le laboratoire à côté) | tier 3 : 1,0 à 2,6 ms par tick en moyenne, pire 42 ms ; 500 images par seconde au moins |
 | 2026-12-22 | Quatre personnages et leurs dialogues ; raids de l'Archiviste et du Général filmés de bout en bout (`docs/images/raid-general-fin.jpg`) : ultimes de l'Archiviste réparés, consignes trop longues déplacées dans le journal ; Route des vents posée sur le sol | voir la ligne suivante | |
+| 2026-12-22 | Décors du Temple des sables et du Pont des titans (`docs/images/temple.jpg`, `docs/images/pont.jpg`), les deux cartes sont offertes en PVP ; onze raids mesurés à 8 joueurs ; partie complète sans commande ; Maud donne le livre 1 | voir le commit suivant | Raids à 8 : 1,6 à 4,4 ms par tick en moyenne, vagues à 29 ms au pire (265 avant la répartition des chemins), un tick isolé de 141 ms dans la Cathédrale et de 63 au Champ de bataille, le PC étant occupé par d'autres jeux |

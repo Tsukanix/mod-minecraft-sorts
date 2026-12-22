@@ -250,7 +250,7 @@ public final class Townsfolk {
 				for (String t : List.of("tiers", "defense", "table", "armour")) {
 					topics.add(topic(key, t, Component.translatable(key + "." + t)));
 				}
-				gift(p, "maud", new ItemStack(RechargeTable.SMALL));
+				gift(p, "maud", new ItemStack(RechargeTable.SMALL), new ItemStack(Tomes.tome(1)));
 			}
 			case TIBALT -> {
 				topics.add(topic(key, "next", GuardianCompass.next(p.level(), p)));

@@ -35,7 +35,7 @@ public class TownsfolkGameTests {
 				}
 			}
 			int gifts = p.getInventory().getNonEquipmentItems().stream().mapToInt(i -> i.getCount()).sum() - before;
-			helper.assertTrue(gifts == 3, "Cadeaux : " + gifts);
+			helper.assertTrue(gifts == 4, "Cadeaux : " + gifts);
 			Townsfolk.all(level, home).forEach(Entity::discard);
 			for (BlockPos q : BlockPos.betweenClosed(home.offset(-8, -1, -19), home.offset(8, -1, 8))) {
 				level.setBlockAndUpdate(q, Blocks.AIR.defaultBlockState());

@@ -801,7 +801,11 @@ public final class RaidGameTests {
 			int got = a.getInventory().countItem(com.tsukanix.arcanum.progress.Relics.OATH_SHARD);
 			com.tsukanix.arcanum.Arcanum.LOGGER.info("[aventure] {} éclats gagnés, {} pour tous les bâtons de tier 3", got, need);
 			helper.assertTrue(lost.isEmpty(), "Ultimes jamais reçus : " + lost);
+			var given = List.of(1, 2, 3).stream().map(com.tsukanix.arcanum.progress.Tomes::tome).toList(); // par Maud et Anselme : essai des gens de Hautaccord
 			for (var relic : com.tsukanix.arcanum.progress.Relics.items()) {
+				if (given.contains(relic)) {
+					continue;
+				}
 				helper.assertTrue(a.getInventory().countItem(relic) > 0, "Pas reçu : " + relic);
 			}
 			com.tsukanix.arcanum.progress.Adventure.set(server, false);
