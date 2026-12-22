@@ -21,7 +21,6 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -436,7 +435,7 @@ public final class TitanBrain extends RaidBrain {
 		for (ServerPlayer p : raid.standing()) {
 			if (p.onGround() && !p.isShiftKeyDown()) {
 				Vec3 v = p.getDeltaMovement();
-				p.setDeltaMovement(v.x, v.y, Mth.clamp(v.z + dir * 0.07, -0.45, 0.45));
+				p.setDeltaMovement(v.x, v.y, Math.clamp(v.z + dir * 0.07, -0.45, 0.45));
 				p.connection.send(new ClientboundSetEntityMotionPacket(p));
 			}
 		}
