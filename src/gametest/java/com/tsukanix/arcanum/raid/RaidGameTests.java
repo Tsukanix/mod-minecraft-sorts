@@ -803,7 +803,7 @@ public final class RaidGameTests {
 			helper.assertTrue(lost.isEmpty(), "Ultimes jamais reçus : " + lost);
 			var given = List.of(1, 2, 3).stream().map(com.tsukanix.arcanum.progress.Tomes::tome).toList(); // par Maud et Anselme : essai des gens de Hautaccord
 			for (var relic : com.tsukanix.arcanum.progress.Relics.items()) {
-				if (given.contains(relic)) {
+				if (given.contains(relic) || relic == com.tsukanix.arcanum.progress.GuardianCompass.ITEM) { // la boussole se fabrique
 					continue;
 				}
 				helper.assertTrue(a.getInventory().countItem(relic) > 0, "Pas reçu : " + relic);

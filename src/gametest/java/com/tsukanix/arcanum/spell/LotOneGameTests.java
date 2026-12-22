@@ -119,7 +119,7 @@ public class LotOneGameTests {
 		}
 
 		void press(Spell spell) {
-			helper.assertTrue(SpellCaster.press(caster, spell), spell.id() + " : press() refusé");
+			helper.assertTrue(SpellCaster.press(caster, spell), spell.id() + " : press() refusé ; vie " + caster.getHealth() + ", mana " + Mana.get(caster) + ", sonné " + Combat.staggered(caster) + ", actif " + SpellCaster.isActive(caster) + ", recharge " + SpellCaster.cooldownLeft(caster, spell));
 		}
 
 		int count(Block b) {
