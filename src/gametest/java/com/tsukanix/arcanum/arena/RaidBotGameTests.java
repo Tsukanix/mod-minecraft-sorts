@@ -78,6 +78,7 @@ public class RaidBotGameTests {
 		float last;
 		int casts;
 		int far;
+		final Map<String, Float> by = new java.util.TreeMap<>();
 
 		Bot(ServerPlayer p, int turn) {
 			this.p = p;
@@ -136,6 +137,7 @@ public class RaidBotGameTests {
 					raid.result() == null ? "PAS FINI" : raid.result(), at[1] / 20, tries[0] - raid.triesLeft(), taken * 1200 / Math.max(1, at[1]), bots.stream().mapToInt(b -> b.casts).sum(),
 					boss == null ? "-" : boss.model() + " " + Math.round(boss.left() * 100) + " %",
 					boss == null ? 0 : boss.distanceTo(bots.getFirst().p)));
+				Arcanum.LOGGER.info("[bot]   coups : {}", bots.getFirst().by);
 				bots.forEach(b -> SpellCaster.interrupt(b.p));
 				Raids.stop(server);
 				at[0]++;
@@ -163,12 +165,21 @@ public class RaidBotGameTests {
 		b.held = -1;
 		b.taken = 0;
 		b.casts = 0;
+		b.by.clear();
 		b.last = p.getHealth();
 	}
 
 	private static void act(Bot b, Raid raid, int now, int rank) {
 		ServerPlayer p = b.p;
-		b.taken += Math.max(0, b.last - p.getHealth());
+		if (b.last > p.getHealth()) {
+			b.taken += b.last - p.getHealth();
+			var source = p.getLastDamageSource();
+			String what = source == null ? "?" : source.getMsgId();
+			if (source != null && source.getEntity() instanceof RaidCreature c) {
+				what = c.model() + (c.brain() == null || c.brain().current() == null ? "" : "/" + c.brain().current());
+			}
+			b.by.merge(what, b.last - p.getHealth(), Float::sum);
+		}
 		b.last = p.getHealth();
 		b.zones.removeIf(z -> z.until < now - 2);
 		if (!raid.standing().contains(p)) {
@@ -293,7 +304,7 @@ public class RaidBotGameTests {
 	private static void walk(Bot b, Vec3 step) {
 		ServerPlayer p = b.p;
 		Vec3 v = p.getDeltaMovement();
-		double fall = p.onGround() && v.y <= 0 ? -0.1 : v.y - 0.08;
+		double fall = p.isInWater() ? (p.isUnderWater() ? 0.12 : 0) : p.onGround() && v.y <= 0 ? -0.1 : v.y - 0.08;
 		p.move(MoverType.SELF, new Vec3(step.x + v.x, fall, step.z + v.z));
 		p.setDeltaMovement(p.onGround() ? new Vec3(v.x * 0.55, 0, v.z * 0.55) : new Vec3(v.x * 0.9, fall * 0.98, v.z * 0.9));
 	}

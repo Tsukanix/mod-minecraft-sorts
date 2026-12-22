@@ -63,6 +63,8 @@ public final class Raid {
 	/** Coup d'une créature de raid : ne dépend pas de la difficulté du monde, le raid a la sienne. */
 	private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Arcanum.id("raid"));
 	/** Vie en plus par joueur supplémentaire. */
+	/** Vie d'un boss : cette part pour un joueur seul, puis autant en plus par allié (3,2 fois la vie de base à 5, 5,2 à 8). */
+	private static final float HEALTH_ALONE = 0.6F;
 	private static final float HEALTH_PER_PLAYER = 0.65F;
 	/** Part des dégâts reçus à 1, 2 et 3 joueurs : personne pour détourner le boss, soigner ou relever. */
 	private static final float[] SMALL_CREW = { 0.6F, 0.8F, 0.9F };
@@ -272,7 +274,7 @@ public final class Raid {
 
 	/** Une vie donnée pour un joueur en normal, ramenée au groupe et à la difficulté. */
 	public float health(float solo) {
-		return solo * options.difficulty().health * (1 + HEALTH_PER_PLAYER * (Math.max(1, players().size()) - 1));
+		return solo * options.difficulty().health * (HEALTH_ALONE + HEALTH_PER_PLAYER * (Math.max(1, players().size()) - 1));
 	}
 
 	/** Pose une créature. {@code boss} : plafonds de dégâts, impossible à immobiliser. Null si le raid est plein. */
