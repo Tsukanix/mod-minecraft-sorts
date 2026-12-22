@@ -54,16 +54,29 @@ final class SpellLab {
 	/** Le lanceur, et sa cible 10 blocs devant. */
 	private static final double CASTER_Z = 36.5;
 	/** Sorts de courte portée : le lanceur est plus près. */
-	private static final java.util.Map<String, Double> CLOSE = java.util.Map.ofEntries(java.util.Map.entry("zenith_column", 20.0), java.util.Map.entry("horizon_cut", 14.0), java.util.Map.entry("sealed_court", 9.0), java.util.Map.entry("clear_rain", 9.0), java.util.Map.entry("ink_doubles", 9.0), java.util.Map.entry("water_lash", 5.0), 
+	private static final java.util.Map<String, Double> CLOSE = java.util.Map.ofEntries(java.util.Map.entry("zenith_column", 20.0), java.util.Map.entry("horizon_cut", 14.0), java.util.Map.entry("sealed_court", 9.0), java.util.Map.entry("clear_rain", 9.0), java.util.Map.entry("silence_chains", 9.0), java.util.Map.entry("copper_swarm", 9.0), java.util.Map.entry("storm_regalia", 10.0),
+		java.util.Map.entry("oath_bell", 9.0), java.util.Map.entry("heartwood_grove", 9.0), java.util.Map.entry("slow_hour", 8.0), java.util.Map.entry("ink_doubles", 9.0), java.util.Map.entry("water_lash", 5.0), 
 		java.util.Map.entry("steel_fan", 6.0), java.util.Map.entry("mirror_palm", 7.0), java.util.Map.entry("life_thread", 9.0), java.util.Map.entry("stone_cohort", 24.0), java.util.Map.entry("first_dawn", 14.0), java.util.Map.entry("sky_whale", 12.0));
 	/** Sorts brefs : leurs propres instants. */
 	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("stone_cohort", new int[] {12, 24, 44, 70}, "first_dawn", new int[] {10, 30, 60, 120}, "sky_whale", new int[] {2, 8, 18, 36, 74}, "water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {1, 3, 5, 12},
 		"wind_crescent", new int[] {4, 11, 21, 30}, "snare_rune", new int[] {10, 21, 25, 29, 42},
 		"afterimage", new int[] {2, 4, 6, 12, 18}, "mirror_palm", new int[] {2, 4, 5, 6, 8, 14}, "frost_mines", new int[] {5, 11, 18, 24, 27, 29, 40});
 	/** La suite (une table ne prend que dix entrées). */
-	private static final java.util.Map<String, int[]> MORE = java.util.Map.of("zenith_column", new int[] {12, 21, 24, 60, 120, 176, 196, 214}, "horizon_cut", new int[] {10, 13, 16, 19, 23, 30},
-		"ink_doubles", new int[] {6, 11, 16, 26, 40, 60}, "clear_rain", new int[] {5, 20, 60, 120, 164, 185}, "twin_gates", new int[] {4, 9, 14, 24, 40, 60},
-		"sealed_court", new int[] {5, 14, 50, 130, 235, 262, 266, 272, 284});
+	private static final java.util.Map<String, int[]> MORE = java.util.Map.ofEntries(
+		java.util.Map.entry("zenith_column", new int[] {12, 21, 24, 60, 120, 176, 196, 214}),
+		java.util.Map.entry("horizon_cut", new int[] {10, 13, 16, 19, 23, 30}),
+		java.util.Map.entry("ink_doubles", new int[] {6, 11, 16, 26, 40, 60}),
+		java.util.Map.entry("clear_rain", new int[] {5, 20, 60, 120, 164, 185}),
+		java.util.Map.entry("twin_gates", new int[] {4, 9, 14, 24, 40, 60}),
+		java.util.Map.entry("sealed_court", new int[] {5, 14, 50, 130, 235, 262, 266, 272, 284}),
+		java.util.Map.entry("silence_chains", new int[] {12, 22, 28, 34, 50, 88}),
+		java.util.Map.entry("falcon_shell", new int[] {6, 14, 24, 32, 38, 46}),
+		java.util.Map.entry("copper_swarm", new int[] {10, 24, 40, 44, 50, 60}),
+		java.util.Map.entry("slow_hour", new int[] {10, 22, 40, 80, 138, 146}),
+		java.util.Map.entry("storm_regalia", new int[] {8, 15, 19, 23, 47, 90}),
+		java.util.Map.entry("wind_road", new int[] {10, 30, 60, 100, 160, 300}),
+		java.util.Map.entry("oath_bell", new int[] {9, 14, 30, 60, 98, 108}),
+		java.util.Map.entry("heartwood_grove", new int[] {15, 34, 44, 60, 130, 294}));
 	private static final double TARGET_Z = 26.5;
 	/** Instants des captures, en ticks après le départ du sort. */
 	private static final int[] AFTER = {3, 10, 22, 45};
@@ -593,7 +606,7 @@ final class SpellLab {
 	}
 
 	private static int hold(Spell spell) {
-		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : spell.id().getPath().equals("rune_mill") ? 60 : List.of("ink_doubles", "twin_gates").contains(spell.id().getPath()) ? 2 : spell.id().getPath().equals("sky_whale") ? 66 : 40;
+		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : spell.id().getPath().equals("rune_mill") ? 60 : List.of("ink_doubles", "twin_gates", "copper_swarm", "storm_regalia").contains(spell.id().getPath()) ? 2 : spell.id().getPath().equals("sky_whale") ? 66 : spell.id().getPath().equals("wind_road") ? 82 : 40;
 	}
 
 	// ------------------------------------------------------------------ les sorts
@@ -649,12 +662,48 @@ final class SpellLab {
 				if (ctx != null && ctx.spell().id().getPath().equals("twin_gates") && ctx.activeTicks() == 8) {
 					SpellCaster.secondary(p); // la seconde porte, là où il regarde
 				}
+				third(p);
 				if (ctx != null && ctx.spell().id().getPath().equals("sealed_court") && ctx.activeTicks() >= 80 && ctx.activeTicks() <= 170 && ctx.activeTicks() % 30 == 20) {
 					p.hurtServer(p.level(), p.level().damageSources().mobAttack(target(p.level(), X, TARGET_Z)), 0.5F); // la cible porte un coup : une lame
 				}
 				if (ctx != null && ctx.spell().id().getPath().equals("tempest_organ") && ctx.activeTicks() >= 40 && ctx.activeTicks() <= 136
 						&& (ctx.activeTicks() - 40) % 12 == 0) {
 					SpellCaster.secondary(p);
+				}
+			}
+		});
+	}
+
+	/** Les gestes des sorts de tier 3 : essaim envoyé, bonds, coups contre la cloche. */
+	private static void third(ServerPlayer p) {
+		java.util.stream.Stream.concat(SpellCaster.background(p).stream(), java.util.stream.Stream.ofNullable(SpellCaster.active(p))).toList().forEach(c -> {
+			int t = c.activeTicks();
+			switch (c.spell().id().getPath()) {
+				case "copper_swarm" -> {
+					if (t == 36) {
+						SpellCaster.ability(p);
+					}
+				}
+				case "storm_regalia" -> {
+					if (t >= 16 && t % 14 == 2) {
+						SpellCaster.secondary(p);
+					}
+					if (p.getGameProfile().name().equals("Mage")) {
+						p.setPos(p.position().add(p.getDeltaMovement())); // il n'a pas de client pour bouger
+					}
+				}
+				case "wind_road" -> {
+					if (t > 90 && p.getGameProfile().name().equals("Mage")) {
+						p.setPos(p.position().add(p.getDeltaMovement()));
+					}
+				}
+				case "oath_bell" -> {
+					if (t >= 20 && t <= 80 && t % 8 == 0) {
+						p.damageCooldownTime = 0;
+						p.hurtServer(p.level(), p.level().damageSources().mobAttack(target(p.level(), X, TARGET_Z)), 6);
+					}
+				}
+				default -> {
 				}
 			}
 		});
