@@ -1046,7 +1046,8 @@ public final class LibraryPlan extends ArenaCanvas {
 				int w = TOWER_W + b;
 				double turn = Math.floorMod(Math.round(Math.toDegrees(Math.atan2(b, a)) + 90), 360L) / 360.0;
 				if (r <= 1.3) {
-					fill(u, LOWER, w, u, 21, w, (x, h, z) -> r > 0.5 && a + b == (Math.floorMod(h, 8) == 3 ? 1 : -1) && Math.floorMod(h, 4) == 3 ? dress.glow : dress.wood);
+					int face = r > 0.5 ? a + b : 0; // une lampe tous les quatre blocs, tournée vers les marches
+					fill(u, LOWER, w, u, 21, w, (x, h, z) -> face == (Math.floorMod(h, 8) == 3 ? 1 : -1) && Math.floorMod(h, 4) == 3 ? dress.glow : dress.wood);
 					fill(u, 22, w, u, 22, w, dress.trim);
 				} else if (r <= 4.3) {
 					fill(u, LOWER, w, u, 23, w, AIR);
