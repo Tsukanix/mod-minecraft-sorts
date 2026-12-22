@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/dawn_sky_side","dawn_sky_side":"arcanum:item/fx/dawn_sky_side"},"elements":[{"from":[-16,-16,8],"to":[32,32,8],"faces":{"north":{"texture":"#dawn_sky_side","tintindex":0,"uv":[16,0,0,16]},"south":{"texture":"#dawn_sky_side","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

@@ -156,6 +156,11 @@ public final class SpellMusic {
 	public static final Holder<SoundEvent> COHORT_MARCH = register("music.stone_cohort.march");
 	public static final Holder<SoundEvent> COHORT_CHARGE = register("music.stone_cohort.charge");
 
+	/** Aube première (tools/audio/aube_premiere.py) : prière (80 ticks), thème (200 ticks), retombée. */
+	public static final Holder<SoundEvent> DAWN_RISE = register("music.first_dawn.rise");
+	public static final Holder<SoundEvent> DAWN_THEME = register("music.first_dawn.theme");
+	public static final Holder<SoundEvent> DAWN_END = register("music.first_dawn.end");
+
 	/**
 	 * Musique d'un sort en trois parties, réutilisable : début, boucle (facultative), fin (facultative). Une instance par
 	 * lancer, gardée dans l'état du sort :

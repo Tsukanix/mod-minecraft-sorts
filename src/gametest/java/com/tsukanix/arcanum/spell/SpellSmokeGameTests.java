@@ -53,7 +53,7 @@ public class SpellSmokeGameTests {
 		// Troisième lot (effets précis : LotThreeGameTests)
 		"afterimage", "mirror_palm", "life_thread", "frost_mines",
 		// Ultimes des raids (effets précis : UltimatesGameTests)
-		"stone_cohort");
+		"stone_cohort", "first_dawn");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -159,6 +159,11 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = 700, environment = "arcanum:ultimes_1")
 	public void stoneCohort(GameTestHelper helper) {
 		scripted(helper, "stone_cohort", -1, 10, 480, null);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_6")
+	public void firstDawn(GameTestHelper helper) {
+		run(helper, "first_dawn", -1, 10);
 	}
 
 	@GameTest(maxTicks = MAX)

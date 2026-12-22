@@ -73,7 +73,7 @@ public class UltimatesGameTests {
 	/** Un ultime promis par un raid existe, est de tier 4, et a son bâton : la récompense le donne. */
 	@GameTest
 	public void raidsGiveUltimates(GameTestHelper helper) {
-		for (String id : List.of("citadel")) {
+		for (String id : List.of("citadel", "world_trees")) {
 			String ultimate = Raids.def(id).ultimate();
 			Spell spell = SpellRegistry.get(Arcanum.id(ultimate));
 			helper.assertTrue(spell != null, "Raid " + id + " : le sort " + ultimate + " n'existe pas");
@@ -273,6 +273,99 @@ public class UltimatesGameTests {
 				clean(s);
 			}
 			return k == 200;
+		});
+	}
+
+	// ------------------------------------------------------------------ Aube première
+
+	/** Marques effacées, bouclier de 10, 30 points en 200 ticks ; le mort-vivant ralentit sans être blessé ; dehors, rien ; tout s'en va. */
+	@GameTest(maxTicks = 2400, environment = "arcanum:ultimes_7")
+	public void dawnHeals(GameTestHelper helper) {
+		Stage s = new Stage(helper, 34);
+		ServerPlayer[] ally = { null, null };
+		Zombie[] z = { null };
+		int[] most = { 0 };
+		s.run(t -> {
+			int k = t - 5;
+			if (k == 0) {
+				mortal(s.caster);
+				s.caster.setHealth(50);
+				ally[0] = foe(s, 3.5, 12.5);
+				ally[1] = foe(s, 0.5, 30.5);
+				for (ServerPlayer p : ally) {
+					p.setHealth(20);
+				}
+				z[0] = s.dummy(-5, 0, 10);
+				Combat.mark(ally[0], com.tsukanix.arcanum.combat.Mark.BURNING, 400);
+				particles(s.caster);
+				timer();
+				s.press(Spells.FIRST_DAWN);
+			}
+			if (k >= 1 && k <= 340) {
+				most[0] = Math.max(most[0], particles(s.caster));
+				ally[0].getFoodData().setFoodLevel(10); // pas de vie rendue par la faim comblée
+				s.caster.getFoodData().setFoodLevel(10);
+				ally[1].getFoodData().setFoodLevel(10);
+			}
+			if (k == 78) {
+				near(helper, ally[0].getAbsorptionAmount(), 0, 0, "Rien avant le lever");
+			}
+			if (k == 82) {
+				near(helper, ally[0].getAbsorptionAmount(), 10, 0, "Bouclier");
+				near(helper, s.caster.getAbsorptionAmount(), 10, 0, "Bouclier du lanceur");
+				helper.assertFalse(Combat.has(ally[0], com.tsukanix.arcanum.combat.Mark.BURNING), "La marque doit tomber");
+				near(helper, ally[1].getAbsorptionAmount(), 0, 0, "Dehors : rien");
+			}
+			if (k == 130) {
+				helper.assertTrue(z[0].hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "Le mort-vivant ralentit");
+			}
+			if (k == 285) {
+				near(helper, ally[0].getHealth(), 50, 0.5, "30 points rendus");
+				near(helper, s.caster.getHealth(), 80, 0.5, "Le lanceur aussi");
+				near(helper, ally[1].getHealth(), 20, 0, "Dehors : pas de soin");
+				near(helper, lost(z[0]), 0, 0, "Aucun dégât");
+				near(helper, ally[0].getAbsorptionAmount(), 0, 0, "Le bouclier s'en va");
+			}
+			if (k == 340) {
+				Arcanum.LOGGER.info("[ultimes] aube : {} particules au plus, pire tick {} ms, moyen {} ms", most[0], TICK[1] / 1e6, TICK[2] / 1e6 / Math.max(1, TICK[3]));
+				helper.assertTrue(most[0] <= 220, "Particules par tick : " + most[0]);
+			}
+			if (k == 370) {
+				for (ServerPlayer p : ally) {
+					GameTestSupport.remove(helper, p);
+				}
+				clean(s);
+			}
+			return k == 370;
+		});
+	}
+
+	/** Coupée à t60, ou quittée en marchant : aucun effet, rien de payé. */
+	@GameTest(maxTicks = 2200, environment = "arcanum:ultimes_8")
+	public void dawnInterrupted(GameTestHelper helper) {
+		Stage s = new Stage(helper, 30);
+		s.run(t -> {
+			int k = t - 5;
+			if (k == 0 || k == 90) {
+				Mana.setInfinite(s.caster, false);
+				Mana.set(s.caster, 100);
+				s.press(Spells.FIRST_DAWN);
+			}
+			if (k == 60) {
+				helper.assertTrue(Combat.interrupt(s.caster), "On doit pouvoir couper la prière");
+			}
+			if (k == 120) {
+				s.put(s.caster, 0.5, 0, 4);
+			}
+			if (k == 82 || k == 125) {
+				helper.assertFalse(SpellCaster.isActive(s.caster), "La prière est rompue");
+				helper.assertTrue(SpellMusic.SpellScore.heardBy(s.caster) == null, "La musique continue");
+				helper.assertTrue(s.caster.getAbsorptionAmount() == 0 && Mana.get(s.caster).current() >= 99, "Aucun effet, rien de payé");
+			}
+			if (k == 160) {
+				clean(s);
+			}
+			return k == 160;
 		});
 	}
 }

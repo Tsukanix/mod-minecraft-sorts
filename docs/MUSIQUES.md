@@ -26,6 +26,9 @@ mettre un fichier du **même nom** à la place, puis de reconstruire le mod. San
 | `stone_cohort_rise.ogg` | 4,5 s + 0,7 s de queue | 2,5 s : le sol s’ouvre ; 4,5 s : premier pas |
 | `stone_cohort_march.ogg` | 16 s + 1,6 s de queue | un pas toutes les 10 ticks ; un cuivre de plus toutes les 4 s |
 | `stone_cohort_charge.ogg` | 4,3 s | 0 s : lances baissées ; 0,5 s : la course ; dès 1,2 s : le fracas |
+| `first_dawn_rise.ogg` | 4 s + 1,2 s de queue | 0,9 s : un oiseau ; 4 s : le soleil paraît |
+| `first_dawn_theme.ogg` | 10 s + 2,2 s de queue | une phrase de 5 s jouée deux fois, la seconde avec le chœur |
+| `first_dawn_end.ogg` | 4,6 s | une corde seule, les oiseaux reviennent |
 
 **La queue** : le jeu lance la piste suivante à 6 s, puis relance la marche toutes les 24 s, sans couper la précédente.
 Ce qui dépasse se superpose donc : n'y mettre que la réverbération qui s'éteint, ou couper pile à la durée.
@@ -53,3 +56,5 @@ Les sons de l'Orgue des tempêtes se régénèrent avec `tools/audio/orgue_tempe
 (attention : cela écrase un fichier remplacé à la main).
 
 Sons de la Cohorte de pierre : `tools/audio/cohorte_pierre.py`.
+
+Sons de l’Aube première : `tools/audio/aube_premiere.py`.

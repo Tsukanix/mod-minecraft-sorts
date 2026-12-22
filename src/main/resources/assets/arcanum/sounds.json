@@ -333,5 +333,25 @@
   "stone_cohort.break": {
     "subtitle": "subtitles.arcanum.stone_cohort.break",
     "sounds": ["arcanum:stone_cohort/break"]
+  },
+  "music.first_dawn.rise": {
+    "subtitle": "subtitles.arcanum.music.first_dawn",
+    "sounds": [{ "name": "arcanum:music/first_dawn_rise", "stream": true }]
+  },
+  "music.first_dawn.theme": {
+    "subtitle": "subtitles.arcanum.music.first_dawn",
+    "sounds": [{ "name": "arcanum:music/first_dawn_theme", "stream": true }]
+  },
+  "music.first_dawn.end": {
+    "subtitle": "subtitles.arcanum.music.first_dawn",
+    "sounds": [{ "name": "arcanum:music/first_dawn_end", "stream": true }]
+  },
+  "first_dawn.bird": {
+    "subtitle": "subtitles.arcanum.first_dawn.bird",
+    "sounds": ["arcanum:first_dawn/bird"]
+  },
+  "first_dawn.bell": {
+    "subtitle": "subtitles.arcanum.first_dawn.bell",
+    "sounds": ["arcanum:first_dawn/bell"]
   }
 }

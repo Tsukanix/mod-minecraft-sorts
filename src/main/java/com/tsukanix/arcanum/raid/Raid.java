@@ -381,6 +381,15 @@ public final class Raid {
 		p.setGlowingTag(false);
 	}
 
+	/** Un sort relève ce joueur ({@link Raids#raise}) ; faux s'il n'est pas à terre. */
+	boolean raise(ServerPlayer fallen, ServerPlayer by) {
+		if (!isDown(fallen)) {
+			return false;
+		}
+		raise(fallen, members.get(fallen.getUUID()), by);
+		return true;
+	}
+
 	private void raise(ServerPlayer p, Member m, @Nullable ServerPlayer by) {
 		stand(p, m);
 		p.setHealth(p.getMaxHealth() * (REVIVE_HEALTH + (Relics.has(p, Relics.SEED) ? 0.1F : 0))); // la Graine patiente

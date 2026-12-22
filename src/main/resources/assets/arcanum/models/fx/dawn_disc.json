@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/dawn_disc","dawn_disc":"arcanum:item/fx/dawn_disc"},"elements":[{"from":[-16,-16,8],"to":[32,32,8],"faces":{"north":{"texture":"#dawn_disc","tintindex":0,"uv":[0,0,16,16]},"south":{"texture":"#dawn_disc","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

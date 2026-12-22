@@ -81,7 +81,7 @@ public final class MagicCircle extends FxObject {
 		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
 		// Troisième lot (tools/textures/lot3.py)
 		"afterimage", "mirror_palm", "life_thread", "frost_mines",
-		"stone_cohort");
+		"stone_cohort", "first_dawn");
 
 	/**
 	 * Styles en haute définition (tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
@@ -108,7 +108,7 @@ public final class MagicCircle extends FxObject {
 		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
 		// Troisième lot (tools/textures/lot3.py)
 		"afterimage", "mirror_palm", "life_thread", "frost_mines",
-		"stone_cohort");
+		"stone_cohort", "first_dawn");
 
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;
