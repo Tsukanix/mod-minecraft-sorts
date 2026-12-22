@@ -303,11 +303,12 @@ public final class CathedralGameTests {
 		ServerTickEvents.START_SERVER_TICK.register(s -> { // d'un départ à l'autre : tout compris
 			long now = System.nanoTime();
 			if (ticks > 0) {
-				long t = now - tickStart;
+				long t = TickPause.without(now - tickStart);
 				tickTotal += t;
 				tickMax = Math.max(tickMax, t);
 			}
 			tickStart = now;
+			TickPause.start();
 			ticks += ticks >= 0 ? 1 : 0;
 		});
 	}

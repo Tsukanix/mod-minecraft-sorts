@@ -239,11 +239,12 @@ public abstract class ArenaPlan {
 		return from;
 	}
 
-	/** Un corps tient-il dans cette boîte du plan ? L'eau, les algues et les lumières ne gênent pas. */
+	/** Un corps tient-il dans cette boîte du plan ? L'eau, les algues et les lumières ne gênent pas ; la lave, si. */
 	public final boolean free(AABB box) {
 		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY + 0.01, box.minZ),
 			BlockPos.containing(box.maxX - 1.0E-4, box.maxY - 0.01, box.maxZ - 1.0E-4))) {
-			if (!at(p.getX(), p.getY(), p.getZ()).getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, p).isEmpty()) {
+			BlockState s = at(p.getX(), p.getY(), p.getZ());
+			if (!s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, p).isEmpty() || s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) {
 				return false;
 			}
 		}

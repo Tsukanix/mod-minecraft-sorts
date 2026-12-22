@@ -7,7 +7,7 @@
 
 ## Point de reprise
 
-**Étape en cours :** la boucle (étape 3). Raids faits : Colisée à Temple des sables (8 sur 11). Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `CathedralPlan` (agent en cours), `SkyIslesPlan` (avec le dos du Léviathan), `NecropolisPlan`, `SandTemplePlan`. Raid suivant : le Titan enchaîné (`bridge`), puis `library`, `battlefield`.
+**Étape en cours :** la boucle (étape 3). Raids faits : Colisée à Temple des sables (8 sur 11). Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `SkyIslesPlan` (avec le dos du Léviathan), `NecropolisPlan`, `SandTemplePlan`. Raid suivant : le Titan enchaîné (`bridge`), puis `library`, `battlefield`.
 **Ensuite :** voir la première case vide ci-dessous.
 
 ## Étape 0 : préparation
@@ -63,7 +63,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 | Citadelle assiégée | [x] | [x] |
 | Îles célestes brisées | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Forge du volcan | [x] | [x] |
-| Cathédrale engloutie | [ ] décor à faire | [ ] codé et testé, décor à faire |
+| Cathédrale engloutie | [x] | [x] |
 | Forêt des arbres-mondes | [x] | [x] |
 | Nécropole gelée | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Temple des sables | [ ] décor à faire | [ ] codé et testé, décor à faire |
@@ -164,3 +164,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Raid du Roi sans tombe (terrain provisoire), vrai décor de la Forêt des arbres-mondes, carte offerte en PVP | 209 verts, 3 min 33 | Forêt : 0,9 ms par tick en moyenne à 8, un pic à 52 ms non expliqué (à revoir à la finition) |
 | 2026-12-22 | Raid du Gardien aux mille yeux (terrain provisoire) ; un raid peut donner deux ultimes (`RaidDef.gives`) ; la caméra du laboratoire suit le vrai boss | 210 verts | tick et images par seconde pas mesurés sur ce raid |
 | 2026-12-22 | Trois ultimes : Cohorte de pierre, Aube première, Baleine céleste. Sons des 4 sorts du lot 3 réparés (muets en pvp.8 : une lettre perdue dans `sounds.json`), test ajouté | 228 verts, 4 min | ultimes : 0,9 à 1,7 ms par tick en moyenne, pire 18,9 ms |
+| 2026-12-22 | Vrai décor de la Cathédrale engloutie, carte offerte en PVP (pas encore dans une version installée) ; la lave n'est plus comptée comme une place libre à la réparation | 234 verts, 3 min 43 | Cathédrale : 0,64 ms par tick à 8, pire 7. **À expliquer** : un tick à 71 ms pendant la montée de l'eau, vu une seule fois dans la suite complète, pas revu ; Forêt : un tick à 50 ms à chaque partie, pas une pause mémoire (`TickPause` le note dans le journal) |

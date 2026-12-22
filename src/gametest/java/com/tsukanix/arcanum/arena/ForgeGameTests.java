@@ -50,6 +50,14 @@ public final class ForgeGameTests {
 		}
 		Arcanum.LOGGER.info("[forge] {} tronçons en {} ms (dessin {} ms puis {} ms), {} blocs flottants retirés", chunks.size(), millis, first.drawMillis(),
 			second.drawMillis(), first.floating());
+		BlockPos lava = null;
+		for (BlockPos p : BlockPos.betweenClosed(-70, first.center().getY() - 20, -60, 70, first.center().getY() + 4, 60)) {
+			if (first.at(p.getX(), p.getY(), p.getZ()).is(Blocks.LAVA)) {
+				lava = p.immutable();
+				break;
+			}
+		}
+		helper.assertTrue(lava != null && !first.free(new net.minecraft.world.phys.AABB(lava)), "La lave n'est pas une place libre : " + lava);
 		helper.assertTrue(millis < 4000, "Plan trop long à calculer : " + millis + " ms");
 		helper.succeed();
 	}

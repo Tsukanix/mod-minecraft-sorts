@@ -175,10 +175,13 @@ public final class WorldTreesGameTests {
 	private static int ticks = -1;
 
 	static {
-		ServerTickEvents.START_SERVER_TICK.register(s -> tickStart = System.nanoTime());
+		ServerTickEvents.START_SERVER_TICK.register(s -> {
+			tickStart = System.nanoTime();
+			TickPause.start();
+		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			if (ticks >= 0) {
-				long t = System.nanoTime() - tickStart;
+				long t = TickPause.without(System.nanoTime() - tickStart);
 				ticks++;
 				tickTotal += t;
 				tickMax = Math.max(tickMax, t);
