@@ -122,7 +122,7 @@ public final class SkyIslesPlan extends ArenaCanvas {
 	// le Léviathan
 	private final byte scale = east.rockA;
 	private final byte scaleLow = add(Blocks.DYED_TERRACOTTA.cyan());
-	private final byte scaleHigh = add(Blocks.WOOL.lightGray());
+	private final byte scaleHigh = add(Blocks.WOOL.cyan());
 	private final byte scaleBlue = add(Blocks.CONCRETE.cyan());
 	private final byte belly = add(Blocks.SMOOTH_QUARTZ);
 	private final byte bone = add(Blocks.BONE_BLOCK);
@@ -672,10 +672,10 @@ public final class SkyIslesPlan extends ArenaCanvas {
 						put(u, g - 1, v, speck(u, 21, v) < 0.3 ? blueIce : ice);
 					}
 				} else if (along > -2 && along < 1.3 && aside < 2.7 - speck(u, 22, v) * 0.8) { // le rideau
-					int len = (int) (5 + 17 * speck(u, 24, v) - along * 2 - aside * 2);
+					int len = (int) (5 + 11 * noise(u, v, 1.6, l.seed + 12) + 6 * speck(u, 24, v) - along * 2 - aside * 2.5);
 					for (int h = top - 1; h >= top - len; h--) {
-						double n = speck(u, 23, v) + (speck(u, h, v) - 0.5) * 0.3;
-						soft(u, h, v, h > top - 3 && n < 0.5 || n < 0.3 ? snow : h < top - len + 3 || n < 0.55 ? frost : n < 0.9 ? ice : blueIce);
+						double n = noise(u, h * 0.4, v, 1.7, l.seed + 14) + (speck(u, h, v) - 0.5) * 0.3;
+						soft(u, h, v, h > top - 3 && n < 0.6 || n < 0.22 ? snow : h < top - len + 3 || n < 0.5 ? frost : n < 0.75 ? ice : blueIce);
 					}
 				}
 			}
@@ -1739,7 +1739,7 @@ public final class SkyIslesPlan extends ArenaCanvas {
 			return sea;
 		}
 		double n = noise(u, h, z, 5, 192) + (speck(u, h, z) - 0.5) * 0.3;
-		return edge ? scaleBlue : n < 0.27 ? scaleLow : n < 0.8 ? scale : scaleHigh;
+		return edge ? scaleBlue : n < 0.52 ? scaleLow : n < 0.88 ? scale : scaleHigh;
 	}
 
 	private void fins() {
