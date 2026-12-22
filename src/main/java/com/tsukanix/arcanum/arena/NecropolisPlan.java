@@ -839,7 +839,7 @@ public final class NecropolisPlan extends ArenaCanvas {
 					if (outer && (h < spring && h > 0 || h > top - 1)) {
 						continue;
 					}
-					set(x, h, z, h == top ? tiles : h == spring ? polished : pile && h < spring ? h == 0 ? polished : andesite : h == top - 1 && Math.abs(t) < 0.15 ? dress.glow : wall(x, h, z));
+					set(x, h, z, h == top ? tiles : h == spring ? polished : pile && h < spring ? h == 0 ? polished : h == 2 && r < 25 && Math.abs(t) > 0.9 ? dress.glow : andesite : h == top - 1 && Math.abs(t) < 0.15 ? dress.glow : wall(x, h, z));
 				}
 				if (!fallen && !pile && r > 24.4 && r < 25.4 && speck(x, 63, z) < 0.5) {
 					icicle(Math.abs(x), (int) Math.round(low) - 1, z, 1 + hash(x, 64, z) % 2);
@@ -885,7 +885,7 @@ public final class NecropolisPlan extends ArenaCanvas {
 				} else if (Math.abs(x) < 0.6) {
 					b = calcite;
 				} else {
-					b = (Math.floorDiv((int) (r + 40), 4) + Math.floorDiv((int) a + 360, 30) & 1) == 0 ? n < 0.15 ? cracked : brick : n < 0.12 ? tilesWorn : n < 0.8 ? andesite : diorite;
+					b = (Math.floorDiv((int) (r + 40), 4) + Math.floorDiv((int) a + 360, 30) & 1) == 0 ? n < 0.15 ? cracked : brick : n < 0.1 ? cracked : n < 0.93 ? andesite : diorite;
 				}
 				set(x, -1, z, b);
 				for (int h = -2; h >= -PIT_DEPTH - 1; h--) {
@@ -1217,7 +1217,7 @@ public final class NecropolisPlan extends ArenaCanvas {
 		for (int i = 0; i <= 90; i++) { // la faux de glace
 			double k = i / 90.0;
 			double z = -68 * (1 - k) * (1 - k) - 116 * k * (1 - k) - 39 * k * k;
-			double h = 8 * (1 - k) * (1 - k) + 60 * k * (1 - k) + 15 * k * k;
+			double h = 7 * (1 - k) * (1 - k) + 40 * k * (1 - k) + 13 * k * k;
 			double r = 3.4 * (1 - k) + 0.5;
 			ball(0, h, z, r, (x, y, v) -> y > h + r * 0.55 ? snow : speck(x, y, v) < 0.05 ? sea : noise(x, y, v, 3, 105) < 0.35 ? blueIce : ice);
 			if (i % 7 == 3 && i > 20) {
