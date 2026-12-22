@@ -7,7 +7,7 @@
 
 ## Point de reprise
 
-**Étape en cours :** la fin de la boucle (étape 3). Les 11 raids, les 60 sorts, les personnages et la partie complète sans commande sont faits. Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `LibraryPlan` (agent sur `equipe-t/decor-bibliotheque`, à fusionner), puis `BattlefieldPlan` (à lancer). Ensuite : filmer les étapes du Pont (`stages:bridge`), l'équilibrage, puis la liste de la section 11.
+**Étape en cours :** la fin de la boucle (étape 3). Les 11 raids, les 60 sorts, les personnages et la partie complète sans commande sont faits. Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `LibraryPlan` (agent mis en pause sur `equipe-t/decor-bibliotheque`, presque fini : le reprendre ou vérifier, puis fusionner), puis `BattlefieldPlan` (à lancer). Ensuite : l'équilibrage, puis la liste de la section 11.
 **Ensuite :** voir la première case vide ci-dessous.
 
 **Usage (règle de Tsukanix du 2026-12-22, remplace les 90 % de la section 7)** : continuer jusqu'à 99 % de la limite de 5 h, par étapes courtes poussées dès qu'elles sont vertes, puis pause jusqu'à la remise à zéro. Arrêt à 95 % de la limite de la semaine : inchangé. Jamais d'usage payant.
@@ -69,7 +69,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 | Forêt des arbres-mondes | [x] | [x] |
 | Nécropole gelée | [x] | [x] |
 | Temple des sables | [x] | [x] |
-| Pont des titans | [x] | [x] pas vus au labo : le garde-chaîne et le geôlier |
+| Pont des titans | [x] | [x] tout vu au labo |
 | Bibliothèque infinie | [ ] décor à faire | [ ] codé et testé, décor à faire ; tout vu au labo |
 | Champ de bataille en ruine | [ ] décor à faire | [ ] codé et testé, décor à faire ; tout vu au labo, jusqu'à la vraie fin |
 
