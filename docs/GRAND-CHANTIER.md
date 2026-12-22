@@ -35,7 +35,7 @@
 - [x] Salle d'entraînement : mannequins, dégâts affichés, dégâts par seconde, journal
 
 ### Le reste des bases
-- [ ] Laboratoire visuel étendu : combat, salle, menus, cartes et sorts (trois vues, jour et nuit) marchent ; tiers 1 et 4 regardés, tiers 2 et 3 à regarder
+- [ ] Laboratoire visuel étendu : combat, salle, menus, cartes et sorts (trois vues, jour et nuit) marchent ; les 30 sorts regardés (tiers 2 et 3 de jour seulement) ; aussi `raid:<carte>` et `site:<raid>` pour le lieu en survie
 - [ ] Musique d'Annihilation
 - [ ] Musique du Colosse spectral
 - [ ] Réglage pour couper les musiques, emplacement facile à remplacer
@@ -83,8 +83,8 @@ Fiches : `docs/FICHES-SORTS.md`.
 - [x] Un raid et une partie PVP en même temps
 
 ### La progression et l'histoire
-- [ ] Grimoire, succès, mana qui augmente, armures, recettes pour tout
-- [ ] Histoire (`docs/HISTOIRE.md`), livres, lieux, personnages
+- [ ] Grimoire, succès, mana qui augmente : faits. Restent : plusieurs armures de mage, recettes pour tout
+- [ ] Histoire (`docs/HISTOIRE.md`) : les douze livres sont dans le jeu, 2 lieux sur 11 ; restent les personnages et Hautaccord
 - [ ] Partie complète sans commande
 
 ## Étape 4 : finition
@@ -104,6 +104,8 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | Colosse spectral : ses jambes manquaient (créées au tick 0, qui n'arrive jamais), corrigé | C'était un défaut d'affichage, pas un réglage |
 | 2026-12-22 | Variantes PVP : le duel prend les deux premiers joueurs ; un joueur parti garde sa place 1 minute quand les vies sont comptées | Une coupure de connexion ne doit pas faire perdre tout de suite |
 | 2026-12-22 | Menu sur la touche N ; ses boutons passent par les commandes | Mêmes droits et mêmes règles partout |
+| 2026-12-22 | Chaque raid a son lieu en survie, avec un sceau qui ouvre le raid sans commande ; une boussole montre le prochain | Le mod doit se finir sans commande |
+| 2026-12-22 | La petite table recharge les tiers 1 et 2 ; les grands sorts gardent la grande table | Les deux restent utiles |
 
 ## Écrire un raid
 
@@ -111,6 +113,8 @@ Un raid = une ligne dans `Raids.init`, une classe `raid/boss/<Nom>Raid` (étapes
 Chaque attaque est une suite de ticks : annonce (geste, son, zone rouge), coup, repos. Le modèle est décrit dans `tools/raid/modeles.py`,
 qui fabrique la forme et la texture. Le raid se joue dans sa propre copie de la carte : `<carte>_raid`, et `<carte>_raid_2` pour la course
 (`python tools/maps/dimensions.py <carte>_raid`). Laboratoire : `ARCANUM_LAB=raid:<carte>`.
+Il faut aussi : sa musique (une fiche dans `tools/audio/raids.py`), son lieu en survie (`RaidSites`, une ligne dans `tools/raid/lieux.py`),
+son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le test `seal` refuse un raid sans lieu.
 
 ## En attente de Tsukanix
 
@@ -124,10 +128,11 @@ qui fabrique la forme et la texture. Le raid se joue dans sa propre copie de la 
 - **Raid du Champion** : touche N, Raid, ou `/arcanum raid start colosseum full normal` (`boss`, `waves`, `defense`, `race` ; `heroic`, `mythic`).
   À deux ou plus : tomber à terre et se faire relever (rester 3 s à côté). Dis si c'est trop dur ou trop facile.
 - **Mode aventure** : crée un nouveau monde. Pas de bâton offert : 2 bâtons, 1 lingot de cuivre, 1 silex et une torche font la Braise.
+  Boussole des gardiens (3 améthystes, boussole, lapis), puis clic sur le dessus du sceau.
   `/arcanum adventure off` remet l'ancien mode ; tes mondes déjà commencés ne changent pas.
 - Menu (touche N) et variantes PVP à plusieurs : équipes, drapeau, colline, dernière équipe debout, duel.
 - Salle d'entraînement : `/arcanum training`, puis `/arcanum training attack` pour la parade (V) et l'esquive (C).
-- Musiques d'Annihilation et du Colosse spectral : personne ne les a encore écoutées.
+- Musiques d'Annihilation, du Colosse spectral et des deux raids : personne ne les a encore écoutées.
 - `0.2.0-pvp.5` à deux joueurs : Dragon-Tonnerre, combos, 2 pommes d'or par vie.
 
 ## Journal
@@ -140,3 +145,4 @@ qui fabrique la forme et la texture. Le raid se joue dans sa propre copie de la 
 | 2026-12-22 | Salle d'entraînement, base commune des cartes, combat vu en jeu ; les coups de monstres s'affichent aussi chez la victime | 133 verts, 64 s | |
 | 2026-12-22 | Équipes, six variantes PVP, menu ; tier 1 regardé au laboratoire : rien de cassé, au pire 18 ms par tick ; Floraison, Rempart et Frimas se voient mal de loin (à reprendre à la finition) | 137 verts, 80 s | |
 | 2026-12-22 | Base des raids et raid du Champion sans couronne ; mode aventure minimal (mana 60 à 100, 8 bâtons à fabriquer, relique, éclats) ; tiers 2, 3 et 4 regardés au laboratoire : rien de cassé | 142 verts, 110 s | au pire 20,4 ms par tick (sorts) |
+| 2026-12-22 | Citadelle assiégée et son raid, musiques de raid par phase, lieux en survie, boussole, grimoire, douze livres, 15 succès, petite table de recharge | SUITE | |
