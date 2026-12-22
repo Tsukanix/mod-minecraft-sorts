@@ -360,6 +360,71 @@ public class ArenaGameTests {
 			.thenSucceed();
 	}
 
+	/** Déclarés dès le démarrage, sinon le premier monde rejoint ne reçoit jamais la liste des sorts, et les affaires gardées ne se relisent pas. */
+	@GameTest
+	public void attachmentsRegisteredEarly(GameTestHelper helper) {
+		helper.assertTrue(EarlyAttachments.synced.contains(Arcanum.id("loadout")) && EarlyAttachments.synced.contains(Arcanum.id("mana")),
+			"Déclaré au démarrage : " + EarlyAttachments.synced);
+		helper.assertTrue(EarlyAttachments.stash, "Les affaires des joueurs doivent être déclarées au démarrage");
+		helper.succeed();
+	}
+
+	/** Les sorts choisis doivent arriver chez le joueur, après l'entrée dans l'arène aussi : on lit ce que le serveur lui envoie. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:arena_12")
+	public void pvpSpellsReachClient(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerPlayer a = player(helper);
+		io.netty.channel.embedded.EmbeddedChannel wire;
+		try {
+			var key = Class.forName("net.fabricmc.fabric.impl.attachment.sync.AttachmentSync").getDeclaredField("SUPPORTED_ATTACHMENTS_KEY");
+			key.setAccessible(true);
+			@SuppressWarnings("unchecked")
+			var supported = (net.fabricmc.fabric.api.networking.v1.context.PacketContext.Key<java.util.Set<net.minecraft.resources.Identifier>>) key.get(null);
+			a.connection.getPacketContext().set(supported, java.util.Set.of(Arcanum.id("loadout"), Arcanum.id("mana")));
+			var connection = net.minecraft.server.network.ServerCommonPacketListenerImpl.class.getDeclaredField("connection");
+			connection.setAccessible(true);
+			var channel = net.minecraft.network.Connection.class.getDeclaredField("channel");
+			channel.setAccessible(true);
+			wire = (io.netty.channel.embedded.EmbeddedChannel) channel.get(connection.get(a.connection));
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.startSequence()
+			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a)))
+			.thenExecuteAfter(5, () -> {
+				helper.assertTrue(sent(wire).equals(List.of("respawn", "loadout")), "Entrée : la liste doit repartir après le changement de monde");
+				pick(a, "sunpiercer");
+			})
+			.thenExecuteAfter(2, () -> {
+				helper.assertTrue(sent(wire).contains("loadout"), "Le choix doit arriver chez le joueur");
+				Colosseum.chooseSpells(a, List.of(), true);
+			})
+			.thenExecuteAfter(ArenaRules.PREP_TICKS, () -> {
+				helper.assertTrue(sent(wire).contains("loadout"), "Les sorts tirés au hasard doivent arriver chez le joueur");
+				helper.assertTrue(a.getAttached(Loadout.DATA).slots().size() == ArenaRules.staffs(), "11 sorts");
+				Colosseum.stop(server);
+				server.getPlayerList().remove(a);
+			})
+			.thenSucceed();
+	}
+
+	/** Envoyé depuis la dernière fois : le changement de monde, puis les listes de sorts qui l'ont suivi (sans doublons). */
+	private static List<String> sent(io.netty.channel.embedded.EmbeddedChannel wire) {
+		wire.flush();
+		List<String> out = new ArrayList<>();
+		for (Object o = wire.outboundMessages().poll(); o != null; o = wire.outboundMessages().poll()) {
+			if (o instanceof net.minecraft.network.protocol.game.ClientboundRespawnPacket) {
+				out.clear();
+				out.add("respawn");
+			} else if (o instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket c && c.payload().toString().contains("identifier=arcanum:loadout")
+					&& !out.contains("loadout")) {
+				out.add("loadout");
+			}
+		}
+		return out;
+	}
+
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_4")
 	public void repairStolenSun(GameTestHelper helper) {
 		repaired(helper, "stolen_sun", 60, 2000);

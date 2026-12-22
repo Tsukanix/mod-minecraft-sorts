@@ -6,6 +6,7 @@
 	"description": "Tests GameTest d'Arcanum. Chargé seulement par gradlew runGameTest, jamais livré aux joueurs.",
 	"environment": "*",
 	"entrypoints": {
+		"main": ["com.tsukanix.arcanum.arena.EarlyAttachments"],
 		"client": [
 			"com.tsukanix.arcanum.client.BlastLab"
 		],

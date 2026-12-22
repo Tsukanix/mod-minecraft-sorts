@@ -167,6 +167,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "calm" -> bench(p[1], false);
 				case "wave" -> wave(p[1], p[2], p[3]);
 				case "arena" -> arena();
+				case "match" -> match();
 				default -> throw new IllegalArgumentException(job);
 			}
 		}
@@ -236,6 +237,125 @@ public final class BlastLab implements ClientModInitializer {
 			shot("colisee-" + names[i]);
 		}
 		dimension = "minecraft:overworld";
+	}
+
+	/** Une partie de Colisée comme un joueur la fait : commande, écran de choix, vraies touches, puis l'inventaire rendu. */
+	private static void match() throws Exception {
+		client(() -> {
+			if (MC.gui.hud.isHidden()) {
+				MC.gui.hud.toggle();
+			}
+			return null;
+		});
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 17));
+			p.getInventory().setItem(30, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ELYTRA));
+			p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD));
+			p.setExperienceLevels(12);
+			return null;
+		});
+		Thread.sleep(1500);
+		String before = belongings();
+		say("arcanum pvp start");
+		await(() -> MC.gui.screen() instanceof com.tsukanix.arcanum.client.pvp.SpellChoiceScreen, 120);
+		Thread.sleep(4000);
+		List<String> wanted = List.of("scarlet_shot", "ember", "apogee", "plunge", "starfall", "thunder_lance", "ward", "sunpiercer", "rift", "annihilation", "stolen_sun");
+		// Les vrais boutons, dans l'ordre de l'écran : les sorts par tier, puis Au hasard, puis Prêt.
+		client(() -> {
+			List<net.minecraft.client.gui.components.Button> buttons = MC.gui.screen().children().stream()
+				.filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).toList();
+			int i = 0;
+			for (int pass = 0; pass < 2; pass++) {
+				i = 0;
+				for (int tier = com.tsukanix.arcanum.spell.SpellTiers.MIN; tier <= com.tsukanix.arcanum.spell.SpellTiers.MAX; tier++) {
+					for (var spell : com.tsukanix.arcanum.spell.SpellTiers.spells(tier)) {
+						boolean on = MC.player.getAttachedOrElse(com.tsukanix.arcanum.spell.Loadout.DATA, new com.tsukanix.arcanum.spell.Loadout(List.of(), 0)).slots().contains(spell.id());
+						if (pass == 0 && on || pass == 1 && wanted.contains(spell.id().getPath())) {
+							buttons.get(i).onPress(null); // d'abord tout enlever, puis choisir
+						}
+						i++;
+					}
+				}
+			}
+			return null;
+		});
+		Thread.sleep(800);
+		shot("partie-choix");
+		client(() -> {
+			var all = MC.gui.screen().children();
+			((net.minecraft.client.gui.components.Button) all.get(all.size() - 1)).onPress(null);
+			return null;
+		});
+		Thread.sleep(1000);
+		String picked = server(s -> com.tsukanix.arcanum.arena.Colosseum.spells(player(s)).toString());
+		Arcanum.LOGGER.info("[labo] sorts choisis : {}", picked);
+		await(() -> server(s -> !com.tsukanix.arcanum.arena.Colosseum.isProtected(player(s))), 60);
+		command("execute in arcanum:colosseum run tp " + server(s -> player(s).getScoreboardName()) + " 0.5 64 60.5 180 2");
+		settle();
+		for (String id : new String[] {"ember", "sunpiercer"}) {
+			client(() -> {
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.tsukanix.arcanum.network.SelectSpellPayload(Arcanum.id(id)));
+				return null;
+			});
+			Thread.sleep(500);
+			client(() -> {
+				MC.options.keyUse.setDown(true);
+				return null;
+			});
+			Thread.sleep(1500);
+			if (id.equals("sunpiercer")) {
+				shot("partie-lunette");
+				for (int i = 0; i < 3; i++) {
+					client(() -> {
+						net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(0));
+						return null;
+					});
+					Thread.sleep(120);
+					if (i < 2) {
+						shot("partie-rayon-" + (i + 1));
+					}
+					Thread.sleep(500);
+				}
+			}
+			client(() -> {
+				MC.options.keyUse.setDown(false);
+				return null;
+			});
+			Thread.sleep(700);
+			shot("partie-" + id);
+			Arcanum.LOGGER.info("[labo] {} : recharge {} ticks, lunette ouverte {}", id,
+				server(s -> com.tsukanix.arcanum.arena.Colosseum.cooldownLeft(player(s), SpellRegistry.get(Arcanum.id(id)))),
+				com.tsukanix.arcanum.client.scope.Scope.active());
+		}
+		say("arcanum pvp stop");
+		await(() -> server(s -> player(s).level() == s.overworld()), 30);
+		Thread.sleep(1500);
+		String after = belongings();
+		Arcanum.LOGGER.info("[labo] joueur rendu à l'identique : {}\n{}\n{}", before.equals(after), before, after);
+	}
+
+	/** La commande est tapée par le joueur, avec ses propres droits. */
+	private static void say(String command) {
+		client(() -> {
+			MC.player.connection.sendCommand(command);
+			return null;
+		});
+	}
+
+	private static String belongings() {
+		return server(s -> {
+			ServerPlayer p = player(s);
+			StringBuilder out = new StringBuilder();
+			for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+				if (!p.getInventory().getItem(i).isEmpty()) {
+					out.append(i).append('=').append(p.getInventory().getItem(i)).append(' ');
+				}
+			}
+			return out + "| niveau " + p.experienceLevel + " | vie " + p.getHealth() + "/" + p.getMaxHealth() + " | " + p.gameMode.getGameModeForPlayer()
+				+ " | " + p.level().dimension().identifier() + " " + Math.round(p.getX()) + " " + Math.round(p.getZ());
+		});
 	}
 
 	private static void cloudShot(int distance, double seconds, int time) throws Exception {

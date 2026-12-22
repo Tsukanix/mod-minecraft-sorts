@@ -40,6 +40,10 @@ public record Loadout(List<Identifier> slots, int selected) {
 			.filter(id -> !id.getPath().equals("test")).toList(), 0);
 	}
 
+	/** Charge la classe, donc déclare {@link #DATA}. */
+	public static void init() {
+	}
+
 	public static Loadout of(Player player) {
 		return player.getAttachedOrCreate(DATA);
 	}

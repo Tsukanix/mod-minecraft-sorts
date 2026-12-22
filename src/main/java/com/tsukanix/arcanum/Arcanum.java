@@ -33,6 +33,8 @@ public class Arcanum implements ModInitializer {
 		ArcanumConfig.load(); // config/arcanum.properties (vague 8)
 		com.tsukanix.arcanum.effect.ArcanumEffects.init(); // vague 8b
 		Mana.init();
+		// Déclarés avant toute connexion : un client n'accepte du serveur que ce qu'il connaissait en se connectant.
+		com.tsukanix.arcanum.spell.Loadout.init();
 		Spells.init();
 		SpellBudget.init();
 		EntityHold.init();
