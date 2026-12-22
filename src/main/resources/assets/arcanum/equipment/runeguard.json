@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "arcanum:runeguard"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "arcanum:runeguard"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "arcanum:runeguard"
+      }
+    ]
+  }
+}

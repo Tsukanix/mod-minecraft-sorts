@@ -49,6 +49,7 @@ public final class ModItems {
 			SPELL_STAFFS.add(Registry.register(BuiltInRegistries.ITEM, key, new SpellStaffItem(spell, properties)));
 		}
 
+		com.tsukanix.arcanum.gear.MageArmor.registerItems();
 		com.tsukanix.arcanum.gear.ArchmageArmor.registerItems(); // vague 13
 		com.tsukanix.arcanum.block.RechargeTable.init(); // vague 13
 		com.tsukanix.arcanum.progress.Relics.registerItems();
@@ -61,6 +62,9 @@ public final class ModItems {
 			.displayItems((parameters, output) -> {
 				output.accept(STAFF);
 				SPELL_STAFFS.forEach(output::accept);
+				for (var set : com.tsukanix.arcanum.gear.MageArmor.values()) {
+					set.items().forEach(output::accept);
+				}
 				com.tsukanix.arcanum.gear.ArchmageArmor.items().forEach(output::accept);
 				output.accept(com.tsukanix.arcanum.block.RechargeTable.SMALL_ITEM);
 				output.accept(com.tsukanix.arcanum.block.RechargeTable.ITEM);

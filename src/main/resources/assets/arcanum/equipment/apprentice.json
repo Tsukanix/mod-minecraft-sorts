@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "arcanum:apprentice"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "arcanum:apprentice"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "arcanum:apprentice"
+      }
+    ]
+  }
+}

@@ -663,5 +663,21 @@
   "advancement.arcanum.parry": "Not This Time",
   "advancement.arcanum.parry.desc": "Parry a blow at the right moment.",
   "advancement.arcanum.rescue": "On Your Feet!",
-  "advancement.arcanum.rescue.desc": "Raise a fallen ally during a raid."
+  "advancement.arcanum.rescue.desc": "Raise a fallen ally during a raid.",
+  "item.arcanum.set": "With all four pieces (not in PvP):",
+  "item.arcanum.apprentice.desc": "Mana comes back 25% faster.",
+  "item.arcanum.apprentice_hood": "Apprentice's Hood",
+  "item.arcanum.apprentice_robe": "Apprentice's Robe",
+  "item.arcanum.apprentice_leggings": "Apprentice's Leggings",
+  "item.arcanum.apprentice_boots": "Apprentice's Boots",
+  "item.arcanum.runeguard.desc": "Every 10 s, a rune stops half of a blow.",
+  "item.arcanum.runeguard_hood": "Runeguard Hood",
+  "item.arcanum.runeguard_robe": "Runeguard Robe",
+  "item.arcanum.runeguard_leggings": "Runeguard Leggings",
+  "item.arcanum.runeguard_boots": "Runeguard Boots",
+  "item.arcanum.oath.desc": "15% less damage from guardians and their creatures.",
+  "item.arcanum.oath_hood": "Oathbound Hood",
+  "item.arcanum.oath_robe": "Oathbound Robe",
+  "item.arcanum.oath_leggings": "Oathbound Leggings",
+  "item.arcanum.oath_boots": "Oathbound Boots"
 }
