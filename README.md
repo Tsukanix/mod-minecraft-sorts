@@ -68,8 +68,8 @@ musiques (`stolenSun.music`, `titanDrill.music`, `singularity.music`, `cosmicGoa
 
 ## Installer le mod pour jouer
 1. Installer [Fabric Loader 0.20.1](https://fabricmc.net/use/) pour Minecraft 26.4.1.
-2. Mettre dans `%APPDATA%\.minecraft\mods` : **Fabric API 0.170.0+26.4.1** et `arcanum-0.1.0.jar`
-   (compilé dans `build/libs/`).
+2. Mettre dans `%APPDATA%\.minecraft\mods` : **Fabric API 0.170.0+26.4.1** ([Modrinth](https://modrinth.com/mod/fabric-api/versions?g=26.4.1)) et `arcanum-0.1.0.jar`
+   (**[télécharger le mod](https://github.com/Tsukanix/mod-minecraft-sorts/releases/latest)**, ou compilé dans `build/libs/`).
 3. Lancer le profil Fabric. Remplacer le jar seulement **jeu fermé**.
 
 ## Versions
