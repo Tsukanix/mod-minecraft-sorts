@@ -7,7 +7,7 @@
 
 ## Point de reprise
 
-**Étape en cours :** la boucle (étape 3). Raids faits : Colisée à Temple des sables (8 sur 11). Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `SkyIslesPlan` (avec le dos du Léviathan), `NecropolisPlan`, `SandTemplePlan`. Raid suivant : le Titan enchaîné (`bridge`), puis `library`, `battlefield`.
+**Étape en cours :** la boucle (étape 3). Raids faits : Colisée à Pont des titans (9 sur 11). Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `SkyIslesPlan` (avec le dos du Léviathan), `NecropolisPlan`, `SandTemplePlan`, `BridgePlan`. Raid en cours : l'Archiviste (`library`), branche `equipe-t/raid-archiviste` ; ensuite `battlefield`.
 **Ensuite :** voir la première case vide ci-dessous.
 
 **Usage (règle de Tsukanix du 2026-12-22, remplace les 90 % de la section 7)** : continuer jusqu'à 99 % de la limite de 5 h, par étapes courtes poussées dès qu'elles sont vertes, puis pause jusqu'à la remise à zéro. Arrêt à 95 % de la limite de la semaine : inchangé. Jamais d'usage payant.
@@ -69,7 +69,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 | Forêt des arbres-mondes | [x] | [x] |
 | Nécropole gelée | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Temple des sables | [ ] décor à faire | [ ] codé et testé, décor à faire |
-| Pont des titans | [ ] | [ ] |
+| Pont des titans | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : le garde-chaîne et le geôlier |
 | Bibliothèque infinie | [ ] | [ ] |
 | Champ de bataille en ruine | [ ] | [ ] |
 
@@ -167,3 +167,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Raid du Gardien aux mille yeux (terrain provisoire) ; un raid peut donner deux ultimes (`RaidDef.gives`) ; la caméra du laboratoire suit le vrai boss | 210 verts | tick et images par seconde pas mesurés sur ce raid |
 | 2026-12-22 | Trois ultimes : Cohorte de pierre, Aube première, Baleine céleste. Sons des 4 sorts du lot 3 réparés (muets en pvp.8 : une lettre perdue dans `sounds.json`), test ajouté | 228 verts, 4 min | ultimes : 0,9 à 1,7 ms par tick en moyenne, pire 18,9 ms |
 | 2026-12-22 | Vrai décor de la Cathédrale engloutie, carte offerte en PVP (version pvp.10) ; la lave n'est plus comptée comme une place libre à la réparation | 234 verts, 3 min 43 | Cathédrale : 0,64 ms par tick à 8, pire 7. **À expliquer** : un tick à 71 ms pendant la montée de l'eau, vu une seule fois dans la suite complète, pas revu |
+| 2026-12-22 | Raid du Titan enchaîné (terrain provisoire), image `docs/images/raid-titan.jpg`. Forêt : le pic de 50 ms venait du test (comparaison de toute la carte), pas du jeu | 235 verts, 4 min 19 | Forêt : pire tick 7 ms. Tick et images par seconde pas mesurés sur le raid du Titan |
