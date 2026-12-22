@@ -350,7 +350,7 @@ public final class RaidSites {
 				return seal("battlefield");
 			}
 			if (h == 0) {
-				return r < 15 + patch(x, z) * 5 ? pick(noise(x, 0, z), Blocks.BLACKSTONE, Blocks.COARSE_DIRT, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.TUFF) : null;
+				return r < 15 + patch(x, z) * 5 ? pick(noise(x, 0, z), Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.TUFF) : null;
 			}
 			if (h == 1 && r <= 2.6) {
 				return Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();

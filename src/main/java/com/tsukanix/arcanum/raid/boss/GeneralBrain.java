@@ -319,7 +319,7 @@ public final class GeneralBrain extends RaidBrain {
 			Vec3 dir = Vec3.directionFromRotation(0, yaw);
 			for (int k = -9; k <= 9; k++) {
 				Vec3 q = body.position().add(Vec3.directionFromRotation(0, yaw + k * 10).scale(6)).add(0, 1.3, 0);
-				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, EMBER, 3), true, true, q.x, q.y, q.z, 3, 0.2, 0.2, 0.2, 0);
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, EMBER, 1.6F), true, true, q.x, q.y, q.z, 3, 0.2, 0.2, 0.2, 0);
 			}
 			for (ServerPlayer p : raid.standing()) {
 				Vec3 rel = p.position().subtract(body.position());
@@ -341,9 +341,9 @@ public final class GeneralBrain extends RaidBrain {
 				Vec3 at = new Vec3(p.getX() + body.getRandom().nextGaussian() * s, BattlefieldPlan.FLOOR, p.getZ() + body.getRandom().nextGaussian() * s);
 				for (int k = 0; k < 36; k += 3) {
 					double h = 20 * (1 - k / 36.0);
-					later(k + 1, () -> level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, EMBER, 3), true, true, at.x, at.y + h, at.z, 4, 0.25, 0.3, 0.25, 0));
+					later(k + 1, () -> level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, EMBER, 1.8F), true, true, at.x, at.y + h, at.z, 4, 0.25, 0.3, 0.25, 0));
 				}
-				drop(at, 3, 9, 36, b -> ParticleShapes.sphere(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, EMBER, 2.4F), b.add(0, 0.8, 0), 2.4, 40));
+				drop(at, 3, 9, 36, b -> ParticleShapes.sphere(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, EMBER, 1.2F), b.add(0, 0.6, 0), 2.2, 22));
 			}
 		}
 	}
