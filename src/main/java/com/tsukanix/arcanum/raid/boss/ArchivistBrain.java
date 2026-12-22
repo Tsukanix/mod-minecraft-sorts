@@ -63,6 +63,7 @@ public final class ArchivistBrain extends RaidBrain {
 	private float yaw;
 	private Vec3 spot = Vec3.ZERO;
 	private @Nullable Spell copied;
+	private boolean justCopied;
 
 	ArchivistBrain(RaidCreature body, Raid raid) {
 		super(body, raid);
@@ -179,14 +180,16 @@ public final class ArchivistBrain extends RaidBrain {
 			return;
 		}
 		Note note = notes.peek();
-		if (note != null && age >= note.at()) {
+		if (note != null && age >= note.at() && !justCopied) { // jamais deux copies de suite : ses propres gestes et ses ultimes doivent venir
 			notes.poll();
 			copied = SpellRegistry.get(note.spell());
 			if (copied != null) {
+				justCopied = true;
 				start(new Move("copy", 62, this::copy));
 				return;
 			}
 		}
+		justCopied = false;
 		int n = attacks++;
 		if (phase == 2 && n % 3 == 0) {
 			copied = SpellRegistry.get(Arcanum.id(ULTIMATES.get(read++ % ULTIMATES.size())));
