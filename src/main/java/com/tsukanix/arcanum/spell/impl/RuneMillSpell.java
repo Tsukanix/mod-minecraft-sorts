@@ -62,6 +62,7 @@ public class RuneMillSpell extends Spell {
 		Vec3 at;
 		Vec3 dir;
 		double left = STATS.range();
+		FxModel bolt;
 	}
 
 	private static final class State {
@@ -117,7 +118,7 @@ public class RuneMillSpell extends Spell {
 		float grown = Math.min(1F, t / 6F) * (s.over < 0 ? 1 : 1 - 0.5F * Math.min(1F, (t - s.over) / (float) COAST));
 		if (s.mill != null) {
 			float kick = ctx.isHeld() && held > SPIN && held % 4 < 2 ? -0.05F : 0;
-			s.mill.moveTo(muzzle(p, kick)).pose(new Matrix4f().rotate(ThunderDragonSpell.facing(p.getLookAngle())).rotateZ(s.turn).scale(0.42F * grown));
+			s.mill.moveTo(muzzle(p, kick)).pose(new Matrix4f().rotate(ThunderDragonSpell.facing(p.getLookAngle())).rotateZ(s.turn).scale(0.32F * grown));
 		}
 		if (s.over >= 0) {
 			Vec3 at = muzzle(p, 0.2);
@@ -142,6 +143,10 @@ public class RuneMillSpell extends Spell {
 		Shot shot = new Shot();
 		shot.at = p.getEyePosition(); // il part des yeux : ce qu'on vise est ce qu'on touche
 		shot.dir = dir;
+		shot.bolt = ctx.fx().model("mill_bolt", muzzle(p, 0.6), bolt(dir, 0.6F), 0xFFFFFF, 5F);
+		if (shot.bolt != null) {
+			shot.bolt.everyTick().interpolation(1);
+		}
 		s.shots.add(shot);
 		s.fired++;
 		Vec3 m = muzzle(p, 0.55);
@@ -176,7 +181,10 @@ public class RuneMillSpell extends Spell {
 					s.hits.merge(e, 1, Integer::sum);
 				}
 			}
-			trace(ctx, shot.left >= STATS.range() ? muzzle(ctx.caster(), 0.6) : from, to);
+			if (shot.bolt != null) {
+				shot.bolt.moveTo(to).pose(bolt(shot.dir, 1));
+			}
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, PALE, 0.7F), true, true, to.x, to.y, to.z, 1, 0, 0, 0, 0);
 			if (stop) {
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.EMBER, ctx.color(), 0.8F), true, true, to.x, to.y, to.z, 4, 0.05, 0.05, 0.05, 0.12);
 			}
@@ -184,18 +192,16 @@ public class RuneMillSpell extends Spell {
 			shot.left -= SPEED;
 			if (stop || shot.left <= 0) {
 				s.shots.remove(shot);
+				if (shot.bolt != null) {
+					shot.bolt.close(1);
+				}
 			}
 		}
 	}
 
-	/** Un trait fin : cœur pâle, bout orange. */
-	private static void trace(SpellContext ctx, Vec3 from, Vec3 to) {
-		Vec3 d = to.subtract(from);
-		int n = Math.clamp((int) Math.ceil(d.length() / 0.7), 1, 8);
-		for (int i = 1; i <= n; i++) {
-			Vec3 at = from.add(d.scale(i / (double) n));
-			ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, i == n ? ctx.color() : PALE, i == n ? 1.1F : 0.7F), true, true, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-		}
+	/** Un trait fin de lumière, la pointe vers l'avant. */
+	private static Matrix4f bolt(Vec3 dir, float size) {
+		return new Matrix4f().rotate(ThunderDragonSpell.facing(dir)).translate(0, 0, -1.4F * size).scale(size);
 	}
 
 	@Override

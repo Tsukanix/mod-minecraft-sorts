@@ -7,7 +7,7 @@
 
 ## Point de reprise
 
-**Étape en cours :** la boucle (étape 3). Raids faits : les 11 sont codés et testés. Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `SkyIslesPlan` (avec le dos du Léviathan), `NecropolisPlan`, `SandTemplePlan`, `BridgePlan`, `LibraryPlan`, `BattlefieldPlan`. Suite : les vrais décors de ces six cartes (deux agents à la fois), puis les 15 sorts manquants.
+**Étape en cours :** la boucle (étape 3). Raids faits : les 11 sont codés et testés. Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `SkyIslesPlan` (avec le dos du Léviathan), `NecropolisPlan`, `SandTemplePlan`, `BridgePlan`, `LibraryPlan`, `BattlefieldPlan`. Deux agents y travaillent : `equipe-t/decor-iles` et `equipe-t/decor-necropole` (à fusionner), puis Temple, Pont, Bibliothèque, Champ de bataille. Les trois derniers ultimes sont faits. Le lot 4 (tier 2 : `rune_mill`, `ink_doubles`, `clear_rain`, `twin_gates`) est codé et testé ; restent à le filmer en entier, le documenter, puis les 8 sorts de tier 3.
 **Ensuite :** voir la première case vide ci-dessous.
 
 **Usage (règle de Tsukanix du 2026-12-22, remplace les 90 % de la section 7)** : continuer jusqu'à 99 % de la limite de 5 h, par étapes courtes poussées dès qu'elles sont vertes, puis pause jusqu'à la remise à zéro. Arrêt à 95 % de la limite de la semaine : inchangé. Jamais d'usage payant.
@@ -56,7 +56,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 - [x] Tier 1 (8) : 8 / 8
 - [ ] Tier 2 (6) : 2 / 6 (Mur levé, Mines de givre)
 - [ ] Tier 3 (9) : 1 / 9 (Mascaret)
-- [ ] Tier 4 (7) : 4 / 7 (Orgue des tempêtes, Cohorte de pierre, Aube première, Baleine céleste)
+- [x] Tier 4 (7) : Orgue des tempêtes, Cohorte de pierre, Aube première, Baleine céleste, Colonne du zénith, Tranche-horizon, Domaine du verdict
 
 ### Les cartes et leurs raids
 | Carte | Carte PVP | Raid et boss |
@@ -171,3 +171,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Raid du Titan enchaîné (terrain provisoire), image `docs/images/raid-titan.jpg`. Forêt : le pic de 50 ms venait du test (comparaison de toute la carte), pas du jeu | 235 verts, 4 min 19 | Forêt : pire tick 7 ms. Tick et images par seconde pas mesurés sur le raid du Titan |
 | 2026-12-22 | Raid de l'Archiviste (terrain provisoire), image `docs/images/raid-archiviste.jpg`, version pvp.11. Ses copies gardent le nom, la couleur et l'élément du sort, pas sa forme exacte (écart à la fiche). Un essai du Fil de vie a échoué une fois : mur de pierre posé sur de l'herbe, remplacé par du verre (cause probable, pas prouvée) | 236 verts, 5 min 14 | tick et images par seconde pas mesurés sur ce raid |
 | 2026-12-22 | Raid du Général des cendres (terrain provisoire), image `docs/images/raid-general.jpg`, version pvp.12 : les 11 raids sont codés. Son sceau en survie s'ouvre après les dix autres ; le menu le laisse libre pour essayer | 237 verts | tick et images par seconde pas mesurés sur ce raid |
+| 2026-12-22 | Trois derniers ultimes (Colonne du zénith, Tranche-horizon, Domaine du verdict) : les 14 sorts de tier 4 existent. `FxGlow` : bandes de lumière jamais ombrées | 250 verts, 6 min 23 (avec le laboratoire à côté) | 1,1 à 3,3 ms par tick en moyenne ; un tick à 136 ms et deux au-dessus de 50 pendant que la suite tournait à côté, 43 à 61 ms au premier lancement sans elle : à revoir à la finition |

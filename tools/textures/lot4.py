@@ -57,6 +57,13 @@ def mill():
             m.box((8 - w, 8 + r, z0), (8 + w, 8 + r + .1, z0 + 6), 'mill_runes', ((i % 4) * 4, 0, (i % 4) * 4 + 4, 16), rot=(0, 0, 45 * i, (8, 8, 8)), faces=('up', 'down'), **FLAT)
             m.box((8 - w, 8 + r - 1, z0 + .6), (8 + w, 8 + r - .1, z0 + 5.4), 'mill_dark', rot=(0, 0, 45 * i, (8, 8, 8)))
     m.save('rune_mill')
+    x, y = grid(32, 128)                                                                        # le trait : pointe pâle en bas de l'image, queue orange
+    c = np.exp(-((x - .5) / (.06 + .10 * y)) ** 2) * np.clip(y * 1.3, 0, 1) ** 1.5 * np.clip((1 - y) * 14, 0, 1)
+    fx_texture('mill_bolt', image(ramp(np.clip(c * y * 1.2, 0, 1), 0xFF5A10, 0xFF9A3A, 0xFFD9A0, 0xFFFFFF), np.clip(c * 1.3, 0, 1)))
+    m = Model()
+    for turn in (0, 90):
+        m.box((3, 8, -16), (13, 8, 32), 'mill_bolt', rot=(0, 0, turn, (8, 8, 8)), faces=('up', 'down'), up=('mill_bolt', (0, 0, 16, 16)), down=('mill_bolt', (0, 16, 16, 0)), **FLAT)
+    m.save('mill_bolt')
 
     def core(d, c, r, w, polar):
         for i in range(6):
