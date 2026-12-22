@@ -221,12 +221,16 @@ public final class WorldTreesGameTests {
 			.thenIdle(200)
 			.thenWaitUntil(() -> {
 				java.util.concurrent.locks.LockSupport.parkNanos(500_000L);
-				helper.assertTrue(ArenaMaps.WORLD_TREES.repair.idle() && damage(level) == 0, "Réparation en cours");
+				long check = System.nanoTime();
+				boolean whole = ArenaMaps.WORLD_TREES.repair.idle() && damage(level) == 0;
+				tickStart += System.nanoTime() - check; // comparer toute la carte au plan prend 50 ms : c'est le test, pas le jeu
+				helper.assertTrue(whole, "Réparation en cours");
 			})
 			.thenExecuteAfter(40, () -> {
 				helper.assertTrue(damage(level) == 0, "Rien ne bouge après la réparation : " + damage(level));
 				Arcanum.LOGGER.info("[foret] {} blocs réparés ; {} ms par tick en moyenne, {} au pire, sur {} ticks à 8 joueurs", hole[0], tickTotal / ticks / 10_000 / 100.0, tickMax / 10_000 / 100.0,
 					ticks);
+				helper.assertTrue(tickMax < 50_000_000L, "Un tick trop long : " + tickMax / 1_000_000 + " ms");
 				helper.assertTrue(tickTotal / ticks < 25_000_000L, "Trop lent : " + tickTotal / ticks / 1_000_000 + " ms par tick");
 				ticks = -1;
 				ServerPlayer killer = all.getFirst();
