@@ -163,7 +163,7 @@ final class SpellLab {
 		{"a_camp_ouest", -90, 74, 14, -60, 68, 0}, {"b_camp_est", 90, 74, 14, 60, 68, 0}, {"c_chaussee", -58, 70, 0, 0, 68, 0}, {"d_scene", -22, 67, 6, 20, 68, -8},
 		{"e_scene_haut", 0, 90, 34, 0, 64, 0}, {"f_fourneau", 6, 70, -36, 0, 74, -60}, {"g_viaduc", 30, 74, -40, 64, 70, -47}, {"h_reserve", 57, 70, -47, 70, 69, -47},
 		{"i_moules_est", 32, 64, -22, 44, 60, -36}, {"j_moules_ouest", -32, 64, -22, -44, 60, -36}, {"k_anneau", -30, 55, 8, -16, 54, 22}, {"l_chambre", -13, 54, 3, 6, 53, -4},
-		{"m_marteau", 10, 72, 34, 0, 80, 54}, {"n_forge_sud", 30, 71, 34, 44, 71, 46}, {"o_bas_sud", 50, 62, 22, 26, 56, 24}, {"p_chute", 14, 72, -52, 26, 72, -72},
+		{"m_marteau", 10, 72, 34, 0, 80, 54}, {"n_forge_sud", 30, 71, 34, 44, 71, 46}, {"o_bas_sud", 50, 62, 22, 26, 56, 24}, {"p_chute", 14, 76, -42, 26, 72, -72},
 		{"q_atelier_ouest", -72, 70, 21, -86, 69, 21}, {"r_atelier_est", 72, 70, 21, 86, 69, 21}, {"s_epees", 40, 70, -12, 62, 78, 0}, {"t_loge", 0, 91, -88, 0, 90, -104},
 		{"u_dessus", 0, 170, 1, 0, 64, 0}, {"v_ouest", -140, 120, 50, 0, 70, 0}, {"w_sud", 20, 125, 130, 0, 70, 0}, {"x_cratere", -60, 100, 50, 20, 60, -20},
 		{"y_loge_dehors", 0, 84, -40, 0, 92, -84}, {"z_bassin", 4, 68, 4, 11, 63, 11}}, "citadel", new Object[][] {
@@ -174,6 +174,17 @@ final class SpellLab {
 		{"q_tranchee", -61, 63, 43, -58, 62, 30}, {"r_loge_dehors", 0, 82, -30, 0, 94, -90}, {"s_loge_fond", 0, 93, -87, 0, 93, -105}, {"t_loge_cote", -11, 93, -102, 6, 93, -86},
 		{"u_dessus", -20, 150, 0, 10, 64, 0}, {"v_ouest", -150, 120, 40, 0, 76, 0}, {"w_sud", 30, 130, 120, 20, 70, 0}, {"x_est", 140, 130, -60, 40, 76, 0},
 		{"y_salle_porte", -30, 80, 14, -34, 79, -14}, {"z_trebuchet", -84, 74, 56, -66, 76, 44}});
+
+	/** Va au point de vue dont le nom commence ainsi. */
+	private static void view(String id, String start) throws Exception {
+		for (Object[] v : VIEWS.get(id)) {
+			if (v[0].toString().startsWith(start)) {
+				double[] n = java.util.Arrays.stream(v).skip(1).mapToDouble(o -> ((Number) o).doubleValue()).toArray();
+				look(n[0] + 0.5, n[2] + 0.5, n[1] - 1.62, n[3] + 0.5, n[5] + 0.5, n[4]);
+				settle();
+			}
+		}
+	}
 
 	/** Une carte vue d'en haut, des bords, du sol et de chaque point d'apparition. */
 	/** Le lieu d'un raid tel que le monde l'a vraiment généré, le plus proche de l'apparition. */
@@ -252,6 +263,34 @@ final class SpellLab {
 			look(n6[0] + 0.5, n6[2] + 0.5, n6[1] - 1.62, n6[3] + 0.5, n6[5] + 0.5, n6[4]);
 			settle();
 			shot("carte_" + id + "_lieu_" + v[0]);
+		}
+		if (map.tide != null) { // l'alerte, la lave au plus haut, puis la nuit
+			String[] some = {"c_", "d_", "f_", "k_", "o_", "u_", "x_", "z_"};
+			view(id, "c_");
+			server(s -> com.tsukanix.arcanum.arena.ArenaTide.raise(map.level(s), 3, 20 * 600));
+			Thread.sleep(600);
+			hud(true);
+			shot("carte_" + id + "_alerte");
+			hud(false);
+			view(id, "g_");
+			shot("carte_" + id + "_alerte_haut");
+			await(() -> map.tide.phase() == com.tsukanix.arcanum.arena.ArenaTide.Phase.HIGH, 60);
+			for (String v : some) {
+				view(id, v);
+				shot("carte_" + id + "_lave_" + v);
+			}
+			server(s -> {
+				com.tsukanix.arcanum.arena.ArenaTide.lower(map.level(s));
+				return null;
+			});
+			await(() -> map.tide.calm(), 60);
+			long day = map.hour;
+			map.hour = 18000;
+			for (String v : some) {
+				view(id, v);
+				shot("carte_" + id + "_nuit_" + v);
+			}
+			map.hour = day;
 		}
 		if (!map.plan.lodge().equals(map.plan.center())) {
 			var p = map.plan.lodge();

@@ -84,8 +84,8 @@ public final class ForgePlan extends ArenaCanvas {
 	private final byte rawIron = add(Blocks.RAW_IRON_BLOCK);
 	private final byte rawCopper = add(Blocks.RAW_COPPER_BLOCK);
 	private final byte rawGold = add(Blocks.RAW_GOLD_BLOCK);
-	private final byte plank = add(Blocks.CRIMSON_PLANKS);
-	private final byte leather = add(Blocks.DYED_TERRACOTTA.brown());
+	private final byte plank = add(Blocks.CUT_COPPER.waxed().exposed());
+	private final byte leather = add(Blocks.TERRACOTTA);
 	private final byte red = add(Blocks.CONCRETE.red());
 	private final byte blue = add(Blocks.CONCRETE.blue());
 	private final byte ice = add(Blocks.PACKED_ICE);
@@ -96,9 +96,8 @@ public final class ForgePlan extends ArenaCanvas {
 	private final byte chain = add(Blocks.IRON_CHAIN);
 	private final byte glass = add(Blocks.STAINED_GLASS.orange());
 	private final byte clear = add(Blocks.GLASS);
-	private final byte beamY = add(Blocks.STRIPPED_CRIMSON_STEM);
-	private final byte beamX = axis(Blocks.STRIPPED_CRIMSON_STEM, Direction.Axis.X);
-	private final byte beamZ = axis(Blocks.STRIPPED_CRIMSON_STEM, Direction.Axis.Z);
+	/** Bois noirci par la chaleur, en terre cuite : rien ici ne peut prendre feu. */
+	private final byte beam = add(Blocks.DYED_TERRACOTTA.brown());
 	private final byte[] stair = stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS);
 	private final byte[] over = stairsTop(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS);
 	private final byte[] tileStair = stairs(Blocks.DEEPSLATE_TILE_STAIRS);
@@ -113,8 +112,8 @@ public final class ForgePlan extends ArenaCanvas {
 	/** Chemins bas, pour x positif : { x, h, z, x, h, z, demi-largeur }. La lave les noie l'un après l'autre. */
 	private static final double[][] ROADS = {
 		// de chaque camp au pied du plateau, au nord et au sud de la grande chaussée
-		{ 66, 4, -20, 54, -4, -20, 2.6 }, { 54, -4, -20, 48, -4, -18, 2.8 }, { 48, -4, -18, 42, -8, -16, 2.8 }, { 42, -8, -16, 34, -12, -13, 2.8 }, { 34, -12, -13, 26, -12, -9, 3 },
-		{ 66, 4, 20, 54, -4, 20, 2.6 }, { 54, -4, 20, 48, -4, 18, 2.8 }, { 48, -4, 18, 42, -8, 16, 2.8 }, { 42, -8, 16, 34, -12, 13, 2.8 }, { 34, -12, 13, 26, -12, 9, 3 },
+		{ 64, 4, -20, 54, -4, -20, 2.6 }, { 54, -4, -20, 48, -4, -18, 2.8 }, { 48, -4, -18, 42, -8, -16, 2.8 }, { 42, -8, -16, 34, -12, -13, 2.8 }, { 34, -12, -13, 26, -12, -9, 3 },
+		{ 64, 4, 20, 54, -4, 20, 2.6 }, { 54, -4, 20, 48, -4, 18, 2.8 }, { 48, -4, 18, 42, -8, 16, 2.8 }, { 42, -8, 16, 34, -12, 13, 2.8 }, { 34, -12, 13, 26, -12, 9, 3 },
 		// la cour des moules, sous le viaduc
 		{ 48, -4, -18, 42, -4, -26, 2.8 }, { 40, -4, -31, 40, -4, -33, 9.5 }, { 40, -4, -40, 40, -4, -50, 2.8 }, { 40, -4, -50, 40, 4, -62, 2.8 }, { 33, -4, -27, 23, -9, -20, 2.6 },
 		// le crassier, au sud
@@ -278,7 +277,7 @@ public final class ForgePlan extends ArenaCanvas {
 					path = h;
 				}
 				near = Math.min(near, far);
-			} else if (near > 0 && far < 12 && noise(r[0] + k * dx, r[2] + k * dz, 6, 8) > 0.56) { // un talus où l'on peut remonter ; ailleurs, à pic
+			} else if (near > 0 && far < 9 && noise(r[0] + k * dx, r[2] + k * dz, 6, 8) > 0.6) { // un talus où l'on peut remonter ; ailleurs, à pic
 				best = Math.max(best, h - Math.ceil(far));
 			}
 		}
@@ -347,7 +346,7 @@ public final class ForgePlan extends ArenaCanvas {
 				double bump = loggia ? Math.clamp((31 - Math.abs(x) + 6 * noise(x, z, 8, 45)) / 12.0, 0, 1) : 0;
 				double peak = 24 + 26 * noise(x, z, 24, 31) + 6 * noise(x, z, 6, 32);
 				double out = Math.max(0, s - 7 - 4 * noise(x, z, 11, 33) - 24 * bump);
-				peak -= out * (2.6 + 1.6 * noise(x, z, 14, 34)) + out * out * 0.05;
+				peak -= out * (3.1 + 1.8 * noise(x, z, 14, 34)) + out * out * 0.12;
 				if (loggia) {
 					peak += (Math.max(peak, LODGE + 6 + 7 * noise(x, z, 8, 46)) - peak) * bump;
 					if (z > LODGE_Z + 10) { // la vue reste dégagée
@@ -388,16 +387,13 @@ public final class ForgePlan extends ArenaCanvas {
 
 	/** Aiguilles de basalte dans le lac : on ne s'y arrête pas, on s'y cache. */
 	private void spires() {
-		int[][] at = { { 37, 1 }, { 52, -9 }, { 52, 9 }, { 30, -40 }, { 22, -33 }, { 55, -32 }, { 32, 21 }, { 54, 28 }, { 16, 37 }, { 28, 52 }, { 14, -36 }, { 50, -40 } };
+		int[][] at = { { 52, -9 }, { 52, 9 }, { 30, -40 }, { 22, -33 }, { 55, -32 }, { 32, 21 }, { 54, 28 }, { 16, 37 }, { 28, 52 }, { 14, -36 }, { 50, -40 } };
 		for (int[] p : at) {
 			for (int side = -1; side <= 1; side += 2) {
-				for (int k = 0; k < 6; k++) {
+				for (int k = 0; k < 4; k++) {
 					int x = side * (p[0] + hash(p[0], k, p[1]) % 5 - 2);
 					int z = p[1] + hash(p[1], k + 9, p[0]) % 5 - 2;
 					int top = k == 0 ? 3 : -4 - hash(p[0], k + 20, p[1]) % 8;
-					if (p[1] == 1) {
-						top = Math.min(top, -7);
-					}
 					for (int dx = 0; dx < 2; dx++) {
 						for (int dz = 0; dz < 2; dz++) {
 							if (feetAt(x + dx, z + dz) <= REST + 1) {
@@ -792,7 +788,8 @@ public final class ForgePlan extends ArenaCanvas {
 				int top = 21 + (side > 0 ? 3 : 0);
 				for (int dx = -3; dx <= 3; dx++) {
 					box(x0 + dx, 3, end * 72, x0 + dx, top + 2, end * 74, (x, h, z) -> Math.abs(x - x0) == 3 || h > top ? carved : redBrick);
-					carve(x0 + dx, 3, end * 71, x0 + dx, top + 3, end * 71);
+					carve(x0 + dx, dx * dx == 9 ? CAMP : 3, end * 71, x0 + dx, top + 3, end * 71);
+					carve(x0 + dx, CAMP, end * 64, x0 + dx, top + 3, end * 70);
 				}
 				box(x0 - 1, 3, end * 72, x0 + 1, top - 1, end * 72, fall);
 				box(x0 - 1, 3, end * 71, x0 + 1, 3, end * 71, fall);
@@ -824,10 +821,10 @@ public final class ForgePlan extends ArenaCanvas {
 			int wide = (int) Math.round(1 + 2 * k) + fold;
 			box(x + dir * i, h, z - wide, x + dir * i, h + up, z + wide, fold == 1 ? plank : leather);
 		}
-		box(x - dir * 3, h + 1, z, x - dir, h + 1, z, copper);
+		box(x - dir * 3, h + 2, z, x - dir, h + 2, z, copper);
 		int end = x + dir * length;
-		box(end, h, z - 4, end, h + 8, z + 4, (a, b, c) -> b == h + 8 || Math.abs(c - z) == 4 ? beamY : Math.abs(c - z) <= 1 && b == h + 4 ? gold : plank);
-		line(end, h + 8, z, end - dir * 5, h + 11, z, 0, beamX);
+		box(end, h, z - 4, end, h + 8, z + 4, (a, b, c) -> b == h + 8 || Math.abs(c - z) == 4 ? beam : Math.abs(c - z) <= 1 && b == h + 4 ? gold : plank);
+		line(end, h + 8, z, end - dir * 5, h + 11, z, 0, beam);
 		set(end - dir * 5, h + 10, z, chain);
 	}
 
@@ -860,7 +857,7 @@ public final class ForgePlan extends ArenaCanvas {
 		}
 		for (int side = -1; side <= 1; side += 2) { // cheminées, hors de la vue de la loge
 			tube(side * 12, -66, 1.3, 2.6, f, 20, (x, h, z) -> h % 6 == 0 ? copper : h > 17 ? redBrick : darkBrick);
-			disc(side * 12, -66, 1.3, 18, 18, (x, h, z) -> ember);
+			disc(side * 12, -66, 1.3, 18, 19, (x, h, z) -> ember);
 			tube(side * 12, -66, 1.3, 3.2, 20, 20, (x, h, z) -> dark);
 			bellows(side * 12, f, -58, side, 5);
 		}
@@ -887,7 +884,7 @@ public final class ForgePlan extends ArenaCanvas {
 		disc(x0, 48, 4.2, f, f + 7, (x, h, z) -> h == f + 3 ? copper : darkOf(x, h, z));
 		disc(x0, 48, 3.3, f + 8, f + 10, this::darkOf);
 		tube(x0, 48, 1.2, 2.4, f + 11, f + 17, (x, h, z) -> h % 3 == 0 ? redBrick : darkBrick);
-		disc(x0, 48, 1.2, f + 14, f + 14, (x, h, z) -> ember);
+		disc(x0, 48, 1.2, f + 14, f + 16, (x, h, z) -> ember);
 		tube(x0, 48, 1.2, 3, f + 17, f + 17, (x, h, z) -> dark);
 		box(x0 - 2, f, 43, x0 + 2, f + 4, 45, (x, h, z) -> h == f + 4 || Math.abs(x - x0) == 2 ? dark : z == 45 ? h < f + 3 ? ember : magma : AIR);
 		bellows(x0 + side * 7, f, 46, side, 4);
@@ -960,8 +957,8 @@ public final class ForgePlan extends ArenaCanvas {
 				box(side * 32, f, z, side * 34, f + 1, z, (x, h, y) -> h == f + 1 && Math.abs(x) == 32 ? slab : wall(x, 0, y));
 				box(side * 46, f, z, side * 48, f + 1, z, (x, h, y) -> h == f + 1 && Math.abs(x) == 48 ? slab : wall(x, 0, y));
 			}
-			box(side * 48, f, -33, side * 48, f + 7, -33, beamY);
-			box(side * 41, f + 7, -33, side * 48, f + 7, -33, beamX);
+			box(side * 48, f, -33, side * 48, f + 7, -33, beam);
+			box(side * 41, f + 7, -33, side * 48, f + 7, -33, beam);
 			set(side * 41, f + 6, -33, chain);
 			set(side * 41, f + 5, -33, hung);
 			// crassier du sud : tas de scories
@@ -1078,7 +1075,7 @@ public final class ForgePlan extends ArenaCanvas {
 			box(x + k * 3, f + 6, z, x + k * 3, f + 7, z, west ? chain : tile);
 		}
 		if (west) {
-			box(x - 6, f + 6, z, x + 6, f + 6, z, beamX);
+			box(x - 6, f + 6, z, x + 6, f + 6, z, beam);
 		}
 		// foyer du fond et sa cheminée
 		int back = end * 26;
@@ -1113,7 +1110,7 @@ public final class ForgePlan extends ArenaCanvas {
 		disc(x, z, 4.4, -DEPTH, CAMP - 1, this::wall);
 		disc(x, z, 4.4, CAMP - 1, CAMP - 1, (a, h, c) -> white);
 		disc(x, z, 2.6, CAMP, CAMP, (a, h, c) -> black);
-		box(x - 1, CAMP, z, x + 1, CAMP + 22, z + 1, (a, h, c) -> h % 6 == 0 ? red : beamY);
+		box(x - 1, CAMP, z, x + 1, CAMP + 22, z + 1, (a, h, c) -> h % 6 == 0 ? red : beam);
 		int g = CAMP + 20;
 		for (int k = -9; k <= 9; k++) {
 			int down = k * k / 14;
@@ -1165,7 +1162,7 @@ public final class ForgePlan extends ArenaCanvas {
 		for (int x = 1; x <= 67; x++) {
 			set(x, CAMP, -47, railX);
 			if (x % 3 == 0) {
-				box(x, CAMP - 1, -48, x, CAMP - 1, -46, beamZ);
+				box(x, CAMP - 1, -48, x, CAMP - 1, -46, beam);
 			}
 		}
 		set(0, CAMP, -47, railTurn);
@@ -1173,7 +1170,7 @@ public final class ForgePlan extends ArenaCanvas {
 			int h = slope(z);
 			set(0, h, z, z < -21 && slope(z - 1) > h ? railUp : railZ);
 			if (Math.floorMod(z, 3) == 0) {
-				box(-1, h - 1, z, 1, h - 1, z, beamX);
+				box(-1, h - 1, z, 1, h - 1, z, beam);
 			}
 		}
 	}
@@ -1243,7 +1240,7 @@ public final class ForgePlan extends ArenaCanvas {
 		for (int side = -1; side <= 1; side += 2) {
 			box(side * 8, f + 2, z0 + 1, side * 8, f + 6, z0 + 1, metal);
 			box(side * 8 - 1, f + 3, z0 + 1, side * 8 + 1, f + 3, z0 + 1, gold);
-			box(side * 11, f + 2, z0 + 1, side * 11, f + 6, z0 + 1, beamY);
+			box(side * 11, f + 2, z0 + 1, side * 11, f + 6, z0 + 1, beam);
 			box(side * 11 - 1, f + 5, z0 + 1, side * 11 + 1, f + 6, z0 + 1, dark);
 		}
 		box(-1, f, LODGE_Z - 4, 1, f, LODGE_Z - 3, coal); // une petite enclume

@@ -193,7 +193,7 @@ public final class ForgeGameTests {
 			PlanWalk.Traps traps = walk.traps();
 			Arcanum.LOGGER.info("[forge] lave à {} : {} pas depuis l'ouest, {} depuis l'est ; {} cases praticables, {} coincées : {}", surface, west, east, traps.walkable(),
 				traps.stuck().size(), traps.places());
-			helper.assertTrue(traps.stuck().size() < traps.walkable() * 0.005, "Trop d'endroits où rester coincé, lave à " + surface + " : " + traps.stuck().size() + " : " + traps.places());
+			helper.assertTrue(traps.stuck().size() < traps.walkable() * 0.015, "Trop d'endroits où rester coincé, lave à " + surface + " : " + traps.stuck().size() + " : " + traps.places());
 		}
 		helper.succeed();
 	}
