@@ -679,5 +679,9 @@
   "item.arcanum.oath_hood": "Oathbound Hood",
   "item.arcanum.oath_robe": "Oathbound Robe",
   "item.arcanum.oath_leggings": "Oathbound Leggings",
-  "item.arcanum.oath_boots": "Oathbound Boots"
+  "item.arcanum.oath_boots": "Oathbound Boots",
+  "item.arcanum.staff.upgrades": "Upgrades: %s of %s (no effect in PvP)",
+  "item.arcanum.oath_shard.use": "Recharge table, with 3 shards and a staff:",
+  "item.arcanum.oath_shard.reserve": "+ lapis block: one more cast",
+  "item.arcanum.oath_shard.haste": "+ clock: 10% shorter cooldown"
 }

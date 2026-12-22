@@ -119,6 +119,9 @@ public final class RechargeTable {
 				staff = s;
 			}
 		}
+		if (!staff.isEmpty() && improve(table, staff)) {
+			return true;
+		}
 		if (staff.isEmpty() || StaffCharges.unlimited(staff) || StaffCharges.left(staff) >= StaffCharges.max(staff)) {
 			return false;
 		}
@@ -132,18 +135,44 @@ public final class RechargeTable {
 				return false;
 			}
 		}
-		for (Need need : list) {
-			int left = need.count();
-			for (int i = 0; i < table.getContainerSize() && left > 0; i++) {
-				ItemStack s = table.getItem(i);
-				if (s.is(need.item())) {
-					int take = Math.min(left, s.getCount());
-					s.shrink(take);
-					left -= take;
-				}
+		list.forEach(need -> take(table, need.item(), need.count()));
+		StaffCharges.refill(staff);
+		glow(table);
+		return true;
+	}
+
+	/**
+	 * Amélioration : 3 éclats de serment, plus un bloc de lapis (un lancement de plus) ou une horloge (recharge 10 % plus
+	 * courte). Deux au plus par bâton, sur n'importe quelle table.
+	 */
+	private static boolean improve(TableEntity table, ItemStack staff) {
+		Item shard = com.tsukanix.arcanum.progress.Relics.OATH_SHARD;
+		if (count(table, shard) < StaffCharges.SHARDS) {
+			return false;
+		}
+		boolean haste = count(table, Items.CLOCK) > 0;
+		Item choice = haste ? Items.CLOCK : Items.LAPIS_BLOCK;
+		if (count(table, choice) == 0 || !StaffCharges.upgrade(staff, haste)) {
+			return false;
+		}
+		take(table, shard, StaffCharges.SHARDS);
+		take(table, choice, 1);
+		glow(table);
+		return true;
+	}
+
+	private static void take(TableEntity table, Item item, int count) {
+		for (int i = 0; i < table.getContainerSize() && count > 0; i++) {
+			ItemStack s = table.getItem(i);
+			if (s.is(item)) {
+				int n = Math.min(count, s.getCount());
+				s.shrink(n);
+				count -= n;
 			}
 		}
-		StaffCharges.refill(staff);
+	}
+
+	private static void glow(TableEntity table) {
 		if (table.getLevel() instanceof ServerLevel level) {
 			BlockPos p = table.getBlockPos();
 			level.sendParticles(SoftParticles.ENCHANT, p.getX() + 0.5, p.getY() + 1.2, p.getZ() + 0.5, 40, 0.3, 0.4, 0.3, 0.6);
@@ -151,7 +180,6 @@ public final class RechargeTable {
 			level.playSound(null, p, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 1.2F);
 			level.playSound(null, p, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
 		}
-		return true;
 	}
 
 	private static int count(TableEntity table, Item item) {

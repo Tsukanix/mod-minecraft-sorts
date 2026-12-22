@@ -57,6 +57,10 @@ public final class Relics {
 			out.accept(Component.translatable("item.arcanum." + id + ".desc").withStyle(ChatFormatting.GRAY));
 			if (this != OATH_SHARD) {
 				out.accept(Component.translatable("item.arcanum.relic").withStyle(ChatFormatting.DARK_PURPLE));
+			} else {
+				for (String line : new String[] {"use", "reserve", "haste"}) {
+					out.accept(Component.translatable("item.arcanum.oath_shard." + line).withStyle(ChatFormatting.DARK_AQUA));
+				}
 			}
 		}
 	}

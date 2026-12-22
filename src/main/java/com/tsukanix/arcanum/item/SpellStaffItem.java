@@ -44,10 +44,14 @@ public class SpellStaffItem extends StaffItem {
 		builder.accept(Component.translatable("item.arcanum.staff.damage", Component.translatable(key + ".damage")).withStyle(ChatFormatting.RED));
 		builder.accept(Component.translatable("item.arcanum.staff.defense", Component.translatable(key + ".defense")).withStyle(ChatFormatting.BLUE));
 		builder.accept(Component.translatable("item.arcanum.staff.duration", Component.translatable(key + ".duration")).withStyle(ChatFormatting.GOLD));
-		int cooldown = StaffCharges.cooldownFor(spell);
+		int cooldown = StaffCharges.cooldownFor(stack, spell);
 		builder.accept((cooldown > 0
 			? Component.translatable("item.arcanum.staff.recharge", String.format(java.util.Locale.ROOT, cooldown % 20 == 0 ? "%.0f" : "%.1f", cooldown / 20.0))
 			: Component.translatable("item.arcanum.staff.no_recharge")).withStyle(ChatFormatting.YELLOW));
+		int upgrades = StaffCharges.upgrades(stack);
+		if (upgrades > 0) {
+			builder.accept(Component.translatable("item.arcanum.staff.upgrades", upgrades, StaffCharges.UPGRADES).withStyle(ChatFormatting.LIGHT_PURPLE));
+		}
 		if (StaffCharges.unlimited(stack)) {
 			builder.accept(Component.translatable("item.arcanum.staff.unlimited").withStyle(ChatFormatting.AQUA));
 			return;

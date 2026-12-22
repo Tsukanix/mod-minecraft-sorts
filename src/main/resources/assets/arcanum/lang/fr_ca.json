@@ -679,5 +679,9 @@
   "item.arcanum.oath_hood": "Capuche du serment",
   "item.arcanum.oath_robe": "Robe du serment",
   "item.arcanum.oath_leggings": "Jupe du serment",
-  "item.arcanum.oath_boots": "Bottes du serment"
+  "item.arcanum.oath_boots": "Bottes du serment",
+  "item.arcanum.staff.upgrades": "Améliorations : %s sur %s (sans effet en JcJ)",
+  "item.arcanum.oath_shard.use": "Table de rechargement, avec 3 éclats et un bâton :",
+  "item.arcanum.oath_shard.reserve": "+ bloc de lapis : un lancement de plus",
+  "item.arcanum.oath_shard.haste": "+ horloge : recharge 10 % plus courte"
 }

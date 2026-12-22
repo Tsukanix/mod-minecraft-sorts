@@ -1,12 +1,20 @@
 package com.tsukanix.arcanum.gear;
 
 import com.tsukanix.arcanum.arena.ArenaGameTests;
+import com.tsukanix.arcanum.block.RechargeTable;
+import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.item.SpellStaffItem;
+import com.tsukanix.arcanum.item.StaffCharges;
+import com.tsukanix.arcanum.progress.Relics;
+import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Les armures de mage : l'effet demande les quatre pièces, et la rune de garde a son temps de repos. */
 public final class MageArmorGameTests {
@@ -16,6 +24,29 @@ public final class MageArmorGameTests {
 		for (int i = 0; i < SLOTS.length; i++) {
 			p.setItemSlot(SLOTS[i], i < pieces ? new ItemStack(set.items().get(i)) : ItemStack.EMPTY);
 		}
+	}
+
+	/** Trois éclats et un objet améliorent un bâton, deux fois au plus ; un bâton illimité ne gagne pas de lancement. */
+	@GameTest
+	public void staffUpgrades(GameTestHelper helper) {
+		BlockPos at = new BlockPos(1, 2, 1);
+		helper.setBlock(at, RechargeTable.SMALL);
+		var table = helper.getBlockEntity(at, RechargeTable.TableEntity.class);
+		ItemStack staff = new ItemStack(ModItems.spellStaffs().stream().filter(s -> SpellTiers.of(s.spell()) == 3).findFirst().orElseThrow());
+		var spell = ((SpellStaffItem) staff.getItem()).spell();
+		int max = StaffCharges.max(staff);
+		table.setItem(0, staff);
+		table.setItem(1, new ItemStack(Relics.OATH_SHARD, 10));
+		helper.assertTrue(StaffCharges.upgrades(table.getItem(0)) == 0, "Il faut choisir une amélioration");
+		table.setItem(2, new ItemStack(Items.LAPIS_BLOCK));
+		helper.assertTrue(StaffCharges.max(table.getItem(0)) == max + 1 && StaffCharges.left(table.getItem(0)) == max + 1, "Un lancement de plus");
+		helper.assertTrue(table.getItem(1).getCount() == 7 && table.getItem(2).isEmpty(), "Trois éclats et le bloc de lapis sont pris");
+		table.setItem(2, new ItemStack(Items.CLOCK, 2));
+		helper.assertTrue(StaffCharges.cooldownFor(table.getItem(0), spell) == Math.round(StaffCharges.cooldownFor(spell) * 0.9), "Recharge 10 % plus courte");
+		helper.assertTrue(StaffCharges.upgrades(table.getItem(0)) == 2 && table.getItem(1).getCount() == 4 && table.getItem(2).getCount() == 1, "Deux au plus");
+		ItemStack first = new ItemStack(ModItems.spellStaffs().stream().filter(s -> SpellTiers.of(s.spell()) == 1).findFirst().orElseThrow());
+		helper.assertFalse(StaffCharges.upgrade(first, false), "Un bâton illimité n'a pas de lancement à gagner");
+		helper.succeed();
 	}
 
 	@GameTest

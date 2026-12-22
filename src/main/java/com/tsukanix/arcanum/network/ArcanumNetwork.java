@@ -83,7 +83,9 @@ public final class ArcanumNetwork {
 					Item held = stack.getItem();
 					if (SpellCaster.press(player, spell, p -> p.getMainHandItem().is(held)) && dedicated != null) {
 						StaffCharges.consume(stack);
-						int cooldown = StaffCharges.cooldownFor(dedicated);
+						// Les améliorations ne comptent pas en JcJ.
+						boolean pvp = com.tsukanix.arcanum.arena.ArenaMaps.is(player.level()) && com.tsukanix.arcanum.raid.Raids.of(player) == null;
+						int cooldown = pvp ? StaffCharges.cooldownFor(dedicated) : StaffCharges.cooldownFor(stack, dedicated);
 						if (cooldown > 0) {
 							player.getCooldowns().addCooldown(stack, cooldown);
 						}
