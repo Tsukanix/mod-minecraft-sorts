@@ -44,8 +44,10 @@ public class AfterimageSpell extends Spell {
 	/** Fin des silhouettes, en ticks après l'appui. */
 	static final int FADE = 24;
 	static final int DECOY = 20;
-	/** Naissance de chaque silhouette : le client a un peu de retard, elle ne doit jamais apparaître autour des yeux du lanceur. */
-	private static final int[] GHOSTS = { 3, 5, 6 };
+	/** Distance au lanceur à laquelle une silhouette naît derrière lui : jamais autour de ses yeux, même s'il a du retard. */
+	private static final double BEHIND = 1.3;
+	/** Un client en retard finit sa ruée au plus tard à ce tick. */
+	private static final int LATEST = DASH + 7;
 	/** Part de l'élan gardée à la sortie. */
 	private static final double KEEP = 0.4;
 	/** Plus court que cela, un mur est collé au lanceur : rien ne part, rien n'est payé. */
@@ -84,6 +86,8 @@ public class AfterimageSpell extends Spell {
 		/** Hauteur gagnée au bout de chaque pas (marches et dalles). */
 		final List<Double> rise = new ArrayList<>();
 		boolean blocked;
+		boolean landed;
+		boolean pushed;
 		float pitch;
 		final FxModel[] ghosts = new FxModel[3];
 		final List<Mob> fooled = new ArrayList<>();
@@ -179,15 +183,27 @@ public class AfterimageSpell extends Spell {
 			Vec3 at = s.at((t - 0.5) / DASH).add(0, 0.4, 0);
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.ZAP, PALE, 0.9F), at.x, at.y, at.z, 3, 0.4, 0.3, 0.4, 0.05);
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, ctx.color(), 0.7F), at.x, at.y, at.z, 3, 0.4, 0.3, 0.4, 0.05);
-		} else if (t == DASH + 1) {
-			SpellFx.motion(p, s.blocked ? Vec3.ZERO : s.dir.scale(s.length / DASH * KEEP));
+		} else if (!s.landed && t < LATEST && late(p, s) > 1) {
+			// Des vitesses reçues d'un coup par un client qui a un à-coup n'en font qu'une : il lui manque du chemin.
+			// On le pousse un tick, on l'arrête le suivant pour voir où il en est : il ne dépasse donc pas la fin mesurée.
+			double step = s.length / DASH;
+			if ((t - DASH) % 2 == 0) {
+				SpellFx.motion(p, s.dir.scale(Math.min(step, late(p, s))));
+				s.pushed = true;
+			} else if (s.pushed || late(p, s) > step + 0.5) { // sinon, c'est seulement le dernier pas qui arrive
+				SpellFx.motion(p, Vec3.ZERO);
+			}
+		} else if (!s.landed) {
+			s.landed = true;
+			SpellFx.motion(p, s.blocked || s.pushed ? Vec3.ZERO : s.dir.scale(s.length / DASH * KEEP));
 			Vec3 at = s.at(1);
 			SpellFx.ownSound(level, at, "afterimage.land", 0.8F, s.pitch);
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), at.x, at.y + 0.08, at.z, 0, 1.4, 0, 0, 1);
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.ZAP, PALE, 1F), at.x, at.y + 0.2, at.z, 4, 0.4, 0.1, 0.4, 0.12);
 		}
-		for (int i = 0; i < GHOSTS.length; i++) {
-			if (t == GHOSTS[i]) {
+		double done = p.position().subtract(s.start).dot(s.dir);
+		for (int i = 0; i < 3; i++) {
+			if (s.ghosts[i] == null && t < 13 && done >= s.length * i / 3 + BEHIND) {
 				ghost(ctx, s, i);
 			}
 		}
@@ -208,6 +224,12 @@ public class AfterimageSpell extends Spell {
 		if (t >= FADE) {
 			ctx.end();
 		}
+	}
+
+	/** Chemin qui manque au lanceur, sans compter celui qui est encore en route entre le client et le serveur. */
+	private static double late(ServerPlayer p, State s) {
+		int ticks = (p.connection.latency() + 25) / 50;
+		return s.length - p.position().subtract(s.start).dot(s.dir) - ticks * s.length / DASH;
 	}
 
 	/** Une silhouette là où le lanceur vient de passer, jamais devant lui. */

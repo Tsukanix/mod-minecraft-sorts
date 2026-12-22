@@ -164,10 +164,27 @@ public class LotThreeGameTests {
 				mana[0] = Mana.get(s.caster).current();
 				SpellCaster.press(s.caster, Spells.AFTERIMAGE);
 			}
+			if (k == 62) {
+				Mana.setInfinite(s.caster, true);
+				wall(s, 5, Blocks.AIR);
+				s.put(s.caster, 0.5, 0, 0.5);
+				s.press(Spells.AFTERIMAGE);
+			}
+			if (k >= 65 && k <= 74) { // un client qui a un à-coup : les deux premières vitesses sont perdues
+				s.caster.setPos(s.caster.position().add(s.caster.getDeltaMovement()));
+				s.caster.setDeltaMovement(Vec3.ZERO);
+			}
+			if (k == 75) {
+				double far = s.caster.getZ() - s.at(0, 0, 0.5).z;
+				helper.assertTrue(far >= 8 && far <= 10.5, "Ruée finie malgré l'à-coup : " + far);
+			}
+			if (k == 110) {
+				clean(s);
+				return true;
+			}
 			if (k == 61) {
 				helper.assertFalse(SpellCaster.isActive(s.caster) || !SpellCaster.background(s.caster).isEmpty(), "Collé au mur : rien ne part");
 				helper.assertTrue(Mana.get(s.caster).current() >= mana[0], "La mana est rendue");
-				return true;
 			}
 			return false;
 		});
