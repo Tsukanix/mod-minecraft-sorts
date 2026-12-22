@@ -154,7 +154,14 @@ final class SpellLab {
 	}
 
 	/** Points de vue propres à une carte : nom, puis x, y, z de l'œil et x, y, z regardés. */
-	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("citadel", new Object[][] {
+	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("forge", new Object[][] {
+		{"a_camp_ouest", -90, 74, 14, -60, 68, 0}, {"b_camp_est", 90, 74, 14, 60, 68, 0}, {"c_chaussee", -58, 70, 0, 0, 68, 0}, {"d_scene", -22, 67, 6, 20, 68, -8},
+		{"e_scene_haut", 0, 90, 34, 0, 64, 0}, {"f_fourneau", 6, 70, -36, 0, 74, -60}, {"g_viaduc", 30, 74, -40, 64, 70, -47}, {"h_reserve", 57, 70, -47, 70, 69, -47},
+		{"i_moules_est", 32, 64, -22, 44, 60, -36}, {"j_moules_ouest", -32, 64, -22, -44, 60, -36}, {"k_anneau", -30, 55, 8, -16, 54, 22}, {"l_chambre", -13, 54, 3, 6, 53, -4},
+		{"m_marteau", 10, 72, 34, 0, 80, 54}, {"n_forge_sud", 30, 71, 34, 44, 71, 46}, {"o_bas_sud", 50, 62, 22, 26, 56, 24}, {"p_chute", 14, 72, -52, 26, 72, -72},
+		{"q_atelier_ouest", -72, 70, 21, -86, 69, 21}, {"r_atelier_est", 72, 70, 21, 86, 69, 21}, {"s_epees", 40, 70, -12, 62, 78, 0}, {"t_loge", 0, 91, -88, 0, 90, -104},
+		{"u_dessus", 0, 170, 1, 0, 64, 0}, {"v_ouest", -140, 120, 50, 0, 70, 0}, {"w_sud", 20, 125, 130, 0, 70, 0}, {"x_cratere", -60, 100, 50, 20, 60, -20},
+		{"y_loge_dehors", 0, 84, -40, 0, 92, -84}, {"z_bassin", 4, 68, 4, 11, 63, 11}}, "citadel", new Object[][] {
 		{"a_camp", -92, 76, -14, -30, 74, 4}, {"b_porte", -62, 68, 3, -40, 74, 0}, {"c_breche", -58, 72, 40, -30, 70, 30}, {"d_tour_siege", -60, 74, -42, -40, 76, -28},
 		{"e_ronde", -33, 80, -64, -33, 80, 0}, {"f_cour", -24, 72, -24, 34, 74, 8}, {"g_escalier", 6, 66, 4, 40, 76, 0}, {"h_donjon", 40, 84, 30, 66, 88, 0},
 		{"i_haute_cour", 90, 82, -34, 50, 74, 10}, {"j_grande_salle", 57, 83, 9, 74, 86, -6}, {"k_salle_basse", 57, 74, -6, 75, 73, 6}, {"l_cave", 58, 66, -7, 74, 65, 7},
