@@ -139,7 +139,7 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 - **Mode aventure** : crée un nouveau monde. Pas de bâton offert : 2 bâtons, 1 lingot de cuivre, 1 silex et une torche font la Braise.
   Boussole des gardiens (3 améthystes, boussole, lapis), puis clic sur le dessus du sceau.
   `/arcanum adventure off` remet l'ancien mode ; tes mondes déjà commencés ne changent pas.
-- **Raids de la Forge, de la Forêt et de la Cathédrale** : touche N, Raid. Dis ce qui est trop dur, trop facile ou pas clair.
+- **Raids de la Forge, de la Forêt, de la Cathédrale, des Îles célestes, de la Nécropole et du Temple** (pvp.8) : touche N, Raid. Dis ce qui est trop dur, trop facile ou pas clair.
 - **Armures** (apprenti, garde-rune, serment) et **améliorations de bâton** (3 éclats de serment sur une table de rechargement).
 - Menu (touche N) et variantes PVP à plusieurs : équipes, drapeau, colline, dernière équipe debout, duel.
 - Salle d'entraînement : `/arcanum training`, puis `/arcanum training attack` pour la parade (V) et l'esquive (C).
