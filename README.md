@@ -63,7 +63,7 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 ### Réglages du serveur
 `config/arcanum.properties`, créé au premier lancement : multiplicateur de dégâts (`damageMultiplier`, 2,5),
 destruction du terrain (`terrain`, `titanDrill.terrain`, `stolenMoon.terrain`, `cosmicGoal.terrain`), dégâts de quelques ultimes,
-musiques (`stolenSun.music`, `titanDrill.music`, `singularity.music`, `cosmicGoal.music`), saut de recul de la Singularité (`singularity.escape`), densité des effets (`singularity.fx`), densité des effets de la Foreuse (`titanDrill.fx`), vue dégagée pendant la charge (`fx.clearAim`).
+toutes les musiques de sorts (`spellMusic`), musiques (`stolenSun.music`, `titanDrill.music`, `singularity.music`, `cosmicGoal.music`), saut de recul de la Singularité (`singularity.escape`), densité des effets (`singularity.fx`), densité des effets de la Foreuse (`titanDrill.fx`), vue dégagée pendant la charge (`fx.clearAim`).
 
 ---
 

@@ -126,6 +126,159 @@ public final class SpellMusic {
 		}
 	}
 
+	/**
+	 * Annihilation : composition synthétisée par nous (tools/audio/annihilation.py). Montée : fusion à 1,8 s (tick 36), charge
+	 * pleine et silence à 3 s (tick 60). Choc : le tir à 0 s, l'effondrement à 2,05 s (tick 41), puis la retombée.
+	 */
+	public static final Holder<SoundEvent> ANNIHILATION_RISE = register("music.annihilation.rise");
+	public static final Holder<SoundEvent> ANNIHILATION_SHOCK = register("music.annihilation.shock");
+
+	/**
+	 * Colosse spectral : marche synthétisée par nous (tools/audio/colosse_spectral.py), 120 BPM (un temps = 10 ticks).
+	 * Apparition de {@link #COLOSSUS_RISE_TICKS}, marche de {@link #COLOSSUS_MARCH_TICKS} : ensemble, les 600 ticks du sort.
+	 */
+	public static final Holder<SoundEvent> COLOSSUS_RISE = register("music.spectral_colossus.rise");
+	public static final Holder<SoundEvent> COLOSSUS_MARCH = register("music.spectral_colossus.march");
+	public static final Holder<SoundEvent> COLOSSUS_END = register("music.spectral_colossus.end");
+	public static final int COLOSSUS_RISE_TICKS = 120;
+	public static final int COLOSSUS_MARCH_TICKS = 480;
+
+	/**
+	 * Musique d'un sort en trois parties, réutilisable : début, boucle (facultative), fin (facultative). Une instance par
+	 * lancer, gardée dans l'état du sort :
+	 * <ul>
+	 * <li>{@link #start} au lancement ;</li>
+	 * <li>{@link #tick} à chaque tick du sort s'il y a une boucle ;</li>
+	 * <li>{@link #finish} au dénouement : la fin remplace ce qui joue ;</li>
+	 * <li>{@link #stop} dans onEnd si le sort est annulé ou si le lanceur meurt : tout se tait, la fin aussi.</li>
+	 * </ul>
+	 * Un auditeur n'a qu'une musique de sort à la fois : la dernière lancée. L'ancienne ne peut plus rien lui jouer ni couper.
+	 */
+	public static final class SpellScore {
+		/** Par identifiant de joueur : l'objet joueur change à la réapparition. */
+		private static final java.util.Map<UUID, SpellScore> OWNERS = new java.util.HashMap<>();
+		/** Pistes de toutes les partitions déjà jouées, pour {@link SpellMusic#stopAll}. */
+		private static final Set<Holder<SoundEvent>> TRACKS = new java.util.LinkedHashSet<>();
+
+		private final Holder<SoundEvent> start;
+		private final int startTicks;
+		private final Holder<SoundEvent> loop;
+		private final int loopTicks;
+		private final Holder<SoundEvent> end;
+		private final Set<UUID> audience = new HashSet<>();
+		private int ticks;
+		/** Le début ou la boucle joue (ni finie, ni arrêtée). */
+		private boolean running;
+
+		/**
+		 * @param startTicks tick où la boucle prend le relais du début
+		 * @param loop       boucle, relancée tous les {@code loopTicks} ; son fichier peut durer un peu plus (queue de réverbération)
+		 */
+		public SpellScore(Holder<SoundEvent> start, int startTicks, Holder<SoundEvent> loop, int loopTicks, Holder<SoundEvent> end) {
+			if (loop != null && loopTicks <= 0) {
+				throw new IllegalArgumentException("Boucle sans durée");
+			}
+			this.start = start;
+			this.startTicks = startTicks;
+			this.loop = loop;
+			this.loopTicks = loopTicks;
+			this.end = end;
+		}
+
+		/** Sans boucle : un début, puis une fin. */
+		public SpellScore(Holder<SoundEvent> start, Holder<SoundEvent> end) {
+			this(start, 0, null, 0, end);
+		}
+
+		/** Lance le début pour le lanceur et les joueurs à moins de {@code radius} blocs de lui. */
+		public void start(ServerLevel level, ServerPlayer caster, double radius) {
+			stop(level);
+			Set<UUID> heard = play(level, caster.position(), radius, start, caster);
+			if (heard.isEmpty()) {
+				return; // musiques coupées (réglage spellMusic)
+			}
+			for (Holder<SoundEvent> track : java.util.Arrays.asList(start, loop, end)) {
+				if (track != null) TRACKS.add(track);
+			}
+			audience.addAll(heard);
+			for (UUID id : heard) {
+				OWNERS.put(id, this);
+			}
+			ticks = 0;
+			running = true;
+		}
+
+		/** À chaque tick du sort : lance la boucle, puis la relance à chaque tour. */
+		public void tick(ServerLevel level) {
+			if (!running) {
+				return;
+			}
+			ticks++;
+			if (loop != null && ticks >= startTicks && (ticks - startTicks) % loopTicks == 0) {
+				// La piste d'avant n'est pas coupée : sa queue passe sous le nouveau tour.
+				send(level, loop, false);
+			}
+		}
+
+		/** Dénouement : coupe le début et la boucle, joue la fin (s'il y en a une). */
+		public void finish(ServerLevel level) {
+			if (!running) {
+				return;
+			}
+			running = false;
+			send(level, end, true);
+		}
+
+		/** Arrêt immédiat chez tous ceux qui écoutent encore cette partition, fin comprise. Sans effet si rien ne joue. */
+		public void stop(ServerLevel level) {
+			running = false;
+			send(level, null, true);
+		}
+
+		/** Coupe (si demandé) puis joue {@code next} ; un auditeur parti, mort ou sans piste suivante est libéré. */
+		private void send(ServerLevel level, Holder<SoundEvent> next, boolean cut) {
+			for (var it = audience.iterator(); it.hasNext();) {
+				UUID id = it.next();
+				ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+				boolean mine = OWNERS.get(id) == this;
+				boolean hears = mine && p != null && next != null && p.level() == level && p.isAlive();
+				if (mine && p != null && (cut || !hears)) {
+					silence(p, start);
+					silence(p, loop);
+					silence(p, end);
+				}
+				if (hears) {
+					p.connection.send(new ClientboundSoundPacket(next, SoundSource.RECORDS, p.getX(), p.getY(), p.getZ(), 1F, 1F,
+						level.getRandom().nextLong()));
+				} else {
+					OWNERS.remove(id, this);
+					it.remove();
+				}
+			}
+		}
+
+		private static void silence(ServerPlayer p, Holder<SoundEvent> track) {
+			if (track != null) {
+				p.connection.send(new ClientboundStopSoundPacket(track.value().location(), SoundSource.RECORDS));
+			}
+		}
+
+		private static void stopAll(ServerPlayer p) {
+			OWNERS.remove(p.getUUID());
+			TRACKS.forEach(track -> silence(p, track));
+		}
+
+		/** Le début ou la boucle joue encore (le dénouement n'a pas eu lieu). */
+		public boolean isRunning() {
+			return running;
+		}
+
+		/** La partition que ce joueur entend (ou a entendue en dernier jusqu'au bout), null si aucune. */
+		public static SpellScore heardBy(ServerPlayer p) {
+			return OWNERS.get(p.getUUID());
+		}
+	}
+
 	private SpellMusic() {
 	}
 
@@ -141,10 +294,14 @@ public final class SpellMusic {
 
 	/**
 	 * Joue une piste pour chaque joueur à moins de {@code radius} blocs de {@code at} (et pour {@code alsoFor}), après avoir
-	 * coupé la musique du jeu et les autres pistes d'Arcanum. Renvoie les joueurs servis, pour {@link #stop} plus tard.
+	 * coupé la musique du jeu et les autres pistes d'Arcanum. Renvoie les joueurs servis, pour {@link #stop} plus tard
+	 * (aucun si le réglage {@code spellMusic} coupe les musiques de sorts).
 	 */
 	public static Set<UUID> play(ServerLevel level, Vec3 at, double radius, Holder<SoundEvent> track, ServerPlayer alsoFor) {
 		Set<UUID> heard = new HashSet<>();
+		if (!com.tsukanix.arcanum.ArcanumConfig.spellMusic()) {
+			return heard;
+		}
 		double r2 = radius * radius;
 		for (ServerPlayer p : level.players()) {
 			if (p != alsoFor && p.distanceToSqr(at) > r2) {
@@ -172,6 +329,7 @@ public final class SpellMusic {
 	}
 
 	private static void stopAll(ServerPlayer p) {
+		SpellScore.stopAll(p);
 		DrillScore.OWNERS.remove(p);
 		for (var cue : java.util.List.of(DRILL_RISE, DRILL_DRIVE, DRILL_END, GOAL_RISE, GOAL_ANTHEM)) {
 			p.connection.send(new ClientboundStopSoundPacket(cue.value().location(), SoundSource.RECORDS));

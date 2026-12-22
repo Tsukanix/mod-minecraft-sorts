@@ -9,6 +9,7 @@ import com.tsukanix.arcanum.ArcanumConfig;
 import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.fx.ScreenFx;
+import com.tsukanix.arcanum.fx.SpellMusic;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
@@ -91,6 +92,8 @@ public class SpectralColossusSpell extends Spell {
 	static final double BREATH_RANGE = 18;
 	static final double BREATH_COS = Math.cos(Math.toRadians(18));
 	static final int MAX_FIRES = 24;
+	/** La musique s'entend jusqu'à cette distance du lanceur. */
+	static final double MUSIC_RADIUS = 64;
 	static final int VIOLET = 0x7B2FBE;
 	static final int LILAC = 0xB57BFF;
 	static final int EDGE = 0xE6D2FF;
@@ -121,6 +124,8 @@ public class SpectralColossusSpell extends Spell {
 	}
 
 	private static final class State {
+		final SpellMusic.SpellScore music = new SpellMusic.SpellScore(SpellMusic.COLOSSUS_RISE, SpellMusic.COLOSSUS_RISE_TICKS,
+			SpellMusic.COLOSSUS_MARCH, SpellMusic.COLOSSUS_MARCH_TICKS, SpellMusic.COLOSSUS_END);
 		float yaw;
 		double groundY;
 		double anchorX;
@@ -174,6 +179,7 @@ public class SpectralColossusSpell extends Spell {
 		s.lastX = feet.x;
 		s.lastZ = feet.z;
 		ctx.setState(s);
+		s.music.start(level, caster, MUSIC_RADIUS);
 
 		// Le joueur calcule lui-même son mouvement : on lui donne le vol, lent (le géant marche avec lui).
 		Abilities ab = caster.getAbilities();
@@ -216,6 +222,7 @@ public class SpectralColossusSpell extends Spell {
 			ctx.end();
 			return;
 		}
+		s.music.tick(level);
 		hover(level, caster, s, t);
 		s.yaw = approachAngle(s.yaw, yawOf(caster), 0.25F);
 		stride(caster, s);
@@ -847,6 +854,11 @@ public class SpectralColossusSpell extends Spell {
 		State s = ctx.state();
 		if (s == null) {
 			return;
+		}
+		if (reason == EndReason.RELEASED) {
+			s.music.finish(ctx.level());
+		} else {
+			s.music.stop(ctx.level()); // annulé ou lanceur mort : silence
 		}
 		if (s.flightGranted) {
 			Abilities ab = caster.getAbilities();
