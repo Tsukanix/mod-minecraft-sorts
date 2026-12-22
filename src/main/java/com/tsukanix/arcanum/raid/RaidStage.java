@@ -22,6 +22,11 @@ public abstract class RaidStage {
 	/** Avancement, de 0 à 1, pour la barre. */
 	public abstract float progress();
 
+	/** Phase du boss, ou -1 si cette étape n'en a pas : la musique la suit. */
+	public int phase() {
+		return -1;
+	}
+
 	/** Retire ce que l'étape a posé (les créatures sont déjà retirées par le raid). */
 	public void clear() {
 	}

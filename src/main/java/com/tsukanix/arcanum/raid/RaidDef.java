@@ -12,7 +12,7 @@ import java.util.function.Function;
  * @param wave une vague de créatures de ce raid, pour les variantes « vagues » et « défense » (numéro à partir de 1)
  * @param ultimate le sort de tier 4 gagné
  */
-public record RaidDef(String id, Function<Raid, List<RaidStage>> stages, Function<Raid, RaidStage> boss, WaveMaker wave, String ultimate) {
+public record RaidDef(String id, Function<Raid, List<RaidStage>> stages, Function<Raid, RaidStage> boss, WaveMaker wave, String ultimate, RaidScore.Tracks music) {
 	@FunctionalInterface
 	public interface WaveMaker {
 		void spawn(Raid raid, int wave);

@@ -98,6 +98,7 @@ public final class SpellMusic {
 				stopAll(p);
 				OWNERS.put(p, this);
 				audience.add(p.getUUID());
+				heard(p);
 				send(p);
 			}
 		}
@@ -279,6 +280,24 @@ public final class SpellMusic {
 		}
 	}
 
+	/** Tick du serveur où ce joueur a reçu sa dernière musique de sort. */
+	private static final java.util.Map<UUID, Integer> LAST = new java.util.HashMap<>();
+
+	private static void heard(ServerPlayer p) {
+		LAST.put(p.getUUID(), p.level().getServer().getTickCount());
+	}
+
+	/** Un sort chante pour ce joueur depuis moins de {@code ticks} (la musique des raids se tait pendant ce temps). */
+	public static boolean busy(ServerPlayer p, int ticks) {
+		Integer at = LAST.get(p.getUUID());
+		int now = p.level().getServer().getTickCount();
+		if (at == null || at > now || now - at >= ticks) { // plus tard que maintenant : un autre monde, dans la même partie
+			LAST.remove(p.getUUID());
+			return false;
+		}
+		return true;
+	}
+
 	private SpellMusic() {
 	}
 
@@ -312,6 +331,7 @@ public final class SpellMusic {
 			p.connection.send(new ClientboundSoundPacket(track, SoundSource.RECORDS, p.getX(), p.getY(), p.getZ(), 1.0F, 1.0F,
 				level.getRandom().nextLong()));
 			heard.add(p.getUUID());
+			heard(p);
 		}
 		return heard;
 	}

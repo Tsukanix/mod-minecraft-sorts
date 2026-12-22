@@ -1,4 +1,48 @@
 {
+  "music.raid.colosseum.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_stages", "stream": true }]
+  },
+  "music.raid.colosseum.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_boss_1", "stream": true }]
+  },
+  "music.raid.colosseum.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_boss_2", "stream": true }]
+  },
+  "music.raid.colosseum.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_boss_3", "stream": true }]
+  },
+  "music.raid.colosseum.boss_4": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_boss_4", "stream": true }]
+  },
+  "music.raid.colosseum.end": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_end", "stream": true }]
+  },
+  "music.raid.citadel.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.citadel",
+    "sounds": [{ "name": "arcanum:music/raid_citadel_stages", "stream": true }]
+  },
+  "music.raid.citadel.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.citadel",
+    "sounds": [{ "name": "arcanum:music/raid_citadel_boss_1", "stream": true }]
+  },
+  "music.raid.citadel.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.citadel",
+    "sounds": [{ "name": "arcanum:music/raid_citadel_boss_2", "stream": true }]
+  },
+  "music.raid.citadel.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.citadel",
+    "sounds": [{ "name": "arcanum:music/raid_citadel_boss_3", "stream": true }]
+  },
+  "music.raid.citadel.end": {
+    "subtitle": "subtitles.arcanum.music.raid.citadel",
+    "sounds": [{ "name": "arcanum:music/raid_citadel_end", "stream": true }]
+  },
   "music.annihilation.rise": {
     "subtitle": "subtitles.arcanum.music.annihilation",
     "sounds": [{ "name": "arcanum:music/annihilation_rise", "stream": true }]

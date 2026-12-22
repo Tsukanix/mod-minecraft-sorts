@@ -463,5 +463,7 @@
   "raid.arcanum.creature.winch": "Trebuchet Winch",
   "raid.arcanum.creature.siegewright": "Odon Brack",
   "item.arcanum.vault_nail": "Vault Nail",
-  "item.arcanum.vault_nail.desc": "Your summoned walls and shelters have 25% more health."
+  "item.arcanum.vault_nail.desc": "Your summoned walls and shelters have 25% more health.",
+  "subtitles.arcanum.music.raid.colosseum": "Raid · Thirty-One Victories",
+  "subtitles.arcanum.music.raid.citadel": "Raid · The Gate Holds"
 }

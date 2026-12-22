@@ -90,6 +90,7 @@ public final class Raid {
 	private final List<RaidStage> stages;
 	private final List<RaidCreature> creatures = new ArrayList<>();
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
+	private final RaidScore score;
 	private int index;
 	private int ticks;
 	private int fought;
@@ -107,6 +108,7 @@ public final class Raid {
 		this.options = options;
 		this.map = map;
 		this.level = level;
+		this.score = new RaidScore(def.music());
 		this.stages = switch (options.variant()) {
 			case FULL, RACE -> {
 				List<RaidStage> all = new ArrayList<>(def.stages().apply(this));
@@ -133,6 +135,10 @@ public final class Raid {
 
 	public RaidDef def() {
 		return def;
+	}
+
+	public RaidScore score() {
+		return score;
 	}
 
 	public RaidOptions options() {
@@ -342,6 +348,7 @@ public final class Raid {
 		Member m = members.get(p.getUUID());
 		m.away = true;
 		stand(p, m);
+		score.stop(p);
 		bar.removePlayer(p);
 		SpellCaster.cancelAll(p);
 		if (home) {
@@ -430,6 +437,7 @@ public final class Raid {
 			return;
 		}
 		RaidStage stage = stage();
+		score.tick(players(), stage.phase());
 		if (pause >= 0) {
 			if (pause-- == 0) {
 				restore();
@@ -570,6 +578,11 @@ public final class Raid {
 				stand(p, m);
 				p.setHealth(p.getMaxHealth());
 			}
+		}
+		if (result == Result.WON) {
+			score.finish(players());
+		} else {
+			players().forEach(score::stop);
 		}
 		if (result == Result.STOPPED) {
 			return;

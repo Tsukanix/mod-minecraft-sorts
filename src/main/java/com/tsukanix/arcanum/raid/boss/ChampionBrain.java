@@ -60,6 +60,7 @@ public final class ChampionBrain extends RaidBrain {
 	}
 
 	/** Numéro de la phase, à partir de 0 (tests et laboratoire). */
+	@Override
 	public int phase() {
 		return phase;
 	}

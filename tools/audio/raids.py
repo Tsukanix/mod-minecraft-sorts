@@ -1,0 +1,196 @@
+"""Musiques des raids, compositions originales entièrement synthétisées.
+
+Un raid = une fiche dans RAIDS. Toutes ses pistes ont le même tempo et la même longueur (8 mesures) : le jeu passe de l'une à
+l'autre sur une mesure (RaidScore.java), donc la musique suit les phases sans trou.
+  <raid>_stages : avant le boss, discret       <raid>_boss_1, _2… : une par phase       <raid>_end : victoire (jouée une fois)
+Chaque boucle a une queue de 1,6 s qui passe sous le tour suivant (voir partition.py).
+
+Lancer : python raids.py [raid…]   (numpy, scipy, soundfile)
+"""
+import sys
+import numpy as np
+from but_cosmique import SR, add, filt, hz, n_of, saw
+from partition import brass, choir, drum, edges, master, metal, mix, reverb, riser, save, snare, times
+
+BARS, TAIL = 8, 1.6
+
+# ---------------------------------------------------------------- instruments
+
+def bowed(m, d, dark=2200):
+    """Cordes frottées : trois archets désaccordés, attaque lente."""
+    t = times(d)
+    vib = .12 * np.sin(2 * np.pi * 5.1 * t) * np.clip((t - .25) / .3, 0, 1)
+    x = sum(filt(saw(hz(m + v), t, v * 9), 'lowpass', dark) for v in (-.07, 0, .08))
+    x *= 1 + vib
+    return edges(np.tanh(x * .8), min(.07, d / 4), min(.14, d / 3))
+
+def pluck(rng, m, d, damp=.5):
+    """Corde pincée (Karplus-Strong) : luth, clavecin si damp est petit."""
+    n = n_of(max(d, .3))
+    p = max(2, int(round(SR / hz(m))))
+    line = rng.uniform(-1, 1, p)
+    out = np.empty(n)
+    for i in range(0, n, p):
+        k = min(p, n - i)
+        out[i:i + k] = line[:k]
+        line = .996 * ((1 - damp) * line + damp * .5 * (line + np.roll(line, 1)))
+    return edges(out * .9, .001, .06)
+
+def flute(rng, m, d):
+    t = times(d)
+    ph = 2 * np.pi * np.cumsum(hz(m + .15 * np.sin(2 * np.pi * 5 * t) * np.clip(t / .5, 0, 1))) / SR
+    x = np.sin(ph) + .3 * np.sin(2 * ph) + .1 * np.sin(3 * ph) + .12 * filt(rng.normal(size=len(t)), 'bandpass', [1500, 5000])
+    return edges(x * .7, min(.06, d / 4), min(.12, d / 3))
+
+def organ(m, d):
+    t = times(d)
+    x = sum(np.sin(2 * np.pi * hz(m) * k * t + k) * g for k, g in ((.5, .5), (1, 1), (2, .7), (3, .35), (4, .4), (6, .2), (8, .2)))
+    return edges(x * .4, .02, min(.1, d / 3))
+
+def clap(rng):
+    """Une foule qui tape dans ses mains : une vingtaine de claques presque ensemble."""
+    out = np.zeros(n_of(.35))
+    for _ in range(18):
+        x = filt(rng.normal(size=n_of(.06)), 'bandpass', [900, 3800]) * np.exp(-70 * times(.06))
+        i = n_of(rng.uniform(0, .035))
+        out[i:i + len(x)] += x * rng.uniform(.4, 1)
+    return edges(out * .4, .001, .03)
+
+def ram(rng):
+    """Coup de bélier : tambour très grave et bois qui craque."""
+    t = times(1.4)
+    x = drum(rng, 34, 90, 3.2, 1.0, 1.4)
+    return np.tanh(x + .5 * filt(rng.normal(size=len(t)), 'bandpass', [250, 1600]) * np.exp(-26 * t))
+
+def anvil(rng):
+    return metal(620, .9, 6) + .3 * metal(1240, .9, 10)
+
+def lead(kind, rng, m, d):
+    if kind == 'brass':
+        return brass(m, d, 1.1, .03, .1) * .95
+    if kind == 'bowed':
+        return bowed(m, d) * .75
+    if kind == 'bell':
+        return metal(hz(m), max(d, .9), 3, (1, 2, 3.01, 4.2, 5.4)) * .32
+    if kind == 'lute':
+        return pluck(rng, m, d * 1.4, .5) * .9
+    if kind == 'harpsichord':
+        return (pluck(rng, m, d, .12) + .5 * pluck(rng, m + 12, d, .12)) * .6
+    if kind == 'flute':
+        return flute(rng, m, d) * .55
+    if kind == 'organ':
+        return organ(m, d) * .7
+    if kind == 'celesta':
+        return metal(hz(m + 12), max(d, .7), 4.5, (1, 4.0, 6.9)) * .42
+    raise ValueError(kind)
+
+HITS = {'clap': clap, 'ram': ram, 'anvil': anvil, 'snare': snare}
+
+# ---------------------------------------------------------------- fiches
+
+# chords : (basse, notes du chœur), une par mesure. theme : (note ou None, temps), 8 mesures de 4 temps.
+# Couche d'une phase : lead (instrument), octave, choir (0 à 1), drums (0 à 3), pulse (cordes graves), hits {coup : temps dans la mesure}.
+RAIDS = {
+    # Fanfare et mains qui claquent ; un instrument remplacé à chaque arme.
+    'colosseum': dict(beat=8, seed=4100, gain=.5,
+        chords=[(38, (57, 62, 66)), (38, (57, 62, 66)), (43, (59, 62, 67)), (45, (57, 61, 64)), (35, (59, 62, 66)), (43, (59, 62, 67)), (40, (59, 64, 67)), (45, (57, 61, 67))],
+        theme=[(62, 1), (62, .5), (66, .5), (69, 2), (74, 1.5), (73, .5), (69, 2), (71, 1), (71, .5), (74, .5), (67, 2), (69, 1), (67, 1), (64, 2),
+               (66, 1), (66, .5), (69, .5), (74, 2), (76, 1.5), (74, .5), (71, 2), (71, 1), (67, 1), (64, 1), (67, 1), (69, 2), (73, 2)],
+        stages=dict(lead=None, choir=0, drums=1, pulse=.6, hits={'clap': (1, 3)}),
+        boss=[dict(lead='brass', choir=.4, drums=2, pulse=.8, hits={'clap': (1, 3)}),
+              dict(lead='bowed', choir=.5, drums=2, pulse=1, hits={'clap': (1, 2.5, 3)}),
+              dict(lead='bell', choir=.8, drums=3, pulse=.7, hits={'clap': (1, 3), 'anvil': (0,)}),
+              dict(lead=None, choir=1, drums=3, pulse=.4, hits={'clap': (0, 1, 2, 3, 3.5)})]),
+    # Tambours, cordes frottées, coups de bélier en mesure.
+    'citadel': dict(beat=11, seed=4200, gain=.5,
+        chords=[(33, (57, 60, 64)), (33, (57, 60, 64)), (29, (57, 60, 65)), (31, (55, 59, 62)), (33, (57, 60, 64)), (38, (57, 62, 65)), (29, (53, 57, 60)), (28, (56, 59, 64))],
+        theme=[(57, 2), (60, 1), (59, 1), (57, 3), (52, 1), (53, 2), (57, 1), (60, 1), (59, 2), (55, 2),
+               (57, 1), (59, 1), (60, 1), (64, 1), (65, 3), (62, 1), (60, 1), (57, 1), (53, 2), (56, 2), (59, 2)],
+        stages=dict(lead=None, choir=0, drums=1, pulse=.8, hits={'ram': (0,)}),
+        boss=[dict(lead='bowed', choir=0, drums=2, pulse=.8, hits={'ram': (0, 2)}),
+              dict(lead='bowed', octave=12, choir=.4, drums=2, pulse=1, hits={'ram': (0,), 'anvil': (1, 3)}),
+              dict(lead='brass', choir=.8, drums=3, pulse=1, hits={'ram': (0, 2, 3)})]),
+}
+
+# ---------------------------------------------------------------- composition
+
+def percussion(buf, rng, at, beat, level):
+    if level >= 1:
+        add(buf, drum(rng, 44, 75, 4, .6), at, .8, -.2)
+        add(buf, drum(rng, 48, 75, 4.4, .6), at + 2 * beat, .6, .2)
+    if level >= 2:
+        for b, g in ((1.5, .34), (2.75, .24), (3.5, .4)):
+            add(buf, drum(rng, 66, 60, 8, .6, .7), at + b * beat, g, .45)
+        for b, g in ((1, .26), (3, .26), (3.75, .16)):
+            add(buf, snare(rng), at + b * beat, g, .15)
+    if level >= 3:
+        for i in range(8):
+            add(buf, snare(rng, .1), at + i * beat / 2, .1 + .06 * (i % 2), -.3)
+        add(buf, drum(rng, 44, 75, 4, .7), at + beat, .5, 0)
+        add(buf, drum(rng, 44, 75, 4, .7), at + 3 * beat, .5, 0)
+
+def loop(r, rng, layer):
+    beat = r['beat'] * .05
+    bar = 4 * beat
+    dry = np.zeros((2, n_of(BARS * bar + TAIL)))
+    for b, (bass, chord) in enumerate(r['chords']):
+        at = b * bar
+        percussion(dry, rng, at, beat, layer['drums'])
+        for kind, beats in layer['hits'].items():
+            for k in beats:
+                add(dry, HITS[kind](rng), at + k * beat, {'ram': .8, 'clap': .5, 'anvil': .13}.get(kind, .4), 0)
+        for i, g in enumerate((1, .5, .6, .9, .5, .6, .8, .65)):
+            add(dry, bowed(bass + 12, beat / 2 * .9, 900) * np.exp(-3 * times(beat / 2 * .9)), at + i * beat / 2, .26 * g * layer['pulse'], -.15)
+        add(dry, brass(bass, bar * .96, .6, .05, .2), at, .16 + .06 * (layer['drums'] > 1), 0)
+        if layer['choir']:
+            for m in chord:
+                mix(dry, choir(rng, m, bar + .12, 'o', 'a', .10, .22, 4), at, .18 * layer['choir'])
+    if layer['lead']:
+        t = 0.0
+        for m, d in r['theme']:
+            if m is not None:
+                x = lead(layer['lead'], rng, m + layer.get('octave', 0), d * beat * .97)
+                add(dry, x, t * beat, .42, .2)
+                add(dry, lead(layer['lead'], rng, m + layer.get('octave', 0) - 12, d * beat * .97), t * beat, .22, -.3)
+            t += d
+        assert t == 4 * BARS, t
+    if layer['drums'] >= 3:
+        add(dry, edges(riser(rng, bar, 250, 5000), .01, .02), (BARS - 1) * bar, .3)
+    return finish(r, dry, rng)
+
+def ending(r, rng):
+    """L'accord final : la dernière note du thème résolue, puis le silence revient."""
+    dry = np.zeros((2, n_of(6)))
+    bass, chord = r['chords'][0]
+    add(dry, drum(rng, 38, 90, 2.4, .9, 2.2), 0, 1.1)
+    for m, p in ((bass - 12, 0), (bass, -.3), (bass + 12, .3)) + tuple((m, .1) for m in chord):
+        add(dry, brass(m, 2.2, 1.2, .015, 1.6), 0, .22, p)
+    for m in chord:
+        mix(dry, choir(rng, m, 3.4, 'a', 'o', .05, 1.8), .1, .2)
+        mix(dry, choir(rng, m + 12, 2.6, 'o', 'u', .6, 1.5, 4), 2.2, .1)
+    x = finish(r, dry, rng)
+    x[:, -n_of(1.5):] *= np.linspace(1, 0, n_of(1.5)) ** 1.5
+    return x
+
+def finish(r, dry, rng):
+    x = master(reverb(rng, dry, 1.5, .3), r['gain'])
+    x[:, -n_of(.4):] *= np.linspace(1, 0, n_of(.4))
+    return x
+
+def track(name, i):
+    """0 : avant le boss ; 1, 2… : ses phases ; la dernière : la victoire."""
+    r = RAIDS[name]
+    assert len(r['chords']) == BARS
+    rng = np.random.default_rng(r['seed'] + i)
+    if i > len(r['boss']):
+        save(f'raid_{name}_end', ending(r, rng))
+    elif i:
+        save(f'raid_{name}_boss_{i}', loop(r, rng, r['boss'][i - 1]))
+    else:
+        save(f'raid_{name}_stages', loop(r, rng, r['stages']))
+
+if __name__ == '__main__':
+    from multiprocessing import Pool
+    jobs = [(name, i) for name in sys.argv[1:] or RAIDS for i in range(len(RAIDS[name]['boss']) + 2)]
+    with Pool(4) as pool:
+        pool.starmap(track, jobs)

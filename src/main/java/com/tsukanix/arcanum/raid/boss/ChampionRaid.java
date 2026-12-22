@@ -6,6 +6,7 @@ import com.tsukanix.arcanum.raid.BossStage;
 import com.tsukanix.arcanum.raid.Raid;
 import com.tsukanix.arcanum.raid.RaidCreature;
 import com.tsukanix.arcanum.raid.RaidDef;
+import com.tsukanix.arcanum.raid.RaidScore;
 import com.tsukanix.arcanum.raid.WaveStage;
 
 import net.minecraft.network.chat.Component;
@@ -16,7 +17,7 @@ public final class ChampionRaid {
 	public static final RaidDef DEF = new RaidDef("colosseum",
 		raid -> List.of(new WaveStage(raid, 2, ChampionRaid::wave), new ChoiceStage(raid)),
 		raid -> new BossStage(raid, Component.translatable("raid.arcanum.champion"), Component.translatable("raid.arcanum.champion.last"), ChampionRaid::champion),
-		ChampionRaid::wave, "cosmic_goal");
+		ChampionRaid::wave, "cosmic_goal", RaidScore.Tracks.of("colosseum", 8, 4));
 
 	private ChampionRaid() {
 	}

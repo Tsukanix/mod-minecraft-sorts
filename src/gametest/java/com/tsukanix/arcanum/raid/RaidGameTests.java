@@ -59,6 +59,7 @@ public final class RaidGameTests {
 		a.getInventory().setItem(4, new ItemStack(Items.DIAMOND, 7));
 		Vec3 home = a.position();
 		Set<Integer> phases = new HashSet<>();
+		Set<String> music = new java.util.TreeSet<>();
 		Raid[] raid = new Raid[1];
 		start(helper, all, RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL);
 		helper.startSequence()
@@ -70,6 +71,9 @@ public final class RaidGameTests {
 			})
 			.thenWaitUntil(() -> {
 				Raid r = raid[0];
+				if (r.score().heardBy(a) != null) {
+					music.add(r.score().heardBy(a).value().location().getPath());
+				}
 				for (RaidCreature c : List.copyOf(r.creatures())) {
 					if (!r.fighting() || c.isDeadOrDying()) {
 						continue;
@@ -92,6 +96,8 @@ public final class RaidGameTests {
 				}
 			})
 			.thenExecute(() -> helper.assertTrue(phases.size() == 4, "Les quatre phases sont passées : " + phases))
+			.thenExecute(() -> helper.assertTrue(music.contains("music.raid.colosseum.stages") && music.contains("music.raid.colosseum.end") && music.size() >= 5,
+				"La musique suit le combat : " + music))
 			.thenExecuteAfter(Raid.HOME_TICKS + 5, () -> {
 				helper.assertTrue(Raids.of(a) == null && !Raids.busy(), "Le raid est fini");
 				helper.assertTrue(a.level() == helper.getLevel() && a.position().distanceTo(home) < 1, "Rentré chez lui");

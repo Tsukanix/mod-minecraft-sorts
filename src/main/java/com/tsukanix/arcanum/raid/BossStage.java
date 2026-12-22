@@ -53,6 +53,11 @@ public final class BossStage extends RaidStage {
 	}
 
 	@Override
+	public int phase() {
+		return boss == null || boss.brain() == null ? 0 : boss.brain().phase();
+	}
+
+	@Override
 	public void clear() {
 		boss = null;
 	}

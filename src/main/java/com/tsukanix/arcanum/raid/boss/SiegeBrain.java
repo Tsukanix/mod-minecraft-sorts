@@ -59,6 +59,7 @@ public final class SiegeBrain extends RaidBrain {
 		body.floor(LAST);
 	}
 
+	@Override
 	public int phase() {
 		return phase;
 	}

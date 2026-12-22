@@ -463,5 +463,7 @@
   "raid.arcanum.creature.winch": "Treuil de trébuchet",
   "raid.arcanum.creature.siegewright": "Odon Brack",
   "item.arcanum.vault_nail": "Clou de voûte",
-  "item.arcanum.vault_nail.desc": "Tes murs et abris invoqués ont 25 % de vie en plus."
+  "item.arcanum.vault_nail.desc": "Tes murs et abris invoqués ont 25 % de vie en plus.",
+  "subtitles.arcanum.music.raid.colosseum": "Raid · Trente et une victoires",
+  "subtitles.arcanum.music.raid.citadel": "Raid · La Porte tient"
 }

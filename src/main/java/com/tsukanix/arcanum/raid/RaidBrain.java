@@ -99,6 +99,11 @@ public abstract class RaidBrain {
 		return move == null ? null : move.name();
 	}
 
+	/** Phase du combat, à partir de 0 : la musique la suit. */
+	public int phase() {
+		return 0;
+	}
+
 	/** Part des dégâts reçue d'un coup venu de là (armure, point faible). */
 	public float taken(Vec3 from) {
 		return 1;
