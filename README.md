@@ -1,17 +1,18 @@
 # Arcanum : mod de sorts pour Minecraft
 
-> **EN** : Arcanum is a Fabric mod for Minecraft Java 26.4.1 with 45 spells that you charge, cast, channel or steer,
+> **EN** : Arcanum is a Fabric mod for Minecraft Java 26.4.1 with 60 spells that you charge, cast, channel or steer,
 > and that reshape the world (craters, ice fields, cut mountains, black holes). Spells are cast with staves, split
-> into 4 tiers, and use mana. It also adds an archmage armor, a recharge table, spell sanctuaries, a Colosseum battle
-> mode and an optional "Medieval Realm" world with one huge city. Mechanics are inspired by the web game *Small Magic*;
+> into 4 tiers, and use mana. It has parries, dodges, combos and elemental reactions, 11 raids for 1 to 8 players with
+> 11 bosses, PVP maps with six modes, a full survival adventure with a bilingual story, mage armours, a recharge table,
+> a training room and an optional "Medieval Realm" world with one huge city. Mechanics are inspired by the web game *Small Magic*;
 > names, visuals and sounds are our own. Quick start: Java 25, clone, `./gradlew runClient`.
 
 Arcanum ajoute **60 sorts** qu'on **charge en maintenant**, qu'on **lance en relâchant**, qu'on **canalise** ou qu'on
 **dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
 Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
-**État : en développement, version 0.1.0 (vague 15, décembre 2026).** Jouable en solo et en multijoueur. 95 tests
-automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT-EQUILIBRAGE.md`](docs/PROMPT-EQUILIBRAGE.md)).
+**État : en développement** (version `0.2.0-pvp`, décembre 2026). Jouable en solo et en multijoueur, vérifié par environ
+300 tests automatiques. Ce qui reste à faire et ce qui n'a pas encore été essayé en jeu : [`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md).
 
 ---
 
@@ -19,7 +20,12 @@ automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT
 
 | Élément | En bref |
 |---|---|
-| **Bâton maître** | Donné à la première connexion. Lance n'importe quel sort, sans limite de lancements ni recharge. **R** ouvre l'écran des sorts. |
+| **Mode aventure** | Un nouveau monde commence sans rien : on fabrique son premier bâton, on améliore les tiers 2 et 3, les raids donnent les ultimes, et la mana grandit de 60 à 100. Quatre personnages près du point d'apparition expliquent la suite. |
+| **Raids** | 11 lieux à trouver dans le monde (la boussole des gardiens les montre), 11 boss, de 1 à 8 joueurs, trois difficultés, cinq variantes. |
+| **PVP** | Colisée et nouvelles cartes : chacun pour soi, duel, équipes, drapeau, colline, dernière équipe debout. Menu : touche **N**. |
+| **Combat** | Parade et garde (**V**), esquive (**C**), réactions entre éléments, suites de coups, zones de danger au sol. Règles : [`docs/COMBAT.md`](docs/COMBAT.md). |
+| **Histoire** | Douze livres à trouver, en français et en anglais. |
+| **Bâton maître** | Donné à la première connexion hors du mode aventure ; il se fabrique ensuite avec des éclats de serment. Lance n'importe quel sort, sans limite de lancements ni recharge. **R** ouvre l'écran des sorts. |
 | **Bâtons de sort** | Un par sort, avec sa propre texture. Lancements limités selon le tier (tier 1 illimité), recharge visible dans la barre d'objets. |
 | **Mana** | Barre collée à celle d'expérience. Toujours pleine en créatif. |
 | **Tiers** | 4 tiers selon la zone d'effet et les dégâts. Lancements : illimité / 14 / 8 / 3. |
@@ -47,6 +53,8 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 | Clic droit (maintenu) | Charger, canaliser ou lancer le sort du bâton |
 | Clic gauche | Action secondaire (Faille, Dôme des lames, Colosse spectral, poussée du Mur levé, notes de l'Orgue…) |
 | Changer de sort sans relâcher (accroupi + molette, ou **R**) | Combo : Frimas, Floraison, Rempart de mana et Veilleurs continuent seuls pendant qu'on lance un autre sort. Les autres sorts de tier 1, la Faille, La piss à Mick, But cosmique, Soleil volé et Lune volée continuent dès qu'ils sont lancés. |
+| **N** | Menu PVP, Raid et musiques |
+| **V** · **C** | Parade et garde · esquive |
 | **Q** | Capacité du sort actif (souffle du colosse, pilier de glace de la Lune volée) |
 | **R** | Écran des sorts du bâton maître |
 
@@ -58,6 +66,10 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 | `/arcanum mana set <n>` · `full` · `half` · `empty` · `infinite` | Règle la mana |
 | `/arcanum colisee …` | Comme `/arcanum pvp` ; `kit` donne l'équipement, à garder (opérateurs) |
 | `/arcanum pvp start [éliminations]` · `stop` | Grand Colisée, dans sa propre dimension (l'hôte du monde, même sans triche) |
+| `/arcanum raid start <lieu> [variante] [difficulté]` · `stop` · `skip` | Lance, arrête, ou passe une étape d'un raid (l'hôte du monde) |
+| `/arcanum raid join` · `leave` | Rejoindre ou quitter un raid (tout le monde) |
+| `/arcanum training` · `training attack` | Salle d'entraînement : mannequins, journal des dégâts, attaques à parer |
+| `/arcanum adventure on` · `off` | Active ou coupe le mode aventure |
 | `/arcanum pvp join` · `leave` | Rejoindre ou quitter le grand Colisée (tout le monde) |
 
 ### Réglages du serveur
