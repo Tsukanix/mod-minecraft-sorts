@@ -1326,7 +1326,8 @@ public final class BattlefieldPlan extends ArenaCanvas {
 					}
 				}
 			}
-			put(n[0], -4, n[1], n[0] % 2 == 0 ? hay : gabion);
+			put(n[0], -4, n[1], n[0] % 2 == 0 ? hay : dress.plank);
+			put(n[0], -3, n[1], dress.lamp);
 		}
 		for (int[] b : new int[][] { { 32, 26 }, { 48, 24 }, { 15, 31 } }) { // des planches jetées par-dessus
 			for (int z = b[1] - 5; z <= b[1] + 5; z++) {
