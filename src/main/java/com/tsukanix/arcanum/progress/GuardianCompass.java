@@ -60,7 +60,7 @@ public final class GuardianCompass extends Item {
 	}
 
 	/** Le premier raid jamais gagné par ce joueur, dans l'ordre conseillé, ou null. */
-	static @Nullable String nextRaid(ServerPlayer p) {
+	public static @Nullable String nextRaid(ServerPlayer p) {
 		var won = Progress.of(p).raids();
 		return Raids.ids().stream().filter(id -> !won.contains(id)).findFirst().orElse(null);
 	}

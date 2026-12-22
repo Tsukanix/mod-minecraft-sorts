@@ -733,6 +733,101 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/**
+	 * Une partie entière sans commande : un joueur neuf, sans rien, fabrique ses premiers bâtons, suit la boussole, ouvre chaque sceau à la main,
+	 * et arrive au dernier gardien. Les combats eux-mêmes sont joués dans les autres essais ; ici, on les gagne d'office.
+	 */
+	@GameTest(maxTicks = 20000, environment = "arcanum:raid_17")
+	public void wholeAdventure(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		Raids.stop(server);
+		com.tsukanix.arcanum.progress.Adventure.set(server, true);
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		helper.assertFalse(a.getInventory().hasAnyMatching(s -> s.getItem() instanceof com.tsukanix.arcanum.item.SpellStaffItem || s.is(com.tsukanix.arcanum.item.ModItems.STAFF)), "Il commence sans bâton");
+		helper.assertTrue(com.tsukanix.arcanum.progress.Adventure.maxMana(a) == 60, "Il commence avec 60 de mana");
+		int shards = 0;
+		for (var recipe : server.getRecipeManager().getRecipes()) {
+			String name = recipe.id().identifier().getPath();
+			if (!recipe.id().identifier().getNamespace().equals("arcanum") || !name.endsWith("_staff")) {
+				continue;
+			}
+			var spell = com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().filter(s -> (s.spell().id().getPath() + "_staff").equals(name)).findFirst().orElseThrow().spell();
+			long needs = recipe.value().placementInfo().ingredients().stream().filter(i -> i.items().anyMatch(h -> h.value() == com.tsukanix.arcanum.progress.Relics.OATH_SHARD)).count();
+			shards += (int) needs;
+			helper.assertTrue(needs == 0 || com.tsukanix.arcanum.spell.SpellTiers.of(spell) == 3, "Avant tout raid, " + name + " doit se fabriquer");
+		}
+		int need = shards;
+		var pos = a.blockPosition().offset(2, 0, 0);
+		List<String> done = new java.util.ArrayList<>();
+		Raid[] raid = new Raid[1];
+		boolean[] tried = new boolean[1];
+		helper.startSequence().thenWaitUntil(() -> {
+			Raid now = Raids.of(a);
+			if (now != null && now.fighting() && now.result() == null) {
+				helper.assertTrue(now.def().id().equals(com.tsukanix.arcanum.progress.GuardianCompass.nextRaid(a)), "Le sceau ouvre le raid de la boussole");
+				done.add(now.def().id());
+				raid[0] = now;
+				now.end(Raid.Result.WON);
+			}
+			String next = com.tsukanix.arcanum.progress.GuardianCompass.nextRaid(a);
+			if (now == null && !Raids.busy() && next != null && (raid[0] == null || a.level() == helper.getLevel())) {
+				var seal = com.tsukanix.arcanum.world.RaidSites.of(next);
+				if (!tried[0]) { // le dernier sceau reste fermé avant les dix autres
+					tried[0] = true;
+					helper.getLevel().setBlockAndUpdate(pos, sealOf("battlefield"));
+					top(helper, a, pos);
+					helper.assertFalse(helper.getLevel().getBlockState(pos).toString().contains("opening=true"), "Le dernier sceau s'est ouvert trop tôt");
+				}
+				helper.assertTrue(seal != null, "Pas de lieu pour " + next);
+				if (!next.equals(com.tsukanix.arcanum.world.RaidSeal.at(helper.getLevel().getBlockState(pos)))) {
+					helper.getLevel().setBlockAndUpdate(pos, sealOf(next));
+					top(helper, a, pos);
+				}
+			}
+			ArenaGameTests.built(helper, () -> next == null && now == null && !Raids.busy());
+		}).thenExecute(() -> {
+			helper.getLevel().removeBlock(pos, false);
+			helper.assertTrue(done.equals(Raids.ids()) && done.size() == 11, "Les onze raids dans l'ordre : " + done);
+			helper.assertTrue(com.tsukanix.arcanum.progress.Adventure.maxMana(a) == 100, "La mana finit à 100");
+			Set<String> ultimates = new HashSet<>();
+			for (int i = 0; i < a.getInventory().getContainerSize(); i++) {
+				if (a.getInventory().getItem(i).getItem() instanceof com.tsukanix.arcanum.item.SpellStaffItem s) {
+					ultimates.add(s.spell().id().getPath());
+				}
+			}
+			List<String> lost = com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().filter(s -> com.tsukanix.arcanum.spell.SpellTiers.of(s.spell()) == 4).map(s -> s.spell().id().getPath())
+				.filter(s -> !ultimates.contains(s)).toList();
+			int got = a.getInventory().countItem(com.tsukanix.arcanum.progress.Relics.OATH_SHARD);
+			com.tsukanix.arcanum.Arcanum.LOGGER.info("[aventure] {} éclats gagnés, {} pour tous les bâtons de tier 3", got, need);
+			helper.assertTrue(lost.isEmpty(), "Ultimes jamais reçus : " + lost);
+			for (var relic : com.tsukanix.arcanum.progress.Relics.items()) {
+				helper.assertTrue(a.getInventory().countItem(relic) > 0, "Pas reçu : " + relic);
+			}
+			com.tsukanix.arcanum.progress.Adventure.set(server, false);
+			end(server, all);
+		}).thenSucceed();
+	}
+
+	private static net.minecraft.world.level.block.state.BlockState sealOf(String raid) {
+		var shape = com.tsukanix.arcanum.world.RaidSites.of(raid);
+		for (int x = -shape.radius(); x <= shape.radius(); x++) {
+			for (int z = -shape.radius(); z <= shape.radius(); z++) {
+				for (int h = 0; h <= shape.height(); h++) {
+					var s = shape.at(x, h, z);
+					if (s != null && raid.equals(com.tsukanix.arcanum.world.RaidSeal.at(s))) {
+						return s;
+					}
+				}
+			}
+		}
+		throw new IllegalStateException(raid);
+	}
+
+	private static void top(GameTestHelper helper, ServerPlayer p, net.minecraft.core.BlockPos pos) {
+		helper.getLevel().getBlockState(pos).useWithoutItem(helper.getLevel(), p, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+	}
+
 	/** À terre au lieu de mourir, relevé par un allié ; tous à terre : l'étape recommence, puis le raid est perdu. */
 	@GameTest(maxTicks = 8000, environment = "arcanum:raid_2")
 	public void downAndLost(GameTestHelper helper) {
