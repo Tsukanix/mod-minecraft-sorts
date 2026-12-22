@@ -48,6 +48,7 @@ public final class RaidSites {
 		ALL.put("colosseum", new Amphitheatre());
 		ALL.put("citadel", new BrokenGate());
 		ALL.put("forge", new Crater());
+		ALL.put("world_trees", new HollowTree());
 	}
 
 	// ------------------------------------------------------------------ outils de dessin
@@ -157,6 +158,96 @@ public final class RaidSites {
 				return riser && h > 0 ? step(noise(x, h, z) > 0.75 ? Blocks.SANDSTONE_STAIRS : Blocks.SMOOTH_SANDSTONE_STAIRS, x, z) : Blocks.SMOOTH_SANDSTONE.defaultBlockState();
 			}
 			return h == top + 1 && ruin > 2.5 && noise(x, 9, z) > 0.9 ? Blocks.SANDSTONE_WALL.defaultBlockState() : AIR;
+		}
+	}
+
+	// ------------------------------------------------------------------ 4. l'arbre creux de Liriane Aube
+
+	/** Un arbre immense, visible de loin, creux et ouvert au sud ; le sceau est dans le tronc, éclairé par des baies. */
+	private static final class HollowTree extends Shape {
+		private static final int TRUNK = 26;
+
+		@Override
+		public int radius() {
+			return 19;
+		}
+
+		@Override
+		public int height() {
+			return 42;
+		}
+
+		@Override
+		public int slope() {
+			return 9;
+		}
+
+		@Override
+		public BlockState under() {
+			return Blocks.ROOTED_DIRT.defaultBlockState();
+		}
+
+		private static BlockState leaves(double n) {
+			return (n > 0.82 ? Blocks.FLOWERING_AZALEA_LEAVES : n > 0.6 ? Blocks.AZALEA_LEAVES : Blocks.OAK_LEAVES).defaultBlockState()
+				.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+		}
+
+		@Override
+		public BlockState at(int x, int h, int z) {
+			double r = Math.hypot(x, z);
+			double angle = Math.atan2(z, x);
+			// Le tronc : large au pied, plissé, avec cinq grosses racines.
+			double fold = Math.sin(angle * 5 + 0.6) * 0.5 + 0.5;
+			double out = 6.2 + 2.2 * Math.exp(-h / 3.0) - Math.max(0, h - 14) * 0.13 + fold * (0.8 + 7 * Math.exp(-h / 1.6));
+			double in = h > 17 ? 0 : 4.6 - Math.max(0, h - 11) * 0.7;
+			boolean door = z > 0 && Math.abs(x) <= 1 + (h < 4 ? 1 : 0) && h >= 1 && h <= 6;
+			if (h <= TRUNK && r <= out) {
+				if (r < in) {
+					if (h == 0) {
+						return r < 1.6 ? Blocks.STRIPPED_OAK_WOOD.defaultBlockState() : pick(noise(x, 0, z), Blocks.MOSS_BLOCK, Blocks.ROOTED_DIRT, Blocks.MOSS_BLOCK, Blocks.PODZOL);
+					}
+					if (h == 1 && x == 0 && z == 0) {
+						return seal("world_trees");
+					}
+					if (h == 1 && r < 1.6) {
+						return Blocks.OAK_SLAB.defaultBlockState();
+					}
+					if (h == 1 && noise(x, 1, z) > 0.8) {
+						return Blocks.MOSS_CARPET.defaultBlockState();
+					}
+					return r > in - 1.1 && h > 3 && noise(x, h, z) > 0.95 ? Blocks.SHROOMLIGHT.defaultBlockState() : AIR;
+				}
+				if (door) {
+					return AIR;
+				}
+				if (h == 0) {
+					return Blocks.ROOTED_DIRT.defaultBlockState();
+				}
+				return r > out - 1 && h < 9 && patch(x + h, z) > 0.62 ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.OAK_WOOD.defaultBlockState();
+			}
+			// Les branches, puis le feuillage en gros nuages.
+			for (int i = 0; i < 6; i++) {
+				double a = i * Math.PI / 3 + 0.4;
+				double len = 7 + (i * 5 % 4);
+				double up = 25 + (i * 7 % 5);
+				double cx = Math.cos(a) * len;
+				double cz = Math.sin(a) * len;
+				double along = Math.clamp((x * Math.cos(a) + z * Math.sin(a)) / len, 0, 1);
+				if (Math.hypot(Math.hypot(x - cx * along, z - cz * along), h - (19 + (up - 19) * along)) < 1.3) {
+					return Blocks.OAK_WOOD.defaultBlockState();
+				}
+				double cloud = Math.hypot(Math.hypot(x - cx, z - cz), (h - up - 1) * 1.5);
+				if (cloud < 7 + noise(x, h, z) * 1.4 - 0.7) {
+					return leaves(noise(x + 9, h, z));
+				}
+			}
+			if (Math.hypot(r, (h - 33) * 1.25) < 9.5 + noise(x, h, z) * 1.4 - 0.7) {
+				return leaves(noise(x + 9, h, z));
+			}
+			if (door && r < 13 && h <= 4) {
+				return AIR;
+			}
+			return null;
 		}
 	}
 

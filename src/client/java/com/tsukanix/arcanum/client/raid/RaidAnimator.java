@@ -20,8 +20,40 @@ final class RaidAnimator {
 			turn(m, "root", s.gesture == RaidPose.STUNNED ? Mth.sin(s.gestureTime * 1.3F) * 0.06F : 0, 0, s.death > 0 ? ease(s.death / 15) * 1.2F : 0);
 			return;
 		}
+		if (rig.equals("plant")) {
+			plant(m, s);
+			return;
+		}
 		look(m, s);
 		humanoid(m, s);
+	}
+
+	/** Tiges « seg0 », « seg1 »… qui ondulent et fouettent ; « beat » bat comme un cœur ; « branch_* » se balancent. */
+	private static void plant(RaidModel m, RaidRenderState s) {
+		float age = s.ageInTicks;
+		float t = s.gestureTime;
+		boolean slam = s.gesture == RaidPose.SLAM || s.gesture == RaidPose.SLASH || s.gesture == RaidPose.SHOOT;
+		boolean ready = s.gesture == RaidPose.SLAM_READY || s.gesture == RaidPose.SLASH_READY || s.gesture == RaidPose.AIM;
+		float a = ready ? ease(t / s.gestureLength / 0.6F) : slam ? 1 - ease(t / 3) : 0;
+		float b = slam ? ease(t / 3) * (1 - ease((t / s.gestureLength - 0.5F) / 0.5F)) : 0;
+		float call = s.gesture == RaidPose.CALL ? Mth.sin(t * 0.5F) * 0.15F : 0;
+		float droop = s.gesture == RaidPose.STUNNED ? 0.25F : 0;
+		for (int i = 0; m.bone("seg" + i) != null; i++) {
+			turn(m, "seg" + i, Mth.sin(age * 0.07F - i * 0.7F) * 0.09F - 0.28F * a + 0.42F * b + droop, 0, Mth.sin(age * 0.05F - i * 0.5F) * 0.08F);
+		}
+		for (int i = 0; m.bone("branch_" + i) != null; i++) {
+			turn(m, "branch_" + i, Mth.sin(age * 0.06F + i * 1.7F) * 0.06F - 0.3F * a + 0.6F * b + droop, 0, Mth.sin(age * 0.045F + i) * 0.05F + call);
+		}
+		ModelPart beat = m.bone("beat");
+		if (beat != null) {
+			float k = 1 + 0.1F * Math.max(0, Mth.sin(age * (s.form == 1 ? 0.12F : 0.3F)));
+			beat.xScale = k;
+			beat.yScale = k;
+			beat.zScale = k;
+		}
+		if (s.death > 0) {
+			turn(m, "root", 0, 0, ease(s.death / 40) * 0.5F);
+		}
 	}
 
 	private static void look(RaidModel m, RaidRenderState s) {

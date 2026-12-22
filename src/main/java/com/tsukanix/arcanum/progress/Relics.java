@@ -36,6 +36,7 @@ public final class Relics {
 	public static Item RIBBON;
 	public static Item KEYSTONE;
 	public static Item TONGS;
+	public static Item SEED;
 
 	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
 	private static final int RIBBON_TICKS = 400;
@@ -84,6 +85,7 @@ public final class Relics {
 		RIBBON = relic("colosseum", "garance_ribbon");
 		KEYSTONE = relic("citadel", "vault_nail");
 		TONGS = relic("forge", "ildric_tongs");
+		SEED = relic("world_trees", "patient_seed");
 	}
 
 	public static @Nullable Item of(String raid) {

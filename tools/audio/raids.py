@@ -110,6 +110,15 @@ RAIDS = {
         boss=[dict(lead='bowed', choir=0, drums=2, pulse=.8, hits={'ram': (0, 2)}),
               dict(lead='bowed', octave=12, choir=.4, drums=2, pulse=1, hits={'ram': (0,), 'anvil': (1, 3)}),
               dict(lead='brass', choir=.8, drums=3, pulse=1, hits={'ram': (0, 2, 3)})]),
+    # Flûtes, bois frappé, voix sans paroles.
+    'world_trees': dict(beat=12, seed=4400, gain=.5,
+        chords=[(40, (59, 64, 67)), (36, (55, 60, 64)), (43, (59, 62, 67)), (38, (57, 62, 66)), (40, (59, 64, 67)), (45, (57, 60, 64)), (36, (55, 60, 67)), (47, (59, 63, 66))],
+        theme=[(76, 1.5), (74, .5), (71, 2), (67, 1), (71, 1), (72, 2), (74, 1.5), (71, .5), (67, 1), (69, 1), (69, 2), (66, 2),
+               (64, 1), (67, 1), (71, 1), (76, 1), (72, 1.5), (71, .5), (69, 2), (67, 1), (72, 1), (76, 2), (75, 2), (71, 2)],
+        stages=dict(lead=None, choir=.3, drums=1, pulse=.3, hits={}),
+        boss=[dict(lead='flute', choir=.5, drums=2, pulse=.5, hits={}),
+              dict(lead='flute', choir=.9, drums=1, pulse=.8, hits={'ram': (0,)}),
+              dict(lead='bowed', octave=-12, choir=1, drums=3, pulse=.8, hits={'ram': (0, 2.5)})]),
     # Enclume, basse et chant de gorge ; le marteau tombe sur les temps.
     'forge': dict(beat=10, seed=4300, gain=.5,
         chords=[(31, (55, 58, 62)), (31, (55, 58, 62)), (32, (56, 60, 63)), (31, (55, 58, 62)), (36, (55, 60, 63)), (34, (53, 58, 62)), (32, (56, 60, 63)), (38, (54, 57, 62))],

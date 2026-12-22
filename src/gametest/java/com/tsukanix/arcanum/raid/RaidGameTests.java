@@ -221,6 +221,60 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** La Forêt : les trois sources, le jeune arbre, l'énigme des lanternes, puis les racines et les trois formes. */
+	@GameTest(maxTicks = 12000, environment = "arcanum:raid_9")
+	public void root(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<Integer> phases = new HashSet<>();
+		Set<Integer> forms = new HashSet<>();
+		Raid[] raid = new Raid[1];
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("world_trees", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> raid[0] = Raids.of(a))
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				a.setHealth(a.getMaxHealth());
+				if (r.fighting() && r.stage() instanceof PointsStage points && points.next() != null) {
+					to(a, points.next());
+				} else if (r.fighting() && r.stage() instanceof SequenceStage lanterns) {
+					Vec3 next = lanterns.next();
+					to(a, next != null ? next : Vec3.atBottomCenterOf(r.map().plan.stage()));
+				}
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying()) {
+						continue;
+					}
+					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.RootBrain brain) {
+						phases.add(brain.phase());
+						forms.add(c.form());
+						to(a, c.position().add(5, 0.2, 0));
+						if (c.form() == 1) {
+							float before = c.left();
+							hit(c, a, 5);
+							helper.assertTrue(before - c.left() < 0.001F, "Fermée, elle ne sent presque rien : " + (before - c.left()));
+							continue;
+						}
+					}
+					hit(c, a, 5000);
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + " " + r.stage().progress() + ", phases " + phases + ", formes " + forms + ", créatures " + r.alive()
+						+ ", résultat " + r.result() + r.creatures().stream().map(c -> c.model() + " " + c.position() + " " + c.getHealth()).toList());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(phases.size() == 3 && forms.size() == 3, "Phases " + phases + ", formes " + forms);
+				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_world_trees"), "Le succès du gardien");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
 	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
 	public void seal(GameTestHelper helper) {

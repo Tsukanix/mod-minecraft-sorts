@@ -43,6 +43,26 @@
     "subtitle": "subtitles.arcanum.music.raid.forge",
     "sounds": [{ "name": "arcanum:music/raid_forge_end", "stream": true }]
   },
+  "music.raid.world_trees.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.world_trees",
+    "sounds": [{ "name": "arcanum:music/raid_world_trees_stages", "stream": true }]
+  },
+  "music.raid.world_trees.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.world_trees",
+    "sounds": [{ "name": "arcanum:music/raid_world_trees_boss_1", "stream": true }]
+  },
+  "music.raid.world_trees.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.world_trees",
+    "sounds": [{ "name": "arcanum:music/raid_world_trees_boss_2", "stream": true }]
+  },
+  "music.raid.world_trees.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.world_trees",
+    "sounds": [{ "name": "arcanum:music/raid_world_trees_boss_3", "stream": true }]
+  },
+  "music.raid.world_trees.end": {
+    "subtitle": "subtitles.arcanum.music.raid.world_trees",
+    "sounds": [{ "name": "arcanum:music/raid_world_trees_end", "stream": true }]
+  },
   "music.raid.citadel.stages": {
     "subtitle": "subtitles.arcanum.music.raid.citadel",
     "sounds": [{ "name": "arcanum:music/raid_citadel_stages", "stream": true }]

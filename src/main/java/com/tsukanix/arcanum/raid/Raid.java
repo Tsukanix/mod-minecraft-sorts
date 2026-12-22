@@ -13,6 +13,7 @@ import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
+import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.SpellCaster;
 
 import org.jspecify.annotations.Nullable;
@@ -382,7 +383,7 @@ public final class Raid {
 
 	private void raise(ServerPlayer p, Member m, @Nullable ServerPlayer by) {
 		stand(p, m);
-		p.setHealth(p.getMaxHealth() * REVIVE_HEALTH);
+		p.setHealth(p.getMaxHealth() * (REVIVE_HEALTH + (Relics.has(p, Relics.SEED) ? 0.1F : 0))); // la Graine patiente
 		m.shieldUntil = ticks + 40;
 		if (by != null) {
 			members.get(by.getUUID()).saves++;
@@ -549,7 +550,7 @@ public final class Raid {
 			}
 		}
 		m.revive = helper == null ? Math.max(0, m.revive - 2) : m.revive + 1;
-		if (m.revive >= REVIVE_TICKS) {
+		if (m.revive >= (Relics.has(p, Relics.SEED) ? REVIVE_TICKS / 2 : REVIVE_TICKS)) {
 			raise(p, m, helper);
 			return;
 		}

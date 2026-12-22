@@ -425,6 +425,118 @@ def ice_cart():
     m.save()
 
 
-ALL = {f.__name__: f for f in (statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
+def vein(r, light, deep, density=0.8):
+    """Une veine de sève par face."""
+    faces = {}
+
+    def paint(face, x, y, w, h):
+        if face not in faces:
+            path, cx = {}, r.randrange(w)
+            if r.random() < density:
+                for cy in range(h):
+                    path[cx, cy] = rgb(light if r.random() < 0.6 else deep)
+                    if r.random() < 0.4:
+                        cx = max(0, min(w - 1, cx + r.choice((-1, 1))))
+            faces[face] = path
+        c = faces[face].get((x, y))
+        return (c, True) if c else None
+    return paint
+
+
+BARK, ROOTWOOD, LEAF = Material("#5a4632", "wood", 0.2, 0.2), Material("#6b5238", "wood", 0.2, 0.2), Material("#4f7a34", "cloth", 0.25, 0.2)
+
+
+def thornling():
+    """Épineux : un pantin de racines et de mousse, une fleur fermée pour tête, deux yeux de sève."""
+    m = Model("thornling", seed=41)
+
+    def face(side, x, y, w, h):
+        if side == "front" and y in (7, 8, 9) and (3 <= x <= 5 or w - 6 <= x <= w - 4):
+            return rgb("#d8ff9a" if y == 8 else "#8ce04a"), True
+        return None
+    humanoid(m, ROOTWOOD, BARK, ROOTWOOD, wide=6, arm=3)
+    m.box("head", (-3, -7, -3), (6, 7, 6), BARK, 0.2, face)
+    m.box("head", (-4, -9, -4), (8, 3, 8), LEAF)
+    m.box("head", (-2, -12, -2), (4, 3, 4), Material("#8a3f9a", "cloth", 0.15, 0.2))
+    m.box("body", (-4, -13, -3), (8, 5, 6), LEAF, 0, lambda s, x, y, w, h: BARK.color if (x * 7 + y * 5) % 11 < 3 else None)
+    m.bone("skirt_f", "body", (0, -1, -2.4))
+    m.box("skirt_f", (-3, 0, 0), (6, 7, 1), LEAF)
+    m.bone("cape", "body", (0, -11, 2.4))
+    m.box("cape", (-3, 0, 0), (6, 13, 1), LEAF)
+    for s in "rl":
+        m.box("arm_" + s, (-2, -3, -2), (4, 3, 4), BARK, 0.2)
+        m.box("fore_" + s, (-1, 1, -3), (1, 1, 6), Material("#d9cfa8"))
+        m.box("shin_" + s, (-2, 2, -2), (4, 4, 4), BARK, 0.2)
+    weapons(m, Material("#d9cfa8", grain=0.1, edge=0.4), ROOTWOOD, LEAF)
+    crossbow(m, "fore_r")
+    m.save()
+
+
+def root():
+    """Racine : une tige épaisse qui se dresse et fouette vers l'avant."""
+    m = Model("root", rig="plant", seed=42)
+    m.bone("root")
+    m.box("root", (-7, 20, -7), (14, 4, 14), BARK)
+    parent, y = "root", 21
+    for i, (w, h) in enumerate(((9, 8), (8, 8), (6, 8), (5, 7), (3, 7), (2, 6))):
+        b = m.bone(f"seg{i}", parent, (0, y, 0))
+        m.box(b, (-w // 2, -h, -w // 2), (w, h + 1, w), ROOTWOOD, 0, vein(m.random, "#c8ff8a", "#6fc03a"))
+        if i % 2:
+            m.box(b, (w // 2, -h // 2, -1), (3, 1, 2), Material("#d9cfa8"))
+            m.box(b, (-w // 2 - 4, -h + 1, -1), (3, 1, 2), Material("#d9cfa8"))
+        parent, y = b, -h
+    m.save()
+
+
+def seed_pod():
+    m = Model("seed_pod", rig="plant", seed=43, size=64)
+    m.bone("root")
+    m.bone("beat", "root", (0, 24, 0))
+    m.box("beat", (-5, -9, -5), (10, 8, 10), Material("#7a2f6a", "leather", 0.2, 0.3), 0, vein(m.random, "#ffb0f0", "#d050b0", 1))
+    m.box("beat", (-3, -12, -3), (6, 3, 6), Material("#b04a8a", "leather", 0.2, 0.3), 0, lambda s, x, y, w, h: (rgb("#ffe0a0"), True) if s == "top" and 3 < x < w - 4 and 3 < y < h - 4 else None)
+    m.box("beat", (-6, -2, -6), (12, 2, 12), LEAF)
+    m.save()
+
+
+def rootheart():
+    """Liriane Aube : un tronc creux aux racines étalées ; dedans, une silhouette de bois clair autour d'un cœur de sève.
+    1 : tronc fermé ; 2 : ouvert ; 3 : ouvert et couvert de fleurs noires."""
+    m = Model("rootheart", rig="plant", seed=44, size=256)
+    pale, hair = Material("#c9b48a", "wood", 0.12, 0.2), Material("#7fae4a", "hair", 0.2, 0.1)
+    sap = vein(m.random, "#c8ff8a", "#6fc03a", 0.7)
+    m.bone("root")
+    m.box("root", (-10, 14, -8), (20, 10, 18), BARK, 0, sap)
+    m.box("root", (-10, -12, 2), (20, 26, 8), BARK, 0, sap)                      # le dos du tronc
+    m.box("root", (-12, -10, -4), (4, 26, 12), BARK, 0, sap)
+    m.box("root", (8, -10, -4), (4, 26, 12), BARK, 0, sap)
+    m.box("root", (-11, -18, -5), (22, 7, 15), BARK, 0, sap)
+    for x, z, w, d in ((-20, -4, 10, 5), (10, -2, 11, 5), (-6, -20, 5, 12), (4, -17, 5, 9), (-14, 8, 6, 10), (8, 8, 6, 11)):
+        m.box("root", (x, 19, z), (w, 5, d), ROOTWOOD)
+    # Liriane, prise dans le bois jusqu'à la taille.
+    m.box("root", (-4, 2, -3), (8, 12, 5), pale)
+    m.box("root", (-3, -8, -4), (6, 7, 6), pale, 0, lambda s, x, y, w, h: rgb("#4a3a22") if s == "front" and y == 7 and x in (2, 3, 8, 9) else rgb("#8a6a4a") if s == "front" and y == 11 and 4 <= x <= 7 else None)
+    m.box("root", (-4, -10, -4), (8, 4, 7), hair)
+    m.box("root", (-4, -6, 0), (8, 14, 2), hair)
+    m.box("root", (-9, 0, -3), (5, 3, 3), pale)
+    m.box("root", (4, 0, -3), (5, 3, 3), pale)
+    m.bone("beat", "root", (0, 5, -4))
+    m.box("beat", (-2, -2, -2), (4, 4, 3), Material("#b8ff8a", glow=True), 0.3)
+    # Les battants d'écorce, quand elle est fermée.
+    b = m.bone("form_1_door", "root")
+    m.box(b, (-8, -11, -6), (9, 25, 4), BARK, 0.1, vein(m.random, "#8ce04a", "#4a8a2a", 1))
+    m.box(b, (0, -11, -7), (8, 25, 4), ROOTWOOD, 0.1, vein(m.random, "#8ce04a", "#4a8a2a", 1))
+    for form, leaf in ((1, LEAF), (2, LEAF), (3, Material("#3a2444", "cloth", 0.3, 0.3))):
+        c = m.bone(f"form_{form}_crown", "root")
+        glow = (lambda s, x, y, w, h: (rgb("#e08aff"), True) if (x * 13 + y * 7) % 29 == 0 else None) if form == 3 else lambda s, x, y, w, h: rgb("#8cc05a") if (x * 5 + y * 3) % 13 == 0 else None
+        m.box(c, (-15, -24, -9), (30, 7, 22), leaf, 0, glow)
+        m.box(c, (-9, -30, -5), (20, 6, 15), leaf, 0, glow)
+    for i, (x, y, z, l, s) in enumerate(((-11, -12, 0, 16, -1), (11, -12, 0, 16, 1), (-11, -2, 2, 11, -1), (11, -3, 2, 12, 1))):
+        k = m.bone(f"branch_{i}", "root", (x, y, z), (0, 0, 25 * s))
+        m.box(k, (-l if s < 0 else 0, -2, -2), (l, 3, 3), ROOTWOOD)
+        m.box(k, (-l - 3 if s < 0 else l - 5, -4, -4), (8, 6, 8), LEAF)
+    m.save()
+
+
+ALL = {f.__name__: f for f in (thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
 for name in sys.argv[1:] or ALL:
     ALL[name]()
