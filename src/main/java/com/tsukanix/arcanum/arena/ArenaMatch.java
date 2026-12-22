@@ -545,6 +545,9 @@ public final class ArenaMatch {
 			if (map.tide != null) {
 				map.tide.play(level, ticks - ArenaRules.PREP_TICKS);
 			}
+			if (!map.plan.slides().isEmpty()) {
+				map.falls.slide(level, ticks - ArenaRules.PREP_TICKS);
+			}
 		}
 		if (ticks % 20 == 0) {
 			updateBars();

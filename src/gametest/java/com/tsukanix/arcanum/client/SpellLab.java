@@ -199,7 +199,16 @@ final class SpellLab {
 	}
 
 	/** Points de vue propres à une carte : nom, puis x, y, z de l'œil et x, y, z regardés. */
-	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("necropolis", new Object[][] {
+	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("library", new Object[][] {
+		{"a_camp_ouest", -61, 70, 32, -74, 68, -4}, {"b_camp_est", 61, 70, 32, 74, 68, -4}, {"c_salle", -17, 67, 12, 12, 73, -14}, {"d_salle_haut", 0, 89, 20, 0, 64, -4},
+		{"e_coupole", 0, 66, 14, 0, 100, -8}, {"f_galerie", 23, 74, 6, 6, 73, -24}, {"g_cascade", 0, 74, -23, 0, 74, -50}, {"h_cascade_bas", 12, 66, -30, 0, 72, -48},
+		{"i_allee", 34, 66, 0, 66, 70, 1}, {"j_allee_ouest", -34, 66, 0, -66, 70, 1}, {"k_rangs", 34, 67, 13, 52, 67, 13}, {"l_livre_perdu", 37, 67, 20, 50, 66, 29},
+		{"m_livre_perdu_ouest", -37, 67, -20, -50, 66, -29}, {"n_passerelle", 36, 74, 9, 58, 73, 9}, {"o_haut_pont", 28, 82, 34, 46, 80, 36}, {"p_tour", 34, 67, 38, 42, 72, 43},
+		{"q_jardin", 18, 67, 30, 0, 71, 42}, {"r_arbre_haut", 10, 82, 28, 0, 82, 40}, {"s_reserve", -12, 60, 5, 6, 57, -4}, {"t_couloir", 17, 58, 1, 44, 57, 0},
+		{"ta_cage", 46, 58, -7, 36, 57, 6}, {"tb_racines", 7, 59, 34, -4, 58, 44}, {"u_dessus", 0, 170, 1, 0, 64, 0}, {"v_ouest", -140, 115, 50, 0, 72, 0},
+		{"w_sud", 20, 125, 120, 0, 75, 0}, {"x_biais", -46, 92, 40, 14, 66, -16}, {"y_arcade", 68, 68, 26, 90, 70, 25}, {"ya_arcade_sud", 38, 67, 47, 36, 70, 70},
+		{"z_loge", 12, 90, -76, -5, 89, -54}, {"za_loge_fond", -10, 91, -56, 4, 89, -80}, {"zb_depuis_loge", 0, 90, -54, 0, 66, 2}, {"zc_balcon", 60, 74, 30, 68, 67, 0},
+		{"zd_fond", 30, 67, 47, 56, 68, 45}, {"ze_large", 48, 84, 44, 10, 70, 0}, {"zf_large_ouest", -48, 84, -44, -10, 70, 0}, {"zg_facade", 0, 82, 10, 0, 90, -50}, {"zh_vers_salle", 45, 68, 3, 0, 72, 0}}, "necropolis", new Object[][] {
 		{"a_camp_ouest", -68, 68, 10, -84, 70, -3}, {"b_camp_est", 68, 68, 10, 84, 70, -3}, {"c_place", -19, 67, 13, 14, 71, -18}, {"d_place_haut", 0, 90, 36, 0, 64, -6},
 		{"e_chapelle", 0, 67, -20, 0, 76, -56}, {"f_nef", -4, 66, -38, 3, 71, -62}, {"g_avenue", 24, 67, 1, 48, 70, 0}, {"h_avenue_ouest", -24, 67, 1, -48, 70, 0},
 		{"i_cour_est", 34, 67, -35, 46, 71, -46}, {"j_cour_ouest", -34, 67, -35, -46, 71, -46}, {"k_butte", 36, 74, 26, 52, 79, 56}, {"l_butte_ouest", -36, 74, 26, -52, 79, 56},

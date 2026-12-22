@@ -23,6 +23,10 @@ import net.minecraft.world.phys.Vec3;
  * pour {@link ArenaRepair} : c'est elle qui l'efface et le remet, tronçon par tronçon, sans jamais dépasser son temps par tick.
  */
 public final class ArenaFalls {
+	/** Les meubles changent de place toutes les 25 s, et préviennent 3 s avant. */
+	static final int SLIDE_TICKS = 500;
+	private static final int SLIDE_WARN = 60;
+
 	private final ArenaMap map;
 	private final BitSet gone = new BitSet();
 	private int shaking = -1;
@@ -134,6 +138,27 @@ public final class ArenaFalls {
 			}
 		}
 		return false;
+	}
+
+	/** Les meubles qui roulent ({@link ArenaPlan#slides}) : ils grincent, puis changent de place. {@code t} : ticks depuis le début du combat. */
+	void slide(ServerLevel level, int t) {
+		int k = t % SLIDE_TICKS;
+		int from = gone.get(0) ? 1 : 0;
+		if (k < SLIDE_TICKS - SLIDE_WARN || k % 10 != 0) {
+			if (k == 0 && t > 0) {
+				drop(level, from);
+				raise(level, 1 - from, false); // qui se trouve là est porté sur le meuble ({@link ArenaRepair})
+			}
+			return;
+		}
+		List<BlockPos> places = map.plan.slides();
+		for (int i = 0; i < places.size(); i += 2) {
+			Vec3 a = Vec3.atBottomCenterOf(places.get(i + from));
+			Vec3 b = Vec3.atBottomCenterOf(places.get(i + 1 - from));
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, 0xFFD98A, 1.6F), b.x, b.y + 0.3, b.z, 12, 0.9, 0.1, 2.6, 0);
+			level.sendParticles(ParticleTypes.CLOUD, a.x, a.y + 0.1, a.z, 4, 0.9, 0, 2.6, 0.01);
+			level.playSound(null, a.x, a.y, a.z, SoundEvents.CHISELED_BOOKSHELF_INSERT, SoundSource.BLOCKS, 1.6F, 0.5F + (k % 20) * 0.01F);
+		}
 	}
 
 	void tick(ServerLevel level) {
