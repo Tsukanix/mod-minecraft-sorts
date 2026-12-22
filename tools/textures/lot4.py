@@ -158,21 +158,22 @@ def rain():
     n = noise(221, S, S, 5, 4)
     fx_texture('rain_puff', image(ramp(np.clip(.35 + .7 * n, 0, 1), 0xD2E2EE, 0xE8F1F7, 0xFFFFFF), np.full((S, S), .93)))
     fx_texture('rain_belly', image(ramp(n, 0x5E97C4, 0x7FB4D9, 0xB9D8EC), np.full((S, S), .93)))
+    fx_texture('rain_side', image(ramp(np.clip(1.05 - .75 * y + .3 * (n - .5), 0, 1), 0x9CC4DF, 0xD2E2EE, 0xF4F9FC), np.full((S, S), .93)))
     rng = random.Random(3)
     m = Model()
-    for i in range(13):                                                                         # un nuage de pavés arrondis
-        a, q = rng.uniform(0, math.tau), 12 * math.sqrt(rng.random())
-        w, h, l = rng.uniform(5, 9), rng.uniform(3.5, 7), rng.uniform(5, 9)
+    for i in range(18):                                                                         # un nuage de pavés arrondis, le plus haut au milieu
+        a, q = rng.uniform(0, math.tau), 13 * math.sqrt(rng.random())
+        w, h, l = rng.uniform(4, 7), rng.uniform(5, 9), rng.uniform(4, 7)
         cx, cz = 8 + q * math.cos(a), 8 + q * math.sin(a)
-        h *= 1.25 - q / 20
-        m.box((cx - w, 7 + rng.uniform(-.6, .6), cz - l), (cx + w, 8 + h, cz + l), 'rain_puff', down=('rain_belly', (0, 0, 16, 16)), light=14, shade=True)
+        h *= 1.35 - q / 15
+        m.box((cx - w, 7 + rng.uniform(-.6, .6), cz - l), (cx + w, 8 + h, cz + l), 'rain_puff', down=('rain_belly', (0, 0, 16, 16)), north=('rain_side', (0, 0, 16, 16)), south=('rain_side', (0, 0, 16, 16)), light=15, shade=False)
     m.save('rain_cloud')
     # La pluie : de longs traits qui défilent ; huit images, la texture se répète en hauteur.
     W, F = 128, 8
     rng = random.Random(4)
     base = Image.new('L', (W * 2, W * 4))
     d = ImageDraw.Draw(base)
-    for i in range(46):
+    for i in range(90):
         a, b, l, v = rng.randrange(W * 2), rng.randrange(W * 4), rng.randrange(40, 95), rng.randrange(110, 255)
         for k in (0, -W * 4):
             d.line([(a, b + k), (a, b + k + l)], fill=v, width=2)

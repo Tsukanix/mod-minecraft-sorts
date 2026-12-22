@@ -95,7 +95,9 @@ public class ClearRainSpell extends Spell {
 	// ---------- Incantation ----------
 
 	private static Vec3 aim(SpellContext ctx) {
-		return SpellFx.ground(ctx.level(), SpellFx.aimPoint(ctx, STATS.range()).add(0, 0.2, 0), 2, 24);
+		Vec3 at = SpellFx.aimPoint(ctx, STATS.range());
+		LivingEntity e = SpellFx.firstEntityOnLine(ctx, ctx.caster().getEyePosition(), at, 0.5); // un ennemi dans la mire : sur lui, pas derrière
+		return SpellFx.ground(ctx.level(), (e == null ? at : e.position()).add(0, 0.2, 0), 2, 24);
 	}
 
 	private static double height(SpellContext ctx, Vec3 at) {
@@ -159,7 +161,7 @@ public class ClearRainSpell extends Spell {
 			double a = Math.PI / 2 * i + 0.4 + age * 0.004;
 			double r = 3.6 * Math.max(0.35, grown);
 			Vec3 at = s.at.add(Math.cos(a) * r, s.high + 0.25 * Math.sin(age * 0.05 + i * 2) + (i % 2) * 0.4, Math.sin(a) * r).add(s.drift.scale(s.chased ? 1 : 0));
-			s.cloud[i].moveTo(at).pose(new Matrix4f().rotateY((float) (i * 1.7)).scale(Math.max(0.01F, 2.3F * grown), Math.max(0.01F, 1.5F * grown), Math.max(0.01F, 2.3F * grown)));
+			s.cloud[i].moveTo(at).pose(new Matrix4f().rotateY((float) (i * 1.7)).scale(Math.max(0.01F, 2.3F * grown), Math.max(0.01F, 2.4F * grown), Math.max(0.01F, 2.3F * grown)));
 		}
 	}
 
