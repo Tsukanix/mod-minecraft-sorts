@@ -234,7 +234,7 @@ public class SealedCourtSpell extends Spell {
 		return new Vec3(-Math.sin(a), 0, Math.cos(a));
 	}
 
-	/** Murs de nuit, voûte, sol de miroir et colonnes : tout monte ensemble en dix ticks. */
+	/** Murs de nuit, voûte, sol de miroir et colonnes : tout part du sol, monte et redescend ensemble. */
 	private static void hall(SpellContext ctx, State s) {
 		double r = RADIUS + 0.9;
 		float w = (float) (2 * r * Math.tan(Math.PI / WALLS) / 3) * 1.01F;
@@ -244,9 +244,9 @@ public class SealedCourtSpell extends Spell {
 			Vec3 o = out(s, (i + 0.5) / WALLS);
 			float turn = (float) Math.atan2(-o.x, -o.z);
 			raise(ctx, s, "court_wall", s.center.add(o.scale(r)).add(0, -0.6, 0), new Matrix4f().rotateY(turn).translate(0, WALL / 2 + 0.3F, 0).scale(w, (WALL + 0.6F) / 3, 1));
-			raise(ctx, s, "court_roof", s.center.add(o.scale(r)).add(0, WALL, 0), new Matrix4f().rotateY(turn).rotateX((float) slope).translate(0, 1.5F * roof, 0).scale(w, roof, 1));
+			raise(ctx, s, "court_roof", s.center.add(o.scale(r)), new Matrix4f().translate(0, WALL, 0).rotateY(turn).rotateX((float) slope).translate(0, 1.5F * roof, 0).scale(w, roof, 1));
 		}
-		raise(ctx, s, "court_sky", s.center.add(0, CEILING + 1, 0), new Matrix4f().scale((float) (TOP * 2 / 3 * 1.05)));
+		raise(ctx, s, "court_sky", s.center, new Matrix4f().translate(0, (float) CEILING + 1, 0).scale((float) (TOP * 2 / 3 * 1.05)));
 		raise(ctx, s, "court_floor", s.center.add(0, 0.05, 0), new Matrix4f().scale((float) (r * 2 / 3)));
 		for (int i = 0; i < PILLARS; i++) {
 			Vec3 o = out(s, i / (double) PILLARS);

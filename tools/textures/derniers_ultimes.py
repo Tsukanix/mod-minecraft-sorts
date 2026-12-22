@@ -34,8 +34,6 @@ def zenith():
     x, y = grid(64, 256)
     streak = noise(241, 64, 256, (10, 2), 3)
     thin = noise(242, 64, 256, (24, 1), 2)
-    fx_texture('zenith_core', image(ramp(np.clip(.35 + .75 * streak + .25 * thin, 0, 1), 0xFFC98A, 0xFFF0CF, 0xFFFDF0, 0xFFFFFF), np.full(x.shape, 1.)))
-    tube('zenith_core', 'zenith_core', False)
     k = np.clip(streak * 1.2 - .1 + .5 * np.clip(thin - .5, 0, 1), 0, 1)
     fx_texture('zenith_sheath', image(ramp(k, 0xE8641E, 0xFF9A3D, 0xFFD08A), .46 + .40 * k))
     tube('zenith_sheath', 'zenith_sheath', True)
@@ -120,6 +118,19 @@ def horizon():
     k = np.exp(-(h / .07) ** 2)
     fx_texture('horizon_front', image(ramp(np.clip(k + .3 * grain * (1 - h), 0, 1), 0x8E9BB8, 0xC8D3E6, 0xFFFFFF), np.clip(k + .55 * np.exp(-(h / .3) ** 2) * (.4 + grain), 0, 1)))
     Model().box((-16, 0, 8), (32, 16, 8), 'horizon_front', faces=('north', 'south'), **FLAT).save('horizon_front')
+
+    # Nappe de la coupe, vue d'en haut : secteur de 140 degrés, l'avant (z haut) vers le bas de l'image ; trois états, de moins en moins de lumière.
+    x, y = grid(512)
+    dx, dz = (x - .5) * 2, (y - .5) * 2
+    r, off = np.hypot(dx, dz), np.degrees(np.abs(np.arctan2(dx, dz)))
+    inside = np.clip((70 - off) * r * 4, 0, 1) * np.clip((1 - r) * 60, 0, 1)
+    ang = (np.arctan2(dx, dz) + math.pi) / math.tau
+    rays = noise(252, 512, 512, (64, 1), 2)[(np.clip(r * 60, 0, 511)).astype(int), np.clip(ang * 512, 0, 511).astype(int)]
+    rim = np.exp(-((1 - r) / .05) ** 2) + .8 * np.exp(-((70 - off) / 1.2) ** 2)
+    for name, full, k in (('a', .50, 1.), ('b', .24, .7), ('c', .07, .45)):
+        a = inside * np.clip(full * r ** .8 + k * .55 * np.clip(rays * 2.2 - .9, 0, 1) * r + k * rim, 0, 1)
+        fx_texture('horizon_sheet_' + name, image(ramp(np.clip(rays + rim, 0, 1), 0xB9C6DE, 0xE6EDF8, 0xFFFFFF), a))
+        flat('horizon_sheet_' + name, ('up', 'down'))
 
     def sword(d, n):                                                                              # la pointe à droite
         m = n * .5

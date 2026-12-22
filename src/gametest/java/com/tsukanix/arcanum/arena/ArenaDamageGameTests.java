@@ -115,7 +115,12 @@ public class ArenaDamageGameTests {
 	/** Derniers ultimes : la colonne reste sur sa cible, la coupe part à 20 blocs, l'accusé lance quatre sorts dans le domaine. */
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_4")
 	public void pvpCaps10(GameTestHelper helper) {
-		caps(helper, new Shot("zenith_column", 16, 62), new Shot("horizon_cut", 20, 45), new Shot("sealed_court", 10, 52));
+		caps(helper, new Shot("zenith_column", 16, 62), new Shot("horizon_cut", 20, 45));
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_5")
+	public void pvpCaps11(GameTestHelper helper) {
+		caps(helper, new Shot("sealed_court", 10, 52));
 	}
 
 	/** Au Colisée : Fil de vie rend 12 points en 160 ticks à un allié ; une Paume-miroir réussie n'attend plus que 20 ticks. */

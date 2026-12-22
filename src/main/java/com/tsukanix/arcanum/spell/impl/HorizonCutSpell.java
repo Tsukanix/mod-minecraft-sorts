@@ -68,6 +68,7 @@ public class HorizonCutSpell extends Spell {
 
 	public HorizonCutSpell() {
 		super(Arcanum.id("horizon_cut"));
+		Slice.warm(); // la liste des colonnes se trie au démarrage, pas au premier lancement
 	}
 
 	@Override
@@ -100,6 +101,8 @@ public class HorizonCutSpell extends Spell {
 		final List<FxModel> arcs = new ArrayList<>();
 		final List<Double> reach = new ArrayList<>();
 		final FxModel[] front = new FxModel[FRONT];
+		/** La nappe de lumière que la coupe laisse derrière elle, vue d'en haut et de loin. */
+		FxModel sheet;
 		final Set<LivingEntity> met = new HashSet<>();
 		Slice slice;
 		int thrown;
@@ -211,7 +214,7 @@ public class HorizonCutSpell extends Spell {
 				if (!level.isLoaded(BlockPos.containing(at))) {
 					continue;
 				}
-				float tall = 0.4F + arc[0] * 0.014F;
+				float tall = 0.6F + arc[0] * 0.03F;
 				FxModel m = ctx.fx().model("horizon_line", at, line(yaw, 0.1, tall), RED, 10F);
 				if (m != null) {
 					m.interpolation(5).pose(line(yaw, w, tall));
@@ -292,7 +295,16 @@ public class HorizonCutSpell extends Spell {
 		if (t <= FAR) {
 			sweep(ctx, s, t);
 		}
-		if (t == FAR + 4) {
+		if (s.sheet != null && t == FAR + 3) {
+			s.sheet.swap("horizon_sheet_b");
+		}
+		if (s.sheet != null && t == FAR + 7) {
+			s.sheet.swap("horizon_sheet_c");
+		}
+		if (s.sheet != null && t == FAR + 11) {
+			s.sheet.close(1);
+		}
+		if (t == FAR + 8) {
 			for (FxModel m : s.front) {
 				if (m != null) {
 					m.close(8);
@@ -330,10 +342,15 @@ public class HorizonCutSpell extends Spell {
 		for (int i = 0; i < FRONT; i++) {
 			s.front[i] = model(ctx, "horizon_front", s.from.add(0, s.height(), 0), line(s.yaw, 0.1, 0.3F), 1);
 		}
+		s.sheet = model(ctx, "horizon_sheet_a", s.from.add(0, s.height(), 0), sheet(s.yaw, 1), 1);
 		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		BulkEdits.submit(s.slice);
 		ScreenFx.flash(ctx.level(), s.from, RANGE, 0.35F, 0xFFFFFF);
 		SpellFx.sound(ctx.level(), s.from, "entity.player.attack.sweep", 3F, 0.5F);
+	}
+
+	private static Matrix4f sheet(float yaw, double r) {
+		return new Matrix4f().rotateY(-(float) Math.toRadians(yaw)).scale((float) (r * 2 / 3));
 	}
 
 	private static double front(int t) {
@@ -345,15 +362,20 @@ public class HorizonCutSpell extends Spell {
 		RandomSource random = level.getRandom();
 		double r = front(t);
 		s.slice.front = r;
+		if (s.sheet != null) {
+			s.sheet.pose(sheet(s.yaw, Math.max(1, r)));
+		}
 		double step = 2 * HALF / FRONT;
 		for (int i = 0; i < FRONT; i++) {
 			double yaw = s.yaw - HALF + (i + 0.5) * step;
 			double stop = Math.min(Math.max(1.5, r), Wards.shadow(level, s.from, dir(yaw), RANGE));
 			Vec3 at = onGround(level, s, yaw, stop);
 			if (s.front[i] != null) {
-				s.front[i].moveTo(at).pose(line(yaw, 2 * stop * Math.tan(Math.toRadians(step / 2)) * 1.03, 0.5F + 0.02F * (float) stop));
+				s.front[i].moveTo(at).pose(line(yaw, 2 * stop * Math.tan(Math.toRadians(step / 2)) * 1.03, 0.7F + 0.035F * (float) stop));
 			}
-			level.sendParticles(ArcanumParticles.of(ArcanumParticles.PETAL, PETAL, 1.2F), true, true, at.x, at.y, at.z, 5, 0.12 * stop / 2, 0.1, 0.12 * stop / 2, 0.12);
+			if (stop > 5) { // jamais devant les yeux du lanceur
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.ICE_SHARD, PETAL, 1F), true, true, at.x, at.y, at.z, 6, 0.12 * stop / 2, 0.1, 0.12 * stop / 2, 0.12);
+			}
 			if (random.nextInt(3) == 0) {
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFFFFFF, 1.2F), true, true, at.x, at.y, at.z, 2, 0.5, 0.05, 0.5, 0.2);
 			}
@@ -446,6 +468,10 @@ public class HorizonCutSpell extends Spell {
 			this.ahead = dir(yaw);
 			this.up = high ? 2 : 1;
 			Arrays.fill(ground, UNKNOWN);
+		}
+
+		static int warm() {
+			return COLUMNS.length;
 		}
 
 		int changed() {

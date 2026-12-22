@@ -61,7 +61,7 @@ final class SpellLab {
 		"wind_crescent", new int[] {4, 11, 21, 30}, "snare_rune", new int[] {10, 21, 25, 29, 42},
 		"afterimage", new int[] {2, 4, 6, 12, 18}, "mirror_palm", new int[] {2, 4, 5, 6, 8, 14}, "frost_mines", new int[] {5, 11, 18, 24, 27, 29, 40});
 	/** La suite (une table ne prend que dix entrées). */
-	private static final java.util.Map<String, int[]> MORE = java.util.Map.of("zenith_column", new int[] {12, 21, 24, 60, 120, 176, 196, 214}, "horizon_cut", new int[] {3, 6, 9, 13, 20, 26},
+	private static final java.util.Map<String, int[]> MORE = java.util.Map.of("zenith_column", new int[] {12, 21, 24, 60, 120, 176, 196, 214}, "horizon_cut", new int[] {23, 26, 29, 32, 36, 42},
 		"sealed_court", new int[] {5, 14, 50, 130, 235, 262, 266, 272, 284});
 	private static final double TARGET_Z = 26.5;
 	/** Instants des captures, en ticks après le départ du sort. */

@@ -11,6 +11,7 @@ import org.joml.Vector3f;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.Danger;
+import com.tsukanix.arcanum.fx.FxGlow;
 import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.fx.SpellMusic;
@@ -60,6 +61,9 @@ public class ZenithColumnSpell extends Spell {
 	private static final double SKY = 46;
 	/** Hauteur de la colonne : 22 modèles de 3 blocs. */
 	private static final float TALL = 22;
+	/** Bandes : largeur en blocs, couleur avec transparence. */
+	private static final float[] WIDE = { 5.2F, 3.9F, 2.7F };
+	private static final int[] LIGHT = { 0x70FF8A2E, 0xA0FFC98A, 0xF8FFFDF0 };
 	private static final int WHITE = 0xFFFDF0;
 	private static final int ORANGE = 0xFF9A3D;
 	private static final int RED = 0xD9341E;
@@ -88,7 +92,8 @@ public class ZenithColumnSpell extends Spell {
 		Vec3 at;
 		FxModel star;
 		final FxModel[] threads = new FxModel[THREADS];
-		FxModel core;
+		/** Du dehors vers le cœur : trois bandes de lumière, de plus en plus blanches. */
+		final FxGlow[] light = new FxGlow[LIGHT.length];
 		FxModel sheath;
 		FxModel veil;
 		FxModel melt;
@@ -102,7 +107,10 @@ public class ZenithColumnSpell extends Spell {
 	}
 
 	private static Vec3 aim(SpellContext ctx) {
-		return SpellFx.ground(ctx.level(), SpellFx.aimPoint(ctx, RANGE), 2, 40);
+		Vec3 at = SpellFx.aimPoint(ctx, RANGE);
+		ServerPlayer p = ctx.caster();
+		LivingEntity e = SpellFx.firstEntityOnLine(ctx, p.getEyePosition(), at, 0.5); // un ennemi dans la mire : à ses pieds, pas derrière lui
+		return SpellFx.ground(ctx.level(), e == null ? at : e.position(), 2, 40);
 	}
 
 	// ---------- Visée ----------
@@ -139,7 +147,7 @@ public class ZenithColumnSpell extends Spell {
 		Vector3f way = new Vector3f(top).sub(foot);
 		float len = way.length();
 		Vector3f mid = new Vector3f(foot).add(top).mul(0.5F);
-		float thick = 0.10F + 0.16F * Math.min(1, t / (float) FALL);
+		float thick = 0.30F + 0.30F * Math.min(1, t / (float) FALL);
 		return new Matrix4f().translate(mid).rotate(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), way.normalize())).scale(thick, len / 3, thick);
 	}
 
@@ -228,7 +236,9 @@ public class ZenithColumnSpell extends Spell {
 		if (s.star != null) {
 			s.star.close(6);
 		}
-		s.core = model(ctx, "zenith_core", s.at, column(0.25F, 0, 1), 2);
+		for (int i = 0; i < LIGHT.length; i++) {
+			s.light[i] = ctx.fx().glow(s.at.add(0, -0.5, 0), WIDE[i] * 0.2F, 3 * TALL, 0.3F * i, LIGHT[i], 10F);
+		}
 		s.sheath = model(ctx, "zenith_sheath", s.at, column(0.8F, 0, 1), 2);
 		s.veil = model(ctx, "zenith_veil", s.at, column(1.4F, 0, 1), 2);
 		s.melt = model(ctx, "zenith_melt", s.at.add(0, 0.12, 0), new Matrix4f().scale(0.2F), 5);
@@ -245,7 +255,7 @@ public class ZenithColumnSpell extends Spell {
 
 	/** Vers le point regardé, sans dépasser {@link #SPEED}, et jamais hors de la zone chargée. */
 	private static void follow(SpellContext ctx, State s) {
-		Vec3 way = SpellFx.aimPoint(ctx, RANGE).subtract(s.at).multiply(1, 0, 1);
+		Vec3 way = aim(ctx).subtract(s.at).multiply(1, 0, 1);
 		double len = way.length();
 		if (len < 0.05) {
 			return;
@@ -267,7 +277,17 @@ public class ZenithColumnSpell extends Spell {
 		float open = Math.min(1, (u + 1) / 5F);
 		float left = t < FADE ? 1 : Math.max(0.02F, 1 - (t - FADE) / 34F);
 		float beat = t < FADE ? 1 + 0.10F * Math.max(0, 1 - u % BEAT / 6F) : left * left;
-		put(s.core, s.at, column(1.05F * open * beat, u * 0.05F, 1));
+		for (int i = 0; i < LIGHT.length; i++) {
+			if (s.light[i] == null) {
+				continue;
+			}
+			if (left <= 0.03F) {
+				s.light[i].close();
+			} else {
+				float thin = i == 0 ? 1 + 0.06F * (float) Math.sin(u * 0.7) : i == 1 ? 1 + 0.05F * (float) Math.sin(u * 1.1 + 2) : 1;
+				s.light[i].shape(s.at.add(0, -0.5, 0), WIDE[i] * open * beat * thin, 3 * TALL, 0.3F * i, 2);
+			}
+		}
 		put(s.sheath, s.at, column(2.15F * open * (t < FADE ? 1 + 0.03F * (float) Math.sin(u * 0.5) : left), -u * 0.035F, 1));
 		put(s.veil, s.at, column(3.33F * open * left, u * 0.02F, 1));
 		if (s.melt != null) {

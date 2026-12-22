@@ -2,7 +2,7 @@
 
 > Écrit par l’agent « Idées et histoire » le 22 décembre 2026, pour la branche `equipe-t/grand-chantier`.
 > Demande : [`MASTER-PROMPT.md`](MASTER-PROMPT.md) §4.1. Sorts actuels, à ne pas répéter : [`PROMPT-SORTS.md`](PROMPT-SORTS.md).
-> Codés et testés (lot 1) : `runic_grapple`, `raised_rampart`, `tidal_bore`, `tempest_organ` ; (lot 2, tier 1) : `steel_fan`, `water_lash`, `wind_crescent`, `snare_rune` ; (lot 3) : `afterimage`, `mirror_palm`, `life_thread`, `frost_mines` ; (ultimes des raids) : `stone_cohort`, `first_dawn`, `sky_whale`. Pour les autres, rien n’est encore codé : ces chiffres sont un point de départ, à confirmer par les tests et en jeu.
+> Codés et testés (lot 1) : `runic_grapple`, `raised_rampart`, `tidal_bore`, `tempest_organ` ; (lot 2, tier 1) : `steel_fan`, `water_lash`, `wind_crescent`, `snare_rune` ; (lot 3) : `afterimage`, `mirror_palm`, `life_thread`, `frost_mines` ; (ultimes des raids) : `stone_cohort`, `first_dawn`, `sky_whale` ; (derniers ultimes) : `zenith_column`, `horizon_cut`, `sealed_court`. Pour les autres, rien n’est encore codé : ces chiffres sont un point de départ, à confirmer par les tests et en jeu.
 
 ## 1. Comment lire
 
