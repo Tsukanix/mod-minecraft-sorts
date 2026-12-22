@@ -47,7 +47,9 @@ public class SpellSmokeGameTests {
 		// Vague 16 (équipe T)
 		"cosmic_goal",
 		// Premier lot des nouveaux sorts (effets précis : LotOneGameTests)
-		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ");
+		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ",
+		// Deuxième lot, tier 1 (effets précis : LotTwoGameTests)
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -82,6 +84,31 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX)
 	public void runicGrapple(GameTestHelper helper) {
 		run(helper, "runic_grapple", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void steelFan(GameTestHelper helper) {
+		run(helper, "steel_fan", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void waterLash(GameTestHelper helper) {
+		run(helper, "water_lash", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void windCrescent(GameTestHelper helper) {
+		run(helper, "wind_crescent", -1, 30);
+	}
+
+	/** La rune vit 30 s après le lancement : on l'efface comme à la sortie d'une partie. */
+	@GameTest(maxTicks = MAX)
+	public void snareRune(GameTestHelper helper) {
+		run(helper, "snare_rune", -1, 60, 60, new int[0], LINGER, (player, t) -> {
+			if (t == 39) {
+				com.tsukanix.arcanum.spell.impl.SnareRuneSpell.clear(player);
+			}
+		});
 	}
 
 	@GameTest(maxTicks = MAX)

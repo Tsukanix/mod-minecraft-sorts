@@ -182,8 +182,13 @@ public final class Combat {
 
 	/** Pose une marque sans coup (zone, piège). */
 	public static void mark(LivingEntity e, Mark mark) {
+		mark(e, mark, mark.ticks);
+	}
+
+	/** Pose une marque sans coup, pour une durée choisie. */
+	public static void mark(LivingEntity e, Mark mark, int ticks) {
 		CombatState s = CombatState.of(e);
-		s.marks.put(mark, s.now() + mark.ticks);
+		s.marks.put(mark, s.now() + ticks);
 	}
 
 	private static void react(ServerPlayer caster, LivingEntity target, CombatState s, Reaction r) {

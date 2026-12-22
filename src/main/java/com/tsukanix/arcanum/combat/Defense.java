@@ -270,11 +270,17 @@ public final class Defense {
 		}
 	}
 
+	/** La garde de cette créature est-elle levée, et tournée vers ce point ? */
+	public static boolean guards(LivingEntity e, Vec3 from) {
+		return guarding(e) && faces(e, from);
+	}
+
 	private static boolean faces(LivingEntity e, DamageSource source) {
 		Vec3 at = source.getSourcePosition();
-		if (at == null) {
-			return false;
-		}
+		return at != null && faces(e, at);
+	}
+
+	private static boolean faces(LivingEntity e, Vec3 at) {
 		Vec3 to = at.subtract(e.position()).multiply(1, 0, 1);
 		if (to.lengthSqr() < 1.0E-4) {
 			return true;
