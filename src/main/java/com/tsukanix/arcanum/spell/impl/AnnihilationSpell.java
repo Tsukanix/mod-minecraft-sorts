@@ -330,7 +330,8 @@ public class AnnihilationSpell extends Spell {
 				continue;
 			}
 			s.hit.add(e.getUUID());
-			ctx.damage(e, s.damage);
+			Vec3 off = e.getBoundingBox().getCenter().subtract(s.pos);
+			ctx.blast(e, s.damage, s.damage / MAX_DAMAGE, off.subtract(s.dir.scale(off.dot(s.dir))).length(), r + e.getBbWidth() * 0.5);
 			SpellFx.push(e, s.dir.scale(1.2).add(0, 0.4, 0));
 			ParticleShapes.burst(level, SpellColors.dust(ctx.color(), 1.5F), e.getBoundingBox().getCenter(), 30, 0.3);
 		}

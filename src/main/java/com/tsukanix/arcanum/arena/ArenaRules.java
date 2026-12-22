@@ -32,6 +32,18 @@ public final class ArenaRules {
 	static final int APPLES = 64;
 	/** Vie maximale (2 par cœur) ; l'armure ne la double pas. */
 	static final float HEALTH = 60;
+	/** Soin lent : après ce temps sans dégâts, un point de vie (un demi-cœur) à chaque intervalle. */
+	static final int HEAL_AFTER_TICKS = 20 * 8;
+	static final int HEAL_EVERY_TICKS = 20;
+	/** Égide : durée de la bulle (30 s hors du Colisée). */
+	static final int WARD_TICKS = 20 * 6;
+	/** Stase : gel (6 s hors du Colisée). */
+	static final int STASIS_TICKS = 20 * 2;
+	/** Bourrasque : distance de projection, en blocs (100 hors du Colisée). */
+	static final double GUST_DISTANCE = 25;
+	/** Colosse spectral : force de la Résistance de son lanceur, normale puis en garde (I et III ; II et V hors du Colisée). */
+	static final int COLOSSUS_RESISTANCE = 0;
+	static final int COLOSSUS_GUARD = 2;
 	/** Esquive de l'armure d'archimage, en blocs (50 hors du Colisée). */
 	static final double DODGE = 20;
 

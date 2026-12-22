@@ -14,6 +14,7 @@ import com.tsukanix.arcanum.mana.ManaData;
 import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
+import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.resources.Identifier;
@@ -24,7 +25,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -33,6 +36,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -51,6 +56,8 @@ public final class ArenaMatch {
 	private static final double PUSH_AT = 43;
 	private static final double PULL_AT = 47;
 	private static final int CEILING = ColosseumPlan.FLOOR + 110;
+	/** Durée de l'annonce d'un sort ultime. */
+	private static final int WARNING_TICKS = 60;
 
 	private static final class Fighter {
 		final UUID id;
@@ -76,6 +83,15 @@ public final class ArenaMatch {
 		@Nullable UUID hitBy;
 		int hitAt;
 		@Nullable Spell hitWith;
+		/** Derniers dégâts reçus, pour le soin lent. */
+		int hurtAt;
+		/** Dernier lancement qui l'a touché : son feu compte dedans. */
+		ArenaDamage.@Nullable Cast struckBy;
+		int struckAt;
+		/** Le Rempart de mana l'a déjà sauvé dans cette vie. */
+		boolean saved;
+		/** Dernier lancement de chacun de ses sorts. */
+		final Map<Identifier, ArenaDamage.Cast> casts = new HashMap<>();
 
 		Fighter(ServerPlayer p) {
 			id = p.getUUID();
@@ -205,6 +221,85 @@ public final class ArenaMatch {
 		}
 	}
 
+	/** Compte de dégâts d'un lancement ; les tirs d'une rafale partagent le même. Un sort ultime est annoncé à tous. */
+	ArenaDamage.Cast cast(ServerPlayer p, Spell spell) {
+		Fighter f = fighters.get(p.getUUID());
+		if (SpellTiers.of(spell) == SpellTiers.MAX) {
+			warn(p, spell);
+		}
+		return f.casts.compute(spell.id(), (id, last) -> last != null && f.spells.bursting(spell) ? last : new ArenaDamage.Cast(spell));
+	}
+
+	ArenaDamage.@Nullable Cast lastCast(ServerPlayer p, Spell spell) {
+		return fighters.get(p.getUUID()).casts.get(spell.id());
+	}
+
+	/** Sort ultime en préparation : grand message, cloche, et son lanceur brille à travers les murs. */
+	private void warn(ServerPlayer p, Spell spell) {
+		Component text = Component.translatable("message.arcanum.pvp.ultimate", p.getScoreboardName(), Component.translatable(spell.translationKey()))
+			.withStyle(ChatFormatting.RED);
+		p.addEffect(new MobEffectInstance(MobEffects.GLOWING, WARNING_TICKS, 0, false, false, false));
+		for (Fighter o : fighters.values()) {
+			ServerPlayer other = player(o);
+			if (other == null || other == p) {
+				continue;
+			}
+			other.connection.send(new ClientboundSetTitlesAnimationPacket(2, WARNING_TICKS - 12, 10));
+			other.connection.send(new ClientboundSetSubtitleTextPacket(text));
+			title(other, Component.empty());
+			level.playSound(null, other.getX(), other.getY(), other.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.2F, 0.6F);
+		}
+	}
+
+	/** Touché par ce lancement. */
+	void struck(Player victim, ArenaDamage.Cast cast) {
+		if (has(victim)) {
+			Fighter f = fighters.get(victim.getUUID());
+			f.struckBy = cast;
+			f.struckAt = ticks;
+		}
+	}
+
+	/** Le feu compte dans le plafond du dernier lancement qui a touché ce joueur ; faux s'il ne doit plus brûler. */
+	boolean burn(Player victim, float amount) {
+		if (!has(victim) || victim.damageCooldownTime > 10) {
+			return true; // Minecraft refuse déjà ce coup
+		}
+		Fighter f = fighters.get(victim.getUUID());
+		if (f.struckBy == null || ticks - f.struckAt > ArenaRules.CREDIT_TICKS) {
+			return true;
+		}
+		if (f.struckBy.room(f.id, 1) < amount) {
+			return false;
+		}
+		f.struckBy.charge(f.id, amount);
+		return true;
+	}
+
+	void hurt(Player victim) {
+		if (has(victim)) {
+			fighters.get(victim.getUUID()).hurtAt = ticks;
+		}
+	}
+
+	boolean canBeSaved(Player p) {
+		return !fighters.get(p.getUUID()).saved;
+	}
+
+	void saved(Player p) {
+		fighters.get(p.getUUID()).saved = true;
+	}
+
+	/** Pas de soin par la faim (elle reste juste en dessous), mais un soin lent après un moment sans dégâts. */
+	private void heal(Fighter f, ServerPlayer p) {
+		p.getFoodData().setFoodLevel(17);
+		p.getFoodData().setSaturation(0);
+		int calm = ticks - f.hurtAt - ArenaRules.HEAL_AFTER_TICKS;
+		if (calm >= 0 && calm % ArenaRules.HEAL_EVERY_TICKS == 0 && !p.isSpectator()) {
+			p.heal(1);
+		}
+	}
+
 	/** Un combattant en blesse un autre ({@code spell} null : à la main). */
 	void hit(Player victim, Player attacker, @Nullable Spell spell) {
 		if (victim == attacker || !has(victim) || !fighters.containsKey(attacker.getUUID())) {
@@ -324,6 +419,7 @@ public final class ArenaMatch {
 				}
 			} else if (f.respawnAt > 0 && ticks >= f.respawnAt) {
 				f.respawnAt = 0;
+				f.saved = false;
 				f.shieldUntil = ticks + ArenaRules.SHIELD_TICKS;
 				p.setGameMode(GameType.SURVIVAL);
 				f.spells.respawned();
@@ -331,6 +427,7 @@ public final class ArenaMatch {
 				place(p);
 			} else {
 				keepInside(f, p);
+				heal(f, p);
 			}
 		}
 

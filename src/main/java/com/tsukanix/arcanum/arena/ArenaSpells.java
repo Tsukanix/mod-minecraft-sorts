@@ -74,6 +74,11 @@ public final class ArenaSpells {
 
 	// ---------- Recharges ----------
 
+	/** Une rafale de ce sort est-elle commencée ? */
+	boolean bursting(Spell spell) {
+		return spell.id().equals(burst);
+	}
+
 	int left(Identifier id, int now) {
 		return Math.max(0, readyAt.getOrDefault(id, 0) - now);
 	}

@@ -281,5 +281,6 @@
   "subtitles.arcanum.sunpiercer.shot": "Perce-soleil tire",
   "subtitles.arcanum.sunpiercer.scope": "Une lunette s'ouvre",
   "subtitles.arcanum.sunpiercer.reload": "Tir suivant prêt",
+  "message.arcanum.pvp.ultimate": "⚠ %s lance %s !",
   "message.arcanum.drill_clearance": "Pas de trajectoire de repli sûre. Mana remboursée."
 }

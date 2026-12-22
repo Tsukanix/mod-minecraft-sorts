@@ -114,7 +114,8 @@ public class GustSpell extends Spell {
 				if (flat.lengthSqr() < 1.0E-4) {
 					flat = new Vec3(1, 0, 0);
 				}
-				living.setDeltaMovement(CycloneSpell.ejectVelocity(flat.normalize(), 0, LAUNCH_DISTANCE));
+				living.setDeltaMovement(CycloneSpell.ejectVelocity(flat.normalize(), 0,
+					com.tsukanix.arcanum.arena.Colosseum.gustDistance(caster, LAUNCH_DISTANCE)));
 				living.resetFallDistance();
 				living.needsSync = true;
 				if (living instanceof ServerPlayer player) {

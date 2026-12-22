@@ -1,0 +1,244 @@
+package com.tsukanix.arcanum.arena;
+
+import java.util.List;
+import java.util.Set;
+
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.effect.ArcanumEffects;
+import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.spell.CastMode;
+import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellCaster;
+import com.tsukanix.arcanum.spell.SpellTiers;
+import com.tsukanix.arcanum.spell.Wards;
+
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.phys.Vec3;
+
+/** Équilibrage du Colisée ({@link ArenaDamage}) : le tableau, les plafonds avec les vrais sorts, le centre des sorts ultimes, les limites. */
+public class ArenaDamageGameTests {
+	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis");
+	private static final float[][] RANGES = { {}, { 10, 15 }, { 20, 30 }, { 35, 50 }, { 75, 90 } };
+
+	@GameTest
+	public void pvpTable(GameTestHelper helper) {
+		for (int tier = SpellTiers.MIN; tier <= SpellTiers.MAX; tier++) {
+			for (Spell spell : SpellTiers.spells(tier)) {
+				String id = spell.id().getPath();
+				float percent = ArenaDamage.rule(spell).percent();
+				if (HARMLESS.contains(id)) {
+					helper.assertTrue(percent == 0, id + " ne doit pas blesser");
+				} else {
+					helper.assertTrue(percent >= RANGES[tier][0] && percent <= RANGES[tier][1], id + " (tier " + tier + ") : " + percent + " %");
+				}
+				helper.assertTrue(ArenaDamage.cap(spell, ArenaDamage.MOON_STRIDE) < ArenaRules.HEALTH, id + " tuerait d'un seul lancement");
+			}
+		}
+		for (double radius : new double[] { 7.5, 11, 44, 102, 136 }) {
+			helper.assertTrue(ArenaDamage.falloff(0, radius) == 1 && ArenaDamage.falloff(Math.min(3, radius * 0.12), radius) == 1, "Plein centre");
+			helper.assertTrue(Math.abs(ArenaDamage.falloff(radius / 4, radius) - 0.5) < 0.01, "Au quart du rayon : la moitié");
+			helper.assertTrue(Math.abs(ArenaDamage.falloff(radius, radius) - 0.1) < 0.01, "Au bord : un dixième");
+		}
+		ArenaDamage.table().forEach(line -> Arcanum.LOGGER.info("[tableau] {}", line));
+		helper.succeed();
+	}
+
+	/** Un vrai lancement : à quelle distance est la cible, combien de temps on appuie. */
+	private record Shot(String id, double distance, int hold) {
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_8")
+	public void pvpCaps1(GameTestHelper helper) {
+		caps(helper, new Shot("ember", 6, 32), new Shot("rime", 4, 130), new Shot("scarlet_shot", 6, 1), new Shot("apogee", 5, 42),
+			new Shot("starfall", 8, 100), new Shot("thunder_lance", 12, 42), new Shot("watchers", 10, 200),
+			new Shot("blade_dome", 6, 25), new Shot("rift", 10, 60), new Shot("annihilation", 15, 65), new Shot("singularity", 12, 25));
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_9")
+	public void pvpCaps2(GameTestHelper helper) {
+		caps(helper, new Shot("plunge", 5, 62), new Shot("amass", 10, 65), new Shot("abyss_orb", 8, 60),
+			new Shot("thunder_dragon", 7, 32), new Shot("star_sigils", 15, 62), new Shot("titan_drill", 40, 1), new Shot("spectral_colossus", 5, 1));
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_10")
+	public void pvpCaps3(GameTestHelper helper) {
+		caps(helper, new Shot("cyclone", 8, 120), new Shot("void_maw", 6, 22), new Shot("stolen_sun", 25, 60));
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_11")
+	public void pvpCaps4(GameTestHelper helper) {
+		caps(helper, new Shot("golden_stream", 8, 42), new Shot("sunpiercer", 60, 60), new Shot("stolen_moon", 25, 60));
+	}
+
+	/** Chaque sort, lancé pour de vrai sur un adversaire immobile : il blesse, et jamais plus que son plafond. */
+	private static void caps(GameTestHelper helper, Shot... shots) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerLevel arena = server.getLevel(ArenaLevel.KEY);
+		ServerPlayer a = ArenaGameTests.player(helper);
+		ServerPlayer b = ArenaGameTests.player(helper);
+		int[] at = { 0, 0, 0 }; // sort, tick dans ce sort, ticks depuis sa fin
+		float[] health = { 0, 0 }; // dernière vie vue, total perdu
+		StringBuilder problems = new StringBuilder();
+		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Colosseum.fights(a) && Colosseum.fights(b)))
+			.thenExecute(() -> {
+				ArenaGameTests.pick(a, java.util.Arrays.stream(shots).map(Shot::id).toArray(String[]::new));
+				ArenaGameTests.pick(b);
+			})
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
+				Mana.setInfinite(a, true);
+				vulnerable(b);
+			})
+			.thenWaitUntil(() -> {
+				if (at[0] < shots.length && play(arena, a, b, shots[at[0]], at, health)) {
+					Shot s = shots[at[0]];
+					float cap = ArenaDamage.cap(ArenaGameTests.spell(s.id), 1);
+					Arcanum.LOGGER.info("[plafond] {} : {} sur {} (à {} blocs)", s.id, health[1], cap, s.distance);
+					if (health[1] <= 0 || health[1] > cap + 0.05F) {
+						problems.append(s.id).append(' ').append(health[1]).append(" / ").append(cap).append(" ; ");
+					}
+					at[0]++;
+					at[1] = 0;
+					at[2] = 0;
+				}
+				helper.assertTrue(at[0] >= shots.length, "En cours");
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(problems.isEmpty(), "Hors plafond, ou sans effet : " + problems);
+				Colosseum.stop(server);
+				server.getPlayerList().remove(a);
+				server.getPlayerList().remove(b);
+			})
+			.thenSucceed();
+	}
+
+	/** Un tick de ce lancement ; vrai quand il est fini et que ses suites (feu compris) sont passées. */
+	private static boolean play(ServerLevel arena, ServerPlayer a, ServerPlayer b, Shot s, int[] at, float[] health) {
+		int t = at[1]++;
+		if (t == 0) {
+			a.teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 30.5, Set.of(), 180F, 0F, true);
+			b.clearFire();
+			b.setHealth(b.getMaxHealth());
+			health[0] = b.getHealth();
+			health[1] = 0;
+		}
+		b.teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 30.5 - s.distance, Set.of(), 0F, 0F, true); // immobile, quoi qu'il arrive
+		float now = b.getHealth();
+		health[1] += Math.max(0, health[0] - now);
+		health[0] = now;
+		aim(a, b.position().add(0, s.id.equals("starfall") || s.id.equals("watchers") || s.id.startsWith("stolen") || s.id.equals("amass") ? 0.1 : 1.0, 0));
+		if (s.id.startsWith("stolen") && t < s.hold) {
+			ArenaGameTests.look(a, s.id);
+		}
+		if (s.id.equals("rift")) {
+			a.setYRot(a.getYRot() + (t / 5 % 2 == 0 ? -12 : 12));
+		}
+		Spell spell = ArenaGameTests.spell(s.id);
+		if (t == 1 || s.id.equals("scarlet_shot") && (t == 6 || t == 11)) {
+			if (!SpellCaster.press(a, spell)) {
+				throw new IllegalStateException(s.id + " ne part pas");
+			}
+		}
+		if (t > 1 && SpellCaster.isActive(a) && switch (s.id) {
+			case "rift" -> t >= 10 && t < 40 && t % 5 == 2;
+			case "sunpiercer" -> true;
+			case "spectral_colossus" -> t % 20 == 0;
+			case "blade_dome" -> t == 10;
+			default -> false;
+		}) {
+			SpellCaster.secondary(a);
+		}
+		if (t == 1 + s.hold && spell.mode() != CastMode.TAP) {
+			SpellCaster.release(a, false);
+		}
+		return t > s.hold + 20 && !SpellCaster.isActive(a) && ++at[2] > 160;
+	}
+
+	private static void aim(ServerPlayer a, Vec3 target) {
+		Vec3 to = target.subtract(a.getEyePosition()).normalize();
+		a.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+		a.setXRot((float) -Math.toDegrees(Math.asin(to.y)));
+	}
+
+	/** Plafond par lancement (feu et Pas lunaire compris), soin lent, Égide, Rempart, et rien de changé pour qui n'est pas en partie. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:arena_12")
+	public void pvpLimits(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerPlayer a = ArenaGameTests.player(helper);
+		ServerPlayer b = ArenaGameTests.player(helper);
+		Spell ember = ArenaGameTests.spell("ember");
+		Spell sun = ArenaGameTests.spell("stolen_sun");
+		helper.assertTrue(Colosseum.start(server, 10), "La partie doit se préparer");
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Colosseum.fights(a) && Colosseum.fights(b)))
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
+				vulnerable(b);
+				ArenaDamage.Cast cast = Colosseum.castStarted(a, ember);
+				lost(helper, b, 4.2F, "Boule de feu à moitié", () -> Colosseum.strike(cast, a, b, ember, 5));
+				lost(helper, b, 1, "Son feu compte", () -> burn(b));
+				lost(helper, b, 3.2F, "Le reste du plafond", () -> Colosseum.strike(cast, a, b, ember, 100));
+				lost(helper, b, 0, "Plafond atteint, feu compris", () -> burn(b));
+				lost(helper, b, 0, "Plafond atteint", () -> Colosseum.strike(cast, a, b, ember, 100));
+				lost(helper, b, 8.4F, "Nouveau lancement", () -> Colosseum.strike(Colosseum.castStarted(a, ember), a, b, ember, 10));
+				helper.assertTrue(b.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING) == false, "Un sort de tier 1 n'est pas annoncé");
+				for (double[] at : new double[][] { { 0, 54 }, { 3, 54 }, { 34, 27 }, { 136, 5.4 } }) {
+					lost(helper, b, (float) at[1], "Soleil volé à " + at[0] + " blocs",
+						() -> Colosseum.blast(Colosseum.castStarted(a, sun), a, b, sun, 1, at[0], 136));
+				}
+				helper.assertTrue(a.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "Le lanceur d'un sort ultime doit briller");
+				a.addEffect(new MobEffectInstance(ArcanumEffects.MOON_STRIDE, 200));
+				lost(helper, b, 10.5F, "Pas lunaire : +25 %", () -> Colosseum.strike(Colosseum.castStarted(a, ember), a, b, ember, 10));
+				lost(helper, b, 54, "Pas lunaire : jamais plus de 90 %", () -> Colosseum.blast(Colosseum.castStarted(a, sun), a, b, sun, 1, 0, 136));
+				a.removeEffect(ArcanumEffects.MOON_STRIDE);
+				helper.assertTrue(Colosseum.stasisTicks(a, 120) == 40 && Colosseum.gustDistance(a, 100) == 25, "Stase 2 s, Bourrasque 25 blocs");
+				helper.assertTrue(Colosseum.canBeSaved(b), "Rempart : une fois par vie");
+				Colosseum.saved(b);
+				helper.assertFalse(Colosseum.canBeSaved(b), "Rempart : pas deux fois");
+				b.setHealth(30);
+				Wards.raise(b, 0x5CE6F0);
+			})
+			.thenExecuteAfter(110, () -> helper.assertTrue(Wards.has(b), "Égide encore là après 5,5 s"))
+			.thenExecuteAfter(15, () -> helper.assertFalse(Wards.has(b), "Égide finie après 6 s"))
+			.thenExecuteAfter(20, () -> helper.assertTrue(b.getHealth() == 30, "Pas encore de soin : " + b.getHealth()))
+			.thenExecuteAfter(100, () -> {
+				helper.assertTrue(b.getHealth() > 31 && b.getHealth() < 40, "Soin lent après 8 s : " + b.getHealth());
+				helper.assertFalse(ServerLivingEntityEvents.ALLOW_DEATH.invoker().allowDeath(b, b.level().damageSources().indirectMagic(a, a), 100F), "Mort refusée");
+			})
+			.thenExecuteAfter(ArenaRules.RESPAWN_TICKS + 5, () -> {
+				helper.assertTrue(Colosseum.canBeSaved(b), "Nouvelle vie : le Rempart peut sauver de nouveau");
+				Colosseum.stop(server);
+				helper.assertTrue(Colosseum.castStarted(a, sun) == null && !Colosseum.decides(b), "Hors partie : dégâts normaux");
+				helper.assertTrue(Colosseum.stasisTicks(a, 120) == 120 && Colosseum.gustDistance(a, 100) == 100 && Colosseum.wardTicks(a, 600) == 600
+					&& Colosseum.moonStride(a, b, 2) == 2 && Colosseum.canBeSaved(b), "Hors partie : rien ne change");
+				server.getPlayerList().remove(a);
+				server.getPlayerList().remove(b);
+			})
+			.thenSucceed();
+	}
+
+	/** Ce qu'un vrai client annonce en arrivant dans l'arène ; sans cela, Minecraft refuse tous les dégâts. */
+	private static void vulnerable(ServerPlayer p) {
+		p.getAbilities().invulnerable = false;
+		p.hasChangedDimension();
+		p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+	}
+
+	private static void burn(ServerPlayer p) {
+		p.damageCooldownTime = 0;
+		p.hurtServer(p.level(), p.level().damageSources().onFire(), 1);
+	}
+
+	private static void lost(GameTestHelper helper, ServerPlayer p, float expected, String what, Runnable action) {
+		p.setHealth(p.getMaxHealth());
+		action.run();
+		float lost = p.getMaxHealth() - p.getHealth();
+		helper.assertTrue(Math.abs(lost - expected) < 0.02, what + " : " + lost + " au lieu de " + expected);
+	}
+}

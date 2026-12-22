@@ -147,7 +147,7 @@ public final class SpellCaster {
 
 		SpellContext ctx = new SpellContext(spell, player);
 		ctx.fired = payNow;
-		com.tsukanix.arcanum.arena.Colosseum.castStarted(player, spell);
+		ctx.arenaCast = com.tsukanix.arcanum.arena.Colosseum.castStarted(player, spell);
 		ctx.holdCondition = holdCondition;
 		ACTIVE.put(player.getUUID(), ctx);
 		ctx.openCastCircle();

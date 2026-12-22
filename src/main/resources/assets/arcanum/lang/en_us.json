@@ -281,5 +281,6 @@
   "subtitles.arcanum.sunpiercer.shot": "Sunpiercer fires",
   "subtitles.arcanum.sunpiercer.scope": "Scope opens",
   "subtitles.arcanum.sunpiercer.reload": "Next shot ready",
+  "message.arcanum.pvp.ultimate": "⚠ %s is casting %s!",
   "message.arcanum.drill_clearance": "No safe escape route. Mana refunded."
 }

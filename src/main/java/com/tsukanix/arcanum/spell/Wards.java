@@ -68,6 +68,7 @@ public final class Wards {
 			this.color = color;
 			this.fx = new FxScope(level, null).setDefaultStyle("ward");
 			this.center = owner.position().add(0, CENTER_HEIGHT, 0);
+			this.left = com.tsukanix.arcanum.arena.Colosseum.wardTicks(owner, DURATION);
 		}
 
 		boolean contains(Level at, Vec3 p) {

@@ -30,6 +30,8 @@ public final class SpellContext {
 	boolean cancelled;
 	/** Payé, donc vraiment lancé. */
 	boolean fired;
+	/** Compte de dégâts de ce lancement dans une partie de Colisée, ou null. */
+	com.tsukanix.arcanum.arena.ArenaDamage.Cast arenaCast;
 	/** À faire si le sort finit sans avoir été payé. */
 	Runnable unused;
 	/** Vague 8b : clic gauche, clic droit et Q vont au sort tant qu'il dure (voir {@link #useControls()}). */
@@ -83,8 +85,22 @@ public final class SpellContext {
 	 * Tous les sorts passent par ici : un seul réglage pour tout le mod. Vérifier {@link #canAffect} avant.
 	 */
 	public boolean damage(LivingEntity target, float base) {
+		if (com.tsukanix.arcanum.arena.Colosseum.decides(target)) {
+			return com.tsukanix.arcanum.arena.Colosseum.strike(arenaCast, caster, target, spell, base);
+		}
 		return com.tsukanix.arcanum.arena.Colosseum.hurtBy(spell,
 			() -> target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), base * SpellDamage.multiplier()));
+	}
+
+	/**
+	 * Dégâts d'un sort ultime. Hors du Colisée : comme {@link #damage}. Entre combattants : {@code fraction} du sort complet,
+	 * au maximum en plein centre et de moins en moins vers le bord.
+	 */
+	public boolean blast(LivingEntity target, float base, float fraction, double distance, double radius) {
+		if (com.tsukanix.arcanum.arena.Colosseum.decides(target)) {
+			return com.tsukanix.arcanum.arena.Colosseum.blast(arenaCast, caster, target, spell, fraction, distance, radius);
+		}
+		return damage(target, base);
 	}
 
 	/** Nombre de ticks pendant lesquels le clic est maintenu. */

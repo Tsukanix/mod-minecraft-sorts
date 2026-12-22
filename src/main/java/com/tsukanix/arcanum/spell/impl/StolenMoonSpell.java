@@ -100,6 +100,8 @@ public class StolenMoonSpell extends Spell {
 	static final int PILLAR_FALL_TICKS = 8;
 	static final int PILLAR_COOLDOWN = 16;
 	static final double PILLAR_RADIUS = 4;
+	/** Au Colisée : part de la Lune volée qu'enlève un pilier. */
+	static final float PILLAR_PART = 0.2F;
 	static final float PILLAR_SCALE = 4.5F;
 
 	public StolenMoonSpell() {
@@ -412,7 +414,7 @@ public class StolenMoonSpell extends Spell {
 				e -> ctx.canAffect(e) && e.distanceToSqr(at) <= SHOCK_RADIUS * SHOCK_RADIUS)) {
 			double d = Math.sqrt(e.distanceToSqr(at));
 			double falloff = 1.0 - d / SHOCK_RADIUS;
-			ctx.damage(e, (float) (ArcanumConfig.stolenMoonDamage() * Math.max(0.2, falloff)));
+			ctx.blast(e, (float) (ArcanumConfig.stolenMoonDamage() * Math.max(0.2, falloff)), 1, d, SHOCK_RADIUS);
 			e.setTicksFrozen(Math.max(e.getTicksFrozen(), 300));
 			e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 2), caster);
 			Vec3 out = e.position().subtract(at);
@@ -776,7 +778,13 @@ public class StolenMoonSpell extends Spell {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(g, g).inflate(PILLAR_RADIUS, 3, PILLAR_RADIUS),
 				e -> e != owner && e.isAlive() && !e.isSpectator() && e.distanceToSqr(g) <= (PILLAR_RADIUS + 1) * (PILLAR_RADIUS + 1)
 					&& (!(e instanceof ServerPlayer target) || owner.canHarmPlayer(target)))) {
-			e.hurtServer(level, level.damageSources().indirectMagic(owner, owner), dmg);
+			if (com.tsukanix.arcanum.arena.Colosseum.decides(e)) {
+				Spell moon = com.tsukanix.arcanum.spell.Spells.STOLEN_MOON;
+				com.tsukanix.arcanum.arena.Colosseum.blast(com.tsukanix.arcanum.arena.Colosseum.lastCast(owner, moon), owner, e, moon, PILLAR_PART,
+					Math.sqrt(e.distanceToSqr(g)), PILLAR_RADIUS + 1);
+			} else {
+				e.hurtServer(level, level.damageSources().indirectMagic(owner, owner), dmg);
+			}
 			e.setTicksFrozen(Math.max(e.getTicksFrozen(), 200));
 			e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 1), owner);
 			Vec3 out = e.position().subtract(g);

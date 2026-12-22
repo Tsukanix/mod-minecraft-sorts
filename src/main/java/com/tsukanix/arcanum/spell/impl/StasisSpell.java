@@ -170,10 +170,10 @@ public class StasisSpell extends Spell {
 			EntityHold.noGravity(e);
 			EntityHold.freezeAi(e);
 		}
-		s.freezeLeft = FREEZE_TICKS;
+		s.freezeLeft = com.tsukanix.arcanum.arena.Colosseum.stasisTicks(caster, FREEZE_TICKS);
 		ctx.keepAlive();
 		ScreenFx.flash(level, caster.position(), FREEZE_RADIUS * 2, 0.35F, 0xFFE9A0);
-		ScreenFx.vignette(level, caster.position(), FREEZE_RADIUS, 0.45F, 0x6A5520, FREEZE_TICKS);
+		ScreenFx.vignette(level, caster.position(), FREEZE_RADIUS, 0.45F, 0x6A5520, s.freezeLeft);
 		// Cadran géant au sol, quasi immobile : le temps est arrêté.
 		s.dial = ctx.fx().groundCircle(caster.position().add(0, 0.08, 0), (float) FREEZE_RADIUS, ctx.color());
 		if (s.dial != null) {

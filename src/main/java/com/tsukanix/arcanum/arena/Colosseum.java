@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -115,9 +116,14 @@ public final class Colosseum {
 			if (isProtected(p)) {
 				return false;
 			}
+			if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && !match.burn(p, amount)) {
+				p.clearFire();
+				return false;
+			}
 			if (attacker != null) {
 				match.hit(p, attacker, hurting);
 			}
+			match.hurt(p);
 			return true;
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer p && match != null && match.die(p, source)));
@@ -253,11 +259,91 @@ public final class Colosseum {
 		return match == null ? List.of() : match.scores();
 	}
 
-	/** Un sort vient de partir. */
-	public static void castStarted(ServerPlayer p, Spell spell) {
-		if (match != null && !ArenaRules.PEACEFUL.contains(spell.id().getPath())) {
+	/** Un sort vient de partir. Rend son compte de dégâts, ou null hors d'une partie. */
+	public static ArenaDamage.@Nullable Cast castStarted(ServerPlayer p, Spell spell) {
+		if (!fights(p)) {
+			return null;
+		}
+		if (!ArenaRules.PEACEFUL.contains(spell.id().getPath())) {
 			match.attacks(p);
 		}
+		return match.cast(p, spell);
+	}
+
+	// ---------- Équilibrage (ArenaDamage) ----------
+
+	/** Dégâts d'un sort entre combattants : vrai si {@link #strike} doit décider à la place des dégâts normaux. */
+	public static boolean decides(LivingEntity target) {
+		return target instanceof ServerPlayer p && fights(p);
+	}
+
+	/** Un coup normal d'un sort sur un combattant. */
+	public static boolean strike(ArenaDamage.@Nullable Cast cast, ServerPlayer caster, LivingEntity target, Spell spell, float base) {
+		return strike(cast, caster, target, ArenaDamage.hit(spell, base));
+	}
+
+	/** Une part d'un sort ultime, selon la distance à son centre. */
+	public static boolean blast(ArenaDamage.@Nullable Cast cast, ServerPlayer caster, LivingEntity target, Spell spell, float fraction,
+			double distance, double radius) {
+		return strike(cast, caster, target, ArenaDamage.blast(spell, fraction, distance, radius));
+	}
+
+	/** Le dernier lancement de ce sort (piliers de la Lune volée, longtemps après l'impact). */
+	public static ArenaDamage.@Nullable Cast lastCast(ServerPlayer caster, Spell spell) {
+		return fights(caster) ? match.lastCast(caster, spell) : null;
+	}
+
+	private static boolean strike(ArenaDamage.@Nullable Cast cast, ServerPlayer caster, LivingEntity target, float wanted) {
+		if (cast == null || !(target instanceof ServerPlayer victim) || !rivals(caster, victim) || isProtected(victim)) {
+			return false; // p. ex. un sort dont le lanceur a quitté la partie
+		}
+		float boost = caster.hasEffect(com.tsukanix.arcanum.effect.ArcanumEffects.MOON_STRIDE) ? ArenaDamage.MOON_STRIDE : 1;
+		float amount = Math.min(wanted * boost, cast.room(victim.getUUID(), boost));
+		if (amount < 0.01F) {
+			return false;
+		}
+		victim.damageCooldownTime = 0; // chaque coup compte : c'est le plafond qui limite, pas l'immunité de Minecraft
+		boolean hurt = hurtBy(cast.spell, () -> victim.hurtServer(victim.level(), victim.level().damageSources().indirectMagic(caster, caster), amount));
+		if (hurt) {
+			cast.charge(victim.getUUID(), amount);
+			match.struck(victim, cast);
+		}
+		return hurt;
+	}
+
+	/** Multiplicateur du Pas lunaire pour ce coup ; les sorts entre combattants l'ont déjà ({@link #strike}). */
+	public static float moonStride(LivingEntity attacker, LivingEntity victim, float normal) {
+		if (attacker instanceof Player a && victim instanceof Player v && rivals(a, v)) {
+			return hurting == null ? ArenaDamage.MOON_STRIDE : 1;
+		}
+		return normal;
+	}
+
+	/** Le Rempart de mana peut-il encore sauver ce joueur ? Une fois par vie en partie. */
+	public static boolean canBeSaved(Player p) {
+		return !fights(p) || match.canBeSaved(p);
+	}
+
+	public static void saved(Player p) {
+		if (fights(p)) {
+			match.saved(p);
+		}
+	}
+
+	public static int wardTicks(Player owner, int normal) {
+		return fights(owner) ? ArenaRules.WARD_TICKS : normal;
+	}
+
+	public static int stasisTicks(Player caster, int normal) {
+		return fights(caster) ? ArenaRules.STASIS_TICKS : normal;
+	}
+
+	public static double gustDistance(Player caster, double normal) {
+		return fights(caster) ? ArenaRules.GUST_DISTANCE : normal;
+	}
+
+	public static int colossusResistance(Player caster, boolean guarding, int normal) {
+		return !fights(caster) ? normal : guarding ? ArenaRules.COLOSSUS_GUARD : ArenaRules.COLOSSUS_RESISTANCE;
 	}
 
 	/** Un sort lancé pour de vrai dans ce monde est fini : sa recharge démarre. {@code more} : rafale à continuer. */

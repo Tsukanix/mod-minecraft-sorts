@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Le grand Colisée ({@code /arcanum pvp}) : plan, partie, réparation, barrière, ciel, et surtout : tout est rendu. */
 public class ArenaGameTests {
-	private static ServerPlayer player(GameTestHelper helper) {
+	static ServerPlayer player(GameTestHelper helper) {
 		ServerPlayer p = helper.makeMockServerPlayerInLevel();
 		p.getAbilities().instabuild = false;
 		p.snapTo(helper.absoluteVec(new Vec3(4.5, 1, 4.5)));
@@ -85,7 +85,7 @@ public class ArenaGameTests {
 	}
 
 	/** Le serveur de test enchaîne les ticks sans attendre : on laisse aux tronçons le temps réel de se construire. */
-	private static void built(GameTestHelper helper, java.util.function.BooleanSupplier ready) {
+	static void built(GameTestHelper helper, java.util.function.BooleanSupplier ready) {
 		if (!ready.getAsBoolean()) {
 			java.util.concurrent.locks.LockSupport.parkNanos(10_000_000L);
 			helper.fail("Construction en cours");
@@ -107,12 +107,12 @@ public class ArenaGameTests {
 		return out + "" + p.getAttached(Loadout.DATA).slots();
 	}
 
-	private static Spell spell(String id) {
+	static Spell spell(String id) {
 		return SpellRegistry.get(Arcanum.id(id));
 	}
 
 	/** Choisit ces sorts, le reste au hasard. */
-	private static void pick(ServerPlayer p, String... ids) {
+	static void pick(ServerPlayer p, String... ids) {
 		Colosseum.chooseSpells(p, ArenaSpells.fill(java.util.Arrays.stream(ids).map(Arcanum::id).toList(), p.getRandom()), true);
 	}
 
@@ -437,7 +437,7 @@ public class ArenaGameTests {
 	}
 
 	/** Regard qu'il faut pendant l'appui : vers le soleil, vers la lune, ou devant soi. */
-	private static void look(ServerPlayer a, String id) {
+	static void look(ServerPlayer a, String id) {
 		Vec3 to = id.equals("stolen_sun") ? com.tsukanix.arcanum.spell.impl.SkyAim.sun(a.level())
 			: id.equals("stolen_moon") ? com.tsukanix.arcanum.spell.impl.SkyAim.moon(a.level()) : new Vec3(0, -0.35, -1).normalize();
 		a.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));

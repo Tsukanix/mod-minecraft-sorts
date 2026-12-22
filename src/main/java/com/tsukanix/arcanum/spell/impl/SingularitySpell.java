@@ -285,7 +285,7 @@ public class SingularitySpell extends Spell {
 			if (e == caster) {
 				hole.casterTaken = true; // le lanceur tourne avec les autres, sans dégâts
 			} else if (ticks % 20 == 0) {
-				ctx.damage(e, HOLD_DAMAGE);
+				ctx.blast(e, HOLD_DAMAGE, 0.03F, 0, 1);
 			}
 		}
 	}
@@ -434,14 +434,14 @@ public class SingularitySpell extends Spell {
 		// Effondrement : les créatures en orbite sont projetées très haut, l'onde de choc frappe et repousse tout autour.
 		for (LivingEntity e : hole.orbiters) {
 			if (ctx.canAffect(e) && e.distanceToSqr(c) <= PULL_RADIUS * PULL_RADIUS) {
-				ctx.damage(e, COLLAPSE_DAMAGE);
+				ctx.blast(e, COLLAPSE_DAMAGE, 1, 0, 1); // au cœur
 				Orbits.launch(e, c, random, LAUNCH_UP, LAUNCH_OUT);
 			}
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(COLLAPSE_RADIUS),
 				e -> ctx.canAffect(e) && !hole.orbiters.contains(e) && e.distanceToSqr(c) <= COLLAPSE_RADIUS * COLLAPSE_RADIUS)) {
 			double falloff = 1.0 - Math.sqrt(e.distanceToSqr(c)) / COLLAPSE_RADIUS;
-			ctx.damage(e, (float) (COLLAPSE_DAMAGE * Math.max(0.3, falloff)));
+			ctx.blast(e, (float) (COLLAPSE_DAMAGE * Math.max(0.3, falloff)), 1, Math.sqrt(e.distanceToSqr(c)), COLLAPSE_RADIUS);
 			Vec3 out = e.position().subtract(c);
 			out = out.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : out.normalize();
 			SpellFx.push(e, out.scale(0.6 + 1.8 * falloff).add(0, 0.4, 0));

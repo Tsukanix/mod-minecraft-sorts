@@ -147,7 +147,8 @@ public class ManaBulwarkSpell extends Spell {
 		float taken = damage * TAKEN;
 		flare((ServerLevel) player.level(), player);
 		float life = player.getHealth() + player.getAbsorptionAmount();
-		if (taken >= life && Mana.trySpend(player, SAVE_MANA)) {
+		if (taken >= life && com.tsukanix.arcanum.arena.Colosseum.canBeSaved(player) && Mana.trySpend(player, SAVE_MANA)) {
+			com.tsukanix.arcanum.arena.Colosseum.saved(player);
 			taken = Math.max(0F, life - 1F); // un demi-cœur
 			ServerLevel level = (ServerLevel) player.level();
 			Vec3 at = player.position().add(0, 1, 0);

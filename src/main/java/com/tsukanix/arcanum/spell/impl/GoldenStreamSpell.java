@@ -115,6 +115,7 @@ public class GoldenStreamSpell extends Spell {
 		var random = level.getRandom();
 		float push = SpellFx.lerp(s.charge, 0.25F, 0.6F);
 
+		java.util.Set<Integer> hurt = new java.util.HashSet<>();
 		Vec3 prev = start;
 		Vec3 end = null;
 		for (double d = STEP; d <= length; d += STEP) {
@@ -141,7 +142,7 @@ public class GoldenStreamSpell extends Spell {
 					SpellFx.push(e, look.scale(push).add(0, 0.08, 0));
 					e.clearFire();
 					e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), caster);
-					if (s.ticks % 10 == 0) {
+					if (s.ticks % 10 == 0 && hurt.add(e.getId())) { // deux bouts de l'arc peuvent toucher la même cible
 						ctx.damage(e, 1.0F);
 						e.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 80, 0), caster);
 					}

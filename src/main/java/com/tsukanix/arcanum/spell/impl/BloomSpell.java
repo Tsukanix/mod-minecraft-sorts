@@ -107,7 +107,8 @@ public class BloomSpell extends Spell {
 					continue;
 				}
 				ctx.damage(e, 1.0F);
-			} else if (!(e instanceof Enemy)) {
+			} else if (!(e instanceof Enemy) && !(e instanceof net.minecraft.world.entity.player.Player p
+					&& com.tsukanix.arcanum.arena.Colosseum.rivals(caster, p))) { // en partie, on ne soigne que soi
 				e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 30, 0), caster);
 			}
 		}

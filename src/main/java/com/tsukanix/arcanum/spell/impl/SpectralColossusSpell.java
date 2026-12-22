@@ -243,7 +243,8 @@ public class SpectralColossusSpell extends Spell {
 		aura(ctx, s, base, t);
 		deflect(ctx, s.guarding ? 9 : 6);
 		if (t % 10 == 0) {
-			caster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 30, s.guarding ? 4 : 1, false, false, true), caster);
+			caster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 30,
+				com.tsukanix.arcanum.arena.Colosseum.colossusResistance(caster, s.guarding, s.guarding ? 4 : 1), false, false, true), caster);
 		}
 		if (t % 20 == 0) {
 			ScreenFx.vignette(level, caster.position(), 1.5, 0.3F, VIOLET, 24);
@@ -508,7 +509,8 @@ public class SpectralColossusSpell extends Spell {
 			if (flat.length() > SLASH_REACH + e.getBbWidth() / 2 || flat.dot(fwd) < -0.5) {
 				continue;
 			}
-			ctx.damage(e, dmg);
+			// Au Colisée : un tiers du sort par coup, au plus là où la lame s'abat.
+			ctx.blast(e, dmg, 1 / 3F, flat.distanceTo(fwd.scale(SLASH_REACH / 2)), SLASH_REACH);
 			Vec3 away = flat.lengthSqr() < 1.0E-4 ? fwd : flat.normalize();
 			SpellFx.push(e, away.scale(1.8).add(0, 0.5, 0));
 			Vec3 c = e.getBoundingBox().getCenter();
@@ -657,7 +659,7 @@ public class SpectralColossusSpell extends Spell {
 				if (d > BREATH_RANGE || d < 1.0E-3 || to.scale(1 / d).dot(dir) < BREATH_COS) {
 					continue;
 				}
-				ctx.damage(e, ArcanumConfig.colossusBreathDamage());
+				ctx.blast(e, ArcanumConfig.colossusBreathDamage(), 0.06F, 0, 1);
 				e.igniteForSeconds(6F);
 			}
 			SpellFx.sound(level, mouth.add(dir.scale(6)), "item.firecharge.use", 1.2F, 0.5F + r.nextFloat() * 0.3F);

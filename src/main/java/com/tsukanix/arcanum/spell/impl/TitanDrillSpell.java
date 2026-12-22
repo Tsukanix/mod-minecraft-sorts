@@ -693,7 +693,7 @@ public class TitanDrillSpell extends Spell {
 				continue;
 			}
 			s.hit.add(e.getUUID());
-			ctx.damage(e, dmg);
+			ctx.blast(e, dmg, 1, rel.subtract(s.dir.scale(u)).length(), lim + e.getBbWidth() / 2);
 			SpellFx.push(e, s.dir.scale(2.5).add(0, 0.8, 0));
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.DRILL_SPARK, 0xFFFFFF, 1.4F), true, false, c.x, c.y, c.z, 14,
 				0.4, 0.5, 0.4, 0.45);

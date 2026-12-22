@@ -373,7 +373,7 @@ public class StolenSunSpell extends Spell {
 				}
 				continue;
 			}
-			NoDrops.strike(e, () -> ctx.damage(e, (float) (CORE_DAMAGE * Math.max(0.15, falloff))));
+			NoDrops.strike(e, () -> ctx.blast(e, (float) (CORE_DAMAGE * Math.max(0.15, falloff)), 1, d, SHOCK_RADIUS));
 			e.igniteForSeconds(10.0F);
 			Vec3 out = e.position().subtract(at);
 			out = out.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : out.normalize();
