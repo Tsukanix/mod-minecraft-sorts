@@ -191,7 +191,7 @@ final class SpellLab {
 		{"e_tablier", 27, 66, -3, -30, 68, 2}, {"f_breche", 37, 66, -1, 26, 63, 3}, {"g_place", -13, 67, 14, 8, 76, -40}, {"h_place_sud", 8, 67, -14, -8, 69, 26},
 		{"i_place_haut", 0, 96, 30, 0, 66, -12}, {"j_arcade", 16, 65.7, 20, -4, 67, 25.5}, {"k_echoppes", 30, 65.7, 5, 36, 66, 13}, {"l_corniche", 28, 75, 12, 4, 74, 28},
 		{"m_corniche_abri", -16, 75, 20, -30, 75, 12}, {"n_hune", 29, 83, -15, 2, 84, -48}, {"o_chaine", 38, 83, -15, 24, 86, -19}, {"p_epaule", 27, 84, -44, 0, 90, -46},
-		{"q_visage", 0, 78, -14, 0, 90, -48}, {"r_coursive", 20, 65.7, -36, -10, 66, -37}, {"s_passerelle", 32, 65.7, -12, 20, 72, -46}, {"t_genoux", 10, 52, 8, -6, 54, -40},
+		{"q_visage", 0, 78, -14, 0, 90, -48}, {"r_coursive", 20, 65.7, -36, -10, 66, -37}, {"s_passerelle", 32, 65.7, -12, 20, 72, -46}, {"t_genoux", 1, 50, -8, 4, 60, -40},
 		{"ta_genoux_nord", -12, 51, -22, 8, 58, -40}, {"u_cale", -12, 55, 9, 8, 54, -6}, {"v_galerie", 16, 60, -16, -12, 59, -20}, {"w_galerie_sud", 42, 60, 16, 24, 60, 16},
 		{"x_suspendue", 32, 55, 0, 8, 54, 1}, {"y_contrepoids", 53, 56, 7, 46, 54, -6}, {"z_reserve", 58, 55, 9, 69, 54, 4}, {"za_escalier", 59, 55, 0, 70, 62, 0},
 		{"zb_tour_salle", 46, 66, 15, 53, 68, 11}, {"zc_hourd", 49, 82.7, -19, 30, 76, -10}, {"zd_ronde", 49, 75, 0, 49, 76, 14}, {"ze_chemin_cour", 80, 71, -15, 58, 70, -12},
@@ -342,7 +342,11 @@ final class SpellLab {
 			settle();
 			shot("carte_" + id + "_sol_" + i);
 		}
+		String only = java.util.Objects.requireNonNullElse(System.getenv("ARCANUM_LAB_ONLY"), ""); // quelques vues : « g_,q_,zk_ »
 		for (Object[] v : VIEWS.getOrDefault(id, new Object[0][])) {
+			if (!only.isEmpty() && java.util.Arrays.stream(only.split(",")).noneMatch(v[0].toString()::startsWith)) {
+				continue;
+			}
 			double[] n6 = java.util.Arrays.stream(v).skip(1).mapToDouble(o -> ((Number) o).doubleValue()).toArray();
 			look(n6[0] + 0.5, n6[2] + 0.5, n6[1] - 1.62, n6[3] + 0.5, n6[5] + 0.5, n6[4]);
 			settle();
@@ -353,6 +357,7 @@ final class SpellLab {
 				map.falls.raise(map.level(s), map.plan.hiddenPiece(), false);
 				return null;
 			});
+			Thread.sleep(25_000); // le morceau arrive par vagues
 			await(() -> map.repair.idle(), 60);
 			for (Object[] v : id.startsWith("bridge") ? ARM_VIEWS : BACK_VIEWS) {
 				double[] at = java.util.Arrays.stream(v).skip(1).mapToDouble(o -> ((Number) o).doubleValue()).toArray();

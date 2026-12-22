@@ -123,7 +123,8 @@ public final class BridgePlan extends ArenaCanvas {
 	private final byte leaf = leaves(Blocks.AZALEA_LEAVES);
 	private final byte bloom = leaves(Blocks.FLOWERING_AZALEA_LEAVES);
 	private final byte roots = add(Blocks.HANGING_ROOTS);
-	private final byte violet = add(Blocks.WOOL.purple());
+	/** Les yeux fermés et la bouche de la géante. */
+	private final byte ink = add(Blocks.DYED_TERRACOTTA.black());
 	private final byte[] ladder = ladders();
 
 	private final Dress west = new Dress(add(Blocks.BRICKS), add(Blocks.MUD_BRICKS), add(Blocks.CUT_COPPER.waxed().unaffected()), add(Blocks.CUT_COPPER.waxed().exposed()),
@@ -518,7 +519,7 @@ public final class BridgePlan extends ArenaCanvas {
 		double a = (u - cu) / ru;
 		double b = (h - ch) / rh;
 		double c = (z - cz) / rz;
-		return (Math.pow(Math.abs(a), 2.6) + Math.pow(Math.abs(b), 2.6) + Math.pow(Math.abs(c), 2.6) - 1) * Math.min(ru, Math.min(rh, rz)) * 0.4;
+		return (Math.pow(Math.abs(a), 2.3) + Math.pow(Math.abs(b), 2.3) + Math.pow(Math.abs(c), 2.3) - 1) * Math.min(ru, Math.min(rh, rz)) * 0.4;
 	}
 
 	private static double limb(double u, double h, double z, double[] p) {
@@ -590,7 +591,7 @@ public final class BridgePlan extends ArenaCanvas {
 						set(x, h, z, cuff || ankle ? Math.floorMod(h + u, 5) == 0 ? iron : steel : ring ? dress.trim : flesh(x, h, z, d));
 					} else if (cloth(u, h, z)) {
 						boolean hem = Math.abs(u - 6) < 0.6 || h < -44 + u * 0.8 || z > -38 && Math.abs(u - 13) < 0.6;
-						set(x, h, z, hem ? carved : z >= 12 && Math.floorMod(h, 6) < 3 && Math.abs(u - (Math.floorMod(h, 6) == 1 ? 1 : 3)) < 0.6 ? dress.trim : Math.floorMod(z, 7) == 0 ? tuffSmooth : skin);
+						set(x, h, z, hem ? carved : z >= 12 && Math.floorMod(h, 6) < 3 && Math.abs(u - (Math.floorMod(h, 6) == 1 ? 1 : 3)) < 0.6 ? Math.floorMod(h, 6) == 1 && u == 1 ? dress.glow : dress.trim : Math.floorMod(z, 7) == 0 ? tuffSmooth : skin);
 					}
 				}
 			}
@@ -608,6 +609,24 @@ public final class BridgePlan extends ArenaCanvas {
 							if (!air(x, h, z - 1)) {
 								set(x, h, z - 1, dark);
 							}
+							break;
+						}
+					}
+				}
+			}
+		}
+		for (int s = -1; s <= 1; s += 2) { // une spirale gravée sur chaque épaule
+			turn(s);
+			for (int u = 19; u <= 35; u++) {
+				for (int h = 0; h <= 17; h++) {
+					double r = Math.hypot(u - 27, h - 8.5);
+					double turns = r / 3.4 - Math.atan2(h - 8.5, u - 27) / (2 * Math.PI);
+					if (r > 7.6 || Math.abs(turns - Math.round(turns)) > 0.17) {
+						continue;
+					}
+					for (int z = -34; z > -50; z--) {
+						if (solid(u, h, z)) {
+							put(u, h, z, r < 1.5 ? dress.glow : tiles);
 							break;
 						}
 					}
@@ -665,7 +684,8 @@ public final class BridgePlan extends ArenaCanvas {
 						b = flesh(x, ch + h, cz + z, -3);
 					}
 					if (skull <= 1) {
-						b = flesh(x, ch + h, cz + z, -3);
+						double grain = noise(x, h, z, 4, 33) + (speck(x, h, z) - 0.5) * 0.25;
+						b = z < 2 ? flesh(x, ch + h, cz + z, -3) : grain < 0.3 ? tuffSmooth : grain < 0.62 ? andesite : grain < 0.85 ? rock : tuff;
 					}
 					// front, sourcils, nez, lèvres, menton : en relief sur la face
 					boolean brow = z <= 9 && z > 6 && u >= 2 && u <= 8 && Math.abs(h - (3.4 - Math.pow((u - 4.5) / 4.0, 2) * 0.9)) < 0.9;
@@ -677,10 +697,10 @@ public final class BridgePlan extends ArenaCanvas {
 					}
 					double lid = -0.6 - 1.4 * (1 - Math.pow((u - 5) / 2.6, 2)); // la paupière baissée
 					if (z >= 7 && z <= 8 && u >= 3 && u <= 7 && skull <= 1.25) {
-						b = Math.abs(h - lid) < 0.62 ? dark : h > lid && h < 1.6 ? pale : b;
+						b = Math.abs(h - lid) < 0.62 ? ink : h > lid && h < 1.6 ? pale : b;
 					}
 					if (z >= 6 && u <= 4 && h == (u == 4 ? -6 : -7)) {
-						b = z >= 8 ? AIR : dark;
+						b = z >= 9 ? AIR : ink;
 					}
 					if (z >= 7 && u == 5 && h < -2.2 && h > -9 && skull <= 1.2 && b != KEEP && (h & 1) == 0) {
 						b = tear;
@@ -706,12 +726,14 @@ public final class BridgePlan extends ArenaCanvas {
 			}
 		}
 		// l'arbre qui a poussé pendant qu'elle attendait, et la lanterne d'un promeneur
-		line(3, ch + 11, cz - 2, 2, ch + 17, cz - 3, 0, wood);
-		line(2, ch + 15, cz - 3, 5, ch + 18, cz - 1, 0, wood);
-		ball(2, ch + 20, cz - 3, 3.6, (x, h, z) -> speck(x, h, z) < 0.24 ? bloom : speck(x, h, z) < 0.93 ? leaf : KEEP);
-		ball(6, ch + 18, cz - 1, 2.3, (x, h, z) -> air(x, h, z) ? speck(x, h, z) < 0.3 ? bloom : leaf : KEEP);
-		set(5, ch + 15, cz - 1, hung);
-		set(5, ch + 16, cz - 1, leaf);
+		box(3, ch + 9, cz - 2, 3, ch + 18, cz - 2, wood);
+		box(3, ch + 15, cz - 2, 6, ch + 15, cz - 2, wood);
+		box(6, ch + 15, cz - 2, 6, ch + 18, cz - 2, wood);
+		ball(2.5, ch + 20, cz - 2, 3.9, (x, h, z) -> speck(x, h, z) < 0.24 ? bloom : speck(x, h, z) < 0.93 ? leaf : KEEP);
+		ball(7, ch + 18, cz - 2, 2.6, (x, h, z) -> speck(x, h, z) < 0.3 ? bloom : leaf);
+		box(0, ch + 16, cz - 2, 3, ch + 16, cz - 2, wood);
+		ball(0, ch + 18, cz - 3, 2.3, (x, h, z) -> speck(x, h, z) < 0.3 ? bloom : leaf);
+		set(5, ch + 14, cz - 2, hung);
 	}
 
 	/** Le bras qui se pose contre la place pendant le raid : le morceau caché. */
@@ -723,7 +745,7 @@ public final class BridgePlan extends ArenaCanvas {
 					continue;
 				}
 				int whole = (int) Math.floor(top);
-				for (int h = (int) Math.ceil(top - 4); h <= top + 7; h++) {
+				for (int h = (int) Math.ceil(top - 4); h <= top + 4; h++) {
 					set(x, h, z, AIR);
 				}
 				boolean edge = arm(x - 1, z) < 0 || arm(x + 1, z) < 0 || arm(x, z - 1) < 0 || arm(x, z + 1) < 0;
@@ -784,6 +806,9 @@ public final class BridgePlan extends ArenaCanvas {
 					boolean edge = Math.abs(z) > wide - 1;
 					boolean arch = !pier && u <= 88 && h < low + 1.4;
 					byte b = h == -2 && edge ? dress.trim : arch && edge ? (u & 1) == 0 ? pale : tiles : pier && (h == -20 || h == -40) ? tiles : stone(side * u, h, z);
+					if (pier && edge && h > -46 && h < -8 && Math.floorMod(h, 12) <= 1 && u < 88 && Math.abs(Math.floorMod(u - 1, 8) - 4) == 0) { // des logis creusés dans les piles
+						b = Math.floorMod(h, 12) == 1 ? dress.flame : dress.glow;
+					}
 					put(u, h, z, b);
 				}
 				// des corbeaux sous la corniche
@@ -1204,6 +1229,19 @@ public final class BridgePlan extends ArenaCanvas {
 		put(cu + 5, 16, cz, dress.trim);
 		fill(cu + 5, 3, cz, cu + 5, 4, cz, dress.wall);
 		fill(cu + 5, 12, cz, cu + 5, 13, cz, dress.wall);
+		put(cu, 3, cz, glow);
+		put(cu, 11, cz, glow);
+		for (int u = -3; u <= 3; u++) { // une croisée de poutres sous chaque plancher, un tapis rond en bas
+			for (int v = -3; v <= 3; v++) {
+				if ((u == 0) != (v == 0)) {
+					put(cu + u, 7, cz + v, dress.beam);
+					put(cu + u, 15, cz + v, dress.beam);
+				}
+				if (Math.hypot(u, v) < 2.3 && empty(cu + u, 0, cz + v)) {
+					put(cu + u, 0, cz + v, dress.carpet);
+				}
+			}
+		}
 		put(cu - 3, 0, cz + s * 2, dress.plank);
 		put(cu - 3, 1, cz + s * 2, dress.lamp);
 		put(cu - 2, 0, cz + s * 3, hay);
@@ -1552,8 +1590,12 @@ public final class BridgePlan extends ArenaCanvas {
 			put(45, f, s * 7, hay);
 			put(54, f, s * 8, oak);
 			put(54, f + 1, s * 8, dress.lamp);
+			fill(46, f + 5, s * 4, 53, f + 5, s * 4, dress.beam);
 		}
 		put(49, f + 4, 0, glow);
+		put(47, f + 2, 0, glow);
+		put(52, f + 2, 7, glow);
+		put(52, f + 2, -7, glow);
 		// de la salle à la galerie du nord : cinq marches, puis une porte dans la pile
 		fill(48, f, -9, 50, f + 4, -9, AIR);
 		flight(49, f, -8, NORTH, 5, 1, dress.stair, dress.wall);
@@ -1621,6 +1663,20 @@ public final class BridgePlan extends ArenaCanvas {
 			put(60, f + 4, s * 6, dress.hung);
 			put(66, f + 4, s * 6, dress.hung);
 			put(66, f + 2, s * 7, glow);
+			put(58, f + 2, s * 7, glow);
+			put(69, f + 3, s * 4, glow);
+			for (int u = 57; u <= 69; u++) { // des poutres au plafond, une frise, un tapis, une table
+				if (u % 4 == 1) {
+					fill(u, f + 4, s * 4, u, f + 4, s * 10, dress.beam);
+				}
+				put(u, f + 3, s * 11, u % 4 == 1 ? dress.cloth : dress.trim);
+				put(u, f + 2, s * 11, u % 4 == 1 ? dress.cloth2 : KEEP);
+			}
+			fill(64, f, s * 5, 67, f, s * 6, dress.carpet);
+			put(69, f, s * 7, dress.plank);
+			put(69, f + 1, s * 7, dress.candle);
+			put(69, f, s * 8, dress.plank);
+			put(69, f + 1, s * 8, dress.lamp);
 		}
 	}
 
@@ -1678,6 +1734,9 @@ public final class BridgePlan extends ArenaCanvas {
 		fill(9, f, 1, 13, f - 1, 1, (x, h, z) -> h == f - 1 ? beam : rail);
 		// de la cale à la galerie du sud
 		fill(14, f - 1, 9, 17, f - 1, 13, (x, h, z) -> Math.hypot(x, z) < 19.5 ? spruce : KEEP);
+		for (int z = -30; z <= 6; z += 12) { // de la lumière entre les cuisses
+			put(8, LAP + 1, z, empty(8, LAP + 1, z) ? glow : KEEP);
+		}
 		// des campements d'ouvriers sur les genoux
 		for (int[] c : new int[][] { { 12, -12 }, { 12, -24 }, { 11, 8 } }) {
 			int h = topOf(c[0], c[1], -30, -12);
@@ -1899,6 +1958,11 @@ public final class BridgePlan extends ArenaCanvas {
 		}
 		for (int s = -1; s <= 1; s += 2) {
 			turn(s);
+			for (int u = 2; u <= 12; u += 5) { // de grandes consoles de bois sous le plancher
+				line(side * u, f - 2, z0 - 2, side * u, f - 11, z0 + 3, 0, dress.beam);
+				line(side * u, f - 2, z1 + 2, side * u, f - 11, z1 - 3, 0, dress.beam);
+				put(u, f - 3, z0 - 2, dress.hung);
+			}
 			// un âtre de chaque côté
 			fill(w - 2, f, LODGE_Z - 2, w - 1, f + 5, LODGE_Z + 2, (x, h, z) -> Math.abs(z - LODGE_Z) == 2 || h > f + 2 ? h == f + 3 ? dress.trim : dress.wall : AIR);
 			fill(w - 1, f, LODGE_Z - 1, w - 1, f + 2, LODGE_Z + 1, dress.worn);

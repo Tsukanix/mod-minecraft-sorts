@@ -119,6 +119,15 @@ public final class BridgeGameTests {
 		for (BlockPos p : spots) {
 			helper.assertTrue(plan.outside(p.getX() + 0.5, p.getZ() + 0.5) < -4, "Trop près du bord : " + p);
 		}
+		for (int side = -1; side <= 1; side += 2) { // le chemin des chaînes tient des deux côtés, bras posé ou non
+			for (int z = -42; z <= -24; z++) {
+				int planks = 0;
+				for (int h = 13; h <= 16; h++) {
+					planks += plan.at(side * 26, BridgePlan.FLOOR + h, z).isAir() ? 0 : 1;
+				}
+				helper.assertTrue(planks > 0, "Le chemin des chaînes est coupé en " + side * 26 + ", " + z);
+			}
+		}
 		for (int i = 0; i < 16; i++) {
 			flat(helper, plan, plan.lodge().offset((i % 7 - 3) * 2, 0, i / 7 * 2), 0, 3);
 		}
@@ -282,12 +291,15 @@ public final class BridgeGameTests {
 
 	private static long tickStart;
 	private static long tickTotal;
+	private static long cpuStart;
+	private static String worst = "";
 	private static long tickMax;
 	private static int ticks = -1;
 
 	static {
 		ServerTickEvents.START_SERVER_TICK.register(s -> {
 			tickStart = System.nanoTime();
+			cpuStart = cpu();
 			TickPause.start();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -295,9 +307,17 @@ public final class BridgeGameTests {
 				long t = TickPause.without(System.nanoTime() - tickStart);
 				ticks++;
 				tickTotal += t;
-				tickMax = Math.max(tickMax, t);
+				if (t > tickMax) {
+					tickMax = t;
+					worst = "tick " + ticks + ", dont " + (cpu() - cpuStart) / 10_000 / 100.0 + " ms de calcul";
+				}
 			}
 		});
+	}
+
+	/** Temps de calcul du fil du serveur : le reste d'un tick est de l'attente (autres programmes). */
+	private static long cpu() {
+		return java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
 	}
 
 	private static void measure() {
@@ -306,8 +326,8 @@ public final class BridgeGameTests {
 	}
 
 	private static void report(GameTestHelper helper, String what) {
-		Arcanum.LOGGER.info("[pont] {} : {} ms par tick en moyenne, {} au pire, sur {} ticks à 8 joueurs", what, tickTotal / ticks / 10_000 / 100.0, tickMax / 10_000 / 100.0, ticks);
-		helper.assertTrue(tickMax < 50_000_000L, what + " : un tick trop long : " + tickMax / 1_000_000 + " ms");
+		Arcanum.LOGGER.info("[pont] {} : {} ms par tick en moyenne, {} au pire ({}), sur {} ticks à 8 joueurs", what, tickTotal / ticks / 10_000 / 100.0, tickMax / 10_000 / 100.0, worst, ticks);
+		helper.assertTrue(tickMax < 50_000_000L, what + " : un tick trop long : " + tickMax / 1_000_000 + " ms ; " + worst);
 		helper.assertTrue(tickTotal / ticks < 25_000_000L, what + " : trop lent : " + tickTotal / ticks / 1_000_000 + " ms par tick");
 		ticks = -1;
 	}
@@ -316,8 +336,10 @@ public final class BridgeGameTests {
 	private static void whole(GameTestHelper helper, ServerLevel level) {
 		java.util.concurrent.locks.LockSupport.parkNanos(500_000L);
 		long check = System.nanoTime();
+		long checkCpu = cpu();
 		boolean whole = ArenaMaps.BRIDGE.repair.idle() && damage(level) == 0;
 		tickStart += System.nanoTime() - check;
+		cpuStart += cpu() - checkCpu;
 		helper.assertTrue(whole, "Réparation en cours");
 	}
 
@@ -353,8 +375,10 @@ public final class BridgeGameTests {
 			.thenWaitUntil(() -> whole(helper, level))
 			.thenExecuteAfter(40, () -> {
 				long check = System.nanoTime();
+				long checkCpu = cpu();
 				helper.assertTrue(damage(level) == 0, "Rien ne bouge après la réparation : " + damage(level));
 				tickStart += System.nanoTime() - check;
+				cpuStart += cpu() - checkCpu;
 				report(helper, "réparation de " + hole[0] + " blocs");
 				measure();
 				falls.raise(level, 0, false);
@@ -374,10 +398,12 @@ public final class BridgeGameTests {
 			.thenWaitUntil(() -> whole(helper, level))
 			.thenExecute(() -> {
 				long check = System.nanoTime();
+				long checkCpu = cpu();
 				for (BlockPos p : BlockPos.betweenClosed(-34, 58, -54, 18, 84, -14)) {
 					helper.assertTrue(plan().piece(p.getX(), p.getY(), p.getZ()) < 0 || level.getBlockState(p).isAir(), "Resté en l'air : " + p.toShortString());
 				}
 				tickStart += System.nanoTime() - check;
+				cpuStart += cpu() - checkCpu;
 				report(helper, "départ du bras");
 				falls.restore(level, 0);
 			})

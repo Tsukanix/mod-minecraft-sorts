@@ -69,7 +69,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 | Forêt des arbres-mondes | [x] | [x] |
 | Nécropole gelée | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Temple des sables | [ ] décor à faire | [ ] codé et testé, décor à faire |
-| Pont des titans | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : le garde-chaîne et le geôlier |
+| Pont des titans | [x] | [ ] codé et testé, décor fait ; pas vus au labo : le garde-chaîne et le geôlier |
 | Bibliothèque infinie | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : copie, emprunt, ultimes relus, l'index |
 | Champ de bataille en ruine | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : phases 3 et 4 (souvenirs, Horizon noir) |
 
