@@ -37,6 +37,11 @@ public abstract class RaidBrain {
 	protected int rest;
 	protected int age;
 	private int stunned;
+	private int pathAt;
+	private boolean lost;
+	private static final long PATHS = 3_000_000L;
+	private static int spentAt;
+	private static long spent;
 	private final List<Later> later = new ArrayList<>();
 
 	private record Later(int when, Runnable act) {
@@ -202,9 +207,26 @@ public abstract class RaidBrain {
 		body.setYBodyRot(yaw);
 	}
 
+	/** Chercher un chemin sur une grande carte coûte jusqu'à 12 ms : tout un groupe ne le fait pas dans le même tick. */
+	private boolean budget() {
+		int now = level.getServer().getTickCount();
+		if (now != spentAt) {
+			spentAt = now;
+			spent = 0;
+		}
+		return spent < PATHS;
+	}
+
 	protected final void walk(Vec3 to, double speed) {
-		if (age % 5 == 0 || body.getNavigation().isDone()) {
-			body.getNavigation().moveTo(to.x, to.y, to.z, speed);
+		if (age >= pathAt && budget()) {
+			long start = System.nanoTime();
+			boolean found = body.getNavigation().moveTo(to.x, to.y, to.z, speed);
+			spent += System.nanoTime() - start;
+			// De loin, le chemin change peu ; sans chemin, inutile d'insister à chaque tick.
+			pathAt = age + (!found ? 15 : flat(to, body.position()) > 16 ? 16 : 5) + body.getId() % 4;
+			lost = !found;
+		} else if (!lost && age < pathAt - 2 && body.getNavigation().isDone()) {
+			pathAt = age + 2;
 		}
 		body.getLookControl().setLookAt(to.x, to.y + 1.5, to.z);
 	}
