@@ -1,4 +1,12 @@
 {
+  "music.cosmic_goal.rise": {
+    "subtitle": "subtitles.arcanum.music.cosmic_goal",
+    "sounds": [{ "name": "arcanum:music/cosmic_goal_rise", "stream": true }]
+  },
+  "music.cosmic_goal.anthem": {
+    "subtitle": "subtitles.arcanum.music.cosmic_goal",
+    "sounds": [{ "name": "arcanum:music/cosmic_goal_anthem", "stream": true }]
+  },
   "music.singularity.pull": {
     "subtitle": "subtitles.arcanum.music.singularity",
     "sounds": [{ "name": "arcanum:music/singularity_pull", "stream": true }]

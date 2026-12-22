@@ -76,6 +76,13 @@ public final class SpellMusic {
 	public static final Holder<SoundEvent> DRILL_DRIVE = register("music.titan_drill.drive");
 	public static final Holder<SoundEvent> DRILL_END = register("music.titan_drill.end");
 
+	/**
+	 * But cosmique (vague 16) : chanson et voix synthétisées par nous (tools/audio/but_cosmique.py). Montée : du relâchement à
+	 * l'impact. Hymne : part à l'impact, 150 BPM (un temps = 8 ticks), voir CosmicGoalSpell.
+	 */
+	public static final Holder<SoundEvent> GOAL_RISE = register("music.cosmic_goal.rise");
+	public static final Holder<SoundEvent> GOAL_ANTHEM = register("music.cosmic_goal.anthem");
+
 	/** Un seul lancement musical à la fois par auditeur, même avec deux foreuses simultanées. */
 	public static final class DrillScore {
 		private static final java.util.Map<ServerPlayer, DrillScore> OWNERS = new java.util.WeakHashMap<>();
@@ -166,7 +173,7 @@ public final class SpellMusic {
 
 	private static void stopAll(ServerPlayer p) {
 		DrillScore.OWNERS.remove(p);
-		for (var cue : java.util.List.of(DRILL_RISE, DRILL_DRIVE, DRILL_END)) {
+		for (var cue : java.util.List.of(DRILL_RISE, DRILL_DRIVE, DRILL_END, GOAL_RISE, GOAL_ANTHEM)) {
 			p.connection.send(new ClientboundStopSoundPacket(cue.value().location(), SoundSource.RECORDS));
 		}
 		p.connection.send(new ClientboundStopSoundPacket(STOLEN_SUN_RISE.value().location(), SoundSource.RECORDS));

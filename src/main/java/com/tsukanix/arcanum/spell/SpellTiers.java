@@ -34,7 +34,8 @@ public final class SpellTiers {
 		Map.entry("star_sigils", 3), // vague 14 : 100 étoiles à 200 blocs
 		// Tier 4 : ultime
 		Map.entry("singularity", 4), Map.entry("stolen_sun", 4), Map.entry("stolen_moon", 4), Map.entry("annihilation", 4),
-		Map.entry("spectral_colossus", 4), Map.entry("titan_drill", 4));
+		Map.entry("spectral_colossus", 4), Map.entry("titan_drill", 4),
+		Map.entry("cosmic_goal", 4));
 
 	/** Lancements d'un bâton neuf, par tier (1 à 4). */
 	private static final int[] CHARGES = { 0, 20, 14, 8, 3 };

@@ -70,7 +70,9 @@ public final class MagicCircle extends FxObject {
 		// Vague 10 : Égide (hexagones)
 		"ward",
 		// Vague 15 : Rempart de mana (octogramme, gouttes de mana)
-		"mana_bulwark");
+		"mana_bulwark",
+		// Vague 16 (tools/textures/hd/but_cosmique.ps1)
+		"cosmic_goal");
 
 	/**
 	 * Styles en haute définition (tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
@@ -86,7 +88,9 @@ public final class MagicCircle extends FxObject {
 		// vague 10 (tools/textures/hd/egide.ps1)
 		"ward",
 		// vague 15 (tools/textures/hd/rempart.ps1)
-		"mana_bulwark");
+		"mana_bulwark",
+		// Vague 16 (tools/textures/hd/but_cosmique.ps1)
+		"cosmic_goal");
 
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;

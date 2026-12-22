@@ -296,6 +296,16 @@ Statistiques : `charge(manaMin, manaMax, ticksDeCharge, chargeMin, recharge, por
   plus haut du mod. Si la géométrie coûte trop, réduire les étages du modèle `mecha_drill` avant le tunnel.
 - **Acceptation** : `titanDrillFires`, `titanDrillCeiling` (refus sous plafond bas), `titanDrillCancel` (nettoyage), `titanDrillJump` (5 / 20).
 
+#### But cosmique (`cosmic_goal`) : CHARGE
+- **Identité** : `charge(60, 60, 10, 10, 160, 120)`. But : jusqu'à 100 dans 14 blocs ; 8 ondes de 15. Prompt complet :
+  [`PROMPT-BUT-COSMIQUE.md`](PROMPT-BUT-COSMIQUE.md). On maintient : le point de chute suit le regard (cercle, couronne,
+  colonne, pointillé). Relâché : voiture-fusée, flip au tick 16, ballon en cloche (20 à 45 ticks), but, puis Nova chante
+  8 mesures. Voiture, chanteuse, chanson et textures sont à nous. Musique coupable par `cosmicGoal.music=false`.
+- **Optimisation** : démolition par `BulkEdits` (cuvette de 48 blocs, colonnes triées, une couronne par mesure, environ
+  900 colonnes chacune), 72 objets d'effet au plus, poses de Nova tous les 2 ticks. Tout se règle sur `BEAT` = 8 ticks
+  (150 BPM) : changer la chanson impose de garder ce tempo ou de changer `BEAT`.
+- **Acceptation** : `cosmicGoal` (impact, dégâts, ondes, appui du lanceur), `cosmicGoalCancel` ; labo `goal:forest`.
+
 ---
 
 ## 4. Systèmes autour des sorts

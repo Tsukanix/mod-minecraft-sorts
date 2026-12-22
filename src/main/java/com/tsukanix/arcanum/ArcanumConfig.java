@@ -55,6 +55,9 @@ public final class ArcanumConfig {
 		DEFAULTS.put("fx.clearAim", "true");
 		DEFAULTS.put("stolenSun.music", "true");
 		DEFAULTS.put("stolenSun.wasteland", "true");
+		DEFAULTS.put("cosmicGoal.damage", "40");
+		DEFAULTS.put("cosmicGoal.music", "true");
+		DEFAULTS.put("cosmicGoal.terrain", "true");
 	}
 
 	private static final Properties VALUES = new Properties();
@@ -160,6 +163,18 @@ public final class ArcanumConfig {
 
 	public static boolean stolenMoonTerrain() {
 		return flag("stolenMoon.terrain") && terrain();
+	}
+
+	public static float cosmicGoalDamage() {
+		return number("cosmicGoal.damage");
+	}
+
+	public static boolean cosmicGoalMusic() {
+		return flag("cosmicGoal.music");
+	}
+
+	public static boolean cosmicGoalTerrain() {
+		return flag("cosmicGoal.terrain") && terrain();
 	}
 
 	private static float number(String key) {

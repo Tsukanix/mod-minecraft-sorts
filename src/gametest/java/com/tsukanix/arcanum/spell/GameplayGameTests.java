@@ -107,15 +107,18 @@ public class GameplayGameTests {
 		helper.succeed();
 	}
 
+	/** Cherché à l'usage : Fabric mélange l'ordre des mods en développement, cette classe peut être chargée avant Arcanum. */
 	@SuppressWarnings("unchecked")
-	private static final net.minecraft.core.component.DataComponentType<Boolean> MATCH_ITEM =
-		(net.minecraft.core.component.DataComponentType<Boolean>) BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Arcanum.id("match_item"));
+	private static net.minecraft.core.component.DataComponentType<Boolean> matchItem() {
+		return (net.minecraft.core.component.DataComponentType<Boolean>) java.util.Objects.requireNonNull(
+			BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Arcanum.id("match_item")));
+	}
 
 	/** Emplacements occupés par l'équipement de partie : 11 bâtons + 4 pièces d'armure + 1 pile de pommes d'or = 16. */
 	private static int matchItems(ServerPlayer player) {
 		int n = 0;
 		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-			n += player.getInventory().getItem(i).has(MATCH_ITEM) ? 1 : 0;
+			n += player.getInventory().getItem(i).has(matchItem()) ? 1 : 0;
 		}
 		return n;
 	}
@@ -151,7 +154,7 @@ public class GameplayGameTests {
 		helper.runAfterDelay(fight, () -> {
 			// Équipement entamé avant la mort : un bâton choisi et vidé, un bâton perdu, pommes mangées, casque retiré.
 			ItemStack used = new ItemStack(staff("starfall"));
-			used.set(MATCH_ITEM, true);
+			used.set(matchItem(), true);
 			while (StaffCharges.consume(used)) {
 				// vider le bâton
 			}
@@ -195,9 +198,9 @@ public class GameplayGameTests {
 		ServerPlayer b = GameTestSupport.player(helper);
 		var match = Colosseum.start(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 4)), 5, 3, java.util.List.of(a, b));
 		ItemStack blank = new ItemStack(Colosseum.blank(4));
-		blank.set(MATCH_ITEM, true);
+		blank.set(matchItem(), true);
 		a.setItemInHand(InteractionHand.MAIN_HAND, blank);
-		helper.assertTrue(Colosseum.choose(a, Arcanum.id("stolen_sun")) && a.getMainHandItem().has(MATCH_ITEM),
+		helper.assertTrue(Colosseum.choose(a, Arcanum.id("stolen_sun")) && a.getMainHandItem().has(matchItem()),
 			"Le bâton choisi doit rester un bâton de partie");
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(b.connection, helper.getLevel().getServer());
 		helper.assertTrue(matchItems(b) == 0, "Le joueur qui part doit rendre ses bâtons");
