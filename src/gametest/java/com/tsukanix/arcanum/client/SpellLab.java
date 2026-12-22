@@ -528,6 +528,44 @@ final class SpellLab {
 		}
 	}
 
+	/** Les gens de Hautaccord, l'un après l'autre, puis leurs fenêtres de dialogue. */
+	static void folk() throws Exception {
+		hud(true);
+		BlastLab.say("time set noon");
+		net.minecraft.core.BlockPos home = server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			var at = p.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.blockPosition());
+			com.tsukanix.arcanum.progress.Townsfolk.settle(p.level(), at);
+			return at;
+		});
+		var who = com.tsukanix.arcanum.progress.Townsfolk.Who.values();
+		for (int i = 0; i < who.length; i++) {
+			int n = i;
+			for (int side = 0; side < 2; side++) {
+				double turn = side == 0 ? 0 : 150;
+				server(s -> {
+					ServerPlayer p = player(s);
+					var m = com.tsukanix.arcanum.progress.Townsfolk.all(p.level(), home).stream().filter(x -> x.entityTags().contains("arcanum.townsfolk." + who[n].id())).findFirst().orElseThrow();
+					Vec3 at = m.position().add(Vec3.directionFromRotation(0, m.getYRot() + (float) turn).scale(2.6));
+					Vec3 to = m.position().subtract(at);
+					p.teleportTo(p.level(), at.x, at.y, at.z, Set.of(), (float) Math.toDegrees(Math.atan2(-to.x, to.z)), 12, true);
+					return null;
+				});
+				ticks(12);
+				shot("folk_" + who[i].id() + "_" + side);
+			}
+			server(s -> {
+				player(s).openDialog(net.minecraft.core.Holder.direct(com.tsukanix.arcanum.progress.Townsfolk.dialog(player(s), who[n])));
+				return null;
+			});
+			ticks(12);
+			shot("folk_" + who[i].id() + "_dialogue");
+			client(() -> { MC.gui.setScreen(null); return null; });
+			ticks(6);
+		}
+	}
+
 	/** Regarde la créature la plus proche, à une dizaine de blocs. */
 	private static void watch(String what) throws Exception {
 		server(s -> {

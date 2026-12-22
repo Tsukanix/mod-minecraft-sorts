@@ -1,0 +1,167 @@
+"""Les peaux des gens de Hautaccord (64 × 64, format des joueurs). Lancer depuis tools/textures : python personnages.py"""
+import os
+import numpy as np
+from PIL import Image
+
+OUT = '../../src/main/resources/assets/arcanum/textures/entity/npc'
+rng = np.random.default_rng(7)
+
+def rgb(h):
+    return np.array([(h >> 16) & 255, (h >> 8) & 255, h & 255], float)
+
+class Skin:
+    def __init__(self, slim):
+        self.a = np.zeros((64, 64, 4))
+        w = 3 if slim else 4
+        # nom : (u, v, largeur, hauteur, profondeur) ; la seconde couche porte un 2
+        self.boxes = dict(head=(0, 0, 8, 8, 8), body=(16, 16, 8, 12, 4), rarm=(40, 16, w, 12, 4), larm=(32, 48, w, 12, 4), rleg=(0, 16, 4, 12, 4), lleg=(16, 48, 4, 12, 4),
+            head2=(32, 0, 8, 8, 8), body2=(16, 32, 8, 12, 4), rarm2=(40, 32, w, 12, 4), larm2=(48, 48, w, 12, 4), rleg2=(0, 32, 4, 12, 4), lleg2=(0, 48, 4, 12, 4))
+
+    def face(self, part, side):
+        u, v, w, h, d = self.boxes[part]
+        return dict(right=(u, v + d, d, h), front=(u + d, v + d, w, h), left=(u + d + w, v + d, d, h), back=(u + 2 * d + w, v + d, w, h), top=(u + d, v, w, d), bottom=(u + d + w, v, w, d))[side]
+
+    def fill(self, part, color, y0=0, y1=99, sides=('right', 'front', 'left', 'back', 'top', 'bottom'), noise=5, fold=0):
+        """Une couleur, avec un grain, le bas et les bords un peu plus sombres ; fold : des plis verticaux."""
+        for s in sides:
+            u, v, w, h = self.face(part, s)
+            for y in range(h):
+                if s in ('top', 'bottom'):
+                    if (s == 'top' and y0 > 0) or (s == 'bottom' and y1 < 99):
+                        continue
+                elif not y0 <= y < y1:
+                    continue
+                for x in range(w):
+                    k = 1.05 - .16 * y / max(1, h) - (.07 if x in (0, w - 1) else 0) - (.12 if s == 'bottom' else 0) - (fold if x % 3 == 1 else 0) - (.05 if s == 'back' else 0)
+                    self.a[v + y, u + x] = [*np.clip(rgb(color) * k + rng.normal(0, noise), 0, 255), 255]
+
+    def dot(self, part, side, x, y, color, w=1, h=1):
+        u, v, _, _ = self.face(part, side)
+        self.a[v + y:v + y + h, u + x:u + x + w] = [*rgb(color), 255]
+
+    def clear(self, part, side, x, y, w=1, h=1):
+        u, v, _, _ = self.face(part, side)
+        self.a[v + y:v + y + h, u + x:u + x + w] = 0
+
+    def look(self, skin, eye, brow, mouth, y=4):
+        self.fill('head', skin, noise=3)
+        for x in (1, 5):
+            self.dot('head', 'front', x, y, 0xF4F1EA, 2)
+        self.dot('head', 'front', 2, y, eye)
+        self.dot('head', 'front', 5, y, eye)
+        self.dot('head', 'front', 1, y - 1, brow, 2)
+        self.dot('head', 'front', 5, y - 1, brow, 2)
+        self.dot('head', 'front', 3, y + 1, dark(skin, .86), 2)
+        self.dot('head', 'front', 3, y + 2, mouth, 2)
+
+    def hair(self, color, front=2, side=5, back=8, layer='head'):
+        self.fill(layer, color, 0, 99, ('top',), 8)
+        self.fill(layer, color, 0, front, ('front',), 8)
+        self.fill(layer, color, 0, side, ('right', 'left'), 8, .1)
+        self.fill(layer, color, 0, back, ('back',), 8, .1)
+
+    def hands(self, skin):
+        for p in ('rarm', 'larm'):
+            self.fill(p, skin, 10, 99, ('right', 'front', 'left', 'back', 'bottom'), 3)
+
+    def save(self, name):
+        os.makedirs(OUT, exist_ok=True)
+        Image.fromarray(np.uint8(self.a), 'RGBA').save(f'{OUT}/{name}.png', optimize=True)
+
+def dark(h, k):
+    r = np.clip(rgb(h) * k, 0, 255).astype(int)
+    return int(r[0]) << 16 | int(r[1]) << 8 | int(r[2])
+
+def robe(s, color, trim, arms=True, long=True):
+    s.fill('body', color, fold=.06)
+    for p in ('rarm', 'larm'):
+        s.fill(p, color, fold=.05)
+        for side in ('right', 'front', 'left', 'back'):
+            s.dot(p, side, 0, 9, trim, s.face(p, side)[2])
+    for p in ('rleg', 'lleg'):
+        s.fill(p, dark(color, .9) if long else 0x3A3230, fold=.06)
+        s.fill(p, 0x2A211C, 10, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+        if long:
+            for side in ('right', 'front', 'left', 'back'):
+                s.dot(p, side, 0, 9, trim, 4)
+
+def maud():                                                     # tablier de cuir, chignon gris, clés à la ceinture
+    s = Skin(True)
+    s.look(0xC98F6B, 0x3B5D4A, 0x8A8480, 0x9A5A4A)
+    s.hair(0xB9B4AE, 2, 6, 7)
+    s.fill('head2', 0xA9A39C, 1, 5, ('back',), 6)
+    s.dot('head2', 'back', 0, 1, 0, 2, 4); s.clear('head2', 'back', 0, 1, 2, 4); s.clear('head2', 'back', 6, 1, 2, 4)
+    robe(s, 0x4A3A66, 0xC9A24A)
+    s.fill('body2', 0x7A4E2C, 2, 99, ('front',), 6)
+    s.clear('body2', 'front', 0, 2, 1, 10); s.clear('body2', 'front', 7, 2, 1, 10)
+    s.dot('body2', 'front', 1, 8, 0x3E2716, 6)
+    s.dot('body2', 'front', 5, 9, 0xE8C25A, 1, 2)
+    s.dot('body2', 'front', 2, 4, 0x5E3A1E, 2, 2)
+    for p in ('rleg2', 'lleg2'):
+        s.fill(p, 0x7A4E2C, 0, 5, ('front',), 6)
+    s.hands(0xC98F6B)
+    s.save('maud')
+
+def tibalt():                                                   # barbe rousse, bonnet, cache-oreilles, cordes de cloche
+    s = Skin(False)
+    s.look(0xE0AE8A, 0x4A6E9A, 0xB4602E, 0x8E4A3A, 3)
+    s.hair(0xB4602E, 1, 5, 6)
+    s.fill('head', 0xB4602E, 5, 99, ('front',), 8)
+    s.dot('head', 'front', 3, 5, 0x8E4A3A, 2)
+    s.fill('head', 0xB4602E, 5, 99, ('right', 'left', 'bottom'), 8)
+    s.fill('head2', 0x2F5E6E, 0, 2, ('front', 'right', 'left', 'back', 'top'), 5)
+    for side in ('right', 'left'):
+        s.dot('head2', side, 2, 2, 0xD8CDB8, 4, 3)
+        s.dot('head2', side, 3, 3, 0xB8AA92, 2, 1)
+    s.fill('body', 0xD9CDB4, fold=.06)
+    s.fill('body2', 0x6E3B2A, sides=('right', 'left', 'back'), fold=.05)
+    s.dot('body2', 'front', 0, 0, 0x6E3B2A, 2, 12); s.dot('body2', 'front', 6, 0, 0x6E3B2A, 2, 12)
+    s.dot('body', 'front', 0, 9, 0x33261C, 8); s.dot('body', 'front', 3, 9, 0xE8C25A, 2)
+    for i in range(8):
+        s.dot('body2', 'front', i, 1 + i, 0xC8A878); s.dot('body2', 'back', 7 - i, 1 + i, 0xC8A878)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0xD9CDB4, fold=.06)
+        s.fill(p, 0x5A4030, 7, 10, ('right', 'front', 'left', 'back'), 5)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x44506A, fold=.05)
+        s.fill(p, 0x33261C, 8, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+    s.hands(0xE0AE8A)
+    s.save('tibalt')
+
+def anselme():                                                  # jeune, lunettes rondes, écharpe, taches d'encre
+    s = Skin(False)
+    s.look(0x8C5E42, 0x2A1C14, 0x241812, 0x6A3E30)
+    s.hair(0x241812, 2, 4, 7)
+    s.dot('head', 'front', 0, 2, 0x241812); s.dot('head', 'front', 7, 2, 0x241812)
+    for x in (0, 3, 4, 7):
+        s.dot('head2', 'front', x, 4, 0xE8C25A)
+    for x in (1, 5):
+        s.dot('head2', 'front', x, 3, 0xE8C25A, 2); s.dot('head2', 'front', x, 5, 0xE8C25A, 2)
+    robe(s, 0x2F4A7A, 0xD8D2C0)
+    for side in ('right', 'front', 'left', 'back'):
+        w = s.face('body2', side)[2]
+        s.fill('body2', 0xA83A3A, 0, 2, (side,), 6)
+    s.dot('body2', 'front', 5, 2, 0xA83A3A, 2, 6); s.dot('body2', 'front', 5, 7, 0xE4DCC8, 2)
+    s.dot('body', 'front', 1, 7, 0xE4DCC8, 3, 3); s.dot('body', 'front', 1, 8, 0x8A8270, 3)
+    s.hands(0x8C5E42)
+    for p, x in (('rarm', 1), ('rarm', 2), ('larm', 0)):
+        s.dot(p, 'front', x, 11, 0x1C1C34)
+    s.save('anselme')
+
+def passante():                                                 # longs cheveux clairs, manteau couleur de pluie, liseré d'or
+    s = Skin(True)
+    s.look(0xE8C4AC, 0x5A8AB8, 0xBFB4A4, 0xB06A64)
+    s.hair(0xDCD2C0, 2, 8, 8)
+    s.hair(0xD0C4AE, 1, 7, 8, 'head2')
+    s.clear('head2', 'front', 2, 0, 4, 1)
+    s.fill('body2', 0xD0C4AE, 0, 7, ('back',), 7, .1)
+    robe(s, 0x7C93AC, 0xE8D08A)
+    s.dot('body', 'front', 3, 0, 0xF0EADC, 2, 12)
+    for y in range(12):
+        s.dot('body', 'front', 2, y, 0xE8D08A); s.dot('body', 'front', 5, y, 0xE8D08A)
+    s.dot('body', 'front', 2, 7, 0x4E6078, 4)
+    s.hands(0xE8C4AC)
+    s.save('passante')
+
+for f in (maud, tibalt, anselme, passante):
+    f()

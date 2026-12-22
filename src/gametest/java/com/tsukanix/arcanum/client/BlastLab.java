@@ -176,6 +176,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "room" -> SpellLab.room();
 				case "menu" -> SpellLab.menu();
 				case "armor" -> SpellLab.armor();
+				case "folk" -> SpellLab.folk();
 				case "raid" -> SpellLab.raid(p[1]);
 				case "stages" -> SpellLab.stages(p[1]);
 				case "map" -> SpellLab.map(p[1]);

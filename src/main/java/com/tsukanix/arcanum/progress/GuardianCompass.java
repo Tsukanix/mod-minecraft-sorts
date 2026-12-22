@@ -7,6 +7,8 @@ import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.raid.Raids;
 import com.tsukanix.arcanum.world.RaidSite;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -57,26 +59,44 @@ public final class GuardianCompass extends Item {
 		return InteractionResult.SUCCESS;
 	}
 
+	/** Le premier raid jamais gagné par ce joueur, dans l'ordre conseillé, ou null. */
+	static @Nullable String nextRaid(ServerPlayer p) {
+		var won = Progress.of(p).raids();
+		return Raids.ids().stream().filter(id -> !won.contains(id)).findFirst().orElse(null);
+	}
+
+	/** Le chemin à plat jusqu'à son lieu, ou null. */
+	private static @Nullable Vec3 way(ServerLevel level, ServerPlayer p) {
+		String next = nextRaid(p);
+		BlockPos at = next == null ? null : RaidSite.nearest(level, next, p.blockPosition());
+		return at == null ? null : new Vec3(at.getX() + 0.5 - p.getX(), 0, at.getZ() + 0.5 - p.getZ());
+	}
+
+	/** Où est le prochain gardien, en une phrase (boussole, et Tibalt). */
+	static Component next(ServerLevel level, ServerPlayer p) {
+		String next = nextRaid(p);
+		if (next == null) {
+			return Component.translatable("message.arcanum.compass.done").withStyle(ChatFormatting.GOLD);
+		}
+		Vec3 way = way(level, p);
+		if (way == null) {
+			return Component.translatable("message.arcanum.compass.none", Component.translatable("raid.arcanum.name." + next)).withStyle(ChatFormatting.GRAY);
+		}
+		int wind = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-way.x, way.z)) / 45), 8);
+		return Component.translatable("message.arcanum.compass.found", Component.translatable("raid.arcanum.name." + next).withStyle(ChatFormatting.GOLD),
+			Component.translatable("raid.arcanum.place." + next), (int) (Math.round(way.length() / 10) * 10), Component.translatable("message.arcanum.wind." + WINDS[wind]));
+	}
+
 	private static void point(ServerLevel level, ServerPlayer p) {
 		if (level.dimension() != Level.OVERWORLD) {
 			p.sendSystemMessage(Component.translatable("message.arcanum.compass.lost").withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
-		var won = Progress.of(p).raids();
-		String next = Raids.ids().stream().filter(id -> !won.contains(id)).findFirst().orElse(null);
-		if (next == null) {
-			p.sendSystemMessage(Component.translatable("message.arcanum.compass.done").withStyle(ChatFormatting.GOLD));
+		p.sendSystemMessage(next(level, p));
+		Vec3 way = way(level, p);
+		if (way == null) {
 			return;
 		}
-		BlockPos at = RaidSite.nearest(level, next, p.blockPosition());
-		if (at == null) {
-			p.sendSystemMessage(Component.translatable("message.arcanum.compass.none", Component.translatable("raid.arcanum.name." + next)).withStyle(ChatFormatting.GRAY));
-			return;
-		}
-		Vec3 way = new Vec3(at.getX() + 0.5 - p.getX(), 0, at.getZ() + 0.5 - p.getZ());
-		int wind = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-way.x, way.z)) / 45), 8);
-		p.sendSystemMessage(Component.translatable("message.arcanum.compass.found", Component.translatable("raid.arcanum.name." + next).withStyle(ChatFormatting.GOLD),
-			Component.translatable("raid.arcanum.place." + next), (int) (Math.round(way.length() / 10) * 10), Component.translatable("message.arcanum.wind." + WINDS[wind])));
 		Vec3 dir = way.normalize();
 		for (int i = 2; i < 26; i++) {
 			Vec3 q = p.getEyePosition().add(dir.scale(i * 0.7));

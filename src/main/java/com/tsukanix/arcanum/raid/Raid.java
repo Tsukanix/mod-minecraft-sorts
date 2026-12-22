@@ -543,7 +543,11 @@ public final class Raid {
 			if (pause-- == 0) {
 				restore();
 				stage.ticks = 0;
-				title(Component.translatable("message.arcanum.raid.stage", index + 1, stages.size()), stage.title()); // un nom de boss est trop long en grand
+				boolean brief = stage.title().getString().length() <= 34; // au-delà, le jeu coupe les deux bouts : la consigne passe alors dans le journal
+				title(Component.translatable("message.arcanum.raid.stage", index + 1, stages.size()), brief ? stage.title() : Component.empty());
+				if (!brief) {
+					tell(stage.title().copy().withStyle(ChatFormatting.YELLOW));
+				}
 				stage.start();
 			}
 		} else {
