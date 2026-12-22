@@ -272,5 +272,14 @@
   "message.arcanum.pvp.kill_late": "Élimination pour %s : %s n'a pas survécu à %s (%s élimination(s))",
   "command.arcanum.pvp.cannot_choose": "Le choix des sorts se fait seulement dans la loge d'attente",
   "command.arcanum.pvp.no_match": "Pas de partie en ce moment",
+  "spell.arcanum.sunpiercer": "Perce-soleil",
+  "spell.arcanum.sunpiercer.desc": "Maintenez le clic droit pour viser dans la lunette, clic gauche pour tirer. Trois tirs, un par clic. Chacun est un rayon instantané de 200 blocs : il traverse tous ceux qui sont sur la ligne et creuse un tunnel de 2 x 2 dans les blocs. Relâcher sans tirer ne coûte rien.",
+  "spell.arcanum.sunpiercer.damage": "40 par tir, 3 tirs",
+  "spell.arcanum.sunpiercer.defense": "aucune",
+  "spell.arcanum.sunpiercer.duration": "visée sans limite ; 0,4 s entre les tirs",
+  "item.arcanum.sunpiercer_staff": "Bâton : Perce-soleil",
+  "subtitles.arcanum.sunpiercer.shot": "Perce-soleil tire",
+  "subtitles.arcanum.sunpiercer.scope": "Une lunette s'ouvre",
+  "subtitles.arcanum.sunpiercer.reload": "Tir suivant prêt",
   "message.arcanum.drill_clearance": "Pas de trajectoire de repli sûre. Mana remboursée."
 }

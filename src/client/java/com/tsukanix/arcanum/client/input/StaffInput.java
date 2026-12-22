@@ -81,7 +81,7 @@ public final class StaffInput {
 			}
 		}
 		attackWasDown = attackDown;
-		if (sustain) {
+		if (sustain || com.tsukanix.arcanum.client.scope.Scope.active()) {
 			// Le sort a la main sur le clic gauche : pas de frappe ni de minage continus pendant qu'il est maintenu.
 			mc.options.keyAttack.setDown(false);
 		}

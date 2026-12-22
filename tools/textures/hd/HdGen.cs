@@ -1381,6 +1381,17 @@ public static class Hd {
 				M bolt = Mk(d - 0.025, 0xFFFDE0, 1);
 				return Over(bolt, spear);
 			}
+			case "sunpiercer": { // Perce-soleil : viseur d'or, et le rayon blanc-orange-rouge qui le traverse
+				double rr = Len(x, y), a = Math.Atan2(y, x);
+				M ring = Mk(Math.Abs(rr - 0.62) - 0.045, Ramp(Cl(0.5 + Math.Cos(a + 2.3) * 0.45), 0x7A4A18, 0xE0A040, 0xFFF0B8), 0.6);
+				double cross = Math.Min(Math.Max(Math.Abs(x) - 0.018, Math.Max(0.2 - Math.Abs(y), Math.Abs(y) - 0.84)), Math.Max(Math.Abs(y) - 0.018, Math.Max(0.2 - Math.Abs(x), Math.Abs(x) - 0.84)));
+				M hair = Mk(cross, 0xFFC27A, 0.7);
+				double along = (x - y) * 0.7071, off = Math.Abs(x + y) * 0.7071;
+				double w = 0.13 * SS(-1.02, -0.5, along) * SS(1.12, 0.75, along);
+				M beam = Mk(w < 0.004 ? 9 : off - w, Ramp(Cl(1 - off / Math.Max(0.02, w)), 0xC81408, 0xFF6A1E, 0xFFB45A, 0xFFFFFF, 0xFFFFFF), 1);
+				M flare = Mk(rr - 0.1, 0xFFFFFF, 1);
+				return Over(Over(Over(ring, hair), beam), flare);
+			}
 			case "apogee": {
 				M sun = Sun(x, y, 0, 0.42, 0.34, true);
 				M g = sun;

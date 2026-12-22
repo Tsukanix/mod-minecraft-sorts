@@ -33,6 +33,8 @@ public final class ArcanumNetwork {
 		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BlastPayload.TYPE, BlastPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ScopePayload.TYPE, ScopePayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SunbeamPayload.TYPE, SunbeamPayload.CODEC);
 		com.tsukanix.arcanum.fx.BlastCloud.init(); // champignon du Soleil volé (dessiné par le client)
 		PayloadTypeRegistry.clientboundPlay().register(SpellControlsPayload.TYPE, SpellControlsPayload.CODEC);
 
@@ -75,6 +77,15 @@ public final class ArcanumNetwork {
 						int cooldown = StaffCharges.cooldownFor(dedicated);
 						if (cooldown > 0) {
 							player.getCooldowns().addCooldown(stack, cooldown);
+						}
+						if (dedicated.refundsUnused()) {
+							// Rien tiré : le lancement et la recharge sont rendus.
+							SpellCaster.ifUnused(player, () -> {
+								if (!StaffCharges.unlimited(stack)) {
+									stack.set(StaffCharges.LEFT, Math.min(StaffCharges.max(stack), StaffCharges.left(stack) + 1));
+								}
+								player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(stack));
+							});
 						}
 					}
 				}

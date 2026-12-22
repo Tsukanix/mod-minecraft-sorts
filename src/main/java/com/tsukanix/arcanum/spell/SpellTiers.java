@@ -32,6 +32,7 @@ public final class SpellTiers {
 		Map.entry("blade_dome", 3), Map.entry("rift", 3), Map.entry("stasis", 3), Map.entry("cyclone", 3),
 		Map.entry("void_maw", 3), Map.entry("golden_stream", 3), Map.entry("thunder_dragon", 3),
 		Map.entry("star_sigils", 3), // vague 14 : 100 étoiles à 200 blocs
+		Map.entry("sunpiercer", 3),
 		// Tier 4 : ultime
 		Map.entry("singularity", 4), Map.entry("stolen_sun", 4), Map.entry("stolen_moon", 4), Map.entry("annihilation", 4),
 		Map.entry("spectral_colossus", 4), Map.entry("titan_drill", 4));

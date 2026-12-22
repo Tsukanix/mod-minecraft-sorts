@@ -76,6 +76,11 @@ public abstract class Spell {
 	public void onRelease(SpellContext ctx) {
 	}
 
+	/** Terminé sans que rien ne soit payé ni tiré (ex. Perce-soleil relâché sans tir) : le bâton récupère son lancement. */
+	public boolean refundsUnused() {
+		return false;
+	}
+
 	/** Rafale commencée que ce joueur peut encore continuer (ex. Tir écarlate) : au Colisée, la recharge attend sa fin. */
 	public boolean canContinue(ServerPlayer caster) {
 		return false;

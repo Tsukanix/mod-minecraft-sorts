@@ -37,7 +37,8 @@ $batons = @(
 	@('titan_drill', 'drill', 'metal', 0x3CFF7A, 0, 1.0),
 	@('stolen_moon', 'crescent', 'metal', 0x9CC8FF, 0, 1.1),
 	@('ward', 'hex', 'metal', 0x5CE6F0, 0, 1.0),
-	@('mana_bulwark', 'orb', 'pale', 0x7AA8FF, 0x2F6BFF, 1.0)
+	@('mana_bulwark', 'orb', 'pale', 0x7AA8FF, 0x2F6BFF, 1.0),
+	@('sunpiercer', 'drill', 'gold', 0xFF5A14, 0, 1.05)
 )
 foreach ($b in $batons) { [Hd]::Staff($b[1], $b[2], $b[3], $b[4], $false, $b[5], 64).Save("$T\staff\$($b[0]).png") }
 # Bâton maître : bois torsadé, cristal violet tenu par des griffes d'or

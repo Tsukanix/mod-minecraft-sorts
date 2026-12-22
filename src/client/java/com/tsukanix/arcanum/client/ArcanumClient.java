@@ -13,6 +13,8 @@ public class ArcanumClient implements ClientModInitializer {
 		com.tsukanix.arcanum.client.screen.BlankStaffScreen.register(); // vague 13
 		ManaHud.init();
 		com.tsukanix.arcanum.client.pvp.PvpClient.init(); // Colisée
+		com.tsukanix.arcanum.client.scope.Scope.init(); // Perce-soleil
+		com.tsukanix.arcanum.client.scope.SunbeamRenderer.init();
 		com.tsukanix.arcanum.client.particle.ArcanumParticle.init();
 		com.tsukanix.arcanum.client.fx.ScreenFxClient.init();
 		com.tsukanix.arcanum.client.fx.blast.BlastRenderer.init(); // champignon du Soleil volé

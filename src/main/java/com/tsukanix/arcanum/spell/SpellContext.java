@@ -30,6 +30,8 @@ public final class SpellContext {
 	boolean cancelled;
 	/** Payé, donc vraiment lancé. */
 	boolean fired;
+	/** À faire si le sort finit sans avoir été payé. */
+	Runnable unused;
 	/** Vague 8b : clic gauche, clic droit et Q vont au sort tant qu'il dure (voir {@link #useControls()}). */
 	boolean controls;
 	/** Clic droit maintenu après le lancement (sort à contrôles). */

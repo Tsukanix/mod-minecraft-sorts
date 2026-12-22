@@ -162,6 +162,14 @@ public final class SpellCaster {
 		return true;
 	}
 
+	/** Si le sort en cours de ce joueur finit sans avoir été payé, faire ceci (rendre le lancement du bâton). */
+	public static void ifUnused(ServerPlayer player, Runnable refund) {
+		SpellContext ctx = ACTIVE.get(player.getUUID());
+		if (ctx != null) {
+			ctx.unused = refund;
+		}
+	}
+
 	/** Relâchement. {@code cancel} = changement d'objet en main. */
 	public static void release(ServerPlayer player, boolean cancel) {
 		SpellContext ctx = ACTIVE.get(player.getUUID());
@@ -401,6 +409,9 @@ public final class SpellCaster {
 			int cd = ctx.spell().stats().cooldownTicks();
 			if (cooldownsEnabled && cd > 0 && reason != EndReason.CANCELLED) {
 				setCooldown(player, ctx.spell().id(), cd);
+			}
+			if (!ctx.fired && ctx.unused != null) {
+				ctx.unused.run();
 			}
 			if (ctx.fired && !ctx.cancelled) {
 				com.tsukanix.arcanum.arena.Colosseum.castEnded(player, ctx.spell(), ctx.level(), ctx.spell().canContinue(player));

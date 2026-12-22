@@ -69,5 +69,17 @@
         "stream": true
       }
     ]
+  },
+  "sunpiercer.shot": {
+    "subtitle": "subtitles.arcanum.sunpiercer.shot",
+    "sounds": ["arcanum:sunpiercer/shot1", "arcanum:sunpiercer/shot2", "arcanum:sunpiercer/shot3"]
+  },
+  "sunpiercer.scope": {
+    "subtitle": "subtitles.arcanum.sunpiercer.scope",
+    "sounds": ["arcanum:sunpiercer/scope"]
+  },
+  "sunpiercer.reload": {
+    "subtitle": "subtitles.arcanum.sunpiercer.reload",
+    "sounds": ["arcanum:sunpiercer/reload"]
   }
 }

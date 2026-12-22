@@ -42,7 +42,8 @@ public final class SpellColors {
 		Map.entry("stolen_moon", 0x9CC8FF),
 		// Vague 10
 		Map.entry("ward", 0x5CE6F0),
-		Map.entry("mana_bulwark", 0x7AA8FF));
+		Map.entry("mana_bulwark", 0x7AA8FF),
+		Map.entry("sunpiercer", 0xFF6A1E));
 
 	private SpellColors() {
 	}

@@ -41,7 +41,9 @@ public class SpellSmokeGameTests {
 		// Vague 10 (équipe T)
 		"ward",
 		// Vague 14 (équipe T)
-		"mana_bulwark");
+		"mana_bulwark",
+		// Perce-soleil (équipe J)
+		"sunpiercer");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -429,6 +431,12 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = 200)
 	public void manaBulwark(GameTestHelper helper) {
 		run(helper, "mana_bulwark", -1, 30);
+	}
+
+	/** Vers le ciel : le rayon fait 200 blocs et ne doit pas traverser les tests voisins. */
+	@GameTest(maxTicks = MAX)
+	public void sunpiercer(GameTestHelper helper) {
+		run(helper, "sunpiercer", 50, -80);
 	}
 
 	@GameTest(maxTicks = MAX)

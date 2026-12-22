@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.tsukanix.arcanum.client.fx.ScreenFxClient;
 
@@ -21,6 +22,12 @@ public abstract class CameraMixin {
 
 	@Shadow
 	public abstract float xRot();
+
+	/** Zoom de la lunette de Perce-soleil. */
+	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
+	private void arcanum$scope(float partialTicks, CallbackInfoReturnable<Float> cir) {
+		cir.setReturnValue(com.tsukanix.arcanum.client.scope.Scope.fov(cir.getReturnValueF()));
+	}
 
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void arcanum$shake(float partialTicks, CallbackInfo ci) {

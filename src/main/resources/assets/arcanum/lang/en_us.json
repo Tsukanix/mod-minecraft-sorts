@@ -272,5 +272,14 @@
   "message.arcanum.pvp.kill_late": "%s gets the kill: %s did not survive %s (%s kill(s))",
   "command.arcanum.pvp.cannot_choose": "You can only choose spells in the waiting area",
   "command.arcanum.pvp.no_match": "No match right now",
+  "spell.arcanum.sunpiercer": "Sunpiercer",
+  "spell.arcanum.sunpiercer.desc": "Hold right click to look through the scope, left click to fire. Three shots, one per click. Each is an instant ray 200 blocks long: it goes through everyone on the line and cuts a 2x2 tunnel through blocks. If you let go without firing, it costs nothing.",
+  "spell.arcanum.sunpiercer.damage": "40 per shot, 3 shots",
+  "spell.arcanum.sunpiercer.defense": "none",
+  "spell.arcanum.sunpiercer.duration": "aim as long as you like; 0.4 s between shots",
+  "item.arcanum.sunpiercer_staff": "Sunpiercer Staff",
+  "subtitles.arcanum.sunpiercer.shot": "Sunpiercer fires",
+  "subtitles.arcanum.sunpiercer.scope": "Scope opens",
+  "subtitles.arcanum.sunpiercer.reload": "Next shot ready",
   "message.arcanum.drill_clearance": "No safe escape route. Mana refunded."
 }

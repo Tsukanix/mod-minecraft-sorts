@@ -78,6 +78,9 @@ public final class Spells {
 	// Vague 14 : Rempart de mana (tier 1, défense qui coûte de la mana en continu)
 	public static final Spell MANA_BULWARK = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell());
 
+	// Perce-soleil : fusil de précision à rayons (tier 3), idée de Tommy-Jean
+	public static final Spell SUNPIERCER = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SunpiercerSpell());
+
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
 
