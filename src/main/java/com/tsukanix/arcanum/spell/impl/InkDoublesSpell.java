@@ -174,7 +174,6 @@ public class InkDoublesSpell extends Spell {
 		for (Double d : s.doubles) {
 			if (d.body.isAlive()) {
 				any = true;
-				d.body.tend();
 				think(ctx, s, d, t);
 				if (t % 3 == 0) { // des gouttes tombent : c'est ce qui les trahit
 					Vec3 at = d.body.position();
@@ -235,16 +234,7 @@ public class InkDoublesSpell extends Spell {
 			eyes = c.add(0, 1.5, 0);
 		}
 		Vec3 way = goal.subtract(me).multiply(1, 0, 1);
-		Vec3 v = d.body.getDeltaMovement();
-		double y = v.y;
-		if (way.length() > 0.2) {
-			way = way.normalize().scale(Math.min(RUN, way.length()));
-			if (d.body.horizontalCollision && d.body.onGround()) {
-				y = 0.42;
-			}
-		}
-		d.body.setDeltaMovement(way.x, y, way.z);
-		d.body.needsSync = true;
+		d.body.step(way.length() > 0.2 ? way.normalize().scale(Math.min(RUN, way.length())) : Vec3.ZERO);
 		Vec3 look = eyes.subtract(d.body.getEyePosition());
 		float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
 		d.body.setYRot(yaw);

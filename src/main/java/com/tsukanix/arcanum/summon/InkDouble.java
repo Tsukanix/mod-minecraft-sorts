@@ -13,11 +13,13 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Double d'encre : la copie d'un joueur (même apparence, même tenue, même nom), que son sort fait courir. Pour les clients, c'est
@@ -28,6 +30,7 @@ public class InkDouble extends Mannequin {
 	private Runnable broken = () -> { };
 	private boolean over;
 	private int tended;
+	private double rise;
 
 	public InkDouble(SpellContext spell, float health) {
 		super(EntityTypes.MANNEQUIN, spell.level());
@@ -50,6 +53,7 @@ public class InkDouble extends Mannequin {
 		getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.1);
 		setHealth(health);
 		setSilent(true);
+		setNoGravity(true); // step() s'en charge
 	}
 
 	/** Appelé quand un adversaire le détruit. */
@@ -62,9 +66,11 @@ public class InkDouble extends Mannequin {
 		return p != spell.caster() && p.canHarmPlayer(spell.caster());
 	}
 
-	/** Le sort s'occupe encore de lui. */
-	public void tend() {
+	/** Un pas de {@code way} (horizontal) : il monte les marches, saute par-dessus un mur bas et retombe. Le sort s'occupe de lui. */
+	public void step(Vec3 way) {
 		tended = tickCount;
+		rise = onGround() ? horizontalCollision && way.lengthSqr() > 0.01 ? 0.42 : -0.08 : Math.max(-1.5, rise - 0.08);
+		move(MoverType.SELF, new Vec3(way.x, rise, way.z));
 	}
 
 	public void vanish() {
