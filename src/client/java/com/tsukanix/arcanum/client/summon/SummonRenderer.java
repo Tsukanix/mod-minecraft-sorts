@@ -32,8 +32,16 @@ public class SummonRenderer extends LivingEntityRenderer<Summon, SummonRenderSta
 		});
 	}
 
+	/** Le registre refuse deux fois le même objet : chaque créature a donc sa propre fabrique (elle retient {@code type}). */
+	private static void unseen(net.minecraft.world.entity.EntityType<Summon> type) {
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, c -> {
+			java.util.Objects.requireNonNull(type);
+			return new net.minecraft.client.renderer.entity.NoopRenderer<>(c);
+		});
+	}
+
 	public static void init() {
-		Summon.UNSEEN.forEach(type -> EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, net.minecraft.client.renderer.entity.NoopRenderer::new));
+		Summon.UNSEEN.forEach(SummonRenderer::unseen);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Summon.SOLDIER,
 			c -> new SummonRenderer(c, SummonModel.load("stone_soldier", true, RenderTypes::entityCutout), 0.6F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Summon.WHALE, c -> new SummonRenderer(c, SummonModel.load("sky_whale", false, RenderTypes::entityTranslucent), 0) {

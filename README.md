@@ -6,7 +6,7 @@
 > mode and an optional "Medieval Realm" world with one huge city. Mechanics are inspired by the web game *Small Magic*;
 > names, visuals and sounds are our own. Quick start: Java 25, clone, `./gradlew runClient`.
 
-Arcanum ajoute **48 sorts** qu'on **charge en maintenant**, qu'on **lance en relâchant**, qu'on **canalise** ou qu'on
+Arcanum ajoute **60 sorts** qu'on **charge en maintenant**, qu'on **lance en relâchant**, qu'on **canalise** ou qu'on
 **dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
 Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
@@ -34,8 +34,8 @@ automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT
 | Tier | Sorts |
 |---|---|
 | **1 : de base** (illimité) | Braise, Frimas, Bourrasque, Floraison, Tir écarlate, Apogée, Piqué, Rempart de mana, Grappin runique, Éventail d'acier, Fouet d'eau, Croissant de vent, Rune-piège, Rémanence, Paume-miroir, Fil de vie |
-| **2 : avancé** (14) | Chute d'étoile, Lance-tonnerre, Veilleurs, Amas, Orbe abyssal, Égide, Mur levé, Mines de givre |
-| **3 : majeur** (8) | Dôme des lames, Faille, Stase, Cyclone, Gueule du vide, La piss à Mick, Dragon-Tonnerre, Sceaux stellaires, Mascaret |
+| **2 : avancé** (14) | Chute d'étoile, Lance-tonnerre, Veilleurs, Amas, Orbe abyssal, Égide, Mur levé, Mines de givre, Moulin à runes, Doubles d'encre, Pluie claire, Deux-Portes |
+| **3 : majeur** (8) | Dôme des lames, Faille, Stase, Cyclone, Gueule du vide, La piss à Mick, Dragon-Tonnerre, Sceaux stellaires, Mascaret, Chaînes du silence, Obus-faucon, Essaim de cuivre, Heure lente, Parure d'orage, Route des vents, Cloche du serment, Bosquet-cœur |
 | **4 : ultime** (3) | Singularité, Soleil volé, Lune volée, Annihilation, Colosse spectral, Foreuse titan, But cosmique, Orgue des tempêtes, Cohorte de pierre, Aube première, Baleine céleste, Colonne du zénith, Tranche-horizon, Domaine du verdict |
 
 Chaque bâton affiche dans son info-bulle : description, dégâts, défense, durée, recharge, lancements restants et

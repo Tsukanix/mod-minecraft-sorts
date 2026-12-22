@@ -7,7 +7,7 @@
 
 ## Point de reprise
 
-**Étape en cours :** la boucle (étape 3). Raids faits : les 11 sont codés et testés. Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `SkyIslesPlan` (avec le dos du Léviathan), `NecropolisPlan`, `SandTemplePlan`, `BridgePlan`, `LibraryPlan`, `BattlefieldPlan`. Deux agents y travaillent : `equipe-t/decor-iles` et `equipe-t/decor-necropole` (à fusionner), puis Temple, Pont, Bibliothèque, Champ de bataille. Les trois derniers ultimes sont faits. Le lot 4 (tier 2 : `rune_mill`, `ink_doubles`, `clear_rain`, `twin_gates`) est codé et testé ; restent à le filmer en entier, le documenter, puis les 8 sorts de tier 3.
+**Étape en cours :** la boucle (étape 3). Raids faits : les 11 sont codés et testés. Les 60 sorts existent. Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `SandTemplePlan` et `BridgePlan` (deux agents dessus : `equipe-t/decor-temple`, `equipe-t/decor-pont`, à fusionner), puis `LibraryPlan` et `BattlefieldPlan`. Ensuite : filmer les moments de raid jamais vus, mesurer les raids à 8, musiques de tier 4, recettes, village.
 **Ensuite :** voir la première case vide ci-dessous.
 
 **Usage (règle de Tsukanix du 2026-12-22, remplace les 90 % de la section 7)** : continuer jusqu'à 99 % de la limite de 5 h, par étapes courtes poussées dès qu'elles sont vertes, puis pause jusqu'à la remise à zéro. Arrêt à 95 % de la limite de la semaine : inchangé. Jamais d'usage payant.
@@ -54,8 +54,8 @@
 ### Les 30 nouveaux sorts
 Fiches : `docs/FICHES-SORTS.md`.
 - [x] Tier 1 (8) : 8 / 8
-- [ ] Tier 2 (6) : 2 / 6 (Mur levé, Mines de givre)
-- [ ] Tier 3 (9) : 1 / 9 (Mascaret)
+- [x] Tier 2 (6) : Mur levé, Mines de givre, Moulin à runes, Doubles d'encre, Pluie claire, Deux-Portes
+- [x] Tier 3 (9) : Mascaret, Chaînes du silence, Obus-faucon, Essaim de cuivre, Heure lente, Parure d'orage, Route des vents, Cloche du serment, Bosquet-cœur
 - [x] Tier 4 (7) : Orgue des tempêtes, Cohorte de pierre, Aube première, Baleine céleste, Colonne du zénith, Tranche-horizon, Domaine du verdict
 
 ### Les cartes et leurs raids
@@ -63,11 +63,11 @@ Fiches : `docs/FICHES-SORTS.md`.
 |---|---|---|
 | Colisée | déjà là | [x] |
 | Citadelle assiégée | [x] | [x] |
-| Îles célestes brisées | [ ] décor à faire | [ ] codé et testé, décor à faire |
+| Îles célestes brisées | [x] | [x] |
 | Forge du volcan | [x] | [x] |
 | Cathédrale engloutie | [x] | [x] |
 | Forêt des arbres-mondes | [x] | [x] |
-| Nécropole gelée | [ ] décor à faire | [ ] codé et testé, décor à faire |
+| Nécropole gelée | [x] | [x] |
 | Temple des sables | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Pont des titans | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : le garde-chaîne et le geôlier |
 | Bibliothèque infinie | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : copie, emprunt, ultimes relus, l'index |
