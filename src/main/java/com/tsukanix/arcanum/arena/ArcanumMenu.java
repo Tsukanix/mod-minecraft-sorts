@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.arena;
 
-import java.util.List;
+import com.tsukanix.arcanum.raid.RaidOptions;
+import com.tsukanix.arcanum.raid.Raids;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -22,7 +23,7 @@ public final class ArcanumMenu {
 
 	static MenuPayload state(ServerPlayer p) {
 		boolean host = PvpCommands.HOST.test(p.createCommandSourceStack());
-		return new MenuPayload(host, Colosseum.busy(), Colosseum.fights(p), ArenaMaps.pvp().stream().map(m -> m.id).toList(), List.of());
+		return new MenuPayload(host, Colosseum.busy(), Colosseum.fights(p), ArenaMaps.pvp().stream().map(m -> m.id).toList(), Raids.ids(), Raids.busy(), Raids.of(p) != null);
 	}
 
 	static void act(ServerPlayer p, MenuActionPayload a) {
@@ -30,6 +31,11 @@ public final class ArcanumMenu {
 			case MenuActionPayload.PVP_STOP -> "arcanum pvp stop";
 			case MenuActionPayload.PVP_JOIN -> "arcanum pvp join";
 			case MenuActionPayload.PVP_LEAVE -> "arcanum pvp leave";
+			case MenuActionPayload.RAID_STOP -> "arcanum raid stop";
+			case MenuActionPayload.RAID_JOIN -> "arcanum raid join";
+			case MenuActionPayload.RAID_LEAVE -> "arcanum raid leave";
+			case MenuActionPayload.RAID_START -> Raids.def(a.map()) == null ? null
+				: "arcanum raid start " + a.map() + " " + RaidOptions.Variant.byId(a.variant()).id() + " " + RaidOptions.Difficulty.values()[Math.clamp(a.goal(), 0, 2)].id();
 			case MenuActionPayload.TRAINING -> "arcanum training";
 			default -> null;
 		};

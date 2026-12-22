@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Le grand Colisée ({@code /arcanum pvp}) : plan, partie, réparation, barrière, ciel, et surtout : tout est rendu. */
 public class ArenaGameTests {
-	static ServerPlayer player(GameTestHelper helper) {
+	public static ServerPlayer player(GameTestHelper helper) {
 		ServerPlayer p = helper.makeMockServerPlayerInLevel();
 		p.getAbilities().instabuild = false;
 		p.snapTo(helper.absoluteVec(new Vec3(4.5, 1, 4.5)));
@@ -85,7 +85,7 @@ public class ArenaGameTests {
 	}
 
 	/** Le serveur de test enchaîne les ticks sans attendre : on laisse aux tronçons le temps réel de se construire. */
-	static void built(GameTestHelper helper, java.util.function.BooleanSupplier ready) {
+	public static void built(GameTestHelper helper, java.util.function.BooleanSupplier ready) {
 		if (!ready.getAsBoolean()) {
 			java.util.concurrent.locks.LockSupport.parkNanos(10_000_000L);
 			helper.fail("Construction en cours");

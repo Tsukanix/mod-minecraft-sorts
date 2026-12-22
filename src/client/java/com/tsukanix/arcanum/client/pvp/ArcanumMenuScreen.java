@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.tsukanix.arcanum.arena.MenuActionPayload;
 import com.tsukanix.arcanum.arena.MenuPayload;
 import com.tsukanix.arcanum.arena.PvpMode;
+import com.tsukanix.arcanum.raid.RaidOptions;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -32,6 +33,9 @@ public final class ArcanumMenuScreen extends Screen {
 	private static int goal = PvpMode.SOLO.goal;
 	private static int lives = PvpMode.SOLO.lives;
 	private static boolean friendlyFire;
+	private static String raid = "colosseum";
+	private static RaidOptions.Variant variant = RaidOptions.Variant.FULL;
+	private static RaidOptions.Difficulty difficulty = RaidOptions.Difficulty.NORMAL;
 
 	private final MenuPayload state;
 	private Page page = Page.HOME;
@@ -114,18 +118,42 @@ public final class ArcanumMenuScreen extends Screen {
 		if (mode.teams) {
 			cycle(4, "friendly_fire", CycleButton.onOffBuilder(friendlyFire), on -> friendlyFire = on);
 		}
-		int x = (width - W) / 2;
-		int y = top + 20 + 5 * 22 + 6;
-		addRenderableWidget(Button.builder(Component.translatable("gui.back"), b -> go(Page.HOME)).pos(x, y).size(W / 2 - 3, 20).build());
-		Button start = addRenderableWidget(Button.builder(Component.translatable("screen.arcanum.menu.start"), b -> {
-			send(new MenuActionPayload(MenuActionPayload.PVP_START, mode.id(), map, mode == PvpMode.LAST ? 0 : goal, lives, friendlyFire));
-			onClose();
-		}).pos(x + W / 2 + 3, y).size(W / 2 - 3, 20).build());
-		start.active = state.host() && !state.maps().isEmpty();
+		startRow(() -> send(new MenuActionPayload(MenuActionPayload.PVP_START, mode.id(), map, mode == PvpMode.LAST ? 0 : goal, lives, friendlyFire))).active
+			= state.host() && !state.maps().isEmpty();
 	}
 
 	private void raid() {
-		row(4, Component.translatable("gui.back"), () -> go(Page.HOME));
+		if (state.raidRunning()) {
+			row(1, Component.translatable(state.raidInside() ? "screen.arcanum.menu.raid_leave" : "screen.arcanum.menu.raid_join"),
+				() -> send(MenuActionPayload.of(state.raidInside() ? MenuActionPayload.RAID_LEAVE : MenuActionPayload.RAID_JOIN)));
+			row(2, Component.translatable("screen.arcanum.menu.raid_stop"), () -> send(MenuActionPayload.of(MenuActionPayload.RAID_STOP))).active = state.host();
+			row(4, Component.translatable("gui.back"), () -> go(Page.HOME));
+			return;
+		}
+		if (state.raids().isEmpty()) {
+			row(4, Component.translatable("gui.back"), () -> go(Page.HOME));
+			return;
+		}
+		if (!state.raids().contains(raid)) {
+			raid = state.raids().getFirst();
+		}
+		cycle(0, "raid_name", CycleButton.<String>builder(r -> Component.translatable("raid.arcanum.name." + r), raid).withValues(state.raids()), r -> raid = r);
+		cycle(1, "variant", CycleButton.<RaidOptions.Variant>builder(v -> Component.translatable("raid.arcanum.variant." + v.id()), variant)
+			.withValues(RaidOptions.Variant.values()), v -> variant = v);
+		cycle(2, "difficulty", CycleButton.<RaidOptions.Difficulty>builder(d -> Component.translatable("raid.arcanum.difficulty." + d.id()), difficulty)
+			.withValues(RaidOptions.Difficulty.values()), d -> difficulty = d);
+		startRow(() -> send(new MenuActionPayload(MenuActionPayload.RAID_START, variant.id(), raid, difficulty.ordinal(), 0, false))).active = state.host();
+	}
+
+	/** Dernière ligne d'une page de réglages : retour, et lancer. */
+	private Button startRow(Runnable run) {
+		int x = (width - W) / 2;
+		int y = top + 20 + 5 * 22 + 6;
+		addRenderableWidget(Button.builder(Component.translatable("gui.back"), b -> go(Page.HOME)).pos(x, y).size(W / 2 - 3, 20).build());
+		return addRenderableWidget(Button.builder(Component.translatable("screen.arcanum.menu.start"), b -> {
+			run.run();
+			onClose();
+		}).pos(x + W / 2 + 3, y).size(W / 2 - 3, 20).build());
 	}
 
 	private static List<Integer> numbers(int[] values) {
@@ -163,11 +191,15 @@ public final class ArcanumMenuScreen extends Screen {
 		super.extractRenderState(g);
 		Component head = page == Page.HOME ? title : Component.translatable(page == Page.PVP ? "screen.arcanum.menu.pvp" : "screen.arcanum.menu.raid");
 		g.centeredText(font, head, width / 2, top - 10, 0xFFFFD27A);
-		String note = page == Page.HOME ? "screen.arcanum.menu.choose" : page == Page.RAID ? "screen.arcanum.menu.no_raid"
+		String note = page == Page.HOME ? "screen.arcanum.menu.choose" : page == Page.RAID ? raidNote()
 			: state.running() ? "screen.arcanum.menu.running" : state.host() ? null : "screen.arcanum.menu.host_only";
 		if (note != null) {
 			g.centeredText(font, Component.translatable(note), width / 2, top + 6, 0xFFD8D8E0);
 		}
+	}
+
+	private String raidNote() {
+		return state.raids().isEmpty() ? "screen.arcanum.menu.no_raid" : state.raidRunning() ? "screen.arcanum.menu.raid_running" : state.host() ? null : "screen.arcanum.menu.host_only";
 	}
 
 	@Override

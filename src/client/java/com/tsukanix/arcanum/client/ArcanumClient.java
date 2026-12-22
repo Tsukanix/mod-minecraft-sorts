@@ -21,5 +21,6 @@ public class ArcanumClient implements ClientModInitializer {
 		com.tsukanix.arcanum.client.screen.SpellSelectScreen.register();
 		com.tsukanix.arcanum.client.combat.CombatHud.init(); // grand chantier : combat
 		com.tsukanix.arcanum.client.combat.DangerRenderer.init();
+		com.tsukanix.arcanum.client.raid.RaidCreatureRenderer.init(); // mode Raid
 	}
 }

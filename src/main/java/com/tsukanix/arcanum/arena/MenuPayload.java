@@ -11,9 +11,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
  * Serveur → client : ouvre le menu d'Arcanum. {@code host} : ce joueur peut lancer et arrêter. {@code running} : une partie PVP
- * joue ou se prépare. {@code inside} : il est dedans. {@code raids} : les raids qu'on peut lancer.
+ * joue ou se prépare. {@code inside} : il est dedans. {@code raids} : les raids qu'on peut lancer ;
+ * {@code raidRunning} et {@code raidInside} : pareil pour le raid.
  */
-public record MenuPayload(boolean host, boolean running, boolean inside, List<String> maps, List<String> raids) implements CustomPacketPayload {
+public record MenuPayload(boolean host, boolean running, boolean inside, List<String> maps, List<String> raids, boolean raidRunning, boolean raidInside) implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<MenuPayload> TYPE = new CustomPacketPayload.Type<>(Arcanum.id("menu"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, MenuPayload> CODEC = StreamCodec.composite(
 		ByteBufCodecs.BOOL.cast(), MenuPayload::host,
@@ -21,6 +22,8 @@ public record MenuPayload(boolean host, boolean running, boolean inside, List<St
 		ByteBufCodecs.BOOL.cast(), MenuPayload::inside,
 		ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).cast(), MenuPayload::maps,
 		ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).cast(), MenuPayload::raids,
+		ByteBufCodecs.BOOL.cast(), MenuPayload::raidRunning,
+		ByteBufCodecs.BOOL.cast(), MenuPayload::raidInside,
 		MenuPayload::new);
 
 	@Override

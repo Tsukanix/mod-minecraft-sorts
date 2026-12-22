@@ -1,0 +1,611 @@
+package com.tsukanix.arcanum.raid;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.ArenaMap;
+import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.particle.ParticleShapes;
+import com.tsukanix.arcanum.spell.SpellCaster;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Un raid en cours : les joueurs contre les créatures, étape par étape. Aucun dégât entre joueurs, et chacun garde son propre
+ * équipement. Un joueur ne meurt pas : il tombe à terre ({@link Member#down}), un allié resté près de lui le relève. Si tout
+ * le monde est à terre, l'étape recommence ; après trop d'essais, le raid est perdu.
+ */
+public final class Raid {
+	public enum Result {
+		WON, LOST, STOPPED
+	}
+
+	/** Temps près d'un allié à terre pour le relever, distance, et vie rendue. */
+	static final int REVIVE_TICKS = 60;
+	static final double REVIVE_RADIUS = 2.5;
+	static final float REVIVE_HEALTH = 0.4F;
+	/** Pause entre deux étapes, après une défaite, et avant de rentrer. */
+	static final int PAUSE_TICKS = 60;
+	static final int HOME_TICKS = 20 * 12;
+	/** Créatures vivantes au plus. */
+	static final int MAX_CREATURES = 60;
+	/** Coup d'une créature de raid : ne dépend pas de la difficulté du monde, le raid a la sienne. */
+	private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Arcanum.id("raid"));
+	/** Vie en plus par joueur supplémentaire. */
+	private static final float HEALTH_PER_PLAYER = 0.65F;
+
+	static final class Member {
+		final UUID id;
+		final String name;
+		boolean down;
+		boolean away;
+		int revive;
+		int shieldUntil;
+		@Nullable Vec3 inside;
+		/** Combien de fois il est tombé, et combien d'alliés il a relevés. */
+		int falls;
+		int saves;
+
+		Member(ServerPlayer p) {
+			id = p.getUUID();
+			name = p.getScoreboardName();
+		}
+	}
+
+	private final RaidDef def;
+	private final RaidOptions options;
+	private final ArenaMap map;
+	private final ServerLevel level;
+	private final Map<UUID, Member> members = new LinkedHashMap<>();
+	private final List<RaidStage> stages;
+	private final List<RaidCreature> creatures = new ArrayList<>();
+	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
+	private int index;
+	private int ticks;
+	private int fought;
+	/** L'étape (re)commence quand ce compte tombe à zéro ; -1 : elle est en cours. */
+	private int pause = PAUSE_TICKS;
+	private int tries;
+	private int endAt;
+	private boolean over;
+	private @Nullable Result result;
+	/** Choix du groupe pendant le raid (l'arme du Champion, par exemple). */
+	public int choice;
+
+	Raid(RaidDef def, RaidOptions options, ArenaMap map, ServerLevel level, List<ServerPlayer> players) {
+		this.def = def;
+		this.options = options;
+		this.map = map;
+		this.level = level;
+		this.stages = switch (options.variant()) {
+			case FULL, RACE -> {
+				List<RaidStage> all = new ArrayList<>(def.stages().apply(this));
+				all.add(def.boss().apply(this));
+				yield all;
+			}
+			case BOSS -> List.of(def.boss().apply(this));
+			case WAVES -> List.of(new WaveStage(this, 10, def.wave()));
+			case DEFENSE -> List.of(new DefenseStage(this, 5, def.wave()));
+		};
+		map.simulate(level, true);
+		players.forEach(this::enter);
+	}
+
+	// ------------------------------------------------------------------ ce que voient les étapes et les créatures
+
+	public ServerLevel level() {
+		return level;
+	}
+
+	public ArenaMap map() {
+		return map;
+	}
+
+	public RaidDef def() {
+		return def;
+	}
+
+	public RaidOptions options() {
+		return options;
+	}
+
+	public boolean over() {
+		return over;
+	}
+
+	public @Nullable Result result() {
+		return result;
+	}
+
+	public int stageIndex() {
+		return index;
+	}
+
+	public RaidStage stage() {
+		return stages.get(Math.min(index, stages.size() - 1));
+	}
+
+	/** Une étape est en cours (pas une pause). */
+	public boolean fighting() {
+		return pause < 0 && endAt == 0;
+	}
+
+	public int triesLeft() {
+		return options.difficulty().tries - tries;
+	}
+
+	/** Joueurs présents, debout ou à terre. */
+	public List<ServerPlayer> players() {
+		List<ServerPlayer> out = new ArrayList<>();
+		for (Member m : members.values()) {
+			ServerPlayer p = player(m);
+			if (p != null) {
+				out.add(p);
+			}
+		}
+		return out;
+	}
+
+	/** Joueurs debout : les seuls qu'une créature vise. */
+	public List<ServerPlayer> standing() {
+		List<ServerPlayer> out = new ArrayList<>();
+		for (Member m : members.values()) {
+			ServerPlayer p = m.down ? null : player(m);
+			if (p != null && p.level() == level && p.gameMode.isSurvival()) {
+				out.add(p);
+			}
+		}
+		return out;
+	}
+
+	public List<RaidCreature> creatures() {
+		return creatures;
+	}
+
+	public long alive() {
+		return creatures.stream().filter(c -> !c.isDeadOrDying() && !c.isRemoved()).count();
+	}
+
+	/** Une vie donnée pour un joueur en normal, ramenée au groupe et à la difficulté. */
+	public float health(float solo) {
+		return solo * options.difficulty().health * (1 + HEALTH_PER_PLAYER * (Math.max(1, players().size()) - 1));
+	}
+
+	/** Pose une créature. {@code boss} : plafonds de dégâts, impossible à immobiliser. Null si le raid est plein. */
+	public @Nullable RaidCreature spawn(String model, Vec3 at, float soloHealth, boolean boss, double scale, java.util.function.BiFunction<RaidCreature, Raid, RaidBrain> brain) {
+		if (!boss && alive() >= MAX_CREATURES) {
+			return null;
+		}
+		RaidCreature c = new RaidCreature(RaidCreature.TYPE, level);
+		// Un sbire ne gagne pas la vie du groupe : c'est leur nombre qui augmente.
+		c.setup(this, model, boss ? health(soloHealth) : soloHealth * options.difficulty().health, boss, scale);
+		c.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360, 0);
+		c.brain(brain.apply(c, this));
+		creatures.add(c);
+		level.addFreshEntity(c);
+		return c;
+	}
+
+	/** Un point d'apparition sûr, loin des joueurs. */
+	public Vec3 spawnPoint() {
+		List<BlockPos> all = map.plan.spawns();
+		BlockPos best = all.getFirst();
+		double bestScore = -1;
+		for (int i = 0; i < 6; i++) {
+			BlockPos p = all.get(level.getRandom().nextInt(all.size()));
+			double near = 60;
+			for (ServerPlayer o : standing()) {
+				near = Math.min(near, Math.sqrt(o.distanceToSqr(Vec3.atBottomCenterOf(p))));
+			}
+			double score = near > 40 ? 40 - (near - 40) : near;
+			if (score > bestScore) {
+				bestScore = score;
+				best = p;
+			}
+		}
+		return Vec3.atBottomCenterOf(best);
+	}
+
+	/** Une créature frappe un joueur : difficulté, parade et esquive comprises. Vrai si le coup a porté. */
+	public boolean hit(RaidCreature by, ServerPlayer p, float damage, Vec3 dir, double push) {
+		Member m = members.get(p.getUUID());
+		if (m == null || m.down || ticks < m.shieldUntil) {
+			return false;
+		}
+		if (!p.hurtServer(level, new DamageSource(level.registryAccess().getOrThrow(DAMAGE), by), damage * options.difficulty().damage)) {
+			return false;
+		}
+		if (push > 0 && !m.down) {
+			Vec3 v = new Vec3(dir.x, 0, dir.z).normalize().scale(push);
+			p.setDeltaMovement(v.x, 0.25 + push * 0.15, v.z);
+			p.connection.send(new ClientboundSetEntityMotionPacket(p));
+		}
+		return true;
+	}
+
+	/** Une créature vient de tomber. */
+	void fallen(RaidCreature c) {
+		ParticleShapes.sphere(level, ArcanumParticles.of(ArcanumParticles.GLOW, 0xE9D9A8, 1.2F), c.getBoundingBox().getCenter(), 0.8, 24);
+	}
+
+	public void tell(Component message) {
+		players().forEach(p -> p.sendSystemMessage(message));
+	}
+
+	public void title(Component title, Component sub) {
+		for (ServerPlayer p : players()) {
+			p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 45, 12));
+			p.connection.send(new ClientboundSetSubtitleTextPacket(sub));
+			p.connection.send(new ClientboundSetTitleTextPacket(title));
+		}
+	}
+
+	// ------------------------------------------------------------------ joueurs
+
+	boolean has(@Nullable ServerPlayer p) {
+		Member m = p == null ? null : members.get(p.getUUID());
+		return m != null && !m.away;
+	}
+
+	boolean knows(ServerPlayer p) {
+		return members.containsKey(p.getUUID());
+	}
+
+	boolean isDown(ServerPlayer p) {
+		Member m = members.get(p.getUUID());
+		return m != null && m.down && !m.away;
+	}
+
+	boolean isShielded(ServerPlayer p) {
+		Member m = members.get(p.getUUID());
+		return m != null && (m.down || ticks < m.shieldUntil || pause >= 0 || endAt > 0);
+	}
+
+	Member member(ServerPlayer p) {
+		return members.get(p.getUUID());
+	}
+
+	/** Entre dans le raid, ou y revient. */
+	boolean enter(ServerPlayer p) {
+		Member m = members.get(p.getUUID());
+		if (over || endAt > 0 || !p.isAlive() || m != null && !m.away || m == null && members.size() >= Raids.MAX_PLAYERS) {
+			return false;
+		}
+		SpellCaster.cancelAll(p);
+		RaidReturn.remember(p);
+		if (m == null) {
+			m = new Member(p);
+			members.put(p.getUUID(), m);
+		}
+		m.away = false;
+		m.down = false;
+		p.setGameMode(GameType.ADVENTURE); // le décor se répare : casser ou poser des blocs n'y sert à rien
+		place(p, m);
+		bar.addPlayer(p);
+		return true;
+	}
+
+	private void place(ServerPlayer p, Member m) {
+		BlockPos at = start();
+		int n = new ArrayList<>(members.keySet()).indexOf(p.getUUID());
+		double a = n * Math.PI / 4;
+		double x = at.getX() + 0.5 + (n == 0 ? 0 : Math.cos(a) * 2);
+		double z = at.getZ() + 0.5 + (n == 0 ? 0 : Math.sin(a) * 2);
+		BlockPos c = map.plan.stage();
+		p.teleportTo(level, x, at.getY(), z, Set.of(), (float) Math.toDegrees(Math.atan2(-(c.getX() - x), c.getZ() - z)), 0, true);
+		p.resetFallDistance();
+		m.inside = null;
+		m.shieldUntil = ticks + 60;
+	}
+
+	/** Où l'équipe commence : le point d'apparition le plus proche de la base du camp 1. */
+	private BlockPos start() {
+		BlockPos base = map.plan.base(1);
+		return map.plan.spawns().stream().min(java.util.Comparator.comparingDouble(b -> b.distSqr(base))).orElse(base);
+	}
+
+	/** Sort du raid. {@code home} : il est connecté, on le ramène tout de suite. */
+	boolean leave(ServerPlayer p, boolean home) {
+		if (!has(p)) {
+			return false;
+		}
+		Member m = members.get(p.getUUID());
+		m.away = true;
+		stand(p, m);
+		bar.removePlayer(p);
+		SpellCaster.cancelAll(p);
+		if (home) {
+			RaidReturn.home(p);
+		}
+		return true;
+	}
+
+	/** Coup mortel : il tombe à terre au lieu de mourir. */
+	void fall(ServerPlayer p) {
+		Member m = members.get(p.getUUID());
+		p.setHealth(1);
+		if (m.down || endAt > 0) {
+			return;
+		}
+		m.down = true;
+		m.revive = 0;
+		m.falls++;
+		SpellCaster.cancelAll(p);
+		p.removeAllEffects();
+		p.clearFire();
+		tell(Component.translatable("message.arcanum.raid.down", m.name).withStyle(ChatFormatting.RED));
+		level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.2F, 0.7F);
+	}
+
+	private void stand(ServerPlayer p, Member m) {
+		m.down = false;
+		m.revive = 0;
+		p.setGlowingTag(false);
+	}
+
+	private void raise(ServerPlayer p, Member m, @Nullable ServerPlayer by) {
+		stand(p, m);
+		p.setHealth(p.getMaxHealth() * REVIVE_HEALTH);
+		m.shieldUntil = ticks + 40;
+		if (by != null) {
+			members.get(by.getUUID()).saves++;
+			tell(Component.translatable("message.arcanum.raid.raised", by.getScoreboardName(), m.name).withStyle(ChatFormatting.GREEN));
+		}
+		ParticleShapes.circle(level, ArcanumParticles.of(ArcanumParticles.GLOW, 0x9CF09C, 1.3F), p.position().add(0, 0.3, 0), new Vec3(0, 1, 0), 1.2, 24, 0);
+		level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.3F);
+	}
+
+	/** Tout le monde debout, en pleine forme. */
+	private void restore() {
+		for (Member m : members.values()) {
+			ServerPlayer p = player(m);
+			if (p != null) {
+				stand(p, m);
+				p.setHealth(p.getMaxHealth());
+				p.clearFire();
+				p.getFoodData().setFoodLevel(Math.max(18, p.getFoodData().getFoodLevel()));
+				Mana.refund(p, 1000);
+				Combat.reset(p);
+			}
+		}
+	}
+
+	private @Nullable ServerPlayer player(Member m) {
+		return m.away ? null : level.getServer().getPlayerList().getPlayer(m.id);
+	}
+
+	// ------------------------------------------------------------------ déroulement
+
+	void tick() {
+		if (over) {
+			return;
+		}
+		ticks++;
+		creatures.removeIf(RaidCreature::isRemoved);
+		if (players().isEmpty()) {
+			end(Result.STOPPED);
+			finish();
+			return;
+		}
+		for (Member m : members.values()) {
+			ServerPlayer p = player(m);
+			if (p != null) {
+				tickMember(p, m);
+			}
+		}
+		if (endAt > 0) {
+			if (ticks >= endAt) {
+				finish();
+			}
+			return;
+		}
+		RaidStage stage = stage();
+		if (pause >= 0) {
+			if (pause-- == 0) {
+				restore();
+				stage.ticks = 0;
+				title(stage.title(), Component.translatable("message.arcanum.raid.stage", index + 1, stages.size()));
+				stage.start();
+			}
+		} else {
+			fought++;
+			stage.ticks++;
+			if (standing().isEmpty()) {
+				wipe(stage);
+			} else if (stage.tick()) {
+				clear(stage);
+				tries = 0;
+				index++;
+				pause = PAUSE_TICKS;
+				if (index >= stages.size()) {
+					end(Result.WON);
+				} else {
+					restore();
+					tell(Component.translatable("message.arcanum.raid.stage_won").withStyle(ChatFormatting.GREEN));
+				}
+			}
+		}
+		if (ticks % 5 == 0) {
+			bar.setName(stage.title());
+			bar.setProgress(pause >= 0 ? 1 : Math.clamp(stage.progress(), 0F, 1F));
+		}
+	}
+
+	/** Toute l'équipe est à terre. */
+	private void wipe(RaidStage stage) {
+		clear(stage);
+		tries++;
+		if (triesLeft() <= 0) {
+			end(Result.LOST);
+			return;
+		}
+		pause = PAUSE_TICKS;
+		for (Member m : members.values()) {
+			ServerPlayer p = player(m);
+			if (p != null) {
+				stand(p, m);
+				p.setHealth(p.getMaxHealth());
+				place(p, m);
+			}
+		}
+		title(Component.translatable("message.arcanum.raid.wiped").withStyle(ChatFormatting.RED), Component.translatable("message.arcanum.raid.tries", triesLeft()));
+	}
+
+	private void clear(RaidStage stage) {
+		creatures.forEach(c -> {
+			if (!c.isDeadOrDying()) {
+				c.discard();
+			}
+		});
+		creatures.removeIf(RaidCreature::isRemoved);
+		stage.clear();
+	}
+
+	private void tickMember(ServerPlayer p, Member m) {
+		if (p.level() != level) {
+			place(p, m); // téléporté ailleurs : le raid n'est pas fini
+			return;
+		}
+		if (m.down) {
+			down(p, m);
+		}
+		Vec3 at = p.position();
+		double outside = map.plan.outside(at.x, at.z);
+		if (at.y <= map.plan.minY() - 2) { // tombé dans le vide : une blessure, pas une mort
+			Vec3 back = m.inside;
+			if (back == null) {
+				place(p, m);
+			} else {
+				p.teleportTo(level, back.x, back.y, back.z, Set.of(), p.getYRot(), p.getXRot(), false);
+			}
+			p.resetFallDistance();
+			if (!m.down && !isShielded(p)) {
+				p.hurtServer(level, level.damageSources().fellOutOfWorld(), p.getMaxHealth() * 0.3F);
+			}
+		} else if (outside < 0 && at.y < map.plan.ceiling()) {
+			if (p.onGround()) {
+				m.inside = at;
+			}
+		} else {
+			Vec3 in = new Vec3(-at.x, 0, -at.z).normalize().scale(outside >= 0 ? 0.7 : 0);
+			if (outside >= 4 && m.inside != null) {
+				p.teleportTo(level, m.inside.x, m.inside.y, m.inside.z, Set.of(), p.getYRot(), p.getXRot(), false);
+			}
+			p.setDeltaMovement(in.x, at.y >= map.plan.ceiling() ? -0.6 : 0.25, in.z);
+			p.resetFallDistance();
+			p.connection.send(new ClientboundSetEntityMotionPacket(p));
+		}
+	}
+
+	private void down(ServerPlayer p, Member m) {
+		p.setHealth(1);
+		p.setGlowingTag(true);
+		Combat.stagger(p, 5); // ni sort ni parade
+		p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 4, false, false, false)); // il ne peut que ramper
+		ServerPlayer helper = null;
+		for (ServerPlayer o : standing()) {
+			if (o != p && o.distanceToSqr(p) <= REVIVE_RADIUS * REVIVE_RADIUS) {
+				helper = o;
+				break;
+			}
+		}
+		m.revive = helper == null ? Math.max(0, m.revive - 2) : m.revive + 1;
+		if (m.revive >= REVIVE_TICKS) {
+			raise(p, m, helper);
+			return;
+		}
+		if (ticks % 10 == 0) {
+			MutableComponent text = helper == null ? Component.translatable("message.arcanum.raid.wait_help")
+				: Component.translatable("message.arcanum.raid.helping", m.revive * 100 / REVIVE_TICKS);
+			p.sendSystemMessage(text.withStyle(ChatFormatting.GOLD), true);
+			if (helper != null) {
+				helper.sendSystemMessage(text.copy(), true);
+			}
+			ParticleShapes.circle(level, ArcanumParticles.of(ArcanumParticles.GLOW, helper == null ? 0xFF6A5A : 0x9CF09C, 1F), p.position().add(0, 0.2, 0),
+				new Vec3(0, 1, 0), REVIVE_RADIUS, 24, 0);
+		}
+	}
+
+	/** Fin du combat ; les joueurs restent un moment, puis rentrent. */
+	void end(Result result) {
+		if (this.result != null) {
+			return;
+		}
+		this.result = result;
+		clear(stage());
+		endAt = ticks + HOME_TICKS;
+		for (Member m : members.values()) {
+			ServerPlayer p = player(m);
+			if (p != null) {
+				stand(p, m);
+				p.setHealth(p.getMaxHealth());
+			}
+		}
+		if (result == Result.STOPPED) {
+			return;
+		}
+		boolean won = result == Result.WON;
+		int seconds = fought / 20;
+		title(Component.translatable(won ? "message.arcanum.raid.won" : "message.arcanum.raid.lost").withStyle(won ? ChatFormatting.GOLD : ChatFormatting.RED),
+			Component.translatable("message.arcanum.raid.time", seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60));
+		for (Member m : members.values()) {
+			tell(Component.translatable("message.arcanum.raid.line", m.name, m.falls, m.saves).withStyle(ChatFormatting.GRAY));
+		}
+		if (won) {
+			Raids.won(this);
+		}
+	}
+
+	/** Chacun rentre chez lui, et la carte est nettoyée. */
+	void finish() {
+		if (over) {
+			return;
+		}
+		over = true;
+		map.simulate(level, false);
+		for (RaidCreature c : creatures) {
+			c.discard();
+		}
+		creatures.clear();
+		stage().clear();
+		for (ServerPlayer p : players()) {
+			leave(p, true);
+		}
+		bar.removeAllPlayers();
+	}
+
+	/** Temps passé à combattre, pour la course. */
+	int fought() {
+		return fought;
+	}
+}

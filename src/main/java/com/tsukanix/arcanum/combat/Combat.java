@@ -71,6 +71,11 @@ public final class Combat {
 		LISTENERS.add(listener);
 	}
 
+	/** Le sort dont un coup est en train de porter, ou null. */
+	public static @Nullable SpellContext casting() {
+		return striking();
+	}
+
 	static @Nullable SpellContext striking() {
 		return striking;
 	}
@@ -96,7 +101,7 @@ public final class Combat {
 		if (!during(ctx, () -> blow.deal(scale))) {
 			return false;
 		}
-		float amount = Math.max(0, before - target.getHealth() - target.getAbsorptionAmount());
+		float amount = com.tsukanix.arcanum.raid.RaidCreature.real(target, Math.max(0, before - target.getHealth() - target.getAbsorptionAmount()));
 
 		boolean fresh = s.chain.putIfAbsent(ctx, chain) == null;
 		if (s.chainHits == 0) {

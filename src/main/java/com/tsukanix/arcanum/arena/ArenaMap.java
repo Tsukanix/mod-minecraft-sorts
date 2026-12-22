@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.tsukanix.arcanum.Arcanum;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,8 @@ public final class ArenaMap {
 	private static final int TICKETS_PER_TICK = 16;
 
 	public final String id;
+	/** Nom affiché : celui de la carte d'origine pour une copie. */
+	public final String name;
 	public final ResourceKey<Level> key;
 	public final ResourceKey<WorldClock> clock;
 	public final ArenaPlan plan;
@@ -51,7 +54,13 @@ public final class ArenaMap {
 	private boolean held;
 
 	ArenaMap(String id, ArenaPlan plan, long hour) {
+		this(id, id, plan, hour);
+	}
+
+	/** {@code name} : la carte dont celle-ci est une copie (raids). */
+	ArenaMap(String id, String name, ArenaPlan plan, long hour) {
 		this.id = id;
+		this.name = name;
 		this.key = ResourceKey.create(Registries.DIMENSION, Arcanum.id(id));
 		this.clock = ResourceKey.create(Registries.WORLD_CLOCK, Arcanum.id(id));
 		this.plan = plan;
@@ -117,6 +126,21 @@ public final class ArenaMap {
 		}
 	}
 
+	/** Fait vivre (ou non) toute la carte, pas seulement autour des joueurs. */
+	public void simulate(ServerLevel level, boolean on) {
+		BlockPos c = plan.center();
+		double far = 0;
+		for (BlockPos p : plan.spawns()) {
+			far = Math.max(far, Math.sqrt(p.distSqr(c)));
+		}
+		int radius = (int) (far / 16) + 4;
+		if (on) {
+			level.getChunkSource().addTicketWithRadius(ArenaLevel.SIMULATION, ChunkPos.containing(c), radius);
+		} else {
+			level.getChunkSource().removeTicketWithRadius(ArenaLevel.SIMULATION, ChunkPos.containing(c), radius);
+		}
+	}
+
 	/** Le serveur s'arrête. */
 	void clear() {
 		build = null;
@@ -162,7 +186,7 @@ public final class ArenaMap {
 		if (b.level.getServer().getTickCount() % 5 == 0) {
 			b.level.getServer().getPlayerList().getPlayers().forEach(b.bar::addPlayer);
 			b.bar.setProgress(ready / (float) b.chunks.size());
-			b.bar.setName(Component.translatable("message.arcanum.map.building", Component.translatable("map.arcanum." + id), ready * 100 / b.chunks.size()));
+			b.bar.setName(Component.translatable("message.arcanum.map.building", Component.translatable("map.arcanum." + name), ready * 100 / b.chunks.size()));
 		}
 		if (b.checking && repair.idle()) {
 			Arcanum.LOGGER.info("Carte {} prête : {} tronçons en {} ms, {} blocs réparés", id, b.chunks.size(), (System.nanoTime() - b.start) / 1_000_000,

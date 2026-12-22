@@ -1,0 +1,236 @@
+package com.tsukanix.arcanum.raid;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.IntStream;
+
+import com.tsukanix.arcanum.arena.ArenaGameTests;
+import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.arena.PvpOptions;
+import com.tsukanix.arcanum.raid.boss.ChampionBrain;
+
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+
+/** Le mode Raid : étapes, boss, joueurs à terre, défaite, course, et un raid pendant une partie PVP. */
+public final class RaidGameTests {
+	private static final int BEGIN = Raid.PAUSE_TICKS + 25;
+
+	private static List<ServerPlayer> players(GameTestHelper helper, int n) {
+		return IntStream.range(0, n).mapToObj(i -> ArenaGameTests.player(helper)).toList();
+	}
+
+	private static void start(GameTestHelper helper, List<ServerPlayer> all, RaidOptions.Variant variant, RaidOptions.Difficulty difficulty) {
+		Raids.stop(helper.getLevel().getServer()); // un essai raté ne doit pas gêner les suivants
+		String error = Raids.start(helper.getLevel().getServer(), new RaidOptions("colosseum", variant, difficulty), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+	}
+
+	private static void end(MinecraftServer server, List<ServerPlayer> all) {
+		Raids.stop(server);
+		all.forEach(server.getPlayerList()::remove);
+	}
+
+	private static void kill(ServerPlayer p) {
+		ServerLivingEntityEvents.ALLOW_DEATH.invoker().allowDeath(p, p.level().damageSources().generic(), 1000F);
+	}
+
+	private static void hit(RaidCreature c, ServerPlayer by, float damage) {
+		c.hurtServer(by.level(), by.level().damageSources().playerAttack(by), damage);
+	}
+
+	private static void to(ServerPlayer p, Vec3 at) {
+		p.teleportTo(p.level(), at.x, at.y, at.z, Set.of(), 0F, 0F, true);
+	}
+
+	/** Du premier sbire à la victoire : toutes les étapes, les quatre phases, les plafonds, et chacun rentre avec ses affaires. */
+	@GameTest(maxTicks = 12000, environment = "arcanum:raid_1")
+	public void champion(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 2);
+		ServerPlayer a = all.getFirst();
+		a.getInventory().setItem(4, new ItemStack(Items.DIAMOND, 7));
+		Vec3 home = a.position();
+		Set<Integer> phases = new HashSet<>();
+		Raid[] raid = new Raid[1];
+		start(helper, all, RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> {
+				raid[0] = Raids.of(a);
+				helper.assertTrue(raid[0].players().size() == 2 && a.getInventory().getItem(4).getCount() == 7, "Il garde son propre équipement");
+				helper.assertFalse(a.canHarmPlayer(all.get(1)), "Aucun dégât entre joueurs");
+			})
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying()) {
+						continue;
+					}
+					if (!(c.brain() instanceof ChampionBrain brain)) {
+						hit(c, a, 40);
+						continue;
+					}
+					phases.add(brain.phase());
+					float before = c.left();
+					hit(c, a, 5000);
+					helper.assertTrue(before - c.left() <= 0.0401F, "Un coup prend 4 % au plus : " + (before - c.left()));
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + ", phases " + phases + ", créatures " + r.alive() + ", résultat " + r.result() + r.creatures().stream().map(c -> c.position() + " " + c.getHealth() + " " + c.deathTime + " " + c.tickCount).toList());
+				}
+			})
+			.thenExecute(() -> helper.assertTrue(phases.size() == 4, "Les quatre phases sont passées : " + phases))
+			.thenExecuteAfter(Raid.HOME_TICKS + 5, () -> {
+				helper.assertTrue(Raids.of(a) == null && !Raids.busy(), "Le raid est fini");
+				helper.assertTrue(a.level() == helper.getLevel() && a.position().distanceTo(home) < 1, "Rentré chez lui");
+				helper.assertTrue(a.getInventory().getItem(4).getCount() == 7, "Avec ses affaires");
+				helper.assertTrue(raid[0].level().getEntities(RaidCreature.TYPE, c -> true).isEmpty(), "Plus aucune créature");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
+	/** À terre au lieu de mourir, relevé par un allié ; tous à terre : l'étape recommence, puis le raid est perdu. */
+	@GameTest(maxTicks = 8000, environment = "arcanum:raid_2")
+	public void downAndLost(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 2);
+		ServerPlayer a = all.get(0);
+		ServerPlayer b = all.get(1);
+		Raid[] raid = new Raid[1];
+		start(helper, all, RaidOptions.Variant.WAVES, RaidOptions.Difficulty.MYTHIC);
+		var steps = helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecuteAfter(BEGIN, () -> {
+				raid[0] = Raids.of(a);
+				helper.assertTrue(raid[0].fighting() && raid[0].alive() > 5, "La vague est là : " + raid[0].alive());
+				raid[0].creatures().forEach(c -> c.snapTo(c.getX(), c.getY() + 0, c.getZ()));
+				kill(a);
+				helper.assertTrue(Raids.isDown(a) && a.isAlive(), "À terre, pas mort");
+				to(b, a.position().add(1, 0, 0));
+			})
+			.thenExecuteAfter(Raid.REVIVE_TICKS + 5, () -> helper.assertFalse(Raids.isDown(a), "Son allié l'a relevé"));
+		for (int i = 0; i < RaidOptions.Difficulty.MYTHIC.tries; i++) {
+			steps = steps.thenExecute(() -> {
+				kill(a);
+				kill(b);
+			}).thenExecuteAfter(BEGIN + 5, () -> {
+			});
+		}
+		steps.thenExecute(() -> {
+				helper.assertTrue(raid[0].result() == Raid.Result.LOST, "Trop d'essais : perdu (" + raid[0].result() + ")");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
+	/** Le Champion attaque vraiment, ne se laisse ni figer ni pousser, et ne sort pas de la carte. */
+	@GameTest(maxTicks = 8000, environment = "arcanum:raid_3")
+	public void championFights(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<String> moves = new HashSet<>();
+		int[] hurt = new int[1];
+		start(helper, all, RaidOptions.Variant.BOSS, RaidOptions.Difficulty.NORMAL);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecuteAfter(BEGIN, () -> {
+			})
+			.thenExecuteFor(2400, () -> {
+				Raid raid = Raids.of(a);
+				RaidCreature c = raid.creatures().getFirst();
+				ChampionBrain brain = (ChampionBrain) c.brain();
+				if (brain.current() != null) {
+					moves.add(brain.current());
+				}
+				a.hasChangedDimension(); // un vrai client l'aurait confirmé : sans cela il est invulnérable
+				c.setNoAi(true);
+				c.push(3, 1, 3);
+				a.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+				helper.assertTrue(raid.map().plan.outside(c.getX(), c.getZ()) < 1, "Elle reste dans l'arène : " + c.position());
+				if (a.getHealth() < a.getMaxHealth()) {
+					hurt[0]++;
+					a.setHealth(a.getMaxHealth());
+				}
+				// chaque attaque va au bout avant de passer à la phase suivante
+				if (brain.current() == null && (moves.contains("lance_charge") && brain.phase() == 0 || moves.contains("triple") && brain.phase() == 1 || moves.contains("sand") && brain.phase() == 2)) {
+					hit(c, a, 5000);
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(moves.containsAll(Set.of("lance_charge", "triple", "sand", "fists", "shift")), "Toutes ses attaques : " + moves + " ticks " + Raids.of(a).creatures().getFirst().tickCount + " pos " + Raids.of(a).creatures().getFirst().position() + a.position());
+				helper.assertTrue(hurt[0] >= 3, "Un joueur immobile est touché : " + hurt[0]);
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
+	/** Course : chaque équipe a sa copie de la carte ; la première qui finit fait perdre l'autre. Pendant ce temps, une partie PVP. */
+	@GameTest(maxTicks = 12000, environment = "arcanum:raid_4")
+	public void raceAndPvp(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 4);
+		ServerPlayer a = all.get(0);
+		ServerPlayer b = all.get(1);
+		Raid[] raid = new Raid[2];
+		start(helper, all.subList(0, 2), RaidOptions.Variant.RACE, RaidOptions.Difficulty.NORMAL);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null && Raids.of(b) != null))
+			.thenExecute(() -> {
+				raid[0] = Raids.of(a);
+				raid[1] = Raids.of(b);
+				helper.assertTrue(a.level() != b.level(), "Chacun sa copie");
+				helper.assertTrue(Colosseum.start(server, PvpOptions.solo(5)), "Une partie PVP en même temps");
+			})
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Colosseum.fights(all.get(2)) && Colosseum.fights(all.get(3))))
+			.thenExecute(() -> helper.assertTrue(Raids.of(a) == raid[0] && !Colosseum.fights(a) && !Colosseum.fights(b), "Les raiders restent dans leur raid"))
+			.thenWaitUntil(() -> {
+				for (RaidCreature c : List.copyOf(raid[0].creatures())) {
+					if (raid[0].fighting()) {
+						hit(c, a, 5000);
+					}
+				}
+				if (raid[0].result() != Raid.Result.WON) {
+					helper.fail("Étape " + raid[0].stageIndex());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(raid[1].result() == Raid.Result.LOST, "L'autre équipe a perdu la course");
+				Colosseum.stop(server);
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
+	/** Défense : les créatures vont au cristal et l'usent ; détruit, l'étape recommence, sans objet oublié. */
+	@GameTest(maxTicks = 12000, environment = "arcanum:raid_5")
+	public void defense(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Raid[] raid = new Raid[1];
+		start(helper, all, RaidOptions.Variant.DEFENSE, RaidOptions.Difficulty.MYTHIC);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecuteAfter(BEGIN, () -> raid[0] = Raids.of(a))
+			.thenWaitUntil(() -> {
+				a.setHealth(a.getMaxHealth());
+				helper.assertTrue(raid[0].triesLeft() < RaidOptions.Difficulty.MYTHIC.tries, "Le cristal tient encore");
+			})
+			.thenExecute(() -> {
+				var level = raid[0].level();
+				end(server, all);
+				helper.assertTrue(level.getEntities(net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY, e -> e.entityTags().contains(Raids.PROP_TAG)).isEmpty(), "Le cristal est retiré");
+			})
+			.thenSucceed();
+	}
+}

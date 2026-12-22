@@ -138,6 +138,9 @@ public final class ArenaMatch {
 		if (over || !p.isAlive() || f != null && !f.away || f == null && !open()) {
 			return false;
 		}
+		if (com.tsukanix.arcanum.raid.Raids.of(p) != null) {
+			return false; // un raid et une partie en même temps, mais pas le même joueur
+		}
 		Training.leave(p);
 		SpellCaster.cancelAll(p);
 		if (!ArenaKit.backup(p)) {

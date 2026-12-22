@@ -14,6 +14,11 @@ public record MenuActionPayload(String action, String variant, String map, int g
 	public static final String PVP_STOP = "pvp_stop";
 	public static final String PVP_JOIN = "pvp_join";
 	public static final String PVP_LEAVE = "pvp_leave";
+	/** {@code map} : le raid ; {@code variant} : la variante ; {@code goal} : la difficulté (0 à 2). */
+	public static final String RAID_START = "raid_start";
+	public static final String RAID_STOP = "raid_stop";
+	public static final String RAID_JOIN = "raid_join";
+	public static final String RAID_LEAVE = "raid_leave";
 	public static final String TRAINING = "training";
 
 	public static final CustomPacketPayload.Type<MenuActionPayload> TYPE = new CustomPacketPayload.Type<>(Arcanum.id("menu_action"));

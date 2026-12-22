@@ -180,7 +180,7 @@ public final class Colosseum {
 
 	public static boolean start(MinecraftServer server, PvpOptions options) {
 		ArenaMap map = ArenaMaps.byId(options.map());
-		ServerLevel level = map == null || map.plan.spawns().isEmpty() ? null : map.level(server);
+		ServerLevel level = map == null || !ArenaMaps.pvp().contains(map) ? null : map.level(server);
 		if (level == null || match != null || preparing != null || map.preparing()) {
 			return false;
 		}

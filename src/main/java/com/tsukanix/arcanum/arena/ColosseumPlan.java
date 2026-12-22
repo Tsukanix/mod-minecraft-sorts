@@ -103,7 +103,12 @@ public final class ColosseumPlan {
 
 		@Override
 		public BlockPos center() {
-			return new BlockPos(0, ColosseumPlan.standY(0, 0, FLOOR), 0);
+			return new BlockPos(0, FLOOR + 3, 0); // l'estrade, autour de l'obélisque
+		}
+
+		@Override
+		public BlockPos stage() {
+			return new BlockPos(0, FLOOR, 36); // devant l'obélisque
 		}
 
 		@Override

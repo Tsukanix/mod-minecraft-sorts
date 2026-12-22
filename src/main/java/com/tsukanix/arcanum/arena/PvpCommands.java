@@ -80,7 +80,7 @@ public final class PvpCommands {
 	}
 
 	/** Depuis la 26.4, une condition de commande en lambda brute est refusée : il faut passer par Fabric. */
-	static final Predicate<CommandSourceStack> HOST = PermissionPredicates.custom(PvpCommands::isHost, false);
+	public static final Predicate<CommandSourceStack> HOST = PermissionPredicates.custom(PvpCommands::isHost, false);
 
 	private static int start(CommandSourceStack source, int kills) {
 		return start(source, PvpOptions.solo(kills));

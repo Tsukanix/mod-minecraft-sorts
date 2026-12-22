@@ -353,6 +353,7 @@ public final class Training {
 		ChatFormatting color = share >= 0.3F ? ChatFormatting.RED : share >= 0.12F ? ChatFormatting.GOLD : ChatFormatting.WHITE;
 		text.setText(Component.literal(format(amount)).withStyle(color, ChatFormatting.BOLD));
 		text.setBillboardConstraints(Display.BillboardConstraints.CENTER);
+		text.setBackgroundColor(0); // pas de cadre
 		text.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1.2F + Math.min(1.8F, share * 4)), new Quaternionf()));
 		text.addTag(DISPLAY_TAG);
 		var random = level.getRandom();

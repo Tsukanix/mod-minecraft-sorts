@@ -201,6 +201,98 @@ final class SpellLab {
 		BlastLab.dimension = "minecraft:overworld";
 	}
 
+	/** Un raid : la première vague, puis le boss seul, chaque attaque prise à l'annonce, au coup et après, et sa chute. */
+	static void raid(String id) throws Exception {
+		hud(true);
+		server(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			return null;
+		});
+		BlastLab.say("arcanum raid start " + id + " waves");
+		await(() -> server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)) != null), 180);
+		BlastLab.dimension = "arcanum:" + id + "_raid";
+		await(() -> server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)).alive() > 0), 60);
+		for (int i = 0; i < 4; i++) {
+			ticks(i == 0 ? 10 : 35);
+			watch("");
+			shot("raid_" + id + "_vague_" + i);
+		}
+		server(s -> com.tsukanix.arcanum.raid.Raids.stop(s));
+		Thread.sleep(1500);
+		BlastLab.say("arcanum raid start " + id + " boss");
+		await(() -> server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)) != null), 180);
+		await(() -> server(s -> com.tsukanix.arcanum.raid.Raids.of(player(s)).alive() > 0), 60);
+		ticks(5);
+		watch("boss");
+		ticks(4);
+		shot("raid_" + id + "_boss_arrive");
+		java.util.Set<String> seen = new java.util.HashSet<>();
+		int[] calm = {0};
+		for (int turn = 0; turn < 900 && seen.size() < 40; turn++) {
+			String move = server(s -> {
+				var raid = com.tsukanix.arcanum.raid.Raids.of(player(s));
+				if (raid == null || raid.result() != null) {
+					return "fin";
+				}
+				player(s).setHealth(player(s).getMaxHealth());
+				var boss = raid.creatures().stream().filter(c -> c.boss() && !c.isDeadOrDying()).findFirst().orElse(null);
+				return boss == null ? "chute" : boss.brain().current();
+			});
+			if ("fin".equals(move)) {
+				break;
+			}
+			if (move != null && seen.add(move)) {
+				calm[0] = 0;
+				for (int i = 0; i < 6; i++) {
+					watch("boss");
+					ticks(i < 2 ? 9 : 5);
+					shot("raid_" + id + "_" + move + "_" + i);
+				}
+			} else if (++calm[0] > 60) { // plus rien de nouveau dans cette phase : on la termine
+				calm[0] = 0;
+				server(s -> {
+					ServerPlayer p = player(s);
+					for (var c : java.util.List.copyOf(com.tsukanix.arcanum.raid.Raids.of(p).creatures())) {
+						for (int i = 0; i < 30; i++) {
+							c.hurtServer(p.level(), p.level().damageSources().playerAttack(p), 5000);
+						}
+					}
+					return null;
+				});
+			}
+			ticks(4);
+		}
+		shot("raid_" + id + "_fin");
+		server(s -> com.tsukanix.arcanum.raid.Raids.stop(s));
+		BlastLab.dimension = "minecraft:overworld";
+	}
+
+	/** Regarde la créature la plus proche, à une dizaine de blocs. */
+	private static void watch(String what) throws Exception {
+		server(s -> {
+			ServerPlayer p = player(s);
+			var raid = com.tsukanix.arcanum.raid.Raids.of(p);
+			if (raid == null) {
+				return null;
+			}
+			var c = raid.creatures().stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p))).orElse(null);
+			if (c == null) {
+				return null;
+			}
+			Vec3 at = p.position();
+			double d = c.distanceTo(p);
+			if (what.equals("boss") && (d > 9 || d < 5)) {
+				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 35).scale(6.5));
+			}
+			double dx = c.getX() - at.x;
+			double dz = c.getZ() - at.z;
+			float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+			float pitch = (float) -Math.toDegrees(Math.atan2(c.getY() + c.getBbHeight() * 0.55 - at.y - 1.62, Math.hypot(dx, dz)));
+			p.teleportTo(p.level(), at.x, at.y, at.z, Set.of(), yaw, pitch, true);
+			return null;
+		});
+	}
+
 	// ------------------------------------------------------------------ la salle et le combat
 
 	static void room() throws Exception {

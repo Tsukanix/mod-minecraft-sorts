@@ -9,6 +9,7 @@
 		"LivingEntityMixin",
 		"MinecraftServerMixin",
 		"PlayerChunkSenderMixin",
+		"PlayerPoseMixin",
 		"PvpStaffDropMixin",
 		"ServerLevelMixin",
 		"ServerPlayerMixin"

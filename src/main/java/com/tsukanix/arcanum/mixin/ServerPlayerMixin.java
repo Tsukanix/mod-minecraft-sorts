@@ -15,6 +15,10 @@ import net.minecraft.world.entity.player.Player;
 public abstract class ServerPlayerMixin {
 	@Inject(method = "canHarmPlayer", at = @At("HEAD"), cancellable = true)
 	private void arcanum$arenaFight(Player target, CallbackInfoReturnable<Boolean> cir) {
+		if (com.tsukanix.arcanum.raid.Raids.together((ServerPlayer) (Object) this, target)) {
+			cir.setReturnValue(false);
+			return;
+		}
 		if (Colosseum.allies((ServerPlayer) (Object) this, target) && !Colosseum.rivals((ServerPlayer) (Object) this, target)) {
 			cir.setReturnValue(false);
 			return;

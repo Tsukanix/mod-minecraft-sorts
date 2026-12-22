@@ -77,7 +77,7 @@ public record CombatRules(
 		if (e instanceof Player p && Colosseum.fights(p) || pvpDummy(e)) {
 			return PVP;
 		}
-		return raids(e) ? RAID : WORLD;
+		return raids(e) || com.tsukanix.arcanum.raid.Raids.of(e) != null ? RAID : WORLD;
 	}
 
 	public static boolean pvpDummy(LivingEntity e) {

@@ -40,6 +40,7 @@ public final class ArcanumCommands {
 			Commands.literal(Arcanum.MOD_ID)
 				// Le droit d'opérateur est demandé par sous-commande : join et leave du grand Colisée sont pour tous.
 				.then(com.tsukanix.arcanum.arena.PvpCommands.build("pvp"))
+				.then(com.tsukanix.arcanum.raid.RaidCommands.build("raid"))
 				.then(com.tsukanix.arcanum.arena.Training.build("training"))
 				.then(com.tsukanix.arcanum.arena.Training.build("entrainement"))
 				.then(op("cast")

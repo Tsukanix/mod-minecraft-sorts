@@ -106,6 +106,11 @@ public abstract class ArenaPlan {
 		return home();
 	}
 
+	/** Un grand espace plat, au sol : là où un boss se bat et où l'on défend un cristal. */
+	public BlockPos stage() {
+		return center();
+	}
+
 	/** Le drapeau du camp 1 ou 2. */
 	public BlockPos base(int team) {
 		return spawns().stream().max(java.util.Comparator.comparingInt(p -> team == 1 ? -p.getX() : p.getX())).orElse(home());

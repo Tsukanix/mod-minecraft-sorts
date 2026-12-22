@@ -69,12 +69,12 @@ public final class PvpModeGameTests {
 			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))
 			.thenExecuteAfter(FIGHT, () -> {
 				helper.assertTrue(ColosseumPlan.PLAN.outside(hill.x, hill.z) < 0, "La colline est dans la zone de jeu");
-				to(all.get(0), hill);
+				to(all.get(0), hill.add(4, 0, 0));
 			})
 			.thenExecuteAfter(105, () -> {
 				before[0] = points();
 				helper.assertTrue(before[0] >= 4 && before[0] <= 6, "Cinq secondes, cinq points : " + before[0]);
-				to(all.get(1), hill.add(3, 0, 0));
+				to(all.get(1), hill.add(-4, 0, 0));
 			})
 			.thenExecuteAfter(100, () -> {
 				helper.assertTrue(points() <= before[0] + 1, "Disputée : personne ne marque (" + before[0] + " puis " + points() + ")");

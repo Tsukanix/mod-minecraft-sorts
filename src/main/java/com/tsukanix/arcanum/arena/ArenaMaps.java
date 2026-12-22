@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.arena;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
@@ -18,6 +19,16 @@ public final class ArenaMaps {
 
 	public static final ArenaMap COLOSSEUM = add(new ArenaMap("colosseum", ColosseumPlan.PLAN, ArenaMap.DAY));
 	public static final ArenaMap TRAINING = add(new ArenaMap("training", new TrainingPlan(), ArenaMap.DAY));
+
+	static {
+		// Chaque raid a deux copies du décor : la sienne, et celle de l'équipe adverse pour la course.
+		for (ArenaMap map : List.copyOf(BY_ID.values())) {
+			if (!map.plan.spawns().isEmpty()) {
+				add(new ArenaMap(map.id + "_raid", map.id, map.plan, map.hour));
+				add(new ArenaMap(map.id + "_raid_2", map.id, map.plan, map.hour));
+			}
+		}
+	}
 
 	private ArenaMaps() {
 	}
@@ -43,8 +54,8 @@ public final class ArenaMaps {
 	}
 
 	/** Les cartes où l'on peut faire une partie PVP. */
-	public static java.util.List<ArenaMap> pvp() {
-		return BY_ID.values().stream().filter(m -> !m.plan.spawns().isEmpty()).toList();
+	public static List<ArenaMap> pvp() {
+		return BY_ID.values().stream().filter(m -> m.id.equals(m.name) && !m.plan.spawns().isEmpty()).toList();
 	}
 
 	static Iterable<ArenaMap> all() {

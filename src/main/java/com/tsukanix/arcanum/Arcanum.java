@@ -54,6 +54,7 @@ public class Arcanum implements ModInitializer {
 		ArcanumCommands.init();
 		ArcanumNetwork.init();
 		com.tsukanix.arcanum.gear.ArchmageArmor.init(); // vague 13 : saut et esquive
+		com.tsukanix.arcanum.raid.Raids.init(); // grand chantier : mode Raid
 		com.tsukanix.arcanum.arena.Colosseum.init(); // vague 13 : bâtons vierges, parties
 		com.tsukanix.arcanum.world.Sanctuary.init(); // vague 13 : sanctuaires de sorts
 		com.tsukanix.arcanum.world.MedievalRealm.init(); // monde « Royaume médiéval » (pack de données optionnel)

@@ -47,6 +47,9 @@ public final class ArenaLevel {
 	public static final ResourceKey<WorldClock> CLOCK = ResourceKey.create(Registries.WORLD_CLOCK, Arcanum.id("colosseum"));
 	public static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE, Arcanum.id("colosseum"),
 		new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING));
+	/** Pendant un raid : les créatures vivent partout sur la carte, même loin des joueurs. */
+	public static final TicketType SIMULATION = Registry.register(BuiltInRegistries.TICKET_TYPE, Arcanum.id("raid"),
+		new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));
 	static final long DAY = ArenaMap.DAY;
 	static final int SUN_RETURN_TICKS = ArenaMap.SUN_RETURN_TICKS;
 
@@ -75,6 +78,10 @@ public final class ArenaLevel {
 				boolean staff = item.getItem().getItem() instanceof SpellStaffItem || item.getItem().getItem() instanceof BlankStaffItem;
 				if (staff && item.getItem().has(ArenaKit.MATCH_ITEM) && item.getOwner() instanceof ServerPlayer owner) {
 					owner.getInventory().add(item.getItem().copy());
+				}
+				// En raid, chacun a son propre équipement : ce qui est jeté lui revient.
+				if (item.getOwner() instanceof ServerPlayer owner && com.tsukanix.arcanum.raid.Raids.of(owner) != null) {
+					owner.getInventory().placeItemBackInInventory(item.getItem().copy(), net.minecraft.util.Prediction.SERVER_ONLY);
 				}
 				level.getServer().schedule(level.getServer().wrapRunnable(item::discard));
 			} else if (entity instanceof ExperienceOrb) {
