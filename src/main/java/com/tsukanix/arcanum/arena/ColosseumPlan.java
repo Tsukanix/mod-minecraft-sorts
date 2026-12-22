@@ -83,7 +83,7 @@ public final class ColosseumPlan {
 
 		@Override
 		public BlockPos home() {
-			return lodge();
+			return ColosseumPlan.lodge();
 		}
 
 		@Override

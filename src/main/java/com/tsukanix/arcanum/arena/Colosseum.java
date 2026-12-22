@@ -88,6 +88,7 @@ public final class Colosseum {
 		ArenaKit.init();
 		ArenaLevel.init();
 		Training.init();
+		ArcanumMenu.init();
 		// Partie interrompue par un plantage : le joueur retrouve ses affaires en revenant.
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ArenaKit.rejoin(handler.player));
 		PayloadTypeRegistry.clientboundPlay().register(OpenBlankStaffPayload.TYPE, OpenBlankStaffPayload.CODEC);

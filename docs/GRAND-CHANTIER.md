@@ -35,12 +35,12 @@
 - [x] Salle d'entraînement : mannequins, dégâts affichés, dégâts par seconde, journal
 
 ### Le reste des bases
-- [ ] Laboratoire visuel étendu : combat et salle faits ; tous les sorts, trois vues, jour et nuit : écrit, pas encore lancé ; cartes et menus à faire
+- [ ] Laboratoire visuel étendu : combat, salle, menus, cartes et sorts (trois vues, jour et nuit) marchent ; tiers 1 et 4 regardés, tiers 2 et 3 à regarder
 - [ ] Musique d'Annihilation
 - [ ] Musique du Colosse spectral
 - [ ] Réglage pour couper les musiques, emplacement facile à remplacer
-- [ ] Équipes en PVP (sans tir ami, sauf option)
-- [ ] Menu PVP / Raid
+- [x] Équipes en PVP (sans tir ami, sauf option)
+- [x] Menu PVP / Raid (touche N ; la page Raid se remplira avec les raids)
 - [ ] Mode aventure minimal (premier bâton à fabriquer)
 
 ## Étape 2 : premier lot complet
@@ -78,7 +78,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 - [ ] Les 7 nouveaux
 
 ### Les modes
-- [ ] PVP : chacun pour soi, duel, équipes, drapeau, colline, dernière équipe debout
+- [x] PVP : chacun pour soi, duel, équipes, drapeau, colline, dernière équipe debout (jamais essayé à plusieurs vrais joueurs)
 - [ ] Raid : complet, boss seul, vagues, défense du cristal, course
 - [ ] Un raid et une partie PVP en même temps
 
@@ -102,11 +102,14 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | Une petite table de recharge de début de partie sera ajoutée | L'actuelle coûte 4 étoiles du Nether, trop tard pour les sorts de tier 2 |
 | 2026-12-22 | Base commune pour toutes les cartes (`ArenaPlan`, `ArenaMap`, `ArenaMaps`) : une dimension, un ciel et une réparation par carte | Les 10 nouvelles cartes n'auront qu'un plan à écrire ; un raid et une partie PVP peuvent vivre en même temps |
 | 2026-12-22 | Colosse spectral : ses jambes manquaient (créées au tick 0, qui n'arrive jamais), corrigé | C'était un défaut d'affichage, pas un réglage |
+| 2026-12-22 | Variantes PVP : le duel prend les deux premiers joueurs ; un joueur parti garde sa place 1 minute quand les vies sont comptées | Une coupure de connexion ne doit pas faire perdre tout de suite |
+| 2026-12-22 | Menu sur la touche N ; ses boutons passent par les commandes | Mêmes droits et mêmes règles partout |
 
 ## En attente de Tsukanix
 - La salle d'entraînement est réservée à l'hôte, comme `pvp start` (sans triche). L'ouvrir aussi aux invités ?
 
 ## À essayer par Tsukanix
+- Menu (touche N) et variantes PVP à plusieurs : équipes, drapeau, colline, dernière équipe debout, duel.
 - Salle d'entraînement : `/arcanum training`, puis `/arcanum training attack` pour la parade (V) et l'esquive (C).
 - Musiques d'Annihilation et du Colosse spectral : personne ne les a encore écoutées.
 - `0.2.0-pvp.5` à deux joueurs : Dragon-Tonnerre, combos, 2 pommes d'or par vie.
@@ -119,3 +122,4 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | Fiches des 30 sorts, histoire, musiques d'Annihilation et du Colosse (pas encore écoutées) | voir la ligne suivante | |
 | 2026-12-22 | Fusion des musiques et des fiches ; le test de la Lune volée dépendait de l'heure laissée par les autres tests, corrigé | 131 sur 132, puis corrigé | |
 | 2026-12-22 | Salle d'entraînement, base commune des cartes, combat vu en jeu ; les coups de monstres s'affichent aussi chez la victime | 133 verts, 64 s | |
+| 2026-12-22 | Équipes, six variantes PVP, menu ; tier 1 regardé au laboratoire : rien de cassé, au pire 18 ms par tick ; Floraison, Rempart et Frimas se voient mal de loin (à reprendre à la finition) | 137 verts, 80 s | |

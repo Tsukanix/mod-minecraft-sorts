@@ -194,7 +194,7 @@ public final class ArenaMatch {
 	}
 
 	/** Score d'un camp, selon la variante. */
-	private int score(int team) {
+	int score(int team) {
 		return switch (options.mode()) {
 			case HILL, FLAG -> points[team];
 			case LAST -> fighters.values().stream().filter(f -> f.team == team).mapToInt(this::livesLeft).sum();

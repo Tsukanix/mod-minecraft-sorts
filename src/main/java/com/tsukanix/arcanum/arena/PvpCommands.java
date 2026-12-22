@@ -86,7 +86,7 @@ public final class PvpCommands {
 		return start(source, PvpOptions.solo(kills));
 	}
 
-	private static int start(CommandSourceStack source, PvpOptions options) {
+	static int start(CommandSourceStack source, PvpOptions options) {
 		ArenaMap map = ArenaMaps.byId(options.map());
 		if (map == null || map.level(source.getServer()) == null) {
 			return fail(source, "command.arcanum.pvp.no_dimension");

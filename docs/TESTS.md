@@ -7,7 +7,7 @@ Les tests tournent dans un **vrai serveur Minecraft de test**, sans fenêtre, av
 ```
 
 Le résultat apparaît à la fin du log : `All N required tests passed :)` ou la liste des tests échoués.
-`.\gradlew.bat build` les lance aussi. **133 tests** (Colisée JcJ, Perce-soleil ; vague 16 : But cosmique ; vague 15, Foreuse titan, Singularité, métropole : banc d'essai et prégénération) (décembre 2026).
+`.\gradlew.bat build` les lance aussi. **137 tests** (Colisée JcJ, Perce-soleil ; vague 16 : But cosmique ; vague 15, Foreuse titan, Singularité, métropole : banc d'essai et prégénération) (décembre 2026).
 
 **Règle de l'équipe T :** on lance `build` en local et on pousse dès que tout passe. La CI GitHub les relance à chaque
 push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
@@ -63,3 +63,4 @@ Un vrai Minecraft (`build/run/labo`) prend les captures tout seul, dans la salle
 - `ARCANUM_LAB=spell:ember+rift` (ou `spell:tier1`, et `:jour` ou `:nuit`) : chaque sort vu par le lanceur, par la cible et de loin, avec la durée des ticks et les particules.
 - `ARCANUM_LAB_OUT` : dossier des captures, qui doit exister. Puis `python tools/labo/planche.py captures planches` : une image par sort.
 - Un sort qui dépend du ciel règle l'heure au début de son test (`GameTestSupport.time`).
+- `ARCANUM_LAB=menu` : les pages du menu, puis une partie de drapeau. `ARCANUM_LAB=map:colosseum` : une carte vue de partout.

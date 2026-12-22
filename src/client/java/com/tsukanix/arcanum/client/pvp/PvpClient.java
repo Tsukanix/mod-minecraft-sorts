@@ -69,7 +69,7 @@ public final class PvpClient {
 			board(g, mc.font, player, g.guiWidth() / 2 - 80, g.guiHeight() / 2 - 20, 160, 8);
 			return;
 		}
-		board(g, mc.font, player, g.guiWidth() - 122, 4, 118, 5);
+		board(g, mc.font, player, g.guiWidth() - 146, 4, 118, 5);
 		if (player.getMainHandItem().is(Colosseum.PVP_STAFF)) {
 			spells(g, mc.font, player);
 		}

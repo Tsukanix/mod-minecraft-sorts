@@ -97,6 +97,110 @@ final class SpellLab {
 		await(() -> MC.getSingleplayerServer().overworld().getGameTime() >= end, 60);
 	}
 
+	// ------------------------------------------------------------------ menus, partie, cartes
+
+	/** Les pages du menu, puis une vraie partie de drapeau lancée depuis le menu. */
+	static void menu() throws Exception {
+		hud(true);
+		server(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			return null;
+		});
+		client(() -> {
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(com.tsukanix.arcanum.arena.MenuActionPayload.of("open"));
+			return null;
+		});
+		await(() -> client(() -> MC.gui.screen() instanceof com.tsukanix.arcanum.client.pvp.ArcanumMenuScreen), 10);
+		for (int page = 0; page < 3; page++) {
+			int n = page;
+			client(() -> {
+				((com.tsukanix.arcanum.client.pvp.ArcanumMenuScreen) MC.gui.screen()).show(n);
+				return null;
+			});
+			Thread.sleep(300);
+			shot("menu_" + page);
+		}
+		ServerPlayer mage = server(s -> joined(s, "Mage"));
+		client(() -> {
+			MC.gui.setScreen(null);
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
+				.send(new com.tsukanix.arcanum.arena.MenuActionPayload("pvp_start", "flag", "colosseum", 3, 0, false));
+			return null;
+		});
+		await(() -> server(s -> com.tsukanix.arcanum.arena.Colosseum.fights(player(s))), 120);
+		Thread.sleep(2500);
+		shot("partie_0_choix");
+		client(() -> {
+			MC.gui.setScreen(null);
+			return null;
+		});
+		BlastLab.dimension = "arcanum:colosseum";
+		await(() -> server(s -> !com.tsukanix.arcanum.arena.Colosseum.isProtected(player(s))), 60);
+		Thread.sleep(1500);
+		shot("partie_1_combat");
+		var plan = com.tsukanix.arcanum.arena.ArenaMaps.COLOSSEUM.plan;
+		for (int team = 1; team <= 2; team++) {
+			var base = plan.base(team);
+			command("execute in arcanum:colosseum run tp " + server(s -> player(s).getScoreboardName()) + " " + (base.getX() + 0.5) + " " + base.getY() + " " + (base.getZ() + 9.5) + " 180 5");
+			Thread.sleep(1200);
+			shot("partie_2_drapeau_" + team);
+		}
+		server(s -> com.tsukanix.arcanum.arena.Colosseum.stop(s));
+		server(s -> {
+			s.getPlayerList().remove(mage);
+			return null;
+		});
+		BlastLab.dimension = "minecraft:overworld";
+	}
+
+	/** Une carte vue d'en haut, des bords, du sol et de chaque point d'apparition. */
+	static void map(String id) throws Exception {
+		var map = com.tsukanix.arcanum.arena.ArenaMaps.byId(id);
+		hud(false);
+		boolean[] ready = {false};
+		server(s -> {
+			map.prepare(map.level(s), l -> ready[0] = true);
+			return null;
+		});
+		await(() -> ready[0], 180);
+		BlastLab.dimension = "arcanum:" + id;
+		server(s -> {
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		var c = map.plan.center();
+		double half = 0;
+		for (var p : map.plan.spawns()) {
+			half = Math.max(half, Math.sqrt(p.distSqr(c)));
+		}
+		half = Math.max(30, half);
+		int n = 0;
+		for (double[] v : new double[][] {{0, 1.5, 0.01}, {0.9, 0.7, 0.9}, {-0.9, 0.7, -0.9}, {1.0, 0.25, 0}, {0, 0.25, 1.0}, {-0.5, 0.12, 0.5}}) {
+			look(c.getX() + v[0] * half, c.getZ() + v[2] * half, c.getY() + v[1] * half, c.getX() + 0.5, c.getZ() + 0.5, c.getY() + 1);
+			settle();
+			shot("carte_" + id + "_vue_" + n++);
+		}
+		var spawns = map.plan.spawns();
+		for (int i = 0; i < spawns.size(); i += Math.max(1, spawns.size() / 6)) {
+			var p = spawns.get(i);
+			look(p.getX() + 0.5, p.getZ() + 0.5, p.getY() + 1.62, c.getX() + 0.5, c.getZ() + 0.5, c.getY() + 2);
+			settle();
+			shot("carte_" + id + "_sol_" + i);
+		}
+		if (!map.plan.lodge().equals(map.plan.center())) {
+			var p = map.plan.lodge();
+			look(p.getX() + 0.5, p.getZ() + 0.5, p.getY() + 1.62, c.getX() + 0.5, c.getZ() + 0.5, c.getY());
+			settle();
+			shot("carte_" + id + "_loge");
+		}
+		server(s -> {
+			player(s).teleportTo(s.overworld(), 0.5, 100, 0.5, Set.of(), 0F, 0F, true);
+			map.release(s);
+			return null;
+		});
+		BlastLab.dimension = "minecraft:overworld";
+	}
+
 	// ------------------------------------------------------------------ la salle et le combat
 
 	static void room() throws Exception {
@@ -249,13 +353,18 @@ final class SpellLab {
 
 	/** Un joueur sans client : il lance pendant que la caméra est ailleurs. */
 	private static ServerPlayer mage(net.minecraft.server.MinecraftServer server) {
-		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "Mage"), false);
+		ServerPlayer p = joined(server, "Mage");
+		Training.enter(p);
+		away(p);
+		return p;
+	}
+
+	private static ServerPlayer joined(net.minecraft.server.MinecraftServer server, String name) {
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
 		ServerPlayer p = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), cookie.clientInformation());
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);
 		server.getPlayerList().placeNewPlayer(connection, p, cookie);
-		Training.enter(p);
-		away(p);
 		return p;
 	}
 

@@ -173,6 +173,8 @@ public final class BlastLab implements ClientModInitializer {
 				case "match" -> match();
 				case "goal" -> goal(p[1]);
 				case "room" -> SpellLab.room();
+				case "menu" -> SpellLab.menu();
+				case "map" -> SpellLab.map(p[1]);
 				case "spell" -> SpellLab.spells(p[1], p.length > 2 ? p[2] : "tout");
 				default -> throw new IllegalArgumentException(job);
 			}
