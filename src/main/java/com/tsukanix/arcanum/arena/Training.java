@@ -466,6 +466,7 @@ public final class Training {
 				}
 				continue;
 			}
+			Mana.refreshMax(p);
 			Mana.set(p, Mana.get(p).max());
 			SpellCaster.clearCooldowns(p);
 			if (p.getY() < ArenaMaps.TRAINING.plan.minY() - 4) {

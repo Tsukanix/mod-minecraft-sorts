@@ -434,5 +434,16 @@
   "command.arcanum.raid.start": "%s — %s, %s : le raid se prépare.",
   "command.arcanum.raid.cannot_join": "Aucun raid à rejoindre, ou il est complet.",
   "entity.arcanum.raid_creature": "Créature de raid",
-  "death.attack.arcanum.raid": "%1$s est tombé face à %2$s"
+  "death.attack.arcanum.raid": "%1$s est tombé face à %2$s",
+  "item.arcanum.oath_shard": "Éclat de serment",
+  "item.arcanum.oath_shard.desc": "Un morceau de promesse. Les vieux bâtons s'en souviennent.",
+  "item.arcanum.garance_ribbon": "Ruban de Garance",
+  "item.arcanum.garance_ribbon.desc": "Une parade réussie rend 15 de mana, toutes les 20 s.",
+  "item.arcanum.relic": "Relique : active dans l'inventaire, sans effet en JcJ",
+  "message.arcanum.raid.reward": "+ %s × %s",
+  "message.arcanum.raid.mana": "Ta mana monte à %s.",
+  "command.arcanum.adventure.on": "Mode aventure : les sorts se fabriquent, se trouvent et se gagnent.",
+  "command.arcanum.adventure.off": "Mode test : bâton maître offert, 100 de mana.",
+  "raid.arcanum.creature.statue": "Statue de l'arène",
+  "raid.arcanum.creature.champion": "Garance Rohl"
 }

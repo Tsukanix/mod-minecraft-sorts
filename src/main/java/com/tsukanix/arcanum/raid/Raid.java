@@ -434,7 +434,7 @@ public final class Raid {
 			if (pause-- == 0) {
 				restore();
 				stage.ticks = 0;
-				title(stage.title(), Component.translatable("message.arcanum.raid.stage", index + 1, stages.size()));
+				title(Component.translatable("message.arcanum.raid.stage", index + 1, stages.size()), stage.title()); // un nom de boss est trop long en grand
 				stage.start();
 			}
 		} else {

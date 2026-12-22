@@ -33,6 +33,10 @@ public record ManaData(float current, float max, boolean infinite) {
 		return new ManaData(Math.max(0f, Math.min(max, value)), max, infinite);
 	}
 
+	public ManaData withMax(float value) {
+		return new ManaData(Math.min(current, value), value, infinite);
+	}
+
 	public ManaData withInfinite(boolean value) {
 		return new ManaData(current, max, value);
 	}

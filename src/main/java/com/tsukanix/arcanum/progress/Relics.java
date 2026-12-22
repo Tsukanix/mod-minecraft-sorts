@@ -1,0 +1,108 @@
+package com.tsukanix.arcanum.progress;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.ArenaMaps;
+import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.raid.Raids;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+
+/**
+ * Les récompenses des raids : une relique par boss, active quand on la porte dans l'inventaire, et les éclats de serment.
+ * Aucune n'a d'effet en JcJ.
+ */
+public final class Relics {
+	/** Relique de chaque raid. */
+	private static final Map<String, Item> BY_RAID = new LinkedHashMap<>();
+	public static Item OATH_SHARD;
+	public static Item RIBBON;
+
+	/** Le ruban de Garance : la première parade réussie toutes les 20 s rend 15 de mana. */
+	private static final int RIBBON_TICKS = 400;
+	private static final float RIBBON_MANA = 15;
+
+	private Relics() {
+	}
+
+	private static final class RelicItem extends Item {
+		private final String id;
+
+		RelicItem(String id, Properties properties) {
+			super(properties);
+			this.id = id;
+		}
+
+		@Override
+		public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+			out.accept(Component.translatable("item.arcanum." + id + ".desc").withStyle(ChatFormatting.GRAY));
+			if (this != OATH_SHARD) {
+				out.accept(Component.translatable("item.arcanum.relic").withStyle(ChatFormatting.DARK_PURPLE));
+			}
+		}
+	}
+
+	private static Item item(String id, boolean relic) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Arcanum.id(id));
+		Item.Properties p = new Item.Properties().setId(key).fireResistant().rarity(relic ? Rarity.EPIC : Rarity.UNCOMMON);
+		return Registry.register(BuiltInRegistries.ITEM, key, new RelicItem(id, relic ? p.stacksTo(1) : p));
+	}
+
+	private static Item relic(String raid, String id) {
+		Item item = item(id, true);
+		BY_RAID.put(raid, item);
+		return item;
+	}
+
+	public static void registerItems() {
+		OATH_SHARD = item("oath_shard", false);
+		RIBBON = relic("colosseum", "garance_ribbon");
+	}
+
+	public static @Nullable Item of(String raid) {
+		return BY_RAID.get(raid);
+	}
+
+	public static List<Item> items() {
+		List<Item> out = new java.util.ArrayList<>(BY_RAID.values());
+		out.addFirst(OATH_SHARD);
+		return out;
+	}
+
+	/** Porte-t-il cette relique, hors JcJ, et est-elle prête ? L'utilise si oui. */
+	private static boolean use(ServerPlayer p, Item relic, int cooldown) {
+		if (ArenaMaps.is(p.level()) && Raids.of(p) == null || !p.getInventory().hasAnyMatching(s -> s.is(relic))) {
+			return false;
+		}
+		ItemStack stack = new ItemStack(relic);
+		if (p.getCooldowns().isOnCooldown(stack)) {
+			return false;
+		}
+		p.getCooldowns().addCooldown(stack, cooldown);
+		return true;
+	}
+
+	/** Une parade réussie. */
+	public static void parried(ServerPlayer p) {
+		if (use(p, RIBBON, RIBBON_TICKS)) {
+			Mana.refund(p, RIBBON_MANA);
+		}
+	}
+}

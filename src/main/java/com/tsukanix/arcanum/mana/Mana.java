@@ -91,6 +91,14 @@ public final class Mana {
 		return player.getAbilities().instabuild;
 	}
 
+	/** Remet la mana maximale à ce que ce joueur doit avoir ici et maintenant. */
+	public static void refreshMax(ServerPlayer player) {
+		float max = com.tsukanix.arcanum.progress.Adventure.maxMana(player);
+		if (get(player).max() != max) {
+			player.setAttached(DATA, get(player).withMax(max));
+		}
+	}
+
 	private static void tick(MinecraftServer server) {
 		REGEN_DELAY.replaceAll((uuid, ticks) -> ticks - 1);
 		REGEN_DELAY.values().removeIf(ticks -> ticks <= 0);
@@ -99,6 +107,7 @@ public final class Mana {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			refreshMax(player);
 			if (creative(player)) {
 				ManaData data = get(player);
 				if (data.current() < data.max()) {

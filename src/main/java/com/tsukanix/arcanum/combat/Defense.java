@@ -298,6 +298,7 @@ public final class Defense {
 		ScreenFx.flash(level, at, 5, 0.18F, 0xFFF3C4);
 		if (e instanceof ServerPlayer p) {
 			Mana.refund(p, PARRY_MANA);
+			com.tsukanix.arcanum.progress.Relics.parried(p);
 			sync(p, s);
 		}
 		tell(e, from, CombatHitPayload.PARRY, damage);

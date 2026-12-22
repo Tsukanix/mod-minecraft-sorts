@@ -37,6 +37,8 @@ public final class Sanctuary {
 	public static final int CHANCE = 450;
 	/** Poids des tiers dans le coffre (tier 1 à 4). */
 	static final int[] TIER_WEIGHTS = { 0, 50, 30, 15, 5 };
+	/** En aventure : jamais de tier 4, il se gagne en raid ; le tier 3 est très rare. */
+	static final int[] ADVENTURE_WEIGHTS = { 0, 35, 57, 8, 0 };
 
 	private Sanctuary() {
 	}
@@ -131,7 +133,7 @@ public final class Sanctuary {
 			int count = 1 + random.nextInt(4);
 			for (int i = 0; i < count; i++) {
 				int slot = slots.remove(random.nextInt(slots.size()));
-				box.setItem(slot, new ItemStack(pickStaff(random)));
+				box.setItem(slot, new ItemStack(pickStaff(random, com.tsukanix.arcanum.progress.Adventure.on(level.getServer()) ? ADVENTURE_WEIGHTS : TIER_WEIGHTS)));
 			}
 		}
 		return chest;
@@ -139,14 +141,18 @@ public final class Sanctuary {
 
 	/** Un bâton de sort tiré au hasard, pondéré par tier. */
 	static SpellStaffItem pickStaff(RandomSource random) {
+		return pickStaff(random, TIER_WEIGHTS);
+	}
+
+	private static SpellStaffItem pickStaff(RandomSource random, int[] weights) {
 		int total = 0;
-		for (int w : TIER_WEIGHTS) {
+		for (int w : weights) {
 			total += w;
 		}
 		int roll = random.nextInt(total);
 		int tier = 1;
 		for (int t = 1; t <= SpellTiers.MAX; t++) {
-			roll -= TIER_WEIGHTS[t];
+			roll -= weights[t];
 			if (roll < 0) {
 				tier = t;
 				break;

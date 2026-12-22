@@ -434,5 +434,16 @@
   "command.arcanum.raid.start": "%s — %s, %s: the raid is getting ready.",
   "command.arcanum.raid.cannot_join": "No raid to join, or it is full.",
   "entity.arcanum.raid_creature": "Raid creature",
-  "death.attack.arcanum.raid": "%1$s fell to %2$s"
+  "death.attack.arcanum.raid": "%1$s fell to %2$s",
+  "item.arcanum.oath_shard": "Oath Shard",
+  "item.arcanum.oath_shard.desc": "A piece of a promise. Old staffs remember it.",
+  "item.arcanum.garance_ribbon": "Garance's Ribbon",
+  "item.arcanum.garance_ribbon.desc": "A successful parry restores 15 mana, every 20 s.",
+  "item.arcanum.relic": "Relic: works from your inventory, no effect in PvP",
+  "message.arcanum.raid.reward": "+ %s × %s",
+  "message.arcanum.raid.mana": "Your mana rises to %s.",
+  "command.arcanum.adventure.on": "Adventure mode: spells are crafted, found and won.",
+  "command.arcanum.adventure.off": "Test mode: master staff given, 100 mana.",
+  "raid.arcanum.creature.statue": "Arena Statue",
+  "raid.arcanum.creature.champion": "Garance Rohl"
 }

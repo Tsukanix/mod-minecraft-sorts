@@ -763,6 +763,7 @@ public final class ArenaMatch {
 		p.getFoodData().setFoodLevel(20);
 		p.setDeltaMovement(Vec3.ZERO);
 		p.resetFallDistance();
+		Mana.refreshMax(p);
 		Mana.set(p, ManaData.DEFAULT_MAX);
 	}
 

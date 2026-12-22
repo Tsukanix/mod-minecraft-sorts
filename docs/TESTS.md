@@ -7,7 +7,7 @@ Les tests tournent dans un **vrai serveur Minecraft de test**, sans fenêtre, av
 ```
 
 Le résultat apparaît à la fin du log : `All N required tests passed :)` ou la liste des tests échoués.
-`.\gradlew.bat build` les lance aussi. **137 tests** (Colisée JcJ, Perce-soleil ; vague 16 : But cosmique ; vague 15, Foreuse titan, Singularité, métropole : banc d'essai et prégénération) (décembre 2026).
+`.\gradlew.bat build` les lance aussi. **142 tests** (Colisée JcJ, Perce-soleil ; vague 16 : But cosmique ; vague 15, Foreuse titan, Singularité, métropole : banc d'essai et prégénération) (décembre 2026).
 
 **Règle de l'équipe T :** on lance `build` en local et on pousse dès que tout passe. La CI GitHub les relance à chaque
 push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).

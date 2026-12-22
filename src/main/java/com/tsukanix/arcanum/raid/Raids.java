@@ -227,6 +227,7 @@ public final class Raids {
 
 	/** Victoire : les récompenses, et la fin de la course pour l'autre équipe. */
 	static void won(Raid raid) {
+		RaidRewards.give(raid);
 		if (raid.options().variant() == RaidOptions.Variant.RACE) {
 			for (Raid other : RUNNING) {
 				if (other != raid && other.result() == null) {

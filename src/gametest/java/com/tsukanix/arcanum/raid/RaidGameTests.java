@@ -82,6 +82,10 @@ public final class RaidGameTests {
 					float before = c.left();
 					hit(c, a, 5000);
 					helper.assertTrue(before - c.left() <= 0.0401F, "Un coup prend 4 % au plus : " + (before - c.left()));
+					if (before == 1) {
+						hit(c, all.get(1), 5000);
+						helper.assertTrue(c.left() < 0.93F, "Deux coups au même instant comptent tous les deux : " + c.left());
+					}
 				}
 				if (r.result() != Raid.Result.WON) {
 					helper.fail("Étape " + r.stageIndex() + ", phases " + phases + ", créatures " + r.alive() + ", résultat " + r.result() + r.creatures().stream().map(c -> c.position() + " " + c.getHealth() + " " + c.deathTime + " " + c.tickCount).toList());
@@ -92,6 +96,16 @@ public final class RaidGameTests {
 				helper.assertTrue(Raids.of(a) == null && !Raids.busy(), "Le raid est fini");
 				helper.assertTrue(a.level() == helper.getLevel() && a.position().distanceTo(home) < 1, "Rentré chez lui");
 				helper.assertTrue(a.getInventory().getItem(4).getCount() == 7, "Avec ses affaires");
+				for (ServerPlayer p : all) {
+					helper.assertTrue(p.getInventory().countItem(com.tsukanix.arcanum.progress.Relics.OATH_SHARD) == 2
+						&& p.getInventory().countItem(com.tsukanix.arcanum.progress.Relics.RIBBON) == 1
+						&& p.getInventory().hasAnyMatching(s -> s.getItem() instanceof com.tsukanix.arcanum.item.SpellStaffItem staff && staff.spell().id().getPath().equals("cosmic_goal")),
+						"Éclats, relique et ultime");
+				}
+				com.tsukanix.arcanum.progress.Adventure.set(server, true);
+				float mana = com.tsukanix.arcanum.progress.Adventure.maxMana(a);
+				com.tsukanix.arcanum.progress.Adventure.set(server, false);
+				helper.assertTrue(mana == 70, "En aventure, la mana monte de 10 par raid : " + mana);
 				helper.assertTrue(raid[0].level().getEntities(RaidCreature.TYPE, c -> true).isEmpty(), "Plus aucune créature");
 				end(server, all);
 			})

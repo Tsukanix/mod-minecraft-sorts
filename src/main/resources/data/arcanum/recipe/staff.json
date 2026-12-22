@@ -2,13 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "A",
-    "S",
-    "S"
+    "OAO",
+    "ONO",
+    " S "
   ],
   "key": {
-    "A": "minecraft:amethyst_shard",
-    "S": "minecraft:stick"
+    "O": "arcanum:oath_shard",
+    "A": "minecraft:amethyst_block",
+    "N": "minecraft:nether_star",
+    "S": "minecraft:breeze_rod"
   },
   "result": {
     "id": "arcanum:staff",

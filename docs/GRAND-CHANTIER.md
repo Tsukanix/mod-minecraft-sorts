@@ -22,7 +22,7 @@
 ### Mécaniques de combat (`combat/`, règles dans `docs/COMBAT.md`)
 > Regardé dans le vrai jeu avec le laboratoire (`room`) : zones de danger, coup reçu, parade et renvoi, garde, esquive,
 > réaction, compteur, journal. Restent sans coche : ce qui n'a pas été vu en jeu, ou demande deux vrais joueurs.
-- [ ] Chiffres séparés : monde, PVP, Raid
+- [x] Chiffres séparés : monde, PVP, Raid
 - [ ] Impacts : son, réaction, recul, arrêt sur image, repère de coup
 - [x] Éléments et réactions entre sorts
 - [x] Compteur de combo et baisse des dégâts
@@ -40,8 +40,8 @@
 - [ ] Musique du Colosse spectral
 - [ ] Réglage pour couper les musiques, emplacement facile à remplacer
 - [x] Équipes en PVP (sans tir ami, sauf option)
-- [x] Menu PVP / Raid (touche N ; la page Raid se remplira avec les raids)
-- [ ] Mode aventure minimal (premier bâton à fabriquer)
+- [x] Menu PVP / Raid (touche N)
+- [x] Mode aventure minimal (premier bâton à fabriquer)
 
 ## Étape 2 : premier lot complet
 - [ ] 4 sorts, un par tier
@@ -79,8 +79,8 @@ Fiches : `docs/FICHES-SORTS.md`.
 
 ### Les modes
 - [x] PVP : chacun pour soi, duel, équipes, drapeau, colline, dernière équipe debout (jamais essayé à plusieurs vrais joueurs)
-- [ ] Raid : complet, boss seul, vagues, défense du cristal, course
-- [ ] Un raid et une partie PVP en même temps
+- [x] Raid : complet, boss seul, vagues, défense du cristal, course
+- [x] Un raid et une partie PVP en même temps
 
 ### La progression et l'histoire
 - [ ] Grimoire, succès, mana qui augmente, armures, recettes pour tout
@@ -105,10 +105,26 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | Variantes PVP : le duel prend les deux premiers joueurs ; un joueur parti garde sa place 1 minute quand les vies sont comptées | Une coupure de connexion ne doit pas faire perdre tout de suite |
 | 2026-12-22 | Menu sur la touche N ; ses boutons passent par les commandes | Mêmes droits et mêmes règles partout |
 
+## Écrire un raid
+
+Un raid = une ligne dans `Raids.init`, une classe `raid/boss/<Nom>Raid` (étapes, boss, vagues) et un « cerveau » par créature (`RaidBrain`).
+Chaque attaque est une suite de ticks : annonce (geste, son, zone rouge), coup, repos. Le modèle est décrit dans `tools/raid/modeles.py`,
+qui fabrique la forme et la texture. Le raid se joue dans sa propre copie de la carte : `<carte>_raid`, et `<carte>_raid_2` pour la course
+(`python tools/maps/dimensions.py <carte>_raid`). Laboratoire : `ARCANUM_LAB=raid:<carte>`.
+
 ## En attente de Tsukanix
+
+- **Coups perdus en survie** : Dôme des lames, Tir écarlate, Sceaux stellaires et Lance-tonnerre remettent à zéro le mauvais compteur du jeu
+  (`setInvulnerableTime` au lieu de `damageCooldownTime`) : contre un monstre, des coups rapprochés d'une rafale ne comptent pas. JcJ et raids ne sont pas touchés.
+  Corriger les rendrait plus forts en survie : veux-tu ?
 - La salle d'entraînement est réservée à l'hôte, comme `pvp start` (sans triche). L'ouvrir aussi aux invités ?
 
 ## À essayer par Tsukanix
+
+- **Raid du Champion** : touche N, Raid, ou `/arcanum raid start colosseum full normal` (`boss`, `waves`, `defense`, `race` ; `heroic`, `mythic`).
+  À deux ou plus : tomber à terre et se faire relever (rester 3 s à côté). Dis si c'est trop dur ou trop facile.
+- **Mode aventure** : crée un nouveau monde. Pas de bâton offert : 2 bâtons, 1 lingot de cuivre, 1 silex et une torche font la Braise.
+  `/arcanum adventure off` remet l'ancien mode ; tes mondes déjà commencés ne changent pas.
 - Menu (touche N) et variantes PVP à plusieurs : équipes, drapeau, colline, dernière équipe debout, duel.
 - Salle d'entraînement : `/arcanum training`, puis `/arcanum training attack` pour la parade (V) et l'esquive (C).
 - Musiques d'Annihilation et du Colosse spectral : personne ne les a encore écoutées.
@@ -123,3 +139,4 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | Fusion des musiques et des fiches ; le test de la Lune volée dépendait de l'heure laissée par les autres tests, corrigé | 131 sur 132, puis corrigé | |
 | 2026-12-22 | Salle d'entraînement, base commune des cartes, combat vu en jeu ; les coups de monstres s'affichent aussi chez la victime | 133 verts, 64 s | |
 | 2026-12-22 | Équipes, six variantes PVP, menu ; tier 1 regardé au laboratoire : rien de cassé, au pire 18 ms par tick ; Floraison, Rempart et Frimas se voient mal de loin (à reprendre à la finition) | 137 verts, 80 s | |
+| 2026-12-22 | Base des raids et raid du Champion sans couronne ; mode aventure minimal (mana 60 à 100, 8 bâtons à fabriquer, relique, éclats) ; tiers 2, 3 et 4 regardés au laboratoire : rien de cassé | 142 verts, 110 s | au pire 20,4 ms par tick (sorts) |

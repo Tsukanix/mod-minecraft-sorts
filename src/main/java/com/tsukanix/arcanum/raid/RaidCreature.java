@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRe
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -143,6 +144,11 @@ public final class RaidCreature extends Monster {
 		return entityData.get(MODEL);
 	}
 
+	@Override
+	protected Component getTypeName() {
+		return Component.translatable("raid.arcanum.creature." + model());
+	}
+
 	public RaidPose gesture() {
 		return RaidPose.of(entityData.get(POSE) & 0xFF);
 	}
@@ -231,9 +237,9 @@ public final class RaidCreature extends Monster {
 		if (shown <= 0) {
 			return false;
 		}
-		setInvulnerableTime(0); // huit joueurs frappent en même temps : aucun coup n'est perdu
+		damageCooldownTime = 0; // huit joueurs frappent en même temps : aucun coup n'est perdu
 		boolean hurt = super.hurtServer(level, source, shown);
-		setInvulnerableTime(0);
+		damageCooldownTime = 0;
 		return hurt;
 	}
 

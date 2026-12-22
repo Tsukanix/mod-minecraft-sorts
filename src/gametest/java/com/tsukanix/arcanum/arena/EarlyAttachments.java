@@ -14,6 +14,7 @@ public class EarlyAttachments implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		com.tsukanix.arcanum.progress.Adventure.byDefault = false;
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
 			synced = Set.copyOf(AttachmentRegistryImpl.getSyncableAttachments());
 			stash = AttachmentRegistryImpl.get(com.tsukanix.arcanum.Arcanum.id("colosseum_stash")) != null;
