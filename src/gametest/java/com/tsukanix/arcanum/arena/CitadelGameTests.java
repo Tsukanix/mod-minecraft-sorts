@@ -66,7 +66,7 @@ public final class CitadelGameTests {
 			}
 			helper.assertTrue(plan.at(p.getX(), plan.minY(), p.getZ()).is(Blocks.BEDROCK), "Pas de socle sous " + p.toShortString());
 		}
-		flat(helper, plan, center, 9);
+		flat(helper, plan, ((CitadelPlan) plan).stage(), CitadelPlan.STAGE); // le boss du raid, et la colline
 		flat(helper, plan, plan.base(1), 4);
 		flat(helper, plan, plan.base(2), 4);
 

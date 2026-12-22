@@ -177,7 +177,8 @@ public class CombatGameTests {
 		done(helper, a, b);
 	}
 
-	@GameTest(maxTicks = 200)
+	/** Seul dans son environnement : un sort de zone d'un test voisin pouvait ralentir ce joueur. */
+	@GameTest(maxTicks = 200, environment = "arcanum:control")
 	public void controlLeavesImmunity(GameTestHelper helper) {
 		ServerPlayer b = duelist(helper, 4.5, 90);
 		Object cyclone = new Object();
@@ -189,7 +190,8 @@ public class CombatGameTests {
 			helper.assertTrue(Control.root(b, 5), "la protection a une fin");
 			helper.runAfterDelay(12, () -> {
 				helper.assertTrue(Control.immune(b), "protégé après l'enracinement");
-				helper.assertTrue(b.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.05, "la marche revient");
+				var speed = b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+				helper.assertTrue(speed.getValue() > 0.05, "la marche revient : " + speed.getValue() + " " + speed.getModifiers());
 				done(helper, b);
 			});
 		});
