@@ -432,6 +432,7 @@ public final class ArenaMatch {
 					ArenaKit.ensureStaff(p);
 				}
 			}
+			speed(p);
 		}
 
 		if (ticks % 20 == 0) {
@@ -445,6 +446,14 @@ public final class ArenaMatch {
 		// Fin de l'écran de victoire, ou plus personne.
 		if (wonAt > 0 && ticks >= wonAt + ArenaRules.VICTORY_TICKS || fighters.values().stream().allMatch(f -> f.away)) {
 			finish();
+		}
+	}
+
+	/** Vitesse V tant qu'on est dans la partie : courte et renouvelée, elle s'arrête d'elle-même en sortant. */
+	private static void speed(ServerPlayer p) {
+		MobEffectInstance now = p.getEffect(MobEffects.SPEED);
+		if (!p.isSpectator() && p.isAlive() && (now == null || now.getAmplifier() < ArenaRules.SPEED || now.getDuration() < 20)) {
+			p.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, ArenaRules.SPEED, false, false, true));
 		}
 	}
 

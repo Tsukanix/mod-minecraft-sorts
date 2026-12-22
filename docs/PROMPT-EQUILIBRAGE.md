@@ -159,6 +159,7 @@ Chaque étape fait une PR à part, avec un gametest. On ne fusionne qu'avec une 
 
 | Date | Décision | Par |
 |---|---|---|
+| 2026-12-22 | **Dragon-Tonnerre** : instantané (plus de charge), 60 blocs, libère d'une Tornade ou d'une Gueule du vide et protège 3 s contre elles. **Colisée** : Vitesse V pour tous les combattants. | Tsukanix (demande), équipe T |
 | 2026-12-22 | **Foreuse titan** : départ instantané, 60 de base (40 avant). Au Colisée : 90 %, plein effet sur toute la largeur du tunnel ; elle ne s'arrête plus si le lanceur avance dedans. **Dôme des lames** : bloque aussi le double saut et l'esquive de l'armure d'archimage. | Tsukanix (demande), équipe T |
 | 2026-12-22 | **Combos** : Soleil volé et Lune volée aussi, dès que l'astre est jeté. Un même lanceur ne peut pas avoir les deux en cours. | Tsukanix (demande), équipe T |
 | 2026-12-22 | **Combos** (`Spell.combo()`) : les sorts de tier 1, Faille, La piss à Mick, Veilleurs et But cosmique continuent pendant qu'on en lance un autre ; +50 % de dégâts pour ces sorts. Colosse : saut de 20 blocs, épée jusqu'à 50 de haut. Dôme : suit le lanceur, ralentit, bloque le saut. Floraison : 3 points de vie par seconde. Égide : 60 s. Tir écarlate à tête chercheuse. Pilier de glace plus gros, fond après 7 s. Rempart : 80 %, effets négatifs bloqués. Lance-tonnerre : zone de 5 × 5 éclairs. JcJ : 2 pommes d'or par vie, bâton impossible à perdre. | Tsukanix (demande), équipe T |

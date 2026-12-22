@@ -672,6 +672,60 @@ public class SpellSmokeGameTests {
 			}).thenSucceed();
 	}
 
+	/** Dragon-Tonnerre : 60 blocs d'un coup, et ni le trou noir ni la tornade ne tiennent plus celui qui s'enfuit. */
+	@GameTest(maxTicks = 200, environment = "arcanum:dragon_escape")
+	public void thunderDragonEscapes(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer caster = GameTestSupport.player(helper, new Vec3(4.5, 1, 4.5), -90);
+		ServerPlayer victim = GameTestSupport.player(helper, new Vec3(4.5, 33, 4.5), -90);
+		ServerPlayer flier = GameTestSupport.player(helper, new Vec3(6.5, 1, 6.5), -90);
+		// La salle de test a un plafond de barrières : on l'ouvre au-dessus du lanceur.
+		for (int x = 3; x <= 5; x++) for (int z = 3; z <= 5; z++) helper.setBlock(x, 8, z, net.minecraft.world.level.block.Blocks.AIR);
+		// Les faux joueurs ne gardent pas leur élan : on suit leur vie (le trou noir et la tornade blessent ce qu'ils tiennent).
+		for (ServerPlayer p : new ServerPlayer[] { caster, victim }) {
+			p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+			p.getAbilities().invulnerable = false;
+			p.hasChangedDimension();
+			p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket()); // sinon, aucun dégât
+			p.setHealth(20);
+		}
+		float[] life = {0};
+		helper.assertTrue(SpellCaster.press(caster, SpellRegistry.get(Arcanum.id("void_maw"))), "press() refusé");
+		helper.runAfterDelay(25, () -> SpellCaster.release(caster, false));
+		helper.runAfterDelay(50, () -> {
+			helper.assertTrue(victim.getHealth() < 20, "Le trou noir ne tient pas sa victime");
+			Vec3 from = victim.position();
+			helper.assertTrue(SpellCaster.press(victim, SpellRegistry.get(Arcanum.id("thunder_dragon"))), "Impossible de s'enfuir");
+			helper.assertTrue(Math.abs(victim.position().distanceTo(from) - 60) < 0.5, "Distance : " + victim.position().distanceTo(from));
+			victim.teleportTo(from.x, from.y, from.z); // de retour dans le trou : il ne doit pas le reprendre tout de suite
+			life[0] = victim.getHealth();
+		});
+		helper.runAfterDelay(70, () -> {
+			helper.assertTrue(victim.getHealth() >= life[0], "Repris par le trou noir");
+			SpellCaster.active(caster).cancel();
+		});
+		helper.runAfterDelay(73, () -> {
+			flier.setXRot(90);
+			helper.assertTrue(SpellCaster.press(flier, SpellRegistry.get(Arcanum.id("cyclone"))), "Tornade refusée");
+			victim.teleportTo(flier.getX(), flier.getY() + 8, flier.getZ()); // la tornade se pose sur le plafond de la salle
+			caster.teleportTo(flier.getX(), flier.getY() + 8, flier.getZ());
+			victim.setHealth(20);
+			caster.setHealth(20);
+		});
+		helper.runAfterDelay(87, () -> { // après les dégâts de capture (84), avant le premier éclair au hasard (88)
+			helper.assertTrue(caster.getHealth() < 20, "La tornade ne tient personne");
+			helper.assertTrue(victim.getHealth() == 20, "Pris par la tornade");
+			SpellCaster.active(flier).cancel();
+		});
+		helper.runAfterDelay(100, () -> {
+			GameTestSupport.remove(helper, caster);
+			GameTestSupport.remove(helper, victim);
+			for (int x = 3; x <= 5; x++) for (int z = 3; z <= 5; z++) helper.setBlock(x, 8, z, net.minecraft.world.level.block.Blocks.BARRIER);
+			GameTestSupport.remove(helper, flier);
+			helper.succeed();
+		});
+	}
+
 	/** Une charge complète doit réellement lancer la perceuse, même si le faux client ne simule pas le saut. */
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void titanDrillFires(GameTestHelper helper) {
@@ -745,7 +799,7 @@ public class SpellSmokeGameTests {
 	}
 
 	/** Pilier de glace de la Lune volée : il fond après 7 s et rend le terrain. */
-	@GameTest(maxTicks = 220, environment = "arcanum:isolated")
+	@GameTest(maxTicks = 220, environment = "arcanum:moon_pillar")
 	public void moonPillarMelts(GameTestHelper helper) {
 		GameTestSupport.floor(helper);
 		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 2.5), 45);

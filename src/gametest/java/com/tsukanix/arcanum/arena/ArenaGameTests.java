@@ -180,6 +180,7 @@ public class ArenaGameTests {
 				helper.assertTrue(a.level() == arena && Math.abs(a.getY() - ColosseumPlan.lodge().getY()) < 2, "On attend dans la loge : " + a.position());
 				helper.assertTrue(b.getMainHandItem().is(Colosseum.PVP_STAFF) && b.getInventory().countItem(Colosseum.PVP_STAFF) == 1, "Un seul bâton, en main : " + staff(b));
 				helper.assertTrue(b.getOffhandItem().isEmpty() && b.getInventory().countItem(Items.GOLDEN_APPLE) == 2, "Main gauche libre et 2 pommes d'or");
+				helper.assertTrue(b.hasEffect(net.minecraft.world.effect.MobEffects.SPEED) && b.getEffect(net.minecraft.world.effect.MobEffects.SPEED).getAmplifier() == 4, "Vitesse V");
 				b.drop(true);
 				helper.assertTrue(b.getInventory().countItem(Colosseum.PVP_STAFF) == 1, "Le bâton jeté doit revenir");
 				// Trop de sorts, un inconnu, un doublon : seul ce qui est permis reste.

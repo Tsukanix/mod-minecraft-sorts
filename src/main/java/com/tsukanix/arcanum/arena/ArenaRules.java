@@ -26,6 +26,8 @@ public final class ArenaRules {
 	static final int SHOT_GAP_TICKS = 3;
 	/** Une chute ou le feu comptent pour le dernier joueur qui a touché la victime depuis ce temps. */
 	static final int CREDIT_TICKS = 20 * 10;
+	/** Vitesse V pour tous les combattants (demande de Tsukanix) : niveau de l'effet, à partir de 0. */
+	static final int SPEED = 4;
 	/** Ces sorts ne sont pas des attaques : ils ne lèvent pas la protection de réapparition. */
 	static final java.util.Set<String> PEACEFUL = java.util.Set.of("bloom", "mana_bulwark", "ward");
 	/** Pommes d'or par vie. */
