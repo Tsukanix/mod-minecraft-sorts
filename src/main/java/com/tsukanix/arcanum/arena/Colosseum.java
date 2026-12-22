@@ -129,7 +129,7 @@ public final class Colosseum {
 			if (isProtected(p)) {
 				return false;
 			}
-			if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && !match.burn(p, amount)) {
+			if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && !source.is(net.minecraft.world.damagesource.DamageTypes.LAVA) && !match.burn(p, amount)) {
 				p.clearFire();
 				return false;
 			}

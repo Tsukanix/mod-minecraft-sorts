@@ -111,6 +111,11 @@ public abstract class ArenaPlan {
 		return center();
 	}
 
+	/** Y du plus haut bloc de lave, du repos à l'étape la plus haute ({@link ArenaTide}). Vide : rien ne monte sur cette carte. */
+	public List<Integer> tide() {
+		return List.of();
+	}
+
 	/** Le drapeau du camp 1 ou 2. */
 	public BlockPos base(int team) {
 		return spawns().stream().max(java.util.Comparator.comparingInt(p -> team == 1 ? -p.getX() : p.getX())).orElse(home());
