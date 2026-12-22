@@ -55,7 +55,7 @@ final class SpellLab {
 	private static final double CASTER_Z = 36.5;
 	/** Sorts de courte portée : le lanceur est plus près. */
 	private static final java.util.Map<String, Double> CLOSE = java.util.Map.ofEntries(java.util.Map.entry("zenith_column", 20.0), java.util.Map.entry("horizon_cut", 14.0), java.util.Map.entry("sealed_court", 9.0), java.util.Map.entry("clear_rain", 9.0), java.util.Map.entry("silence_chains", 9.0), java.util.Map.entry("copper_swarm", 9.0), java.util.Map.entry("storm_regalia", 10.0),
-		java.util.Map.entry("oath_bell", 9.0), java.util.Map.entry("heartwood_grove", 9.0), java.util.Map.entry("slow_hour", 8.0), java.util.Map.entry("ink_doubles", 9.0), java.util.Map.entry("water_lash", 5.0), 
+		java.util.Map.entry("oath_bell", 9.0), java.util.Map.entry("falcon_shell", 19.0), java.util.Map.entry("heartwood_grove", 9.0), java.util.Map.entry("slow_hour", 8.0), java.util.Map.entry("ink_doubles", 9.0), java.util.Map.entry("water_lash", 5.0), 
 		java.util.Map.entry("steel_fan", 6.0), java.util.Map.entry("mirror_palm", 7.0), java.util.Map.entry("life_thread", 9.0), java.util.Map.entry("stone_cohort", 24.0), java.util.Map.entry("first_dawn", 14.0), java.util.Map.entry("sky_whale", 12.0));
 	/** Sorts brefs : leurs propres instants. */
 	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("stone_cohort", new int[] {12, 24, 44, 70}, "first_dawn", new int[] {10, 30, 60, 120}, "sky_whale", new int[] {2, 8, 18, 36, 74}, "water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {1, 3, 5, 12},
@@ -70,7 +70,7 @@ final class SpellLab {
 		java.util.Map.entry("twin_gates", new int[] {4, 9, 14, 24, 40, 60}),
 		java.util.Map.entry("sealed_court", new int[] {5, 14, 50, 130, 235, 262, 266, 272, 284}),
 		java.util.Map.entry("silence_chains", new int[] {12, 22, 28, 34, 50, 88}),
-		java.util.Map.entry("falcon_shell", new int[] {6, 14, 24, 32, 38, 46}),
+		java.util.Map.entry("falcon_shell", new int[] {4, 8, 12, 16, 20, 24, 28, 34}),
 		java.util.Map.entry("copper_swarm", new int[] {10, 24, 40, 44, 50, 60}),
 		java.util.Map.entry("slow_hour", new int[] {10, 22, 40, 80, 138, 146}),
 		java.util.Map.entry("storm_regalia", new int[] {8, 15, 19, 23, 47, 90}),
@@ -606,7 +606,7 @@ final class SpellLab {
 	}
 
 	private static int hold(Spell spell) {
-		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : spell.id().getPath().equals("rune_mill") ? 60 : List.of("ink_doubles", "twin_gates", "copper_swarm", "storm_regalia").contains(spell.id().getPath()) ? 2 : spell.id().getPath().equals("sky_whale") ? 66 : spell.id().getPath().equals("wind_road") ? 82 : 40;
+		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : spell.id().getPath().equals("rune_mill") ? 60 : List.of("ink_doubles", "twin_gates", "copper_swarm", "storm_regalia", "falcon_shell").contains(spell.id().getPath()) ? 2 : spell.id().getPath().equals("sky_whale") ? 66 : spell.id().getPath().equals("wind_road") ? 82 : 40;
 	}
 
 	// ------------------------------------------------------------------ les sorts
