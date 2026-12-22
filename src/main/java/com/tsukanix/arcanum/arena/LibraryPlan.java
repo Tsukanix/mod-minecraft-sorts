@@ -104,10 +104,10 @@ public final class LibraryPlan extends ArenaCanvas {
 	private final byte ladderN = add(Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH));
 	private final byte ladderS = add(Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
 
-	private final Dress west = new Dress(add(Blocks.MANGROVE_PLANKS), add(Blocks.CUT_RED_SANDSTONE), add(Blocks.STRIPPED_MANGROVE_WOOD), add(Blocks.MANGROVE_SLAB), stairs(Blocks.MANGROVE_STAIRS),
+	private final Dress west = new Dress(add(Blocks.MANGROVE_PLANKS), add(Blocks.POLISHED_GRANITE), add(Blocks.STRIPPED_MANGROVE_WOOD), add(Blocks.MANGROVE_SLAB), stairs(Blocks.MANGROVE_STAIRS),
 		add(Blocks.BRICKS), add(Blocks.CUT_COPPER.waxed().unaffected()), add(Blocks.WOOL.red()), add(Blocks.WOOL.orange()), add(Blocks.CONCRETE.red()), add(Blocks.DYED_TERRACOTTA.orange()),
 		add(Blocks.SHROOMLIGHT), add(Blocks.LANTERN), add(Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true)), candle(Blocks.DYED_CANDLE.orange()));
-	private final Dress east = new Dress(add(Blocks.WARPED_PLANKS), add(Blocks.DARK_PRISMARINE), add(Blocks.STRIPPED_WARPED_HYPHAE), add(Blocks.DARK_PRISMARINE_SLAB), stairs(Blocks.DARK_PRISMARINE_STAIRS),
+	private final Dress east = new Dress(add(Blocks.DARK_OAK_PLANKS), add(Blocks.DARK_PRISMARINE), add(Blocks.STRIPPED_DARK_OAK_WOOD), add(Blocks.DARK_PRISMARINE_SLAB), stairs(Blocks.DARK_PRISMARINE_STAIRS),
 		add(Blocks.PRISMARINE_BRICKS), add(Blocks.CUT_COPPER.waxed().oxidized()), add(Blocks.WOOL.blue()), add(Blocks.WOOL.lightBlue()), add(Blocks.CONCRETE.blue()), add(Blocks.CONCRETE.cyan()),
 		add(Blocks.SEA_LANTERN), add(Blocks.SOUL_LANTERN), add(Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true)), candle(Blocks.DYED_CANDLE.lightBlue()));
 
@@ -333,7 +333,7 @@ public final class LibraryPlan extends ArenaCanvas {
 			return d.plank;
 		}
 		double r = speck(Math.abs(x), h, z);
-		return r < 0.05 ? d.cover : r < 0.09 ? d.cover2 : r < 0.12 ? green : r < 0.16 ? brown : books;
+		return r < 0.02 ? d.cover : r < 0.035 ? d.cover2 : r < 0.045 ? green : r < 0.06 ? brown : books;
 	}
 
 	/** Un livre géant, posé à plat : {@code lu} sur {@code lw}, trois de haut. */
@@ -341,7 +341,7 @@ public final class LibraryPlan extends ArenaCanvas {
 		fill(u, h, w, u + lu - 1, h + 2, w + lw - 1, (x, y, z) -> {
 			int a = side * x - u;
 			int b = half * z - w;
-			return y != h + 1 || a == 0 ? cover : b == 0 || b == lw - 1 || a == lu - 1 ? paper : paper2;
+			return a == 0 && y == h + 1 && b == lw / 2 || y == h + 2 && a == lu / 2 && b == lw / 2 ? gold : y != h + 1 || a == 0 ? cover : b == 0 || b == lw - 1 || a == lu - 1 ? paper : paper2;
 		});
 	}
 
@@ -478,7 +478,7 @@ public final class LibraryPlan extends ArenaCanvas {
 				return h >= LOWER ? AIR : Math.abs(r - 7) < 0.6 || Math.abs(r - 13) < 0.6 ? slate : r < 4 ? ink : Math.floorMod((int) Math.floor(a / 15), 2) == 0 ? tile : deep;
 			}
 			double rib = Math.abs(a - Math.round(a / 22.5) * 22.5) * r * 0.01745;
-			return h < LOWER ? KEEP : rib < 0.8 ? h == LOWER + 3 ? pearl : slate : h == LOWER || h == -3 ? dark : books;
+			return h < LOWER ? KEEP : rib < 0.6 ? h == LOWER + 3 ? pearl : slate : h == LOWER || h == -3 ? dark : books;
 		});
 		for (int k = 0; k < 8; k++) { // huit piliers qui portent la salle ronde
 			double a = Math.toRadians(22.5 + 45 * k);
@@ -486,7 +486,7 @@ public final class LibraryPlan extends ArenaCanvas {
 			int z = (int) Math.round(Math.sin(a) * 10);
 			box(x - 1, LOWER, z - 1, x + 1, -3, z + 1, (px, h, pz) -> {
 				boolean mid = px == x || pz == z;
-				return h == LOWER || h == -3 ? slate : !mid ? AIR : h == LOWER + 3 && !(px == x && pz == z) ? pearl : deep;
+				return h == LOWER || h == -3 ? slate : !mid ? AIR : h == LOWER + 3 && px != x ? pearl : deep;
 			});
 		}
 		quarters(() -> {
@@ -504,7 +504,7 @@ public final class LibraryPlan extends ArenaCanvas {
 			if (r <= 9.2) {
 				return h < LOWER ? r > 6 ? moss : tile : AIR;
 			}
-			return h < LOWER || get(x, h, z) == AIR ? KEEP : Math.floorMod(x * 2 + z, 7) == 0 ? bark : Math.floorMod(x + z, 5) == 2 && h == LOWER + 3 ? pearl : books;
+			return h < LOWER || get(x, h, z) == AIR ? KEEP : Math.abs(bay(x, z - TREE, r)) < 0.6 ? h == LOWER + 3 ? pearl : bark : h == LOWER || h == -3 ? dark : books;
 		});
 		quarters(() -> {
 			fill(0, LOWER, 13, 2, -4, 17, AIR); // les passages, à travers les anneaux de livres
@@ -641,7 +641,7 @@ public final class LibraryPlan extends ArenaCanvas {
 		}
 		double eye = Math.hypot(s, h - 18.5);
 		if (eye <= 3.3) {
-			return eye > 0.8 && (s == 0 || h == 18) ? d.metal : AIR;
+			return AIR;
 		}
 		if (eye <= 4.3) {
 			return d.metal;
@@ -689,13 +689,13 @@ public final class LibraryPlan extends ArenaCanvas {
 					double c = Math.hypot(u, h - 37);
 					b = c < 4.6 ? u == 0 ? ink : h > 34 + u * 0.35 && h < 38.5 + u * 0.35 ? h % 2 == 0 && u < 4 ? brown : paper : d.cover : c < 5.6 ? gold : Math.floorMod(x + h, 5) == 0 ? d.trim : d.stone;
 				} else if (h >= LODGE - 1) {
-					b = u <= 14 && h >= LODGE && h <= LODGE + 6 ? u > 0 && u % 7 == 0 ? gold : pane : h == LODGE - 1 || h == LODGE + 8 ? d.trim : u % 5 == 0 ? d.wood : d.stone;
+					b = u <= 14 && h >= LODGE - 1 && h <= LODGE + 6 ? u > 0 && u % 7 == 0 ? gold : pane : h == LODGE - 1 || h == LODGE + 8 ? d.trim : u % 5 == 0 ? d.wood : d.stone;
 				} else {
 					b = pier ? h % 8 == 4 ? d.glow : d.stone : h % 8 == 7 ? d.trim : h % 8 == 6 ? d.wood : shelf(x, h % 8, -51, u - 13, 99);
 				}
 				set(x, h, -WALL_Z - 1, b);
 				set(x, h, -WALL_Z - 2, b == pane ? AIR : b);
-				if (h < LODGE && (pier || h == LODGE - 1 || h % 8 == 7 && u > 5)) {
+				if (h < LODGE - (u <= 14 ? 1 : 0) && (pier || h == LODGE - 1 || h % 8 == 7 && u > 5)) {
 					set(x, h, -WALL_Z, b); // les pilastres avancent
 				}
 			}
@@ -788,15 +788,15 @@ public final class LibraryPlan extends ArenaCanvas {
 						set(x, h, z, r < 7.2 ? ochre : gold);
 						continue;
 					}
-					boolean outer = e > 0.968;
+					double inner = Math.hypot((r - 0.75 * r / 28.4) / 28.4, (h - 25 - 0.75 * (h - 25) / 21.5) / 21.5);
+					boolean outer = inner >= 0.93; // rien que l'on voie d'en dessous
 					double from = wide - rib; // depuis le milieu du panneau
-					boolean hole = from < wide * 0.46 && (h >= 29 && h <= 33 || h >= 37 && h <= 39);
+					boolean hole = from < wide * 0.46 && (h >= 29 && h <= 32 || h >= 36 && h <= 38);
 					if (rib < 1.05) {
-						set(x, h, z, outer ? d.metal : h % 5 == 0 ? gold : d.wood);
-					} else if (hole) {
-						continue;
-					} else {
-						set(x, h, z, outer ? d.metal : h == 35 || h == 27 ? d.trim : h % 2 == 0 && from < wide * 0.75 && speck(x, h, z) < 0.7 ? brown : h == 41 && rib < 2.2 ? ochre : birch);
+						set(x, h, z, outer ? d.metal : h % 6 == 0 ? gold : d.wood);
+					} else if (!hole) {
+						boolean word = (h == 27 || h == 34 || h == 40) && from < wide * 0.7;
+						set(x, h, z, outer ? d.metal : word ? brown : h == 42 && rib < 2.2 ? ochre : paper3);
 					}
 				}
 			}
@@ -813,7 +813,7 @@ public final class LibraryPlan extends ArenaCanvas {
 			double b = Math.sin(t);
 			set((int) Math.round(a * 7), c + (int) Math.round(b * 2.6), (int) Math.round(b * 6.5), gold);
 			set((int) Math.round(a * 5.6), c + (int) Math.round(b * 5.6), 0, at(a < 0 ? -1 : 1).metal);
-			set((int) Math.round(b * 3), c + (int) Math.round(a * 5), (int) Math.round(b * 4.4), marble);
+			set(0, c + (int) Math.round(b * 5.6), (int) Math.round(a * 5.6), at(b < 0 ? -1 : 1).metal);
 		}
 		for (int k = -7; k <= 7; k++) {
 			set(k, 45, 0, post);
@@ -1096,7 +1096,7 @@ public final class LibraryPlan extends ArenaCanvas {
 				for (int n = 0; n < 3; n++) {
 					int steps = (int) Math.floor((LOWER + 8 * n + 8 * turn) * 2 + 0.01);
 					if (n == 0) {
-						box(x, LOWER - 1, z, x, Math.floorDiv(steps, 2) - 1, z, r > 4.7 ? moss : bark);
+						box(x, LOWER - 1, z, x, Math.floorDiv(steps, 2) - 1, z, (px, h, pz) -> noise(px, h, pz, 2.4, 65) > 0.62 ? moss : bark);
 					}
 					tread(x, steps, z, r > 4.7 ? bark : oak, oakSlab);
 				}
@@ -1159,7 +1159,7 @@ public final class LibraryPlan extends ArenaCanvas {
 	// ------------------------------------------------------------------ poutres, lampes, meubles
 
 	private void beams() {
-		for (int[] p : new int[][] { { 36, 17 }, { 50, 17 }, { 50, 34 }, { 33, 34 }, { 64, 17 }, { 64, 34 } }) {
+		for (int[] p : new int[][] { { 36, 17 }, { 50, 17 }, { 50, 36 }, { 33, 36 }, { 64, 17 }, { 64, 36 } }) {
 			fill(p[0], 0, p[1], p[0], 25, p[1], (x, h, z) -> h == 5 || h == 13 ? dress.glow : dress.wood);
 			for (int k = 1; k <= 3; k++) { // des bras qui s'écartent sous les poutres
 				for (int s = -1; s <= 1; s += 2) {
@@ -1170,7 +1170,7 @@ public final class LibraryPlan extends ArenaCanvas {
 				}
 			}
 		}
-		for (int w : new int[] { 17, 34 }) {
+		for (int w : new int[] { 17, 36 }) {
 			fill(w == 17 ? 23 : 21, 24, w, WALL_X, 25, w, (x, h, z) -> Math.hypot(x, z) < 28 || !air(x, h, z) ? KEEP : h == 24 ? dress.wood : dress.trim);
 		}
 		for (int u : new int[] { 33, 50, 64 }) {
@@ -1425,7 +1425,7 @@ public final class LibraryPlan extends ArenaCanvas {
 				}
 				set(x, f - 2, z, dark);
 				if (z == -WALL_Z - 2) {
-					set(x, f - 1, z, dress.trim);
+					set(x, f - 1, z, u <= 14 ? pane : dress.trim);
 					continue;
 				}
 				set(x, f - 1, z, r < 1.2 ? ochre : r < 2.6 ? gold : r < 6.4 ? r < 5.4 ? dress.cloth : dress.cloth2 : u % 6 == 0 || Math.floorMod(z, 6) == 0 ? dress.trim : Math.floorMod(x + z, 2) == 0 ? dress.plank : oak);

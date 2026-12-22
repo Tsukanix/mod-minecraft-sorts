@@ -307,7 +307,7 @@ public final class LibraryGameTests {
 		ServerLevel level = ArenaMaps.LIBRARY.level(server);
 		List<ServerPlayer> all = IntStream.range(0, 8).mapToObj(i -> ArenaGameTests.player(helper)).toList();
 		helper.assertTrue(Colosseum.start(server, new PvpOptions(PvpMode.TEAMS, "library", 1, 0, false)), "La partie doit se préparer");
-		int[] hole = new int[1];
+		int[] hole = new int[2];
 		helper.startSequence()
 			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))
 			.thenExecuteAfter(5, () -> {
@@ -342,13 +342,15 @@ public final class LibraryGameTests {
 			.thenExecuteAfter(1, () -> {
 				tickTotal = tickMax = 0;
 				ticks = 0;
-				all.get(2).teleportTo(level, 33, LibraryPlan.FLOOR, 20.5, Set.of(), 0F, 0F, true); // là où un rayonnage arrive
+				hole[1] = ArenaMaps.LIBRARY.falls.gone(0) ? 0 : 1; // la partie les a peut-être déjà fait rouler
+				BlockPos to = plan().slides().get(hole[1]); // là où un rayonnage arrive
+				all.get(2).teleportTo(level, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, Set.of(), 0F, 0F, true);
 				ArenaMaps.LIBRARY.falls.slide(level, ArenaFalls.SLIDE_TICKS);
 			})
 			.thenExecuteAfter(2, () -> {})
 			.thenWaitUntil(() -> whole(helper, level))
 			.thenExecute(() -> {
-				slid(helper, level, true);
+				slid(helper, level, hole[1] == 1);
 				helper.assertTrue(all.get(2).getY() >= LibraryPlan.FLOOR + 4.9, "Porté sur le meuble, pas enfermé dedans : " + all.get(2).getY());
 				ArenaMaps.LIBRARY.falls.restore(level, 0);
 			})
