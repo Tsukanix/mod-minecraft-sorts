@@ -63,7 +63,7 @@ public final class ArenaMaps {
 
 	/** Les cartes où l'on peut faire une partie PVP. */
 	public static List<ArenaMap> pvp() {
-		return BY_ID.values().stream().filter(m -> m.id.equals(m.name) && !m.plan.spawns().isEmpty()).toList();
+		return BY_ID.values().stream().filter(m -> m.id.equals(m.name) && !m.plan.spawns().isEmpty() && !m.plan.draft()).toList();
 	}
 
 	static Iterable<ArenaMap> all() {

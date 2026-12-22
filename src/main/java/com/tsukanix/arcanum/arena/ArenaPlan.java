@@ -116,6 +116,11 @@ public abstract class ArenaPlan {
 		return List.of();
 	}
 
+	/** Décor pas encore dessiné : la carte n'est pas proposée en PVP. */
+	public boolean draft() {
+		return false;
+	}
+
 	/** Ce qui monte sur cette carte : lave ou eau. */
 	public Block tideFluid() {
 		return Blocks.LAVA;

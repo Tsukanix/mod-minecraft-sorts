@@ -62,9 +62,9 @@ Fiches : `docs/FICHES-SORTS.md`.
 | Colisée | déjà là | [x] |
 | Citadelle assiégée | [x] | [x] |
 | Îles célestes brisées | [ ] | [ ] |
-| Forge du volcan | [ ] | [ ] |
-| Cathédrale engloutie | [ ] | [ ] |
-| Forêt des arbres-mondes | [ ] | [ ] |
+| Forge du volcan | [x] | [x] |
+| Cathédrale engloutie | [ ] décor à faire | [ ] codé et testé, décor à faire |
+| Forêt des arbres-mondes | [ ] décor en cours | [ ] codé et testé, décor en cours |
 | Nécropole gelée | [ ] | [ ] |
 | Temple des sables | [ ] | [ ] |
 | Pont des titans | [ ] | [ ] |
@@ -135,6 +135,8 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 - **Mode aventure** : crée un nouveau monde. Pas de bâton offert : 2 bâtons, 1 lingot de cuivre, 1 silex et une torche font la Braise.
   Boussole des gardiens (3 améthystes, boussole, lapis), puis clic sur le dessus du sceau.
   `/arcanum adventure off` remet l'ancien mode ; tes mondes déjà commencés ne changent pas.
+- **Raids de la Forge, de la Forêt et de la Cathédrale** : touche N, Raid. Dis ce qui est trop dur, trop facile ou pas clair.
+- **Armures** (apprenti, garde-rune, serment) et **améliorations de bâton** (3 éclats de serment sur une table de rechargement).
 - Menu (touche N) et variantes PVP à plusieurs : équipes, drapeau, colline, dernière équipe debout, duel.
 - Salle d'entraînement : `/arcanum training`, puis `/arcanum training attack` pour la parade (V) et l'esquive (C).
 - Musiques d'Annihilation, du Colosse spectral et des deux raids : personne ne les a encore écoutées.
@@ -153,3 +155,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Citadelle assiégée et son raid, musiques de raid par phase, lieux en survie, boussole, grimoire, douze livres, 15 succès, petite table de recharge | 149 verts, 2 min 42 | |
 | 2026-12-22 | Quatre nouveaux sorts fusionnés, raid de la Citadelle filmé et regardé ; version `0.2.0-pvp.6` | 165 verts, 2 min 14 | sorts : 1,0 à 1,9 ms par tick en moyenne, pire 19,7 ms |
 | 2026-12-22 | Cour de la Citadelle dégagée pour le boss ; test de contrôle isolé (il échouait parfois). Pause à 89 % de la limite de 5 h, reprise à 07 h 22 | 165 verts, trois fois de suite | |
+| 2026-12-22 | 4 sorts de tier 1, carte et raid de la Forge, raids du Cœur-racine et de la Chantre (décor provisoire), 3 armures, améliorations de bâton, bouton des musiques | 188 verts, 4 min 16 (avec le laboratoire à côté) | sorts : 31 particules par tick au plus, 2,5 ms au pire ; pas mesuré : temps par tick pendant une montée de lave |

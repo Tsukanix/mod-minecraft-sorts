@@ -61,6 +61,11 @@ public final class CathedralPlan extends ArenaCanvas {
 	}
 
 	@Override
+	public boolean draft() {
+		return true;
+	}
+
+	@Override
 	public BlockPos home() {
 		return lodge();
 	}
