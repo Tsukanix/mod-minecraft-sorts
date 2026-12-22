@@ -21,6 +21,8 @@ public final class ArenaMaps {
 	public static final ArenaMap TRAINING = add(new ArenaMap("training", new TrainingPlan(), ArenaMap.DAY));
 	/** Fin d'après-midi : le soleil descend derrière le camp des assiégeants. */
 	public static final ArenaMap CITADEL = add(new ArenaMap("citadel", new CitadelPlan(), 11650));
+	/** Le soir tombe : la lave éclaire autant que le ciel. */
+	public static final ArenaMap FORGE = add(new ArenaMap("forge", new ForgePlan(), 12300));
 
 	static {
 		// Chaque raid a deux copies du décor : la sienne, et celle de l'équipe adverse pour la course.

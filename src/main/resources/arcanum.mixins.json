@@ -4,6 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"EntityMixin",
+		"FlowingFluidMixin",
+		"LavaFluidMixin",
 		"LevelMixin",
 		"LivingEntityEffectMixin",
 		"LivingEntityMixin",

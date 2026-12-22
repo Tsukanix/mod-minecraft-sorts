@@ -43,6 +43,8 @@ public final class ArenaMap {
 	public final ResourceKey<WorldClock> clock;
 	public final ArenaPlan plan;
 	public final ArenaRepair repair;
+	/** La lave qui monte, ou null si cette carte n'en a pas. */
+	public final @Nullable ArenaTide tide;
 	/** Heure normale de cette carte. */
 	public volatile long hour;
 
@@ -64,7 +66,8 @@ public final class ArenaMap {
 		this.key = ResourceKey.create(Registries.DIMENSION, Arcanum.id(id));
 		this.clock = ResourceKey.create(Registries.WORLD_CLOCK, Arcanum.id(id));
 		this.plan = plan;
-		this.repair = new ArenaRepair(plan);
+		this.tide = plan.tide().isEmpty() ? null : new ArenaTide(this);
+		this.repair = new ArenaRepair(plan, tide);
 		this.hour = hour;
 	}
 
@@ -84,7 +87,12 @@ public final class ArenaMap {
 		Build(ArenaMap map, ServerLevel level, Consumer<ServerLevel> then) {
 			this.level = level;
 			this.then = then;
-			this.plan = CompletableFuture.runAsync(map.plan::chunks, Util.backgroundExecutor());
+			this.plan = CompletableFuture.runAsync(() -> {
+				map.plan.chunks();
+				if (map.tide != null) {
+					map.tide.ready();
+				}
+			}, Util.backgroundExecutor());
 		}
 	}
 
@@ -101,6 +109,9 @@ public final class ArenaMap {
 
 	/** Charge toute la carte (construite la première fois, réparée ensuite), puis appelle {@code then}. */
 	public void prepare(ServerLevel level, Consumer<ServerLevel> then) {
+		if (tide != null) {
+			tide.reset();
+		}
 		build = new Build(this, level, then);
 		held = true;
 	}
@@ -120,6 +131,9 @@ public final class ArenaMap {
 	/** Plus personne n'en a besoin : les tronçons peuvent se décharger (sauvegardés par le jeu). */
 	public void release(MinecraftServer server) {
 		held = false;
+		if (tide != null) {
+			tide.reset(); // la lave encore haute disparaît à la prochaine préparation
+		}
 		ServerLevel level = level(server);
 		if (level != null && plan.ready()) {
 			plan.chunks().forEach(p -> level.getChunkSource().removeTicketWithRadius(ArenaLevel.TICKET, p, 0));
@@ -146,6 +160,9 @@ public final class ArenaMap {
 		build = null;
 		held = false;
 		sunBack = 0;
+		if (tide != null) {
+			tide.reset();
+		}
 		repair.clear();
 	}
 
@@ -159,6 +176,9 @@ public final class ArenaMap {
 		}
 		if (held || !level.players().isEmpty()) {
 			tickSky(level);
+			if (tide != null && build == null) {
+				tide.tick(level);
+			}
 			repair.tick(level, build != null);
 		}
 	}

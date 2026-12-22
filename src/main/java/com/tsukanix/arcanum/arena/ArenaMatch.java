@@ -535,12 +535,16 @@ public final class ArenaMatch {
 
 		if (wonAt == 0 && ticks > ArenaRules.PREP_TICKS) {
 			objective.tick(ticks, active());
+			if (map.tide != null) {
+				map.tide.play(level, ticks - ArenaRules.PREP_TICKS);
+			}
 		}
 		if (ticks % 20 == 0) {
 			updateBars();
 		}
 		if (wonAt == 0 && (ticks >= ArenaRules.PREP_TICKS + ArenaRules.FIGHT_TICKS || won())) {
 			wonAt = ticks;
+			ArenaTide.lower(level);
 			rank();
 			updateBars();
 		}

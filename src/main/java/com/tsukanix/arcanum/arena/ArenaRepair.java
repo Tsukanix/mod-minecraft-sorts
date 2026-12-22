@@ -7,6 +7,8 @@ import java.util.Set;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -46,9 +48,16 @@ public final class ArenaRepair {
 	private long fixed;
 
 	private final ArenaPlan plan;
+	private final @Nullable ArenaTide tide;
 
-	ArenaRepair(ArenaPlan plan) {
+	ArenaRepair(ArenaPlan plan, @Nullable ArenaTide tide) {
 		this.plan = plan;
+		this.tide = tide;
+	}
+
+	/** La lave monte ou descend : ces blocs-là ne sont pas des dégâts. */
+	void quiet(boolean on) {
+		repairing = on;
 	}
 
 	/** Un bloc change dans ce monde (LevelMixin, Crater). Sans effet hors des cartes. */
@@ -121,9 +130,11 @@ public final class ArenaRepair {
 		}
 	}
 
-	private BlockState planned(byte[] blocks, int y, int lx, int lz) {
+	/** Le bloc voulu ici en ce moment : celui du plan, ou la lave si elle est montée jusque-là. */
+	private BlockState planned(byte[] blocks, int y, int x, int z) {
 		int i = y - plan.minY();
-		return plan.state(blocks == null || i < 0 || i >= plan.height() ? ArenaPlan.AIR : blocks[i << 8 | lz << 4 | lx]);
+		byte b = blocks == null || i < 0 || i >= plan.height() ? ArenaPlan.AIR : blocks[i << 8 | (z & 15) << 4 | x & 15];
+		return b == ArenaPlan.AIR && tide != null && tide.covers(x, y, z) ? ArenaTide.lava() : plan.state(b);
 	}
 
 	/** Blocs différents du plan (au plus {@code max}). */
@@ -141,7 +152,7 @@ public final class ArenaRepair {
 			}
 			for (int dy = 0; dy < 16; dy++) {
 				for (int j = 0; j < 256; j++) {
-					if (sections[i].getBlockState(j & 15, dy, j >> 4) != planned(blocks, y0 + dy, j & 15, j >> 4)) {
+					if (sections[i].getBlockState(j & 15, dy, j >> 4) != planned(blocks, y0 + dy, (cx << 4) + (j & 15), (cz << 4) + (j >> 4))) {
 						out.add(BlockPos.asLong((cx << 4) + (j & 15), y0 + dy, (cz << 4) + (j >> 4)));
 						if (out.size() >= max) {
 							return out;
@@ -169,7 +180,7 @@ public final class ArenaRepair {
 			if (diff.size() <= SMALL) {
 				for (int i = 0; i < diff.size(); i++) {
 					BlockPos p = BlockPos.of(diff.getLong(i));
-					level.setBlock(p, plan.at(p.getX(), p.getY(), p.getZ()), BulkEdits.FLAGS);
+					level.setBlock(p, planned(plan.chunk(cx, cz), p.getY(), p.getX(), p.getZ()), BulkEdits.FLAGS);
 				}
 			} else {
 				rewrite(level, chunk, diff);
@@ -201,7 +212,7 @@ public final class ArenaRepair {
 			if (old.hasBlockEntity()) {
 				chunk.removeBlockEntity(p);
 			}
-			BlockState state = planned(blocks, p.getY(), lx, lz);
+			BlockState state = planned(blocks, p.getY(), p.getX(), p.getZ());
 			section.setBlockState(lx, p.getY() & 15, lz, state, false);
 			// Lumière : seulement ce qui touche l'air, et les lampes. L'intérieur de la pierre ne se voit pas.
 			if (!state.isSolidRender() || state.getLightEmission() > 0 || old.getLightEmission() > 0 || exposed(p)) {

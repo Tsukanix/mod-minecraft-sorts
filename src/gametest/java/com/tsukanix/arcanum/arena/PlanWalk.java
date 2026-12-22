@@ -29,6 +29,11 @@ final class PlanWalk {
 	private final ArenaPlan plan;
 
 	PlanWalk(ArenaPlan plan, int halfX, int halfZ) {
+		this(plan, halfX, halfZ, p -> false);
+	}
+
+	/** {@code drowned} : ces cases vides sont en lave en ce moment ; on n'y marche pas. */
+	PlanWalk(ArenaPlan plan, int halfX, int halfZ, java.util.function.Predicate<BlockPos> drowned) {
 		this.plan = plan;
 		x0 = -halfX;
 		z0 = -halfZ;
@@ -41,12 +46,18 @@ final class PlanWalk {
 		for (int i = 0; i < kind.length; i++) {
 			BlockPos p = pos(i);
 			kind[i] = known.computeIfAbsent(plan.at(p.getX(), p.getY(), p.getZ()), PlanWalk::kind);
+			if (kind[i] == 0 && drowned.test(p)) {
+				kind[i] = 3;
+			}
 		}
 	}
 
 	private static byte kind(BlockState s) {
 		if (s.getBlock() instanceof LadderBlock) {
 			return 4;
+		}
+		if (s.is(net.minecraft.world.level.block.Blocks.LAVA)) {
+			return 3;
 		}
 		VoxelShape shape = s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
 		double top = shape.isEmpty() ? 0 : shape.max(net.minecraft.core.Direction.Axis.Y);
