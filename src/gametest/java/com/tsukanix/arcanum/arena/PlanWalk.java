@@ -27,6 +27,8 @@ final class PlanWalk {
 	/** 0 : on passe ; 1 : dalle basse ; 2 : plein ; 3 : trop haut pour y monter (barrière) ; 4 : échelle. */
 	private final byte[] kind;
 	private final ArenaPlan plan;
+	/** Case de départ d'un courant d'air → cases où il porte. */
+	private final Map<Integer, List<Integer>> winds = new java.util.HashMap<>();
 
 	PlanWalk(ArenaPlan plan, int halfX, int halfZ) {
 		this(plan, halfX, halfZ, p -> false);
@@ -50,6 +52,19 @@ final class PlanWalk {
 				kind[i] = 3;
 			}
 		}
+	}
+
+	/** Ces courants d'air portent aussi : il suffit de marcher sur leur dalle. */
+	PlanWalk with(List<ArenaWinds.Wind> some) {
+		winds.clear();
+		for (ArenaWinds.Wind w : some) {
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					winds.computeIfAbsent(index(w.from().offset(dx, 0, dz)), k -> new ArrayList<>()).add(index(w.to()));
+				}
+			}
+		}
+		return this;
 	}
 
 	private static byte kind(BlockState s) {
@@ -109,6 +124,9 @@ final class PlanWalk {
 		}
 		if ((kind[i] == 4 || at(i, -1) == 4) && i % ny > 0 && stands(i - 1)) {
 			out.accept(i - 1);
+		}
+		if (!winds.isEmpty()) {
+			winds.getOrDefault(i, List.of()).forEach(out::accept);
 		}
 		BlockPos p = pos(i);
 		for (int[] s : SIDES) {
@@ -226,7 +244,12 @@ final class PlanWalk {
 	}
 
 	Traps traps() {
-		int[] back = far(List.of(plan.center()), true);
+		return traps(plan.center(), p -> true);
+	}
+
+	/** Les pièges parmi ces cases : celles d'où l'on ne rejoint pas {@code goal}. */
+	Traps traps(BlockPos goal, java.util.function.Predicate<BlockPos> among) {
+		int[] back = far(List.of(goal), true);
 		boolean[] open = open();
 		int walkable = 0;
 		List<BlockPos> stuck = new ArrayList<>();
@@ -235,7 +258,7 @@ final class PlanWalk {
 				continue;
 			}
 			BlockPos p = pos(i);
-			if (plan.outside(p.getX() + 0.5, p.getZ() + 0.5) >= 0) {
+			if (plan.outside(p.getX() + 0.5, p.getZ() + 0.5) >= 0 || !among.test(p)) {
 				continue;
 			}
 			walkable++;

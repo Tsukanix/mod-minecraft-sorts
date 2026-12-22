@@ -213,7 +213,19 @@ final class SpellLab {
 		{"m_egout", -34, 60, 58, 0, 60, 58}, {"n_sape", -38, 60, -58, -14, 62, -58}, {"o_chapelle", -8, 70, -40, 14, 70, -54}, {"p_chantier", -26, 74, 34, 0, 68, 56},
 		{"q_tranchee", -61, 63, 43, -58, 62, 30}, {"r_loge_dehors", 0, 82, -30, 0, 94, -90}, {"s_loge_fond", 0, 93, -87, 0, 93, -105}, {"t_loge_cote", -11, 93, -102, 6, 93, -86},
 		{"u_dessus", -20, 150, 0, 10, 64, 0}, {"v_ouest", -150, 120, 40, 0, 76, 0}, {"w_sud", 30, 130, 120, 20, 70, 0}, {"x_est", 140, 130, -60, 40, 76, 0},
-		{"y_salle_porte", -30, 80, 14, -34, 79, -14}, {"z_trebuchet", -84, 74, 56, -66, 76, 44}});
+		{"y_salle_porte", -30, 80, 14, -34, 79, -14}, {"z_trebuchet", -84, 74, 56, -66, 76, 44}}, "sky_isles", new Object[][] {
+		{"a_camp_ouest", -50, 71, 14, -80, 70, -2}, {"b_camp_est", 50, 71, 14, 80, 70, -2}, {"c_place_est", 62, 66, 5, 80, 71, -4}, {"d_navire", 104, 74, 24, 84, 72, 0},
+		{"e_pont_navire", 86, 71, 14, 87, 70, -8}, {"f_scene", -20, 72, 14, 10, 68, -22}, {"g_anneau", -9, 67, -6, 3, 74, -24}, {"h_grand_escalier", 9, 67, 7, -2, 69, 26},
+		{"i_galerie", 8, 66, 4, 22, 68, 12}, {"j_nord_ouest", -20, 82, -36, -44, 78, -60}, {"k_nord_est", 24, 80, -40, 46, 78, -62}, {"l_tour_haut", 48, 89, -63, 0, 66, 0},
+		{"m_tour_dedans", 47, 72, -62, 52, 75, -67}, {"n_sud_ouest", -20, 74, 36, -46, 70, 62}, {"o_sud_est", 24, 72, 38, 48, 70, 64}, {"p_moulin", 34, 62, 56, 50, 70, 65},
+		{"q_dessous", -30, 40, 30, 10, 58, -10}, {"r_dessous_est", 40, 36, 34, 66, 56, 0}, {"s_dessous_milieu", 34, 44, -22, 0, 52, 0}, {"t_loge_dehors", 14, 88, -62, 0, 98, -100},
+		{"ta_loge_dedans", 11, 92, -94, -6, 91, -101}, {"tb_loge_fond", -9, 92, -106, 6, 92, -90}, {"u_dessus", 0, 185, 1, 0, 64, 0}, {"v_ouest", -140, 110, 50, 0, 70, 0},
+		{"w_sud", 20, 110, 140, 0, 70, 0}, {"x_biais", -34, 92, 40, 12, 66, -16}, {"y_maison", 72, 67, 1, 78, 67, 9}, {"za_escalier_haut", 0, 74, 28, 0, 70, -20}, {"zb_bord", 26, 66, -3, 66, 66, 0}});
+
+	/** Le dos du Léviathan, une fois monté. */
+	private static final Object[][] BACK_VIEWS = {
+		{"a_large", -46, 118, 34, 0, 100, -4}, {"b_flanc", 52, 98, -10, 0, 98, -8}, {"c_tete", -24, 108, -74, 0, 100, -40}, {"d_queue", 26, 116, 84, 0, 100, 30}, {"e_arrivee", 0, 106, 30, 0, 104, 0},
+		{"f_marche", 3, 106, 2, 0, 104, -28}, {"g_corvin", 4, 106, -20, 0, 104, -34}, {"h_dessous", 30, 78, -30, 0, 96, 0}, {"i_dessus", 0, 175, 1, 0, 100, 0}, {"j_oeil", 34, 100, -58, 12, 99, -48}};
 
 	/** Va au point de vue dont le nom commence ainsi. */
 	private static void view(String id, String start) throws Exception {
@@ -303,6 +315,19 @@ final class SpellLab {
 			look(n6[0] + 0.5, n6[2] + 0.5, n6[1] - 1.62, n6[3] + 0.5, n6[5] + 0.5, n6[4]);
 			settle();
 			shot("carte_" + id + "_lieu_" + v[0]);
+		}
+		if (map.falls != null && map.plan.hiddenPiece() >= 0) { // le morceau caché
+			server(s -> {
+				map.falls.raise(map.level(s), map.plan.hiddenPiece(), false);
+				return null;
+			});
+			await(() -> map.repair.idle(), 60);
+			for (Object[] v : BACK_VIEWS) {
+				double[] at = java.util.Arrays.stream(v).skip(1).mapToDouble(o -> ((Number) o).doubleValue()).toArray();
+				look(at[0] + 0.5, at[2] + 0.5, at[1] - 1.62, at[3] + 0.5, at[5] + 0.5, at[4]);
+				settle();
+				shot("carte_" + id + "_dos_" + v[0]);
+			}
 		}
 		if (map.tide != null) { // l'alerte, la lave au plus haut, puis la nuit
 			String[] some = {"c_", "d_", "f_", "k_", "o_", "u_", "x_", "z_"};

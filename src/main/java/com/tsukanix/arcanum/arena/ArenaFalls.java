@@ -72,7 +72,7 @@ public final class ArenaFalls {
 		}
 	}
 
-	/** Le remet. {@code now} : dans ce tick même (quelqu'un va y être posé). */
+	/** Le remet. {@code now} : le sol de ses points d'apparition dans ce tick même (quelqu'un va y être posé), le reste juste après. */
 	public void raise(ServerLevel level, int piece, boolean now) {
 		if (gone.get(piece)) {
 			gone.clear(piece);
@@ -108,13 +108,19 @@ public final class ArenaFalls {
 	private void rewrite(ServerLevel level, int piece, boolean now) {
 		for (ChunkPos c : map.plan.chunks()) {
 			if (holds(c, piece)) {
-				if (now) {
+				if (now && lands(c, piece)) {
 					map.repair.repair(level, c.x(), c.z());
 				} else {
 					map.repair.now(c.x(), c.z());
 				}
 			}
 		}
+	}
+
+	/** Un point d'apparition ou le milieu de ce morceau est-il dans ce tronçon, à trois blocs près ? */
+	private boolean lands(ChunkPos c, int piece) {
+		return java.util.stream.Stream.concat(map.plan.spawns().stream(), java.util.stream.Stream.of(map.plan.base(1), map.plan.base(2), map.plan.center()))
+			.anyMatch(p -> map.plan.piece(p.getX(), p.getY(), p.getZ()) == piece && p.getX() + 3 >> 4 >= c.x() && p.getX() - 3 >> 4 <= c.x() && p.getZ() + 3 >> 4 >= c.z() && p.getZ() - 3 >> 4 <= c.z());
 	}
 
 	private boolean holds(ChunkPos c, int piece) {
