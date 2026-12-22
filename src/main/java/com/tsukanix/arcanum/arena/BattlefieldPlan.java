@@ -1312,7 +1312,7 @@ public final class BattlefieldPlan extends ArenaCanvas {
 		ditch(1.5, 99, 99, new double[] { 36, -4, 28 }, new double[] { 36, -3, 34 }); // jusqu'au lit de cendre
 		ditch(1.5, 99, 99, new double[] { 0, -2, 32 }, new double[] { 0, 0, 29 });
 		ditch(1.9, 99, 99, new double[] { 0, -2, 32 }, new double[] { 0, 0, 35 });
-		ditch(1.3, 1.5, 10, new double[] { 42, -4, 23.5 }, new double[] { 39, -4, 17 }, new double[] { 36.5, -3, 11.5 }); // le boyau du cratère
+		ditch(1.3, 1.5, 8, new double[] { 42, -4, 23.5 }, new double[] { 39.5, -3, 17.5 }, new double[] { 37.8, -2, 13.8 }); // le boyau du cratère
 		ditch(1.3, 2.5, 99, new double[] { 14.5, -3.5, 31.5 }, new double[] { 11.5, -6, 36.5 }, new double[] { 7, -8, 41 }); // le boyau de la crypte
 		for (int[] n : new int[][] { { 58, 23 }, { 45, 19 }, { 33, 24 }, { 19, 33 } }) { // des niches et leurs caisses
 			for (int u = n[0] - 1; u <= n[0] + 1; u++) {
@@ -1339,7 +1339,7 @@ public final class BattlefieldPlan extends ArenaCanvas {
 		}
 		for (int u = 5; u <= 57; u++) { // sacs et gabions sur le bord
 			for (int z = 17; z <= 37; z++) {
-				if (noise(u, z, 9, 96) < 0.5 || Math.hypot(u, z) < 27) {
+				if (noise(u, z, 9, 96) < 0.56 || Math.hypot(u, z) < 27) {
 					continue;
 				}
 				int h = land(u, z);
