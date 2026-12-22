@@ -67,6 +67,8 @@ public final class ArenaTide {
 	/** Cases déjà en lave, dans l'ordre de {@link Cells#order}. */
 	private int filled;
 	private boolean working;
+	/** Celui qui a demandé la montée affiche ses propres messages. */
+	private boolean silent;
 
 	ArenaTide(ArenaMap map) {
 		this.map = map;
@@ -86,10 +88,16 @@ public final class ArenaTide {
 	 * @return faux si ce monde n'a pas de lave qui monte
 	 */
 	public static boolean raise(ServerLevel level, int step, int holdTicks) {
+		return raise(level, step, holdTicks, false);
+	}
+
+	/** {@code silent} : aucun texte jusqu'au retour au repos ; la cloche, les bruits et les étincelles restent. */
+	public static boolean raise(ServerLevel level, int step, int holdTicks, boolean silent) {
 		ArenaTide tide = of(level);
 		if (tide == null) {
 			return false;
 		}
+		tide.silent = silent;
 		tide.start(level, Math.clamp(step, 0, tide.map.plan.tide().size() - 1), holdTicks);
 		return true;
 	}
@@ -288,11 +296,15 @@ public final class ArenaTide {
 	// ------------------------------------------------------------------ annonce
 
 	private void announce(ServerLevel level) {
+		if (silent) {
+			return;
+		}
 		Component text = Component.translatable("message.arcanum.tide.warn." + step).withStyle(ChatFormatting.GOLD);
+		Component title = Component.translatable("message.arcanum.tide.title").withStyle(ChatFormatting.RED);
 		for (ServerPlayer p : level.players()) {
 			p.connection.send(new ClientboundSetTitlesAnimationPacket(4, 50, 12));
 			p.connection.send(new ClientboundSetSubtitleTextPacket(text));
-			p.connection.send(new ClientboundSetTitleTextPacket(Component.empty()));
+			p.connection.send(new ClientboundSetTitleTextPacket(title));
 		}
 	}
 
@@ -301,7 +313,7 @@ public final class ArenaTide {
 			sound(level, SoundEvents.BELL_BLOCK, 1F, 0.5F);
 			sound(level, SoundEvents.LAVA_AMBIENT, 1F, 0.5F);
 		}
-		if (timer % 20 == 1) {
+		if (timer % 20 == 1 && !silent) {
 			Component left = Component.translatable("message.arcanum.tide.soon", (WARN_TICKS - timer + 20) / 20).withStyle(ChatFormatting.GOLD);
 			level.players().forEach(p -> p.sendSystemMessage(left, true));
 		}
@@ -321,6 +333,9 @@ public final class ArenaTide {
 	}
 
 	private void tell(ServerLevel level, String key, ChatFormatting color) {
+		if (silent) {
+			return;
+		}
 		Component text = Component.translatable("message.arcanum.tide." + key).withStyle(color);
 		level.players().forEach(p -> p.sendSystemMessage(text, true));
 	}
