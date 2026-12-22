@@ -151,6 +151,21 @@ public final class SpellMusic {
 	public static final Holder<SoundEvent> ORGAN_RISE = register("music.tempest_organ.rise");
 	public static final Holder<SoundEvent> ORGAN_STORM = register("music.tempest_organ.storm");
 
+	/** Cohorte de pierre (tools/audio/cohorte_pierre.py) : levée (90 ticks), marche (320 ticks, un cuivre de plus par tour), charge. */
+	public static final Holder<SoundEvent> COHORT_RISE = register("music.stone_cohort.rise");
+	public static final Holder<SoundEvent> COHORT_MARCH = register("music.stone_cohort.march");
+	public static final Holder<SoundEvent> COHORT_CHARGE = register("music.stone_cohort.charge");
+
+	/** Aube première (tools/audio/aube_premiere.py) : prière (80 ticks), thème (200 ticks), retombée. */
+	public static final Holder<SoundEvent> DAWN_RISE = register("music.first_dawn.rise");
+	public static final Holder<SoundEvent> DAWN_THEME = register("music.first_dawn.theme");
+	public static final Holder<SoundEvent> DAWN_END = register("music.first_dawn.end");
+
+	/** Baleine céleste (tools/audio/baleine_celeste.py) : montée (100 ticks), nage (160 ticks), plongeon (choc à 30 ticks). */
+	public static final Holder<SoundEvent> WHALE_RISE = register("music.sky_whale.rise");
+	public static final Holder<SoundEvent> WHALE_SWIM = register("music.sky_whale.swim");
+	public static final Holder<SoundEvent> WHALE_PLUNGE = register("music.sky_whale.plunge");
+
 	/**
 	 * Musique d'un sort en trois parties, réutilisable : début, boucle (facultative), fin (facultative). Une instance par
 	 * lancer, gardée dans l'état du sort :

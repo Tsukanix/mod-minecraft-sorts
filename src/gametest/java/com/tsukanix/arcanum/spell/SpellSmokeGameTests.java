@@ -51,7 +51,9 @@ public class SpellSmokeGameTests {
 		// Deuxième lot, tier 1 (effets précis : LotTwoGameTests)
 		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
 		// Troisième lot (effets précis : LotThreeGameTests)
-		"afterimage", "mirror_palm", "life_thread", "frost_mines");
+		"afterimage", "mirror_palm", "life_thread", "frost_mines",
+		// Ultimes des raids (effets précis : UltimatesGameTests)
+		"stone_cohort", "first_dawn", "sky_whale");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -152,6 +154,21 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX, environment = "arcanum:lot1_2")
 	public void tempestOrgan(GameTestHelper helper) {
 		run(helper, "tempest_organ", -1, 60);
+	}
+
+	@GameTest(maxTicks = 700, environment = "arcanum:ultimes_1")
+	public void stoneCohort(GameTestHelper helper) {
+		scripted(helper, "stone_cohort", -1, 10, 480, null);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_6")
+	public void firstDawn(GameTestHelper helper) {
+		run(helper, "first_dawn", -1, 10);
+	}
+
+	@GameTest(maxTicks = 900, environment = "arcanum:ultimes_9")
+	public void skyWhale(GameTestHelper helper) {
+		scripted(helper, "sky_whale", 63, 10, 420, null);
 	}
 
 	@GameTest(maxTicks = MAX)

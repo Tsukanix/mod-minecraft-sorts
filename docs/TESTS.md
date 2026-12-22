@@ -25,6 +25,7 @@ push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
 | `src/gametest/java/.../spell/TeamJSpellGameTests.java` | Effets précis des sorts de l'équipe J : Braise touche sa cible, Frimas gèle l'eau, Rafale repousse, Floraison donne Régénération, Soleil volé raté rend la mana sans cooldown. |
 | `src/gametest/java/.../spell/StolenSunBlastGameTests.java` | Explosion du Soleil volé, en petit : rien ne tombe (coffre plein, torches, sable, arbre, créatures), butin normal pour les autres morts, sol et dégâts qui suivent le front. |
 | `src/gametest/java/.../spell/LotOneGameTests.java` | Premier lot des nouveaux sorts (Grappin runique, Mur levé, Mascaret, Orgue des tempêtes) : chiffres des fiches, terrain rendu, allié épargné, puis les trois derniers à la suite avec particules et ms par tick (`[lot 1]` dans le journal). Sa classe `Stage` (terrain à part, lanceur, cibles, tout rendu à la fin) sert de modèle aux lots suivants. |
+| `src/gametest/java/.../spell/UltimatesGameTests.java` | Ultimes des raids (Cohorte de pierre, Aube première, Baleine céleste) : chiffres des fiches, nettoyage, alliés épargnés, coupure pendant le lancement ; le raid qui les promet les donne. Mesures : `[ultimes]` dans le journal. |
 
 - **Effets** (#37) : chaque test fumée vérifie que le sort affiche son cercle de lancement et qu'aucune entité d'effet (`arcanum.fx`) ne reste 60 ticks après sa fin. `fxScopeCleansUp` vérifie les plafonds et la fermeture ; `orphanFxEntityIsRemoved` vérifie le nettoyage après un arrêt brutal.
 

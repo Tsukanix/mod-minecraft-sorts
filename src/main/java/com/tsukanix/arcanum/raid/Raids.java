@@ -147,6 +147,12 @@ public final class Raids {
 		return raid != null && raid.isDown(p);
 	}
 
+	/** Relève un joueur à terre du même raid que {@code by} (Aube première), avec 40 % de sa vie. Faux s'il n'est pas à terre. */
+	public static boolean raise(ServerPlayer fallen, ServerPlayer by) {
+		Raid raid = RUNNING.isEmpty() ? null : of(by);
+		return raid != null && raid == of(fallen) && raid.raise(fallen, by);
+	}
+
 	public static boolean busy() {
 		return !RUNNING.isEmpty() || !PREPARING.isEmpty();
 	}

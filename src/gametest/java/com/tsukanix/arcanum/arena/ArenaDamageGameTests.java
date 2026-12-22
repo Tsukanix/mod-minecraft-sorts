@@ -23,12 +23,12 @@ import net.minecraft.world.phys.Vec3;
 
 /** Équilibrage du Colisée ({@link ArenaDamage}) : le tableau, les plafonds avec les vrais sorts, le centre des sorts ultimes, les limites. */
 public class ArenaDamageGameTests {
-	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread");
+	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread", "first_dawn");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
-		"tempest_organ", "snare_rune", "frost_mines");
+		"tempest_organ", "snare_rune", "frost_mines", "sky_whale");
 	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ",
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "stone_cohort", "sky_whale");
 	/** Ticks où l'adversaire est cloué par la Rune-piège. */
 	private static int rooted;
 	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
@@ -101,6 +101,17 @@ public class ArenaDamageGameTests {
 		caps(helper, new Shot("frost_mines", 10, 42));
 	}
 
+	/** Ultimes des raids : la cohorte charge dès qu'elle est debout. */
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_1")
+	public void pvpCaps8(GameTestHelper helper) {
+		caps(helper, new Shot("stone_cohort", 16, 52));
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_3")
+	public void pvpCaps9(GameTestHelper helper) {
+		caps(helper, new Shot("sky_whale", 16, 63));
+	}
+
 	/** Au Colisée : Fil de vie rend 12 points en 160 ticks à un allié ; une Paume-miroir réussie n'attend plus que 20 ticks. */
 	@GameTest(maxTicks = 6000, environment = "arcanum:arena_22")
 	public void pvpSupport(GameTestHelper helper) {
@@ -149,6 +160,61 @@ public class ArenaDamageGameTests {
 				all.forEach(p -> server.getPlayerList().remove(p));
 				helper.assertTrue(left <= 20, "Recharge : encore " + left + " ticks");
 				helper.assertTrue(health == 60, "La flèche est renvoyée : " + health);
+			})
+			.thenSucceed();
+	}
+
+	/** Aube première au Colisée : bouclier de 6, et 15 points rendus en 200 ticks à un allié. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:arena_ultimes_2")
+	public void pvpDawn(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		java.util.List<ServerPlayer> all = java.util.List.of(ArenaGameTests.player(helper), ArenaGameTests.player(helper), ArenaGameTests.player(helper), ArenaGameTests.player(helper));
+		ServerPlayer a = all.getFirst();
+		ServerPlayer[] who = new ServerPlayer[2];
+		ServerLevel arena = server.getLevel(ArenaLevel.KEY);
+		helper.assertTrue(Colosseum.start(server, PvpOptions.teams(5, false)), "La partie doit se préparer");
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))
+			.thenExecute(() -> ArenaGameTests.pick(a, "first_dawn"))
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
+				who[0] = all.stream().filter(p -> Colosseum.allies(a, p)).findFirst().orElseThrow();
+				who[1] = all.stream().filter(p -> p != a && !Colosseum.allies(a, p)).findFirst().orElseThrow();
+				Mana.setInfinite(a, true);
+				a.teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 30.5, Set.of(), 180F, 0F, true);
+				who[0].teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 22.5, Set.of(), 0F, 0F, true);
+				who[1].teleportTo(arena, 5.5, ColosseumPlan.FLOOR, 24.5, Set.of(), 0F, 0F, true);
+				vulnerable(who[0]);
+				vulnerable(who[1]);
+				vulnerable(a);
+			})
+			.thenExecuteAfter(2, () -> helper.assertTrue(SpellCaster.press(a, ArenaGameTests.spell("first_dawn")), "Aube première ne part pas"))
+			.thenExecuteAfter(75, () -> {
+				who[0].hurtServer(arena, arena.damageSources().indirectMagic(who[1], who[1]), 1); // la vie rendue par le repos repart de zéro
+				who[1].hurtServer(arena, arena.damageSources().indirectMagic(who[0], who[0]), 1);
+				who[0].setHealth(20);
+				who[1].setHealth(20);
+			})
+			.thenExecuteAfter(8, () -> {
+				helper.assertTrue(who[0].getAbsorptionAmount() == 6 && who[1].getAbsorptionAmount() == 0, "Bouclier : " + who[0].getAbsorptionAmount() + " / " + who[1].getAbsorptionAmount());
+				helper.assertTrue(who[0].getHealth() == 20, "Pas encore de soin");
+			})
+			.thenExecuteAfter(100, () -> { // le repos rend de la vie après un moment sans coup : un coup nul le retarde
+				for (int i = 0; i < 2; i++) {
+					float before = who[i].getHealth();
+					who[i].hurtServer(arena, arena.damageSources().indirectMagic(who[1 - i], who[1 - i]), 1);
+					who[i].setHealth(before);
+				}
+			})
+			.thenExecuteAfter(100, () -> {
+				float health = who[0].getHealth();
+				float other = who[1].getHealth();
+				float shield = who[0].getAbsorptionAmount();
+				Arcanum.LOGGER.info("[plafond] Aube première : 20 -> {} (adversaire {})", health, other);
+				Colosseum.stop(server);
+				all.forEach(p -> server.getPlayerList().remove(p));
+				helper.assertTrue(Math.abs(health - 35) <= 0.5, "Vie de l'allié : " + health + " au lieu de 35");
+				helper.assertTrue(other == 20, "L'adversaire n'est pas soigné : " + other);
+				helper.assertTrue(shield == 0, "Le bouclier s'en va : " + shield);
 			})
 			.thenSucceed();
 	}
@@ -260,6 +326,9 @@ public class ArenaDamageGameTests {
 		}) {
 			SpellCaster.secondary(a);
 		}
+		if (t == 96 && s.id.equals("stone_cohort")) {
+			SpellCaster.ability(a);
+		}
 		if (t == 1 + s.hold && spell.mode() != CastMode.TAP) {
 			SpellCaster.release(a, false);
 		}
@@ -269,6 +338,7 @@ public class ArenaDamageGameTests {
 	private static void aim(ServerPlayer a, Vec3 target) {
 		Vec3 to = target.subtract(a.getEyePosition()).normalize();
 		a.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+		a.setYHeadRot(a.getYRot()); // porté par une créature, un joueur de test ne la tourne pas seul
 		a.setXRot((float) -Math.toDegrees(Math.asin(to.y)));
 	}
 

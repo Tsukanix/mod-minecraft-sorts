@@ -23,6 +23,15 @@ mettre un fichier du **même nom** à la place, puis de reconstruire le mod. San
 | `spectral_colossus_end.ogg` | 6 s (libre) | 0 s : le géant se dissout |
 | `tempest_organ_rise.ogg` | 2,8 s + 1 s de queue | la montée jusqu'au premier éclair ; le jeu y ajoute les neuf notes `tempest_organ/note.ogg` (toutes les 12 ticks dès 2 s) |
 | `tempest_organ_storm.ogg` | 7,4 s | 0 s : premier éclair ; un coup toutes les 12 ticks, puis l'accord final |
+| `stone_cohort_rise.ogg` | 4,5 s + 0,7 s de queue | 2,5 s : le sol s’ouvre ; 4,5 s : premier pas |
+| `stone_cohort_march.ogg` | 16 s + 1,6 s de queue | un pas toutes les 10 ticks ; un cuivre de plus toutes les 4 s |
+| `stone_cohort_charge.ogg` | 4,3 s | 0 s : lances baissées ; 0,5 s : la course ; dès 1,2 s : le fracas |
+| `first_dawn_rise.ogg` | 4 s + 1,2 s de queue | 0,9 s : un oiseau ; 4 s : le soleil paraît |
+| `first_dawn_theme.ogg` | 10 s + 2,2 s de queue | une phrase de 5 s jouée deux fois, la seconde avec le chœur |
+| `first_dawn_end.ogg` | 4,6 s | une corde seule, les oiseaux reviennent |
+| `sky_whale_rise.ogg` | 5 s + 1 s de queue | 1,2 s : la réponse ; 3 s : elle jaillit |
+| `sky_whale_swim.ogg` | 8 s + 1,4 s de queue | quatre mesures à trois temps de 2 s |
+| `sky_whale_plunge.ogg` | 6 s | 1,5 s de basse seule ; 1,5 s : le choc |
 
 **La queue** : le jeu lance la piste suivante à 6 s, puis relance la marche toutes les 24 s, sans couper la précédente.
 Ce qui dépasse se superpose donc : n'y mettre que la réverbération qui s'éteint, ou couper pile à la durée.
@@ -48,3 +57,9 @@ comme `SpectralColossusSpell` : `start` au lancement, `tick` à chaque tick, `fi
 
 Les sons de l'Orgue des tempêtes se régénèrent avec `tools/audio/orgue_tempetes.py`. Les pistes d'Annihilation et du Colosse se régénèrent avec `tools/audio/annihilation.py` et `tools/audio/colosse_spectral.py`
 (attention : cela écrase un fichier remplacé à la main).
+
+Sons de la Cohorte de pierre : `tools/audio/cohorte_pierre.py`.
+
+Sons de l’Aube première : `tools/audio/aube_premiere.py`.
+
+Sons de la Baleine céleste : `tools/audio/baleine_celeste.py`.

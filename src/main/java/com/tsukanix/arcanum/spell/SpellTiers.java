@@ -41,7 +41,8 @@ public final class SpellTiers {
 		// Tier 4 : ultime
 		Map.entry("singularity", 4), Map.entry("stolen_sun", 4), Map.entry("stolen_moon", 4), Map.entry("annihilation", 4),
 		Map.entry("spectral_colossus", 4), Map.entry("titan_drill", 4),
-		Map.entry("cosmic_goal", 4), Map.entry("tempest_organ", 4));
+		Map.entry("cosmic_goal", 4), Map.entry("tempest_organ", 4),
+		Map.entry("stone_cohort", 4), Map.entry("first_dawn", 4), Map.entry("sky_whale", 4));
 
 	/** Lancements d'un bâton neuf, par tier (1 à 4). */
 	private static final int[] CHARGES = { 0, 20, 14, 8, 3 };

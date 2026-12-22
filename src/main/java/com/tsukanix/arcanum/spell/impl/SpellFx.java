@@ -54,6 +54,21 @@ final class SpellFx {
 			? p.getEyePosition().add(p.getLookAngle().normalize().scale(range)) : hit.getLocation();
 	}
 
+	/** Le sol sous ce point (ou un peu au-dessus), à {@code up} et {@code down} blocs près ; sinon le point lui-même. */
+	static Vec3 ground(ServerLevel level, Vec3 at, int up, int down) {
+		for (int dy = up; dy >= -down; dy--) {
+			BlockPos p = BlockPos.containing(at.x, at.y + 0.05 + dy, at.z);
+			if (!level.isLoaded(p)) {
+				return at;
+			}
+			var shape = level.getBlockState(p.below()).getCollisionShape(level, p.below());
+			if (!shape.isEmpty() && level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
+				return new Vec3(at.x, p.getY() - 1 + shape.max(net.minecraft.core.Direction.Axis.Y), at.z);
+			}
+		}
+		return at;
+	}
+
 	/**
 	 * Première entité que le sort a le droit de toucher ({@link SpellContext#canAffect}: ni le lanceur, ni un
 	 * spectateur, ni un joueur protégé par le PvP) sur le segment from → to, ou null.

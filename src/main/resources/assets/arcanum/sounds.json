@@ -369,5 +369,73 @@
   "sunpiercer.reload": {
     "subtitle": "subtitles.arcanum.sunpiercer.reload",
     "sounds": ["arcanum:sunpiercer/reload"]
+  },
+  "music.stone_cohort.rise": {
+    "subtitle": "subtitles.arcanum.music.stone_cohort",
+    "sounds": [{ "name": "arcanum:music/stone_cohort_rise", "stream": true }]
+  },
+  "music.stone_cohort.march": {
+    "subtitle": "subtitles.arcanum.music.stone_cohort",
+    "sounds": [{ "name": "arcanum:music/stone_cohort_march", "stream": true }]
+  },
+  "music.stone_cohort.charge": {
+    "subtitle": "subtitles.arcanum.music.stone_cohort",
+    "sounds": [{ "name": "arcanum:music/stone_cohort_charge", "stream": true }]
+  },
+  "stone_cohort.step": {
+    "subtitle": "subtitles.arcanum.stone_cohort.step",
+    "sounds": ["arcanum:stone_cohort/step"]
+  },
+  "stone_cohort.shield": {
+    "subtitle": "subtitles.arcanum.stone_cohort.shield",
+    "sounds": ["arcanum:stone_cohort/shield"]
+  },
+  "stone_cohort.break": {
+    "subtitle": "subtitles.arcanum.stone_cohort.break",
+    "sounds": ["arcanum:stone_cohort/break"]
+  },
+  "music.first_dawn.rise": {
+    "subtitle": "subtitles.arcanum.music.first_dawn",
+    "sounds": [{ "name": "arcanum:music/first_dawn_rise", "stream": true }]
+  },
+  "music.first_dawn.theme": {
+    "subtitle": "subtitles.arcanum.music.first_dawn",
+    "sounds": [{ "name": "arcanum:music/first_dawn_theme", "stream": true }]
+  },
+  "music.first_dawn.end": {
+    "subtitle": "subtitles.arcanum.music.first_dawn",
+    "sounds": [{ "name": "arcanum:music/first_dawn_end", "stream": true }]
+  },
+  "first_dawn.bird": {
+    "subtitle": "subtitles.arcanum.first_dawn.bird",
+    "sounds": ["arcanum:first_dawn/bird"]
+  },
+  "first_dawn.bell": {
+    "subtitle": "subtitles.arcanum.first_dawn.bell",
+    "sounds": ["arcanum:first_dawn/bell"]
+  },
+  "music.sky_whale.rise": {
+    "subtitle": "subtitles.arcanum.music.sky_whale",
+    "sounds": [{ "name": "arcanum:music/sky_whale_rise", "stream": true }]
+  },
+  "music.sky_whale.swim": {
+    "subtitle": "subtitles.arcanum.music.sky_whale",
+    "sounds": [{ "name": "arcanum:music/sky_whale_swim", "stream": true }]
+  },
+  "music.sky_whale.plunge": {
+    "subtitle": "subtitles.arcanum.music.sky_whale",
+    "sounds": [{ "name": "arcanum:music/sky_whale_plunge", "stream": true }]
+  },
+  "sky_whale.song": {
+    "subtitle": "subtitles.arcanum.sky_whale.song",
+    "sounds": ["arcanum:sky_whale/song"]
+  },
+  "sky_whale.breach": {
+    "subtitle": "subtitles.arcanum.sky_whale.breach",
+    "sounds": ["arcanum:sky_whale/breach"]
+  },
+  "sky_whale.impact": {
+    "subtitle": "subtitles.arcanum.sky_whale.impact",
+    "sounds": ["arcanum:sky_whale/impact"]
   }
 }

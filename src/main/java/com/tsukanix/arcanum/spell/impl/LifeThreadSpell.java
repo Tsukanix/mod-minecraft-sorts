@@ -91,7 +91,8 @@ public class LifeThreadSpell extends Spell {
 
 	// ---------- L'allié ----------
 
-	private static boolean friendly(ServerPlayer p, Entity e) {
+	/** Du même camp que {@code p} : joueur allié, bête apprivoisée, villageois ou golem. */
+	static boolean friendly(ServerPlayer p, Entity e) {
 		if (e instanceof ServerPlayer o) {
 			if (Colosseum.fights(p) || Colosseum.fights(o)) {
 				return Colosseum.allies(p, o);
