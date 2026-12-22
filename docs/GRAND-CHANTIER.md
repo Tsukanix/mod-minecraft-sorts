@@ -70,8 +70,8 @@ Fiches : `docs/FICHES-SORTS.md`.
 | Nécropole gelée | [x] | [x] |
 | Temple des sables | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Pont des titans | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : le garde-chaîne et le geôlier |
-| Bibliothèque infinie | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : copie, emprunt, ultimes relus, l'index |
-| Champ de bataille en ruine | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : phases 3 et 4 (souvenirs, Horizon noir) |
+| Bibliothèque infinie | [ ] décor à faire | [ ] codé et testé, décor à faire ; tout vu au labo |
+| Champ de bataille en ruine | [ ] décor à faire | [ ] codé et testé, décor à faire ; tout vu au labo, jusqu'à la vraie fin |
 
 ### Les musiques de tier 4 (14)
 - [x] Soleil volé, Lune volée, But cosmique (déjà là)
@@ -86,7 +86,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 
 ### La progression et l'histoire
 - [x] Grimoire, succès, mana qui augmente, quatre armures de mage, améliorations de bâton, recettes pour tout (`tools/recettes_batons.py`)
-- [ ] Histoire (`docs/HISTOIRE.md`) : les douze livres sont dans le jeu, 6 lieux sur 11 ; restent les personnages et Hautaccord
+- [x] Histoire (`docs/HISTOIRE.md`) : douze livres, onze lieux, quatre personnages (Maud, Tibalt, Anselme, la passante) autour du point d'apparition, avec dialogues, cadeaux et indices (`progress/Townsfolk`). Pas vus dans la vraie métropole
 - [ ] Partie complète sans commande
 
 ## Étape 4 : finition
@@ -101,6 +101,9 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | Le boss du Colisée s'appelle « Champion sans couronne » | L'autre nom était trop proche d'un titre existant |
 | 2026-12-22 | En mode aventure, les coffres des sanctuaires ne donneront plus de sorts de tier 4 | Sinon les raids perdent leur récompense |
 | 2026-12-22 | En mode aventure, mana de départ 60, puis +10 à chacun des 4 premiers raids | La mana grandit avec l'histoire et finit à 100, comme aujourd'hui |
+| 2026-12-22 | Les gens de Hautaccord sont des mannequins du jeu avec nos textures, et leurs dialogues les fenêtres du jeu | Rien à dessiner en plus ; ils reviennent s'il en manque un |
+| 2026-12-22 | L'Archiviste ne copie jamais deux sorts de suite | Sinon, face à des joueurs actifs, ses ultimes n'arrivaient jamais |
+| 2026-12-22 | `/arcanum raid skip` passe une étape, jamais le boss | Pour essayer, ou aider une équipe bloquée |
 | 2026-12-22 | Bâtons de tier 2 et 3 : on améliore un bâton plus petit (tier 2 : or et améthystes ; tier 3 : diamants et un éclat de serment). Tier 4 : seulement par les raids | Finir le mod sans commande ni chance dans les coffres |
 | 2026-12-22 | Une petite table de recharge de début de partie sera ajoutée | L'actuelle coûte 4 étoiles du Nether, trop tard pour les sorts de tier 2 |
 | 2026-12-22 | Base commune pour toutes les cartes (`ArenaPlan`, `ArenaMap`, `ArenaMaps`) : une dimension, un ciel et une réparation par carte | Les 10 nouvelles cartes n'auront qu'un plan à écrire ; un raid et une partie PVP peuvent vivre en même temps |
@@ -144,6 +147,7 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
   `/arcanum adventure off` remet l'ancien mode ; tes mondes déjà commencés ne changent pas.
 - **Cartes PVP de la Forêt et de la Cathédrale** (pvp.11) : touche N, PVP. Dis si on s'y perd ou si ça rame.
 - **Raids de la Forge, de la Forêt, de la Cathédrale, des Îles célestes, de la Nécropole, du Temple, du Pont, de la Bibliothèque et du Champ de bataille** (pvp.12) : touche N, Raid. Dis ce qui est trop dur, trop facile ou pas clair.
+- **Les gens de Hautaccord** : dans un nouveau monde, quatre personnages près du point d'apparition. Clic droit pour parler.
 - **Armures** (apprenti, garde-rune, serment) et **améliorations de bâton** (3 éclats de serment sur une table de rechargement).
 - Menu (touche N) et variantes PVP à plusieurs : équipes, drapeau, colline, dernière équipe debout, duel.
 - Salle d'entraînement : `/arcanum training`, puis `/arcanum training attack` pour la parade (V) et l'esquive (C).
@@ -175,3 +179,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Trois derniers ultimes (Colonne du zénith, Tranche-horizon, Domaine du verdict) : les 14 sorts de tier 4 existent. `FxGlow` : bandes de lumière jamais ombrées | 250 verts, 6 min 23 (avec le laboratoire à côté) | 1,1 à 3,3 ms par tick en moyenne ; un tick à 136 ms et deux au-dessus de 50 pendant que la suite tournait à côté, 43 à 61 ms au premier lancement sans elle : à revoir à la finition |
 | 2026-12-22 | Vrais décors des Îles célestes et de la Nécropole gelée, cartes offertes en PVP | voir la ligne suivante | Îles : une île qui revient coûte 21,6 ms sur un tick |
 | 2026-12-22 | Quatre derniers sorts de tier 2 (Moulin à runes, Doubles d'encre, Pluie claire, Deux-Portes) et huit de tier 3 : **les 60 sorts existent** (`docs/images/sorts-tier3.jpg`). Bâtons de tier 2 et 3 à fabriquer. Le tournage a montré deux erreurs que les tests ne voyaient pas, réparées : le jeu ne démarrait plus, et une texture manquait | 295 verts, 6 min 56 (avec le laboratoire à côté) | tier 3 : 1,0 à 2,6 ms par tick en moyenne, pire 42 ms ; 500 images par seconde au moins |
+| 2026-12-22 | Quatre personnages et leurs dialogues ; raids de l'Archiviste et du Général filmés de bout en bout (`docs/images/raid-general-fin.jpg`) : ultimes de l'Archiviste réparés, consignes trop longues déplacées dans le journal ; Route des vents posée sur le sol | voir la ligne suivante | |
