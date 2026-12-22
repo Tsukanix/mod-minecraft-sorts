@@ -198,6 +198,14 @@ public final class TitanBrain extends RaidBrain {
 		phase = 2;
 		body.floor(FLOORS[2]);
 		body.form(1);
+		for (int i = 0; i < 2; i++) { // la main clouée se retire aussi : elle cachait le visage
+			Part hand = part(hands[i]);
+			if (hand != null) {
+				hand.open = false;
+				hand.place = rest(i);
+				hands[i].setGlowingTag(false);
+			}
+		}
 		Vec3 c = MagmaRaid.center(raid);
 		int i = 0;
 		for (ServerPlayer p : raid.players()) {

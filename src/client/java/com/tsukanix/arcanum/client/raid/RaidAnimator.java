@@ -55,7 +55,14 @@ final class RaidAnimator {
 			beat.yScale = k;
 			beat.zScale = k;
 		}
-		if (s.death > 0) {
+		if (s.death > 0 && s.model.equals("chained_titan")) { // elle s'assoit : elle descend et baisse la tête
+			float d = ease(s.death / 40);
+			turn(m, "head", 0.45F * d, 0, 0);
+			ModelPart root = m.bone("root");
+			if (root != null) {
+				root.y += 14 * d;
+			}
+		} else if (s.death > 0) {
 			turn(m, "root", 0, 0, ease(s.death / 40) * 0.5F);
 		}
 	}
