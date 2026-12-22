@@ -409,7 +409,9 @@ final class SpellLab {
 			}
 			Vec3 at = p.position();
 			double d = c.distanceTo(p);
-			if (what.equals("boss") && (d > 9 || d < 5)) {
+			if (what.equals("boss") && c.model().equals("leviathan")) { // trop grand pour être vu de près
+				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 50).scale(19)).add(0, 4, 0);
+			} else if (what.equals("boss") && (d > 9 || d < 5)) {
 				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 35).scale(6.5));
 			}
 			double dx = c.getX() - at.x;

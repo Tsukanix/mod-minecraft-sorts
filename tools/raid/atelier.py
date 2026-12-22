@@ -33,6 +33,7 @@ class Model:
         self.name, self.rig, self.size = name, rig, size
         self.bones, self.boxes = [], []
         self.random = random.Random(seed)
+        self.under = 0.62    # lumière des faces du dessous : plus haut pour ce qu'on voit surtout d'en bas
 
     def bone(self, name, parent="", pivot=(0, 0, 0), rotation=(0, 0, 0)):
         self.bones.append({"name": name, "parent": parent, "pivot": list(pivot), "rotation": list(rotation), "cubes": []})
@@ -58,7 +59,7 @@ class Model:
     def _face(self, image, glow, box, face, rect):
         material, paint = box[3], box[5]
         x0, y0, w, h = (v * SCALE for v in rect)
-        light = {"top": 1.12, "bottom": 0.62, "front": 1.0, "back": 0.9, "left": 0.84, "right": 0.84}[face]
+        light = {"top": 1.12, "bottom": self.under, "front": 1.0, "back": 0.9, "left": 0.84, "right": 0.84}[face]
         r = self.random
         streak = [r.random() for _ in range(max(w, h) + 1)]
         for py in range(h):

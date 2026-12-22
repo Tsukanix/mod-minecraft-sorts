@@ -669,6 +669,7 @@ def runes(rng, color, share):
 def leviathan():
     """Le Léviathan : une baleine-raie au dos bleu d'orage, ventre de nuage, nageoires en deux temps, lignes d'éclair, une ancre et sa chaîne au cou."""
     m = Model("leviathan", rig="wings", seed=61, size=256)
+    m.under = 1.5
     lines = runes(m.random, "#bff0ff", 0.55)
     rock, iron = Material("#8d8a86", "stone", 0.2, 0.3), Material("#4a4f58", "metal", 0.12, 0.35)
 
@@ -717,6 +718,7 @@ def leviathan():
 def cloud_ray():
     """Raie de nuage : un losange pâle, deux yeux clairs, une queue fine. Forme 1 : d'orage, avec deux cornes d'éclair."""
     m = Model("cloud_ray", rig="wings", seed=62, size=128)
+    m.under = 1.5
     top, under = Material("#b9cbe0", "skin", 0.12, 0.15), Material("#f4f8fc", "skin", 0.06, 0.08)
 
     def back(side, x, y, w, h):
