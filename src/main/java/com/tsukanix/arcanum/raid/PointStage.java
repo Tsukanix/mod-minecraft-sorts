@@ -28,6 +28,10 @@ public final class PointStage extends RaidStage {
 		this.maker = maker;
 	}
 
+	public Vec3 at() {
+		return at;
+	}
+
 	@Override
 	public Component title() {
 		return title;

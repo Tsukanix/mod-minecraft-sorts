@@ -118,6 +118,49 @@ public final class RaidGameTests {
 			.thenSucceed();
 	}
 
+	/** La Citadelle : porte, cour, deux trébuchets, la tour et ses roues, le dos d'Odon, puis les débris. */
+	@GameTest(maxTicks = 12000, environment = "arcanum:raid_7")
+	public void siege(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer a = all.getFirst();
+		Set<Integer> phases = new HashSet<>();
+		Raid[] raid = new Raid[1];
+		Raids.stop(server);
+		String error = Raids.start(server, new RaidOptions("citadel", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
+		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(a) != null))
+			.thenExecute(() -> raid[0] = Raids.of(a))
+			.thenWaitUntil(() -> {
+				Raid r = raid[0];
+				a.setHealth(a.getMaxHealth());
+				if (r.fighting() && r.stage() instanceof PointStage point) {
+					to(a, point.at());
+				}
+				for (RaidCreature c : List.copyOf(r.creatures())) {
+					if (!r.fighting() || c.isDeadOrDying()) {
+						continue;
+					}
+					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.SiegeBrain brain) {
+						phases.add(brain.phase());
+						to(a, c.position().subtract(Vec3.directionFromRotation(0, c.yBodyRot).scale(3))); // derrière lui
+					}
+					hit(c, a, 5000);
+				}
+				if (r.result() != Raid.Result.WON) {
+					helper.fail("Étape " + r.stageIndex() + " " + r.stage().progress() + ", phases " + phases + ", créatures " + r.alive() + ", résultat " + r.result()
+						+ r.creatures().stream().map(c -> c.position() + " " + c.getHealth() + "/" + c.getMaxHealth()).toList());
+				}
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(phases.size() == 3, "Les trois phases sont passées : " + phases);
+				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_citadel"), "Le succès du gardien");
+				end(server, all);
+			})
+			.thenSucceed();
+	}
+
 	/** Chaque raid a son lieu en survie, et le sceau ouvre le raid sans commande. */
 	@GameTest(maxTicks = 3000, environment = "arcanum:raid_6")
 	public void seal(GameTestHelper helper) {

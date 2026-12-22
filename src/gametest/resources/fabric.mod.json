@@ -18,7 +18,7 @@
 			"com.tsukanix.arcanum.spell.GameplayGameTests",
 			"com.tsukanix.arcanum.arena.ArenaGameTests",
 			"com.tsukanix.arcanum.arena.ArenaDamageGameTests",
-			"com.tsukanix.arcanum.arena.TrainingGameTests", "com.tsukanix.arcanum.arena.PvpModeGameTests", "com.tsukanix.arcanum.raid.RaidGameTests",
+			"com.tsukanix.arcanum.arena.TrainingGameTests", "com.tsukanix.arcanum.arena.PvpModeGameTests", "com.tsukanix.arcanum.raid.RaidGameTests", "com.tsukanix.arcanum.arena.CitadelGameTests",
 			"com.tsukanix.arcanum.spell.SunpiercerGameTests",
 			"com.tsukanix.arcanum.spell.StolenSunBlastGameTests",
 			"com.tsukanix.arcanum.spell.WastelandGameTests",

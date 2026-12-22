@@ -153,6 +153,16 @@ final class SpellLab {
 		BlastLab.dimension = "minecraft:overworld";
 	}
 
+	/** Points de vue propres à une carte : nom, puis x, y, z de l'œil et x, y, z regardés. */
+	private static final java.util.Map<String, Object[][]> VIEWS = java.util.Map.of("citadel", new Object[][] {
+		{"a_camp", -92, 76, -14, -30, 74, 4}, {"b_porte", -62, 68, 3, -40, 74, 0}, {"c_breche", -58, 72, 40, -30, 70, 30}, {"d_tour_siege", -60, 74, -42, -40, 76, -28},
+		{"e_ronde", -33, 80, -64, -33, 80, 0}, {"f_cour", -24, 72, -24, 34, 74, 8}, {"g_escalier", 6, 66, 4, 40, 76, 0}, {"h_donjon", 40, 84, 30, 66, 88, 0},
+		{"i_haute_cour", 90, 82, -34, 50, 74, 10}, {"j_grande_salle", 57, 83, 9, 74, 86, -6}, {"k_salle_basse", 57, 74, -6, 75, 73, 6}, {"l_cave", 58, 66, -7, 74, 65, 7},
+		{"m_egout", -34, 60, 58, 0, 60, 58}, {"n_sape", -38, 60, -58, -14, 62, -58}, {"o_chapelle", -8, 70, -40, 14, 70, -54}, {"p_chantier", -26, 74, 34, 0, 68, 56},
+		{"q_tranchee", -61, 63, 43, -58, 62, 30}, {"r_loge_dehors", 0, 82, -30, 0, 94, -90}, {"s_loge_fond", 0, 93, -87, 0, 93, -105}, {"t_loge_cote", -11, 93, -102, 6, 93, -86},
+		{"u_dessus", -20, 150, 0, 10, 64, 0}, {"v_ouest", -150, 120, 40, 0, 76, 0}, {"w_sud", 30, 130, 120, 20, 70, 0}, {"x_est", 140, 130, -60, 40, 76, 0},
+		{"y_salle_porte", -30, 80, 14, -34, 79, -14}, {"z_trebuchet", -84, 74, 56, -66, 76, 44}});
+
 	/** Une carte vue d'en haut, des bords, du sol et de chaque point d'apparition. */
 	/** Le lieu d'un raid tel que le monde l'a vraiment généré, le plus proche de l'apparition. */
 	static void site(String raid) throws Exception {
@@ -176,8 +186,10 @@ final class SpellLab {
 		settle();
 		int y = server(s -> {
 			for (int h = 318; h > 50; h--) {
-				if (com.tsukanix.arcanum.world.RaidSeal.at(s.overworld().getBlockState(net.minecraft.core.BlockPos.containing(x, h, z))) != null) {
-					return h;
+				for (int dz = 0; dz <= 12; dz++) { // le sceau n'est pas toujours au milieu
+					if (com.tsukanix.arcanum.world.RaidSeal.at(s.overworld().getBlockState(net.minecraft.core.BlockPos.containing(x, h, z + dz))) != null) {
+						return h;
+					}
 				}
 			}
 			throw new IllegalStateException("Pas de sceau : " + s.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, (int) x, (int) z));
@@ -222,6 +234,12 @@ final class SpellLab {
 			look(p.getX() + 0.5, p.getZ() + 0.5, p.getY() + 1.62, c.getX() + 0.5, c.getZ() + 0.5, c.getY() + 2);
 			settle();
 			shot("carte_" + id + "_sol_" + i);
+		}
+		for (Object[] v : VIEWS.getOrDefault(id, new Object[0][])) {
+			double[] n6 = java.util.Arrays.stream(v).skip(1).mapToDouble(o -> ((Number) o).doubleValue()).toArray();
+			look(n6[0] + 0.5, n6[2] + 0.5, n6[1] - 1.62, n6[3] + 0.5, n6[5] + 0.5, n6[4]);
+			settle();
+			shot("carte_" + id + "_lieu_" + v[0]);
 		}
 		if (!map.plan.lodge().equals(map.plan.center())) {
 			var p = map.plan.lodge();
