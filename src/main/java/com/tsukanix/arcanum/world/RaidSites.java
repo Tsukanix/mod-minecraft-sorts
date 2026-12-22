@@ -301,7 +301,7 @@ public final class RaidSites {
 				if (Math.abs(x) == 3 || h == 10) {
 					return Blocks.DARK_OAK_LOG.defaultBlockState();
 				}
-				return h == 6 ? Blocks.GOLD_BLOCK.defaultBlockState() : x == 0 ? Blocks.DARK_OAK_PLANKS.defaultBlockState() : Blocks.BOOKSHELF.defaultBlockState();
+				return h == 6 ? Blocks.GILDED_BLACKSTONE.defaultBlockState() : x == 0 ? Blocks.DARK_OAK_PLANKS.defaultBlockState() : Blocks.BOOKSHELF.defaultBlockState();
 			}
 			if (z == -3 && h == 11 && Math.abs(x) <= 4) {
 				return Blocks.DEEPSLATE_TILES.defaultBlockState();

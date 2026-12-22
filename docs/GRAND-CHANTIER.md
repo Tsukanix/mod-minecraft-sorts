@@ -7,7 +7,7 @@
 
 ## Point de reprise
 
-**Étape en cours :** la boucle (étape 3). Raids faits : Colisée à Pont des titans (9 sur 11). Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `SkyIslesPlan` (avec le dos du Léviathan), `NecropolisPlan`, `SandTemplePlan`, `BridgePlan`. Raid en cours : l'Archiviste (`library`), branche `equipe-t/raid-archiviste` ; ensuite `battlefield`.
+**Étape en cours :** la boucle (étape 3). Raids faits : Colisée à Bibliothèque infinie (10 sur 11). Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `SkyIslesPlan` (avec le dos du Léviathan), `NecropolisPlan`, `SandTemplePlan`, `BridgePlan`, `LibraryPlan`. Raid en cours : le Général des cendres (`battlefield`), branche `equipe-t/raid-general` : carte, étapes et combat écrits dans `src`, jamais compilés, pas encore branchés (reste : modèles `ash_soldier`, `banner_bearer`, `ash_lieutenant`, `war_banner`, `ashen_general`, relique `cracked_helm`, textes, musique, lieu ouvert après les dix autres, essai `raid_16`).
 **Ensuite :** voir la première case vide ci-dessous.
 
 **Usage (règle de Tsukanix du 2026-12-22, remplace les 90 % de la section 7)** : continuer jusqu'à 99 % de la limite de 5 h, par étapes courtes poussées dès qu'elles sont vertes, puis pause jusqu'à la remise à zéro. Arrêt à 95 % de la limite de la semaine : inchangé. Jamais d'usage payant.
@@ -70,7 +70,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 | Nécropole gelée | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Temple des sables | [ ] décor à faire | [ ] codé et testé, décor à faire |
 | Pont des titans | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : le garde-chaîne et le geôlier |
-| Bibliothèque infinie | [ ] | [ ] |
+| Bibliothèque infinie | [ ] décor à faire | [ ] codé et testé, décor à faire ; pas vus au labo : copie, emprunt, ultimes relus, l'index |
 | Champ de bataille en ruine | [ ] | [ ] |
 
 ### Les musiques de tier 4 (14)
@@ -141,7 +141,8 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 - **Mode aventure** : crée un nouveau monde. Pas de bâton offert : 2 bâtons, 1 lingot de cuivre, 1 silex et une torche font la Braise.
   Boussole des gardiens (3 améthystes, boussole, lapis), puis clic sur le dessus du sceau.
   `/arcanum adventure off` remet l'ancien mode ; tes mondes déjà commencés ne changent pas.
-- **Raids de la Forge, de la Forêt, de la Cathédrale, des Îles célestes, de la Nécropole et du Temple** (pvp.9) : touche N, Raid. Dis ce qui est trop dur, trop facile ou pas clair.
+- **Cartes PVP de la Forêt et de la Cathédrale** (pvp.11) : touche N, PVP. Dis si on s'y perd ou si ça rame.
+- **Raids de la Forge, de la Forêt, de la Cathédrale, des Îles célestes, de la Nécropole, du Temple, du Pont et de la Bibliothèque** (pvp.11) : touche N, Raid. Dis ce qui est trop dur, trop facile ou pas clair.
 - **Armures** (apprenti, garde-rune, serment) et **améliorations de bâton** (3 éclats de serment sur une table de rechargement).
 - Menu (touche N) et variantes PVP à plusieurs : équipes, drapeau, colline, dernière équipe debout, duel.
 - Salle d'entraînement : `/arcanum training`, puis `/arcanum training attack` pour la parade (V) et l'esquive (C).
@@ -168,3 +169,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Trois ultimes : Cohorte de pierre, Aube première, Baleine céleste. Sons des 4 sorts du lot 3 réparés (muets en pvp.8 : une lettre perdue dans `sounds.json`), test ajouté | 228 verts, 4 min | ultimes : 0,9 à 1,7 ms par tick en moyenne, pire 18,9 ms |
 | 2026-12-22 | Vrai décor de la Cathédrale engloutie, carte offerte en PVP (version pvp.10) ; la lave n'est plus comptée comme une place libre à la réparation | 234 verts, 3 min 43 | Cathédrale : 0,64 ms par tick à 8, pire 7. **À expliquer** : un tick à 71 ms pendant la montée de l'eau, vu une seule fois dans la suite complète, pas revu |
 | 2026-12-22 | Raid du Titan enchaîné (terrain provisoire), image `docs/images/raid-titan.jpg`. Forêt : le pic de 50 ms venait du test (comparaison de toute la carte), pas du jeu | 235 verts, 4 min 19 | Forêt : pire tick 7 ms. Tick et images par seconde pas mesurés sur le raid du Titan |
+| 2026-12-22 | Raid de l'Archiviste (terrain provisoire), image `docs/images/raid-archiviste.jpg`, version pvp.11. Ses copies gardent le nom, la couleur et l'élément du sort, pas sa forme exacte (écart à la fiche). Un essai du Fil de vie a échoué une fois : mur de pierre posé sur de l'herbe, remplacé par du verre (cause probable, pas prouvée) | 236 verts, 5 min 14 | tick et images par seconde pas mesurés sur ce raid |

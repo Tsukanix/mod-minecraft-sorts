@@ -422,7 +422,7 @@ public class LotThreeGameTests {
 					s.look(v[0].getBoundingBox().getCenter());
 					s.press(Spells.LIFE_THREAD);
 				}
-				case 15 -> wall(s, 5, Blocks.STONE);
+				case 15 -> wall(s, 5, Blocks.GLASS); // pas de pierre : sans lumière, l'herbe dessous devient parfois de la terre
 				case 30 -> helper.assertTrue(SpellCaster.isActive(s.caster), "Encore tendu après 15 ticks");
 				case 38 -> {
 					helper.assertFalse(SpellCaster.isActive(s.caster), "Coupé par le mur");
