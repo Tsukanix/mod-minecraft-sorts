@@ -212,11 +212,6 @@ public final class WorldTreesPlan extends ArenaCanvas {
 	// ------------------------------------------------------------------ jouer
 
 	@Override
-	public boolean draft() {
-		return true;
-	}
-
-	@Override
 	public BlockPos home() {
 		return lodge();
 	}
