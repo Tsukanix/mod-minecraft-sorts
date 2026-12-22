@@ -144,6 +144,39 @@ public class CombatGameTests {
 		});
 	}
 
+	/** À 100 ms, une parade arrivée deux ticks après le coup rend les dégâts ; quatre ticks après, ou sans latence, c'est trop tard. */
+	@GameTest(maxTicks = 200)
+	public void lateParryCountsAt100ms(GameTestHelper helper) {
+		ServerPlayer a = duelist(helper, 1.5, -90);
+		ServerPlayer b = duelist(helper, 4.5, 90);
+		int[][] cases = { { 100, 2, 1 }, { 100, 4, 0 }, { 0, 2, 0 } };
+		for (int i = 0; i < cases.length; i++) {
+			int[] c = cases[i];
+			helper.runAfterDelay(1 + i * 50, () -> {
+				Combat.reset(b);
+				b.setHealth(b.getMaxHealth());
+				latency(b, c[0]);
+				near(helper, hit(a, b, Spells.EMBER, 4), 10, "le coup porte d'abord");
+			});
+			helper.runAfterDelay(1 + i * 50 + c[1], () -> {
+				Defense.raise(b);
+				float lost = b.getMaxHealth() - b.getHealth();
+				helper.assertTrue(c[2] == 1 ? lost < 0.1F : lost > 9, c[0] + " ms, " + c[1] + " ticks après : " + lost + " points perdus");
+			});
+		}
+		helper.runAfterDelay(160, () -> done(helper, a, b));
+	}
+
+	private static void latency(ServerPlayer p, int ms) {
+		try {
+			var f = net.minecraft.server.network.ServerCommonPacketListenerImpl.class.getDeclaredField("latency");
+			f.setAccessible(true);
+			f.setInt(p.connection, ms);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 	@GameTest(maxTicks = 60)
 	public void dodgeIsBriefAndOncePerJump(GameTestHelper helper) {
 		ServerPlayer a = duelist(helper, 1.5, -90);

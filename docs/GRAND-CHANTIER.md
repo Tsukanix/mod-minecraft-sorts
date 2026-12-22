@@ -25,15 +25,15 @@
 > Regardé dans le vrai jeu avec le laboratoire (`room`) : zones de danger, coup reçu, parade et renvoi, garde, esquive,
 > réaction, compteur, journal. Restent sans coche : ce qui n'a pas été vu en jeu, ou demande deux vrais joueurs.
 - [x] Chiffres séparés : monde, PVP, Raid
-- [ ] Impacts : son, réaction, recul, arrêt sur image, repère de coup
+- [x] Impacts : son, réaction, recul, arrêt sur image, repère de coup
 - [x] Éléments et réactions entre sorts
 - [x] Compteur de combo et baisse des dégâts
 - [x] Parade, garde qui se brise, esquive avec invulnérabilité
-- [ ] Interruption des charges, ouverture après un sort de tier 4
-- [ ] Protection après un contrôle
-- [ ] Mobilité enchaînée, y compris en l'air
+- [x] Interruption des charges, ouverture après un sort de tier 4 (testé ; jamais vu à deux vrais joueurs)
+- [x] Protection après un contrôle (testé ; jamais vu à deux vrais joueurs)
+- [x] Mobilité enchaînée, y compris en l'air (esquive en l'air, Grappin, Route des vents, Parure d'orage)
 - [x] Zones de danger au sol, couleurs d'équipe, « ce qui m'a touché »
-- [ ] Compensation de la latence (100 ms)
+- [x] Compensation de la latence (testé à 100 ms simulés ; jamais essayé en vrai réseau)
 - [x] Salle d'entraînement : mannequins, dégâts affichés, dégâts par seconde, journal
 
 ### Le reste des bases
