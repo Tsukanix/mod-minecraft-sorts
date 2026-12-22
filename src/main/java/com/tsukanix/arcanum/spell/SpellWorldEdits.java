@@ -75,6 +75,9 @@ public final class SpellWorldEdits {
 		}
 		BlockState current = level.getBlockState(pos);
 		if (current.hasBlockEntity() || isBlacklisted(current.getBlock())) {
+			if (current.is(Blocks.BARRIER)) {
+				Ramparts.struck(level, pos, caster);
+			}
 			return false;
 		}
 		float hardness = current.getDestroySpeed(level, pos);

@@ -74,7 +74,9 @@ public final class MagicCircle extends FxObject {
 		// Perce-soleil (viseur)
 		"sunpiercer",
 		// Vague 16 (tools/textures/hd/but_cosmique.ps1)
-		"cosmic_goal");
+		"cosmic_goal",
+		// Premier lot des nouveaux sorts (tools/textures/lot1.py)
+		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ");
 
 	/**
 	 * Styles en haute définition (tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
@@ -94,7 +96,9 @@ public final class MagicCircle extends FxObject {
 		// tools/textures/hd/perce_soleil.ps1
 		"sunpiercer",
 		// Vague 16 (tools/textures/hd/but_cosmique.ps1)
-		"cosmic_goal");
+		"cosmic_goal",
+		// Premier lot des nouveaux sorts (tools/textures/lot1.py)
+		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ");
 
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;

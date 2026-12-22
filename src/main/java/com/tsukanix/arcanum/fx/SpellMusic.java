@@ -144,6 +144,13 @@ public final class SpellMusic {
 	public static final int COLOSSUS_MARCH_TICKS = 480;
 
 	/**
+	 * Orgue des tempêtes : composition synthétisée par nous (tools/audio/orgue_tempetes.py), 100 BPM (un temps = 12 ticks).
+	 * Montée : du lancement au premier éclair (tick 56). Tempête : neuf accords, un par éclair, le dernier au tick 152.
+	 */
+	public static final Holder<SoundEvent> ORGAN_RISE = register("music.tempest_organ.rise");
+	public static final Holder<SoundEvent> ORGAN_STORM = register("music.tempest_organ.storm");
+
+	/**
 	 * Musique d'un sort en trois parties, réutilisable : début, boucle (facultative), fin (facultative). Une instance par
 	 * lancer, gardée dans l'état du sort :
 	 * <ul>

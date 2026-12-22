@@ -360,9 +360,25 @@ public final class SpellCaster {
 		SpellControls.useAbility(player);
 	}
 
+	/**
+	 * Le sort qui reçoit le clic gauche : celui qu'on tient ou qui a pris les commandes ; sinon un sort à contrôles qui continue
+	 * à côté (ex. Mur levé, qu'on peut pousser après avoir lancé autre chose à l'abri).
+	 */
+	static SpellContext clicked(ServerPlayer player) {
+		SpellContext ctx = ACTIVE.get(player.getUUID());
+		if (ctx == null || !ctx.held && !ctx.controls) {
+			for (SpellContext other : background(player)) {
+				if (other.controls) {
+					return other;
+				}
+			}
+		}
+		return ctx;
+	}
+
 	/** Clic gauche pendant un sort. */
 	public static void secondary(ServerPlayer player) {
-		SpellContext ctx = ACTIVE.get(player.getUUID());
+		SpellContext ctx = clicked(player);
 		if (ctx == null) {
 			return;
 		}

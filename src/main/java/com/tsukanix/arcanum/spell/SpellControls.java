@@ -55,6 +55,11 @@ public final class SpellControls {
 		SpellContext ctx = SpellCaster.active(player);
 		if (ctx != null && ctx.controls) {
 			flags |= SUSTAIN | ABILITY;
+		} else {
+			SpellContext beside = SpellCaster.clicked(player);
+			if (beside != null && beside.controls) {
+				flags |= SUSTAIN; // un sort qui continue à côté attend encore un clic gauche
+			}
 		}
 		if ((flags & ABILITY) == 0) {
 			for (Ability a : ABILITIES) {

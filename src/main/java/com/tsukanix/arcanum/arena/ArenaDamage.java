@@ -40,6 +40,7 @@ public final class ArenaDamage {
 		Map.entry("watchers", new Rule(36, 36)), // 3 écrasements
 		Map.entry("amass", new Rule(25, 21)),
 		Map.entry("abyss_orb", new Rule(27, 24)),
+		Map.entry("raised_rampart", new Rule(20, 14)), // seulement si on pousse le mur
 		// Tier 3 : 35 à 67 %
 		Map.entry("blade_dome", new Rule(45, 24)), // 8 coupes
 		Map.entry("rift", new Rule(67, 63)), // 3 traits
@@ -49,6 +50,7 @@ public final class ArenaDamage {
 		Map.entry("void_maw", new Rule(38, 18)),
 		Map.entry("golden_stream", new Rule(52, 9)),
 		Map.entry("sunpiercer", new Rule(48, 48)), // 16 % par balle
+		Map.entry("tidal_bore", new Rule(38, 21)), // 3 coups
 		// Tier 4 : 75 à 90 % en plein centre
 		Map.entry("stolen_sun", new Rule(90, 400)),
 		Map.entry("annihilation", new Rule(85, 80)),
@@ -56,6 +58,7 @@ public final class ArenaDamage {
 		Map.entry("stolen_moon", new Rule(80, 40)),
 		Map.entry("titan_drill", new Rule(90, 60)),
 		Map.entry("cosmic_goal", new Rule(90, 132)), // le but, puis 8 ondes
+		Map.entry("tempest_organ", new Rule(78, 81)), // 9 notes
 		Map.entry("spectral_colossus", new Rule(75, 60)));
 
 	/** Aucun lancement n'enlève plus, même avec le Pas lunaire. */

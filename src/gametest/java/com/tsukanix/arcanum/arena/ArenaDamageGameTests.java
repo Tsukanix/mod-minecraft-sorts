@@ -23,9 +23,11 @@ import net.minecraft.world.phys.Vec3;
 
 /** Équilibrage du Colisée ({@link ArenaDamage}) : le tableau, les plafonds avec les vrais sorts, le centre des sorts ultimes, les limites. */
 public class ArenaDamageGameTests {
-	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis");
+	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
-	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal");
+	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
+		"tempest_organ");
+	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ");
 	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
 
 	@GameTest
@@ -78,6 +80,12 @@ public class ArenaDamageGameTests {
 		caps(helper, new Shot("golden_stream", 8, 42), new Shot("sunpiercer", 60, 60), new Shot("stolen_moon", 25, 60), new Shot("cosmic_goal", 25, 30));
 	}
 
+	/** Premier lot des nouveaux sorts : un lancement complet vaut son plafond, à 0,5 point près (docs/FICHES-SORTS.md). La vague part de près : elle se brise au milieu de la piste. */
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_19")
+	public void pvpCaps5(GameTestHelper helper) {
+		caps(helper, new Shot("raised_rampart", 14, 2), new Shot("tidal_bore", 6, 42), new Shot("tempest_organ", 15, 60));
+	}
+
 	/** Chaque sort, lancé pour de vrai sur un adversaire immobile : il blesse, et jamais plus que son plafond. */
 	private static void caps(GameTestHelper helper, Shot... shots) {
 		MinecraftServer server = helper.getLevel().getServer();
@@ -105,6 +113,9 @@ public class ArenaDamageGameTests {
 					Arcanum.LOGGER.info("[plafond] {} : {} sur {} (à {} blocs)", s.id, health[1], cap, s.distance);
 					if (s.id.equals("titan_drill") && health[1] < cap - 0.05F) {
 						problems.append("titan_drill trop faible au bord ").append(health[1]).append(" ; ");
+					}
+					if (LOT_ONE.contains(s.id) && health[1] < cap - 0.5F) {
+						problems.append(s.id).append(" trop faible ").append(health[1]).append(" ; ");
 					}
 					if (health[1] <= 0 || health[1] > cap + 0.05F) {
 						problems.append(s.id).append(' ').append(health[1]).append(" / ").append(cap).append(" ; ");
@@ -135,7 +146,14 @@ public class ArenaDamageGameTests {
 			health[0] = b.getHealth();
 			health[1] = 0;
 		}
-		b.teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 30.5 - s.distance, Set.of(), 0F, 0F, true); // immobile, quoi qu'il arrive
+		if (s.id.equals("tidal_bore") && t > s.hold) {
+			// Sauf dans la vague, qui frappe en portant. Un joueur de test n'a pas de client : on fait ce que ferait le sien.
+			Vec3 v = b.getDeltaMovement();
+			b.setPos(b.getX() + v.x, b.getY(), b.getZ() + v.z);
+			b.setDeltaMovement(v.scale(0.6));
+		} else {
+			b.teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 30.5 - s.distance, Set.of(), 0F, 0F, true); // immobile, quoi qu'il arrive
+		}
 		float now = b.getHealth();
 		health[1] += Math.max(0, health[0] - now);
 		health[0] = now;
@@ -163,6 +181,7 @@ public class ArenaDamageGameTests {
 			case "sunpiercer" -> true;
 			case "spectral_colossus" -> t % 20 == 0;
 			case "blade_dome" -> t == 10;
+			case "raised_rampart" -> t == 20;
 			default -> false;
 		}) {
 			SpellCaster.secondary(a);

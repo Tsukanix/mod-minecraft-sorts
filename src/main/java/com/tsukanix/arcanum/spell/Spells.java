@@ -83,6 +83,12 @@ public final class Spells {
 	// Perce-soleil : fusil de précision à rayons (tier 3), idée de Tommy-Jean
 	public static final Spell SUNPIERCER = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SunpiercerSpell());
 
+	// Premier lot des nouveaux sorts (docs/FICHES-SORTS.md) : un par tier
+	public static final Spell RUNIC_GRAPPLE = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.RunicGrappleSpell());
+	public static final Spell RAISED_RAMPART = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.RaisedRampartSpell());
+	public static final Spell TIDAL_BORE = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.TidalBoreSpell());
+	public static final Spell TEMPEST_ORGAN = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.TempestOrganSpell());
+
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
 

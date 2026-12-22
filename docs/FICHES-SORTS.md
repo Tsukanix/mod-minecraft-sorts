@@ -2,7 +2,7 @@
 
 > Écrit par l’agent « Idées et histoire » le 22 décembre 2026, pour la branche `equipe-t/grand-chantier`.
 > Demande : [`MASTER-PROMPT.md`](MASTER-PROMPT.md) §4.1. Sorts actuels, à ne pas répéter : [`PROMPT-SORTS.md`](PROMPT-SORTS.md).
-> Rien n’est encore codé ni essayé : ces chiffres sont un point de départ, à confirmer par les tests et en jeu.
+> Codés et testés (lot 1) : `runic_grapple`, `raised_rampart`, `tidal_bore`, `tempest_organ`. Pour les autres, rien n’est encore codé : ces chiffres sont un point de départ, à confirmer par les tests et en jeu.
 
 ## 1. Comment lire
 

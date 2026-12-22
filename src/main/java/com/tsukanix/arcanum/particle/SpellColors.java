@@ -45,7 +45,12 @@ public final class SpellColors {
 		Map.entry("mana_bulwark", 0x7AA8FF),
 		Map.entry("sunpiercer", 0xFF6A1E),
 		// Vague 16
-		Map.entry("cosmic_goal", 0xFF7A8C));
+		Map.entry("cosmic_goal", 0xFF7A8C),
+		// Premier lot des nouveaux sorts
+		Map.entry("runic_grapple", 0xFFB347),
+		Map.entry("raised_rampart", 0xFFC46B),
+		Map.entry("tidal_bore", 0x3FB4D0),
+		Map.entry("tempest_organ", 0x7FD6FF));
 
 	private SpellColors() {
 	}

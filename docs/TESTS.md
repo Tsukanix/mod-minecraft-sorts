@@ -24,6 +24,7 @@ push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
 | `src/gametest/java/.../world/MedievalRealmGameTests.java` | Équipe J : le pack « Royaume médiéval » se charge et une cité entière se pose (`/place structure`), avec villageois et golems. |
 | `src/gametest/java/.../spell/TeamJSpellGameTests.java` | Effets précis des sorts de l'équipe J : Braise touche sa cible, Frimas gèle l'eau, Rafale repousse, Floraison donne Régénération, Soleil volé raté rend la mana sans cooldown. |
 | `src/gametest/java/.../spell/StolenSunBlastGameTests.java` | Explosion du Soleil volé, en petit : rien ne tombe (coffre plein, torches, sable, arbre, créatures), butin normal pour les autres morts, sol et dégâts qui suivent le front. |
+| `src/gametest/java/.../spell/LotOneGameTests.java` | Premier lot des nouveaux sorts (Grappin runique, Mur levé, Mascaret, Orgue des tempêtes) : chiffres des fiches, terrain rendu, allié épargné, puis les trois derniers à la suite avec particules et ms par tick (`[lot 1]` dans le journal). Sa classe `Stage` (terrain à part, lanceur, cibles, tout rendu à la fin) sert de modèle aux lots suivants. |
 
 - **Effets** (#37) : chaque test fumée vérifie que le sort affiche son cercle de lancement et qu'aucune entité d'effet (`arcanum.fx`) ne reste 60 ticks après sa fin. `fxScopeCleansUp` vérifie les plafonds et la fermeture ; `orphanFxEntityIsRemoved` vérifie le nettoyage après un arrêt brutal.
 
