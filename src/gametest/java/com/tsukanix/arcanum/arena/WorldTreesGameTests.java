@@ -158,7 +158,7 @@ public final class WorldTreesGameTests {
 		Arcanum.LOGGER.info("[foret] {} pas jusqu'au milieu ; sol {}, passerelles {}, canopée {} cases ; {} cases praticables, {} coincées : {}", west[walk.index(center)], floors[0],
 			floors[1], floors[2], traps.walkable(), traps.stuck().size(), traps.places());
 		helper.assertTrue(floors[1] > 1500 && floors[2] > 900, "Des étages trop petits : " + Arrays.toString(floors));
-		helper.assertTrue(traps.stuck().size() < traps.walkable() * 0.001, "Trop d'endroits où rester coincé : " + traps.stuck().size() + " : " + traps.places());
+		helper.assertTrue(traps.stuck().isEmpty(), "On peut rester coincé : " + traps.stuck().size() + " : " + traps.places());
 		helper.succeed();
 	}
 

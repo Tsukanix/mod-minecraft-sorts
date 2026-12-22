@@ -626,7 +626,7 @@ public final class WorldTreesPlan extends ArenaCanvas {
 
 	/** Les houppiers : un parasol, des nuages étagés, un dôme, un cône, un parasol double. */
 	private void crowns() {
-		leafage(A.u + 1, 45, A.z - 1, 11, 6, 0.2);
+		leafage(A.u + 1, 46, A.z - 1, 11.5, 6, 0.2);
 		bough(A, 200, 11, 41, 7, 4, 0.2);
 		bough(A, 320, 12, 39, 8, 4, 0.2);
 		bough(A, 75, 10, 42, 6, 4, 0.2);
@@ -1553,7 +1553,7 @@ public final class WorldTreesPlan extends ArenaCanvas {
 							if (hard[get(px, h + 1, pz)] || hard[get(px, h, pz)] && !step || pit.stream().anyMatch(p -> p[0] == px && p[1] == pz)) {
 								continue;
 							}
-							if (!air(px, h, pz) || !hard[get(px, h - 1, pz)] || pit.size() > 5) {
+							if (!air(px, h, pz) || !hard[get(px, h - 1, pz)] || pit.size() > 8) {
 								shut = false;
 								break;
 							}
