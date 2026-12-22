@@ -1488,10 +1488,9 @@ public final class CathedralPlan extends ArenaCanvas {
 			for (int level : new int[] { 0, GALLERY }) {
 				int open = level + 4 + (int) Math.round(arch(m, 5) * 5);
 				for (int h = open; h < level + GALLERY; h++) {
-					put(k, h, -36, dress.rib);
-					put(k, h, -60, dress.rib);
-					put(36, h, -k, dress.rib);
-					put(60, h, -k, dress.rib);
+					for (int[] p : new int[][] { { k, -36 }, { k, -60 }, { 36, -k }, { 60, -k } }) {
+						put(p[0], h, p[1], h == open || h == level + GALLERY - 1 ? dress.rib : wall(side * p[0], h, p[1]));
+					}
 				}
 			}
 		}
