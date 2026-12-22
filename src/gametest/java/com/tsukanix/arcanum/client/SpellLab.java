@@ -430,6 +430,8 @@ final class SpellLab {
 			double d = c.distanceTo(p);
 			if (what.equals("boss") && c.model().equals("leviathan")) { // trop grand pour être vu de près
 				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 50).scale(19)).add(0, 4, 0);
+			} else if (what.equals("boss") && c.model().equals("chained_titan")) { // elle se regarde depuis le pont
+				at = new Vec3(7.5, com.tsukanix.arcanum.arena.BridgePlan.FLOOR, c.getZ() < -25 ? -6 : 3);
 			} else if (what.equals("boss") && c.model().equals("thousand_eyed")) { // ses yeux tournent à 9 blocs de lui
 				at = c.position().add(Vec3.directionFromRotation(0, c.getYRot() + 25).scale(16));
 			} else if (what.equals("boss") && (d > 9 || d < 5)) {
