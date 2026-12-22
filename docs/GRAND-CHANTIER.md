@@ -7,7 +7,7 @@
 
 ## Point de reprise
 
-**Étape en cours :** la fin de la boucle (étape 3). Les 11 raids, les 60 sorts, les personnages et la partie complète sans commande sont faits. Terrains encore provisoires (`draft()` renvoie true, constantes à garder) : `LibraryPlan` (agent mis en pause sur `equipe-t/decor-bibliotheque`, presque fini : le reprendre ou vérifier, puis fusionner), puis `BattlefieldPlan` (à lancer). Ensuite : l'équilibrage, puis la liste de la section 11.
+**Étape en cours :** étape 4, finition. Les 11 cartes, 11 raids, 60 sorts, personnages et la partie complète sans commande sont faits ; plus aucun décor provisoire. En cours : l'équilibrage des raids en solo avec le faux joueur (`RaidBotGameTests`, `ARCANUM_BOT=<raids>`), puis la liste de la section 11.
 **Ensuite :** voir la première case vide ci-dessous.
 
 **Usage (règle de Tsukanix du 2026-12-22, remplace les 90 % de la section 7)** : continuer jusqu'à 99 % de la limite de 5 h, par étapes courtes poussées dès qu'elles sont vertes, puis pause jusqu'à la remise à zéro. Arrêt à 95 % de la limite de la semaine : inchangé. Jamais d'usage payant.
@@ -37,7 +37,7 @@
 - [x] Salle d'entraînement : mannequins, dégâts affichés, dégâts par seconde, journal
 
 ### Le reste des bases
-- [ ] Laboratoire visuel étendu : combat, salle, menus, cartes et sorts (trois vues, jour et nuit) marchent ; les 30 sorts regardés (tiers 2 et 3 de jour seulement) ; aussi `raid:<carte>` et `site:<raid>` pour le lieu en survie
+- [x] Laboratoire visuel étendu : `room`, `spell:<a+b>:jour|nuit|tout`, `menu`, `map:<carte>`, `raid:<carte>`, `stages:<carte>`, `site:<raid>`, `armor`, `folk` (seul : il échoue après un autre travail). Les 60 sorts, les cartes, les boss, les menus et les personnages ont été regardés
 - [x] Musique d'Annihilation
 - [x] Musique du Colosse spectral
 - [x] Réglage pour couper les musiques (touche N, chacun chez soi), emplacement facile à remplacer (`docs/MUSIQUES.md`)
@@ -104,6 +104,8 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | En mode aventure, mana de départ 60, puis +10 à chacun des 4 premiers raids | La mana grandit avec l'histoire et finit à 100, comme aujourd'hui |
 | 2026-12-22 | Les gens de Hautaccord sont des mannequins du jeu avec nos textures, et leurs dialogues les fenêtres du jeu | Rien à dessiner en plus ; ils reviennent s'il en manque un |
 | 2026-12-22 | L'Archiviste ne copie jamais deux sorts de suite | Sinon, face à des joueurs actifs, ses ultimes n'arrivaient jamais |
+| 2026-12-22 | Raids en petite équipe : dégâts reçus à 60 / 80 / 90 % pour 1, 2 et 3 joueurs, vie des boss à 60 % en solo, un second souffle par essai pour un joueur seul, mana 1,5 fois plus rapide | Le faux joueur perdait seul ses six essais sur cinq boss ; rien ne change en PVP |
+| 2026-12-22 | Bibliothèque : huit rayonnages changent de place toutes les 25 s en PVP, jamais en raid | La fiche demande des « rayonnages mobiles » |
 | 2026-12-22 | `/arcanum raid skip` passe une étape, jamais le boss | Pour essayer, ou aider une équipe bloquée |
 | 2026-12-22 | Bâtons de tier 2 et 3 : on améliore un bâton plus petit (tier 2 : or et améthystes ; tier 3 : diamants et un éclat de serment). Tier 4 : seulement par les raids | Finir le mod sans commande ni chance dans les coffres |
 | 2026-12-22 | Une petite table de recharge de début de partie sera ajoutée | L'actuelle coûte 4 étoiles du Nether, trop tard pour les sorts de tier 2 |

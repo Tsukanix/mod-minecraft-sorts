@@ -14,6 +14,21 @@ Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et 
 **État : en développement** (version `0.2.0-pvp`, décembre 2026). Jouable en solo et en multijoueur, vérifié par environ
 300 tests automatiques. Ce qui reste à faire et ce qui n'a pas encore été essayé en jeu : [`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md).
 
+## En images
+
+| | |
+|---|---|
+| ![Temple des sables](docs/images/temple.jpg) | ![Pont des titans](docs/images/pont.jpg) |
+| Temple des sables | Pont des titans |
+| ![Bibliothèque infinie](docs/images/bibliotheque.jpg) | ![Champ de bataille en ruine](docs/images/bataille.jpg) |
+| Bibliothèque infinie | Champ de bataille en ruine |
+| ![Îles célestes brisées](docs/images/iles.jpg) | ![Nécropole gelée](docs/images/necropole.jpg) |
+| Îles célestes brisées | Nécropole gelée |
+| ![Cathédrale engloutie](docs/images/cathedrale.jpg) | ![Forêt des arbres-mondes](docs/images/foret.jpg) |
+| Cathédrale engloutie | Forêt des arbres-mondes |
+
+Les images viennent du jeu, prises par le laboratoire du projet.
+
 ---
 
 ## Ce qu'il y a dans le mod
