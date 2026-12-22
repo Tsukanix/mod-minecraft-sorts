@@ -107,7 +107,7 @@ public class SteelFanSpell extends Spell {
 	}
 
 	private static Quaternionf turned(Vec3 dir, int i) {
-		return ThunderDragonSpell.facing(dir).rotateZ((float) Math.toRadians((i - (BLADES - 1) / 2.0) * 11));
+		return ThunderDragonSpell.facing(dir).rotateX(-0.3F).rotateZ((float) Math.toRadians((i - (BLADES - 1) / 2.0) * 11));
 	}
 
 	/** L'éventail s'ouvre dans la main, sous le regard. */

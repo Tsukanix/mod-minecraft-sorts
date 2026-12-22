@@ -25,18 +25,17 @@ def fan():
     core = np.exp(-((x - .5) / .16) ** 2)
     fx_texture('fan_trail', image(ramp(core, 0x6FA2FF, 0xFFFFFF), core * (1 - y) ** 1.6 * .9))
     m = Model()
-    m.box((6.9, 6.9, 13), (9.1, 9.1, 22), 'fan_lacquer', (0, 0, 6, 16))                       # manche laqué
-    m.box((6.4, 6.4, 21.5), (9.6, 9.6, 23.5), 'fan_steel', (0, 0, 4, 4))                      # pommeau
-    m.box((5.0, 6.8, 11.8), (11.0, 9.2, 13.4), 'fan_steel', (0, 0, 8, 4))                     # garde
-    m.box((5.7, 7.5, 0), (10.3, 8.5, 12), 'fan_steel', (0, 0, 8, 16))
-    m.box((6.4, 7.2, 1), (9.6, 8.8, 11), 'fan_steel', (6, 0, 12, 16))                         # arête centrale
-    for a, b in ((5.0, 5.8), (10.2, 11.0)):
-        m.box((a, 7.7, 0), (b, 8.3, 12), 'fan_edge', light=15, shade=False)
-    s = 4.24                                                                                  # pointe : un carré sur la pointe, prolongé
+    m.box((7.2, 7.3, 12), (8.8, 8.7, 20), 'fan_lacquer', (0, 0, 6, 16))                       # manche laqué, fin : de derrière on doit voir la lame
+    m.box((6.6, 7.1, 11.4), (9.4, 8.9, 12.6), 'fan_lacquer', (0, 0, 8, 4))                    # garde
+    m.box((4.9, 7.6, 0), (11.1, 8.4, 11.6), 'fan_steel', (0, 0, 8, 16))
+    m.box((7.3, 7.3, 0), (8.7, 8.7, 11.6), 'fan_steel', (6, 0, 9, 16))                        # arête centrale
+    for a, b in ((4.0, 4.9), (11.1, 12.0)):
+        m.box((a, 7.75, 0), (b, 8.25, 11), 'fan_edge', light=15, shade=False)
+    s = 5.66                                                                                  # pointe : un carré sur la pointe, prolongé
     m.box((8 - s / 2, 7.55, -s / 2), (8 + s / 2, 8.45, s / 2), 'fan_edge', rot=(0, 45, 0, (8, 8, 0)), light=15, shade=False)
     m.box((7.0, 7.6, -6), (9.0, 8.4, -1), 'fan_edge', light=15, shade=False)
     m.box((7.5, 7.7, -8), (8.5, 8.3, -6), 'fan_edge', light=15, shade=False)
-    m.box((4.5, 8, 14), (11.5, 8, 32), 'fan_trail', light=15, shade=False, faces=('up', 'down'), up=('fan_trail', (0, 0, 16, 16)), down=('fan_trail', (0, 16, 16, 0)))
+    m.box((4.0, 8, 12), (12.0, 8, 32), 'fan_trail', light=15, shade=False, faces=('up', 'down'), up=('fan_trail', (0, 0, 16, 16)), down=('fan_trail', (0, 16, 16, 0)))
     m.save('fan_blade')
 
     def core_(d, c, r, w, polar):
@@ -78,11 +77,14 @@ def lash():
     fx_texture('lash_core', image(ramp(.4 + .6 * flow, 0x7CCBFF, 0xBDEBFF, 0xFFFFFF)))
     fx_texture('lash_skin', image(ramp(flow, 0x1B6FC4, 0x3FA9F5, 0x9BDCFF), .30 + .35 * flow))
     x, y = grid(128)
-    r, t = np.hypot(x - .5, y - .5) * 2, np.arctan2(y - .5, x - .5)
-    n = noise(43, 128, 128, 8, 4)
-    spikes = .55 + .22 * np.sin(t * 9 + 5 * n) + .18 * np.sin(t * 5 + 1)
-    foam = np.clip((spikes - r) * 5, 0, 1) * np.clip(.35 + n * 1.1 - .3 * (r < .2), 0, 1)
-    fx_texture('lash_foam', image(ramp(1 - r + n * .4, 0x3FA9F5, 0xBDEBFF, 0xFFFFFF, 0xFFFFFF), foam))
+    r = np.hypot(x - .5, y - .5) * 2
+    foam, rng = np.zeros((128, 128)), np.random.default_rng(43)
+    for i in range(46):                                                                        # un bouquet de bulles, plus petites vers le bord
+        q, an = .40 * rng.random() ** .7, rng.uniform(0, math.tau)
+        rad = (.135 - .24 * q) * rng.uniform(.6, 1.1)
+        d = np.hypot(x - .5 - q * math.cos(an), y - .5 - q * math.sin(an)) / rad
+        foam = np.maximum(foam, np.clip((1 - d) * 6, 0, 1) * (.62 + .38 * np.clip(d, 0, 1) ** 3))
+    fx_texture('lash_foam', image(ramp(foam * (1.25 - r * .5), 0x3FA9F5, 0xBDEBFF, 0xFFFFFF, 0xFFFFFF), foam))
     m = Model()
     m.box((7.1, 7.1, -.5), (8.9, 8.9, 16.5), 'lash_core', light=15, shade=False, faces=('up', 'down', 'east', 'west'))
     m.box((5.6, 5.6, 0), (10.4, 10.4, 16), 'lash_skin', light=12, shade=False, faces=('up', 'down', 'east', 'west'))
