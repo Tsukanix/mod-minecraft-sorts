@@ -845,7 +845,7 @@ def rime(rng, share=0.3):
 def frozen_dead():
     """Veillé : un mort calme, linceul bleu-gris noué à la taille, bandeau sur les yeux, pièces de monnaie gelées, givre aux épaules."""
     m = Model("frozen_dead", seed=71)
-    shroud, tie = Material("#7f93a6", "cloth", 0.16, 0.15), Material("#46566a", "cloth", 0.15, 0.15)
+    shroud, tie = Material("#b9bfae", "cloth", 0.16, 0.15), Material("#6e6a58", "cloth", 0.15, 0.15)
 
     def face(side, x, y, w, h):
         if side in ("front", "left", "right") and 6 <= y <= 9:
@@ -899,8 +899,8 @@ def gravedigger():
 def tombless_king():
     """Hector Lys : très grand, maigre, manteau de deuil sans fin, couronne de stalactites, une clé de tombeau en guise de lance, une dalle dans le dos."""
     m = Model("tombless_king", seed=73, size=256)
-    robe, lining = Material("#2b3350", "cloth", 0.15, 0.2), Material("#6d7fae", "cloth", 0.12, 0.15)
-    slab_, silver = Material("#5d6570", "stone", 0.22, 0.35), Material("#c6d2de", "metal", 0.08, 0.4)
+    robe, lining = Material("#4a4f9a", "cloth", 0.15, 0.2), Material("#a9b6ee", "cloth", 0.12, 0.15)
+    slab_, silver = Material("#8a93a0", "stone", 0.22, 0.35), Material("#eef4fa", "metal", 0.08, 0.4)
 
     def face(side, x, y, w, h):
         if side != "front":
@@ -914,13 +914,13 @@ def tombless_king():
         return None
 
     def trim(side, x, y, w, h):
-        return silver.color if y >= h - 1 or side == "front" and abs(x - w / 2 + .5) < 1 and y % 4 < 2 else None
+        return silver.color if y >= h - 2 or x in (0, w - 1) or side == "front" and abs(x - w / 2 + .5) < 1 and y % 4 < 2 else None
     humanoid(m, robe, robe, lining, wide=8, arm=4)
     m.box("head", (-4, -8, -4), (8, 8, 8), BONE, 0, face)
     m.box("head", (-4, -4, -5), (8, 7, 2), Material("#dfe8ea", "hair", 0.15, 0.1))
     m.box("head", (-5, -10, -5), (10, 2, 10), silver, 0.1)
     for i, (x, z, h) in enumerate(((-5, -5, 6), (-2, -6, 9), (1, -6, 11), (4, -5, 7), (5, -1, 9), (5, 3, 6), (-6, -1, 8), (-6, 3, 6), (-1, 4, 8))):
-        m.box("head", (x, -10 - h, z), (2, h, 2), Material("#bfe6ff", "metal", 0.05, 0.5, glow=i % 3 == 1))
+        m.box("head", (x, -10 - h, z), (2, h, 2), Material("#bfe6ff", "metal", 0.05, 0.5, glow=True))
     m.box("body", (-7, -14, -4), (14, 5, 8), Material("#dfe8ea", "hair", 0.2, 0.15), 0.2, rime(m.random, 0.5))
     m.box("body", (-5, -9, -3), (10, 6, 1), robe, 0, trim)
     m.box("body", (-7, -20, 4), (14, 22, 3), slab_, 0, lambda s, x, y, w, h: rgb("#39414c") if s == "back" and (4 < y < 7 and 5 < x < w - 6 or y in (12, 16) and 7 < x < w - 8) else rgb("#e6f6ff") if s == "top" else None)
