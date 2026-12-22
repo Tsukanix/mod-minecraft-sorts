@@ -40,6 +40,32 @@ public class SpellMusicGameTests {
 		helper.succeed();
 	}
 
+	/** Chaque son du mod a son fichier et ses sous-titres : une lettre perdue dans sounds.json rendait quatre sorts muets. */
+	@GameTest
+	public void soundFiles(GameTestHelper helper) throws java.io.IOException {
+		com.google.gson.JsonObject sounds = json("/assets/arcanum/sounds.json");
+		com.google.gson.JsonObject french = json("/assets/arcanum/lang/fr_fr.json");
+		for (String key : sounds.keySet()) {
+			var entry = sounds.getAsJsonObject(key);
+			for (var s : entry.getAsJsonArray("sounds")) {
+				String name = s.isJsonObject() ? s.getAsJsonObject().get("name").getAsString() : s.getAsString();
+				helper.assertTrue(!name.startsWith("arcanum:") || Arcanum.class.getResource("/assets/arcanum/sounds/" + name.substring(8) + ".ogg") != null, "Fichier manquant pour " + key + " : " + name);
+			}
+			String subtitle = entry.has("subtitle") ? entry.get("subtitle").getAsString() : "";
+			helper.assertTrue(!subtitle.startsWith("subtitles.arcanum") || french.has(subtitle), "Sous-titre manquant : " + subtitle);
+		}
+		for (String spell : List.of("afterimage.dash", "mirror_palm.gong", "life_thread.bell", "frost_mines.burst")) {
+			helper.assertTrue(sounds.has(spell), "Sort muet : " + spell);
+		}
+		helper.succeed();
+	}
+
+	private static com.google.gson.JsonObject json(String path) throws java.io.IOException {
+		try (var in = Arcanum.class.getResourceAsStream(path)) {
+			return com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+		}
+	}
+
 	/** Annihilation annulée pendant la charge, puis Colosse interrompu : plus personne n'écoute. */
 	@GameTest(maxTicks = 100)
 	public void cancelStopsMusic(GameTestHelper helper) {

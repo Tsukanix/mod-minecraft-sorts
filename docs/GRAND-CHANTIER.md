@@ -54,7 +54,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 - [x] Tier 1 (8) : 8 / 8
 - [ ] Tier 2 (6) : 2 / 6 (Mur levé, Mines de givre)
 - [ ] Tier 3 (9) : 1 / 9 (Mascaret)
-- [ ] Tier 4 (7) : 1 / 7 (Orgue des tempêtes)
+- [ ] Tier 4 (7) : 4 / 7 (Orgue des tempêtes, Cohorte de pierre, Aube première, Baleine céleste)
 
 ### Les cartes et leurs raids
 | Carte | Carte PVP | Raid et boss |
@@ -139,7 +139,7 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 - **Mode aventure** : crée un nouveau monde. Pas de bâton offert : 2 bâtons, 1 lingot de cuivre, 1 silex et une torche font la Braise.
   Boussole des gardiens (3 améthystes, boussole, lapis), puis clic sur le dessus du sceau.
   `/arcanum adventure off` remet l'ancien mode ; tes mondes déjà commencés ne changent pas.
-- **Raids de la Forge, de la Forêt, de la Cathédrale, des Îles célestes, de la Nécropole et du Temple** (pvp.8) : touche N, Raid. Dis ce qui est trop dur, trop facile ou pas clair.
+- **Raids de la Forge, de la Forêt, de la Cathédrale, des Îles célestes, de la Nécropole et du Temple** (pvp.9) : touche N, Raid. Dis ce qui est trop dur, trop facile ou pas clair.
 - **Armures** (apprenti, garde-rune, serment) et **améliorations de bâton** (3 éclats de serment sur une table de rechargement).
 - Menu (touche N) et variantes PVP à plusieurs : équipes, drapeau, colline, dernière équipe debout, duel.
 - Salle d'entraînement : `/arcanum training`, puis `/arcanum training attack` pour la parade (V) et l'esquive (C).
@@ -163,3 +163,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | 4 sorts (Rémanence, Paume-miroir, Fil de vie, Mines de givre), raid du Léviathan (terrain provisoire) | 203 verts avant le Léviathan | sorts : moins de 2 ms par tick en moyenne, pire 9,4 ms |
 | 2026-12-22 | Raid du Roi sans tombe (terrain provisoire), vrai décor de la Forêt des arbres-mondes, carte offerte en PVP | 209 verts, 3 min 33 | Forêt : 0,9 ms par tick en moyenne à 8, un pic à 52 ms non expliqué (à revoir à la finition) |
 | 2026-12-22 | Raid du Gardien aux mille yeux (terrain provisoire) ; un raid peut donner deux ultimes (`RaidDef.gives`) ; la caméra du laboratoire suit le vrai boss | 210 verts | tick et images par seconde pas mesurés sur ce raid |
+| 2026-12-22 | Trois ultimes : Cohorte de pierre, Aube première, Baleine céleste. Sons des 4 sorts du lot 3 réparés (muets en pvp.8 : une lettre perdue dans `sounds.json`), test ajouté | 228 verts, 4 min | ultimes : 0,9 à 1,7 ms par tick en moyenne, pire 18,9 ms |
