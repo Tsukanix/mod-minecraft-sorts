@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DTD",
+    " B ",
+    " O "
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "T": "minecraft:cherry_sapling",
+    "B": "arcanum:clear_rain_staff",
+    "O": "arcanum:oath_shard"
+  },
+  "result": {
+    "id": "arcanum:heartwood_grove_staff",
+    "count": 1
+  }
+}

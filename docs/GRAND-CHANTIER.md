@@ -85,7 +85,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 - [x] Un raid et une partie PVP en même temps
 
 ### La progression et l'histoire
-- [ ] Grimoire, succès, mana qui augmente, quatre armures de mage, améliorations de bâton : faits. Reste : recettes pour tout
+- [x] Grimoire, succès, mana qui augmente, quatre armures de mage, améliorations de bâton, recettes pour tout (`tools/recettes_batons.py`)
 - [ ] Histoire (`docs/HISTOIRE.md`) : les douze livres sont dans le jeu, 6 lieux sur 11 ; restent les personnages et Hautaccord
 - [ ] Partie complète sans commande
 
@@ -101,6 +101,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | Le boss du Colisée s'appelle « Champion sans couronne » | L'autre nom était trop proche d'un titre existant |
 | 2026-12-22 | En mode aventure, les coffres des sanctuaires ne donneront plus de sorts de tier 4 | Sinon les raids perdent leur récompense |
 | 2026-12-22 | En mode aventure, mana de départ 60, puis +10 à chacun des 4 premiers raids | La mana grandit avec l'histoire et finit à 100, comme aujourd'hui |
+| 2026-12-22 | Bâtons de tier 2 et 3 : on améliore un bâton plus petit (tier 2 : or et améthystes ; tier 3 : diamants et un éclat de serment). Tier 4 : seulement par les raids | Finir le mod sans commande ni chance dans les coffres |
 | 2026-12-22 | Une petite table de recharge de début de partie sera ajoutée | L'actuelle coûte 4 étoiles du Nether, trop tard pour les sorts de tier 2 |
 | 2026-12-22 | Base commune pour toutes les cartes (`ArenaPlan`, `ArenaMap`, `ArenaMaps`) : une dimension, un ciel et une réparation par carte | Les 10 nouvelles cartes n'auront qu'un plan à écrire ; un raid et une partie PVP peuvent vivre en même temps |
 | 2026-12-22 | Colosse spectral : ses jambes manquaient (créées au tick 0, qui n'arrive jamais), corrigé | C'était un défaut d'affichage, pas un réglage |

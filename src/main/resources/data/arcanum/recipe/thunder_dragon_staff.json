@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DTD",
+    " B ",
+    " O "
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "T": "minecraft:dragon_breath",
+    "B": "arcanum:thunder_lance_staff",
+    "O": "arcanum:oath_shard"
+  },
+  "result": {
+    "id": "arcanum:thunder_dragon_staff",
+    "count": 1
+  }
+}

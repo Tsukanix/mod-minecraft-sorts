@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ATA",
+    " B ",
+    " G "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "T": "minecraft:lightning_rod",
+    "B": "arcanum:afterimage_staff",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "arcanum:thunder_lance_staff",
+    "count": 1
+  }
+}

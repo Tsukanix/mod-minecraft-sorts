@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ATA",
+    " B ",
+    " G "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "T": "minecraft:iron_block",
+    "B": "arcanum:mirror_palm_staff",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "arcanum:amass_staff",
+    "count": 1
+  }
+}

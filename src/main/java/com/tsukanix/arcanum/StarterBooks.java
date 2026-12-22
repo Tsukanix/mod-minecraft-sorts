@@ -24,7 +24,13 @@ public final class StarterBooks {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> giveIfNeeded(handler.player));
 	}
 
+	/** Le livre de recettes ne montre que ce qui est « appris » : toutes nos recettes le sont dès l'arrivée. */
+	private static void teach(ServerPlayer player) {
+		player.awardRecipes(player.level().getServer().getRecipeManager().getRecipes().stream().filter(r -> r.id().identifier().getNamespace().equals(Arcanum.MOD_ID)).toList());
+	}
+
 	private static void giveIfNeeded(ServerPlayer player) {
+		teach(player);
 		if (player.entityTags().contains(GIVEN_TAG)) {
 			return;
 		}

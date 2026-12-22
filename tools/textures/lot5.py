@@ -410,7 +410,7 @@ def regalia():
 
 # ================================================================ Route des vents
 def road():
-    W, H, F = 96, 64, 8
+    W, H, F = 96, 96, 8
     x, y = grid(W, H)
     frames = []
     for f in range(F):

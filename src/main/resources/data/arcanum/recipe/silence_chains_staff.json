@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DTD",
+    " B ",
+    " O "
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "T": "minecraft:iron_chain",
+    "B": "arcanum:watchers_staff",
+    "O": "arcanum:oath_shard"
+  },
+  "result": {
+    "id": "arcanum:silence_chains_staff",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ATA",
+    " B ",
+    " G "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "T": "minecraft:obsidian",
+    "B": "arcanum:apogee_staff",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "arcanum:raised_rampart_staff",
+    "count": 1
+  }
+}
