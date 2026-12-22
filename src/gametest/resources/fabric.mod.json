@@ -33,7 +33,7 @@
 			"com.tsukanix.arcanum.spell.WastelandGameTests",
 			"com.tsukanix.arcanum.spell.SpellMusicGameTests",
 			"com.tsukanix.arcanum.world.LangGameTests",
-			"com.tsukanix.arcanum.arena.RaidPaceGameTests",
+			"com.tsukanix.arcanum.arena.RaidPaceGameTests", "com.tsukanix.arcanum.arena.BalanceGameTests", "com.tsukanix.arcanum.arena.RaidBotGameTests",
 			"com.tsukanix.arcanum.world.RecipeGameTests",
 			"com.tsukanix.arcanum.world.TownsfolkGameTests",
 			"com.tsukanix.arcanum.world.MedievalRealmGameTests",

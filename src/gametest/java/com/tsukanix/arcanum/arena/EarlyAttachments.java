@@ -19,5 +19,7 @@ public class EarlyAttachments implements ModInitializer {
 			synced = Set.copyOf(AttachmentRegistryImpl.getSyncableAttachments());
 			stash = AttachmentRegistryImpl.get(com.tsukanix.arcanum.Arcanum.id("colosseum_stash")) != null;
 		});
+		// Le monde des essais est gardé d'un lancement à l'autre : un essai d'aventure raté ne doit pas laisser 60 de mana aux suivants.
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> com.tsukanix.arcanum.progress.Adventure.set(server, false));
 	}
 }

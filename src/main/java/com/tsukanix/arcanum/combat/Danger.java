@@ -16,6 +16,9 @@ import net.minecraft.world.phys.Vec3;
 public final class Danger {
 	private static final double SEEN = 96;
 
+	/** Pour les essais : un faux joueur n'a pas d'écran où lire les zones. */
+	public static java.util.function.@Nullable BiConsumer<ServerPlayer, DangerPayload> watcher;
+
 	private Danger() {
 	}
 
@@ -31,6 +34,9 @@ public final class Danger {
 
 	private static void send(ServerLevel level, Vec3 at, float radius, float width, float yaw, int ticks, @Nullable LivingEntity owner) {
 		for (ServerPlayer p : level.players()) {
+			if (watcher != null) {
+				watcher.accept(p, new DangerPayload(at, radius, width, yaw, ticks, p != owner && !(owner instanceof Player o && !o.canHarmPlayer(p))));
+			}
 			double reach = SEEN + radius;
 			if (p.distanceToSqr(at) > reach * reach || !ServerPlayNetworking.canSend(p, DangerPayload.TYPE)) {
 				continue;

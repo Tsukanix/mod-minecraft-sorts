@@ -1233,5 +1233,6 @@
   "npc.arcanum.ysaure.after": "Nothing. It is wonderful, you know, nothing. I live near the bridge. Keep my fourteen memories: they like going out.\n\nAnd when you are tired, lean your staff against a wall and come have a drink.",
   "npc.arcanum.maud.tag": "Maud Orsel",
   "npc.arcanum.tibalt.tag": "Tibalt the Deaf",
-  "npc.arcanum.anselme.tag": "Anselme Kerr"
+  "npc.arcanum.anselme.tag": "Anselme Kerr",
+  "message.arcanum.raid.breath": "Second wind! The next deadly blow will be the last."
 }

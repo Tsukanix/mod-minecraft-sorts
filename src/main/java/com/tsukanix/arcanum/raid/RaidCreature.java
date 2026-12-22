@@ -215,6 +215,10 @@ public final class RaidCreature extends Monster {
 		return floor > 0 && left() <= floor + 0.0005F;
 	}
 
+	public boolean untouchable() {
+		return untouchable;
+	}
+
 	public void untouchable(boolean on) {
 		untouchable = on;
 	}

@@ -125,7 +125,8 @@ public final class Mana {
 			}
 			ManaData data = get(player);
 			if (data.current() < data.max()) {
-				player.setAttached(DATA, data.withCurrent(data.current() + REGEN_PER_INTERVAL * com.tsukanix.arcanum.gear.MageArmor.regen(player)));
+				player.setAttached(DATA, data.withCurrent(data.current() + REGEN_PER_INTERVAL * com.tsukanix.arcanum.gear.MageArmor.regen(player)
+					* (com.tsukanix.arcanum.raid.Raids.of(player) != null ? com.tsukanix.arcanum.raid.Raid.MANA : 1)));
 			}
 		}
 	}
