@@ -174,7 +174,7 @@ public class ArenaDamageGameTests {
 	}
 
 	/** Plafond par lancement (feu et Pas lunaire compris), soin lent, Égide, Rempart, et rien de changé pour qui n'est pas en partie. */
-	@GameTest(maxTicks = 6000, environment = "arcanum:arena_12")
+	@GameTest(maxTicks = 6000, environment = "arcanum:arena_14")
 	public void pvpLimits(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
 		ServerPlayer a = ArenaGameTests.player(helper);
