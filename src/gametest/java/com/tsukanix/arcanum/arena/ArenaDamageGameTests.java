@@ -23,12 +23,12 @@ import net.minecraft.world.phys.Vec3;
 
 /** Équilibrage du Colisée ({@link ArenaDamage}) : le tableau, les plafonds avec les vrais sorts, le centre des sorts ultimes, les limites. */
 public class ArenaDamageGameTests {
-	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread", "first_dawn", "clear_rain", "twin_gates");
+	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread", "first_dawn", "clear_rain", "twin_gates", "slow_hour", "wind_road", "heartwood_grove");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
 		"tempest_organ", "snare_rune", "frost_mines", "sky_whale", "zenith_column");
 	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ",
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "rune_mill", "ink_doubles", "stone_cohort", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "rune_mill", "ink_doubles", "silence_chains", "falcon_shell", "copper_swarm", "storm_regalia", "oath_bell", "stone_cohort", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
 	/** Ticks où l'adversaire est cloué par la Rune-piège. */
 	private static int rooted;
 	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
@@ -126,6 +126,22 @@ public class ArenaDamageGameTests {
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot4_1")
 	public void pvpCaps12(GameTestHelper helper) {
 		caps(helper, new Shot("rune_mill", 6, 84), new Shot("ink_doubles", 8, 1));
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot5_1")
+	public void pvpCaps13(GameTestHelper helper) {
+		caps(helper, new Shot("silence_chains", 8, 30), new Shot("falcon_shell", 15, 90));
+	}
+
+	/** Deux sorts de tier 3 au plus par partie : trois parties pour ce lot. */
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot5_2")
+	public void pvpCaps14(GameTestHelper helper) {
+		caps(helper, new Shot("copper_swarm", 8, 1), new Shot("storm_regalia", 3, 1));
+	}
+
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot5_3")
+	public void pvpCaps15(GameTestHelper helper) {
+		caps(helper, new Shot("oath_bell", 9, 20));
 	}
 
 	/** Au Colisée : Fil de vie rend 12 points en 160 ticks à un allié ; une Paume-miroir réussie n'attend plus que 20 ticks. */
@@ -337,12 +353,18 @@ public class ArenaDamageGameTests {
 			case "sunpiercer" -> true;
 			case "spectral_colossus" -> t % 20 == 0;
 			case "blade_dome" -> t == 10;
+			case "storm_regalia" -> t % 13 == 0; // un joueur de test reste sur place : la cible est à portée du coup
 			case "raised_rampart" -> t == 20;
 			default -> false;
 		}) {
 			SpellCaster.secondary(a);
 		}
-		if (t == 96 && s.id.equals("stone_cohort")) {
+		if (s.id.equals("oath_bell") && t >= 24 && t <= 64 && t % 8 == 0) { // il frappe la cloche jusqu'à la remplir
+			vulnerable(a);
+			a.damageCooldownTime = 0;
+			a.hurtServer(arena, arena.damageSources().playerAttack(b), 12);
+		}
+		if (t == 96 && s.id.equals("stone_cohort") || t == 24 && s.id.equals("copper_swarm")) {
 			SpellCaster.ability(a);
 		}
 		if (s.id.equals("sealed_court") && t >= 80 && t <= 200 && t % 20 == 0) {

@@ -30,6 +30,7 @@ public final class SpellTiers {
 		Map.entry("afterimage", 1), Map.entry("mirror_palm", 1), Map.entry("life_thread", 1),
 		// Tier 2 : avancé
 		Map.entry("frost_mines", 2), Map.entry("rune_mill", 2), Map.entry("ink_doubles", 2), Map.entry("clear_rain", 2), Map.entry("twin_gates", 2),
+		Map.entry("silence_chains", 3), Map.entry("falcon_shell", 3), Map.entry("copper_swarm", 3), Map.entry("slow_hour", 3), Map.entry("storm_regalia", 3), Map.entry("wind_road", 3), Map.entry("oath_bell", 3), Map.entry("heartwood_grove", 3),
 		Map.entry("starfall", 2), Map.entry("thunder_lance", 2), Map.entry("watchers", 2),
 		Map.entry("amass", 2), Map.entry("abyss_orb", 2), Map.entry("ward", 2),
 		Map.entry("raised_rampart", 2),

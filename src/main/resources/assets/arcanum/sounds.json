@@ -601,5 +601,161 @@
   "twin_gates.close": {
     "subtitle": "subtitles.arcanum.twin_gates.close",
     "sounds": ["arcanum:twin_gates/close"]
+  },
+  "silence_chains.whisper": {
+    "subtitle": "subtitles.arcanum.silence_chains.whisper",
+    "sounds": ["arcanum:silence_chains/whisper"]
+  },
+  "silence_chains.hit": {
+    "subtitle": "subtitles.arcanum.silence_chains.hit",
+    "sounds": ["arcanum:silence_chains/hit"]
+  },
+  "silence_chains.lock": {
+    "subtitle": "subtitles.arcanum.silence_chains.lock",
+    "sounds": ["arcanum:silence_chains/lock"]
+  },
+  "silence_chains.break": {
+    "subtitle": "subtitles.arcanum.silence_chains.break",
+    "sounds": ["arcanum:silence_chains/break"]
+  },
+  "falcon_shell.unfold": {
+    "subtitle": "subtitles.arcanum.falcon_shell.unfold",
+    "sounds": ["arcanum:falcon_shell/unfold"]
+  },
+  "falcon_shell.launch": {
+    "subtitle": "subtitles.arcanum.falcon_shell.launch",
+    "sounds": ["arcanum:falcon_shell/launch"]
+  },
+  "falcon_shell.wing": {
+    "subtitle": "subtitles.arcanum.falcon_shell.wing",
+    "sounds": ["arcanum:falcon_shell/wing"]
+  },
+  "falcon_shell.whistle": {
+    "subtitle": "subtitles.arcanum.falcon_shell.whistle",
+    "sounds": ["arcanum:falcon_shell/whistle"]
+  },
+  "falcon_shell.cry": {
+    "subtitle": "subtitles.arcanum.falcon_shell.cry",
+    "sounds": ["arcanum:falcon_shell/cry"]
+  },
+  "falcon_shell.blast": {
+    "subtitle": "subtitles.arcanum.falcon_shell.blast",
+    "sounds": ["arcanum:falcon_shell/blast"]
+  },
+  "copper_swarm.hive": {
+    "subtitle": "subtitles.arcanum.copper_swarm.hive",
+    "sounds": ["arcanum:copper_swarm/hive"]
+  },
+  "copper_swarm.hum": {
+    "subtitle": "subtitles.arcanum.copper_swarm.hum",
+    "sounds": ["arcanum:copper_swarm/hum"]
+  },
+  "copper_swarm.go": {
+    "subtitle": "subtitles.arcanum.copper_swarm.go",
+    "sounds": ["arcanum:copper_swarm/go"]
+  },
+  "copper_swarm.sting": {
+    "subtitle": "subtitles.arcanum.copper_swarm.sting",
+    "sounds": ["arcanum:copper_swarm/sting"]
+  },
+  "copper_swarm.block": {
+    "subtitle": "subtitles.arcanum.copper_swarm.block",
+    "sounds": ["arcanum:copper_swarm/block"]
+  },
+  "copper_swarm.end": {
+    "subtitle": "subtitles.arcanum.copper_swarm.end",
+    "sounds": ["arcanum:copper_swarm/end"]
+  },
+  "slow_hour.tick": {
+    "subtitle": "subtitles.arcanum.slow_hour.tick",
+    "sounds": ["arcanum:slow_hour/tick"]
+  },
+  "slow_hour.stop": {
+    "subtitle": "subtitles.arcanum.slow_hour.stop",
+    "sounds": ["arcanum:slow_hour/stop"]
+  },
+  "slow_hour.spring": {
+    "subtitle": "subtitles.arcanum.slow_hour.spring",
+    "sounds": ["arcanum:slow_hour/spring"]
+  },
+  "storm_regalia.dress": {
+    "subtitle": "subtitles.arcanum.storm_regalia.dress",
+    "sounds": ["arcanum:storm_regalia/dress"]
+  },
+  "storm_regalia.hum": {
+    "subtitle": "subtitles.arcanum.storm_regalia.hum",
+    "sounds": ["arcanum:storm_regalia/hum"]
+  },
+  "storm_regalia.leap": {
+    "subtitle": "subtitles.arcanum.storm_regalia.leap",
+    "sounds": ["arcanum:storm_regalia/leap"]
+  },
+  "storm_regalia.land": {
+    "subtitle": "subtitles.arcanum.storm_regalia.land",
+    "sounds": ["arcanum:storm_regalia/land"]
+  },
+  "storm_regalia.end": {
+    "subtitle": "subtitles.arcanum.storm_regalia.end",
+    "sounds": ["arcanum:storm_regalia/end"]
+  },
+  "wind_road.blow": {
+    "subtitle": "subtitles.arcanum.wind_road.blow",
+    "sounds": ["arcanum:wind_road/blow"]
+  },
+  "wind_road.flute": {
+    "subtitle": "subtitles.arcanum.wind_road.flute",
+    "sounds": ["arcanum:wind_road/flute"]
+  },
+  "wind_road.cloth": {
+    "subtitle": "subtitles.arcanum.wind_road.cloth",
+    "sounds": ["arcanum:wind_road/cloth"]
+  },
+  "wind_road.snap": {
+    "subtitle": "subtitles.arcanum.wind_road.snap",
+    "sounds": ["arcanum:wind_road/snap"]
+  },
+  "oath_bell.shadow": {
+    "subtitle": "subtitles.arcanum.oath_bell.shadow",
+    "sounds": ["arcanum:oath_bell/shadow"]
+  },
+  "oath_bell.fall": {
+    "subtitle": "subtitles.arcanum.oath_bell.fall",
+    "sounds": ["arcanum:oath_bell/fall"]
+  },
+  "oath_bell.note": {
+    "subtitle": "subtitles.arcanum.oath_bell.note",
+    "sounds": ["arcanum:oath_bell/note"]
+  },
+  "oath_bell.chord": {
+    "subtitle": "subtitles.arcanum.oath_bell.chord",
+    "sounds": ["arcanum:oath_bell/chord"]
+  },
+  "heartwood_grove.seed": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.seed",
+    "sounds": ["arcanum:heartwood_grove/seed"]
+  },
+  "heartwood_grove.grow": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.grow",
+    "sounds": ["arcanum:heartwood_grove/grow"]
+  },
+  "heartwood_grove.heart": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.heart",
+    "sounds": ["arcanum:heartwood_grove/heart"]
+  },
+  "heartwood_grove.fruit": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.fruit",
+    "sounds": ["arcanum:heartwood_grove/fruit"]
+  },
+  "heartwood_grove.pick": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.pick",
+    "sounds": ["arcanum:heartwood_grove/pick"]
+  },
+  "heartwood_grove.petals": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.petals",
+    "sounds": ["arcanum:heartwood_grove/petals"]
+  },
+  "heartwood_grove.break": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.break",
+    "sounds": ["arcanum:heartwood_grove/break"]
   }
 }

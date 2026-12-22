@@ -113,6 +113,9 @@ public final class SpellContext {
 		if (com.tsukanix.arcanum.spell.impl.StoneCohortSpell.covers(this, target)) {
 			return false; // arrêté par un bouclier de pierre
 		}
+		if (com.tsukanix.arcanum.spell.impl.OathBellSpell.seals(this, target) || com.tsukanix.arcanum.spell.impl.CopperSwarmSpell.covers(this, target)) {
+			return false; // rien ne sort de la cloche ; un insecte s'est jeté sur le trait
+		}
 		// Combos, réactions et ouverture : docs/COMBAT.md.
 		return com.tsukanix.arcanum.combat.Combat.strike(this, target, scale -> deal(target, base * scale));
 	}

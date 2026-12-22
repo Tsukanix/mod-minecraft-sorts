@@ -88,6 +88,15 @@ public final class Control {
 		}
 	}
 
+	/** Ce qui clouait la cible est brisé : elle remarche tout de suite, et la protection commence. */
+	public static void unroot(LivingEntity e) {
+		CombatState s = CombatState.get(e);
+		if (s != null) {
+			unroot(e, s);
+			free(e, ROOT);
+		}
+	}
+
 	static void unroot(LivingEntity e, CombatState s) {
 		if (s.rootUntil > 0) {
 			s.rootUntil = 0;

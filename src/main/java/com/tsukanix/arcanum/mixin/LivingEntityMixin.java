@@ -44,6 +44,8 @@ public abstract class LivingEntityMixin {
 		if (source.getEntity() instanceof LivingEntity attacker && attacker != (Object) this && attacker.hasEffect(ArcanumEffects.MOON_STRIDE)) {
 			damage *= com.tsukanix.arcanum.arena.Colosseum.moonStride(attacker, (LivingEntity) (Object) this, 2F);
 		}
+		damage = com.tsukanix.arcanum.spell.impl.OathBellSpell.take((LivingEntity) (Object) this, source, damage);
+		damage = com.tsukanix.arcanum.spell.impl.StormRegaliaSpell.absorb((LivingEntity) (Object) this, source, damage);
 		damage = com.tsukanix.arcanum.gear.MageArmor.rune((LivingEntity) (Object) this, source, damage);
 		// Vague 14 : Rempart de mana (60 % absorbés, coup mortel évité contre de la mana).
 		return com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb((LivingEntity) (Object) this, source, damage);
@@ -65,7 +67,8 @@ public abstract class LivingEntityMixin {
 
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
 	private void arcanum$ward(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
-		if (com.tsukanix.arcanum.combat.Defense.takeStopped()) {
+		boolean bell = com.tsukanix.arcanum.spell.impl.OathBellSpell.takeStopped();
+		if (com.tsukanix.arcanum.combat.Defense.takeStopped() || bell) {
 			cir.setReturnValue(false);
 			return;
 		}

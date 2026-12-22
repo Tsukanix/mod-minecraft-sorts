@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/grove_zone","grove_zone":"arcanum:item/fx/grove_zone"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"faces":{"up":{"texture":"#grove_zone","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

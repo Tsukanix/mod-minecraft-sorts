@@ -44,6 +44,15 @@ public class Summon extends LivingEntity {
 	/** Porte des Deux-Portes : les projectiles la traversent, seuls les sorts et les coups la blessent. */
 	public static final EntityType<Summon> GATE = register("twin_gate", 1.6F, 2.4F, 6);
 
+	/** Cadenas des Chaînes du silence, Obus-faucon, insecte de l'Essaim, tronçon de la Route des vents, tronc du Bosquet-cœur. */
+	public static final EntityType<Summon> LOCK = register("silence_lock", 0.9F, 0.9F, 6);
+	public static final EntityType<Summon> FALCON = register("falcon_shell", 0.9F, 0.7F, 10);
+	public static final EntityType<Summon> BEE = register("copper_bee", 0.5F, 0.5F, 6);
+	public static final EntityType<Summon> ROAD = register("wind_road", 2.6F, 0.4F, 6);
+	public static final EntityType<Summon> TREE = register("heartwood_tree", 1.6F, 5F, 6);
+	/** Celles dont le dessin est un effet du sort. */
+	public static final java.util.List<EntityType<Summon>> UNSEEN = java.util.List.of(SEAL, GATE, LOCK, FALCON, BEE, ROAD, TREE);
+
 	/** Geste, et un compteur au-dessus pour pouvoir rejouer le même. */
 	private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> POSE_LENGTH = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
@@ -87,7 +96,7 @@ public class Summon extends LivingEntity {
 	}
 
 	public static void init() {
-		for (EntityType<Summon> type : java.util.List.of(SOLDIER, WHALE, SEAL, GATE)) {
+		for (EntityType<Summon> type : java.util.List.of(SOLDIER, WHALE, SEAL, GATE, LOCK, FALCON, BEE, ROAD, TREE)) {
 			FabricDefaultAttributeRegistry.register(type, LivingEntity.createLivingAttributes().add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1));
 		}
 	}
@@ -294,7 +303,7 @@ public class Summon extends LivingEntity {
 
 	@Override
 	public boolean canBeHitByProjectile() {
-		return getType() != GATE && super.canBeHitByProjectile();
+		return getType() != GATE && getType() != BEE && super.canBeHitByProjectile();
 	}
 
 	@Override

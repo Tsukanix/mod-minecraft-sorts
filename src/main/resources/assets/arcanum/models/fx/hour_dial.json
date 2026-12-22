@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/hour_dial","hour_dial":"arcanum:item/fx/hour_dial"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"faces":{"up":{"texture":"#hour_dial","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

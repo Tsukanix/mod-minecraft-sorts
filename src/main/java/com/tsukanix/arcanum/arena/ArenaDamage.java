@@ -39,6 +39,11 @@ public final class ArenaDamage {
 		Map.entry("wind_crescent", new Rule(16, 10)), // aller et retour, à pleine charge
 		Map.entry("snare_rune", new Rule(15, 6)),
 		// Tier 2 : 20 à 36 %
+		Map.entry("silence_chains", new Rule(36, 24)), // 6 chaînes
+		Map.entry("falcon_shell", new Rule(48, 26)),
+		Map.entry("copper_swarm", new Rule(44, 32)), // 8 insectes
+		Map.entry("storm_regalia", new Rule(42, 30)), // 5 bonds
+		Map.entry("oath_bell", new Rule(45, 30)),
 		Map.entry("rune_mill", new Rule(30, 24)), // 30 traits
 		Map.entry("ink_doubles", new Rule(22, 20)), // 2 coups par double
 		Map.entry("frost_mines", new Rule(24, 20)), // deux mines au plus par victime

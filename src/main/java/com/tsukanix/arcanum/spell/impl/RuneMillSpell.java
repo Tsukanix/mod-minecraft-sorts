@@ -169,7 +169,8 @@ public class RuneMillSpell extends Spell {
 		ServerLevel level = ctx.level();
 		for (Shot shot : List.copyOf(s.shots)) {
 			Vec3 from = shot.at;
-			Vec3 to = from.add(shot.dir.scale(Math.min(SPEED, shot.left)));
+			double speed = SPEED * SlowHourSpell.rate(ctx, from);
+			Vec3 to = from.add(shot.dir.scale(Math.min(speed, shot.left)));
 			HitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ctx.caster()));
 			boolean stop = wall.getType() != HitResult.Type.MISS;
 			if (stop) {
@@ -196,7 +197,7 @@ public class RuneMillSpell extends Spell {
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.EMBER, ctx.color(), 0.8F), true, true, to.x, to.y, to.z, 4, 0.05, 0.05, 0.05, 0.12);
 			}
 			shot.at = to;
-			shot.left -= SPEED;
+			shot.left -= speed;
 			if (stop || shot.left <= 0) {
 				s.shots.remove(shot);
 				if (shot.bolt != null) {

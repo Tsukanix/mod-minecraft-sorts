@@ -54,6 +54,8 @@ public class SpellSmokeGameTests {
 		"afterimage", "mirror_palm", "life_thread", "frost_mines",
 		// Quatrième lot, tier 2 (effets précis : LotFourGameTests)
 		"rune_mill", "ink_doubles", "clear_rain", "twin_gates",
+		// Cinquième lot, tier 3 (effets précis : LotFiveGameTests)
+		"silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "storm_regalia", "wind_road", "oath_bell", "heartwood_grove",
 		// Ultimes des raids (effets précis : UltimatesGameTests)
 		"stone_cohort", "first_dawn", "sky_whale",
 		// Derniers ultimes (effets précis : LastUltimatesGameTests)
@@ -162,6 +164,46 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX, environment = "arcanum:lot4_10")
 	public void twinGates(GameTestHelper helper) {
 		run(helper, "twin_gates", 2, 30);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_11")
+	public void silenceChains(GameTestHelper helper) {
+		run(helper, "silence_chains", 30, 30);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_12")
+	public void falconShell(GameTestHelper helper) {
+		run(helper, "falcon_shell", 40, 5);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_13")
+	public void copperSwarm(GameTestHelper helper) {
+		run(helper, "copper_swarm", 2, 10);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_14")
+	public void slowHour(GameTestHelper helper) {
+		run(helper, "slow_hour", 25, 10);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_15")
+	public void stormRegalia(GameTestHelper helper) {
+		run(helper, "storm_regalia", 2, 10);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_16")
+	public void windRoad(GameTestHelper helper) {
+		run(helper, "wind_road", 85, 0);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_17")
+	public void oathBell(GameTestHelper helper) {
+		run(helper, "oath_bell", 20, 10);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_18")
+	public void heartwoodGrove(GameTestHelper helper) {
+		run(helper, "heartwood_grove", 35, 30);
 	}
 
 	@GameTest(maxTicks = MAX)

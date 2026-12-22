@@ -219,7 +219,7 @@ public final class SpellCaster {
 		if (com.tsukanix.arcanum.combat.Combat.staggered(player)) {
 			return false; // interrompu ou garde brisée : un instant sans sort
 		}
-		if (com.tsukanix.arcanum.spell.impl.SealedCourtSpell.forbids(player, spell)) {
+		if (com.tsukanix.arcanum.spell.impl.SealedCourtSpell.forbids(player, spell) || com.tsukanix.arcanum.spell.impl.SilenceChainsSpell.forbids(player)) {
 			return false;
 		}
 		if (com.tsukanix.arcanum.arena.ArenaLevel.ownSkyBusy(player, spell)) {
@@ -491,7 +491,10 @@ public final class SpellCaster {
 			}
 		}
 		if (ctx.held) {
-			ctx.heldTicks++;
+			boolean loads = spell.mode() == CastMode.CHARGE || spell.mode() == CastMode.PRIMED;
+			if (!loads || ctx.activeTicks % 2 == 0 || !com.tsukanix.arcanum.spell.impl.SlowHourSpell.drags(player)) { // l'Heure lente adverse : la charge monte deux fois moins vite
+				ctx.heldTicks++;
+			}
 			switch (spell.mode()) {
 				case CHANNEL, STEER -> {
 					if (s.maxChannelTicks() > 0 && ctx.heldTicks > s.maxChannelTicks()) {

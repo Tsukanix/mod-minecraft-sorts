@@ -117,6 +117,16 @@ public final class Spells {
 	public static final Spell CLEAR_RAIN = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.ClearRainSpell());
 	public static final Spell TWIN_GATES = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.TwinGatesSpell());
 
+	// Cinquième lot, tier 3 (docs/FICHES-SORTS.md, n° 15 à 21 et 23)
+	public static final Spell SILENCE_CHAINS = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SilenceChainsSpell());
+	public static final Spell FALCON_SHELL = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.FalconShellSpell());
+	public static final Spell COPPER_SWARM = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.CopperSwarmSpell());
+	public static final Spell SLOW_HOUR = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SlowHourSpell());
+	public static final Spell STORM_REGALIA = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.StormRegaliaSpell());
+	public static final Spell WIND_ROAD = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.WindRoadSpell());
+	public static final Spell OATH_BELL = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.OathBellSpell());
+	public static final Spell HEARTWOOD_GROVE = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.HeartwoodGroveSpell());
+
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
 
