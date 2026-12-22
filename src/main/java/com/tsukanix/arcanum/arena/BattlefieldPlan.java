@@ -29,8 +29,8 @@ public final class BattlefieldPlan extends ArenaCanvas {
 
 	private final byte bedrock = add(Blocks.BEDROCK);
 	private final byte deep = add(Blocks.DEEPSLATE);
-	private final byte ash = add(Blocks.GRAY_CONCRETE);
-	private final byte pale = add(Blocks.LIGHT_GRAY_TERRACOTTA);
+	private final byte ash = add(Blocks.TUFF);
+	private final byte pale = add(Blocks.POLISHED_TUFF);
 	private final byte burnt = add(Blocks.BLACKSTONE);
 	private final byte ruin = add(Blocks.STONE_BRICKS);
 	private final byte ember = add(Blocks.MAGMA_BLOCK);

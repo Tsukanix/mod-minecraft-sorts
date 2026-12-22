@@ -104,7 +104,7 @@ public final class RaidSeal extends Block {
 		}
 		if (raid(state).equals("battlefield") && !RAIDS.stream().filter(r -> !r.equals("battlefield")).allMatch(r -> com.tsukanix.arcanum.progress.Feats.has((net.minecraft.server.level.ServerPlayer) p, "raid_" + r))) {
 			p.sendSystemMessage(Component.translatable("message.arcanum.seal.last").withStyle(ChatFormatting.RED)); // le dernier raid s'ouvre après les dix autres
-			return InteractionResult.FAIL;
+			return;
 		}
 		if (Raids.def(raid(state)) == null || Raids.busy()) {
 			p.sendSystemMessage(Component.translatable(Raids.busy() ? "command.arcanum.raid.busy" : "message.arcanum.seal.asleep").withStyle(ChatFormatting.RED));
