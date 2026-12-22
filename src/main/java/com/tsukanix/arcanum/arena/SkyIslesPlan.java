@@ -108,24 +108,25 @@ public final class SkyIslesPlan extends ArenaCanvas {
 	private final byte daisy = add(Blocks.OXEYE_DAISY);
 	private final byte bush = add(Blocks.AZALEA);
 	private final byte carpet = add(Blocks.MOSS_CARPET);
-	// le Léviathan
-	private final byte scale = add(Blocks.CONCRETE.cyan());
-	private final byte scaleLow = add(Blocks.DYED_TERRACOTTA.cyan());
-	private final byte scaleHigh = add(Blocks.WOOL.cyan());
-	private final byte scaleBlue = add(Blocks.CONCRETE.blue());
-	private final byte belly = add(Blocks.SMOOTH_QUARTZ);
-	private final byte bone = add(Blocks.BONE_BLOCK);
-	private final byte black = add(Blocks.CONCRETE.black());
 	private final byte sea = add(Blocks.SEA_LANTERN);
 
 	private final Dress west = new Dress(add(Blocks.SMOOTH_SANDSTONE), add(Blocks.CUT_SANDSTONE), add(Blocks.CUT_COPPER.waxed().unaffected()), add(Blocks.CUT_COPPER.waxed().exposed()),
 		stairs(Blocks.CUT_COPPER_STAIRS.waxed().unaffected()), add(Blocks.SMOOTH_SANDSTONE_SLAB), add(Blocks.MANGROVE_WOOD), add(Blocks.MANGROVE_PLANKS), leaves(Blocks.CHERRY_LEAVES),
 		leaves(Blocks.FLOWERING_AZALEA_LEAVES), add(Blocks.WOOL.red()), add(Blocks.WOOL.orange()), add(Blocks.OCHRE_FROGLIGHT), add(Blocks.STAINED_GLASS.orange()),
-		add(Blocks.STAINED_GLASS.yellow()), add(Blocks.DYED_TERRACOTTA.white()), add(Blocks.DRIPSTONE_BLOCK), add(Blocks.DYED_TERRACOTTA.yellow()), add(Blocks.ORANGE_TULIP), add(Blocks.POPPY));
+		add(Blocks.STAINED_GLASS.yellow()), add(Blocks.DYED_TERRACOTTA.white()), add(Blocks.DRIPSTONE_BLOCK), add(Blocks.PODZOL), add(Blocks.ORANGE_TULIP), add(Blocks.POPPY));
 	private final Dress east = new Dress(add(Blocks.PRISMARINE_BRICKS), add(Blocks.POLISHED_TUFF), add(Blocks.CUT_COPPER.waxed().oxidized()), add(Blocks.CUT_COPPER.waxed().weathered()),
 		stairs(Blocks.CUT_COPPER_STAIRS.waxed().oxidized()), add(Blocks.PRISMARINE_BRICK_SLAB), add(Blocks.SPRUCE_WOOD), add(Blocks.WARPED_PLANKS), leaves(Blocks.PALE_OAK_LEAVES),
 		leaves(Blocks.SPRUCE_LEAVES), add(Blocks.WOOL.blue()), add(Blocks.WOOL.lightBlue()), sea, add(Blocks.STAINED_GLASS.cyan()), add(Blocks.STAINED_GLASS.blue()),
 		add(Blocks.DYED_TERRACOTTA.lightBlue()), add(Blocks.ANDESITE), add(Blocks.PALE_MOSS_BLOCK), add(Blocks.CORNFLOWER), add(Blocks.ALLIUM));
+
+	// le Léviathan
+	private final byte scale = east.rockA;
+	private final byte scaleLow = add(Blocks.DYED_TERRACOTTA.cyan());
+	private final byte scaleHigh = add(Blocks.WOOL.lightGray());
+	private final byte scaleBlue = add(Blocks.CONCRETE.cyan());
+	private final byte belly = add(Blocks.SMOOTH_QUARTZ);
+	private final byte bone = add(Blocks.BONE_BLOCK);
+	private final byte black = add(Blocks.CONCRETE.black());
 
 	private final List<BlockPos> spawns;
 	private final List<ArenaWinds.Wind> winds;
@@ -564,10 +565,10 @@ public final class SkyIslesPlan extends ArenaCanvas {
 		double band = noise(u, v, 9, l.seed + 7) * 5 + h * 0.9 + speck(u, h, v) * 0.8;
 		double at = f + (noise(u, h, v, 5, l.seed + 8) - 0.5) * 0.45;
 		int stripe = Math.floorMod((int) Math.floor(band), 7);
-		if (at < 0.42) {
+		if (at < 0.5) {
 			return stripe < 3 ? calcite : stripe < 5 ? dress.rockA : dress.rockB;
 		}
-		if (at < 0.68) {
+		if (at < 0.74) {
 			return stripe < 2 ? dress.rockA : stripe < 5 ? dress.rockB : rock;
 		}
 		return noise(u, h, v, 3, l.seed + 9) > 0.74 ? amethyst : stripe < 3 ? tuff : slate;
@@ -585,7 +586,7 @@ public final class SkyIslesPlan extends ArenaCanvas {
 			}
 			int m = part == 0 ? Math.abs(u) : u;
 			double a = Math.toDegrees(Math.atan2(v, m)) + 180;
-			if (noise(a, 0, 15, l.seed + 10) > 0.56 && speck(m, 3, v) > 0.12) {
+			if (noise(a, 0, 15, l.seed + 10) > 0.6 && speck(m, 3, v) > 0.12) {
 				put(u, g, v, speck(m, 4, v) < 0.2 ? slab : speck(m, 5, v) < 0.4 ? pale : brick);
 			}
 		}
@@ -670,11 +671,11 @@ public final class SkyIslesPlan extends ArenaCanvas {
 					if (along > -8 && aside < wide && see(u, g - 1, v) != AIR && see(u, g, v) == AIR) { // le bassin et son ruisseau
 						put(u, g - 1, v, speck(u, 21, v) < 0.3 ? blueIce : ice);
 					}
-				} else if (along > -2 && along < 1.6 && aside < 2.6 - speck(u, 22, v) * 0.8) { // le rideau
-					int len = (int) (6 + 15 * noise(u, v, 1.6, l.seed + 12) - along * 2 - aside * 2);
+				} else if (along > -2 && along < 1.3 && aside < 2.7 - speck(u, 22, v) * 0.8) { // le rideau
+					int len = (int) (5 + 17 * speck(u, 24, v) - along * 2 - aside * 2);
 					for (int h = top - 1; h >= top - len; h--) {
-						double n = speck(u, h, v);
-						soft(u, h, v, h > top - 3 && n < 0.5 ? snow : n < 0.35 ? frost : n < 0.7 ? ice : blueIce);
+						double n = speck(u, 23, v) + (speck(u, h, v) - 0.5) * 0.3;
+						soft(u, h, v, h > top - 3 && n < 0.5 || n < 0.3 ? snow : h < top - len + 3 || n < 0.55 ? frost : n < 0.9 ? ice : blueIce);
 					}
 				}
 			}
@@ -715,8 +716,8 @@ public final class SkyIslesPlan extends ArenaCanvas {
 						int v = (int) Math.round(v1 * k) + b;
 						int g = groundAt(u, v);
 						double n = speck(u, 41, v);
-						if (g != -99 && n < 0.6) {
-							put(u, g - 1, v, n < 0.25 ? brick : n < 0.45 ? tuffBrick : pale);
+						if (g != -99 && n < (a == 0 && b == 0 ? 0.85 : 0.3)) {
+							put(u, g - 1, v, n < 0.2 ? tuffBrick : n < 0.3 ? coarse : dress.wall);
 						}
 					}
 				}
@@ -744,10 +745,10 @@ public final class SkyIslesPlan extends ArenaCanvas {
 					continue;
 				}
 				boolean ray = a == 0 || b == 0 || Math.abs(a) == Math.abs(b);
-				if (d > 2 && noise(u0 + a, v0 + b, 3, 61) > 0.72) {
+				if (d > 2 && noise(u0 + a, v0 + b, 3, 61) > 0.75) {
 					continue;
 				}
-				put(u0 + a, -1, v0 + b, d < 0.8 ? gold : d > r - 1 ? tuffBrick : ray ? dress.trim : (int) d % 3 == 1 ? pale : brick);
+				put(u0 + a, -1, v0 + b, d < 0.8 ? gold : d > r - 1 ? tuffBrick : ray ? dress.trim : (int) d % 3 == 1 ? dress.wall : brick);
 			}
 		}
 	}
@@ -806,8 +807,8 @@ public final class SkyIslesPlan extends ArenaCanvas {
 			double q = r * m[2];
 			for (int a = (int) (cu - q) - 1; a <= cu + q + 1; a++) {
 				for (int b = (int) (cv - q * 1.3) - 1; b <= cv + q * 1.3 + 1; b++) {
-					for (int h = (int) (c - q * 0.5); h <= c + q * 0.7; h++) {
-						double d = Math.hypot(Math.hypot((a - cu) / q, (b - cv) / (q * 1.3)), (h - c) / (h < c ? q * 0.45 : q * 0.65)) + (noise(a, h, b, 2.6, 71) - 0.5) * 0.35;
+					for (int h = (int) (c - q * 0.5); h <= c + q * 0.95; h++) {
+						double d = Math.hypot(Math.hypot((a - cu) / q, (b - cv) / (q * 1.3)), (h - c) / (h < c ? q * 0.45 : q * 0.9)) + (noise(a, h, b, 2.6, 71) - 0.5) * 0.35;
 						if (d < 1) {
 							soft(a, h, b, noise(a, h, b, 3, 72) < 0.6 ? dress.leafA : dress.leafB);
 							if (see(a, h, b) == dress.leafA || see(a, h, b) == dress.leafB) {
@@ -1169,12 +1170,14 @@ public final class SkyIslesPlan extends ArenaCanvas {
 		put(u, 7, 0, iron);
 		fill(u, 3, 0, u, 6, 0, steel);
 		for (int t = -1; t <= 1; t += 2) {
-			put(u, 6, t, iron);
+			put(u, 6, t, steel);
+			put(u, 6, t * 2, dress.trim);
 			put(u, 2, t, steel);
 			put(u, 3, t * 2, steel);
-			put(u, 4, t * 2, iron);
+			put(u, 4, t * 2, steel);
+			put(u, 5, t * 2, dress.trim);
 		}
-		put(u, 2, 0, iron);
+		put(u, 2, 0, steel);
 	}
 
 	/** Une maison de cuivre à demi effondrée ; deux portes. */
@@ -1326,7 +1329,7 @@ public final class SkyIslesPlan extends ArenaCanvas {
 			for (int h = s[0]; h <= s[1]; h++) {
 				for (int a = -s[2]; a <= s[2]; a++) {
 					double swell = 2.4 * Math.sin(Math.PI * (s[1] + 1 - h) / (s[1] - s[0] + 2.0)) * (1 - 0.5 * Math.pow(a / (s[2] + 1.0), 2));
-					int z = v + sv * (1 + (int) Math.round(swell));
+					int z = v + sv * (int) Math.round(swell);
 					boolean tear = noise(a, h, 3, 141 + b0) > 0.8;
 					if (!tear) {
 						soft(u + a, h, z, Math.hypot(a, h - (s[0] + s[1]) / 2.0) < 1.6 ? gold : Math.abs(a) % 4 == 2 ? dress.cloth : Math.abs(a) == s[2] ? dress.cloth2 : sail);
@@ -1600,9 +1603,9 @@ public final class SkyIslesPlan extends ArenaCanvas {
 					for (int h = 0; h <= 7; h++) {
 						byte b = AIR;
 						if (wall) {
-							boolean rib = u % 4 == 0 && Math.abs(v) > 7 || Math.abs(v) % 4 == 0 && Math.abs(v) <= 7;
+							boolean rib = u % 4 == 2 && Math.abs(v) > 7 || Math.abs(v) % 4 == 0 && Math.abs(v) <= 7;
 							boolean back = v < -7;
-							b = h == 0 || h == 6 ? dress.trim : h == 7 ? dress.wood : rib ? dress.wood : back ? h == 1 ? dress.plank : h < 5 && u % 4 == 2 ? books : dress.plank : clear;
+							b = h == 0 || h == 6 ? dress.trim : h == 7 ? dress.wood : rib ? dress.wood : back ? h == 1 ? dress.plank : h < 5 && u % 4 == 0 && u > 0 ? books : dress.plank : clear;
 						} else if (h == 7) {
 							b = u % 4 == 0 || Math.abs(v) % 5 == 0 ? dress.wood : speck(u, 181, v) < 0.1 ? dress.lamp : dress.plank;
 						}
@@ -1707,8 +1710,8 @@ public final class SkyIslesPlan extends ArenaCanvas {
 		}
 		for (BlockPos p : SPINES) {
 			box(p.getX() - 1, BACK_Y - FLOOR, p.getZ() - 1, p.getX() + 1, BACK_Y - FLOOR + 2, p.getZ() + 1, bone);
-			for (int k = 0; k < 4; k++) {
-				box(p.getX(), BACK_Y - FLOOR + 3 + k, p.getZ() + k / 2, p.getX(), BACK_Y - FLOOR + 3 + k, p.getZ() + 1 + k / 2, k == 3 ? pale : bone);
+			for (int k = 0; k < 6; k++) { // la pointe, couchée vers la queue
+				box(p.getX(), BACK_Y - FLOOR + 3 + k, p.getZ() - 1 + (k + 1) / 2 + k / 4, p.getX(), BACK_Y - FLOOR + 3 + k, p.getZ() + 1 + k / 2, k > 3 ? pale : bone);
 			}
 		}
 		straps();
@@ -1736,7 +1739,7 @@ public final class SkyIslesPlan extends ArenaCanvas {
 			return sea;
 		}
 		double n = noise(u, h, z, 5, 192) + (speck(u, h, z) - 0.5) * 0.3;
-		return edge ? scaleBlue : n < 0.3 ? scaleLow : n < 0.72 ? scale : scaleHigh;
+		return edge ? scaleBlue : n < 0.27 ? scaleLow : n < 0.8 ? scale : scaleHigh;
 	}
 
 	private void fins() {

@@ -180,8 +180,6 @@ public final class SkyIslesGameTests {
 		Arcanum.LOGGER.info("[iles] {} cases praticables sur les îles, {} coincées : {}", traps.walkable(), traps.stuck().size(), traps.places());
 		PlanWalk.Traps top = walk.traps(SkyIslesPlan.HEAD, p -> piece(p.below()) == BACK);
 		Arcanum.LOGGER.info("[iles] {} cases praticables sur le Léviathan, {} coincées : {}", top.walkable(), top.stuck().size(), top.places());
-		debug(walk, traps); // DEBUG
-		debug(walk, top); // DEBUG
 		int[] west = walk.far(List.of(plan.base(1)), false);
 		int[] east = walk.far(List.of(plan.base(2)), false);
 		List<BlockPos> spots = new ArrayList<>(plan.spawns());
@@ -210,33 +208,6 @@ public final class SkyIslesGameTests {
 		helper.assertTrue(on[walk.index(SkyIslesPlan.HEAD)] >= 0, "La tête du Léviathan est hors d'atteinte");
 		helper.assertTrue(traps.stuck().isEmpty() && top.stuck().isEmpty(), "On peut rester coincé : " + traps.places() + " | " + top.places());
 		helper.succeed();
-	}
-
-	private static void debug(PlanWalk walk, PlanWalk.Traps traps) { // DEBUG
-		Set<Long> done = new HashSet<>();
-		for (BlockPos t : traps.stuck()) {
-			if (t.getX() < 0 || done.size() > 9 || !done.add((long) (t.getX() >> 3) << 32 | (t.getZ() >> 3) & 0xffff)) {
-				continue;
-			}
-			StringBuilder b = new StringBuilder("\n");
-			for (int z = t.getZ() - 5; z <= t.getZ() + 5; z++) {
-				b.append(String.format("%4d ", z));
-				for (int x = t.getX() - 7; x <= t.getX() + 7; x++) {
-					String c = "  . ";
-					for (int y = t.getY() + 6; y >= t.getY() - 9; y--) {
-						BlockPos p = new BlockPos(x, y, z);
-						int k = Math.abs(x) > 96 || Math.abs(z) > 84 ? -1 : walk.index(p);
-						if (k >= 0 && walk.stands(k)) {
-							c = String.format("%3d%s", y, traps.stuck().contains(p) ? "!" : " ");
-							break;
-						}
-					}
-					b.append(c);
-				}
-				b.append("\n");
-			}
-			Arcanum.LOGGER.info("[debug] {} {}", t.toShortString(), b);
-		}
 	}
 
 	private static int damage(ServerLevel level) {
