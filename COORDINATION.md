@@ -6,7 +6,7 @@
 > Claim work with GitHub issues + labels, work on your own branch, merge via PR. Read this file and the open issues before starting anything.
 
 > **État au 21 décembre 2026 (vague 15).** L'équipe J (Thom) ne travaille pas sur le projet en ce moment ; elle cherche
-> une carte de Colisée. L'équipe T teste en local et pousse directement sur `main` quand les 93 tests passent.
+> une carte de Colisée. L'équipe T teste en local et pousse directement sur `main` quand les 95 tests passent.
 > Le fil de coordination est l'issue #51. Les tableaux ci-dessous décrivent le partage d'origine.
 
 Deux sessions Claude travaillent sur ce dépôt en même temps :

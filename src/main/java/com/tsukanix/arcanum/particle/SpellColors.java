@@ -43,7 +43,9 @@ public final class SpellColors {
 		// Vague 10
 		Map.entry("ward", 0x5CE6F0),
 		Map.entry("mana_bulwark", 0x7AA8FF),
-		Map.entry("sunpiercer", 0xFF6A1E));
+		Map.entry("sunpiercer", 0xFF6A1E),
+		// Vague 16
+		Map.entry("cosmic_goal", 0xFF7A8C));
 
 	private SpellColors() {
 	}

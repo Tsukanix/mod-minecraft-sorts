@@ -55,6 +55,7 @@ public final class ArenaDamage {
 		Map.entry("singularity", new Rule(80, 42)),
 		Map.entry("stolen_moon", new Rule(80, 40)),
 		Map.entry("titan_drill", new Rule(80, 40)),
+		Map.entry("cosmic_goal", new Rule(80, 88)), // le but, puis 8 ondes
 		Map.entry("spectral_colossus", new Rule(75, 60)));
 
 	/** Aucun lancement n'enlève plus, même avec le Pas lunaire. */

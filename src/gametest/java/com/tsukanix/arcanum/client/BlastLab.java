@@ -61,6 +61,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code fps:distance} : images par seconde sans nuage, puis avec, aux trois réglages ;</li>
  * <li>{@code bench:forest} ou {@code bench:village} : le vrai sort, durée des ticks, images par seconde, entités ;</li>
  * <li>{@code calm:forest} : la même mesure, sans lancer le sort (ce qui arrive tout seul dans ce monde) ;</li>
+ * <li>{@code goal:lieu} : le But cosmique, du bâton à la fin du concert (captures et durée des ticks) ;</li>
  * <li>{@code wave:lieu:vue:heure} : le vrai sort, captures de l'onde (vue : sol ou ciel ; heure : jour ou nuit).</li>
  * </ul>
  * ARCANUM_LAB_OUT : dossier des captures. ARCANUM_LAB_TIMES : instants des captures de l'onde, séparés par « ; ».
@@ -154,7 +155,7 @@ public final class BlastLab implements ClientModInitializer {
 		String open = null;
 		for (String job : plan.split(",")) {
 			String[] p = job.trim().split(":");
-			boolean blast = p[0].equals("bench") || p[0].equals("calm") || p[0].equals("wave");
+			boolean blast = p[0].equals("bench") || p[0].equals("calm") || p[0].equals("wave") || p[0].equals("goal");
 			if (open == null || blast || open.equals("blast")) {
 				world(); // une explosion abîme le monde : on repart à neuf
 				open = blast ? "blast" : "calm";
@@ -168,6 +169,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "wave" -> wave(p[1], p[2], p[3]);
 				case "arena" -> arena();
 				case "match" -> match();
+				case "goal" -> goal(p[1]);
 				default -> throw new IllegalArgumentException(job);
 			}
 		}
@@ -438,6 +440,73 @@ public final class BlastLab implements ClientModInitializer {
 			}
 			Files.writeString(out.resolve((blast ? "ticks_" : "calme_") + place + ".csv"), csv);
 		}
+	}
+
+	/** But cosmique : bâton (main, inventaire, vu de dehors), visée, flip, vol, but et concert. */
+	private static void goal(String place) throws Exception {
+		locate(place);
+		command("time set 9500");
+		stand(46, 9);
+		settle();
+		server(s -> {
+			var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Arcanum.id("cosmic_goal_staff"));
+			player(s).getInventory().setItem(player(s).getInventory().getSelectedSlot(), new net.minecraft.world.item.ItemStack(item));
+			return null;
+		});
+		double[] eye = server(s -> new double[] {player(s).getX(), player(s).getY(), player(s).getZ(), player(s).getYRot(), player(s).getXRot()});
+		client(() -> {
+			MC.gui.hud.toggle();
+			return null;
+		});
+		Thread.sleep(1200);
+		shot("but_01_baton_main");
+		client(() -> {
+			MC.gui.hud.toggle();
+			MC.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+			return null;
+		});
+		Thread.sleep(600);
+		shot("but_02_baton_dehors");
+		client(() -> {
+			MC.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			return null;
+		});
+		TICKS.clear();
+		ticking = true;
+		if (!server(s -> SpellCaster.press(player(s), SpellRegistry.get(Arcanum.id("cosmic_goal"))))) {
+			throw new IllegalStateException("sort refusé");
+		}
+		Thread.sleep(1500);
+		shot("but_03_visee");
+		turn(eye[0], eye[1], eye[2], eye[3] + 38, 12); // regarder la voiture : on a déjà visé, on revient avant de tirer
+		Thread.sleep(400);
+		shot("but_04_voiture");
+		turn(eye[0], eye[1], eye[2], eye[3], eye[4]);
+		Thread.sleep(300);
+		long start = server(s -> {
+			SpellCaster.release(player(s), false);
+			return s.overworld().getGameTime();
+		});
+		turn(eye[0], eye[1], eye[2], eye[3] + 24, 4);
+		for (int at : new int[] {12, 15, 18}) {
+			until(start + at);
+			shot(String.format(Locale.ROOT, "but_05_flip_%03d", at));
+		}
+		turn(eye[0], eye[1], eye[2], eye[3], eye[4] - 14);
+		for (int at : new int[] {28, 40, 46, 60, 76, 110, 134, 170, 230, 290, 322, 350}) {
+			until(start + at);
+			shot(String.format(Locale.ROOT, "but_06_concert_%03d", at));
+		}
+		until(start + 420);
+		ticking = false;
+		Arcanum.LOGGER.info("[labo] but cosmique : ticks {}", ticks(0, TICKS.size()));
+		turn(eye[0], eye[1] + 25, eye[2], eye[3], 38);
+		Thread.sleep(1500);
+		shot("but_07_apres");
+	}
+
+	private static void until(long tick) throws Exception {
+		await(() -> MC.level.getGameTime() >= tick, 60);
 	}
 
 	private static void wave(String place, String view, String hour) throws Exception {

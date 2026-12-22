@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public class ArenaDamageGameTests {
 	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
-	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon");
+	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal");
 	private static final float[][] RANGES = { {}, { 10, 15 }, { 20, 30 }, { 35, 50 }, { 75, 90 } };
 
 	@GameTest
@@ -75,7 +75,7 @@ public class ArenaDamageGameTests {
 
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_11")
 	public void pvpCaps4(GameTestHelper helper) {
-		caps(helper, new Shot("golden_stream", 8, 42), new Shot("sunpiercer", 60, 60), new Shot("stolen_moon", 25, 60));
+		caps(helper, new Shot("golden_stream", 8, 42), new Shot("sunpiercer", 60, 60), new Shot("stolen_moon", 25, 60), new Shot("cosmic_goal", 25, 30));
 	}
 
 	/** Chaque sort, lancé pour de vrai sur un adversaire immobile : il blesse, et jamais plus que son plafond. */

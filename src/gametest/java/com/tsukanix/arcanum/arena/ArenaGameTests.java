@@ -440,6 +440,11 @@ public class ArenaGameTests {
 		repaired(helper, "titan_drill", 70, 500);
 	}
 
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_13")
+	public void repairCosmicGoal(GameTestHelper helper) {
+		repaired(helper, "cosmic_goal", 30, 2000);
+	}
+
 	/**
 	 * Le vrai sort, dans une vraie partie : il abîme l'arène, puis tout redevient exactement comme sur le plan, partout, sans
 	 * objet au sol. Ces sorts écrivent les blocs chacun à leur façon, sans le journal des sorts.

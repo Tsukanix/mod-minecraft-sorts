@@ -10,7 +10,7 @@ Arcanum ajoute **30 sorts** qu'on **charge en maintenant**, qu'on **lance en rel
 **dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
 Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
-**État : en développement, version 0.1.0 (vague 15, décembre 2026).** Jouable en solo et en multijoueur. 93 tests
+**État : en développement, version 0.1.0 (vague 15, décembre 2026).** Jouable en solo et en multijoueur. 95 tests
 automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT-EQUILIBRAGE.md`](docs/PROMPT-EQUILIBRAGE.md)).
 
 ---
@@ -28,7 +28,7 @@ automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT
 | **Colisée** | `/arcanum colisee start [rayon] [vies]` : partie JcJ. 30 s de préparation sans dégâts, puis 3 vies chacun ; le dernier en vie gagne (10 min au plus). Équipement : 11 bâtons vierges (4 / 3 / 2 / 2 par tier) dont on choisit le sort une seule fois, armure d'archimage portée (vie doublée), 64 pommes d'or ; rendu au complet à chaque réapparition. Les affaires des joueurs leur sont rendues à la fin. La carte est cherchée par l'équipe J. |
 | **Armure d'archimage** | 4 pièces. Panoplie complète : double appui sur Sauter = saut très haut ; double appui sur une flèche = esquive de 50 blocs ; 5 s de recharge chacun, pas de dégâts de chute. |
 | **Royaume médiéval** | Pack de données à activer à la création du monde : montagnes plus hautes et **une** métropole d'environ 340 petits quartiers (~1 700 blocs de large) faite surtout de grands îlots de maisons accolées, avec peu de villageois, centrée sur l'origine ; on y apparaît. Elle est **entièrement générée pendant le chargement d'un monde neuf** (plus long à créer, fluide ensuite ; `city.pregenerate=false` pour couper). |
-| **Musiques** | Soleil volé (« Caelum Ruens »), Lune volée (« L'Astre de Givre ») et Foreuse titan (« Hélice de braise »), Singularité (« Horizon de verre »), pistes de Tsukanix, calées sur l'impact. |
+| **Musiques** | Soleil volé (« Caelum Ruens »), Lune volée (« L'Astre de Givre ») et Foreuse titan (« Hélice de braise »), Singularité (« Horizon de verre »), pistes de Tsukanix ; But cosmique (chanson et voix synthétisées dans `tools/audio`), calées sur l'impact. |
 
 ### Les sorts par tier
 | Tier | Sorts |
@@ -36,7 +36,7 @@ automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT
 | **1 : de base** (illimité) | Braise, Frimas, Bourrasque, Floraison, Tir écarlate, Apogée, Piqué, Rempart de mana |
 | **2 : avancé** (14) | Chute d'étoile, Lance-tonnerre, Veilleurs, Amas, Orbe abyssal, Égide |
 | **3 : majeur** (8) | Dôme des lames, Faille, Stase, Cyclone, Gueule du vide, La piss à Mick, Dragon-Tonnerre, Sceaux stellaires |
-| **4 : ultime** (3) | Singularité, Soleil volé, Lune volée, Annihilation, Colosse spectral, Foreuse titan |
+| **4 : ultime** (3) | Singularité, Soleil volé, Lune volée, Annihilation, Colosse spectral, Foreuse titan, But cosmique |
 
 Chaque bâton affiche dans son info-bulle : description, dégâts, défense, durée, recharge, lancements restants et
 ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md).
@@ -61,8 +61,8 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 
 ### Réglages du serveur
 `config/arcanum.properties`, créé au premier lancement : multiplicateur de dégâts (`damageMultiplier`, 2,5),
-destruction du terrain (`terrain`, `titanDrill.terrain`, `stolenMoon.terrain`), dégâts de quelques ultimes,
-musiques (`stolenSun.music`, `titanDrill.music`, `singularity.music`), saut de recul de la Singularité (`singularity.escape`), densité des effets (`singularity.fx`), densité des effets de la Foreuse (`titanDrill.fx`), vue dégagée pendant la charge (`fx.clearAim`).
+destruction du terrain (`terrain`, `titanDrill.terrain`, `stolenMoon.terrain`, `cosmicGoal.terrain`), dégâts de quelques ultimes,
+musiques (`stolenSun.music`, `titanDrill.music`, `singularity.music`, `cosmicGoal.music`), saut de recul de la Singularité (`singularity.escape`), densité des effets (`singularity.fx`), densité des effets de la Foreuse (`titanDrill.fx`), vue dégagée pendant la charge (`fx.clearAim`).
 
 ---
 
@@ -97,7 +97,7 @@ Pas de mappings Yarn : depuis la 26.1, Minecraft est livré avec ses noms offici
 ```bash
 git clone https://github.com/Tsukanix/mod-minecraft-sorts.git
 cd mod-minecraft-sorts
-./gradlew build          # compile ET lance les 93 tests automatiques (Windows : .\gradlew.bat build)
+./gradlew build          # compile ET lance les 95 tests automatiques (Windows : .\gradlew.bat build)
 ./gradlew runClient      # Minecraft avec le mod (créez un monde créatif plat pour tester)
 ./gradlew runGameTest    # seulement les tests
 ```

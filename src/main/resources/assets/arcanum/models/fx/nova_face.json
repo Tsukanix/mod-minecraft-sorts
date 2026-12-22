@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/cosmic_face","face":"arcanum:item/fx/cosmic_face"},"elements":[{"from":[3.6,8.4,3.85],"to":[12.4,17.6,3.95],"faces":{"north":{"uv":[0,0,16,16],"texture":"#face","tintindex":0}},"rotation":{"origin":[8,8,8],"axis":"x","angle":46}}]}

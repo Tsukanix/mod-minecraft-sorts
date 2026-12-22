@@ -77,6 +77,8 @@ public final class Spells {
 	public static final Spell WARD = SpellRegistry.register(new WardSpell());
 	// Vague 14 : Rempart de mana (tier 1, défense qui coûte de la mana en continu)
 	public static final Spell MANA_BULWARK = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell());
+	// Vague 16 : But cosmique (voiture-fusée, ballon, chanteuse)
+	public static final Spell COSMIC_GOAL = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.CosmicGoalSpell());
 
 	// Perce-soleil : fusil de précision à rayons (tier 3), idée de Tommy-Jean
 	public static final Spell SUNPIERCER = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SunpiercerSpell());

@@ -43,7 +43,9 @@ public class SpellSmokeGameTests {
 		// Vague 14 (équipe T)
 		"mana_bulwark",
 		// Perce-soleil (équipe J)
-		"sunpiercer");
+		"sunpiercer",
+		// Vague 16 (équipe T)
+		"cosmic_goal");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -686,6 +688,73 @@ public class SpellSmokeGameTests {
 			helper.assertTrue(Math.abs(top - 20) < 0.5, "Hauteur du saut : " + top);
 			helper.assertTrue(Math.abs(z + 5) < 0.3, "Recul du saut : " + z);
 			helper.succeed();
+		});
+	}
+
+	/**
+	 * But cosmique (vague 16) : le ballon tombe au point visé (ici aux pieds du lanceur), blesse la cible et pas le lanceur ;
+	 * la démolition suit les ondes (rien à 30 blocs avant la 4e mesure), s'arrête à 48 blocs et épargne l'appui du lanceur.
+	 */
+	@GameTest(maxTicks = 700, environment = "arcanum:cosmic_goal_1")
+	public void cosmicGoal(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+		var foot = helper.absolutePos(new net.minecraft.core.BlockPos(4, 0, 4));
+		var beside = helper.absolutePos(new net.minecraft.core.BlockPos(0, 0, 4));
+		var near = foot.offset(0, 3, 30);
+		var far = foot.offset(0, 3, 56);
+		level.setBlockAndUpdate(near, stone);
+		level.setBlockAndUpdate(far, stone);
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(6.5, 1, 4.5));
+		pig.setNoAi(true);
+		pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+		pig.setHealth(1000);
+		float[] health = {0};
+		int hit = 20 + 16 + 20; // relâché au tick 20, frappe après 16, vol le plus court : 20
+		scripted(helper, "cosmic_goal", 20, 90, 500, (player, t) -> {
+			if (t == 20) health[0] = player.getHealth();
+			if (t == hit - 3) {
+				helper.assertTrue(pig.getHealth() == 1000, "Blessé avant l'impact");
+				helper.assertFalse(level.getBlockState(beside).isAir(), "Sol détruit avant l'impact");
+			}
+			if (t == hit + 4) {
+				helper.assertTrue(pig.getHealth() < 930 && pig.getHealth() > 890, "Dégâts du but : " + (1000 - pig.getHealth()));
+				pig.snapTo(helper.absoluteVec(new Vec3(6.5, 1, 4.5)));
+			}
+			if (t == hit + 20) {
+				helper.assertTrue(level.getBlockState(beside).isAir(), "Le but n'a rien détruit");
+				helper.assertFalse(level.getBlockState(foot).isAir(), "Appui du lanceur détruit");
+			}
+			if (t == hit + 85) helper.assertFalse(level.getBlockState(near).isAir(), "Démoli avant l'onde");
+			if (t == hit + 285) {
+				helper.assertTrue(level.getBlockState(near).isAir(), "Bloc à 30 blocs intact après les ondes");
+				helper.assertFalse(level.getBlockState(far).isAir(), "Bloc à 56 blocs détruit");
+				helper.assertTrue(player.getHealth() >= health[0], "Lanceur blessé");
+				level.setBlockAndUpdate(far, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+				pig.discard();
+			}
+		});
+	}
+
+	/** Annuler pendant le concert : la démolition s'arrête et tous les effets partent. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:cosmic_goal_2")
+	public void cosmicGoalCancel(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var edge = helper.absolutePos(new net.minecraft.core.BlockPos(4, 3, 26));
+		level.setBlockAndUpdate(edge, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		int[] pending = {0};
+		scripted(helper, "cosmic_goal", 20, 90, LINGER, (player, t) -> {
+			if (t == 80) {
+				helper.assertTrue(SpellCaster.isActive(player) && Fx.entityCount(player.getUUID()) > 10, "Pas de concert");
+				pending[0] = BulkEdits.pending();
+				helper.assertTrue(pending[0] > 0, "Aucune démolition en cours");
+				SpellCaster.active(player).cancel();
+			}
+			if (t == 84) {
+				helper.assertTrue(BulkEdits.pending() < pending[0], "Démolition toujours en cours");
+				helper.assertFalse(level.getBlockState(edge).isAir(), "Démolition au-delà de l'onde");
+				level.setBlockAndUpdate(edge, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			}
 		});
 	}
 
