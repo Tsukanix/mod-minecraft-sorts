@@ -18,6 +18,8 @@ public final class ArenaMaps {
 
 	public static final ArenaMap COLOSSEUM = add(new ArenaMap("colosseum", ColosseumPlan.PLAN, ArenaMap.DAY));
 	public static final ArenaMap TRAINING = add(new ArenaMap("training", new TrainingPlan(), ArenaMap.DAY));
+	/** Fin d'après-midi : le soleil descend derrière le camp des assiégeants. */
+	public static final ArenaMap CITADEL = add(new ArenaMap("citadel", new CitadelPlan(), 11650));
 
 	private ArenaMaps() {
 	}

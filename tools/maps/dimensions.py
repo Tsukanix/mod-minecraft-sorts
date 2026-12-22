@@ -1,8 +1,10 @@
 """Écrit les fichiers de dimension d'une carte à partir de ceux du Colisée : dimension, type, horloge, jour et lune.
 
     python tools/maps/dimensions.py training
-    python tools/maps/dimensions.py volcano sky=#2a0e0a fog=#3a1208 cloud=#00000000 light=#30140c
+    python tools/maps/dimensions.py volcano sky=#2a0e0a fog=#3a1208 cloud=#00000000 light=#30140c fog_start=10 fog_end=380 particle=minecraft:ash@0.004
 
+fog_start et fog_end : début et fin de la brume, en blocs. particle : poussière dans l'air, avec sa fréquence.
+sun : teinte de la lumière du jour sur les blocs.
 Chaque carte a sa propre horloge : voler le soleil dans l'une ne change pas l'heure des autres.
 À lancer depuis la racine du dépôt.
 """
@@ -13,6 +15,8 @@ import sys
 DATA = pathlib.Path("src/main/resources/data/arcanum")
 COLORS = {"sky": "minecraft:visual/sky_color", "fog": "minecraft:visual/fog_color", "cloud": "minecraft:visual/cloud_color",
           "light": "minecraft:visual/ambient_light_color"}
+NUMBERS = {"fog_start": "minecraft:visual/fog_start_distance", "fog_end": "minecraft:visual/fog_end_distance",
+           "sky_fog_end": "minecraft:visual/sky_fog_end_distance"}
 
 
 def read(folder):
@@ -33,12 +37,23 @@ def main(name, options):
     kind["timelines"] = [key + "_day", key + "_moon"]
     for option in options:
         what, value = option.split("=")
-        kind["attributes"][COLORS[what]] = value
+        if what in NUMBERS:
+            kind["attributes"][NUMBERS[what]] = float(value)
+        elif what == "particle":
+            particle, probability = value.split("@")
+            kind["attributes"]["minecraft:visual/ambient_particles"] = [{"particle": {"type": particle}, "probability": float(probability)}]
+        elif what != "sun":
+            kind["attributes"][COLORS[what]] = value
     write(f"dimension_type/{name}.json", kind)
     write(f"world_clock/{name}.json", {})
     for part in ("day", "moon"):
         line = read(f"timeline/colosseum_{part}.json")
         line["clock"] = key
+        for option in options:
+            what, value = option.split("=")
+            if what == "sun" and part == "day":  # teinte de la lumière du jour
+                for frame in line["tracks"]["minecraft:visual/sky_light_color"]["keyframes"]:
+                    frame["value"] = value if frame["value"] == "#ffffff" else frame["value"]
         write(f"timeline/{name}_{part}.json", line)
 
 

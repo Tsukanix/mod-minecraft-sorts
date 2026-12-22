@@ -308,6 +308,7 @@
   "combat.arcanum.their_break": "GUARD BROKEN!",
   "combat.arcanum.melee": "Hit",
   "combat.arcanum.feed": "%s · %s  −%s",
+  "map.arcanum.citadel": "Besieged Citadel",
   "map.arcanum.colosseum": "Colosseum",
   "map.arcanum.training": "Training room",
   "message.arcanum.map.building": "%s: preparing, %s%%",

@@ -308,6 +308,7 @@
   "combat.arcanum.their_break": "GARDE BRISÉE !",
   "combat.arcanum.melee": "Coup",
   "combat.arcanum.feed": "%s · %s  −%s",
+  "map.arcanum.citadel": "Citadelle assiégée",
   "map.arcanum.colosseum": "Colisée",
   "map.arcanum.training": "Salle d'entraînement",
   "message.arcanum.map.building": "%s : préparation, %s %%",
