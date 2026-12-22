@@ -1046,7 +1046,7 @@ public final class LibraryPlan extends ArenaCanvas {
 				int w = TOWER_W + b;
 				double turn = Math.floorMod(Math.round(Math.toDegrees(Math.atan2(b, a)) + 90), 360L) / 360.0;
 				if (r <= 1.3) {
-					fill(u, LOWER, w, u, 21, w, (x, h, z) -> r < 0.5 && Math.floorMod(h, 4) == 2 ? dress.glow : dress.wood);
+					fill(u, LOWER, w, u, 21, w, (x, h, z) -> r > 0.5 && a + b == (Math.floorMod(h, 8) == 3 ? 1 : -1) && Math.floorMod(h, 4) == 3 ? dress.glow : dress.wood);
 					fill(u, 22, w, u, 22, w, dress.trim);
 				} else if (r <= 4.3) {
 					fill(u, LOWER, w, u, 23, w, AIR);
@@ -1212,17 +1212,18 @@ public final class LibraryPlan extends ArenaCanvas {
 		put(u + 1, 0, w + 1, step(dress.stair, SOUTH));
 	}
 
-	/** Une grosse boule sur son pied, un cercle d'or autour : la terre au nord, le ciel au sud. */
+	/** Une grosse boule sur son pied, un axe d'or : la terre au nord, le ciel et ses étoiles au sud. */
 	private void globe(int u, int w) {
 		int x0 = side * u;
 		int z0 = half * w;
 		box(x0 - 1, 0, z0 - 1, x0 + 1, 0, z0 + 1, dress.trim);
-		ball(x0, 4, z0, 2.7, (x, h, z) -> half < 0 ? noise(x, h, z, 2.6, 81) > 0.52 ? moss : dress.cover2 : speck(x, h, z) < 0.16 ? ochre : speck(x, h, z) < 0.3 ? gold : dress.cover);
-		set(x0, 1, z0, dress.wood);
-		for (int i = 0; i < 360; i += 5) {
-			double t = Math.toRadians(i);
-			add(x0 + (int) Math.round(Math.cos(t) * 3.4), 4 + (int) Math.round(Math.sin(t) * 3.4), z0, gold);
-		}
+		set(x0, 0, z0, gold);
+		ball(x0, 4, z0, 2.9, (x, h, z) -> {
+			double r = speck(side * x, h, half * z);
+			return half < 0 ? noise(side * x, h, z, 2.8, 81) > 0.55 ? r < 0.3 ? green : moss : dress.cover2 : r < 0.1 ? ochre : dress.cover;
+		});
+		set(x0, 7, z0, gold);
+		set(x0, 1, z0, gold);
 	}
 
 	private void nooks() {
@@ -1494,6 +1495,17 @@ public final class LibraryPlan extends ArenaCanvas {
 	/** Une lumière invisible tous les six blocs, à chaque étage : on voit où l'on se bat. */
 	private void lights() {
 		int[][] near = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 }, { 2, 0 }, { 0, 2 }, { -2, 0 }, { 0, -2 }, { 2, 2 }, { -2, -2 } };
+		for (int k = 0; k < 24; k++) { // sous la coupole, une lumière qui tombe
+			double a = Math.toRadians(15 * k);
+			double r = k % 2 == 0 ? 21 : 13;
+			int x = (int) Math.round(Math.cos(a) * r);
+			int z = (int) Math.round(Math.sin(a) * r);
+			int h = k % 2 == 0 ? 31 : 39;
+			if (air(x, h, z)) {
+				set(x, h, z, light);
+				loose.add(feet(x, h, z));
+			}
+		}
 		for (int x = -72; x <= 72; x += 6) {
 			for (int z = -48; z <= 48; z += 6) {
 				for (int h : new int[] { LOWER + 3, 3, UPPER + 3, HIGH + 3 }) {
