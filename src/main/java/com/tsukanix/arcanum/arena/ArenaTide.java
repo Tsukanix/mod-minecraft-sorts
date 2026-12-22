@@ -330,9 +330,15 @@ public final class ArenaTide {
 		}
 		var options = ArcanumParticles.of(ArcanumParticles.GLOW, water ? 0x6AD0F0 : 0xFF7A20, 1.6F);
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-		for (int i = 0; i < 110; i++) {
-			cells.where(cells.order[from + level.getRandom().nextInt(size)], p);
-			level.sendParticles(options, p.getX() + 0.5, p.getY() + 0.9, p.getZ() + 0.5, 1, 0.3, 0.05, 0.3, 0.01);
+		for (ServerPlayer player : level.players()) { // autour de chacun, visibles de loin
+			int left = 40;
+			for (int i = 0; i < 400 && left > 0; i++) {
+				cells.where(cells.order[from + level.getRandom().nextInt(size)], p);
+				if (player.distanceToSqr(p.getX(), p.getY(), p.getZ()) < 48 * 48) {
+					level.sendParticles(player, options, true, true, p.getX() + 0.5, p.getY() + 0.9, p.getZ() + 0.5, 1, 0.3, 0.05, 0.3, 0.01);
+					left--;
+				}
+			}
 		}
 	}
 

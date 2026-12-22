@@ -22,7 +22,7 @@ public final class ArenaMaps {
 	/** Fin d'après-midi : le soleil descend derrière le camp des assiégeants. */
 	public static final ArenaMap CITADEL = add(new ArenaMap("citadel", new CitadelPlan(), 11650));
 	/** Le soir tombe : la lave éclaire autant que le ciel. */
-	public static final ArenaMap FORGE = add(new ArenaMap("forge", new ForgePlan(), 12300));
+	public static final ArenaMap FORGE = add(new ArenaMap("forge", new ForgePlan(), 12000));
 	/** Le matin : des rayons entre les troncs. */
 	public static final ArenaMap WORLD_TREES = add(new ArenaMap("world_trees", new WorldTreesPlan(), 2200));
 	/** Un jour gris, très haut au-dessus des voûtes. */
