@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/palm_fan","palm_fan":"arcanum:item/fx/palm_fan"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"faces":{"up":{"texture":"#palm_fan","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

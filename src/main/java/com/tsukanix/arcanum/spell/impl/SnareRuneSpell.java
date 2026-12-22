@@ -10,7 +10,6 @@ import org.joml.Matrix4f;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.combat.Combat;
-import com.tsukanix.arcanum.combat.CombatRules;
 import com.tsukanix.arcanum.combat.Control;
 import com.tsukanix.arcanum.combat.Mark;
 import com.tsukanix.arcanum.fx.FxModel;
@@ -34,10 +33,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.decoration.Mannequin;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -285,10 +280,8 @@ public class SnareRuneSpell extends Spell {
 			return dx * dx + dz * dz <= radius * radius && feet.y - at.y < height && feet.y - at.y > -0.6;
 		}
 
-		/** Les bêtes paisibles passent : la rune attend un joueur adverse, un monstre, ou une bête qui attaque. */
 		private boolean hostile(LivingEntity e) {
-			return ctx.canAffect(e) && (e instanceof Player || e instanceof Enemy || e instanceof Mannequin
-				|| e.entityTags().contains(CombatRules.PVP_TAG) || e.entityTags().contains(CombatRules.RAID_TAG) || e instanceof Mob m && m.getTarget() != null);
+			return SpellFx.hostile(ctx, e);
 		}
 
 		private void watch() {

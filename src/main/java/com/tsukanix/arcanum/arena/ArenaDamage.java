@@ -39,6 +39,7 @@ public final class ArenaDamage {
 		Map.entry("wind_crescent", new Rule(16, 10)), // aller et retour, à pleine charge
 		Map.entry("snare_rune", new Rule(15, 6)),
 		// Tier 2 : 20 à 36 %
+		Map.entry("frost_mines", new Rule(24, 20)), // deux mines au plus par victime
 		Map.entry("starfall", new Rule(26, 16)),
 		Map.entry("thunder_lance", new Rule(28, 11)), // la lance et son éclair
 		Map.entry("watchers", new Rule(36, 36)), // 3 écrasements

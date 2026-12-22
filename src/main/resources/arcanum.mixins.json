@@ -3,6 +3,7 @@
 	"package": "com.tsukanix.arcanum.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AbstractArrowAccessor",
 		"EntityMixin",
 		"FlowingFluidMixin",
 		"LavaFluidMixin",
@@ -11,6 +12,7 @@
 		"LivingEntityMixin",
 		"MinecraftServerMixin",
 		"PlayerChunkSenderMixin",
+		"PlayerHurtMixin",
 		"PlayerPoseMixin",
 		"PvpStaffDropMixin",
 		"ServerLevelMixin",

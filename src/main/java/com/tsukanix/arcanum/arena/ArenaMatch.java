@@ -288,6 +288,13 @@ public final class ArenaMatch {
 		return has(p) ? fighters.get(p.getUUID()).spells.left(spell.id(), ticks) : 0;
 	}
 
+	void shortenCooldown(ServerPlayer p, Spell spell, int most) {
+		if (cooldown(p, spell) > most) {
+			fighters.get(p.getUUID()).spells.shorten(spell.id(), ticks + most);
+			SpellCaster.sendCooldown(p, spell.id(), most);
+		}
+	}
+
 	/** Un sort lancé dans l'arène est fini, même si son lanceur vient de partir. */
 	void castEnded(ServerPlayer p, Spell spell, boolean more) {
 		Fighter f = fighters.get(p.getUUID());

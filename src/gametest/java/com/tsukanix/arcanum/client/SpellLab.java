@@ -54,10 +54,11 @@ final class SpellLab {
 	/** Le lanceur, et sa cible 10 blocs devant. */
 	private static final double CASTER_Z = 36.5;
 	/** Sorts de courte portée : le lanceur est plus près. */
-	private static final java.util.Map<String, Double> CLOSE = java.util.Map.of("water_lash", 5.0, "steel_fan", 6.0);
+	private static final java.util.Map<String, Double> CLOSE = java.util.Map.of("water_lash", 5.0, "steel_fan", 6.0, "mirror_palm", 7.0, "life_thread", 9.0);
 	/** Sorts brefs : leurs propres instants. */
 	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {1, 3, 5, 12},
-		"wind_crescent", new int[] {4, 11, 21, 30}, "snare_rune", new int[] {10, 21, 25, 29, 42});
+		"wind_crescent", new int[] {4, 11, 21, 30}, "snare_rune", new int[] {10, 21, 25, 29, 42},
+		"afterimage", new int[] {2, 4, 6, 12, 18}, "mirror_palm", new int[] {2, 4, 5, 6, 8, 14}, "frost_mines", new int[] {5, 11, 18, 24, 27, 29, 40});
 	private static final double TARGET_Z = 26.5;
 	/** Instants des captures, en ticks après le départ du sort. */
 	private static final int[] AFTER = {3, 10, 22, 45};
@@ -575,6 +576,10 @@ final class SpellLab {
 	private static void inRhythm() {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
 			for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+				if (p.getGameProfile().name().equals("Mage") && java.util.stream.Stream.concat(SpellCaster.background(p).stream(), java.util.stream.Stream.ofNullable(SpellCaster.active(p)))
+						.anyMatch(c -> c.spell().id().getPath().equals("afterimage") && c.activeTicks() <= 4)) {
+					p.setPos(p.position().add(p.getDeltaMovement().multiply(1, 0, 1))); // il n'a pas de client pour bouger
+				}
 				var ctx = SpellCaster.active(p);
 				if (ctx != null && ctx.spell().id().getPath().equals("tempest_organ") && ctx.activeTicks() >= 40 && ctx.activeTicks() <= 136
 						&& (ctx.activeTicks() - 40) % 12 == 0) {
@@ -636,6 +641,10 @@ final class SpellLab {
 		BlastLab.TICKS.clear();
 		BlastLab.ticking = true;
 		int[] particles = {0};
+		server(s -> {
+			props(id, player(s).level(), from);
+			return null;
+		});
 		if (!server(s -> SpellCaster.press(own ? player(s) : mage, spell))) {
 			BlastLab.ticking = false;
 			throw new IllegalStateException("refusé");
@@ -652,7 +661,7 @@ final class SpellLab {
 				ServerPlayer p = own ? player(s) : mage;
 				float[] at = straight(p.getEyeHeight(), from);
 				p.setYRot(at[0]);
-				p.setXRot(at[1]);
+				p.setXRot(id.equals("frost_mines") ? aim[1] : at[1]);
 				SpellCaster.release(p, false);
 				return null;
 			});
@@ -690,6 +699,27 @@ final class SpellLab {
 		}
 	}
 
+	/** Ce qu'il faut à certains sorts pour montrer leur effet : un allié à soigner, une flèche à renvoyer, un client pour le mage. */
+	private static void props(String id, ServerLevel level, double from) {
+		if (id.equals("life_thread")) {
+			var v = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+			v.snapTo(X - 1.4, 64, TARGET_Z + 1.5, 0, 0);
+			v.setNoAi(true);
+			v.addTag("arcanum_labo");
+			level.addFreshEntity(v);
+		}
+		if (id.equals("mirror_palm")) {
+			for (int i = 0; i < 2; i++) {
+				var a = new net.minecraft.world.entity.projectile.arrow.Arrow(net.minecraft.world.entity.EntityTypes.ARROW, level);
+				a.setPos(X + 0.3 * i, 65.3, TARGET_Z + 1.2 - 2.5 * i);
+				a.setOwner(target(level, X, TARGET_Z));
+				a.shoot(0, 0.06, 1, 1.2F, 0);
+				a.addTag("arcanum_labo");
+				level.addFreshEntity(a);
+			}
+		}
+	}
+
 	private static void capture(String name, int[] particles) throws Exception {
 		particles[0] = Math.max(particles[0], client(() -> java.util.regex.Pattern.compile("\\d+").matcher(MC.particleEngine.countParticles()).results().mapToInt(m -> Integer.parseInt(m.group())).max().orElse(0)));
 		shot(name);
@@ -716,7 +746,10 @@ final class SpellLab {
 			Vec3 sun = com.tsukanix.arcanum.spell.impl.SkyAim.sun(level);
 			return new float[] {(float) Math.toDegrees(Math.atan2(-sun.x, sun.z)), (float) -Math.toDegrees(Math.asin(sun.y))};
 		}
-		if (id.equals("snare_rune")) {
+		if (id.equals("life_thread")) {
+			return new float[] {180 - (float) Math.toDegrees(Math.atan2(1.9, 7.5)), 5}; // vers le villageois
+		}
+		if (id.equals("snare_rune") || id.equals("frost_mines")) {
 			return new float[] {180, (float) Math.toDegrees(Math.atan2(eye, CASTER_Z - TARGET_Z - 0.3))}; // à ses pieds
 		}
 		return straight(eye, TARGET_Z + CLOSE.getOrDefault(id, CASTER_Z - TARGET_Z));
@@ -727,6 +760,8 @@ final class SpellLab {
 		server(s -> {
 			SpellCaster.cancelAll(player(s));
 			SpellCaster.cancelAll(mage);
+			player(s).level().getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(-60, 40, -60, 60, 120, 90), e -> e.entityTags().contains("arcanum_labo"))
+				.forEach(net.minecraft.world.entity.Entity::discard);
 			player(s).setGameMode(GameType.SURVIVAL);
 			away(mage);
 			s.getCommands().performPrefixedCommand(player(s).createCommandSourceStack().withSuppressedOutput(), "arcanum training reset");

@@ -51,6 +51,8 @@ public class Arcanum implements ModInitializer {
 		com.tsukanix.arcanum.spell.TempBlocks.init(); // nouveaux sorts : blocs provisoires, toujours remis
 		com.tsukanix.arcanum.spell.Ramparts.init(); // Mur levé : coups reçus
 		com.tsukanix.arcanum.spell.impl.SnareRuneSpell.init(); // Rune-piège : les runes vivent après le lancement
+		com.tsukanix.arcanum.spell.impl.FrostMinesSpell.init(); // Mines de givre : elles vivent après le lancement
+		com.tsukanix.arcanum.spell.impl.MirrorPalmSpell.init(); // Paume-miroir : corps-à-corps reçus
 		com.tsukanix.arcanum.spell.FallGuard.init(); // nouveaux sorts : pas de dégâts de chute après un élan
 		com.tsukanix.arcanum.spell.impl.StolenMoonSpell.init(); // vague 8b : touche Q du Pas lunaire
 		com.tsukanix.arcanum.spell.impl.StolenSunSpell.init(); // décembre 2026 : champignon du Soleil volé

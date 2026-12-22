@@ -108,6 +108,10 @@ public final class ArenaSpells {
 		return spell;
 	}
 
+	void shorten(Identifier id, int at) {
+		readyAt.merge(id, at, Math::min);
+	}
+
 	private int start(Spell spell, int now) {
 		int ticks = ArenaRules.cooldown(spell);
 		readyAt.put(spell.id(), now + ticks);

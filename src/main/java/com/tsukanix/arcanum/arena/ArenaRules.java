@@ -29,7 +29,7 @@ public final class ArenaRules {
 	/** Vitesse V pour tous les combattants (demande de Tsukanix) : niveau de l'effet, à partir de 0. */
 	static final int SPEED = 4;
 	/** Ces sorts ne sont pas des attaques : ils ne lèvent pas la protection de réapparition. */
-	static final java.util.Set<String> PEACEFUL = java.util.Set.of("bloom", "mana_bulwark", "ward", "runic_grapple");
+	static final java.util.Set<String> PEACEFUL = java.util.Set.of("bloom", "mana_bulwark", "ward", "runic_grapple", "afterimage", "mirror_palm", "life_thread");
 	/** Pommes d'or par vie. */
 	static final int APPLES = 2;
 	/** Vie maximale (2 par cœur) ; l'armure ne la double pas. */

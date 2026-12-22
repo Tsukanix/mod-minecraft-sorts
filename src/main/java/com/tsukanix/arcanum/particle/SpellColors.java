@@ -55,7 +55,12 @@ public final class SpellColors {
 		Map.entry("steel_fan", 0x8FB8FF),
 		Map.entry("water_lash", 0x3FA9F5),
 		Map.entry("wind_crescent", 0xB8FFE0),
-		Map.entry("snare_rune", 0xA66BFF));
+		Map.entry("snare_rune", 0xA66BFF),
+		// Troisième lot
+		Map.entry("afterimage", 0x5CC8FF),
+		Map.entry("mirror_palm", 0xFFD36B),
+		Map.entry("life_thread", 0xFFE79A),
+		Map.entry("frost_mines", 0x9FE3FF));
 
 	private SpellColors() {
 	}

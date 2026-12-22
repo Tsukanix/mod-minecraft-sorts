@@ -49,7 +49,9 @@ public class SpellSmokeGameTests {
 		// Premier lot des nouveaux sorts (effets précis : LotOneGameTests)
 		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ",
 		// Deuxième lot, tier 1 (effets précis : LotTwoGameTests)
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
+		// Troisième lot (effets précis : LotThreeGameTests)
+		"afterimage", "mirror_palm", "life_thread", "frost_mines");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -107,6 +109,31 @@ public class SpellSmokeGameTests {
 		run(helper, "snare_rune", -1, 60, 60, new int[0], LINGER, (player, t) -> {
 			if (t == 39) {
 				com.tsukanix.arcanum.spell.impl.SnareRuneSpell.clear(player);
+			}
+		});
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void afterimage(GameTestHelper helper) {
+		run(helper, "afterimage", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void mirrorPalm(GameTestHelper helper) {
+		run(helper, "mirror_palm", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void lifeThread(GameTestHelper helper) {
+		run(helper, "life_thread", 60, 30);
+	}
+
+	/** Les mines vivent sans le lancement : on les fait fondre quand il finit. */
+	@GameTest(maxTicks = MAX)
+	public void frostMines(GameTestHelper helper) {
+		run(helper, "frost_mines", 40, 60, 60, new int[0], LINGER, (player, t) -> {
+			if (t == 41) {
+				com.tsukanix.arcanum.spell.impl.FrostMinesSpell.clear(player);
 			}
 		});
 	}

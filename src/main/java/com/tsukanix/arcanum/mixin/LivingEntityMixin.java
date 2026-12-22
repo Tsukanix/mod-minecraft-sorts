@@ -49,6 +49,12 @@ public abstract class LivingEntityMixin {
 		return com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb((LivingEntity) (Object) this, source, damage);
 	}
 
+	/** Fil de vie : une part des dégâts vraiment subis va au soigneur (PlayerHurtMixin fait de même pour un joueur). */
+	@ModifyVariable(method = "actuallyHurt", at = @At("HEAD"), argsOnly = true)
+	private float arcanum$sharedPain(float damage, ServerLevel level, DamageSource source) {
+		return com.tsukanix.arcanum.spell.impl.LifeThreadSpell.share((LivingEntity) (Object) this, level, source, damage);
+	}
+
 	/** Soleil volé : une créature tuée par l'onde (ou par le feu et la chute qui suivent) ne laisse ni objet ni expérience. */
 	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
 	private void arcanum$noDrops(ServerLevel level, DamageSource source, CallbackInfo ci) {
