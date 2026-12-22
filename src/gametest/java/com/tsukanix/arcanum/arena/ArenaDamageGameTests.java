@@ -28,7 +28,7 @@ public class ArenaDamageGameTests {
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
 		"tempest_organ", "snare_rune", "frost_mines");
 	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ",
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "stone_cohort");
 	/** Ticks où l'adversaire est cloué par la Rune-piège. */
 	private static int rooted;
 	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
@@ -99,6 +99,12 @@ public class ArenaDamageGameTests {
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_21")
 	public void pvpCaps7(GameTestHelper helper) {
 		caps(helper, new Shot("frost_mines", 10, 42));
+	}
+
+	/** Ultimes des raids : la cohorte charge dès qu'elle est debout. */
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_1")
+	public void pvpCaps8(GameTestHelper helper) {
+		caps(helper, new Shot("stone_cohort", 16, 52));
 	}
 
 	/** Au Colisée : Fil de vie rend 12 points en 160 ticks à un allié ; une Paume-miroir réussie n'attend plus que 20 ticks. */
@@ -259,6 +265,9 @@ public class ArenaDamageGameTests {
 			default -> false;
 		}) {
 			SpellCaster.secondary(a);
+		}
+		if (t == 96 && s.id.equals("stone_cohort")) {
+			SpellCaster.ability(a);
 		}
 		if (t == 1 + s.hold && spell.mode() != CastMode.TAP) {
 			SpellCaster.release(a, false);

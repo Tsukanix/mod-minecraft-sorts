@@ -15,7 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 public class SpellMusicGameTests {
 	private static final List<String> TRACKS = List.of("annihilation.rise", "annihilation.shock",
 		"spectral_colossus.rise", "spectral_colossus.march", "spectral_colossus.end",
-		"tempest_organ.rise", "tempest_organ.storm");
+		"tempest_organ.rise", "tempest_organ.storm",
+		"stone_cohort.rise", "stone_cohort.march", "stone_cohort.charge");
 
 	/** Chaque piste est enregistrée, déclarée en flux dans sounds.json, et son fichier OGG est dans le mod. */
 	@GameTest

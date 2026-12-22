@@ -93,6 +93,9 @@ public final class SpellContext {
 		if (entity instanceof Player target) {
 			return caster.canHarmPlayer(target) && !com.tsukanix.arcanum.arena.Colosseum.isProtected(target);
 		}
+		if (entity instanceof com.tsukanix.arcanum.summon.Summon summon) {
+			return summon.hostileTo(caster); // ni la sienne, ni celle d'un allié
+		}
 		return true;
 	}
 
@@ -103,6 +106,9 @@ public final class SpellContext {
 	public boolean damage(LivingEntity target, float base) {
 		if (com.tsukanix.arcanum.spell.impl.MirrorPalmSpell.catches(this, target, base)) {
 			return false; // renvoyé vers son tireur
+		}
+		if (com.tsukanix.arcanum.spell.impl.StoneCohortSpell.covers(this, target)) {
+			return false; // arrêté par un bouclier de pierre
 		}
 		// Combos, réactions et ouverture : docs/COMBAT.md.
 		return com.tsukanix.arcanum.combat.Combat.strike(this, target, scale -> deal(target, base * scale));

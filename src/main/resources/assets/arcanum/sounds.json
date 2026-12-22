@@ -309,5 +309,29 @@
   "sunpiercer.reload": {
     "subtitle": "subtitles.arcanum.sunpiercer.reload",
     "sounds": ["arcanum:sunpiercer/reload"]
+  },
+  "music.stone_cohort.rise": {
+    "subtitle": "subtitles.arcanum.music.stone_cohort",
+    "sounds": [{ "name": "arcanum:music/stone_cohort_rise", "stream": true }]
+  },
+  "music.stone_cohort.march": {
+    "subtitle": "subtitles.arcanum.music.stone_cohort",
+    "sounds": [{ "name": "arcanum:music/stone_cohort_march", "stream": true }]
+  },
+  "music.stone_cohort.charge": {
+    "subtitle": "subtitles.arcanum.music.stone_cohort",
+    "sounds": [{ "name": "arcanum:music/stone_cohort_charge", "stream": true }]
+  },
+  "stone_cohort.step": {
+    "subtitle": "subtitles.arcanum.stone_cohort.step",
+    "sounds": ["arcanum:stone_cohort/step"]
+  },
+  "stone_cohort.shield": {
+    "subtitle": "subtitles.arcanum.stone_cohort.shield",
+    "sounds": ["arcanum:stone_cohort/shield"]
+  },
+  "stone_cohort.break": {
+    "subtitle": "subtitles.arcanum.stone_cohort.break",
+    "sounds": ["arcanum:stone_cohort/break"]
   }
 }

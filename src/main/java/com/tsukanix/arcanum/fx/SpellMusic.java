@@ -151,6 +151,11 @@ public final class SpellMusic {
 	public static final Holder<SoundEvent> ORGAN_RISE = register("music.tempest_organ.rise");
 	public static final Holder<SoundEvent> ORGAN_STORM = register("music.tempest_organ.storm");
 
+	/** Cohorte de pierre (tools/audio/cohorte_pierre.py) : levée (90 ticks), marche (320 ticks, un cuivre de plus par tour), charge. */
+	public static final Holder<SoundEvent> COHORT_RISE = register("music.stone_cohort.rise");
+	public static final Holder<SoundEvent> COHORT_MARCH = register("music.stone_cohort.march");
+	public static final Holder<SoundEvent> COHORT_CHARGE = register("music.stone_cohort.charge");
+
 	/**
 	 * Musique d'un sort en trois parties, réutilisable : début, boucle (facultative), fin (facultative). Une instance par
 	 * lancer, gardée dans l'état du sort :

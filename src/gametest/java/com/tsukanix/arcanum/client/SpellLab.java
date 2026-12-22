@@ -54,9 +54,9 @@ final class SpellLab {
 	/** Le lanceur, et sa cible 10 blocs devant. */
 	private static final double CASTER_Z = 36.5;
 	/** Sorts de courte portée : le lanceur est plus près. */
-	private static final java.util.Map<String, Double> CLOSE = java.util.Map.of("water_lash", 5.0, "steel_fan", 6.0, "mirror_palm", 7.0, "life_thread", 9.0);
+	private static final java.util.Map<String, Double> CLOSE = java.util.Map.of("water_lash", 5.0, "steel_fan", 6.0, "mirror_palm", 7.0, "life_thread", 9.0, "stone_cohort", 24.0);
 	/** Sorts brefs : leurs propres instants. */
-	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {1, 3, 5, 12},
+	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("stone_cohort", new int[] {12, 24, 44, 70}, "water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {1, 3, 5, 12},
 		"wind_crescent", new int[] {4, 11, 21, 30}, "snare_rune", new int[] {10, 21, 25, 29, 42},
 		"afterimage", new int[] {2, 4, 6, 12, 18}, "mirror_palm", new int[] {2, 4, 5, 6, 8, 14}, "frost_mines", new int[] {5, 11, 18, 24, 27, 29, 40});
 	private static final double TARGET_Z = 26.5;
@@ -528,7 +528,7 @@ final class SpellLab {
 	}
 
 	private static int hold(Spell spell) {
-		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : 40;
+		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : 40;
 	}
 
 	// ------------------------------------------------------------------ les sorts
@@ -684,6 +684,16 @@ final class SpellLab {
 				return null;
 			});
 			for (int at : new int[] {4, 6, 5}) {
+				ticks(at);
+				capture(name + n++, particles);
+			}
+		}
+		if (id.equals("stone_cohort")) {
+			server(s -> {
+				SpellCaster.ability(own ? player(s) : mage); // la charge
+				return null;
+			});
+			for (int at : new int[] {8, 10, 4, 3, 4, 6, 14}) {
 				ticks(at);
 				capture(name + n++, particles);
 			}

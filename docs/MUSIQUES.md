@@ -23,6 +23,9 @@ mettre un fichier du **même nom** à la place, puis de reconstruire le mod. San
 | `spectral_colossus_end.ogg` | 6 s (libre) | 0 s : le géant se dissout |
 | `tempest_organ_rise.ogg` | 2,8 s + 1 s de queue | la montée jusqu'au premier éclair ; le jeu y ajoute les neuf notes `tempest_organ/note.ogg` (toutes les 12 ticks dès 2 s) |
 | `tempest_organ_storm.ogg` | 7,4 s | 0 s : premier éclair ; un coup toutes les 12 ticks, puis l'accord final |
+| `stone_cohort_rise.ogg` | 4,5 s + 0,7 s de queue | 2,5 s : le sol s’ouvre ; 4,5 s : premier pas |
+| `stone_cohort_march.ogg` | 16 s + 1,6 s de queue | un pas toutes les 10 ticks ; un cuivre de plus toutes les 4 s |
+| `stone_cohort_charge.ogg` | 4,3 s | 0 s : lances baissées ; 0,5 s : la course ; dès 1,2 s : le fracas |
 
 **La queue** : le jeu lance la piste suivante à 6 s, puis relance la marche toutes les 24 s, sans couper la précédente.
 Ce qui dépasse se superpose donc : n'y mettre que la réverbération qui s'éteint, ou couper pile à la durée.
@@ -48,3 +51,5 @@ comme `SpectralColossusSpell` : `start` au lancement, `tick` à chaque tick, `fi
 
 Les sons de l'Orgue des tempêtes se régénèrent avec `tools/audio/orgue_tempetes.py`. Les pistes d'Annihilation et du Colosse se régénèrent avec `tools/audio/annihilation.py` et `tools/audio/colosse_spectral.py`
 (attention : cela écrase un fichier remplacé à la main).
+
+Sons de la Cohorte de pierre : `tools/audio/cohorte_pierre.py`.

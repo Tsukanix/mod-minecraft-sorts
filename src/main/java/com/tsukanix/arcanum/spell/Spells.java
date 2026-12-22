@@ -101,6 +101,9 @@ public final class Spells {
 	public static final Spell LIFE_THREAD = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.LifeThreadSpell());
 	public static final Spell FROST_MINES = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.FrostMinesSpell());
 
+	// Ultimes des raids (docs/FICHES-SORTS.md, n° 27, 28 et 30)
+	public static final Spell STONE_COHORT = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.StoneCohortSpell());
+
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
 

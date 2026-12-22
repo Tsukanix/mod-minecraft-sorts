@@ -1,12 +1,12 @@
 # Arcanum : mod de sorts pour Minecraft
 
-> **EN** : Arcanum is a Fabric mod for Minecraft Java 26.4.1 with 42 spells that you charge, cast, channel or steer,
+> **EN** : Arcanum is a Fabric mod for Minecraft Java 26.4.1 with 43 spells that you charge, cast, channel or steer,
 > and that reshape the world (craters, ice fields, cut mountains, black holes). Spells are cast with staves, split
 > into 4 tiers, and use mana. It also adds an archmage armor, a recharge table, spell sanctuaries, a Colosseum battle
 > mode and an optional "Medieval Realm" world with one huge city. Mechanics are inspired by the web game *Small Magic*;
 > names, visuals and sounds are our own. Quick start: Java 25, clone, `./gradlew runClient`.
 
-Arcanum ajoute **42 sorts** qu'on **charge en maintenant**, qu'on **lance en relâchant**, qu'on **canalise** ou qu'on
+Arcanum ajoute **43 sorts** qu'on **charge en maintenant**, qu'on **lance en relâchant**, qu'on **canalise** ou qu'on
 **dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
 Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
@@ -36,7 +36,7 @@ automatiques passent. L'équilibrage chiffré reste à faire (voir [`docs/PROMPT
 | **1 : de base** (illimité) | Braise, Frimas, Bourrasque, Floraison, Tir écarlate, Apogée, Piqué, Rempart de mana, Grappin runique, Éventail d'acier, Fouet d'eau, Croissant de vent, Rune-piège, Rémanence, Paume-miroir, Fil de vie |
 | **2 : avancé** (14) | Chute d'étoile, Lance-tonnerre, Veilleurs, Amas, Orbe abyssal, Égide, Mur levé, Mines de givre |
 | **3 : majeur** (8) | Dôme des lames, Faille, Stase, Cyclone, Gueule du vide, La piss à Mick, Dragon-Tonnerre, Sceaux stellaires, Mascaret |
-| **4 : ultime** (3) | Singularité, Soleil volé, Lune volée, Annihilation, Colosse spectral, Foreuse titan, But cosmique, Orgue des tempêtes |
+| **4 : ultime** (3) | Singularité, Soleil volé, Lune volée, Annihilation, Colosse spectral, Foreuse titan, But cosmique, Orgue des tempêtes, Cohorte de pierre |
 
 Chaque bâton affiche dans son info-bulle : description, dégâts, défense, durée, recharge, lancements restants et
 ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md).
