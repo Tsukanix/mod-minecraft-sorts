@@ -119,6 +119,7 @@ public final class SpellCaster {
 
 	/** Arrête le sort maintenu, y compris ceux qui continuent seuls (mort ou sortie du Colisée). */
 	public static void cancelAll(ServerPlayer player) {
+		com.tsukanix.arcanum.spell.impl.SnareRuneSpell.clear(player);
 		release(player, true);
 		for (SpellContext ctx : background(player)) {
 			if (ctx.held) {

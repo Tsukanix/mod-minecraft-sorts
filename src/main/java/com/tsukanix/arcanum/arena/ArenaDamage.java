@@ -34,6 +34,10 @@ public final class ArenaDamage {
 		Map.entry("scarlet_shot", new Rule(15, 13.5F)), // rafale de 3
 		Map.entry("apogee", new Rule(20, 15)),
 		Map.entry("plunge", new Rule(22, 21)),
+		Map.entry("steel_fan", new Rule(18, 14)), // 7 lames
+		Map.entry("water_lash", new Rule(15, 10)), // aller et retour
+		Map.entry("wind_crescent", new Rule(16, 10)), // aller et retour, à pleine charge
+		Map.entry("snare_rune", new Rule(15, 6)),
 		// Tier 2 : 20 à 36 %
 		Map.entry("starfall", new Rule(26, 16)),
 		Map.entry("thunder_lance", new Rule(28, 11)), // la lance et son éclair

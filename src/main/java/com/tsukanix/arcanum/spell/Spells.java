@@ -89,6 +89,12 @@ public final class Spells {
 	public static final Spell TIDAL_BORE = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.TidalBoreSpell());
 	public static final Spell TEMPEST_ORGAN = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.TempestOrganSpell());
 
+	// Deuxième lot, tier 1 (docs/FICHES-SORTS.md)
+	public static final Spell STEEL_FAN = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SteelFanSpell());
+	public static final Spell WATER_LASH = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.WaterLashSpell());
+	public static final Spell WIND_CRESCENT = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.WindCrescentSpell());
+	public static final Spell SNARE_RUNE = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SnareRuneSpell());
+
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
 

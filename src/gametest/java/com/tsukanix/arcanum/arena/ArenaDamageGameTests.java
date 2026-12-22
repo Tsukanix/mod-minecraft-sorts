@@ -26,8 +26,11 @@ public class ArenaDamageGameTests {
 	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
-		"tempest_organ");
-	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ");
+		"tempest_organ", "snare_rune");
+	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ",
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune");
+	/** Ticks où l'adversaire est cloué par la Rune-piège. */
+	private static int rooted;
 	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
 
 	@GameTest
@@ -86,6 +89,13 @@ public class ArenaDamageGameTests {
 		caps(helper, new Shot("raised_rampart", 14, 2), new Shot("tidal_bore", 6, 42), new Shot("tempest_organ", 15, 60));
 	}
 
+	/** Deuxième lot, tier 1 : mêmes règles ; la Rune-piège cloue 1,2 s au Colisée. */
+	@GameTest(maxTicks = 20000, environment = "arcanum:arena_20")
+	public void pvpCaps6(GameTestHelper helper) {
+		rooted = 0;
+		caps(helper, new Shot("steel_fan", 2, 1), new Shot("water_lash", 5, 1), new Shot("wind_crescent", 8, 26), new Shot("snare_rune", 6, 40));
+	}
+
 	/** Chaque sort, lancé pour de vrai sur un adversaire immobile : il blesse, et jamais plus que son plafond. */
 	private static void caps(GameTestHelper helper, Shot... shots) {
 		MinecraftServer server = helper.getLevel().getServer();
@@ -120,6 +130,9 @@ public class ArenaDamageGameTests {
 					if (health[1] <= 0 || health[1] > cap + 0.05F) {
 						problems.append(s.id).append(' ').append(health[1]).append(" / ").append(cap).append(" ; ");
 					}
+					if (s.id.equals("snare_rune") && Math.abs(rooted - 24) > 1) {
+						problems.append("cloué ").append(rooted).append(" ticks ; ");
+					}
 					at[0]++;
 					at[1] = 0;
 					at[2] = 0;
@@ -153,6 +166,9 @@ public class ArenaDamageGameTests {
 			b.setDeltaMovement(v.scale(0.6));
 		} else {
 			b.teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 30.5 - s.distance, Set.of(), 0F, 0F, true); // immobile, quoi qu'il arrive
+		}
+		if (s.id.equals("snare_rune") && b.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) == 0) {
+			rooted++;
 		}
 		float now = b.getHealth();
 		health[1] += Math.max(0, health[0] - now);

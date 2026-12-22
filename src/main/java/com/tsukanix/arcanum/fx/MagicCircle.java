@@ -76,7 +76,9 @@ public final class MagicCircle extends FxObject {
 		// Vague 16 (tools/textures/hd/but_cosmique.ps1)
 		"cosmic_goal",
 		// Premier lot des nouveaux sorts (tools/textures/lot1.py)
-		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ");
+		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ",
+		// Deuxième lot, tier 1 (tools/textures/lot2.py)
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune");
 
 	/**
 	 * Styles en haute définition (tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
@@ -98,7 +100,9 @@ public final class MagicCircle extends FxObject {
 		// Vague 16 (tools/textures/hd/but_cosmique.ps1)
 		"cosmic_goal",
 		// Premier lot des nouveaux sorts (tools/textures/lot1.py)
-		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ");
+		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ",
+		// Deuxième lot, tier 1 (tools/textures/lot2.py)
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune");
 
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;

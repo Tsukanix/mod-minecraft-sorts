@@ -50,7 +50,12 @@ public final class SpellColors {
 		Map.entry("runic_grapple", 0xFFB347),
 		Map.entry("raised_rampart", 0xFFC46B),
 		Map.entry("tidal_bore", 0x3FB4D0),
-		Map.entry("tempest_organ", 0x7FD6FF));
+		Map.entry("tempest_organ", 0x7FD6FF),
+		// Deuxième lot, tier 1
+		Map.entry("steel_fan", 0x8FB8FF),
+		Map.entry("water_lash", 0x3FA9F5),
+		Map.entry("wind_crescent", 0xB8FFE0),
+		Map.entry("snare_rune", 0xA66BFF));
 
 	private SpellColors() {
 	}

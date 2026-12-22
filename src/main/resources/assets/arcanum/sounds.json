@@ -99,6 +99,42 @@
     "subtitle": "subtitles.arcanum.tempest_organ.strike",
     "sounds": ["arcanum:tempest_organ/strike"]
   },
+  "steel_fan.open": {
+    "subtitle": "subtitles.arcanum.steel_fan.open",
+    "sounds": ["arcanum:steel_fan/open"]
+  },
+  "steel_fan.clink": {
+    "subtitle": "subtitles.arcanum.steel_fan.clink",
+    "sounds": ["arcanum:steel_fan/clink"]
+  },
+  "water_lash.swing": {
+    "subtitle": "subtitles.arcanum.water_lash.swing",
+    "sounds": ["arcanum:water_lash/swing"]
+  },
+  "water_lash.crack": {
+    "subtitle": "subtitles.arcanum.water_lash.crack",
+    "sounds": ["arcanum:water_lash/crack"]
+  },
+  "wind_crescent.flight": {
+    "subtitle": "subtitles.arcanum.wind_crescent.flight",
+    "sounds": ["arcanum:wind_crescent/flight"]
+  },
+  "wind_crescent.catch": {
+    "subtitle": "subtitles.arcanum.wind_crescent.catch",
+    "sounds": ["arcanum:wind_crescent/catch"]
+  },
+  "snare_rune.chalk": {
+    "subtitle": "subtitles.arcanum.snare_rune.chalk",
+    "sounds": ["arcanum:snare_rune/chalk"]
+  },
+  "snare_rune.hum": {
+    "subtitle": "subtitles.arcanum.snare_rune.hum",
+    "sounds": ["arcanum:snare_rune/hum"]
+  },
+  "snare_rune.snap": {
+    "subtitle": "subtitles.arcanum.snare_rune.snap",
+    "sounds": ["arcanum:snare_rune/snap"]
+  },
   "music.cosmic_goal.rise": {
     "subtitle": "subtitles.arcanum.music.cosmic_goal",
     "sounds": [{ "name": "arcanum:music/cosmic_goal_rise", "stream": true }]
