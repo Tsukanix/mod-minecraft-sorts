@@ -98,6 +98,7 @@ public final class ArchivistBrain extends RaidBrain {
 			puddles.clear();
 			raid.giveBack(null);
 			loans = 0;
+			attacks = 0; // la phase 3 commence par un ultime
 			raid.tell(Component.translatable("raid.arcanum.archivist.phase." + phase).withStyle(ChatFormatting.LIGHT_PURPLE));
 			sound(SoundEvents.ENCHANTMENT_TABLE_USE, 4, 0.5F);
 			stun(50);
