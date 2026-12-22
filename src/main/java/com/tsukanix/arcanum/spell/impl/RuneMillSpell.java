@@ -63,6 +63,8 @@ public class RuneMillSpell extends Spell {
 		Vec3 dir;
 		double left = STATS.range();
 		FxModel bolt;
+		/** Où son dessin en est : il part du bâton, pas des yeux. */
+		Vec3 seen;
 	}
 
 	private static final class State {
@@ -143,9 +145,10 @@ public class RuneMillSpell extends Spell {
 		Shot shot = new Shot();
 		shot.at = p.getEyePosition(); // il part des yeux : ce qu'on vise est ce qu'on touche
 		shot.dir = dir;
-		shot.bolt = ctx.fx().model("mill_bolt", muzzle(p, 0.6), bolt(dir, 0.6F), 0xFFFFFF, 5F);
+		shot.seen = muzzle(p, 0.6);
+		shot.bolt = ctx.fx().model("mill_bolt", shot.seen, bolt(dir, 1), 0xFFFFFF, 5F);
 		if (shot.bolt != null) {
-			shot.bolt.everyTick().interpolation(1);
+			shot.bolt.everyTick().interpolation(0);
 		}
 		s.shots.add(shot);
 		s.fired++;
@@ -182,7 +185,11 @@ public class RuneMillSpell extends Spell {
 				}
 			}
 			if (shot.bolt != null) {
-				shot.bolt.moveTo(to).pose(bolt(shot.dir, 1));
+				Vec3 way = to.subtract(shot.seen); // étiré sur tout le chemin de ce tick : à cette vitesse, un point ne se verrait pas
+				if (way.length() > 0.1) {
+					shot.bolt.moveTo(shot.seen.lerp(to, 0.5)).pose(bolt(way.normalize(), way.length())).snap();
+				}
+				shot.seen = to;
 			}
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, PALE, 0.7F), true, true, to.x, to.y, to.z, 1, 0, 0, 0, 0);
 			if (stop) {
@@ -193,15 +200,15 @@ public class RuneMillSpell extends Spell {
 			if (stop || shot.left <= 0) {
 				s.shots.remove(shot);
 				if (shot.bolt != null) {
-					shot.bolt.close(1);
+					shot.bolt.close(2);
 				}
 			}
 		}
 	}
 
-	/** Un trait fin de lumière, la pointe vers l'avant. */
-	private static Matrix4f bolt(Vec3 dir, float size) {
-		return new Matrix4f().rotate(ThunderDragonSpell.facing(dir)).translate(0, 0, -1.4F * size).scale(size);
+	/** Un trait de lumière de cette longueur, la pointe vers l'avant (le modèle fait trois blocs). */
+	private static Matrix4f bolt(Vec3 dir, double length) {
+		return new Matrix4f().rotate(ThunderDragonSpell.facing(dir)).scale(0.8F, 0.8F, (float) length / 3);
 	}
 
 	@Override
