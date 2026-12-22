@@ -66,6 +66,34 @@ final class SummonAnimator {
 		return (1 - k) * (1 - k);
 	}
 
+	/** Baleine : la nage part du corps et se propage jusqu'à la queue ; les nageoires suivent, plus lentes. */
 	static void whale(SummonModel m, SummonRenderState s) {
+		SummonPose g = s.gesture;
+		float t = Math.max(0, s.gestureTime);
+		float in = ease(t / 12);
+		float breach = g == SummonPose.BREACH ? 1 - ease((t - s.gestureLength + 14) / 14) : 0;
+		float hang = g == SummonPose.TURN ? in : g == SummonPose.DIVE ? 1 - ease(t / 6) : 0;
+		float dive = g == SummonPose.DIVE ? ease(t / 6) : 0;
+		float a = s.ageInTicks * 0.105F;
+		float power = 1 + 0.7F * breach - 0.75F * hang - 0.5F * dive;
+		m.move("root", 0, Mth.sin(a) * 0.9F * power, 0);
+		m.turn("body", Mth.sin(a + 0.6F) * 0.035F * power, 0, 0);
+		m.turn("head", -Mth.sin(a + 0.6F) * 0.05F * power - 0.12F * breach + 0.10F * dive, -s.roll * 0.10F, 0);
+		m.turn("tail1", Mth.sin(a - 0.7F) * 0.13F * power + 0.10F * hang, s.roll * 0.12F, 0);
+		m.turn("tail2", Mth.sin(a - 1.4F) * 0.19F * power + 0.16F * hang, s.roll * 0.16F, 0);
+		m.turn("tail3", Mth.sin(a - 2.0F) * 0.24F * power + 0.18F * hang, 0, 0);
+		m.turn("fluke", Mth.sin(a - 2.6F) * 0.34F * power, 0, 0);
+		// La gueule s'ouvre pour chanter : en jaillissant, et un peu au sommet.
+		m.turn("jaw", 0.02F + 0.42F * breach + 0.16F * hang, 0, 0);
+		float flap = Mth.sin(a * 0.62F);
+		float late = Mth.sin(a * 0.62F - 0.9F);
+		for (int i = -1; i <= 1; i += 2) {
+			String side = i < 0 ? "_r" : "_l";
+			float swept = 0.75F * breach + 0.95F * dive - 0.10F * hang;
+			m.turn("fin" + side, 0.10F * hang, -i * (0.10F + swept), i * (0.10F + 0.17F * flap * power - 0.42F * hang + 0.25F * breach));
+			m.turn("wing" + side, 0, -i * (0.12F + 0.35F * swept), i * (0.05F + 0.26F * late * power - 0.30F * hang));
+			m.turn("veil" + side, 0, -i * 0.4F * swept, i * (0.10F + 0.15F * late));
+			m.turn("fluke" + side, 0, -i * 0.25F * dive, i * 0.10F * late);
+		}
 	}
 }

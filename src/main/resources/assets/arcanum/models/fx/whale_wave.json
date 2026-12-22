@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/whale_wave","whale_wave":"arcanum:item/fx/whale_wave"},"elements":[{"from":[-16,0,8],"to":[32,16,8],"faces":{"north":{"texture":"#whale_wave","tintindex":0,"uv":[0,0,16,16]},"south":{"texture":"#whale_wave","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false,"rotation":{"origin":[8,0,8],"x":-22,"y":0,"z":0}}]}

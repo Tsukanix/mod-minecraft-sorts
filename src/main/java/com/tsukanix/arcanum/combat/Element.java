@@ -42,7 +42,7 @@ public enum Element {
 		Map.entry("tempest_organ", STORM),
 		Map.entry("steel_fan", STEEL), Map.entry("water_lash", WATER), Map.entry("wind_crescent", WIND), Map.entry("snare_rune", FORCE),
 		Map.entry("afterimage", STORM), Map.entry("mirror_palm", FORCE), Map.entry("life_thread", LIFE), Map.entry("frost_mines", FROST),
-		Map.entry("stone_cohort", FORCE), Map.entry("first_dawn", LIFE));
+		Map.entry("stone_cohort", FORCE), Map.entry("first_dawn", LIFE), Map.entry("sky_whale", WATER));
 
 	/** Élément du sort : celui qu'il déclare ({@link Spell#element()}), sinon celui de cette table. */
 	public static Element of(Spell spell) {

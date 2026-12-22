@@ -13,4 +13,6 @@ public final class SummonRenderState extends LivingEntityRenderState {
 	public int color = -1;
 	/** Tangage, en degrés (baleine). */
 	public float pitch;
+	/** Penchée dans son virage, de -1 à 1 (baleine). */
+	public float roll;
 }

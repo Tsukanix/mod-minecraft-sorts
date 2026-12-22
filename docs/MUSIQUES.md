@@ -29,6 +29,9 @@ mettre un fichier du **même nom** à la place, puis de reconstruire le mod. San
 | `first_dawn_rise.ogg` | 4 s + 1,2 s de queue | 0,9 s : un oiseau ; 4 s : le soleil paraît |
 | `first_dawn_theme.ogg` | 10 s + 2,2 s de queue | une phrase de 5 s jouée deux fois, la seconde avec le chœur |
 | `first_dawn_end.ogg` | 4,6 s | une corde seule, les oiseaux reviennent |
+| `sky_whale_rise.ogg` | 5 s + 1 s de queue | 1,2 s : la réponse ; 3 s : elle jaillit |
+| `sky_whale_swim.ogg` | 8 s + 1,4 s de queue | quatre mesures à trois temps de 2 s |
+| `sky_whale_plunge.ogg` | 6 s | 1,5 s de basse seule ; 1,5 s : le choc |
 
 **La queue** : le jeu lance la piste suivante à 6 s, puis relance la marche toutes les 24 s, sans couper la précédente.
 Ce qui dépasse se superpose donc : n'y mettre que la réverbération qui s'éteint, ou couper pile à la durée.
@@ -58,3 +61,5 @@ Les sons de l'Orgue des tempêtes se régénèrent avec `tools/audio/orgue_tempe
 Sons de la Cohorte de pierre : `tools/audio/cohorte_pierre.py`.
 
 Sons de l’Aube première : `tools/audio/aube_premiere.py`.
+
+Sons de la Baleine céleste : `tools/audio/baleine_celeste.py`.

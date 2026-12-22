@@ -248,7 +248,149 @@ def dawn():
     icon('first_dawn', DAWN, art)
     staff('first_dawn', 'bloom', lambda img, k: art(img, 64 * k, .66, .40, .20, False))
 
+# ================================================================ Baleine céleste
+def whale():
+    S = 384
+    x, y = grid(S)
+    dx, dy = (x - .5) * 2, (y - .5) * 2
+    r, a = np.hypot(dx, dy), np.arctan2(dy, dx)
+    rng = np.random.default_rng(271)
+    # Eau noire : un miroir de nuit, des ronds, des étoiles qui s'y reflètent, un bord d'écume.
+    w = noise(272, S, S, (5, 5), 3)
+    edge = .90 + .035 * np.sin(a * 7 + 2 * w) + .02 * np.sin(a * 13 + 1)
+    inside = np.clip((edge - r) * 40, 0, 1)
+    rings = np.clip(1 - np.abs(((r * 5.5 + .5 * w) % 1) - .5) * 9, 0, 1) * np.clip(r * 1.6, 0, 1) * .55
+    foam = np.exp(-((r - edge + .03) / .022) ** 2) + .55 * np.exp(-((r - edge + .10) / .012) ** 2) * (noise(273, S, S, (24, 24), 2) > .45)
+    stars = np.zeros((S, S))
+    for _ in range(90):
+        q, b = math.sqrt(rng.random()) * .84, rng.random() * math.tau
+        i, j = int((.5 + q * math.sin(b) / 2) * S), int((.5 + q * math.cos(b) / 2) * S)
+        stars[i, j] = 1
+        if rng.random() < .3:
+            for k in (1, 2, 3):
+                stars[i, [j - k, j + k]] = stars[[i - k, i + k], j] = .6 / k
+    glint = np.clip(stars + 2 * soft(stars, 1.2), 0, 1)
+    light = np.clip(rings * .55 + foam + glint, 0, 1)
+    c = ramp(np.clip(light * .85 + .10 * w, 0, 1), 0x060D1C, 0x14304F, 0x4FB7D9, 0xD8F2FF, 0xFFFFFF)
+    fx_texture('whale_pool', image(c, np.clip(inside * .90 + foam * .9, 0, 1) * np.clip((1 - r) * 20, 0, 1)))
+
+    def flat(name):
+        Model().box((-16, 8, -16), (32, 8, 32), name, light=15, shade=False, faces=('up',)).save(name)
+    flat('whale_pool')
+
+    # Son ombre : une vraie silhouette de baleine, l'avant vers le haut de l'image.
+    def silhouette(d, n):
+        body = curve((.50, .05), (.60, .10), (.61, .30), n=24) + curve((.61, .30), (.60, .62), (.52, .84), n=24)
+        d.polygon([(u * n, v * n) for u, v in body + [(1 - u, v) for u, v in body[::-1]]], fill=255)
+        for s in (1, -1):
+            fin = curve((.58, .28), (.80, .30), (.97, .50), n=20) + curve((.97, .50), (.76, .44), (.58, .42), n=20)
+            tail = curve((.505, .82), (.60, .82), (.74, .95), n=16) + curve((.74, .95), (.58, .92), (.50, .90), n=16)
+            for p in (fin, tail):
+                d.polygon([((u if s > 0 else 1 - u) * n, v * n) for u, v in p], fill=255)
+    shape = drawn(256, silhouette)
+    sh = np.clip(soft(shape, 5) * .75 + soft(shape, 14) * .35, 0, 1)
+    rim = np.clip(soft(shape, 2) - soft(shape, 5), 0, 1) * 1.6
+    fx_texture('whale_shadow', image(ramp(np.clip(rim, 0, 1), 0x050B18, 0x2E7FA8), np.clip(sh * .62 + rim * .25, 0, .8)))
+    flat('whale_shadow')
+
+    # Cible du plongeon : trois anneaux d'eau, des vagues qui convergent, une queue de baleine au centre.
+    def target(d, n):
+        c0 = n / 2
+        for q, wd in ((.97, 7), (.92, 3), (.60, 4), (.56, 2)):
+            d.ellipse((c0 - c0 * q, c0 - c0 * q, c0 + c0 * q, c0 + c0 * q), outline=255, width=wd * n // 768)
+        for i in range(24):                                                                     # crêtes tournées vers le centre
+            b = math.tau * i / 24
+            p = [(c0 + c0 * (.86 - .20 * t) * math.cos(b + .15 * math.sin(t * math.pi)), c0 + c0 * (.86 - .20 * t) * math.sin(b + .15 * math.sin(t * math.pi))) for t in np.linspace(0, 1, 12)]
+            d.line(p, fill=255 if i % 2 == 0 else 150, width=(6 if i % 2 == 0 else 4) * n // 768, joint='curve')
+        for s in (1, -1):                                                                       # la queue
+            p = curve((0, .22), (.05, .02), (.05, -.04), n=12) + curve((.05, -.04), (.20, -.20), (.40, -.16), n=20) + curve((.40, -.16), (.22, -.05), (0, -.10), n=20)
+            d.line([(c0 + s * u * c0 * .95, c0 + v * c0 * .95) for u, v in p], fill=255, width=6 * n // 768, joint='curve')
+    line = drawn(384, target)
+    a_ = np.clip(line + .8 * soft(line, 3) + .7 * soft(line, 9), 0, 1)
+    disc = np.clip((.97 - r) * 30, 0, 1) * (.20 + .18 * np.clip(r, 0, 1) ** 2)
+    fx_texture('whale_target', image(ramp(np.clip(line + .35 * soft(line, 3), 0, 1), 0x14507A, 0x4FB7D9, 0xFFFFFF), np.clip(a_ + disc, 0, 1)))
+    flat('whale_target')
+
+    # Vague : une paroi d'eau, crête d'écume, traits qui montent.
+    n = 192
+    x, y = grid(n)
+    h = 1 - y
+    crest = .80 + .07 * np.sin(x * math.tau * 2) + .035 * np.sin(x * math.tau * 5 + 1)
+    body = np.clip((crest - h) * 26, 0, 1)
+    froth = np.exp(-((h - crest + .02) / .045) ** 2) + .6 * np.exp(-((h - crest + .14) / .03) ** 2) * (noise(275, n, n, (14, 14), 2) > .5)
+    lines = np.clip(noise(276, n, n, (26, 5), 2) - .45, 0, 1) * 1.4
+    fx_texture('whale_wave', image(ramp(np.clip(h * .55 + lines * .4 + froth, 0, 1), 0x14304F, 0x2F86AD, 0x7FD2EA, 0xFFFFFF), np.clip(body * (.55 + .3 * h) + froth, 0, 1)))
+    Model().box((-16, 0, 8), (32, 16, 8), 'whale_wave', rot=(-22, 0, 0, (8, 0, 8)), light=15, shade=False, faces=('north', 'south')).save('whale_wave')
+
+    # Gerbe : une colonne d'eau qui s'évase, en deux plans croisés.
+    x, y = grid(128, 256)
+    h = 1 - y
+    d = np.abs(x - .5) * 2
+    width = .30 + .62 * h ** 1.6
+    streak = noise(277, 128, 128, (18, 3), 3)
+    streak = np.repeat(streak, 2, axis=0)[:256]
+    fall = np.clip((width - d) * 7, 0, 1) * np.clip((1 - h) * 2.6, 0, 1) * np.clip(h * 14 + .3, 0, 1)
+    k = np.clip((d / width) ** 3 * .8 + streak * .6 + .3 * h, 0, 1)
+    fx_texture('whale_jet', image(ramp(k, 0x1F5F88, 0x4FB7D9, 0xBDEBFA, 0xFFFFFF), fall * np.clip(.35 + .75 * streak + .3 * (d / width) ** 2, 0, 1)))
+    m = Model()
+    for q in (0, 90):
+        m.box((-8, -16, 8), (24, 32, 8), 'whale_jet', rot=(0, q - 45, 0, (8, 8, 8)), light=15, shade=False, faces=('north', 'south'))
+    m.save('whale_jet')
+
+    def beast(d, cx, cy, u, col, w=0):
+        """Baleine de profil qui jaillit vers la droite ; {@code u} : demi-longueur."""
+        def P(pts):
+            q = -.62
+            return [(cx + u * (a * math.cos(q) - b * math.sin(q)), cy + u * (a * math.sin(q) + b * math.cos(q))) for a, b in pts]
+        back = curve((1., -.02), (.62, -.36), (.0, -.30), n=24) + curve((.0, -.30), (-.50, -.22), (-.86, .02), n=24)
+        under = curve((-.86, .08), (-.45, .22), (.05, .30), n=24) + curve((.05, .30), (.70, .36), (1., -.02), n=24)
+        tail = curve((-.84, .02), (-1.02, -.10), (-1.12, -.36), n=12) + curve((-1.12, -.36), (-.98, -.18), (-.98, .06), n=8) + curve((-.98, .06), (-1.10, .16), (-1.30, .16), n=8) + curve((-1.30, .16), (-1.05, .26), (-.84, .08), n=12)
+        fin = curve((.34, .16), (.20, .55), (-.22, .74), n=16) + curve((-.22, .74), (-.06, .42), (.06, .18), n=16)
+        belly = curve((-.40, .15), (.10, .22), (.94, .04), n=24) + under[::-1][:36]
+        if w:
+            for part in (back + under, tail, fin):
+                pts = P(part)
+                d.line(pts + pts[:1], fill=col, width=w, joint='curve')
+        else:
+            d.polygon(P(tail), fill=fill(0x3E8FBC))
+            d.polygon(P(back + under), fill=fill(0x2A628F))
+            d.polygon(P(belly), fill=fill(0xD8F2FF))
+            for i in range(3):
+                d.line(P(curve((-.05 + .12 * i, .21 + .02 * i), (.4, .20 + .035 * i), (.84, .08 + .02 * i), n=12)), fill=fill(0x6FB3D6), width=max(1, int(u * .022)))
+            d.polygon(P(fin), fill=fill(0x7FD2EA))
+            for a, b, s in ((.30, -.16, .035), (.02, -.14, .028), (-.28, -.08, .03), (-.55, .0, .022), (.14, .0, .02)):
+                (q, t), = P([(a, b)])
+                d.ellipse((q - u * s, t - u * s, q + u * s, t + u * s), fill=fill(0xFFFFFF))
+            (q, t), = P([(.62, -.02)])
+            d.ellipse((q - u * .045, t - u * .045, q + u * .045, t + u * .045), fill=fill(0x081522))
+
+    def core_(d, c, r, w, polar):
+        beast(d, c + r * .05, c - r * .02, r * .66, 255, w)
+        for i, l in enumerate((.60, .42)):
+            y0 = c + r * (.58 + .14 * i)
+            pts = [(c - r * l + 2 * r * l * t, y0 + r * .035 * math.sin(t * math.tau * 3)) for t in np.linspace(0, 1, 40)]
+            d.line(pts, fill=230, width=w, joint='curve')
+    circle_textures('sky_whale', WHALE, 7, 3, core_, 27, runes=21, ticks=48)
+
+    def art(img, n, cx=.52, cy=.46, u=.36, full=True):
+        d = ImageDraw.Draw(img)
+        if full:
+            for i, (l, y0) in enumerate(((.40, .80), (.30, .88))):                               # l'eau d'où elle sort
+                pts = [(n * (.5 - l + 2 * l * t), n * (y0 + .014 * math.sin(t * math.tau * 3 + i))) for t in np.linspace(0, 1, 50)]
+                d.line(pts, fill=fill(0x7FD2EA if i == 0 else 0x3E8FBC), width=int(n * .022), joint='curve')
+            for a, b, s in ((.18, .20, .016), (.30, .12, .010), (.86, .66, .012), (.13, .46, .010), (.80, .12, .014)):
+                d.polygon([(n * a, n * (b - 2.6 * s)), (n * (a + .6 * s), n * (b - .6 * s)), (n * (a + 2.6 * s), n * b), (n * (a + .6 * s), n * (b + .6 * s)), (n * a, n * (b + 2.6 * s)),
+                    (n * (a - .6 * s), n * (b + .6 * s)), (n * (a - 2.6 * s), n * b), (n * (a - .6 * s), n * (b - .6 * s))], fill=fill(0xFFFFFF))
+        beast(d, n * cx, n * cy, n * u, None)
+        if full:
+            for i in range(9):                                                                   # gouttes projetées
+                b = math.pi * (1.05 + .11 * i)
+                q, t = n * (.34 + .26 * math.cos(b)), n * (.80 + .20 * math.sin(b) * (1 + .3 * (i % 2)))
+                d.ellipse((q - n * .012, t - n * .012, q + n * .012, t + n * .012), fill=fill(0xD8F2FF))
+    icon('sky_whale', WHALE, art)
+    staff('sky_whale', 'tidal_bore', lambda img, k: art(img, 64 * k, .68, .33, .24, False))
+
 if __name__ == '__main__':
-    every = dict(cohort=cohort, dawn=dawn)
+    every = dict(cohort=cohort, dawn=dawn, whale=whale)
     for name in sys.argv[1:] or every:
         every[name]()

@@ -368,4 +368,192 @@ public class UltimatesGameTests {
 			return k == 160;
 		});
 	}
+
+	// ------------------------------------------------------------------ Baleine céleste
+
+	private static Summon whale(Stage s) {
+		return summons(s).stream().findFirst().orElse(null);
+	}
+
+	/** Un sol épais sous la cible : la cuvette ne la fait pas tomber dans le vide. */
+	private static void thick(Stage s, int z) {
+		for (int x = -9; x <= 9; x++) {
+			for (int dz = -9; dz <= 9; dz++) {
+				for (int y = -6; y <= -2; y++) {
+					s.block(x, y, z + dz, net.minecraft.world.level.block.Blocks.STONE);
+				}
+			}
+		}
+	}
+
+	private static int holes(Stage s, int z) {
+		int n = 0;
+		for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(s.o.offset(-9, -6, z - 9), s.o.offset(9, -1, z + 9))) {
+			n += s.level.getBlockState(p).isAir() ? 1 : 0;
+		}
+		return n;
+	}
+
+	/** Le lanceur et un allié sont portés jusqu'au plongeon d'office (t260) ; 180 au centre, rien à 25 blocs ; chute lente ; tout est propre à t360. */
+	@GameTest(maxTicks = 2600, environment = "arcanum:ultimes_10")
+	public void whaleCarries(GameTestHelper helper) {
+		Stage s = new Stage(helper, 34);
+		ServerPlayer[] ally = { null };
+		Zombie[] z = { null, null };
+		int[] most = { 0, 0 };
+		thick(s, 8);
+		s.run(t -> {
+			int k = t - 5;
+			if (k == 0) {
+				mortal(s.caster);
+				ally[0] = foe(s, 2.5, -1.5);
+				z[0] = s.dummy(0.5, 0, 8.5);
+				z[1] = s.dummy(0.5, 0, 33.5);
+				particles(s.caster);
+				timer();
+				s.press(Spells.SKY_WHALE);
+			}
+			if (k >= 0 && k <= 262) {
+				aim(s.caster, z[0].position().add(0, 0.1, 0));
+			}
+			if (k >= 1 && k <= 350) {
+				most[0] = Math.max(most[0], particles(s.caster));
+			}
+			if (k == 58) {
+				helper.assertTrue(whale(s) == null && ally[0].getVehicle() == null, "Pas de baleine pendant l'appel");
+			}
+			if (k >= 68 && k <= 261) {
+				Summon w = whale(s);
+				helper.assertTrue(w != null && ally[0].getVehicle() == w && s.caster.getVehicle() == w, "Tick " + k + " : tout le monde est sur son dos");
+				most[1] += k >= 100 && k < 260 ? 1 : 0;
+				if (k >= 104) {
+					near(helper, ally[0].getY() - s.o.getY(), 22.8, 1.5, "Hauteur de l'allié au tick " + k);
+				}
+			}
+			if (k == 120) { // au passage : elle est bien au-dessus d'un ennemi à portée de pluie
+				helper.assertFalse(SpellCaster.background(s.caster).isEmpty() && SpellCaster.active(s.caster) == null, "Le sort dure");
+			}
+			if (k == 240) {
+				helper.assertTrue(Combat.has(z[0], com.tsukanix.arcanum.combat.Mark.WET), "L'ennemi sous la pluie est mouillé");
+				near(helper, lost(z[0]), 0, 0, "La pluie ne blesse pas");
+			}
+			if (k == 275) {
+				helper.assertTrue(ally[0].getVehicle() == null && ally[0].hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "Lâché en chute lente");
+			}
+			if (k == 288) {
+				near(helper, lost(z[0]), 0, 0, "Pas encore d'impact");
+			}
+			if (k == 293) {
+				near(helper, lost(z[0]), 150, 0.5, "Plongeon");
+			}
+			if (k == 318) {
+				int dug = holes(s, 8);
+				Arcanum.LOGGER.info("[ultimes] baleine : {} points, portée {} ticks, {} blocs creusés, {} particules au plus, pire tick {} ms, moyen {} ms", lost(z[0]), most[1], dug, most[0], TICK[1] / 1e6, TICK[2] / 1e6 / Math.max(1, TICK[3]));
+				near(helper, lost(z[0]), 180, 0.5, "Plongeon et vague");
+				near(helper, lost(z[1]), 0, 0, "Rien à 25 blocs");
+				near(helper, ally[0].getHealth(), 100, 0, "L'allié n'a rien");
+				helper.assertTrue(most[1] == 160, "Porté 160 ticks : " + most[1]);
+				helper.assertTrue(dug > 100 && dug <= 900, "Cuvette : " + dug);
+			}
+			if (k == 356) {
+				helper.assertTrue(most[0] <= 280, "Particules par tick : " + most[0]);
+				helper.assertTrue(Fx.entityCount(s.caster.getUUID()) == 0 && summons(s).isEmpty() && !SpellCaster.isActive(s.caster), "Tout doit être propre");
+				GameTestSupport.remove(helper, ally[0]);
+			}
+			return k == 356;
+		});
+	}
+
+	/** Clic dès t140 : impact à t170. Blessée de 80 avant : le plongeon et la vague perdent la moitié. On saute la vague. */
+	@GameTest(maxTicks = 2400, environment = "arcanum:ultimes_11")
+	public void whaleDivesEarly(GameTestHelper helper) {
+		Stage s = new Stage(helper, 34);
+		Zombie[] z = { null, null };
+		thick(s, 8);
+		s.run(t -> {
+			int k = t - 5;
+			if (k == 0) {
+				z[0] = s.dummy(0.5, 0, 8.5);
+				z[1] = s.dummy(0.5, 0, 26);
+				s.press(Spells.SKY_WHALE);
+			}
+			if (k >= 0 && k <= 142) {
+				aim(s.caster, z[0].position().add(0, 0.1, 0));
+			}
+			if (k == 110) {
+				Summon w = whale(s);
+				w.hurtServer(s.level, s.level.damageSources().indirectMagic(s.caster, s.caster), 200);
+				near(helper, w.getHealth(), 1000, 0, "Son lanceur ne la blesse pas");
+				w.hurtServer(s.level, s.level.damageSources().mobAttack(z[0]), 80);
+				near(helper, w.getHealth(), 920, 0.1, "Un ennemi la blesse");
+				SpellCaster.secondary(s.caster);
+			}
+			if (k == 140) {
+				SpellCaster.secondary(s.caster);
+			}
+			if (k == 168) {
+				near(helper, lost(z[0]), 0, 0, "Trop tôt");
+			}
+			if (k >= 176 && k <= 200) {
+				s.put(z[1], 0.5, 1.6, 26); // il saute
+			}
+			if (k == 173) {
+				near(helper, lost(z[0]), 75, 0.5, "Plongeon affaibli");
+			}
+			if (k == 200) {
+				near(helper, lost(z[0]), 90, 0.5, "Plongeon et vague affaiblis");
+				near(helper, lost(z[1]), 0, 0, "La vague se saute");
+			}
+			return k == 240;
+		});
+	}
+
+	/** Coupée pendant l'appel : la moitié de la mana revient. Sous un toit : refusée, tout revient. Coupée en vol : elle disparaît, chute lente. */
+	@GameTest(maxTicks = 2400, environment = "arcanum:ultimes_12")
+	public void whaleInterrupted(GameTestHelper helper) {
+		Stage s = new Stage(helper, 30);
+		s.run(t -> {
+			int k = t - 5;
+			if (k == 0) {
+				Mana.setInfinite(s.caster, false);
+				Mana.set(s.caster, 100);
+				s.press(Spells.SKY_WHALE);
+			}
+			if (k == 1) {
+				near(helper, Mana.get(s.caster).current(), 10, 1, "Payée à l'appui");
+			}
+			if (k == 30) {
+				float before = Mana.get(s.caster).current();
+				helper.assertTrue(Combat.interrupt(s.caster), "On doit pouvoir couper l'appel");
+				near(helper, Mana.get(s.caster).current() - before, 45, 0.5, "La moitié revient");
+			}
+			if (k == 92) {
+				helper.assertFalse(SpellCaster.isActive(s.caster), "Le sort continue");
+				helper.assertTrue(SpellMusic.SpellScore.heardBy(s.caster) == null, "La musique continue");
+				s.block(0, 9, 0, net.minecraft.world.level.block.Blocks.STONE);
+				Mana.set(s.caster, 100);
+				s.press(Spells.SKY_WHALE);
+			}
+			if (k == 94) {
+				helper.assertFalse(SpellCaster.isActive(s.caster), "Sous un toit : refusée");
+				near(helper, Mana.get(s.caster).current(), 100, 0.5, "Tout revient");
+				s.block(0, 9, 0, net.minecraft.world.level.block.Blocks.AIR);
+				Mana.setInfinite(s.caster, true);
+				s.press(Spells.SKY_WHALE);
+			}
+			if (k == 94 + 130) {
+				helper.assertTrue(s.caster.getVehicle() == whale(s) && whale(s) != null, "En vol");
+				SpellCaster.active(s.caster).end();
+			}
+			if (k == 94 + 132) {
+				helper.assertTrue(s.caster.getVehicle() == null && s.caster.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "Lâché en chute lente");
+				helper.assertTrue(summons(s).isEmpty() && !SpellCaster.isActive(s.caster), "Elle disparaît avec le sort");
+				helper.assertTrue(SpellMusic.SpellScore.heardBy(s.caster) == null, "La musique continue");
+			}
+			if (k == 94 + 160) {
+				helper.assertTrue(Fx.entityCount(s.caster.getUUID()) == 0, "Il reste des effets");
+			}
+			return k == 94 + 160;
+		});
+	}
 }

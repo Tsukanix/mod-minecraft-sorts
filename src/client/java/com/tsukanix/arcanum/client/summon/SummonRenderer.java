@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
 /** Dessine les créatures des sorts : modèle, parties qui brillent, et bannières à la couleur de l'équipe. */
-public final class SummonRenderer extends LivingEntityRenderer<Summon, SummonRenderState, SummonModel> {
+public class SummonRenderer extends LivingEntityRenderer<Summon, SummonRenderState, SummonModel> {
 	private SummonRenderer(EntityRendererProvider.Context context, SummonModel model, float shadow) {
 		super(context, model, shadow);
 		addLayer(new RenderLayer<>(this) {
@@ -35,6 +35,34 @@ public final class SummonRenderer extends LivingEntityRenderer<Summon, SummonRen
 	public static void init() {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Summon.SOLDIER,
 			c -> new SummonRenderer(c, SummonModel.load("stone_soldier", true, RenderTypes::entityCutout), 0.6F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Summon.WHALE, c -> new SummonRenderer(c, SummonModel.load("sky_whale", false, RenderTypes::entityTranslucent), 0) {
+			@Override
+			public void extractRenderState(Summon e, SummonRenderState s, float partial) {
+				super.extractRenderState(e, s, partial);
+				s.bodyRot = e.getYRot(partial);
+				s.roll = net.minecraft.util.Mth.lerp(partial, e.rollO, e.roll);
+				s.lightCoords = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT; // une créature du ciel de nuit : on la voit toujours
+			}
+
+			@Override
+			protected void setupRotations(SummonRenderState s, PoseStack pose, float bodyRot, float scale) {
+				super.setupRotations(s, pose, bodyRot, scale);
+				pose.translate(0, Summon.WHALE_HEART, 0);
+				pose.rotateDegrees(com.mojang.math.Axis.XP, -s.pitch);
+				pose.rotateDegrees(com.mojang.math.Axis.ZP, s.roll * 16);
+				pose.translate(0, -Summon.WHALE_HEART, 0);
+			}
+
+			@Override
+			protected void scale(SummonRenderState s, PoseStack pose) {
+				pose.scale(Summon.WHALE_SCALE, Summon.WHALE_SCALE, Summon.WHALE_SCALE);
+			}
+
+			@Override
+			protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(Summon e, float partial) {
+				return super.getBoundingBoxForCulling(e, partial).inflate(9);
+			}
+		});
 	}
 
 	@Override

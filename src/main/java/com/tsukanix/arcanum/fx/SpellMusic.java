@@ -161,6 +161,11 @@ public final class SpellMusic {
 	public static final Holder<SoundEvent> DAWN_THEME = register("music.first_dawn.theme");
 	public static final Holder<SoundEvent> DAWN_END = register("music.first_dawn.end");
 
+	/** Baleine céleste (tools/audio/baleine_celeste.py) : montée (100 ticks), nage (160 ticks), plongeon (choc à 30 ticks). */
+	public static final Holder<SoundEvent> WHALE_RISE = register("music.sky_whale.rise");
+	public static final Holder<SoundEvent> WHALE_SWIM = register("music.sky_whale.swim");
+	public static final Holder<SoundEvent> WHALE_PLUNGE = register("music.sky_whale.plunge");
+
 	/**
 	 * Musique d'un sort en trois parties, réutilisable : début, boucle (facultative), fin (facultative). Une instance par
 	 * lancer, gardée dans l'état du sort :

@@ -104,6 +104,7 @@ public final class Spells {
 	// Ultimes des raids (docs/FICHES-SORTS.md, n° 27, 28 et 30)
 	public static final Spell STONE_COHORT = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.StoneCohortSpell());
 	public static final Spell FIRST_DAWN = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.FirstDawnSpell());
+	public static final Spell SKY_WHALE = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.SkyWhaleSpell());
 
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());

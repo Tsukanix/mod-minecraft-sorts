@@ -48,6 +48,17 @@ public class Summon extends LivingEntity {
 
 	/** Côté client : tick où le geste a commencé. */
 	public int poseStart;
+	/** Côté client : inclinaison dans le virage, de -1 à 1 (baleine). */
+	public float roll;
+	public float rollO;
+
+	/** Baleine : agrandissement du modèle, hauteur de son axe et de son dos au-dessus de ses « pieds », en blocs. */
+	public static final float WHALE_SCALE = 2.6F;
+	public static final float WHALE_HEART = 10 * WHALE_SCALE / 16;
+	private static final float WHALE_BACK = 9 * WHALE_SCALE / 16;
+	public static final int SEATS = 8;
+	/** Places sur le dos, de la nuque à la queue : vers l'avant, puis vers la droite. Le lanceur est devant. */
+	private static final double[][] BACK = { { 2.9, 0 }, { 1.5, 0.75 }, { 1.5, -0.75 }, { 0.2, 0.75 }, { 0.2, -0.75 }, { -1.1, 0.75 }, { -1.1, -0.75 }, { -2.6, 0 } };
 
 	private @Nullable SpellContext spell;
 	private boolean over;
@@ -176,6 +187,39 @@ public class Summon extends LivingEntity {
 		return Math.hypot(getX() - before.x, getZ() - before.z);
 	}
 
+	// ------------------------------------------------------------------ la baleine porte des joueurs
+
+	@Override
+	protected boolean canAddPassenger(Entity passenger) {
+		return getType() == WHALE && getPassengers().size() < SEATS;
+	}
+
+	@Override
+	protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
+		return seat(Math.max(0, getPassengers().indexOf(passenger)));
+	}
+
+	/** Place {@code i}, depuis la position de la baleine : elle suit son cap et son tangage. */
+	public Vec3 seat(int i) {
+		double[] at = BACK[Math.min(i, SEATS - 1)];
+		double p = Math.toRadians(getXRot());
+		Vec3 f = Vec3.directionFromRotation(0, getYRot());
+		double along = at[0] * Math.cos(p) + WHALE_BACK * Math.sin(p);
+		double up = WHALE_HEART + WHALE_BACK * Math.cos(p) - at[0] * Math.sin(p) + 0.35;
+		return new Vec3(f.x * along - f.z * at[1], up, f.z * along + f.x * at[1]);
+	}
+
+	/** On la quitte là où l'on est, pas au milieu de son dos. */
+	@Override
+	public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+		return passenger.position();
+	}
+
+	@Override
+	public boolean showVehicleHealth() {
+		return false;
+	}
+
 	/** Placée en l'air par son sort. */
 	public void carry(Vec3 at) {
 		tended = tickCount;
@@ -195,6 +239,10 @@ public class Summon extends LivingEntity {
 			return;
 		}
 		super.tick();
+		if (level().isClientSide() && getType() == WHALE) {
+			rollO = roll;
+			roll += (Math.clamp(net.minecraft.util.Mth.wrapDegrees(getYRot() - yRotO) / 2.5F, -1F, 1F) - roll) * 0.12F;
+		}
 	}
 
 	// ------------------------------------------------------------------ elle n'est pas une créature ordinaire

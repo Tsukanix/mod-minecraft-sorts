@@ -65,6 +65,7 @@ public final class ArenaDamage {
 		Map.entry("cosmic_goal", new Rule(90, 132)), // le but, puis 8 ondes
 		Map.entry("tempest_organ", new Rule(78, 81)), // 9 notes
 		Map.entry("stone_cohort", new Rule(75, 64)), // 8 soldats au plus par victime
+		Map.entry("sky_whale", new Rule(82, 72)), // le plongeon, puis la vague
 		Map.entry("spectral_colossus", new Rule(75, 60)));
 
 	/** Aucun lancement n'enlève plus, même avec le Pas lunaire. */

@@ -353,5 +353,29 @@
   "first_dawn.bell": {
     "subtitle": "subtitles.arcanum.first_dawn.bell",
     "sounds": ["arcanum:first_dawn/bell"]
+  },
+  "music.sky_whale.rise": {
+    "subtitle": "subtitles.arcanum.music.sky_whale",
+    "sounds": [{ "name": "arcanum:music/sky_whale_rise", "stream": true }]
+  },
+  "music.sky_whale.swim": {
+    "subtitle": "subtitles.arcanum.music.sky_whale",
+    "sounds": [{ "name": "arcanum:music/sky_whale_swim", "stream": true }]
+  },
+  "music.sky_whale.plunge": {
+    "subtitle": "subtitles.arcanum.music.sky_whale",
+    "sounds": [{ "name": "arcanum:music/sky_whale_plunge", "stream": true }]
+  },
+  "sky_whale.song": {
+    "subtitle": "subtitles.arcanum.sky_whale.song",
+    "sounds": ["arcanum:sky_whale/song"]
+  },
+  "sky_whale.breach": {
+    "subtitle": "subtitles.arcanum.sky_whale.breach",
+    "sounds": ["arcanum:sky_whale/breach"]
+  },
+  "sky_whale.impact": {
+    "subtitle": "subtitles.arcanum.sky_whale.impact",
+    "sounds": ["arcanum:sky_whale/impact"]
   }
 }

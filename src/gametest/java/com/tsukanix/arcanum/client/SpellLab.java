@@ -54,9 +54,9 @@ final class SpellLab {
 	/** Le lanceur, et sa cible 10 blocs devant. */
 	private static final double CASTER_Z = 36.5;
 	/** Sorts de courte portée : le lanceur est plus près. */
-	private static final java.util.Map<String, Double> CLOSE = java.util.Map.of("water_lash", 5.0, "steel_fan", 6.0, "mirror_palm", 7.0, "life_thread", 9.0, "stone_cohort", 24.0, "first_dawn", 14.0);
+	private static final java.util.Map<String, Double> CLOSE = java.util.Map.of("water_lash", 5.0, "steel_fan", 6.0, "mirror_palm", 7.0, "life_thread", 9.0, "stone_cohort", 24.0, "first_dawn", 14.0, "sky_whale", 12.0);
 	/** Sorts brefs : leurs propres instants. */
-	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("stone_cohort", new int[] {12, 24, 44, 70}, "first_dawn", new int[] {10, 30, 60, 120}, "water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {1, 3, 5, 12},
+	private static final java.util.Map<String, int[]> MOMENTS = java.util.Map.of("stone_cohort", new int[] {12, 24, 44, 70}, "first_dawn", new int[] {10, 30, 60, 120}, "sky_whale", new int[] {2, 8, 18, 36, 74}, "water_lash", new int[] {4, 6, 9, 11}, "steel_fan", new int[] {1, 3, 5, 12},
 		"wind_crescent", new int[] {4, 11, 21, 30}, "snare_rune", new int[] {10, 21, 25, 29, 42},
 		"afterimage", new int[] {2, 4, 6, 12, 18}, "mirror_palm", new int[] {2, 4, 5, 6, 8, 14}, "frost_mines", new int[] {5, 11, 18, 24, 27, 29, 40});
 	private static final double TARGET_Z = 26.5;
@@ -528,7 +528,7 @@ final class SpellLab {
 	}
 
 	private static int hold(Spell spell) {
-		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : 40;
+		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : spell.id().getPath().equals("sky_whale") ? 66 : 40;
 	}
 
 	// ------------------------------------------------------------------ les sorts
@@ -633,9 +633,9 @@ final class SpellLab {
 		if (own) {
 			command("execute in " + ROOM + " run tp " + server(s -> player(s).getScoreboardName()) + " " + X + " 64 " + from + " " + aim[0] + " " + aim[1]);
 		} else if (view.equals("cible")) {
-			look(X + 2.2, TARGET_Z - 2.5, 64.2, X, from, 65.2);
+			look(X + 2.2, TARGET_Z - 2.5, 64.2, X, from, id.equals("sky_whale") ? 72 : 65.2);
 		} else {
-			look(X + 27, 26, 75, X, 29, 66); // à l'intérieur de la colonnade
+			look(X + 27, 26, 75, X, 29, id.equals("sky_whale") ? 76 : 66); // à l'intérieur de la colonnade
 		}
 		Thread.sleep(700);
 		BlastLab.TICKS.clear();
@@ -684,6 +684,16 @@ final class SpellLab {
 				return null;
 			});
 			for (int at : new int[] {4, 6, 5}) {
+				ticks(at);
+				capture(name + n++, particles);
+			}
+		}
+		if (id.equals("sky_whale")) {
+			server(s -> {
+				SpellCaster.secondary(own ? player(s) : mage); // le plongeon
+				return null;
+			});
+			for (int at : new int[] {8, 8, 8, 5, 3, 4, 6, 4, 6, 14}) {
 				ticks(at);
 				capture(name + n++, particles);
 			}

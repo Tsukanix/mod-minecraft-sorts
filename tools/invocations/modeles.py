@@ -143,7 +143,116 @@ def stone_soldier():
     save(m, team=(flag, *m.boxes[-2:]))
 
 
+# ================================================================ Baleine céleste
+def sky_whale():
+    """Baleine de nuit : corps fuselé en cinq tronçons, ventre d'étoiles sillonné, longues nageoires d'eau à deux articulations."""
+    m = Model("sky_whale", rig="whale", seed=27, size=256)
+    r = m.random
+    night, deep, belly = Material("#1b3d63", "skin", 0.10, 0.10), Material("#14304f", "skin", 0.10, 0.10), Material("#5f9fc4", "skin", 0.08, 0.05)
+    water = Material("#4fb7d9", "skin", 0.10, 0.0)
+    star, pale, line = rgb("#ffffff"), rgb("#d8f2ff"), rgb("#7fd0ea")
+
+    def lit(face, c):
+        """On la voit surtout d'en dessous : l'atelier assombrit cette face, on compense."""
+        return tuple(min(255, int(v * 1.5)) for v in c) if face == "bottom" else c
+
+    def sky(density, stripe=None):
+        """Dos : étoiles semées, plus denses vers le bas des flancs, qui s'éclaircissent ; {@code stripe} : une constellation (points, traits)."""
+        def paint(face, x, y, w, h):
+            low = y / max(1, h - 1) if face not in ("top", "bottom") else (0 if face == "top" else 1)
+            if stripe and face in ("left", "right"):
+                u = x / (w - 1) if face == "left" else 1 - x / (w - 1)
+                v = y / (h - 1)
+                for (ax, ay), (bx, by) in zip(stripe, stripe[1:]):
+                    if abs(u - ax) * w < 1.2 and abs(v - ay) * h < 1.2:
+                        return star, True
+                    if ax < u < bx and abs(v - ay - (by - ay) * (u - ax) / (bx - ax)) * h < 0.6:
+                        return line, True
+            if r.random() < density * (0.4 + low):
+                return (star if r.random() < 0.5 else line), True
+            base = mix(rgb("#14304f"), rgb("#2f6f98"), max(0, low - 0.35) * 0.9)
+            return mix(base, rgb("#0d2038"), 0.35 * (r.random() < 0.12))
+        return paint
+
+    def grooves(face, x, y, w, h):
+        """Ventre : sillons en long, et la Voie lactée au milieu."""
+        across = x if face in ("top", "bottom", "front", "back") else y
+        if across % 4 == 3:
+            return lit(face, rgb("#2b6289"))
+        mid = abs(x / (w - 1) - 0.5) if face == "bottom" else 0.5
+        if r.random() < 0.05 + 0.20 * max(0, 0.32 - mid):
+            return star, True
+        return lit(face, mix(rgb("#a9d8ee"), rgb("#4d94bd"), 0.2 + 0.7 * mid + 0.1 * r.random()))
+
+    def fin(tip, veins=3):
+        """Eau : plus claire au bord de fuite, nervures lumineuses ; {@code tip} : côté du bout (-1 : x = 0)."""
+        def paint(face, x, y, w, h):
+            if face not in ("top", "bottom"):
+                return pale, True
+            u = x / (w - 1) if tip > 0 else 1 - x / (w - 1)
+            v = y / (h - 1)
+            for k in range(1, veins + 1):
+                if abs(v - (k / (veins + 1)) * (0.7 + 0.3 * u)) * h < 0.7 and r.random() < 0.92 - 0.35 * u:
+                    return pale, True
+            if min(y, h - 1 - y) == 0 or u > 0.985:
+                return pale, True
+            return lit(face, mix(rgb("#2f86ad"), rgb("#7fd2ea"), 0.15 + 0.6 * u + 0.12 * r.random()))
+        return paint
+
+    m.bone("root", "", (0, 14, 0))
+    m.bone("body", "root")
+    m.box("body", (-10, -7, -14), (20, 13, 26), night, 0, sky(0.012, [(.06, .30), (.22, .18), (.38, .34), (.55, .22), (.74, .36), (.93, .24)]))
+    m.box("body", (-8, -9, -12), (16, 2, 22), deep, 0, sky(0.02))
+    m.box("body", (-9, 6, -14), (18, 3, 24), belly, 0, grooves)
+    m.box("body", (-1, -12, 4), (2, 3, 7), deep, 0, sky(0.02))                       # petite dorsale
+    m.bone("head", "body", (0, 0, -14))
+    m.box("head", (-9, -6, -13), (18, 9, 13), night, 0, sky(0.012, [(.05, .5), (.35, .25), (.7, .4), (.95, .3)]))
+    m.box("head", (-7, -8, -11), (14, 2, 11), deep, 0, sky(0.02))
+    m.box("head", (-7, -5, -22), (14, 7, 9), night, 0, sky(0.012))
+    m.box("head", (-5, -4, -27), (10, 5, 5), deep, 0, sky(0.02))
+    m.box("head", (-2, -9, -9), (4, 1, 4), deep)                                      # évents
+    for side in (-1, 1):
+        def eye(face, x, y, w, h):
+            d = max(abs(x - (w - 1) / 2), abs(y - (h - 1) / 2))
+            return (star, True) if d < 1.1 else (rgb("#081522") if d < 2.2 else (line, True))
+        m.box("head", (8 if side > 0 else -10, 0, -9), (2, 3, 3), deep, 0, eye)
+        for k in range(3):                                                             # callosités, comme des îles
+            m.box("head", (side * (3 + k) - 1, -7 + (k == 2), -15 - 3 * k), (2, 2, 2), belly, -0.3 + 0.1 * k)
+    m.bone("jaw", "head", (0, 3, 0))
+    m.box("jaw", (-8, 0, -13), (16, 5, 13), belly, 0, grooves)
+    m.box("jaw", (-6, 0, -21), (12, 4, 8), belly, 0, grooves)
+    m.box("jaw", (-4, 0, -26), (8, 3, 5), belly, 0, grooves)
+    m.bone("tail1", "body", (0, -1, 11))
+    m.box("tail1", (-8, -6, 0), (16, 11, 14), night, 0, sky(0.014, [(.05, .3), (.4, .45), (.75, .3), (.95, .42)]))
+    m.box("tail1", (-7, 5, 0), (14, 2, 13), belly, 0, grooves)
+    m.bone("tail2", "tail1", (0, -1, 13))
+    m.box("tail2", (-5, -4, 0), (10, 8, 14), night, 0, sky(0.016))
+    m.box("tail2", (-4, 4, 0), (8, 1, 12), belly, 0, grooves)
+    m.bone("tail3", "tail2", (0, 0, 13))
+    m.box("tail3", (-3, -2, 0), (6, 5, 11), deep, 0, sky(0.02))
+    m.bone("fluke", "tail3", (0, 0, 9))
+    clear = []
+    for side, s in (("r", -1), ("l", 1)):
+        def at(x0, w):
+            return x0 if s > 0 else -x0 - w
+        def plate(bone, x0, z0, w, d, alpha, veins=3):
+            m.box(bone, (at(x0, w), 0, z0), (w, 1, d), water, -0.2, fin(s, veins))
+            clear.append((m.boxes[-1], alpha))
+        a = m.bone("fluke_" + side, "fluke", (s, 0, 0), (0, -s * 18, 0))
+        plate(a, 0, -1, 12, 11, 0.80)
+        plate(a, 12, 2, 8, 9, 0.68, 2)
+        plate(a, 20, 5, 5, 6, 0.55, 1)
+        f = m.bone("fin_" + side, "body", (s * 9, 5, -8), (0, -s * 14, 0))
+        plate(f, 0, -5, 20, 11, 0.82)
+        g = m.bone("wing_" + side, f, (s * 20, 0, 0), (0, -s * 10, 0))
+        plate(g, 0, -4, 18, 9, 0.70)
+        plate(g, 18, -2, 10, 6, 0.55, 2)
+        t = m.bone("veil_" + side, "tail1", (s * 7, 2, 6), (0, -s * 24, 0))            # petites nageoires de derrière
+        plate(t, 0, -2, 12, 6, 0.62, 2)
+    save(m, clear=clear)
+
+
 if __name__ == "__main__":
-    every = {"stone_soldier": stone_soldier}
+    every = {"stone_soldier": stone_soldier, "sky_whale": sky_whale}
     for name in sys.argv[1:] or every:
         every[name]()
