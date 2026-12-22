@@ -1,0 +1,45 @@
+"""Écrit les fichiers de dimension d'une carte à partir de ceux du Colisée : dimension, type, horloge, jour et lune.
+
+    python tools/maps/dimensions.py training
+    python tools/maps/dimensions.py volcano sky=#2a0e0a fog=#3a1208 cloud=#00000000 light=#30140c
+
+Chaque carte a sa propre horloge : voler le soleil dans l'une ne change pas l'heure des autres.
+À lancer depuis la racine du dépôt.
+"""
+import json
+import pathlib
+import sys
+
+DATA = pathlib.Path("src/main/resources/data/arcanum")
+COLORS = {"sky": "minecraft:visual/sky_color", "fog": "minecraft:visual/fog_color", "cloud": "minecraft:visual/cloud_color",
+          "light": "minecraft:visual/ambient_light_color"}
+
+
+def read(folder):
+    return json.loads((DATA / folder).read_text(encoding="utf-8"))
+
+
+def write(folder, value):
+    (DATA / folder).write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def main(name, options):
+    if name == "colosseum":
+        sys.exit("Le Colisée est le modèle : il ne se réécrit pas.")
+    key = "arcanum:" + name
+    write(f"dimension/{name}.json", {"type": key, "generator": {"type": "arcanum:colosseum", "biome": "minecraft:the_void", "map": name}})
+    kind = read("dimension_type/colosseum.json")
+    kind["default_clock"] = key
+    kind["timelines"] = [key + "_day", key + "_moon"]
+    for option in options:
+        what, value = option.split("=")
+        kind["attributes"][COLORS[what]] = value
+    write(f"dimension_type/{name}.json", kind)
+    write(f"world_clock/{name}.json", {})
+    for part in ("day", "moon"):
+        line = read(f"timeline/colosseum_{part}.json")
+        line["clock"] = key
+        write(f"timeline/{name}_{part}.json", line)
+
+
+main(sys.argv[1], sys.argv[2:])

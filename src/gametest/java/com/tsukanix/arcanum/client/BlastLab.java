@@ -63,6 +63,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code calm:forest} : la même mesure, sans lancer le sort (ce qui arrive tout seul dans ce monde) ;</li>
  * <li>{@code goal:lieu} : le But cosmique, du bâton à la fin du concert (captures et durée des ticks) ;</li>
  * <li>{@code wave:lieu:vue:heure} : le vrai sort, captures de l'onde (vue : sol ou ciel ; heure : jour ou nuit).</li>
+ * <li>{@code room} : la salle d'entraînement et le combat (coups, réaction, zone de danger, parade, esquive) ;</li>
+ * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
  * ARCANUM_LAB_OUT : dossier des captures. ARCANUM_LAB_TIMES : instants des captures de l'onde, séparés par « ; ».
  */
@@ -77,15 +79,15 @@ public final class BlastLab implements ClientModInitializer {
 	private static long lastFrame;
 	private static long cpu;
 	/** Durée de chaque tick du serveur (ns), avec tout ce que le mod fait en fin de tick. */
-	private static final List<Long> TICKS = new ArrayList<>();
-	private static volatile boolean ticking;
+	static final List<Long> TICKS = new ArrayList<>();
+	static volatile boolean ticking;
 	private static long tickStart;
 	private static final Map<String, Integer> SPAWNED = new HashMap<>();
 	private static final Map<String, Integer> PEAK = new HashMap<>();
 	private static volatile long impactTick = -1;
 	private static long lastClock = -1;
 	private static BlockPos target;
-	private static String dimension = "minecraft:overworld";
+	static String dimension = "minecraft:overworld";
 
 	@Override
 	public void onInitializeClient() {
@@ -170,6 +172,8 @@ public final class BlastLab implements ClientModInitializer {
 				case "arena" -> arena();
 				case "match" -> match();
 				case "goal" -> goal(p[1]);
+				case "room" -> SpellLab.room();
+				case "spell" -> SpellLab.spells(p[1], p.length > 2 ? p[2] : "tout");
 				default -> throw new IllegalArgumentException(job);
 			}
 		}
@@ -339,7 +343,7 @@ public final class BlastLab implements ClientModInitializer {
 	}
 
 	/** La commande est tapée par le joueur, avec ses propres droits. */
-	private static void say(String command) {
+	static void say(String command) {
 		client(() -> {
 			MC.player.connection.sendCommand(command);
 			return null;
@@ -594,7 +598,7 @@ public final class BlastLab implements ClientModInitializer {
 	}
 
 	/** Place le joueur, les yeux près de la hauteur {@code y}, tourné vers un point. */
-	private static void look(double x, double z, double y, double tx, double tz, double ty) throws Exception {
+	static void look(double x, double z, double y, double tx, double tz, double ty) throws Exception {
 		double dx = tx - x;
 		double dz = tz - z;
 		double yaw = Math.toDegrees(Math.atan2(-dx, dz));
@@ -602,7 +606,7 @@ public final class BlastLab implements ClientModInitializer {
 		turn(x, y, z, yaw, pitch);
 	}
 
-	private static void turn(double x, double y, double z, double yaw, double pitch) throws Exception {
+	static void turn(double x, double y, double z, double yaw, double pitch) throws Exception {
 		server(s -> {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), String.format(Locale.ROOT, "execute in %s run tp %s %.2f %.2f %.2f %.2f %.2f",
 				dimension, player(s).getScoreboardName(), x, y, z, yaw, pitch));
@@ -675,7 +679,7 @@ public final class BlastLab implements ClientModInitializer {
 			: e instanceof Display ? "effets" : "autres";
 	}
 
-	private static String ticks(int from, int to) {
+	static String ticks(int from, int to) {
 		long[] t = TICKS.subList(from, to).stream().mapToLong(Long::longValue).sorted().toArray();
 		double mean = Arrays.stream(t).average().orElse(0) / 1e6;
 		return String.format(Locale.ROOT, "moyenne %.1f ms, 95 %% %.1f ms, pire %.1f ms, %d ticks sur %d au-dessus de 50 ms", mean,
@@ -701,12 +705,12 @@ public final class BlastLab implements ClientModInitializer {
 
 	// ------------------------------------------------------------------ outils
 
-	private static Path out() throws Exception {
+	static Path out() throws Exception {
 		String out = System.getenv("ARCANUM_LAB_OUT");
 		return out == null ? null : Files.createDirectories(Path.of(out));
 	}
 
-	private static void shot(String name) throws Exception {
+	static void shot(String name) throws Exception {
 		Path dir = out() == null ? Files.createDirectories(Path.of("captures")) : out();
 		CompletableFuture<Void> done = new CompletableFuture<>();
 		MC.execute(() -> Screenshot.takeScreenshot(MC.gameRenderer.mainRenderTarget(), image -> {
@@ -722,7 +726,7 @@ public final class BlastLab implements ClientModInitializer {
 	}
 
 	/** Attend que tous les tronçons visibles soient reçus et affichés. */
-	private static void settle() throws Exception {
+	static void settle() throws Exception {
 		Thread.sleep(3000);
 		int[] quiet = {0};
 		int[] chunks = {-1};
@@ -754,27 +758,27 @@ public final class BlastLab implements ClientModInitializer {
 		return top + 14;
 	}
 
-	private static ServerPlayer player(MinecraftServer s) {
+	static ServerPlayer player(MinecraftServer s) {
 		return s.getPlayerList().getPlayers().getFirst();
 	}
 
-	private static void command(String command) throws Exception {
+	static void command(String command) throws Exception {
 		server(s -> {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), command);
 			return null;
 		});
 	}
 
-	private static <T> T server(Function<MinecraftServer, T> work) {
+	static <T> T server(Function<MinecraftServer, T> work) {
 		MinecraftServer s = MC.getSingleplayerServer();
 		return s.submit(() -> work.apply(s)).join();
 	}
 
-	private static <T> T client(Supplier<T> work) {
+	static <T> T client(Supplier<T> work) {
 		return MC.submit(work::get).join();
 	}
 
-	private static void await(BooleanSupplier ready, int seconds) throws Exception {
+	static void await(BooleanSupplier ready, int seconds) throws Exception {
 		long end = System.nanoTime() + seconds * 1_000_000_000L;
 		while (!ready.getAsBoolean()) {
 			if (System.nanoTime() > end) {

@@ -83,6 +83,11 @@ public final class DangerRenderer {
 		LevelRenderEvents.END_MAIN.register(context -> render(context.renderPass()));
 	}
 
+	/** Une zone est-elle affichée en ce moment ? (laboratoire) */
+	public static boolean active() {
+		return !ZONES.isEmpty();
+	}
+
 	private static void add(DangerPayload p) {
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null) {

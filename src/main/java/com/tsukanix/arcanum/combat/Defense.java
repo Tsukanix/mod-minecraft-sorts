@@ -262,6 +262,12 @@ public final class Defense {
 		s.lastFrom = (LivingEntity) source.getEntity();
 		s.lastAttack = ctx != null ? ctx : source.getDirectEntity();
 		s.lastTier = ctx == null ? 0 : SpellTiers.of(ctx.spell());
+		if (ctx == null && s.now() - s.feedbackAt >= 3) {
+			// Coup de monstre, de boss ou à la main : pour un sort, c'est Combat.impact qui prévient.
+			s.feedbackAt = s.now();
+			Combat.send((ServerPlayer) e, new CombatHitPayload(CombatHitPayload.HIT, e.getId(), amount, amount >= e.getMaxHealth() * 0.3F ? 3 : 1, -1, 0, 0, 1,
+				CombatHitPayload.NO_SPELL, s.lastFrom.getDisplayName().getString(), true));
+		}
 	}
 
 	private static boolean faces(LivingEntity e, DamageSource source) {

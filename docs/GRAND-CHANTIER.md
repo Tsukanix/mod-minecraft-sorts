@@ -20,22 +20,22 @@
 ## Étape 1 : bases
 
 ### Mécaniques de combat (`combat/`, règles dans `docs/COMBAT.md`)
-> Codées et testées (9 tests), sauf la salle d'entraînement. Les cases restent vides tant que l'affichage, l'arrêt sur image
-> et les zones de danger n'ont pas été regardés dans le vrai jeu.
+> Regardé dans le vrai jeu avec le laboratoire (`room`) : zones de danger, coup reçu, parade et renvoi, garde, esquive,
+> réaction, compteur, journal. Restent sans coche : ce qui n'a pas été vu en jeu, ou demande deux vrais joueurs.
 - [ ] Chiffres séparés : monde, PVP, Raid
 - [ ] Impacts : son, réaction, recul, arrêt sur image, repère de coup
-- [ ] Éléments et réactions entre sorts
-- [ ] Compteur de combo et baisse des dégâts
-- [ ] Parade, garde qui se brise, esquive avec invulnérabilité
+- [x] Éléments et réactions entre sorts
+- [x] Compteur de combo et baisse des dégâts
+- [x] Parade, garde qui se brise, esquive avec invulnérabilité
 - [ ] Interruption des charges, ouverture après un sort de tier 4
 - [ ] Protection après un contrôle
 - [ ] Mobilité enchaînée, y compris en l'air
-- [ ] Zones de danger au sol, couleurs d'équipe, « ce qui m'a touché »
+- [x] Zones de danger au sol, couleurs d'équipe, « ce qui m'a touché »
 - [ ] Compensation de la latence (100 ms)
-- [ ] Salle d'entraînement : mannequins, dégâts affichés, dégâts par seconde, journal
+- [x] Salle d'entraînement : mannequins, dégâts affichés, dégâts par seconde, journal
 
 ### Le reste des bases
-- [ ] Laboratoire visuel étendu : tous les sorts, trois vues, jour et nuit, combat, cartes, menus
+- [ ] Laboratoire visuel étendu : combat et salle faits ; tous les sorts, trois vues, jour et nuit : écrit, pas encore lancé ; cartes et menus à faire
 - [ ] Musique d'Annihilation
 - [ ] Musique du Colosse spectral
 - [ ] Réglage pour couper les musiques, emplacement facile à remplacer
@@ -100,11 +100,15 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | En mode aventure, les coffres des sanctuaires ne donneront plus de sorts de tier 4 | Sinon les raids perdent leur récompense |
 | 2026-12-22 | En mode aventure, mana de départ 60, puis +10 à chacun des 4 premiers raids | La mana grandit avec l'histoire et finit à 100, comme aujourd'hui |
 | 2026-12-22 | Une petite table de recharge de début de partie sera ajoutée | L'actuelle coûte 4 étoiles du Nether, trop tard pour les sorts de tier 2 |
+| 2026-12-22 | Base commune pour toutes les cartes (`ArenaPlan`, `ArenaMap`, `ArenaMaps`) : une dimension, un ciel et une réparation par carte | Les 10 nouvelles cartes n'auront qu'un plan à écrire ; un raid et une partie PVP peuvent vivre en même temps |
+| 2026-12-22 | Colosse spectral : ses jambes manquaient (créées au tick 0, qui n'arrive jamais), corrigé | C'était un défaut d'affichage, pas un réglage |
 
 ## En attente de Tsukanix
-_(rien pour l'instant)_
+- La salle d'entraînement est réservée à l'hôte, comme `pvp start` (sans triche). L'ouvrir aussi aux invités ?
 
 ## À essayer par Tsukanix
+- Salle d'entraînement : `/arcanum training`, puis `/arcanum training attack` pour la parade (V) et l'esquive (C).
+- Musiques d'Annihilation et du Colosse spectral : personne ne les a encore écoutées.
 - `0.2.0-pvp.5` à deux joueurs : Dragon-Tonnerre, combos, 2 pommes d'or par vie.
 
 ## Journal
@@ -113,3 +117,5 @@ _(rien pour l'instant)_
 | 2026-12-22 | Plan écrit | 120 verts, 51 s | |
 | 2026-12-22 | Mécaniques de combat codées (pas encore vues en jeu) | 129 verts | |
 | 2026-12-22 | Fiches des 30 sorts, histoire, musiques d'Annihilation et du Colosse (pas encore écoutées) | voir la ligne suivante | |
+| 2026-12-22 | Fusion des musiques et des fiches ; le test de la Lune volée dépendait de l'heure laissée par les autres tests, corrigé | 131 sur 132, puis corrigé | |
+| 2026-12-22 | Salle d'entraînement, base commune des cartes, combat vu en jeu ; les coups de monstres s'affichent aussi chez la victime | 133 verts, 64 s | |

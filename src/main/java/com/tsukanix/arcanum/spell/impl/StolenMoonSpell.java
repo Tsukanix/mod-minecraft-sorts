@@ -576,7 +576,7 @@ public class StolenMoonSpell extends Spell {
 			this.writer = new BulkEdits.Writer(caster);
 			this.level = caster.level();
 			this.center = center;
-			this.expires = level.getGameTime() + (ArenaLevel.is(level) ? 0 : LINGER_TICKS); // au Colisée, la partie suivante ne doit pas geler
+			this.expires = level.getGameTime() + (com.tsukanix.arcanum.arena.ArenaMaps.is(level) ? 0 : LINGER_TICKS); // au Colisée, la partie suivante ne doit pas geler
 			fillRing();
 			SHEETS.add(this);
 		}

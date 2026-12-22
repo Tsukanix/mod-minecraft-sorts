@@ -44,7 +44,7 @@ public class ArenaGameTests {
 	}
 
 	/** Un joueur bien reconnaissable : objets partout, expérience, faim, effet, vie entamée, mana. */
-	private static ServerPlayer rich(GameTestHelper helper) {
+	static ServerPlayer rich(GameTestHelper helper) {
 		ServerPlayer p = player(helper);
 		p.setGameMode(GameType.ADVENTURE);
 		p.getInventory().setItem(3, new ItemStack(Items.DIAMOND, 17));
@@ -64,7 +64,7 @@ public class ArenaGameTests {
 	}
 
 	/** Tout ce qui doit être rendu à l'identique, en texte pour comparer d'un coup. */
-	private static String state(ServerPlayer p) {
+	static String state(ServerPlayer p) {
 		StringBuilder s = new StringBuilder();
 		for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
 			ItemStack stack = p.getInventory().getItem(i);
@@ -79,7 +79,7 @@ public class ArenaGameTests {
 			+ " | monde " + p.level().dimension().identifier() + " " + Math.round(p.getX() * 10) + " " + Math.round(p.getZ() * 10);
 	}
 
-	private static void same(GameTestHelper helper, String before, ServerPlayer p, String when) {
+	static void same(GameTestHelper helper, String before, ServerPlayer p, String when) {
 		String now = state(p);
 		helper.assertTrue(before.equals(now), when + " : le joueur doit être rendu à l'identique.\nAvant : " + before + "\nAprès : " + now);
 	}
@@ -485,7 +485,7 @@ public class ArenaGameTests {
 				if (arena.getGameTime() % 20 == 0) {
 					worst[0] = Math.max(worst[0], damage(arena));
 				}
-				helper.assertTrue(worst[0] >= least && !SpellCaster.isActive(a) && ArenaRepair.idle() && damage(arena) == 0,
+				helper.assertTrue(worst[0] >= least && !SpellCaster.isActive(a) && ArenaMaps.COLOSSEUM.repair.idle() && damage(arena) == 0,
 					id + " : au plus " + worst[0] + " blocs abîmés, réparation en attente");
 			})
 			.thenExecuteAfter(100, () -> {
@@ -494,15 +494,15 @@ public class ArenaGameTests {
 					e -> true).isEmpty(), id + " : objets au sol");
 				Arcanum.LOGGER.info("[colisée] {} : {} blocs abîmés, tous réparés", id, worst[0]);
 				Colosseum.stop(server);
-				worst[0] = (int) ArenaRepair.fixed();
+				worst[0] = (int) ArenaMaps.COLOSSEUM.repair.fixed();
 				a.snapTo(helper.absoluteVec(new Vec3(4.5, 1, 4.5)));
 			})
 			// Tronçons déchargés puis rechargés : la partie suivante s'ouvre sur une arène intacte.
 			.thenExecuteAfter(200, () -> helper.assertTrue(Colosseum.start(server, 10), "Deuxième partie"))
 			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a)))
 			.thenExecuteAfter(20, () -> {
-				helper.assertTrue(ArenaRepair.fixed() == worst[0] && damage(arena) == 0,
-					id + " : le sort abîme encore l'arène à la partie suivante (" + (ArenaRepair.fixed() - worst[0]) + " blocs)");
+				helper.assertTrue(ArenaMaps.COLOSSEUM.repair.fixed() == worst[0] && damage(arena) == 0,
+					id + " : le sort abîme encore l'arène à la partie suivante (" + (ArenaMaps.COLOSSEUM.repair.fixed() - worst[0]) + " blocs)");
 				Colosseum.stop(server);
 				server.getPlayerList().remove(a);
 			})
@@ -521,7 +521,7 @@ public class ArenaGameTests {
 	private static int damage(ServerLevel arena) {
 		return ColosseumPlan.chunks().stream().mapToInt(p -> {
 			var chunk = arena.getChunkSource().getChunkNow(p.x(), p.z());
-			return chunk == null ? 0 : ArenaRepair.differences(chunk, Integer.MAX_VALUE).size();
+			return chunk == null ? 0 : ArenaMaps.COLOSSEUM.repair.differences(chunk, Integer.MAX_VALUE).size();
 		}).sum();
 	}
 

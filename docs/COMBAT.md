@@ -93,6 +93,14 @@ les dégâts sont rendus. Un coup déjà mortel ne se rattrape pas.
 5. Mobilité : `Defense.untouchable` pour un court passage intouchable, et garder l'élan du joueur.
 6. Un boss et ses monstres portent l'étiquette `CombatRules.RAID_TAG`.
 
+## Salle d'entraînement
+
+`/arcanum training` (ou `entrainement`), pour l'hôte, même sans triche. Les affaires sont mises de côté et rendues avec `/arcanum training leave`.
+
+- **Joueur du Colisée** : 60 de vie, règles PVP, dégâts et plafonds d'`ArenaDamage`. **Créature** : règles du monde. **Créature de raid** : règles du Raid. **Cible mobile**. **Attaquant** : `/arcanum training attack`.
+- En haut : dégâts par seconde (sur 5 s), combo en cours, record. Au-dessus des cibles : chaque coup. Sur le panneau : le journal.
+- `/arcanum training reset` : mannequins neufs, journal vide, décor réparé.
+
 ## Pas encore fait
 
 - Soins et combinaisons entre alliés : avec les équipes et les nouveaux sorts de soutien.

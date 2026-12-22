@@ -59,7 +59,7 @@ public final class PvpCommands {
 	}
 
 	/** Depuis la 26.4, une condition de commande en lambda brute est refusée : il faut passer par Fabric. */
-	private static final Predicate<CommandSourceStack> HOST = PermissionPredicates.custom(PvpCommands::isHost, false);
+	static final Predicate<CommandSourceStack> HOST = PermissionPredicates.custom(PvpCommands::isHost, false);
 
 	private static int start(CommandSourceStack source, int kills) {
 		if (source.getServer().getLevel(ArenaLevel.KEY) == null) {

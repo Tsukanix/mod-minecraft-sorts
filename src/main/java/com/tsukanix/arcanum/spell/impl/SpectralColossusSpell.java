@@ -403,7 +403,7 @@ public class SpectralColossusSpell extends Spell {
 		Pose idle = idle(s, t, caster);
 		Matrix4f burst = null;
 		switch (t) {
-			case 0 -> {
+			case 1 -> { // le premier tick d'un sort est le 1
 				s.legL = grow(ctx, "giant_leg", base, leg(s, false));
 				s.legR = grow(ctx, "giant_leg", base, leg(s, true));
 				burst = leg(s, false);

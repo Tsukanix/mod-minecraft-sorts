@@ -1,0 +1,8 @@
+{
+  "type": "arcanum:training",
+  "generator": {
+    "type": "arcanum:colosseum",
+    "biome": "minecraft:the_void",
+    "map": "training"
+  }
+}

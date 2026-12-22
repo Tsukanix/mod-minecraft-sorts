@@ -69,13 +69,19 @@ public record CombatRules(
 
 	/** Marque d'une créature de raid (posée par le mode Raid) : elle se bat avec les règles {@link #RAID}. */
 	public static final String RAID_TAG = "arcanum.raid";
+	/** Marque d'un mannequin qui se bat comme un joueur du Colisée : règles {@link #PVP}, dégâts d'ArenaDamage. */
+	public static final String PVP_TAG = "arcanum.pvp_dummy";
 
 	/** Les règles qui s'appliquent à cette créature. */
 	public static CombatRules of(LivingEntity e) {
-		if (e instanceof Player p && Colosseum.fights(p)) {
+		if (e instanceof Player p && Colosseum.fights(p) || pvpDummy(e)) {
 			return PVP;
 		}
 		return raids(e) ? RAID : WORLD;
+	}
+
+	public static boolean pvpDummy(LivingEntity e) {
+		return e.entityTags().contains(PVP_TAG);
 	}
 
 	static boolean raids(LivingEntity e) {

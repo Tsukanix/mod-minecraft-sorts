@@ -328,6 +328,14 @@ final class ArenaKit {
 		updateHealth(p, true);
 	}
 
+	/** Équipement d'entraînement : ce bâton et l'armure d'archimage, repris à la sortie. */
+	static void equip(ServerPlayer p, net.minecraft.world.item.Item staff) {
+		addOrDrop(p, marked(new ItemStack(staff)));
+		for (int i = 0; i < ARMOR_SLOTS.length; i++) {
+			p.setItemSlot(ARMOR_SLOTS[i], marked(new ItemStack(ArchmageArmor.items().get(i))));
+		}
+	}
+
 	/** Le bâton ne se perd pas : remis en main s'il était tenu, sinon dans l'inventaire ; le client est resynchronisé. */
 	static void returnStaff(ServerPlayer p, ItemStack staff) {
 		Inventory inventory = p.getInventory();

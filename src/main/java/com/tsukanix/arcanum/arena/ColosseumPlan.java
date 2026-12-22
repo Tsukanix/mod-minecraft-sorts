@@ -74,6 +74,44 @@ public final class ColosseumPlan {
 	private static final ConcurrentHashMap<Long, Optional<byte[]>> CHUNKS = new ConcurrentHashMap<>();
 	private static final List<BlockPos> SPAWNS = spawns();
 
+	/** Le même plan, pour ce qui sert à toutes les cartes. */
+	public static final ArenaPlan PLAN = new ArenaPlan(MIN_Y, HEIGHT, 0, 0) {
+		@Override
+		protected boolean column(int x, int z, byte[] out) {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public BlockPos home() {
+			return lodge();
+		}
+
+		@Override
+		public BlockState state(byte b) {
+			return ColosseumPlan.state(b);
+		}
+
+		@Override
+		public byte[] chunk(int cx, int cz) {
+			return ColosseumPlan.chunk(cx, cz);
+		}
+
+		@Override
+		public BlockState at(int x, int y, int z) {
+			return ColosseumPlan.at(x, y, z);
+		}
+
+		@Override
+		public List<ChunkPos> chunks() {
+			return ColosseumPlan.chunks();
+		}
+
+		@Override
+		public boolean ready() {
+			return ColosseumPlan.ready();
+		}
+	};
+
 	private ColosseumPlan() {
 	}
 

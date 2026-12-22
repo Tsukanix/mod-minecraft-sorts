@@ -6,6 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.combat.CombatRules;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.SpellStaffItem;
 import com.tsukanix.arcanum.spell.Spell;
@@ -84,6 +85,7 @@ public final class Colosseum {
 	public static void init() {
 		ArenaKit.init();
 		ArenaLevel.init();
+		Training.init();
 		// Partie interrompue par un plantage : le joueur retrouve ses affaires en revenant.
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ArenaKit.rejoin(handler.player));
 		PayloadTypeRegistry.clientboundPlay().register(OpenBlankStaffPayload.TYPE, OpenBlankStaffPayload.CODEC);
@@ -271,7 +273,7 @@ public final class Colosseum {
 	/** Un sort vient de partir. Rend son compte de dégâts, ou null hors d'une partie. */
 	public static ArenaDamage.@Nullable Cast castStarted(ServerPlayer p, Spell spell) {
 		if (!fights(p)) {
-			return null;
+			return Training.cast(p, spell);
 		}
 		if (!ArenaRules.PEACEFUL.contains(spell.id().getPath())) {
 			match.attacks(p);
@@ -283,7 +285,7 @@ public final class Colosseum {
 
 	/** Dégâts d'un sort entre combattants : vrai si {@link #strike} doit décider à la place des dégâts normaux. */
 	public static boolean decides(LivingEntity target) {
-		return target instanceof ServerPlayer p && fights(p);
+		return target instanceof ServerPlayer p && fights(p) || CombatRules.pvpDummy(target);
 	}
 
 	/** Un coup normal d'un sort sur un combattant. */
@@ -299,10 +301,23 @@ public final class Colosseum {
 
 	/** Le dernier lancement de ce sort (piliers de la Lune volée, longtemps après l'impact). */
 	public static ArenaDamage.@Nullable Cast lastCast(ServerPlayer caster, Spell spell) {
-		return fights(caster) ? match.lastCast(caster, spell) : null;
+		return fights(caster) ? match.lastCast(caster, spell) : Training.lastCast(caster, spell);
 	}
 
 	private static boolean strike(ArenaDamage.@Nullable Cast cast, ServerPlayer caster, LivingEntity target, float wanted) {
+		if (cast != null && CombatRules.pvpDummy(target)) {
+			// Mannequin d'entraînement : mêmes dégâts et même plafond qu'un combattant.
+			float amount = Math.min(wanted, cast.room(target.getUUID(), 1));
+			if (amount < 0.01F) {
+				return false;
+			}
+			target.damageCooldownTime = 0;
+			boolean hurt = hurtBy(cast.spell, () -> target.hurtServer(caster.level(), caster.level().damageSources().indirectMagic(caster, caster), amount));
+			if (hurt) {
+				cast.charge(target.getUUID(), amount);
+			}
+			return hurt;
+		}
 		if (cast == null || !(target instanceof ServerPlayer victim) || !rivals(caster, victim) || isProtected(victim)) {
 			return false; // p. ex. un sort dont le lanceur a quitté la partie
 		}

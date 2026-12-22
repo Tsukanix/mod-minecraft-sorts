@@ -1,0 +1,377 @@
+package com.tsukanix.arcanum.client;
+
+import static com.tsukanix.arcanum.client.BlastLab.await;
+import static com.tsukanix.arcanum.client.BlastLab.client;
+import static com.tsukanix.arcanum.client.BlastLab.command;
+import static com.tsukanix.arcanum.client.BlastLab.look;
+import static com.tsukanix.arcanum.client.BlastLab.player;
+import static com.tsukanix.arcanum.client.BlastLab.server;
+import static com.tsukanix.arcanum.client.BlastLab.settle;
+import static com.tsukanix.arcanum.client.BlastLab.shot;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+
+import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.ArenaMaps;
+import com.tsukanix.arcanum.arena.Training;
+import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.combat.Mark;
+import com.tsukanix.arcanum.spell.CastMode;
+import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellCaster;
+import com.tsukanix.arcanum.spell.SpellRegistry;
+import com.tsukanix.arcanum.spell.SpellTiers;
+
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Le laboratoire des sorts : tout se passe dans la salle d'entraînement (même décor, mêmes cibles, elle se répare seule).
+ * Chaque sort est lancé six fois : vu par le lanceur, par la cible et de loin, de jour et de nuit. Les planches se font avec
+ * {@code tools/labo/planche.py}.
+ */
+final class SpellLab {
+	private static final Minecraft MC = Minecraft.getInstance();
+	private static final String ROOM = "arcanum:training";
+	private static final double X = 0.5;
+	/** Le lanceur, et sa cible 10 blocs devant. */
+	private static final double CASTER_Z = 36.5;
+	private static final double TARGET_Z = 26.5;
+	/** Instants des captures, en ticks après le départ du sort. */
+	private static final int[] AFTER = {3, 10, 22, 45};
+
+	private SpellLab() {
+	}
+
+	private static void enter() throws Exception {
+		if (server(s -> Training.has(player(s)))) {
+			return;
+		}
+		server(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			return Training.enter(player(s));
+		});
+		await(() -> server(s -> Training.has(player(s))), 120);
+		BlastLab.dimension = ROOM;
+		Thread.sleep(1000);
+	}
+
+	private static void hud(boolean shown) {
+		client(() -> {
+			if (MC.gui.hud.isHidden() == shown) {
+				MC.gui.hud.toggle();
+			}
+			return null;
+		});
+	}
+
+	private static void hour(long hour) throws Exception {
+		server(s -> ArenaMaps.TRAINING.hour = hour);
+		Thread.sleep(400);
+	}
+
+	private static Mannequin target(ServerLevel level, double x, double z) {
+		return level.getEntitiesOfClass(Mannequin.class, new net.minecraft.world.phys.AABB(x - 3, 60, z - 3, x + 3, 70, z + 3)).stream()
+			.min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(x, 64, z))).orElseThrow();
+	}
+
+	private static void ticks(int n) throws Exception {
+		long end = server(s -> s.overworld().getGameTime()) + n;
+		await(() -> MC.getSingleplayerServer().overworld().getGameTime() >= end, 60);
+	}
+
+	// ------------------------------------------------------------------ la salle et le combat
+
+	static void room() throws Exception {
+		enter();
+		settle();
+		hud(false);
+		shot("salle_01_depart");
+		look(-34, 34, 84, 4, 0, 62);
+		Thread.sleep(500);
+		shot("salle_02_dessus");
+		look(-12.5, 33, 65, -12.5, 27, 68);
+		Thread.sleep(500);
+		shot("salle_03_panneau_vide");
+
+		hud(true);
+		look(X, CASTER_Z - 3, 64, X, TARGET_Z, 65.2);
+		ticks(10);
+		fire("ember", 0);
+		for (int i = 0; i < 6; i++) {
+			ticks(2);
+			shot("combat_01_coup_" + i);
+		}
+		ticks(70);
+		server(s -> {
+			for (Mark m : Mark.values()) {
+				if (com.tsukanix.arcanum.combat.Reaction.of(m, com.tsukanix.arcanum.combat.Element.of(SpellRegistry.get(Arcanum.id("scarlet_shot")))) != null) {
+					Combat.mark((LivingEntity) target(player(s).level(), X, TARGET_Z), m);
+				}
+			}
+			return null;
+		});
+		fire("scarlet_shot", 0);
+		for (int i = 0; i < 4; i++) {
+			ticks(1);
+			shot("combat_02_reaction_" + i);
+		}
+		for (String id : new String[] {"scarlet_shot", "gust", "ember", "scarlet_shot"}) {
+			fire(id, 0);
+			ticks(id.equals("scarlet_shot") ? 4 : 12);
+		}
+		ticks(1);
+		shot("combat_03_combo");
+		ticks(80);
+		hud(false);
+		look(-12.5, 33, 65, -12.5, 27, 68);
+		ticks(8);
+		shot("combat_04_journal");
+
+		// L'attaquant : annonce au sol, coup reçu, parade, garde, esquive.
+		hud(true);
+		BlastLab.say("arcanum training attack");
+		look(14.5, 29, 64, 14.5, 20.5, 65);
+		String[] moves = {"recu", "parade", "garde", "esquive"};
+		for (String move : moves) {
+			await(() -> client(() -> com.tsukanix.arcanum.client.combat.DangerRenderer.active()), 20);
+			ticks(6);
+			shot("combat_05_" + move + "_annonce");
+			int before = move.equals("garde") ? 11 : 4; // la garde remplace la parade une fois ses 8 ticks passés
+			await(() -> server(s -> Training.strikesIn()) <= before, 10);
+			switch (move) {
+				case "parade", "garde" -> key(InputConstants.KEY_V, true);
+				case "esquive" -> key(InputConstants.KEY_C, true);
+				default -> {
+				}
+			}
+			for (int i = 0; i < 3; i++) {
+				if (i == 0) {
+					await(() -> server(s -> Training.strikesIn()) > 40, 10); // le coup est tombé
+				} else {
+					ticks(2);
+				}
+				shot("combat_05_" + move + "_" + i);
+			}
+			key(InputConstants.KEY_V, false);
+			key(InputConstants.KEY_C, false);
+			ticks(20);
+			look(14.5, 29, 64, 14.5, 20.5, 65);
+		}
+		BlastLab.say("arcanum training leave");
+		BlastLab.dimension = "minecraft:overworld";
+	}
+
+	private static void key(int code, boolean down) {
+		client(() -> {
+			InputConstants.Key key = InputConstants.Type.KEYBOARD.getOrCreate(code);
+			if (down) {
+				KeyMapping.click(key);
+			}
+			KeyMapping.set(key, down);
+			return null;
+		});
+	}
+
+	/** Le joueur lance ce sort (chargé juste assez), puis relâche. */
+	private static void fire(String id, int extra) throws Exception {
+		Spell spell = SpellRegistry.get(Arcanum.id(id));
+		await(() -> server(s -> SpellCaster.press(player(s), spell)), 5);
+		if (spell.mode() != CastMode.TAP) {
+			ticks(hold(spell) + extra);
+			server(s -> {
+				SpellCaster.release(player(s), false);
+				return null;
+			});
+		}
+	}
+
+	private static int hold(Spell spell) {
+		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : 40;
+	}
+
+	// ------------------------------------------------------------------ les sorts
+
+	/** {@code which} : identifiants séparés par « + », ou tier1 à tier4 ; {@code hours} : jour, nuit ou tout. */
+	static void spells(String which, String hours) throws Exception {
+		List<Spell> spells = new ArrayList<>();
+		for (String part : which.split("\\+")) {
+			if (part.startsWith("tier")) {
+				spells.addAll(SpellTiers.spells(Integer.parseInt(part.substring(4))));
+			} else {
+				spells.add(SpellRegistry.get(Arcanum.id(part)));
+			}
+		}
+		enter();
+		ServerPlayer mage = server(SpellLab::mage);
+		settle();
+		for (Spell spell : spells) {
+			for (String hour : new String[] {"jour", "nuit"}) {
+				if (!hours.equals("tout") && !hours.equals(hour)) {
+					continue;
+				}
+				for (String view : new String[] {"lanceur", "cible", "loin"}) {
+					try {
+						hour(hour.equals("jour") ? 3000 : 18000);
+						play(spell, view, hour, mage);
+					} catch (IllegalStateException e) {
+						Arcanum.LOGGER.error("[labo] {} {} {} : {}", spell.id().getPath(), view, hour, e.getMessage());
+					}
+					rest(mage);
+				}
+			}
+		}
+		server(s -> {
+			ArenaMaps.TRAINING.hour = 3000;
+			Training.leave(mage);
+			s.getPlayerList().remove(mage);
+			return Training.leave(player(s));
+		});
+		BlastLab.dimension = "minecraft:overworld";
+	}
+
+	/** Un joueur sans client : il lance pendant que la caméra est ailleurs. */
+	private static ServerPlayer mage(net.minecraft.server.MinecraftServer server) {
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "Mage"), false);
+		ServerPlayer p = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), cookie.clientInformation());
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		server.getPlayerList().placeNewPlayer(connection, p, cookie);
+		Training.enter(p);
+		away(p);
+		return p;
+	}
+
+	private static void away(ServerPlayer mage) {
+		place(mage, 30.5, 36.5, 180, 0);
+	}
+
+	private static void place(ServerPlayer p, double x, double z, float yaw, float pitch) {
+		p.teleportTo(p.level(), x, 64, z, Set.of(), yaw, pitch, true);
+		p.setYHeadRot(yaw);
+		p.hasChangedDimension();
+		p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+	}
+
+	private static void play(Spell spell, String view, String hour, ServerPlayer mage) throws Exception {
+		String id = spell.id().getPath();
+		boolean own = view.equals("lanceur");
+		hud(false);
+		float[] aim = server(s -> aim(spell, player(s).level(), own ? player(s).getEyeHeight() : mage.getEyeHeight()));
+		server(s -> {
+			player(s).setGameMode(own ? GameType.SURVIVAL : GameType.SPECTATOR);
+			if (!own) {
+				place(mage, X, CASTER_Z, aim[0], aim[1]);
+			}
+			return null;
+		});
+		if (own) {
+			command("execute in " + ROOM + " run tp " + server(s -> player(s).getScoreboardName()) + " " + X + " 64 " + CASTER_Z + " " + aim[0] + " " + aim[1]);
+		} else if (view.equals("cible")) {
+			look(X + 2.2, TARGET_Z - 2.5, 64.2, X, CASTER_Z, 65.2);
+		} else {
+			look(X + 34, 38, 76, X, 27, 65);
+		}
+		Thread.sleep(700);
+		BlastLab.TICKS.clear();
+		BlastLab.ticking = true;
+		int[] particles = {0};
+		if (!server(s -> SpellCaster.press(own ? player(s) : mage, spell))) {
+			BlastLab.ticking = false;
+			throw new IllegalStateException("refusé");
+		}
+		String name = String.format(Locale.ROOT, "sort_%s_%s_%s_", id, hour, view);
+		if (spell.mode() != CastMode.TAP) {
+			int hold = hold(spell);
+			ticks(hold / 2);
+			capture(name + "0", particles);
+			ticks(hold - hold / 2);
+			server(s -> {
+				// le ciel est visé pendant la prise ; la cible, au moment du lancer
+				ServerPlayer p = own ? player(s) : mage;
+				float[] at = straight(p.getEyeHeight());
+				p.setYRot(at[0]);
+				p.setXRot(at[1]);
+				SpellCaster.release(p, false);
+				return null;
+			});
+			if (own && aim[1] < 0) {
+				command("execute in " + ROOM + " run tp " + server(s -> player(s).getScoreboardName()) + " " + X + " 64 " + CASTER_Z + " 180 5");
+			}
+		} else {
+			capture(name + "0", particles);
+		}
+		int last = 0;
+		int n = 1;
+		for (int at : AFTER) {
+			ticks(at - last);
+			last = at;
+			capture(name + n++, particles);
+		}
+		for (int extra = 0; extra < 6 && server(s -> SpellCaster.isActive(own ? player(s) : mage)); extra++) {
+			ticks(30);
+			capture(name + n++, particles);
+		}
+		BlastLab.ticking = false;
+		if (own) {
+			Arcanum.LOGGER.info("[labo] {} {} : {} ; particules au plus {} ; {} images/s", id, hour, BlastLab.ticks(0, BlastLab.TICKS.size()), particles[0],
+				client(MC::getFps));
+		}
+	}
+
+	private static void capture(String name, int[] particles) throws Exception {
+		particles[0] = Math.max(particles[0], client(() -> Integer.parseInt(MC.particleEngine.countParticles().replaceAll("\\D", "0"))));
+		shot(name);
+	}
+
+	private static float[] straight(float eye) {
+		return new float[] {180, (float) Math.toDegrees(Math.atan2(eye - 1.0, CASTER_Z - TARGET_Z))};
+	}
+
+	/** Vers la cible ; vers l'astre pour les sorts du ciel ; vers le haut pour l'Amas. */
+	private static float[] aim(Spell spell, ServerLevel level, float eye) {
+		String id = spell.id().getPath();
+		if (id.equals("amass")) {
+			return new float[] {180, -45};
+		}
+		if (id.equals("stolen_moon")) {
+			return new float[] {180, -90};
+		}
+		if (id.equals("stolen_sun")) {
+			Vec3 sun = com.tsukanix.arcanum.spell.impl.SkyAim.sun(level);
+			return new float[] {(float) Math.toDegrees(Math.atan2(-sun.x, sun.z)), (float) -Math.toDegrees(Math.asin(sun.y))};
+		}
+		return straight(eye);
+	}
+
+	/** Tout s'arrête, la salle est remise à neuf avant le lancement suivant. */
+	private static void rest(ServerPlayer mage) throws Exception {
+		server(s -> {
+			SpellCaster.cancelAll(player(s));
+			SpellCaster.cancelAll(mage);
+			player(s).setGameMode(GameType.SURVIVAL);
+			away(mage);
+			s.getCommands().performPrefixedCommand(player(s).createCommandSourceStack().withSuppressedOutput(), "arcanum training reset");
+			return null;
+		});
+		await(() -> server(s -> ArenaMaps.TRAINING.repair.idle()), 30);
+		Thread.sleep(1200);
+	}
+}

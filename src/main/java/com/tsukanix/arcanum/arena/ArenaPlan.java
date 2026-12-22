@@ -1,0 +1,169 @@
+package com.tsukanix.arcanum.arena;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Le plan d'une carte : une fonction pure de la position, calculée une fois par tronçon et gardée. Le générateur
+ * ({@link ColosseumGenerator}) construit la carte avec, et {@link ArenaRepair} la remet comme sur le plan.
+ *
+ * <p>Une carte n'écrit que {@link #column} : les blocs d'une colonne, de {@link #minY} vers le haut, en numéros de sa palette
+ * ({@link #add}). Tout doit donner le même résultat à chaque appel, sur n'importe quel fil : pas de hasard sans graine fixe.
+ */
+public abstract class ArenaPlan {
+	/** Le numéro de l'air, dans toutes les palettes. */
+	protected static final byte AIR = 0;
+
+	private final int minY;
+	private final int height;
+	/** Demi-taille, en blocs : rien n'existe au-delà. */
+	private final int halfX;
+	private final int halfZ;
+	private final List<BlockState> palette = new ArrayList<>();
+	private final ConcurrentHashMap<Long, Optional<byte[]>> chunks = new ConcurrentHashMap<>();
+	private volatile List<ChunkPos> all = List.of();
+
+	protected ArenaPlan(int minY, int height, int halfX, int halfZ) {
+		this.minY = minY;
+		this.height = height;
+		this.halfX = halfX;
+		this.halfZ = halfZ;
+		add(Blocks.AIR);
+	}
+
+	/** Ajoute un bloc à la palette (127 au plus). Seulement dans le constructeur. */
+	protected final byte add(BlockState state) {
+		if (palette.size() > Byte.MAX_VALUE) {
+			throw new IllegalStateException("Palette pleine");
+		}
+		palette.add(state);
+		return (byte) (palette.size() - 1);
+	}
+
+	protected final byte add(Block block) {
+		return add(block.defaultBlockState());
+	}
+
+	/** Escaliers qui montent vers le nord, le sud, l'ouest, l'est. */
+	protected final byte[] stairs(Block block) {
+		Direction[] dirs = { Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST };
+		byte[] out = new byte[4];
+		for (int i = 0; i < 4; i++) {
+			out[i] = add(block.defaultBlockState().setValue(StairBlock.FACING, dirs[i]));
+		}
+		return out;
+	}
+
+	/** Remplit {@code out} (déjà vidé), un bloc par case depuis {@link #minY} ; faux si la colonne est vide. */
+	protected abstract boolean column(int x, int z, byte[] out);
+
+	/** Premier endroit sûr où poser un joueur (pieds). */
+	public abstract BlockPos home();
+
+	public final int minY() {
+		return minY;
+	}
+
+	public final int height() {
+		return height;
+	}
+
+	public BlockState state(byte b) {
+		return palette.get(b);
+	}
+
+	/** Blocs d'un tronçon, rangés par y, z, x depuis {@link #minY} ; null si le tronçon est vide. */
+	public byte @Nullable [] chunk(int cx, int cz) {
+		return chunks.computeIfAbsent(ChunkPos.pack(cx, cz), k -> Optional.ofNullable(compute(cx, cz))).orElse(null);
+	}
+
+	private byte @Nullable [] compute(int cx, int cz) {
+		if ((cx << 4) > halfX || (cx << 4) + 15 < -halfX || (cz << 4) > halfZ || (cz << 4) + 15 < -halfZ) {
+			return null;
+		}
+		byte[] out = new byte[height * 256];
+		byte[] column = new byte[height];
+		boolean any = false;
+		for (int lz = 0; lz < 16; lz++) {
+			for (int lx = 0; lx < 16; lx++) {
+				int x = (cx << 4) + lx;
+				int z = (cz << 4) + lz;
+				java.util.Arrays.fill(column, AIR);
+				if (Math.abs(x) > halfX || Math.abs(z) > halfZ || !column(x, z, column)) {
+					continue;
+				}
+				any = true;
+				for (int y = 0; y < height; y++) {
+					out[y << 8 | lz << 4 | lx] = column[y];
+				}
+			}
+		}
+		return any ? out : null;
+	}
+
+	/** Le bloc prévu ici (air hors du plan). */
+	public BlockState at(int x, int y, int z) {
+		int i = y - minY;
+		if (i < 0 || i >= height) {
+			return palette.getFirst();
+		}
+		byte[] c = chunk(x >> 4, z >> 4);
+		return c == null ? palette.getFirst() : palette.get(c[i << 8 | (z & 15) << 4 | x & 15]);
+	}
+
+	/** Tronçons de la carte, du centre vers l'extérieur. Le premier appel calcule tout : à faire hors du fil du serveur. */
+	public List<ChunkPos> chunks() {
+		if (all.isEmpty()) {
+			List<ChunkPos> out = new ArrayList<>();
+			for (int cx = -halfX >> 4; cx <= halfX >> 4; cx++) {
+				for (int cz = -halfZ >> 4; cz <= halfZ >> 4; cz++) {
+					if (chunk(cx, cz) != null) {
+						out.add(new ChunkPos(cx, cz));
+					}
+				}
+			}
+			out.sort((p, q) -> Double.compare(Math.hypot(p.x() + 0.5, p.z() + 0.5), Math.hypot(q.x() + 0.5, q.z() + 0.5)));
+			all = List.copyOf(out);
+		}
+		return all;
+	}
+
+	/** Le plan est-il déjà calculé ? */
+	public boolean ready() {
+		return !all.isEmpty();
+	}
+
+	/** Y des pieds sur la plus basse surface libre de cette colonne, à partir de {@code from} ; {@code from} s'il n'y en a pas. */
+	public final int standY(int x, int z, int from) {
+		for (int y = Math.max(from, minY + 1); y < minY + height + 2; y++) {
+			if (at(x, y, z).isAir() && at(x, y + 1, z).isAir() && !at(x, y - 1, z).isAir()) {
+				return y;
+			}
+		}
+		return from;
+	}
+
+	/** Cette boîte tient-elle dans l'air du plan ? */
+	public final boolean free(AABB box) {
+		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY + 0.01, box.minZ),
+			BlockPos.containing(box.maxX - 1.0E-4, box.maxY - 0.01, box.maxZ - 1.0E-4))) {
+			if (!at(p.getX(), p.getY(), p.getZ()).isAir()) {
+				return false;
+			}
+		}
+		return true;
+	}
+}

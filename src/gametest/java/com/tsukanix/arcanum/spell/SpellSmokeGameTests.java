@@ -633,6 +633,7 @@ public class SpellSmokeGameTests {
 	 */
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void stolenMoon(GameTestHelper helper) {
+		GameTestSupport.time(helper, 6000);
 		boolean[] stride = {false};
 		scripted(helper, "stolen_moon", -1, -90, LINGER, (player, t) -> {
 			if (!stride[0] && player.hasEffect(com.tsukanix.arcanum.effect.ArcanumEffects.MOON_STRIDE)) {
@@ -650,6 +651,7 @@ public class SpellSmokeGameTests {
 	/** Combo : la lune jetée, un autre sort part aussitôt ; la Lune volée va au bout toute seule. Pas de soleil en même temps. */
 	@GameTest(maxTicks = MAX, environment = "arcanum:moon_combo")
 	public void stolenMoonCombo(GameTestHelper helper) {
+		GameTestSupport.time(helper, 6000);
 		GameTestSupport.floor(helper);
 		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 4.5), -90);
 		Spell moon = SpellRegistry.get(Arcanum.id("stolen_moon"));

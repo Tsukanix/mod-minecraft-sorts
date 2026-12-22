@@ -123,6 +123,7 @@ public final class ArenaMatch {
 		if (over || !p.isAlive() || f != null && !f.away) {
 			return false;
 		}
+		Training.leave(p);
 		SpellCaster.cancelAll(p);
 		if (!ArenaKit.backup(p)) {
 			p.sendSystemMessage(Component.translatable("message.arcanum.pvp.backup_failed").withStyle(ChatFormatting.RED));
@@ -625,7 +626,7 @@ public final class ArenaMatch {
 			}
 		}
 		if (!intact(best)) { // tout est creusé : on répare sous ses pieds tout de suite
-			ArenaRepair.repair(level, best.getX() >> 4, best.getZ() >> 4);
+			ArenaMaps.COLOSSEUM.repair.repair(level, best.getX() >> 4, best.getZ() >> 4);
 		}
 		float yaw = (float) Math.toDegrees(Math.atan2(best.getX(), -best.getZ())); // vers le centre
 		p.teleportTo(level, best.getX() + 0.5, best.getY(), best.getZ() + 0.5, Set.of(), yaw, 0F, true);

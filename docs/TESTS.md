@@ -7,7 +7,7 @@ Les tests tournent dans un **vrai serveur Minecraft de test**, sans fenêtre, av
 ```
 
 Le résultat apparaît à la fin du log : `All N required tests passed :)` ou la liste des tests échoués.
-`.\gradlew.bat build` les lance aussi. **113 tests** (Colisée JcJ, Perce-soleil ; vague 16 : But cosmique ; vague 15, Foreuse titan, Singularité, métropole : banc d'essai et prégénération) (décembre 2026).
+`.\gradlew.bat build` les lance aussi. **133 tests** (Colisée JcJ, Perce-soleil ; vague 16 : But cosmique ; vague 15, Foreuse titan, Singularité, métropole : banc d'essai et prégénération) (décembre 2026).
 
 **Règle de l'équipe T :** on lance `build` en local et on pousse dès que tout passe. La CI GitHub les relance à chaque
 push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
@@ -54,3 +54,12 @@ Pour tester un comportement précis (bloc gelé, dégâts infligés…), ajouter
 - La génération du monde réel n'est pas testée (le monde de test est plat) : le placement de la métropole est vérifié par calcul, l'apparition au centre ne l'est qu'en jeu.
 - Les tests vérifient que le jeu ne plante pas et que les règles du moteur sont respectées, pas que le sort est amusant. **Le test en jeu par un humain reste nécessaire.**
 - `gradlew runLabo` (variable `ARCANUM_LAB`, voir `BlastLab`) lance le vrai sort dans un vrai client, avec un monde neuf sous `build/run/labo` : captures, durée des ticks, images par seconde. Jamais livré.
+
+## Laboratoire des sorts et du combat
+
+Un vrai Minecraft (`build/run/labo`) prend les captures tout seul, dans la salle d'entraînement. Rien n'est livré aux joueurs.
+
+- `ARCANUM_LAB=room` : la salle, un coup, une réaction, un combo, le journal, puis coup reçu, parade, garde et esquive.
+- `ARCANUM_LAB=spell:ember+rift` (ou `spell:tier1`, et `:jour` ou `:nuit`) : chaque sort vu par le lanceur, par la cible et de loin, avec la durée des ticks et les particules.
+- `ARCANUM_LAB_OUT` : dossier des captures, qui doit exister. Puis `python tools/labo/planche.py captures planches` : une image par sort.
+- Un sort qui dépend du ciel règle l'heure au début de son test (`GameTestSupport.time`).

@@ -25,18 +25,27 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
 /**
- * Générateur de la dimension du Colisée : le vide, et {@link ColosseumPlan} au milieu. Le jeu construit et éclaire donc
+ * Générateur des cartes d'Arcanum ({@code map} : laquelle, voir {@link ArenaMaps}) : le vide, et le plan au milieu. Le jeu construit et éclaire donc
  * l'arène sur ses propres fils de génération, tronçon par tronçon, sans rien demander au tick du serveur.
  */
 public final class ColosseumGenerator extends ChunkGenerator {
 	public static final MapCodec<ColosseumGenerator> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-		Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome)).apply(i, i.stable(ColosseumGenerator::new)));
+		Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome),
+		com.mojang.serialization.Codec.STRING.optionalFieldOf("map", "colosseum").forGetter(g -> g.map)).apply(i, i.stable(ColosseumGenerator::new)));
 
 	private final Holder<Biome> biome;
+	private final String map;
+	private final ArenaPlan plan;
 
-	public ColosseumGenerator(Holder<Biome> biome) {
+	public ColosseumGenerator(Holder<Biome> biome, String map) {
 		super(new FixedBiomeSource(biome));
 		this.biome = biome;
+		this.map = map;
+		ArenaMap known = ArenaMaps.byId(map);
+		if (known == null) {
+			throw new IllegalArgumentException("Carte inconnue : " + map);
+		}
+		this.plan = known.plan;
 	}
 
 	@Override
@@ -47,15 +56,15 @@ public final class ColosseumGenerator extends ChunkGenerator {
 	@Override
 	public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState random, StructureManager structures,
 			WorldGenRegion region, Set<Holder<Biome>> biomes) {
-		byte[] plan = ColosseumPlan.chunk(chunk.getPos().x(), chunk.getPos().z());
-		if (plan != null) {
-			for (int i = 0; i < ColosseumPlan.HEIGHT; i++) {
-				int y = ColosseumPlan.MIN_Y + i;
+		byte[] blocks = plan.chunk(chunk.getPos().x(), chunk.getPos().z());
+		if (blocks != null) {
+			for (int i = 0; i < plan.height(); i++) {
+				int y = plan.minY() + i;
 				var section = chunk.getSection(chunk.getSectionIndex(y));
 				for (int j = 0; j < 256; j++) {
-					byte b = plan[i << 8 | j];
+					byte b = blocks[i << 8 | j];
 					if (b != 0) {
-						section.setBlockState(j & 15, y & 15, j >> 4, ColosseumPlan.state(b), false);
+						section.setBlockState(j & 15, y & 15, j >> 4, plan.state(b), false);
 					}
 				}
 			}
