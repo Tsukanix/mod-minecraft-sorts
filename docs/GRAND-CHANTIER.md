@@ -70,7 +70,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 | Nécropole gelée | [x] | [x] |
 | Temple des sables | [x] | [x] |
 | Pont des titans | [x] | [x] tout vu au labo |
-| Bibliothèque infinie | [ ] décor à faire | [ ] codé et testé, décor à faire ; tout vu au labo |
+| Bibliothèque infinie | [x] huit rayonnages roulent toutes les 25 s en PVP | [x] tout vu au labo |
 | Champ de bataille en ruine | [ ] décor à faire | [ ] codé et testé, décor à faire ; tout vu au labo, jusqu'à la vraie fin |
 
 ### Les musiques de tier 4 (14)

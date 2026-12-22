@@ -36,6 +36,11 @@ final class PlanWalk {
 
 	/** {@code drowned} : ces cases vides sont en lave en ce moment ; on n'y marche pas. */
 	PlanWalk(ArenaPlan plan, int halfX, int halfZ, java.util.function.Predicate<BlockPos> drowned) {
+		this(plan, halfX, halfZ, drowned, p -> false);
+	}
+
+	/** {@code gone} : ces blocs du plan sont absents en ce moment ({@link ArenaFalls}). */
+	PlanWalk(ArenaPlan plan, int halfX, int halfZ, java.util.function.Predicate<BlockPos> drowned, java.util.function.Predicate<BlockPos> gone) {
 		this.plan = plan;
 		x0 = -halfX;
 		z0 = -halfZ;
@@ -48,6 +53,9 @@ final class PlanWalk {
 		for (int i = 0; i < kind.length; i++) {
 			BlockPos p = pos(i);
 			kind[i] = known.computeIfAbsent(plan.at(p.getX(), p.getY(), p.getZ()), PlanWalk::kind);
+			if (gone.test(p)) {
+				kind[i] = 0;
+			}
 			if (kind[i] == 0 && drowned.test(p)) {
 				kind[i] = 3;
 			}

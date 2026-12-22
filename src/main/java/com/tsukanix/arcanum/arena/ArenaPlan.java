@@ -151,6 +151,11 @@ public abstract class ArenaPlan {
 		return -1;
 	}
 
+	/** Meubles qui roulent pendant une partie (pieds, au milieu) : la place du morceau 0, puis celle du morceau 1, deux par deux. */
+	public List<BlockPos> slides() {
+		return List.of();
+	}
+
 	/** Ce qui monte sur cette carte : lave ou eau. */
 	public Block tideFluid() {
 		return Blocks.LAVA;
