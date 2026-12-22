@@ -3,8 +3,10 @@
 	"package": "com.tsukanix.arcanum.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"EntityMixin",
 		"LivingEntityMixin",
 		"MinecraftServerMixin",
+		"PlayerChunkSenderMixin",
 		"ServerLevelMixin"
 	],
 	"injectors": {

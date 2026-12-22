@@ -26,7 +26,8 @@ import net.fabricmc.loader.api.FabricLoader;
  * <li>{@code stolenMoon.terrain} : la Lune volée change-t-elle la surface en glace ? (true) ;</li>
  * <li>{@code fx.clearAim} : pendant qu'un sort est maintenu, ne pas envoyer au lanceur les particules qui passent juste
  * devant ses yeux, pour qu'il voie où il va et où il vise (vague 9) ? (true) ;</li>
- * <li>{@code stolenSun.music} : la musique du Soleil volé (true).</li>
+ * <li>{@code stolenSun.music} : la musique du Soleil volé (true) ;</li>
+ * <li>{@code stolenSun.wasteland} : terre brûlée et ruines sur 1000 blocs autour du cratère du Soleil volé (true).</li>
  * </ul>
  */
 public final class ArcanumConfig {
@@ -53,6 +54,7 @@ public final class ArcanumConfig {
 		DEFAULTS.put("stolenMoon.terrain", "true");
 		DEFAULTS.put("fx.clearAim", "true");
 		DEFAULTS.put("stolenSun.music", "true");
+		DEFAULTS.put("stolenSun.wasteland", "true");
 	}
 
 	private static final Properties VALUES = new Properties();
@@ -102,6 +104,11 @@ public final class ArcanumConfig {
 	/** Vague 9 : musique du Soleil volé. */
 	public static boolean stolenSunMusic() {
 		return flag("stolenSun.music");
+	}
+
+	/** Soleil volé : terre brûlée sur 1000 blocs autour du cratère (et bâtiments en ruine) ? */
+	public static boolean stolenSunWasteland() {
+		return flag("stolenSun.wasteland") && terrain();
 	}
 
 	/** Les sorts peuvent-ils modifier le terrain ? */

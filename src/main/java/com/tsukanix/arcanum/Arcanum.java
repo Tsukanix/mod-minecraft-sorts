@@ -46,6 +46,8 @@ public class Arcanum implements ModInitializer {
 		com.tsukanix.arcanum.spell.SpellControls.init(); // vague 8b
 		com.tsukanix.arcanum.spell.BulkEdits.init(); // vague 8b
 		com.tsukanix.arcanum.spell.impl.StolenMoonSpell.init(); // vague 8b : touche Q du Pas lunaire
+		com.tsukanix.arcanum.spell.impl.StolenSunSpell.init(); // décembre 2026 : champignon du Soleil volé
+		com.tsukanix.arcanum.spell.Wasteland.init(); // décembre 2026 : terre brûlée du Soleil volé
 		ArcanumCommands.init();
 		ArcanumNetwork.init();
 		com.tsukanix.arcanum.gear.ArchmageArmor.init(); // vague 13 : saut et esquive

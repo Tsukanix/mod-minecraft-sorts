@@ -33,6 +33,16 @@ fabricApi {
 	}
 }
 
+// Laboratoire du Soleil volé (src/gametest, BlastLab) : `gradlew runLabo`, vrai client dans build/run/labo. Jamais livré.
+loom.runs {
+	labo {
+		inherit client
+		source sourceSets.gametest
+		runDir "build/run/labo"
+		programArgs "--width", "1920", "--height", "1080"
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"

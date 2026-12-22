@@ -81,6 +81,7 @@ public class AnnihilationSpell extends Spell {
 	}
 
 	private static final class Sphere {
+		final AnnihilationVisuals visuals = new AnnihilationVisuals();
 		MagicCircle front;
 		Vec3 pos;
 		Vec3 dir;
@@ -164,7 +165,7 @@ public class AnnihilationSpell extends Spell {
 			float q = (k - FUSE_AT) / (1F - FUSE_AT);
 			r = SpellFx.lerp(q, FUSED_RADIUS, MAX_RADIUS * CHARGE_SCALE);
 			at = chargeCenter(caster, r);
-			drawSphere(ctx, at, r, ctx.heldTicks(), 1.0F + k * 2.0F);
+			drawSphere(ctx, at, r, ctx.heldTicks(), 1.0F + k * 2.0F, s.visuals.fused(ctx, at, r, false));
 			// Cœur blanc qui grossit avec la charge, anneau équatorial qui tourne (bien lisible de face).
 			level.sendParticles(SpellColors.dust(0xF2E6FF, 1.0F + k * 2.5F), at.x, at.y, at.z, 2 + (int) (k * 6), r * 0.2, r * 0.2, r * 0.2, 0.0);
 			ParticleShapes.circle(level, SpellColors.dust(0x5A0FA0, 1.2F + k), at, look, r * 1.25, 16 + (int) (k * 24), ctx.heldTicks() * 0.3);
@@ -246,8 +247,10 @@ public class AnnihilationSpell extends Spell {
 			Vec3 pr = at.add(off);
 			Vec3 pb = at.subtract(off);
 			if (j == 0) {
-				ball(level, pr, rs, red, RED_CORE, dust, s.angle);
-				ball(level, pb, rs, blue, BLUE_CORE, dust, -s.angle);
+				if (!s.visuals.twins(ctx, pr, pb, at, rs, s.angle, blend)) {
+					ball(level, pr, rs, red, RED_CORE, dust, s.angle);
+					ball(level, pb, rs, blue, BLUE_CORE, dust, -s.angle);
+				}
 			} else {
 				// Traînées : la course de chaque sphère reste dessinée un instant.
 				float sc = dust * (1F - j * 0.14F);
@@ -299,6 +302,7 @@ public class AnnihilationSpell extends Spell {
 
 	/** Le tir : le cercle s'éteint dans un éclair, la sphère mauve part avec un grondement. */
 	private static void launch(SpellContext ctx, Sphere s) {
+		s.visuals.fused(ctx, s.pos, s.radius * CHARGE_SCALE, true);
 		if (s.front != null && !s.front.isRemoved()) {
 			s.front.flash().close(6);
 		}
@@ -350,7 +354,7 @@ public class AnnihilationSpell extends Spell {
 			}
 		}
 
-		drawSphere(ctx, next, s.radius, (int) (s.travelled * 4), 2.5F);
+		drawSphere(ctx, next, s.radius, (int) (s.travelled * 4), 2.5F, s.visuals.fused(ctx, next, s.radius, true));
 		// Bord tranchant : un cercle perpendiculaire à la course, au rayon exact de ce qui est effacé.
 		ParticleShapes.circle(level, SpellColors.dust(0x5A0FA0, 2.5F), next, s.dir, s.radius, (int) Math.min(48, 12 + s.radius * 5),
 			s.travelled * 0.4);
@@ -369,9 +373,10 @@ public class AnnihilationSpell extends Spell {
 	}
 
 	/** Coquille violette qui tourne, cœur blanc, accents violet foncé. Au plus ~150 particules. */
-	private static void drawSphere(SpellContext ctx, Vec3 at, double r, int phase, float dustScale) {
+	private static void drawSphere(SpellContext ctx, Vec3 at, double r, int phase, float dustScale, boolean hd) {
 		ServerLevel level = ctx.level();
-		int shell = (int) Math.min(130, 30 + r * 18);
+		// Avec le plasma HD, seules quelques particules en volume restent nécessaires.
+		int shell = hd ? 12 : (int) Math.min(130, 30 + r * 18);
 		double spin = phase * 0.25;
 		for (int i = 0; i < shell; i++) {
 			// Spirale de Fibonacci qui tourne autour de l'axe vertical.

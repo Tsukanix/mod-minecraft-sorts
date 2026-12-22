@@ -4,10 +4,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.tsukanix.arcanum.effect.ArcanumEffects;
+import com.tsukanix.arcanum.spell.NoDrops;
 import com.tsukanix.arcanum.spell.Wards;
 
 import net.minecraft.server.level.ServerLevel;
@@ -42,6 +44,14 @@ public abstract class LivingEntityMixin {
 		}
 		// Vague 14 : Rempart de mana (60 % absorbés, coup mortel évité contre de la mana).
 		return com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb((LivingEntity) (Object) this, source, damage);
+	}
+
+	/** Soleil volé : une créature tuée par l'onde (ou par le feu et la chute qui suivent) ne laisse ni objet ni expérience. */
+	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
+	private void arcanum$noDrops(ServerLevel level, DamageSource source, CallbackInfo ci) {
+		if (NoDrops.silencesDeath((LivingEntity) (Object) this, source)) {
+			ci.cancel();
+		}
 	}
 
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)

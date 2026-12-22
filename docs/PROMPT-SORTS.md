@@ -4,6 +4,9 @@
 > la **fiche du sort** (§3). Les chiffres viennent du code au 21 décembre 2026 (vague 15). Le code fait foi : relisez le
 > fichier du sort avant de changer quoi que ce soit.
 >
+> Pour viser un rendu précis (image de référence, vitesse, cible de performance), ajoutez le modèle de
+> [`PROMPT-RESULTAT-PRECIS.md`](PROMPT-RESULTAT-PRECIS.md) §3.
+>
 > **Règle n° 1 (Tsukanix) :** on ne change ni l'effet ni le comportement d'un sort sans sa demande écrite. Une fiche dit
 > ce qu'on *peut* améliorer (rendu, fluidité, robustesse), pas une permission de redessiner le sort.
 

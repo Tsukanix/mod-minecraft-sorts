@@ -52,6 +52,21 @@ public final class ScreenFx {
 		send(level, at, radius, ScreenFxPayload.SPEED, strength, color, ticks);
 	}
 
+	/** Un effet pour un seul joueur (ex. onde de choc qui l'atteint plus tard que les autres). */
+	public static void shakePlayer(ServerPlayer player, float degrees, int ticks) {
+		sendTo(player, ScreenFxPayload.SHAKE, degrees, 0, ticks);
+	}
+
+	public static void flashPlayer(ServerPlayer player, float strength, int color) {
+		sendTo(player, ScreenFxPayload.FLASH, strength, color, 8);
+	}
+
+	private static void sendTo(ServerPlayer player, int kind, float strength, int color, int ticks) {
+		if (ServerPlayNetworking.canSend(player, ScreenFxPayload.TYPE)) {
+			ServerPlayNetworking.send(player, new ScreenFxPayload(kind, strength, color & 0xFFFFFF, ticks));
+		}
+	}
+
 	private static void send(ServerLevel level, Vec3 at, double radius, int kind, float strength, int color, int ticks) {
 		for (ServerPlayer player : level.players()) {
 			double d = player.position().distanceTo(at);
