@@ -38,8 +38,8 @@
 
 ### Le reste des bases
 - [ ] Laboratoire visuel étendu : combat, salle, menus, cartes et sorts (trois vues, jour et nuit) marchent ; les 30 sorts regardés (tiers 2 et 3 de jour seulement) ; aussi `raid:<carte>` et `site:<raid>` pour le lieu en survie
-- [ ] Musique d'Annihilation
-- [ ] Musique du Colosse spectral
+- [x] Musique d'Annihilation
+- [x] Musique du Colosse spectral
 - [x] Réglage pour couper les musiques (touche N, chacun chez soi), emplacement facile à remplacer (`docs/MUSIQUES.md`)
 - [x] Équipes en PVP (sans tir ami, sauf option)
 - [x] Menu PVP / Raid (touche N)
@@ -76,8 +76,8 @@ Fiches : `docs/FICHES-SORTS.md`.
 ### Les musiques de tier 4 (14)
 - [x] Soleil volé, Lune volée, But cosmique (déjà là)
 - [x] Singularité, Foreuse titan (fichiers présents, jamais écoutés)
-- [ ] Annihilation, Colosse spectral
-- [ ] Les 7 nouveaux
+- [x] Annihilation, Colosse spectral (niveaux et durées contrôlés, jamais écoutés)
+- [x] Les 7 nouveaux (niveaux et durées contrôlés, jamais écoutés)
 
 ### Les modes
 - [x] PVP : chacun pour soi, duel, équipes, drapeau, colline, dernière équipe debout (jamais essayé à plusieurs vrais joueurs)
