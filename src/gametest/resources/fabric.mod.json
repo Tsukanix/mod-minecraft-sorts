@@ -18,7 +18,7 @@
 			"com.tsukanix.arcanum.spell.GameplayGameTests",
 			"com.tsukanix.arcanum.arena.ArenaGameTests",
 			"com.tsukanix.arcanum.arena.ArenaDamageGameTests",
-			"com.tsukanix.arcanum.arena.TrainingGameTests", "com.tsukanix.arcanum.arena.PvpModeGameTests", "com.tsukanix.arcanum.raid.RaidGameTests", "com.tsukanix.arcanum.arena.CitadelGameTests", "com.tsukanix.arcanum.arena.ForgeGameTests", "com.tsukanix.arcanum.arena.WorldTreesGameTests", "com.tsukanix.arcanum.arena.CathedralGameTests", "com.tsukanix.arcanum.arena.SkyIslesGameTests", "com.tsukanix.arcanum.arena.NecropolisGameTests", "com.tsukanix.arcanum.arena.BridgeGameTests", "com.tsukanix.arcanum.arena.SandTempleGameTests",
+			"com.tsukanix.arcanum.arena.TrainingGameTests", "com.tsukanix.arcanum.arena.PvpModeGameTests", "com.tsukanix.arcanum.raid.RaidGameTests", "com.tsukanix.arcanum.arena.CitadelGameTests", "com.tsukanix.arcanum.arena.ForgeGameTests", "com.tsukanix.arcanum.arena.WorldTreesGameTests", "com.tsukanix.arcanum.arena.CathedralGameTests", "com.tsukanix.arcanum.arena.SkyIslesGameTests", "com.tsukanix.arcanum.arena.NecropolisGameTests", "com.tsukanix.arcanum.arena.BridgeGameTests", "com.tsukanix.arcanum.arena.BattlefieldGameTests", "com.tsukanix.arcanum.arena.SandTempleGameTests",
 			"com.tsukanix.arcanum.spell.SunpiercerGameTests",
 			"com.tsukanix.arcanum.gear.MageArmorGameTests",
 			"com.tsukanix.arcanum.spell.LotOneGameTests",
