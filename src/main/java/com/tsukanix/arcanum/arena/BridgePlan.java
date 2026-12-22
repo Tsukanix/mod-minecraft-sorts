@@ -329,6 +329,8 @@ public final class BridgePlan extends ArenaCanvas {
 		lodgeHouse();
 		if (!raid) {
 			head();
+		} else {
+			neck();
 		}
 		clearPlaces();
 		raisedArm();
@@ -1758,6 +1760,21 @@ public final class BridgePlan extends ArenaCanvas {
 	}
 
 	// ------------------------------------------------------------------ l'échafaudage et les chaînes
+
+	/** En raid, la nuque qui porte la tête du boss : elle part des épaules et s'avance jusque sous lui. */
+	private void neck() {
+		for (int h = 4; h < HEAD.getY() - FLOOR; h++) {
+			double cz = -43 + (h - 4) * 9.0 / 7;
+			for (int x = -7; x <= 7; x++) {
+				for (int z = -52; z <= -28; z++) {
+					double d = Math.hypot(x / 6.4, (z - cz) / 5.4) - 1;
+					if (d <= 0) {
+						set(x, h, z, flesh(x, h, z, d * 5));
+					}
+				}
+			}
+		}
+	}
 
 	private void chest() {
 		// une coursive de planches devant sa poitrine, tenue par des chaînes
