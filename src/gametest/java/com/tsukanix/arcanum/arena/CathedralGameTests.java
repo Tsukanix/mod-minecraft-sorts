@@ -319,7 +319,7 @@ public final class CathedralGameTests {
 		ServerLevel level = ArenaMaps.CATHEDRAL.level(server);
 		List<ServerPlayer> all = IntStream.range(0, 8).mapToObj(i -> ArenaGameTests.player(helper)).toList();
 		helper.assertTrue(Colosseum.start(server, new PvpOptions(PvpMode.TEAMS, "cathedral", 1, 0, false)), "La partie doit se préparer");
-		int[] hole = new int[1];
+		int[] hole = new int[4];
 		helper.startSequence()
 			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))
 			.thenExecuteAfter(5, () -> {
@@ -344,14 +344,19 @@ public final class CathedralGameTests {
 			.thenIdle(200)
 			.thenWaitUntil(() -> {
 				java.util.concurrent.locks.LockSupport.parkNanos(500_000L);
-				helper.assertTrue(ArenaMaps.CATHEDRAL.repair.idle() && damage(level) == 0, "Réparation en cours");
+				boolean idle = ArenaMaps.CATHEDRAL.repair.idle();
+				if (idle && ticks > 0) { // les relevés du test ne comptent pas
+					hole[1] = (int) (tickTotal / ticks / 1000);
+					hole[2] = (int) (tickMax / 1000);
+					hole[3] = ticks;
+					ticks = -1;
+				}
+				helper.assertTrue(idle && damage(level) == 0, "Réparation en cours");
 			})
 			.thenExecuteAfter(40, () -> {
 				helper.assertTrue(damage(level) == 0, "Rien ne bouge après la réparation : " + damage(level));
-				Arcanum.LOGGER.info("[cathedrale] {} blocs réparés ; {} ms par tick en moyenne, {} au pire, sur {} ticks à 8 joueurs", hole[0], tickTotal / ticks / 10_000 / 100.0, tickMax / 10_000 / 100.0,
-					ticks);
-				helper.assertTrue(tickTotal / ticks < 25_000_000L, "Trop lent : " + tickTotal / ticks / 1_000_000 + " ms par tick");
-				ticks = -1;
+				Arcanum.LOGGER.info("[cathedrale] {} blocs réparés ; {} ms par tick en moyenne, {} au pire, sur {} ticks à 8 joueurs", hole[0], hole[1] / 1000.0, hole[2] / 1000.0, hole[3]);
+				helper.assertTrue(hole[1] < 25_000 && hole[2] < 50_000, "Trop lent : " + hole[1] + " et " + hole[2] + " µs par tick");
 				ServerPlayer killer = all.getFirst();
 				ServerPlayer victim = all.get(1); // les camps se remplissent à tour de rôle
 				ServerLivingEntityEvents.ALLOW_DEATH.invoker().allowDeath(victim, level.damageSources().indirectMagic(killer, killer), 1000F);

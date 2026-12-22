@@ -139,7 +139,6 @@ public final class CathedralPlan extends ArenaCanvas {
 	private final byte books = add(Blocks.BOOKSHELF);
 	private final byte moss = add(Blocks.MOSS_BLOCK);
 	private final byte carpet = add(Blocks.MOSS_CARPET);
-	private final byte driedKelp = add(Blocks.DRIED_KELP_BLOCK);
 	private final byte kelp = add(Blocks.KELP_PLANT);
 	/** Le bout d'une algue, trop vieux pour pousser encore. */
 	private final byte kelpTip = add(Blocks.KELP.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, GrowingPlantHeadBlock.MAX_AGE));
@@ -153,13 +152,14 @@ public final class CathedralPlan extends ArenaCanvas {
 	private final byte mud = add(Blocks.PACKED_MUD);
 	private final byte rock = add(Blocks.TUFF);
 
-	private final Dress west = new Dress(mudBrick, sand, sand, redSand, smoothSand, redSand, mudBrick, sandStair, sandSlab, ochre, red, yellow,
+	private final Dress west = new Dress(mudBrick, mud, sand, redSand, smoothSand, redSand, mudBrick, sandStair, sandSlab, ochre, red, yellow,
 		new byte[] { gRed, gOrange, gYellow, gMagenta });
-	private final Dress east = new Dress(tuffBrick, prism, prismBrick, darkPrism, pale, darkPrism, tuff, prismStair, prismSlab, sea, blue, sky, new byte[] { gBlue, gSky, gCyan, gWhite });
+	private final Dress east = new Dress(tuffBrick, tuff, prismBrick, roof, pale, darkPrism, tuff, prismStair, prismSlab, sea, blue, sky, new byte[] { gBlue, gSky, gCyan, gWhite });
 	private final Dress middle = new Dress(brick, cracked, paleBrick, brick, calcite, andesite, slate, brickStair, brickSlab, pearl, purple, gold,
 		new byte[] { gPurple, gYellow, gCyan, gLime });
 
 	private final List<BlockPos> spawns;
+	private final List<BlockPos> lights = new ArrayList<>();
 	private boolean[] full;
 	/** Le côté en cours de dessin : 1 à l'est, -1 à l'ouest. */
 	private int side = 1;
@@ -278,6 +278,7 @@ public final class CathedralPlan extends ArenaCanvas {
 		reef();
 		fillPits();
 		clearPlaces();
+		settleReef();
 	}
 
 	private void turn(int s) {
@@ -487,7 +488,7 @@ public final class CathedralPlan extends ArenaCanvas {
 					for (int a = u0; a <= u1; a++) {
 						for (int b = Math.min(z0, z1); b <= Math.max(z0, z1); b++) {
 							put(a, GALLERY - 1, b, paving(side * a + 3, b));
-							put(a, TERRACE - 1, b, speck(a, 9, b) < 0.15 ? roofWorn : Math.floorMod(a, 6) == 0 || Math.floorMod(b, 6) == 0 ? dress.wall : roof);
+							put(a, TERRACE - 1, b, Math.floorMod(a, 6) == 0 || Math.floorMod(b, 6) == 0 ? roof : speck(a, 9, b) < 0.15 ? tuff : slate);
 						}
 					}
 					put(u + 6, 7, (int) cz, chain);
@@ -495,12 +496,18 @@ public final class CathedralPlan extends ArenaCanvas {
 					put(u + 6, 6, (int) cz, side < 0 ? hung : soulHung);
 					fill(u + 6, GALLERY + 7, (int) cz, u + 6, GALLERY + 8, (int) cz, chain);
 					put(u + 6, GALLERY + 6, (int) cz, hung);
+					put(u + 3, GALLERY + 5, (int) cz + 3, glow);
+					put(u + 9, GALLERY + 5, (int) cz - 3, glow);
 				}
 			}
 			for (int u : LINES_U) {
 				for (int w = 24; w <= 60; w += PITCH) {
 					if (!(v < 0 && u == 48 && w == 48)) {
 						pillar(u, v * w, 0, TERRACE - 1, 4);
+						if (u == 72 && w == 36) { // au camp, rien devant ceux qui apparaissent
+							fill(u - 1, GALLERY, v * w - 1, u + 1, GALLERY + 3, v * w + 1, AIR);
+							put(u, GALLERY + 3, v * w, hung);
+						}
 						for (int h : new int[] { GALLERY + 4 }) {
 							for (int k = -1; k <= 1; k++) {
 								for (int d = -2; d <= 2; d += 4) {
@@ -664,7 +671,9 @@ public final class CathedralPlan extends ArenaCanvas {
 				put(u + 6, 22, v * 18, chain);
 				put(u + 6, 20, v * 18, hung);
 				if (u >= 24) {
-					fill(u + 6, 33, 0, u + 6, 33, 0, glow);
+					put(u + 6, 34, 0, glow);
+					put(u + 2, 29, v * 7, glow);
+					put(u + 10, 37, v * 3, glow);
 				}
 			}
 			for (int u = 13; u <= 81; u++) {
@@ -691,7 +700,11 @@ public final class CathedralPlan extends ArenaCanvas {
 					vault(0, 9, 0, 9.5, v * w, z1, v * (w + 6), 6, 30, 12, 43);
 					fill(17, 21, v * (w + 6), 17, 22, v * (w + 6), chain);
 					put(17, 20, v * (w + 6), hung);
-					put(0, 34, v * (w + 6), glow);
+					if (w >= 24) {
+						put(0, 34, v * (w + 6), glow);
+						put(6, 29, v * (w + 3), glow);
+						put(3, 38, v * (w + 9), glow);
+					}
 				}
 				for (int w = 13; w <= 62; w++) {
 					for (int u = 12; u <= 22; u++) {
@@ -715,10 +728,10 @@ public final class CathedralPlan extends ArenaCanvas {
 			turn(0);
 		}
 		rose(0, 31, 8.4, (a, h, b) -> {
-			set(a, h, 63, b == AIR ? KEEP : full[b] ? b : AIR);
-			set(a, h, 64, b);
-			set(a, h, 65, full[b] ? b : AIR);
-		}, new byte[] { gYellow, gMagenta, gBlue, gCyan, gRed, gPurple });
+			set(a, h, 63, b);
+			set(a, h, 64, full[b] ? b : pearl);
+			set(a, h, 65, b);
+		}, new byte[] { gYellow, gMagenta, gYellow, gCyan, gRed, gBlue });
 		lancet(true, 1, 0, 63, 64, 65, 2, 5, 4, glowWater, 3);
 		lancet(true, 1, 0, 63, 64, 65, GALLERY + 2, GALLERY + 5, 5, AIR, 4);
 		lancet(true, -1, 0, 63, 64, 65, 2, 5, 4, glowWater, 3);
@@ -826,9 +839,9 @@ public final class CathedralPlan extends ArenaCanvas {
 		// le mur du fond et sa rosace
 		fill(82, 0, -22, X, 43, 22, this::wall);
 		rose(0, 29, 9.6, (z, h, b) -> {
-			put(82, h, z, full[b] ? b : AIR);
-			put(83, h, z, b);
-			put(X, h, z, full[b] ? b : AIR);
+			put(82, h, z, b);
+			put(83, h, z, full[b] ? b : dress.lamp);
+			put(X, h, z, b);
 		}, new byte[] { dress.glass[2], dress.glass[3], dress.glass[0], dress.glass[1], dress.glass[1], dress.glass[0] });
 		for (int z = -18; z <= 18; z += 6) {
 			if (z != 0) {
@@ -1219,9 +1232,9 @@ public final class CathedralPlan extends ArenaCanvas {
 				if (Math.abs(t) == 5 || i == -1 || i == 13) {
 					set(x, -1, z, dress.rib);
 					if (Math.abs(t) == 5 || i == 13 || Math.abs(t) > 2) {
-						set(x, 0, z, Math.abs(t) == 5 && Math.floorMod(i, 7) == 6 ? dress.pier : bars);
+						set(x, 0, z, Math.floorMod(i + t, 2) == 0 ? dress.pier : dress.rib);
 						if (Math.abs(t) == 5 && Math.floorMod(i, 7) == 6) {
-							set(x, 1, z, lantern);
+							set(x, 1, z, dress.lamp);
 						}
 					}
 					continue;
@@ -1266,13 +1279,15 @@ public final class CathedralPlan extends ArenaCanvas {
 	/** Une statue voilée qui porte une lampe. */
 	private void statue(int u, int h, int z, byte stone) {
 		fill(u - 1, h, z - 1, u + 1, h, z + 1, dress.rib);
-		fill(u - 1, h + 1, z, u + 1, h + 2, z, stone);
-		put(u, h + 1, z - 1, stone);
-		put(u, h + 1, z + 1, stone);
-		fill(u - 1, h + 3, z, u + 1, h + 3, z, stone);
-		put(u, h + 4, z, stone);
-		put(u, h + 5, z, pale);
-		put(u - 1, h + 4, z, dress.lamp);
+		fill(u - 1, h + 1, z - 1, u + 1, h + 1, z + 1, stone);
+		fill(u - 1, h + 2, z, u + 1, h + 3, z, stone);
+		fill(u, h + 2, z - 1, u, h + 2, z + 1, stone);
+		fill(u, h + 4, z, u, h + 5, z, stone);
+		put(u - 1, h + 4, z, stone);
+		put(u + 1, h + 4, z, stone);
+		put(u - 1, h + 5, z, dress.lamp);
+		put(u, h + 6, z, calcite);
+		put(u, h + 7, z, gold);
 	}
 
 	/** Des bancs, tous tournés vers le chœur ; quelques-uns manquent. */
@@ -1448,7 +1463,7 @@ public final class CathedralPlan extends ArenaCanvas {
 				} else {
 					put(u, -1, -w, m == 7 ? dress.rib : u == 48 || w == 48 ? dress.tileB : moss);
 					if (m > 7 && u != 48 && w != 48 && r < 0.3) {
-						put(u, 0, -w, r < 0.2 ? carpet : r < 0.24 ? driedKelp : carpet);
+						put(u, 0, -w, r > 0.27 ? moss : carpet);
 					}
 				}
 			}
@@ -1460,11 +1475,11 @@ public final class CathedralPlan extends ArenaCanvas {
 			for (int b : new int[] { -40, -56 }) {
 				fill(a, 0, b, a, 2, b, dress.pier);
 				put(a, 3, b, dress.lamp);
-				put(a + 1, 0, b, coral[2]);
 			}
 		}
 		for (int[] p : new int[][] { { 40, -40 }, { 56, -40 }, { 40, -56 }, { 56, -56 } }) {
-			put(p[0] + 1, 0, p[1], driedKelp);
+			put(p[0] + 1, 0, p[1], moss);
+			put(p[0], 0, p[1] + 1, moss);
 		}
 		// sous les galeries du cloître, des arcs entre les piles
 		for (int k = 37; k <= 59; k++) {
@@ -1528,7 +1543,7 @@ public final class CathedralPlan extends ArenaCanvas {
 				int top = 21 + (int) Math.round(Math.pow(u / 8.0, 1.4) * 14) + (g % 2 == 0 ? 0 : 2);
 				byte metal = g % 3 == 0 ? gold : g % 3 == 1 ? iron : copper;
 				fill(u, GALLERY, -62, u, 17, -58, (x, h, z) -> h == 17 ? gold : z == -58 && h == 14 ? books : oak);
-				fill(u, 18, -62, u, 30, -62, this::wall);
+				fill(u, 18, -62, u, 26, -62, this::wall);
 				for (int z = -61; z <= -59; z++) {
 					int t = top - (z + 59) * 2 - (z == -59 ? 3 : 0);
 					fill(u, 18, z, u, Math.min(t, 40), z, z == -59 || (u + z & 1) == 0 ? metal : roofWorn);
@@ -1603,7 +1618,9 @@ public final class CathedralPlan extends ArenaCanvas {
 	private void chandeliers() {
 		for (int v = -1; v <= 1; v += 2) {
 			wheel(0, v * 30, 21);
-			wheel(0, v * 54, v < 0 ? 28 : 22);
+			if (v < 0) {
+				wheel(0, -52, 28);
+			}
 			for (int u : new int[] { 30, 54, 78 }) {
 				turn(v);
 				wheel(u, 0, u == 78 ? 24 : 21);
@@ -1686,7 +1703,8 @@ public final class CathedralPlan extends ArenaCanvas {
 				base(x, z, bedrock);
 				boolean shell = Math.abs(x) > w - 1 || z < z0 + 1 || z > z1;
 				for (int h = -DEPTH; h <= f + 12; h++) {
-					set(x, h, z, h < f || shell ? wall(x, h, z) : AIR);
+					boolean room = h >= f && Math.abs(x) <= w && z >= z0 && z <= z1 + 1;
+					set(x, h, z, room && !shell ? AIR : room ? paleBrick : wall(x, h, z));
 				}
 				int k = w + 1 - Math.abs(x);
 				if (k >= 0) { // toit à deux pans
@@ -1697,7 +1715,10 @@ public final class CathedralPlan extends ArenaCanvas {
 		}
 		for (int z = z0; z <= z1; z++) {
 			for (int x = 1 - w; x < w; x++) {
-				set(x, f - 1, z, Math.abs(x) <= 1 ? purple : Math.abs(x) == 2 ? gold : (Math.floorDiv(x, 4) + Math.floorDiv(z, 4) & 1) == 0 ? andesite : slate);
+				set(x, f - 1, z, Math.abs(x) <= 1 ? purple : Math.abs(x) == 2 ? gold : (Math.floorDiv(x, 4) + Math.floorDiv(z, 4) & 1) == 0 ? pale : andesite);
+				if (Math.floorMod(x, 8) == 4 && Math.floorMod(z, 6) == 0) {
+					set(x, f + 5, z, glow);
+				}
 				double t = arch(x, w);
 				int h = f + 5 + (int) Math.round(t * 6);
 				box(x, h, z, x, f + 12, z, Math.floorMod(z - LODGE_Z, 6) == 0 || x == 0 ? brick : calcite);
@@ -1710,8 +1731,8 @@ public final class CathedralPlan extends ArenaCanvas {
 		for (int x = -7; x <= 7; x++) {
 			int top = f + 4 + (int) Math.round(arch(x, 8.5) * 4);
 			for (int z = z1; z <= 1 - Z + 3; z++) {
-				int low = f - Math.max(0, z - z1 - 1) / 2;
-				box(x, low - 4, z, x, top + 4, z, (a, h, b) -> air(a, h, b) || b < -Z ? wall(a, h, b) : KEEP);
+				int low = f - (int) Math.round(Math.max(0, z - z1 - 1) * 0.8);
+				box(x, low - 4, z, x, top + 4, z, (a, h, b) -> air(a, h, b) || b < -Z ? paleBrick : KEEP);
 				box(x, low, z, x, top, z, z == z1 + 1 ? clear : AIR);
 				if (z == z1 + 1 && Math.floorMod(x, 5) == 0 && x != 0) {
 					box(x, f, z, x, top, z, brick);
@@ -1720,7 +1741,10 @@ public final class CathedralPlan extends ArenaCanvas {
 		}
 		for (int z = z1 + 2; z < -Z + 1; z++) { // les joues du conduit
 			for (int s = -1; s <= 1; s += 2) {
-				box(s * 8, f - 6, z, s * 8, f + 11, z, this::wall);
+				box(s * 8, f - 9, z, s * 8, f + 11, z, paleBrick);
+				if (z % 3 == 0) {
+					set(s * 8, f + 2, z, pearl);
+				}
 			}
 			box(-8, f + 10, z, 8, f + 11, z, roof);
 		}
@@ -1752,7 +1776,7 @@ public final class CathedralPlan extends ArenaCanvas {
 				fill(9, f, z, 14, f, z, step(oakStair, NORTH));
 			}
 			fill(10, f, LODGE_Z + 6, 13, f, LODGE_Z + 6, step(oakStair, NORTH));
-			fill(5, f + 1, z0 + 1, 7, f + 7, z0 + 1, (x, h, z) -> h == f + 7 || h == f + 2 ? dress.trim : dress.cloth);
+			fill(7, f + 1, z0 + 1, 9, f + 7, z0 + 1, (x, h, z) -> h == f + 7 || h == f + 2 ? dress.trim : dress.cloth);
 			fill(11, f, z0 + 1, 15, f + 3, z0 + 1, books);
 			fill(11, f + 4, z0 + 1, 15, f + 4, z0 + 1, oakSlab);
 			put(3, f, z0 + 2, dress.pier);
@@ -1774,8 +1798,8 @@ public final class CathedralPlan extends ArenaCanvas {
 			}
 		}
 		turn(0);
-		rose(0, f + 5, 3.6, (a, h, b) -> set(a, h, z0, b == gYellow ? pearl : b), new byte[] { gYellow, gMagenta, gBlue, gCyan, gRed, gPurple });
-		rose(0, f + 5, 3.6, (a, h, b) -> set(a, h, z0 - 1, full[b] ? b : AIR), new byte[] { gYellow, gMagenta, gBlue, gCyan, gRed, gPurple });
+		rose(0, f + 6, 5.4, (a, h, b) -> set(a, h, z0, b), new byte[] { gYellow, gMagenta, gBlue, gCyan, gRed, gPurple });
+		rose(0, f + 6, 5.4, (a, h, b) -> set(a, h, z0 - 1, full[b] ? b : pearl), new byte[] { gYellow, gMagenta, gBlue, gCyan, gRed, gPurple });
 		shell(0, z0 + 2, f);
 		box(0, f + 7, LODGE_Z, 0, f + 9, LODGE_Z, chain);
 		set(0, f + 6, LODGE_Z, hung);
@@ -1835,6 +1859,31 @@ public final class CathedralPlan extends ArenaCanvas {
 				}
 			}
 		}
+	}
+
+	/** Un corail enfermé mourrait au premier choc : de la pierre à la place. Et les lumières invisibles tiennent toutes seules. */
+	private void settleReef() {
+		for (int x = -X; x <= X; x++) {
+			for (int z = 1 - Z; z < Z; z++) {
+				for (int h = CRYPT; h < UP; h++) {
+					byte c = get(x, h, z);
+					if (c >= coral[0] && c <= coral[4] && !wet(x - 1, h, z) && !wet(x + 1, h, z) && !wet(x, h, z - 1) && !wet(x, h, z + 1) && !wet(x, h + 1, z)) {
+						set(x, h, z, prism);
+					} else if (c == glow) {
+						lights.add(feet(x, h, z));
+					}
+				}
+			}
+		}
+	}
+
+	@Override
+	protected List<BlockPos> roots() {
+		return lights;
+	}
+
+	private boolean wet(int x, int h, int z) {
+		return !state(get(x, h, z)).getFluidState().isEmpty();
 	}
 
 	private boolean kept(int x, int h, int z) {
