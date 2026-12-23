@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.mixin;
 
 import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.raid.Raids;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 public abstract class ServerPlayerMixin {
 	@Inject(method = "canHarmPlayer", at = @At("HEAD"), cancellable = true)
 	private void arcanum$arenaFight(Player target, CallbackInfoReturnable<Boolean> cir) {
-		if (com.tsukanix.arcanum.raid.Raids.together((ServerPlayer) (Object) this, target)) {
+		if (Raids.together((ServerPlayer) (Object) this, target)) {
 			cir.setReturnValue(false);
 			return;
 		}

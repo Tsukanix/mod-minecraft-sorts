@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -186,7 +187,7 @@ public class CosmicGoalSpell extends Spell {
 		}
 		var hit = p.pick(range, 1F, false);
 		Vec3 at = hit.getLocation();
-		if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS || range <= 0) {
+		if (hit.getType() != HitResult.Type.MISS || range <= 0) {
 			return at;
 		}
 		int x = Mth.floor(at.x);

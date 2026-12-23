@@ -1,5 +1,7 @@
 package com.tsukanix.arcanum.client.input;
 
+import java.util.Arrays;
+
 import com.tsukanix.arcanum.gear.ArchmageArmor;
 import com.tsukanix.arcanum.gear.ArmorMovePayload;
 
@@ -33,7 +35,7 @@ public final class ArchmageInput {
 		tick++;
 		LocalPlayer player = mc.player;
 		if (player == null || mc.gui.screen() != null || !ArchmageArmor.wearsFullSet(player)) {
-			java.util.Arrays.fill(WAS_DOWN, false);
+			Arrays.fill(WAS_DOWN, false);
 			return;
 		}
 		KeyMapping[] keys = { mc.options.keyJump, mc.options.keyUp, mc.options.keyDown, mc.options.keyLeft, mc.options.keyRight };

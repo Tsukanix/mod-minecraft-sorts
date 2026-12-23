@@ -1,5 +1,7 @@
 package com.tsukanix.arcanum.raid;
 
+import java.util.Locale;
+
 /** Réglages d'un raid, choisis par l'hôte. */
 public record RaidOptions(String raid, Variant variant, Difficulty difficulty) {
 	public enum Variant {
@@ -15,7 +17,7 @@ public record RaidOptions(String raid, Variant variant, Difficulty difficulty) {
 		RACE;
 
 		public String id() {
-			return name().toLowerCase(java.util.Locale.ROOT);
+			return name().toLowerCase(Locale.ROOT);
 		}
 
 		public static Variant byId(String id) {
@@ -47,7 +49,7 @@ public record RaidOptions(String raid, Variant variant, Difficulty difficulty) {
 		}
 
 		public String id() {
-			return name().toLowerCase(java.util.Locale.ROOT);
+			return name().toLowerCase(Locale.ROOT);
 		}
 
 		public static Difficulty byId(String id) {

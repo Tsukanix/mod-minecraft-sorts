@@ -5,6 +5,11 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.gear.MageArmor;
+import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.progress.Relics;
+import com.tsukanix.arcanum.raid.Raid;
+import com.tsukanix.arcanum.raid.Raids;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -93,7 +98,7 @@ public final class Mana {
 
 	/** Remet la mana maximale à ce que ce joueur doit avoir ici et maintenant. */
 	public static void refreshMax(ServerPlayer player) {
-		float max = com.tsukanix.arcanum.progress.Adventure.maxMana(player);
+		float max = Adventure.maxMana(player);
 		if (get(player).max() != max) {
 			player.setAttached(DATA, get(player).withMax(max));
 		}
@@ -108,11 +113,11 @@ public final class Mana {
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			refreshMax(player);
-			com.tsukanix.arcanum.progress.Relics.breathe(player);
-			com.tsukanix.arcanum.progress.Relics.watched(player);
-			com.tsukanix.arcanum.progress.Relics.unchain(player);
-			com.tsukanix.arcanum.progress.Relics.reread(player);
-			com.tsukanix.arcanum.progress.Relics.layDown(player);
+			Relics.breathe(player);
+			Relics.watched(player);
+			Relics.unchain(player);
+			Relics.reread(player);
+			Relics.layDown(player);
 			if (creative(player)) {
 				ManaData data = get(player);
 				if (data.current() < data.max()) {
@@ -125,8 +130,8 @@ public final class Mana {
 			}
 			ManaData data = get(player);
 			if (data.current() < data.max()) {
-				player.setAttached(DATA, data.withCurrent(data.current() + REGEN_PER_INTERVAL * com.tsukanix.arcanum.gear.MageArmor.regen(player)
-					* (com.tsukanix.arcanum.raid.Raids.of(player) != null ? com.tsukanix.arcanum.raid.Raid.MANA : 1)));
+				player.setAttached(DATA, data.withCurrent(data.current() + REGEN_PER_INTERVAL * MageArmor.regen(player)
+					* (Raids.of(player) != null ? Raid.MANA : 1)));
 			}
 		}
 	}

@@ -1,10 +1,17 @@
 package com.tsukanix.arcanum.fx;
 
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.ArcanumConfig;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -33,11 +40,11 @@ public final class SpellMusic {
 
 	/** Seule la dernière musique entendue peut lancer son dénouement. */
 	public static final class HorizonScore {
-		private static final java.util.Map<ServerPlayer, HorizonScore> OWNERS = new java.util.WeakHashMap<>();
+		private static final Map<ServerPlayer, HorizonScore> OWNERS = new WeakHashMap<>();
 		private Set<UUID> audience = Set.of();
 
 		public void start(ServerLevel level, Vec3 center, ServerPlayer caster) {
-			if (!com.tsukanix.arcanum.ArcanumConfig.singularityMusic()) return;
+			if (!ArcanumConfig.singularityMusic()) return;
 			audience = play(level, center, 52, PULL, caster);
 			for (ServerPlayer p : level.players()) {
 				if (audience.contains(p.getUUID())) OWNERS.put(p, this);
@@ -85,12 +92,12 @@ public final class SpellMusic {
 
 	/** Un seul lancement musical à la fois par auditeur, même avec deux foreuses simultanées. */
 	public static final class DrillScore {
-		private static final java.util.Map<ServerPlayer, DrillScore> OWNERS = new java.util.WeakHashMap<>();
+		private static final Map<ServerPlayer, DrillScore> OWNERS = new WeakHashMap<>();
 		private final Set<UUID> audience = new HashSet<>();
 		private Holder<SoundEvent> track;
 
 		public void start(ServerLevel level, ServerPlayer caster, Holder<SoundEvent> first) {
-			if (!com.tsukanix.arcanum.ArcanumConfig.titanDrillMusic()) return;
+			if (!ArcanumConfig.titanDrillMusic()) return;
 			track = first;
 			for (ServerPlayer p : level.players()) {
 				if (p != caster && p.distanceToSqr(caster) > 48 * 48) continue;
@@ -193,9 +200,9 @@ public final class SpellMusic {
 	 */
 	public static final class SpellScore {
 		/** Par identifiant de joueur : l'objet joueur change à la réapparition. */
-		private static final java.util.Map<UUID, SpellScore> OWNERS = new java.util.HashMap<>();
+		private static final Map<UUID, SpellScore> OWNERS = new HashMap<>();
 		/** Pistes de toutes les partitions déjà jouées, pour {@link SpellMusic#stopAll}. */
-		private static final Set<Holder<SoundEvent>> TRACKS = new java.util.LinkedHashSet<>();
+		private static final Set<Holder<SoundEvent>> TRACKS = new LinkedHashSet<>();
 
 		private final Holder<SoundEvent> start;
 		private final int startTicks;
@@ -234,7 +241,7 @@ public final class SpellMusic {
 			if (heard.isEmpty()) {
 				return; // musiques coupées (réglage spellMusic)
 			}
-			for (Holder<SoundEvent> track : java.util.Arrays.asList(start, loop, end)) {
+			for (Holder<SoundEvent> track : Arrays.asList(start, loop, end)) {
 				if (track != null) TRACKS.add(track);
 			}
 			audience.addAll(heard);
@@ -317,7 +324,7 @@ public final class SpellMusic {
 	}
 
 	/** Tick du serveur où ce joueur a reçu sa dernière musique de sort. */
-	private static final java.util.Map<UUID, Integer> LAST = new java.util.HashMap<>();
+	private static final Map<UUID, Integer> LAST = new HashMap<>();
 
 	private static void heard(ServerPlayer p) {
 		LAST.put(p.getUUID(), p.level().getServer().getTickCount());
@@ -354,7 +361,7 @@ public final class SpellMusic {
 	 */
 	public static Set<UUID> play(ServerLevel level, Vec3 at, double radius, Holder<SoundEvent> track, ServerPlayer alsoFor) {
 		Set<UUID> heard = new HashSet<>();
-		if (!com.tsukanix.arcanum.ArcanumConfig.spellMusic()) {
+		if (!ArcanumConfig.spellMusic()) {
 			return heard;
 		}
 		double r2 = radius * radius;
@@ -387,7 +394,7 @@ public final class SpellMusic {
 	private static void stopAll(ServerPlayer p) {
 		SpellScore.stopAll(p);
 		DrillScore.OWNERS.remove(p);
-		for (var cue : java.util.List.of(DRILL_RISE, DRILL_DRIVE, DRILL_END, GOAL_RISE, GOAL_ANTHEM)) {
+		for (var cue : List.of(DRILL_RISE, DRILL_DRIVE, DRILL_END, GOAL_RISE, GOAL_ANTHEM)) {
 			p.connection.send(new ClientboundStopSoundPacket(cue.value().location(), SoundSource.RECORDS));
 		}
 		p.connection.send(new ClientboundStopSoundPacket(STOLEN_SUN_RISE.value().location(), SoundSource.RECORDS));

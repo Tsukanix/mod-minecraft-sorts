@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.combat.Control;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -347,7 +348,7 @@ public class CycloneSpell extends Spell {
 			t.pos.z + PULL_RADIUS);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, zone, e -> ctx.canAffect(e)
 				&& !t.captives.containsKey(e.getUUID()) && !t.released.containsKey(e.getUUID())
-				&& !ThunderDragonSpell.escaping(e) && !com.tsukanix.arcanum.combat.Control.immune(e))) {
+				&& !ThunderDragonSpell.escaping(e) && !Control.immune(e))) {
 			double dx = e.getX() - t.pos.x;
 			double dz = e.getZ() - t.pos.z;
 			double dist = Math.sqrt(dx * dx + dz * dz);
@@ -377,7 +378,7 @@ public class CycloneSpell extends Spell {
 			Captive c = it.next();
 			LivingEntity e = c.entity;
 			if (!e.isAlive() || e.isRemoved() || e.level() != level || !ctx.canAffect(e) || ThunderDragonSpell.escaping(e)
-					|| !com.tsukanix.arcanum.combat.Control.hold(e, ctx)) {
+					|| !Control.hold(e, ctx)) {
 				it.remove();
 				continue;
 			}

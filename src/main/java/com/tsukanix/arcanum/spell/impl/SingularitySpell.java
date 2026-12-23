@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.combat.Control;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,6 +34,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -242,11 +244,11 @@ public class SingularitySpell extends Spell {
 	private static void pull(SpellContext ctx, ServerLevel level, ServerPlayer caster, Hole hole, Vec3 c, int ticks, float t,
 			float discRadius) {
 		boolean takeCaster = ticks >= CASTER_PULL_DELAY && caster.isAlive() && !caster.isSpectator() && !caster.getAbilities().flying;
-		hole.orbiters.removeIf(e -> !(e == caster ? takeCaster : ctx.canAffect(e) && com.tsukanix.arcanum.combat.Control.hold(e, ctx)) || e.distanceToSqr(c) > PULL_RADIUS * PULL_RADIUS);
+		hole.orbiters.removeIf(e -> !(e == caster ? takeCaster : ctx.canAffect(e) && Control.hold(e, ctx)) || e.distanceToSqr(c) > PULL_RADIUS * PULL_RADIUS);
 		double orbitRadius = discRadius * 2.0 + 2.0;
 		for (Entity e : level.getEntities((Entity) null, new AABB(c, c).inflate(PULL_RADIUS),
 				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && (e == caster ? takeCaster : ctx.canAffect(e))
-						&& !(e != caster && e instanceof LivingEntity l && com.tsukanix.arcanum.combat.Control.immune(l))
+						&& !(e != caster && e instanceof LivingEntity l && Control.immune(l))
 						&& !hole.orbiters.contains(e))) {
 			Vec3 to = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
 			double dist = to.length();
@@ -349,7 +351,7 @@ public class SingularitySpell extends Spell {
 					if (!level.isLoaded(q) || !level.getWorldBorder().isWithinBounds(q)) return null;
 					BlockState b = level.getBlockState(q);
 					if (!b.isCollisionShapeFullBlock(level, q) || !b.getFluidState().isEmpty() || b.is(Blocks.MAGMA_BLOCK)
-							|| b.is(Blocks.SLIME_BLOCK) || b.getBlock() instanceof net.minecraft.world.level.block.FallingBlock) return null;
+							|| b.is(Blocks.SLIME_BLOCK) || b.getBlock() instanceof FallingBlock) return null;
 				}
 				return next;
 			}

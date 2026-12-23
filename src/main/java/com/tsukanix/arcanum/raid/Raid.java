@@ -1,19 +1,27 @@
 package com.tsukanix.arcanum.raid;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.ArenaMap;
 import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.gear.MageArmor;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
+import com.tsukanix.arcanum.progress.Feats;
 import com.tsukanix.arcanum.progress.Relics;
+import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
 
 import org.jspecify.annotations.Nullable;
@@ -79,21 +87,21 @@ public final class Raid {
 	private @Nullable Vec3 refuge;
 
 	/** Le boss qui écoute les sorts lancés, ou null. */
-	public java.util.function.@Nullable BiConsumer<ServerPlayer, com.tsukanix.arcanum.spell.Spell> listener;
+	public java.util.function.@Nullable BiConsumer<ServerPlayer, Spell> listener;
 	private boolean skip;
 
 	/** Qui a déjà posé son bâton avec le Casque fendu pendant ce raid. */
-	public final java.util.Set<UUID> rested = new java.util.HashSet<>();
+	public final Set<UUID> rested = new HashSet<>();
 
 	private record Loan(net.minecraft.resources.Identifier spell, int until) {
 	}
 
-	private final Map<UUID, Loan> loans = new java.util.HashMap<>();
+	private final Map<UUID, Loan> loans = new HashMap<>();
 	/** Les sorts lancés par chacun pendant ce raid, le plus récent en dernier. */
-	private final Map<UUID, java.util.LinkedHashSet<net.minecraft.resources.Identifier>> cast = new java.util.HashMap<>();
+	private final Map<UUID, LinkedHashSet<net.minecraft.resources.Identifier>> cast = new HashMap<>();
 
-	void launched(ServerPlayer p, com.tsukanix.arcanum.spell.Spell spell) {
-		var mine = cast.computeIfAbsent(p.getUUID(), k -> new java.util.LinkedHashSet<>());
+	void launched(ServerPlayer p, Spell spell) {
+		var mine = cast.computeIfAbsent(p.getUUID(), k -> new LinkedHashSet<>());
 		mine.remove(spell.id());
 		mine.add(spell.id());
 		if (listener != null) {
@@ -111,7 +119,7 @@ public final class Raid {
 		return mine.getLast();
 	}
 
-	boolean borrowed(ServerPlayer p, com.tsukanix.arcanum.spell.Spell spell) {
+	boolean borrowed(ServerPlayer p, Spell spell) {
 		Loan loan = loans.get(p.getUUID());
 		return loan != null && ticks < loan.until && loan.spell.equals(spell.id());
 	}
@@ -296,7 +304,7 @@ public final class Raid {
 	}
 
 	/** Pose une créature. {@code boss} : plafonds de dégâts, impossible à immobiliser. Null si le raid est plein. */
-	public @Nullable RaidCreature spawn(String model, Vec3 at, float soloHealth, boolean boss, double scale, java.util.function.BiFunction<RaidCreature, Raid, RaidBrain> brain) {
+	public @Nullable RaidCreature spawn(String model, Vec3 at, float soloHealth, boolean boss, double scale, BiFunction<RaidCreature, Raid, RaidBrain> brain) {
 		if (!boss && alive() >= MAX_CREATURES) {
 			return null;
 		}
@@ -361,7 +369,7 @@ public final class Raid {
 		if (m == null || m.down || ticks < m.shieldUntil) {
 			return false;
 		}
-		if (!p.hurtServer(level, new DamageSource(level.registryAccess().getOrThrow(DAMAGE), by), damage * options.difficulty().damage * crew() * com.tsukanix.arcanum.gear.MageArmor.raid(p))) {
+		if (!p.hurtServer(level, new DamageSource(level.registryAccess().getOrThrow(DAMAGE), by), damage * options.difficulty().damage * crew() * MageArmor.raid(p))) {
 			return false;
 		}
 		if (push > 0 && !m.down) {
@@ -462,7 +470,7 @@ public final class Raid {
 	/** Où l'équipe commence : le point d'apparition le plus proche de la base du camp 1. */
 	private BlockPos start() {
 		BlockPos base = map.plan.base(1);
-		return grounds().stream().min(java.util.Comparator.comparingDouble(b -> b.distSqr(base))).orElse(base);
+		return grounds().stream().min(Comparator.comparingDouble(b -> b.distSqr(base))).orElse(base);
 	}
 
 	/** Sort du raid. {@code home} : il est connecté, on le ramène tout de suite. */
@@ -539,7 +547,7 @@ public final class Raid {
 		m.shieldUntil = ticks + 40;
 		if (by != null) {
 			members.get(by.getUUID()).saves++;
-			com.tsukanix.arcanum.progress.Feats.grant(by, "rescue");
+			Feats.grant(by, "rescue");
 			tell(Component.translatable("message.arcanum.raid.raised", by.getScoreboardName(), m.name).withStyle(ChatFormatting.GREEN));
 		}
 		ParticleShapes.circle(level, ArcanumParticles.of(ArcanumParticles.GLOW, 0x9CF09C, 1.3F), p.position().add(0, 0.3, 0), new Vec3(0, 1, 0), 1.2, 24, 0);
@@ -678,7 +686,7 @@ public final class Raid {
 			Vec3 back = m.inside;
 			if (back != null && map.falls != null && !map.falls.solid(back)) { // son île est tombée : la plus proche qui reste
 				Vec3 from = back;
-				back = grounds().stream().map(Vec3::atBottomCenterOf).min(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(from))).orElse(null);
+				back = grounds().stream().map(Vec3::atBottomCenterOf).min(Comparator.comparingDouble(v -> v.distanceToSqr(from))).orElse(null);
 			}
 			if (back == null) {
 				place(p, m);

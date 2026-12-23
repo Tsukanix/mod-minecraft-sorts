@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.client.pvp;
 
 import java.util.List;
+import java.util.Locale;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.Colosseum;
@@ -156,7 +157,7 @@ public final class PvpClient {
 		int veil = Math.max(1, Math.round(h * Math.min(1F, left / ManaHud.cooldownTotal(id))));
 		g.fill(x, y, x + w, y + h, 0x70000000);
 		g.fill(x, y + h - veil, x + w, y + h, 0xA0000000);
-		String text = left >= 200 ? String.valueOf((int) Math.ceil(left / 20)) : String.format(java.util.Locale.ROOT, "%.1f", left / 20);
+		String text = left >= 200 ? String.valueOf((int) Math.ceil(left / 20)) : String.format(Locale.ROOT, "%.1f", left / 20);
 		g.pose().pushMatrix();
 		g.pose().translate(x + w / 2F, y + h / 2F - 3);
 		g.pose().scale(0.75F, 0.75F);

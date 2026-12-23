@@ -1,8 +1,10 @@
 package com.tsukanix.arcanum.combat;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.progress.Relics;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -69,7 +71,7 @@ public final class Control {
 			return false;
 		}
 		CombatState s = CombatState.of(e);
-		s.rootUntil = s.now() + (e instanceof net.minecraft.server.level.ServerPlayer p ? com.tsukanix.arcanum.progress.Relics.loosen(p, ticks) : ticks);
+		s.rootUntil = s.now() + (e instanceof ServerPlayer p ? Relics.loosen(p, ticks) : ticks);
 		modify(e.getAttribute(Attributes.MOVEMENT_SPEED), true);
 		modify(e.getAttribute(Attributes.JUMP_STRENGTH), true);
 		return true;

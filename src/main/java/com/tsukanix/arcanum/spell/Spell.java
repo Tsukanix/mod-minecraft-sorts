@@ -1,8 +1,11 @@
 package com.tsukanix.arcanum.spell;
 
+import com.tsukanix.arcanum.combat.Element;
+
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Un sort (API v1, docs/DESIGN-SORTS.md §8).
@@ -95,7 +98,7 @@ public abstract class Spell {
 	}
 
 	/** Élément du sort pour les réactions (docs/COMBAT.md) ; null = celui de la table {@link com.tsukanix.arcanum.combat.Element}. */
-	public com.tsukanix.arcanum.combat.Element element() {
+	public Element element() {
 		return null;
 	}
 
@@ -105,7 +108,7 @@ public abstract class Spell {
 	}
 
 	/** Ce coup laisse-t-il la marque de l'élément ? Non pour les premiers traits d'une rafale (Moulin à runes). */
-	public boolean marks(SpellContext ctx, net.minecraft.world.entity.LivingEntity target) {
+	public boolean marks(SpellContext ctx, LivingEntity target) {
 		return true;
 	}
 

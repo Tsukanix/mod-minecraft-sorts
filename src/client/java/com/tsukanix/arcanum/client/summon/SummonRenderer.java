@@ -1,6 +1,8 @@
 package com.tsukanix.arcanum.client.summon;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Objects;
+
 import com.tsukanix.arcanum.summon.Summon;
 import com.tsukanix.arcanum.summon.SummonPose;
 
@@ -9,10 +11,15 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.AABB;
 
 /** Dessine les créatures des sorts : modèle, parties qui brillent, et bannières à la couleur de l'équipe. */
 public class SummonRenderer extends LivingEntityRenderer<Summon, SummonRenderState, SummonModel> {
@@ -33,10 +40,10 @@ public class SummonRenderer extends LivingEntityRenderer<Summon, SummonRenderSta
 	}
 
 	/** Le registre refuse deux fois le même objet : chaque créature a donc sa propre fabrique (elle retient {@code type}). */
-	private static void unseen(net.minecraft.world.entity.EntityType<Summon> type) {
+	private static void unseen(EntityType<Summon> type) {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, c -> {
-			java.util.Objects.requireNonNull(type);
-			return new net.minecraft.client.renderer.entity.NoopRenderer<>(c);
+			Objects.requireNonNull(type);
+			return new NoopRenderer<>(c);
 		});
 	}
 
@@ -49,8 +56,8 @@ public class SummonRenderer extends LivingEntityRenderer<Summon, SummonRenderSta
 			public void extractRenderState(Summon e, SummonRenderState s, float partial) {
 				super.extractRenderState(e, s, partial);
 				s.bodyRot = e.getYRot(partial);
-				s.roll = net.minecraft.util.Mth.lerp(partial, e.rollO, e.roll);
-				s.lightCoords = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT; // une créature du ciel de nuit : on la voit toujours
+				s.roll = Mth.lerp(partial, e.rollO, e.roll);
+				s.lightCoords = LightCoordsUtil.FULL_BRIGHT; // une créature du ciel de nuit : on la voit toujours
 			}
 
 			@Override
@@ -68,7 +75,7 @@ public class SummonRenderer extends LivingEntityRenderer<Summon, SummonRenderSta
 			}
 
 			@Override
-			protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(Summon e, float partial) {
+			protected AABB getBoundingBoxForCulling(Summon e, float partial) {
 				return super.getBoundingBoxForCulling(e, partial).inflate(9);
 			}
 		});

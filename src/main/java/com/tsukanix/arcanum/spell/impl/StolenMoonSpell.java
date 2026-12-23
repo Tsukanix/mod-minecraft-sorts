@@ -1,12 +1,18 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.arena.ArenaMaps;
+import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.joml.Matrix4f;
 
@@ -32,12 +38,15 @@ import com.tsukanix.arcanum.spell.SpellControls;
 import com.tsukanix.arcanum.spell.SpellDamage;
 import com.tsukanix.arcanum.spell.SpellStats;
 import com.tsukanix.arcanum.spell.SpellWorldEdits;
+import com.tsukanix.arcanum.spell.Spells;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -47,7 +56,9 @@ import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -144,7 +155,7 @@ public class StolenMoonSpell extends Spell {
 		Phase phase = Phase.GRABBING;
 		int grabbedTicks;
 		/** Vague 13 : joueurs qui entendent la musique (montée, puis chute). */
-		java.util.Set<java.util.UUID> riseHeard;
+		Set<UUID> riseHeard;
 		Vec3 pos;
 		Vec3 vel;
 		LivingEntity target;
@@ -267,7 +278,7 @@ public class StolenMoonSpell extends Spell {
 			return;
 		}
 		st.grabbedTicks++;
-		if (st.grabbedTicks == 1 && st.riseHeard == null && com.tsukanix.arcanum.ArcanumConfig.stolenSunMusic()) {
+		if (st.grabbedTicks == 1 && st.riseHeard == null && ArcanumConfig.stolenSunMusic()) {
 			st.riseHeard = SpellMusic.play(level, caster.position(), StolenSunSpell.MUSIC_RADIUS, SpellMusic.STOLEN_MOON_RISE, caster);
 		}
 		float progress = Math.min(1F, st.grabbedTicks / (float) STATS.chargeTicks());
@@ -437,7 +448,7 @@ public class StolenMoonSpell extends Spell {
 		// Vague 13 : la montée s'arrête, le temps fort de la musique tombe sur l'impact.
 		SpellMusic.stop(level, SpellMusic.STOLEN_MOON_RISE, st.riseHeard);
 		st.riseHeard = null;
-		if (com.tsukanix.arcanum.ArcanumConfig.stolenSunMusic()) {
+		if (ArcanumConfig.stolenSunMusic()) {
 			SpellMusic.play(level, at, SHOCK_RADIUS * 2, SpellMusic.STOLEN_MOON_FALL, caster);
 		}
 		if (ArcanumConfig.stolenMoonTerrain()) {
@@ -500,7 +511,7 @@ public class StolenMoonSpell extends Spell {
 		}
 	}
 
-	private static void farRing(ServerLevel level, net.minecraft.core.particles.ParticleOptions particle, Vec3 center, double radius,
+	private static void farRing(ServerLevel level, ParticleOptions particle, Vec3 center, double radius,
 			int points, double speed) {
 		for (int i = 0; i < points; i++) {
 			double a = Math.PI * 2 * i / points;
@@ -547,10 +558,10 @@ public class StolenMoonSpell extends Spell {
 		/** Écart de hauteur toléré avec l'impact : sur 1000 blocs, collines et vallées gèlent aussi. */
 		static final int ICE_REACH_Y = 96;
 
-		private static final java.util.List<IceSheet> SHEETS = new java.util.concurrent.CopyOnWriteArrayList<>();
+		private static final List<IceSheet> SHEETS = new CopyOnWriteArrayList<>();
 
 		static {
-			net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register((lvl, chunk, generated) -> {
+			ServerChunkEvents.CHUNK_LOAD.register((lvl, chunk, generated) -> {
 				for (IceSheet sheet : SHEETS) {
 					if (sheet.level == lvl) {
 						sheet.chunkLoaded(chunk.getPos().x(), chunk.getPos().z());
@@ -565,7 +576,7 @@ public class StolenMoonSpell extends Spell {
 		private final BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
 		private final long expires;
 		/** Tronçons chargés après coup, à geler (on ne touche pas au monde pendant l'événement de chargement). */
-		private final java.util.concurrent.ConcurrentLinkedQueue<Long> loaded = new java.util.concurrent.ConcurrentLinkedQueue<>();
+		private final ConcurrentLinkedQueue<Long> loaded = new ConcurrentLinkedQueue<>();
 		/** Anneau en cours (cellules à la distance k, arrondie à l'entier inférieur) et position dans l'anneau. */
 		private int ring;
 		private int[] ringCells = new int[0];
@@ -576,7 +587,7 @@ public class StolenMoonSpell extends Spell {
 			this.writer = new BulkEdits.Writer(caster);
 			this.level = caster.level();
 			this.center = center;
-			this.expires = level.getGameTime() + (com.tsukanix.arcanum.arena.ArenaMaps.is(level) ? 0 : LINGER_TICKS); // au Colisée, la partie suivante ne doit pas geler
+			this.expires = level.getGameTime() + (ArenaMaps.is(level) ? 0 : LINGER_TICKS); // au Colisée, la partie suivante ne doit pas geler
 			fillRing();
 			SHEETS.add(this);
 		}
@@ -596,7 +607,7 @@ public class StolenMoonSpell extends Spell {
 					long d2 = (long) dx * dx + (long) dz * dz;
 					if (d2 >= lo && d2 < hi) {
 						if (ringCount * 2 + 2 > ringCells.length) {
-							ringCells = java.util.Arrays.copyOf(ringCells, ringCells.length * 2);
+							ringCells = Arrays.copyOf(ringCells, ringCells.length * 2);
 						}
 						ringCells[ringCount * 2] = dx;
 						ringCells[ringCount * 2 + 1] = dz;
@@ -620,7 +631,7 @@ public class StolenMoonSpell extends Spell {
 			double nx = Math.max(Math.abs((cx << 4) + 8 - center.getX()) - 12, 0);
 			double nz = Math.max(Math.abs((cz << 4) + 8 - center.getZ()) - 12, 0);
 			if (nx * nx + nz * nz <= (double) ICE_RADIUS * ICE_RADIUS && level.getGameTime() < expires) {
-				loaded.add(net.minecraft.world.level.ChunkPos.pack(cx, cz));
+				loaded.add(ChunkPos.pack(cx, cz));
 			}
 		}
 
@@ -648,8 +659,8 @@ public class StolenMoonSpell extends Spell {
 			}
 			Long key;
 			while ((key = loaded.poll()) != null) {
-				int cx = net.minecraft.world.level.ChunkPos.getX(key);
-				int cz = net.minecraft.world.level.ChunkPos.getZ(key);
+				int cx = ChunkPos.getX(key);
+				int cz = ChunkPos.getZ(key);
 				writer.forget(cx, cz);
 				for (int lx = 0; lx < 16; lx++) {
 					for (int lz = 0; lz < 16; lz++) {
@@ -784,7 +795,7 @@ public class StolenMoonSpell extends Spell {
 			}
 			BlockState here = level.getBlockState(e.getKey());
 			if (here.is(Blocks.PACKED_ICE) || here.is(Blocks.BLUE_ICE)) {
-				level.setBlock(e.getKey(), e.getValue(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+				level.setBlock(e.getKey(), e.getValue(), Block.UPDATE_ALL);
 			}
 			it.remove();
 			if (!shown && !stopping) {
@@ -817,9 +828,9 @@ public class StolenMoonSpell extends Spell {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(g, g).inflate(PILLAR_RADIUS, 6, PILLAR_RADIUS),
 				e -> e != owner && e.isAlive() && !e.isSpectator() && e.distanceToSqr(g) <= (PILLAR_RADIUS + 1) * (PILLAR_RADIUS + 1)
 					&& (!(e instanceof ServerPlayer target) || owner.canHarmPlayer(target)))) {
-			if (com.tsukanix.arcanum.arena.Colosseum.decides(e)) {
-				Spell moon = com.tsukanix.arcanum.spell.Spells.STOLEN_MOON;
-				com.tsukanix.arcanum.arena.Colosseum.blast(com.tsukanix.arcanum.arena.Colosseum.lastCast(owner, moon), owner, e, moon, PILLAR_PART,
+			if (Colosseum.decides(e)) {
+				Spell moon = Spells.STOLEN_MOON;
+				Colosseum.blast(Colosseum.lastCast(owner, moon), owner, e, moon, PILLAR_PART,
 					Math.sqrt(e.distanceToSqr(g)), PILLAR_RADIUS + 1);
 			} else {
 				e.hurtServer(level, level.damageSources().indirectMagic(owner, owner), dmg);

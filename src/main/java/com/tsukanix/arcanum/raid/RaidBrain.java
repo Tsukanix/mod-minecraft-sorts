@@ -143,7 +143,7 @@ public abstract class RaidBrain {
 	}
 
 	/** Un joueur vient de parer un de ses coups. */
-	public void parried(net.minecraft.server.level.ServerPlayer p) {
+	public void parried(ServerPlayer p) {
 	}
 
 	/** La créature disparaît (vaincue, étape recommencée ou raid arrêté) : rendre ce qu'elle a posé. */

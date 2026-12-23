@@ -1,6 +1,8 @@
 package com.tsukanix.arcanum.combat;
 
 import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.raid.RaidCreature;
+import com.tsukanix.arcanum.raid.Raids;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -77,7 +79,7 @@ public record CombatRules(
 		if (e instanceof Player p && Colosseum.fights(p) || pvpDummy(e)) {
 			return PVP;
 		}
-		return raids(e) || com.tsukanix.arcanum.raid.Raids.of(e) != null ? RAID : WORLD;
+		return raids(e) || Raids.of(e) != null ? RAID : WORLD;
 	}
 
 	public static boolean pvpDummy(LivingEntity e) {
@@ -86,7 +88,7 @@ public record CombatRules(
 
 	/** Un boss de raid : trop lourd pour être retenu ou déplacé. */
 	public static boolean boss(LivingEntity e) {
-		return e instanceof com.tsukanix.arcanum.raid.RaidCreature c && c.boss();
+		return e instanceof RaidCreature c && c.boss();
 	}
 
 	static boolean raids(LivingEntity e) {

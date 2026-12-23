@@ -19,6 +19,7 @@ import com.tsukanix.arcanum.raid.RaidPose;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -26,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.ClipContext;
@@ -297,7 +299,7 @@ public final class LeviathanBrain extends RaidBrain {
 			sound(SoundEvents.PHANTOM_SWOOP, 5, 0.4F);
 		}
 		if (t >= 50 && t < 96) {
-			post = body.position().add(dir.scale(40)).with(net.minecraft.core.Direction.Axis.Y, spot.y + 0.6);
+			post = body.position().add(dir.scale(40)).with(Direction.Axis.Y, spot.y + 0.6);
 			for (ServerPlayer p : raid.standing()) {
 				Vec3 rel = p.position().subtract(body.position());
 				double along = rel.x * dir.x + rel.z * dir.z;
@@ -358,7 +360,7 @@ public final class LeviathanBrain extends RaidBrain {
 				Vec3 from = new Vec3(body.getX(), c.y, body.getZ());
 				for (ServerPlayer p : raid.standing()) {
 					Vec3 rel = p.position().subtract(from);
-					double angle = Math.abs(net.minecraft.util.Mth.wrapDegrees(yawTo(p.position()) - yaw));
+					double angle = Math.abs(Mth.wrapDegrees(yawTo(p.position()) - yaw));
 					if (rel.horizontalDistance() < 38 && angle < 17 + 60 / Math.max(3, rel.horizontalDistance()) && Math.abs(rel.y) < 6 && !hidden(p, body.position().subtract(p.position()))) {
 						raid.hit(body, p, 5, rel, 0.5);
 					}

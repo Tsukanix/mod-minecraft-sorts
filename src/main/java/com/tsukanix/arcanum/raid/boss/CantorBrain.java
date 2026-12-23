@@ -16,6 +16,7 @@ import com.tsukanix.arcanum.raid.RaidPose;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -103,7 +104,7 @@ public final class CantorBrain extends RaidBrain {
 			body.launch(new Vec3(0, age < 30 ? 0.05 : 0, 0));
 			Vec3 pull = body.position().add(0, 0.3, 0).subtract(held.position());
 			held.setDeltaMovement(pull.scale(pull.length() > 6 ? 0 : 0.35));
-			held.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(held));
+			held.connection.send(new ClientboundSetEntityMotionPacket(held));
 			held.resetFallDistance();
 			if (age % 20 == 0) {
 				raid.hit(body, held, 3, Vec3.ZERO, 0);

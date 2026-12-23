@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.tsukanix.arcanum.client.input.StaffInput;
+import com.tsukanix.arcanum.client.scope.Scope;
 
 import net.minecraft.client.MouseHandler;
 
@@ -17,8 +18,8 @@ public class MouseHandlerMixin {
 	/** Lunette de Perce-soleil : la souris ralentit comme l'image grossit. */
 	@ModifyArgs(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
 	private void arcanum$scope(Args args) {
-		args.set(0, com.tsukanix.arcanum.client.scope.Scope.turn(args.<Double>get(0)));
-		args.set(1, com.tsukanix.arcanum.client.scope.Scope.turn(args.<Double>get(1)));
+		args.set(0, Scope.turn(args.<Double>get(0)));
+		args.set(1, Scope.turn(args.<Double>get(1)));
 	}
 
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)

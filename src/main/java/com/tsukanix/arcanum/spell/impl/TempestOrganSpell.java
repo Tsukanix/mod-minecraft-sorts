@@ -22,6 +22,7 @@ import com.tsukanix.arcanum.spell.SpellStats;
 import com.tsukanix.arcanum.spell.TempBlocks;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -323,7 +324,7 @@ public class TempestOrganSpell extends Spell {
 			}
 			var shape = level.getBlockState(p.below()).getCollisionShape(level, p.below());
 			if (!shape.isEmpty() && level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
-				return new Vec3(at.x, p.getY() - 1 + shape.max(net.minecraft.core.Direction.Axis.Y), at.z);
+				return new Vec3(at.x, p.getY() - 1 + shape.max(Direction.Axis.Y), at.z);
 			}
 		}
 		return at;

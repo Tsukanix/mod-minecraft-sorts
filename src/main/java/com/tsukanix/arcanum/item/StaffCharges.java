@@ -3,6 +3,7 @@ package com.tsukanix.arcanum.item;
 import com.mojang.serialization.Codec;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -44,7 +45,7 @@ public final class StaffCharges {
 
 	/** Lancements d'un bâton neuf de ce sort (calibrage : un nombre par sort, plus tard). */
 	public static int maxFor(Spell spell) {
-		return com.tsukanix.arcanum.spell.SpellTiers.charges(com.tsukanix.arcanum.spell.SpellTiers.of(spell)); // vague 13 : 20 / 14 / 8 / 3
+		return SpellTiers.charges(SpellTiers.of(spell)); // vague 13 : 20 / 14 / 8 / 3
 	}
 
 	/**
@@ -80,7 +81,7 @@ public final class StaffCharges {
 
 	/** Vague 14 : bâton d'un sort de tier 1, lancements illimités. */
 	public static boolean unlimited(ItemStack stack) {
-		return stack.getItem() instanceof SpellStaffItem s && com.tsukanix.arcanum.spell.SpellTiers.unlimited(com.tsukanix.arcanum.spell.SpellTiers.of(s.spell()));
+		return stack.getItem() instanceof SpellStaffItem s && SpellTiers.unlimited(SpellTiers.of(s.spell()));
 	}
 
 	public static int left(ItemStack stack) {

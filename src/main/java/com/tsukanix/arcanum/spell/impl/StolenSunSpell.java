@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.particle.SoftParticles;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -22,9 +23,11 @@ import com.tsukanix.arcanum.spell.NoDrops;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
+import com.tsukanix.arcanum.spell.Wasteland;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -124,7 +127,7 @@ public class StolenSunSpell extends Spell {
 		long impactNanos;
 		boolean finaleDone;
 		/** Créatures déjà frappées par l'onde de choc. */
-		final Set<Integer> shocked = new java.util.HashSet<>();
+		final Set<Integer> shocked = new HashSet<>();
 	}
 
 	/** Explosion indépendante du sort (champignon de 45 s). Appelé par Arcanum au démarrage. */
@@ -351,7 +354,7 @@ public class StolenSunSpell extends Spell {
 			st.impactNanos = System.nanoTime();
 		}
 		// Tout part au même tick que l'onde et la suit : la terre brûlée (1000 blocs, sauvegardée) et le cratère.
-		com.tsukanix.arcanum.spell.Wasteland.create(level, st.center);
+		Wasteland.create(level, st.center);
 		Crater.open(caster, st.center, CRATER_RADIUS);
 	}
 
@@ -429,7 +432,7 @@ public class StolenSunSpell extends Spell {
 	}
 
 	/** Anneau horizontal de particules qui filent vers l'extérieur, visible de loin. */
-	private static void farRing(ServerLevel level, net.minecraft.core.particles.ParticleOptions particle, Vec3 center, double radius,
+	private static void farRing(ServerLevel level, ParticleOptions particle, Vec3 center, double radius,
 			int points, double speed) {
 		for (int i = 0; i < points; i++) {
 			double a = Math.PI * 2 * i / points;

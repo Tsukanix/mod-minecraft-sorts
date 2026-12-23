@@ -19,6 +19,7 @@ import com.tsukanix.arcanum.raid.boss.ArchivistRaid;
 import com.tsukanix.arcanum.raid.boss.GeneralRaid;
 import com.tsukanix.arcanum.raid.boss.TitanRaid;
 import com.tsukanix.arcanum.raid.boss.WardenRaid;
+import com.tsukanix.arcanum.spell.Spell;
 
 import org.jspecify.annotations.Nullable;
 
@@ -131,7 +132,7 @@ public final class Raids {
 	// ------------------------------------------------------------------ questions
 
 	/** Un joueur vient de lancer un sort : son raid le retient. */
-	public static void launched(ServerPlayer p, com.tsukanix.arcanum.spell.Spell spell) {
+	public static void launched(ServerPlayer p, Spell spell) {
 		Raid raid = of(p);
 		if (raid != null) {
 			raid.launched(p, spell);
@@ -139,12 +140,12 @@ public final class Raids {
 	}
 
 	/** Ce sort lui a-t-il été emprunté pour l'instant ? */
-	public static boolean borrowed(ServerPlayer p, com.tsukanix.arcanum.spell.Spell spell) {
+	public static boolean borrowed(ServerPlayer p, Spell spell) {
 		Raid raid = of(p);
 		if (raid == null || !raid.borrowed(p, spell)) {
 			return false;
 		}
-		p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("raid.arcanum.archivist.taken").withStyle(net.minecraft.ChatFormatting.RED));
+		p.sendOverlayMessage(Component.translatable("raid.arcanum.archivist.taken").withStyle(ChatFormatting.RED));
 		return true;
 	}
 

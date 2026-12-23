@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.fx;
 
 import java.util.List;
+import java.util.Set;
 
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -58,7 +59,7 @@ public final class MagicCircle extends FxObject {
 	 * Styles dont les textures existent (générateur de l'équipe J, #42 : tools/textures/generer_cercles.py).
 	 * Un style inconnu retombe sur {@link #DEFAULT_STYLE} (sinon : texture manquante en jeu).
 	 */
-	public static final java.util.Set<String> STYLES = java.util.Set.of("arcane", "abyss_orb", "amass", "apogee", "blade_dome",
+	public static final Set<String> STYLES = Set.of("arcane", "abyss_orb", "amass", "apogee", "blade_dome",
 		"bloom", "cataclysm", "cyclone", "ember", "gust", "plunge", "rift", "rime", "scarlet_shot", "starfall", "star_sigils",
 		"stasis", "stolen_sun", "thunder_lance", "void_maw", "watchers",
 		// Idées de Tommy-Jean, et le disque du soleil qui grandit (vague 6)
@@ -88,7 +89,7 @@ public final class MagicCircle extends FxObject {
 	 * halo coloré), donc pas de teinte. Les autres (sun_disc, moon_disc, et tout nouveau style aux textures blanches)
 	 * prennent la couleur passée au cercle.
 	 */
-	static final java.util.Set<String> HD = java.util.Set.of(
+	static final Set<String> HD = Set.of(
 		// vague 8b
 		"stolen_sun", "stolen_moon", "thunder_dragon", "spectral_colossus", "titan_drill", "annihilation", "rime", "rift",
 		// lot 2 (tools/textures/hd/appliquer_hd_lot2.ps1)

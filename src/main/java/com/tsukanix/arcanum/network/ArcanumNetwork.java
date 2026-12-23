@@ -1,10 +1,15 @@
 package com.tsukanix.arcanum.network;
 
+import com.tsukanix.arcanum.arena.ArenaMaps;
+import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.fx.BlastCloud;
 import com.tsukanix.arcanum.item.StaffCharges;
 import com.tsukanix.arcanum.item.StaffItem;
+import com.tsukanix.arcanum.raid.Raids;
 import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
+import com.tsukanix.arcanum.spell.SpellRegistry;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
@@ -45,7 +50,7 @@ public final class ArcanumNetwork {
 		PayloadTypeRegistry.clientboundPlay().register(BlastPayload.TYPE, BlastPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ScopePayload.TYPE, ScopePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SunbeamPayload.TYPE, SunbeamPayload.CODEC);
-		com.tsukanix.arcanum.fx.BlastCloud.init(); // champignon du Soleil volé (dessiné par le client)
+		BlastCloud.init(); // champignon du Soleil volé (dessiné par le client)
 		PayloadTypeRegistry.clientboundPlay().register(SpellControlsPayload.TYPE, SpellControlsPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(CastInputPayload.TYPE, (payload, context) -> {
@@ -63,7 +68,7 @@ public final class ArcanumNetwork {
 					// Vague 11 : un bâton dédié lance toujours son sort et use un de ses lancements ; le bâton maître lance
 					// le sort choisi (touche R), sans limite.
 					ItemStack stack = player.getMainHandItem();
-					if (stack.is(com.tsukanix.arcanum.arena.Colosseum.PVP_STAFF) && !com.tsukanix.arcanum.arena.Colosseum.staffReady(player)) {
+					if (stack.is(Colosseum.PVP_STAFF) && !Colosseum.staffReady(player)) {
 						return;
 					}
 					Spell dedicated = StaffItem.spellOf(stack);
@@ -85,7 +90,7 @@ public final class ArcanumNetwork {
 					if (SpellCaster.press(player, spell, p -> p.getMainHandItem().is(held)) && dedicated != null) {
 						StaffCharges.consume(stack);
 						// Les améliorations ne comptent pas en JcJ.
-						boolean pvp = com.tsukanix.arcanum.arena.ArenaMaps.is(player.level()) && com.tsukanix.arcanum.raid.Raids.of(player) == null;
+						boolean pvp = ArenaMaps.is(player.level()) && Raids.of(player) == null;
 						int cooldown = pvp ? StaffCharges.cooldownFor(dedicated) : StaffCharges.cooldownFor(stack, dedicated);
 						if (cooldown > 0) {
 							player.getCooldowns().addCooldown(stack, cooldown);
@@ -120,7 +125,7 @@ public final class ArcanumNetwork {
 
 		ServerPlayNetworking.registerGlobalReceiver(SelectSpellPayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			if (SpellCaster.canCombo(player, com.tsukanix.arcanum.spell.SpellRegistry.get(payload.spellId()))) {
+			if (SpellCaster.canCombo(player, SpellRegistry.get(payload.spellId()))) {
 				SpellCaster.switchAway(player);
 				player.setAttached(Loadout.DATA, Loadout.of(player).select(payload.spellId()));
 			}

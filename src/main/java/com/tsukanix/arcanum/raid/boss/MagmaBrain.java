@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.tsukanix.arcanum.arena.ArenaTide;
 import com.tsukanix.arcanum.arena.ForgePlan;
 import com.tsukanix.arcanum.combat.Element;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
@@ -21,6 +22,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -235,7 +237,7 @@ public final class MagmaBrain extends RaidBrain {
 			closing[i] = here ? closing[i] + 1 : Math.max(0, closing[i] - 1);
 			if (closing[i] == CLOSE_TICKS) {
 				fill(i, Blocks.PACKED_ICE.defaultBlockState());
-				level.playSound(null, b.x, b.y, b.z, SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, 2, 0.6F);
+				level.playSound(null, b.x, b.y, b.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 2, 0.6F);
 				level.sendParticles(ParticleTypes.CLOUD, b.x, b.y + 0.5, b.z, 50, 1.4, 0.4, 1.4, 0.08);
 			} else if (age % 6 == 0) {
 				ParticleShapes.circle(level, ArcanumParticles.of(ArcanumParticles.GLOW, here ? 0x9CE0FF : 0xFF5A1A, 1.6F), b.add(0, 0.4, 0), new Vec3(0, 1, 0), 3, 24, age * 0.03);
@@ -276,7 +278,7 @@ public final class MagmaBrain extends RaidBrain {
 			body.gesture(RaidPose.CALL, FLOOD_WARN);
 			raid.tell(Component.translatable("raid.arcanum.magma.flood").withStyle(ChatFormatting.RED));
 			raid.title(Component.translatable("raid.arcanum.magma.flood.title").withStyle(ChatFormatting.RED), Component.translatable("raid.arcanum.magma.flood.sub"));
-			com.tsukanix.arcanum.arena.ArenaTide.raise(level, 3, FLOOD_STAY, true); // toute la forge monte autour
+			ArenaTide.raise(level, 3, FLOOD_STAY, true); // toute la forge monte autour
 			cells(0, FLOOD_RADIUS + 1, true, Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState());
 		}
 		if (t < FLOOD_WARN) {
@@ -439,7 +441,7 @@ public final class MagmaBrain extends RaidBrain {
 				}
 				drop(at, 2.6, 8, 24, p -> {
 					embers(p, 2.6, 22);
-					level.playSound(null, p.x, p.y, p.z, SoundEvents.LAVA_POP, net.minecraft.sounds.SoundSource.HOSTILE, 1.6F, 0.6F);
+					level.playSound(null, p.x, p.y, p.z, SoundEvents.LAVA_POP, SoundSource.HOSTILE, 1.6F, 0.6F);
 				});
 			}
 		}

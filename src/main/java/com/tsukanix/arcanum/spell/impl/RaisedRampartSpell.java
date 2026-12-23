@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -92,7 +93,7 @@ public class RaisedRampartSpell extends Spell {
 	private enum Phase { STAND, WINDUP, PUSH, SINK }
 
 	private static final class State {
-		final List<Column> columns = new java.util.ArrayList<>();
+		final List<Column> columns = new ArrayList<>();
 		Direction normal;
 		Direction.Axis along;
 		BulkEdits.Writer writer;

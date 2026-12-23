@@ -1,8 +1,11 @@
 package com.tsukanix.arcanum.item;
 
+import java.util.Locale;
 import java.util.function.Consumer;
 
+import com.tsukanix.arcanum.block.RechargeTable;
 import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -35,7 +38,7 @@ public class SpellStaffItem extends StaffItem {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 		String key = "spell." + spell.id().getNamespace() + "." + spell.id().getPath();
-		int tier = com.tsukanix.arcanum.spell.SpellTiers.of(spell);
+		int tier = SpellTiers.of(spell);
 		if (tier > 0) {
 			builder.accept(Component.translatable("item.arcanum.tier." + tier).withStyle(TIER_COLORS[tier]));
 		}
@@ -46,7 +49,7 @@ public class SpellStaffItem extends StaffItem {
 		builder.accept(Component.translatable("item.arcanum.staff.duration", Component.translatable(key + ".duration")).withStyle(ChatFormatting.GOLD));
 		int cooldown = StaffCharges.cooldownFor(stack, spell);
 		builder.accept((cooldown > 0
-			? Component.translatable("item.arcanum.staff.recharge", String.format(java.util.Locale.ROOT, cooldown % 20 == 0 ? "%.0f" : "%.1f", cooldown / 20.0))
+			? Component.translatable("item.arcanum.staff.recharge", String.format(Locale.ROOT, cooldown % 20 == 0 ? "%.0f" : "%.1f", cooldown / 20.0))
 			: Component.translatable("item.arcanum.staff.no_recharge")).withStyle(ChatFormatting.YELLOW));
 		int upgrades = StaffCharges.upgrades(stack);
 		if (upgrades > 0) {
@@ -60,7 +63,7 @@ public class SpellStaffItem extends StaffItem {
 		builder.accept(Component.translatable("item.arcanum.staff.charges", left, StaffCharges.max(stack))
 			.withStyle(left > 0 ? ChatFormatting.AQUA : ChatFormatting.RED));
 		if (tier > 0) {
-			builder.accept(Component.translatable("item.arcanum.staff.refill_with", com.tsukanix.arcanum.block.RechargeTable.describe(tier))
+			builder.accept(Component.translatable("item.arcanum.staff.refill_with", RechargeTable.describe(tier))
 				.withStyle(ChatFormatting.DARK_AQUA));
 		}
 		if (left <= 0) {

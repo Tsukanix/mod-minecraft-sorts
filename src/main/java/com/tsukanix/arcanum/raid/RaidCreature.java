@@ -7,6 +7,7 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.CombatRules;
 import com.tsukanix.arcanum.combat.Element;
+import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.SpellContext;
 
 import org.jspecify.annotations.Nullable;
@@ -21,13 +22,16 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
@@ -149,15 +153,15 @@ public final class RaidCreature extends Monster {
 
 	/** Les corps qui ne se tiennent pas debout : plus larges que hauts. */
 	@Override
-	protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+	protected EntityDimensions getDefaultDimensions(Pose pose) {
 		return switch (model()) {
-			case "leviathan" -> net.minecraft.world.entity.EntityDimensions.scalable(2.6F, 1.3F);
-			case "cloud_ray" -> net.minecraft.world.entity.EntityDimensions.scalable(1.3F, 0.7F);
-			case "watch_eye" -> net.minecraft.world.entity.EntityDimensions.scalable(0.9F, 0.9F);
-			case "stone_lid" -> net.minecraft.world.entity.EntityDimensions.scalable(0.5F, 1.4F);
-			case "titan_hand" -> net.minecraft.world.entity.EntityDimensions.scalable(1.5F, 0.9F);
-			case "chained_titan" -> net.minecraft.world.entity.EntityDimensions.scalable(1.3F, 1.7F);
-			case "storm_nest" -> net.minecraft.world.entity.EntityDimensions.scalable(1.6F, 1.6F);
+			case "leviathan" -> EntityDimensions.scalable(2.6F, 1.3F);
+			case "cloud_ray" -> EntityDimensions.scalable(1.3F, 0.7F);
+			case "watch_eye" -> EntityDimensions.scalable(0.9F, 0.9F);
+			case "stone_lid" -> EntityDimensions.scalable(0.5F, 1.4F);
+			case "titan_hand" -> EntityDimensions.scalable(1.5F, 0.9F);
+			case "chained_titan" -> EntityDimensions.scalable(1.3F, 1.7F);
+			case "storm_nest" -> EntityDimensions.scalable(1.6F, 1.6F);
 			default -> super.getDefaultDimensions(pose);
 		};
 	}
@@ -270,8 +274,8 @@ public final class RaidCreature extends Monster {
 			Element element = Element.of(cast.spell());
 			if ((element == Element.FORCE || element == Element.STORM) && ++interrupts >= INTERRUPT_HITS) {
 				brain.interrupt();
-				if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
-					com.tsukanix.arcanum.progress.Relics.interrupted(p);
+				if (source.getEntity() instanceof ServerPlayer p) {
+					Relics.interrupted(p);
 				}
 			}
 		}

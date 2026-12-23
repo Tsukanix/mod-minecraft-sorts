@@ -4,6 +4,7 @@ import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
+import com.tsukanix.arcanum.spell.Ramparts;
 import com.tsukanix.arcanum.spell.SpellContext;
 
 import net.minecraft.core.BlockPos;
@@ -27,7 +28,7 @@ final class SpellStage {
 	 */
 	static void shockwave(SpellContext ctx, String style, Vec3 at, float radius, ParticleOptions accent) {
 		ServerLevel level = ctx.level();
-		com.tsukanix.arcanum.spell.Ramparts.blast(ctx, at, Math.min(radius, 6)); // un mur levé à portée encaisse
+		Ramparts.blast(ctx, at, Math.min(radius, 6)); // un mur levé à portée encaisse
 		MagicCircle wave = ctx.fx().circle(style, at.add(0, 0.12, 0), new Vec3(0, 1, 0), Math.max(1F, radius * 0.15F), ctx.color());
 		if (wave != null) {
 			wave.flash().setRadius(radius).setSpin(10F).close(12 + (int) Math.min(18, radius));

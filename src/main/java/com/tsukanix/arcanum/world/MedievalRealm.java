@@ -1,6 +1,9 @@
 package com.tsukanix.arcanum.world;
 
+import java.util.Comparator;
+
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.progress.Townsfolk;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
@@ -10,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -19,6 +23,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.storage.LevelData;
 
@@ -34,8 +39,8 @@ import net.minecraft.world.level.storage.LevelData;
 public final class MedievalRealm {
 	public static final Identifier PACK_ID = Arcanum.id("medieval_realm");
 	public static final Identifier CITY = Arcanum.id("medieval_city");
-	public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.structure.StructureSet> CITY_SET =
-			net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE_SET, Arcanum.id("medieval_cities"));
+	public static final ResourceKey<StructureSet> CITY_SET =
+			ResourceKey.create(Registries.STRUCTURE_SET, Arcanum.id("medieval_cities"));
 
 	private MedievalRealm() {
 	}
@@ -82,7 +87,7 @@ public final class MedievalRealm {
 				level.getChunk(x, z); // au démarrage d'un monde neuf seulement ; la métropole est déjà générée
 			}
 		}
-		return com.tsukanix.arcanum.progress.Townsfolk.street(level, center).stream().min(java.util.Comparator.comparingDouble(p -> p.distSqr(center))).orElse(center);
+		return Townsfolk.street(level, center).stream().min(Comparator.comparingDouble(p -> p.distSqr(center))).orElse(center);
 	}
 
 	/** Centre de la place du quartier central (posé au tronçon 0, 0), au-dessus du sol. */

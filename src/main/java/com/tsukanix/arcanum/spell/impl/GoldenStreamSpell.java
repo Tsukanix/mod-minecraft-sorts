@@ -1,7 +1,9 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.joml.Matrix4f;
 
@@ -140,7 +142,7 @@ public class GoldenStreamSpell extends Spell {
 		var random = level.getRandom();
 		float push = SpellFx.lerp(s.charge, 0.25F, 0.6F);
 
-		java.util.Set<Integer> hurt = new java.util.HashSet<>();
+		Set<Integer> hurt = new HashSet<>();
 		List<Vec3> path = new ArrayList<>();
 		path.add(start);
 		Vec3 prev = start;

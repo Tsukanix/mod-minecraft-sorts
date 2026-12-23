@@ -2,22 +2,30 @@ package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.fx.SpectralBlade;
 import com.tsukanix.arcanum.spell.CastMode;
+import com.tsukanix.arcanum.spell.EndReason;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -48,7 +56,7 @@ public class BladeDomeSpell extends Spell {
 	static final int DURATION = 160;
 	/** Lenteur III dans le dôme. */
 	static final int SLOW = 2;
-	private static final net.minecraft.resources.Identifier NO_JUMP = Arcanum.id("blade_dome_no_jump");
+	private static final Identifier NO_JUMP = Arcanum.id("blade_dome_no_jump");
 	static final float CUT_DAMAGE = 3;
 
 	public BladeDomeSpell() {
@@ -76,7 +84,7 @@ public class BladeDomeSpell extends Spell {
 		float spin;
 		int strikeIndex;
 		/** Créatures qui ne peuvent plus sauter. */
-		final java.util.Set<LivingEntity> held = new java.util.HashSet<>();
+		final Set<LivingEntity> held = new HashSet<>();
 	}
 
 	@Override
@@ -193,7 +201,7 @@ public class BladeDomeSpell extends Spell {
 
 	/** Ralentit et cloue au sol ce qui est dans le dôme ; rend le saut à ce qui en sort. */
 	private static void pin(SpellContext ctx, Dome d) {
-		java.util.Set<LivingEntity> inside = new java.util.HashSet<>(ctx.level().getEntitiesOfClass(LivingEntity.class,
+		Set<LivingEntity> inside = new HashSet<>(ctx.level().getEntitiesOfClass(LivingEntity.class,
 			new AABB(d.center, d.center).inflate(RADIUS), e -> ctx.canAffect(e) && e.position().distanceTo(d.center) <= RADIUS
 				&& !ManaBulwarkSpell.guarded(e)));
 		d.held.removeIf(e -> {
@@ -205,12 +213,12 @@ public class BladeDomeSpell extends Spell {
 		});
 		for (LivingEntity e : inside) {
 			if (d.left % 5 == 0 || !d.held.contains(e)) {
-				e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 15, SLOW), ctx.caster());
+				e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 15, SLOW), ctx.caster());
 			}
-			var jump = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+			var jump = e.getAttribute(Attributes.JUMP_STRENGTH);
 			if (jump != null) {
-				jump.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(NO_JUMP, -1,
-					net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+				jump.addOrUpdateTransientModifier(new AttributeModifier(NO_JUMP, -1,
+					AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 			}
 			d.held.add(e);
 		}
@@ -218,19 +226,19 @@ public class BladeDomeSpell extends Spell {
 
 	/** Pris dans le dôme d'un ennemi : ni saut, ni bond, ni esquive de l'armure d'archimage (demande de Tsukanix). */
 	public static boolean pinned(LivingEntity e) {
-		var jump = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+		var jump = e.getAttribute(Attributes.JUMP_STRENGTH);
 		return jump != null && jump.hasModifier(NO_JUMP);
 	}
 
 	private static void freeJump(LivingEntity e) {
-		var jump = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+		var jump = e.getAttribute(Attributes.JUMP_STRENGTH);
 		if (jump != null) {
 			jump.removeModifier(NO_JUMP);
 		}
 	}
 
 	@Override
-	public void onEnd(SpellContext ctx, com.tsukanix.arcanum.spell.EndReason reason) {
+	public void onEnd(SpellContext ctx, EndReason reason) {
 		Dome d = ctx.state();
 		if (d != null) {
 			d.held.forEach(BladeDomeSpell::freeJump);

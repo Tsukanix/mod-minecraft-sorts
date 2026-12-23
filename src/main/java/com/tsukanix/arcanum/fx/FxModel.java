@@ -10,6 +10,7 @@ import com.tsukanix.arcanum.Arcanum;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
@@ -98,7 +99,7 @@ public final class FxModel extends FxObject {
 	/** Luminosité forcée (0 à 15) ; 15 = pleine lumière (par défaut). Plus bas : fumée qui ne brille plus la nuit. */
 	public FxModel brightness(int light) {
 		int l = Math.max(0, Math.min(15, light));
-		display.setBrightnessOverride(new net.minecraft.util.Brightness(l, l));
+		display.setBrightnessOverride(new Brightness(l, l));
 		return this;
 	}
 

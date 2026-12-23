@@ -6,11 +6,16 @@ import java.util.function.BooleanSupplier;
 
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.progress.Relics;
+import com.tsukanix.arcanum.raid.RaidCreature;
+import com.tsukanix.arcanum.raid.Raids;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellTiers;
+import com.tsukanix.arcanum.spell.impl.ClearRainSpell;
+import com.tsukanix.arcanum.spell.impl.SealedCourtSpell;
 
 import org.jspecify.annotations.Nullable;
 
@@ -96,13 +101,13 @@ public final class Combat {
 		Reaction reaction = reaction(s, element);
 		float chain = chain(s, rules, ctx);
 		float scale = chain * (reaction == null ? 1 : 1 + rules.reaction()) * (s.now() < s.openUntil ? 1 + rules.openingBonus() : 1)
-			* com.tsukanix.arcanum.progress.Relics.quenched(ctx.caster(), !s.chain.containsKey(ctx), s.has(Mark.WET) || s.has(Mark.CHILLED));
+			* Relics.quenched(ctx.caster(), !s.chain.containsKey(ctx), s.has(Mark.WET) || s.has(Mark.CHILLED));
 
 		float before = target.getHealth() + target.getAbsorptionAmount();
 		if (!during(ctx, () -> blow.deal(scale))) {
 			return false;
 		}
-		float amount = com.tsukanix.arcanum.raid.RaidCreature.real(target, Math.max(0, before - target.getHealth() - target.getAbsorptionAmount()));
+		float amount = RaidCreature.real(target, Math.max(0, before - target.getHealth() - target.getAbsorptionAmount()));
 
 		boolean fresh = s.chain.putIfAbsent(ctx, chain) == null;
 		if (s.chainHits == 0) {
@@ -294,10 +299,10 @@ public final class Combat {
 
 	/** Un sort vient d'être payé : un sort ultime laisse son lanceur ouvert un instant. */
 	public static void launched(SpellContext ctx) {
-		com.tsukanix.arcanum.raid.Raids.launched(ctx.caster(), ctx.spell());
-		com.tsukanix.arcanum.progress.Relics.noted(ctx.caster(), ctx.spell());
-		com.tsukanix.arcanum.spell.impl.SealedCourtSpell.noted(ctx.caster());
-		com.tsukanix.arcanum.spell.impl.ClearRainSpell.noted(ctx);
+		Raids.launched(ctx.caster(), ctx.spell());
+		Relics.noted(ctx.caster(), ctx.spell());
+		SealedCourtSpell.noted(ctx.caster());
+		ClearRainSpell.noted(ctx);
 		if (SpellTiers.of(ctx.spell()) >= 4) {
 			CombatState s = CombatState.of(ctx.caster());
 			s.openUntil = s.now() + CombatRules.of(ctx.caster()).openingTicks();

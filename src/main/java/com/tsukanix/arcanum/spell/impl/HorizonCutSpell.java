@@ -30,7 +30,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -360,7 +362,7 @@ public class HorizonCutSpell extends Spell {
 			s.danger.fade(4); // le rouge laisse la place à la lame
 		}
 		s.sheet = model(ctx, "horizon_sheet_a", s.from.add(0, s.height() - 0.08, 0), sheet(s.yaw, 1), 1);
-		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		p.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		BulkEdits.submit(s.slice);
 		ScreenFx.flash(ctx.level(), s.from, RANGE, 0.35F, 0xFFFFFF);
 		SpellFx.sound(ctx.level(), s.from, "entity.player.attack.sweep", 3F, 0.5F);

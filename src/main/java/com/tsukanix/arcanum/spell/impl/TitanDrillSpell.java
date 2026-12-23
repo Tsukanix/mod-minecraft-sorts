@@ -41,6 +41,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -349,7 +350,7 @@ public class TitanDrillSpell extends Spell {
 			BlockState b = level.getBlockState(q);
 			if (!b.isCollisionShapeFullBlock(level, q) || !b.getFluidState().isEmpty()
 					|| b.is(Blocks.MAGMA_BLOCK) || b.is(Blocks.CACTUS) || b.is(Blocks.SLIME_BLOCK)
-					|| b.getBlock() instanceof net.minecraft.world.level.block.FallingBlock) return false;
+					|| b.getBlock() instanceof FallingBlock) return false;
 		}
 		return true;
 	}

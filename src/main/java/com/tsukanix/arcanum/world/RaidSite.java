@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.world;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -20,6 +21,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
 /**
  * Le lieu d'un raid dans le monde survie : une ruine à découvrir, avec un sceau au milieu ({@link RaidSeal}) qui ouvre le raid.
@@ -77,7 +80,7 @@ public final class RaidSite extends Structure {
 		if (low < context.chunkGenerator().getSeaLevel() || mean - low > shape.slope()) {
 			return Optional.empty(); // dans l'eau, ou terrain trop raide
 		}
-		return Optional.of(new GenerationStub(new BlockPos(x, mean, z), (java.util.function.Consumer<net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder>)
+		return Optional.of(new GenerationStub(new BlockPos(x, mean, z), (Consumer<StructurePiecesBuilder>)
 			b -> b.addPiece(new Piece(raid, x, mean, z, r, shape.height()))));
 	}
 
@@ -115,7 +118,7 @@ public final class RaidSite extends Structure {
 	}
 
 	/** Dessine la partie du lieu qui tombe dans {@code chunk}. Le même dessin quel que soit l'ordre des tronçons. */
-	static void draw(net.minecraft.world.level.LevelAccessor level, RaidSites.Shape shape, BoundingBox box, BoundingBox chunk) {
+	static void draw(LevelAccessor level, RaidSites.Shape shape, BoundingBox box, BoundingBox chunk) {
 		int cx = (box.minX() + box.maxX()) / 2;
 		int cz = (box.minZ() + box.maxZ()) / 2;
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();

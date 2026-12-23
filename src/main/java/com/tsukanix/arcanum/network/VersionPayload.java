@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.network;
 
 import com.tsukanix.arcanum.Arcanum;
 
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
@@ -42,7 +43,7 @@ public record VersionPayload(String version) implements CustomPacketPayload {
 		PayloadTypeRegistry.clientboundConfiguration().register(TYPE, CODEC);
 		// Avant la comparaison des registres de Fabric, dont le message ne dit pas quel jar changer.
 		Identifier first = Arcanum.id("version_check");
-		ServerConfigurationConnectionEvents.BEFORE_CONFIGURE.addPhaseOrdering(first, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+		ServerConfigurationConnectionEvents.BEFORE_CONFIGURE.addPhaseOrdering(first, Event.DEFAULT_PHASE);
 		ServerConfigurationConnectionEvents.BEFORE_CONFIGURE.register(first, (listener, server) -> {
 			if (ServerConfigurationNetworking.canSend(listener, TYPE)) {
 				ServerConfigurationNetworking.send(listener, new VersionPayload(mine()));

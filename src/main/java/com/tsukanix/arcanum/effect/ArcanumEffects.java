@@ -5,6 +5,8 @@ import com.tsukanix.arcanum.Arcanum;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -18,7 +20,7 @@ public final class ArcanumEffects {
 	 * plus haut (≈ Saut amélioré II, sans dégâts de chute en plus).
 	 */
 	public static final Holder<MobEffect> MOON_STRIDE = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT,
-		net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.MOB_EFFECT, Arcanum.id("moon_stride")),
+		ResourceKey.create(Registries.MOB_EFFECT, Arcanum.id("moon_stride")),
 		new Effect(MobEffectCategory.BENEFICIAL, 0xBFE6FF)
 			.addAttributeModifier(Attributes.MOVEMENT_SPEED, Arcanum.id("effect.moon_stride.speed"), 0.4,
 				AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)

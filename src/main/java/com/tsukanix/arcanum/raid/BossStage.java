@@ -1,5 +1,7 @@
 package com.tsukanix.arcanum.raid;
 
+import com.tsukanix.arcanum.arena.ColosseumPlan;
+
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
@@ -57,7 +59,7 @@ public final class BossStage extends RaidStage {
 
 	/** Sorti de l'arène ou tombé dans un trou trois secondes de suite : il revient au milieu. Le Colisée est grand, plat et fermé : rien à faire là. */
 	private void leash() {
-		if (raid.map().plan == com.tsukanix.arcanum.arena.ColosseumPlan.PLAN || boss.isDeadOrDying() || boss.brain() == null || !boss.brain().walks()) {
+		if (raid.map().plan == ColosseumPlan.PLAN || boss.isDeadOrDying() || boss.brain() == null || !boss.brain().walks()) {
 			return;
 		}
 		Vec3 middle = Vec3.atBottomCenterOf(raid.map().plan.stage());

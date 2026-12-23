@@ -2,6 +2,8 @@ package com.tsukanix.arcanum;
 
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.SpellStaffItem;
+import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.progress.Tomes;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,9 +36,9 @@ public final class StarterBooks {
 		if (player.entityTags().contains(GIVEN_TAG)) {
 			return;
 		}
-		if (com.tsukanix.arcanum.progress.Adventure.on(player.level().getServer())) {
+		if (Adventure.on(player.level().getServer())) {
 			if (player.addTag(GUIDE_TAG)) { // en aventure : seulement le grimoire, une fois
-				player.getInventory().add(new ItemStack(com.tsukanix.arcanum.progress.Tomes.GRIMOIRE));
+				player.getInventory().add(new ItemStack(Tomes.GRIMOIRE));
 			}
 			return;
 		}

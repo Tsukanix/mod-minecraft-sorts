@@ -5,6 +5,8 @@ import java.util.Deque;
 import java.util.Iterator;
 import java.util.function.BiConsumer;
 
+import com.tsukanix.arcanum.ArcanumConfig;
+
 import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -58,7 +60,7 @@ public final class SpellWorldEdits {
 	}
 
 	public boolean canEdit(BlockPos pos, float maxHardness) {
-		if (!com.tsukanix.arcanum.ArcanumConfig.terrain()) {
+		if (!ArcanumConfig.terrain()) {
 			return false; // config/arcanum.properties : terrain=false
 		}
 		ServerLevel level = caster.level();

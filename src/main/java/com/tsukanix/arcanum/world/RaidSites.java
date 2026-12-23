@@ -6,12 +6,17 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 /** Le dessin des lieux de raid : une petite ruine qui annonce la carte et son gardien. */
 public final class RaidSites {
@@ -504,7 +509,7 @@ public final class RaidSites {
 					return dark(x, h, z);
 				}
 				if (h == 7 && x == 0) {
-					return Blocks.SOUL_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true);
+					return Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
 				}
 				if (h == 8 && x == 0 || h == 9 && x == 0) {
 					return Blocks.IRON_CHAIN.defaultBlockState();
@@ -607,8 +612,8 @@ public final class RaidSites {
 			}
 			for (int step = k; step <= 26; step += 16) {
 				if (h == 1 + step / 2) {
-					return Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
-						step % 2 == 0 ? net.minecraft.world.level.block.state.properties.SlabType.BOTTOM : net.minecraft.world.level.block.state.properties.SlabType.TOP);
+					return Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,
+						step % 2 == 0 ? SlabType.BOTTOM : SlabType.TOP);
 				}
 			}
 			return h == 0 || h == DECK && k > 10 ? wall(x, h, z) : AIR;
@@ -780,7 +785,7 @@ public final class RaidSites {
 
 		private static BlockState leaves(double n) {
 			return (n > 0.82 ? Blocks.FLOWERING_AZALEA_LEAVES : n > 0.6 ? Blocks.AZALEA_LEAVES : Blocks.OAK_LEAVES).defaultBlockState()
-				.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+				.setValue(LeavesBlock.PERSISTENT, true);
 		}
 
 		@Override
@@ -923,13 +928,13 @@ public final class RaidSites {
 				return Blocks.DAMAGED_ANVIL.defaultBlockState();
 			}
 			if (x == 4 && z == -4 && h == 1) {
-				return Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3);
+				return Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3);
 			}
 			if (x == 5 && z == -3 && h == 1) {
 				return Blocks.SMITHING_TABLE.defaultBlockState();
 			}
 			if (x == -6 && z == 1 && h == 1) {
-				return Blocks.BLAST_FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING, Direction.EAST);
+				return Blocks.BLAST_FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.EAST);
 			}
 			if (x == -6 && z == 2 && h <= 2 || x == -6 && z == 3 && h == 1) {
 				return Blocks.HAY_BLOCK.defaultBlockState();

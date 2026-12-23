@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.mana.ManaData;
 import com.tsukanix.arcanum.network.CooldownPayload;
@@ -86,7 +87,7 @@ public final class ManaHud {
 		ManaData mana = player.getAttachedOrElse(Mana.DATA, ManaData.DEFAULT);
 		Loadout loadout = player.getAttached(Loadout.DATA);
 		// Vague 11 : avec un bâton dédié, c'est son sort qui compte.
-		Spell held = com.tsukanix.arcanum.item.StaffItem.spellOf(player.getMainHandItem());
+		Spell held = StaffItem.spellOf(player.getMainHandItem());
 		Spell spell = held != null ? held : loadout == null ? null : loadout.selectedSpell();
 		boolean full = mana.infinite() || player.isCreative();
 		Font font = mc.font;
