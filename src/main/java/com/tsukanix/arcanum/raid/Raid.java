@@ -71,6 +71,8 @@ public final class Raid {
 	/** Part des dégâts reçus à 1, 2 et 3 joueurs, puis à 4 et plus : personne pour détourner le boss, soigner ou relever. */
 	private static final float[] SMALL_CREW = { 0.5F, 0.65F, 0.75F };
 	private static final float FULL_CREW = 0.8F;
+	/** En Normal, ce que le gardien perd de vie et de force à chaque essai perdu : qui insiste finit par passer. */
+	private static final float WORN = 0.1F;
 	/** La mana revient plus vite en raid : un boss dure des minutes. */
 	public static final float MANA = 2;
 
@@ -278,7 +280,7 @@ public final class Raid {
 
 	/** Une vie donnée pour un joueur en normal, ramenée au groupe et à la difficulté. */
 	public float health(float solo) {
-		return solo * options.difficulty().health * (HEALTH_ALONE + HEALTH_PER_PLAYER * (Math.max(1, players().size()) - 1));
+		return solo * options.difficulty().health * worn() * (HEALTH_ALONE + HEALTH_PER_PLAYER * (Math.max(1, players().size()) - 1));
 	}
 
 	/** Pose une créature. {@code boss} : plafonds de dégâts, impossible à immobiliser. Null si le raid est plein. */
@@ -360,7 +362,11 @@ public final class Raid {
 
 	private float crew() {
 		int n = players().size();
-		return n >= 1 && n <= SMALL_CREW.length ? SMALL_CREW[n - 1] : FULL_CREW;
+		return (n >= 1 && n <= SMALL_CREW.length ? SMALL_CREW[n - 1] : FULL_CREW) * worn();
+	}
+
+	private float worn() {
+		return options.difficulty() == RaidOptions.Difficulty.NORMAL ? 1 - WORN * tries : 1;
 	}
 
 	/** Une créature vient de tomber. */
@@ -620,6 +626,9 @@ public final class Raid {
 			}
 		}
 		title(Component.translatable("message.arcanum.raid.wiped").withStyle(ChatFormatting.RED), Component.translatable("message.arcanum.raid.tries", triesLeft()));
+		if (options.difficulty() == RaidOptions.Difficulty.NORMAL) {
+			tell(Component.translatable("message.arcanum.raid.worn", Math.round(WORN * tries * 100)).withStyle(ChatFormatting.AQUA));
+		}
 	}
 
 	private void clear(RaidStage stage) {

@@ -96,6 +96,19 @@ public class ManaBulwarkSpell extends Spell {
 		}
 		if (ctx.heldTicks() % 3 == 0) {
 			shell(level, caster, ctx.color());
+			// Les autres voient une bulle bien lisible de loin ; le lanceur garde sa vue dégagée.
+			double turn = ctx.heldTicks() * 0.12;
+			for (ServerPlayer other : level.players()) {
+				if (other != caster && other.distanceToSqr(caster) < 80 * 80) {
+					for (int i = 0; i < 6; i++) {
+						double a = turn + i * Math.PI / 3;
+						double up = Math.sin(turn * 0.7 + i) * 0.9;
+						double r = 1.5 * Math.sqrt(1 - up * up * 0.6);
+						level.sendParticles(other, com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.GLOW, ctx.color(), 2F), true, true,
+							caster.getX() + Math.cos(a) * r, caster.getY() + 1 + up, caster.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
+					}
+				}
+			}
 		}
 		if (ctx.heldTicks() % 20 == 0) {
 			SpellFx.sound(level, caster.position(), "block.beacon.ambient", 0.5F, 1.8F);

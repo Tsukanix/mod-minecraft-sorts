@@ -89,6 +89,13 @@ public class BloomSpell extends Spell {
 				radius * 0.5, 0.0);
 			ParticleShapes.ring(level, SpellColors.dust(ctx.color(), 1.2F), center.add(0, 0.2, 0), radius, (int) (radius * 6),
 				ctx.heldTicks() * 0.08);
+			// Vu de loin : le bord du jardin luit, et des pétales montent au milieu.
+			for (int i = 0; i < 14; i++) {
+				double a = i * Math.PI / 7 + ctx.heldTicks() * 0.03;
+				level.sendParticles(com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.GLOW, 0x9CF07A, 2F), true, true,
+					center.x + Math.cos(a) * radius, center.y + 0.5, center.z + Math.sin(a) * radius, 1, 0.1, 0.15, 0.1, 0);
+			}
+			level.sendParticles(com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.GLOW, 0xFFB8DC, 1.7F), true, true, center.x, center.y + 2, center.z, 4, 0.7, 1.4, 0.7, 0);
 			stageGarden(ctx, center, (float) radius);
 		}
 		if (!pulse) {

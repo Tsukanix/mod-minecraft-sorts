@@ -379,6 +379,9 @@ public class HorizonCutSpell extends Spell {
 			if (random.nextInt(3) == 0) {
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFFFFFF, 1.2F), true, true, at.x, at.y, at.z, 2, 0.5, 0.05, 0.5, 0.2);
 			}
+			if (stop > 8) { // de loin, la lame doit se lire comme un trait de lumière épais
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, i % 2 == 0 ? 0xFFFFFF : RED, 3.4F), true, true, at.x, at.y + 0.2, at.z, 2, 0.1 * stop / 2, 0.08, 0.1 * stop / 2, 0);
+			}
 		}
 		for (int i = 0; i < s.arcs.size(); i++) {
 			if (s.reach.get(i) <= r) {

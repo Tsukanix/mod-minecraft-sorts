@@ -467,7 +467,7 @@ public final class MagmaBrain extends RaidBrain {
 		}
 	}
 
-	/** Il marche au bassin le plus proche et boit la lave : 1 % de vie tous les quarts de seconde. */
+	/** Il marche au bassin le plus proche et boit la lave : un peu de vie tous les quarts de seconde. */
 	private void drink(int t) {
 		if (drinking < 0 || closing[drinking] >= CLOSE_TICKS) {
 			drinking = -1;
@@ -492,7 +492,7 @@ public final class MagmaBrain extends RaidBrain {
 			body.gesture(RaidPose.STUNNED, 170 - t); // penché sur la lave
 		}
 		if (t % 5 == 0) {
-			body.setHealth(Math.min(body.getMaxHealth() * LAST_PHASE, body.getHealth() + body.getMaxHealth() * 0.006F));
+			body.setHealth(Math.min(body.getMaxHealth() * LAST_PHASE, body.getHealth() + body.getMaxHealth() * 0.003F));
 			sound(SoundEvents.HONEY_DRINK.value(), 1.4F, 0.5F);
 			level.sendParticles(ParticleTypes.LAVA, body.getX(), body.getY() + 1, body.getZ(), 3, 0.6, 0.4, 0.6, 0);
 		}

@@ -36,7 +36,8 @@ On ne peut ni parer ni garder pendant qu'on prépare un sort. Lancer un sort bai
 | Réaction | +25 % | +20 % | +30 % |
 
 En raid, une petite équipe est ménagée (`Raid.SMALL_CREW`) : seul, on reçoit 50 % des dégâts ; à deux 65 % ; à trois 75 % ; à quatre et plus 80 %. Un joueur seul a aussi
-deux « seconds souffles » par essai : le coup fatal le laisse debout, protégé 3 s. La vie d'un boss suit aussi l'équipe : la moitié de sa vie de base par joueur, donc la même part de travail pour chacun. La mana y revient deux fois plus vite. Rien de cela en PVP.
+deux « seconds souffles » par essai : le coup fatal le laisse debout, protégé 3 s. En Normal, chaque essai perdu
+laisse le gardien blessé : 10 % de vie et de force en moins (rien en Héroïque ni en Mythique). La vie d'un boss suit aussi l'équipe : la moitié de sa vie de base par joueur, donc la même part de travail pour chacun. La mana y revient deux fois plus vite. Rien de cela en PVP.
 
 Au Colisée, les plafonds d'`ArenaDamage` passent toujours après : une réaction n'enlève jamais plus que le maximum du sort.
 

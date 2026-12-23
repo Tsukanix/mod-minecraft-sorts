@@ -31,6 +31,7 @@ public abstract class RaidBrain {
 	protected final RaidCreature body;
 	protected final Raid raid;
 	protected final ServerLevel level;
+	private boolean walks;
 	private @Nullable Move move;
 	private int at;
 	/** Ticks depuis la dernière attaque. */
@@ -139,7 +140,12 @@ public abstract class RaidBrain {
 	protected void gone() {
 	}
 
-	boolean interruptible() {
+	/** Un boss qui marche peut quitter l'arène ; ceux qui volent ou restent sur place, non. */
+	boolean walks() {
+		return walks;
+	}
+
+	public boolean interruptible() {
 		return move != null && move.interruptible();
 	}
 
@@ -218,6 +224,7 @@ public abstract class RaidBrain {
 	}
 
 	protected final void walk(Vec3 to, double speed) {
+		walks = true;
 		if (age >= pathAt && budget()) {
 			long start = System.nanoTime();
 			boolean found = body.getNavigation().moveTo(to.x, to.y, to.z, speed);

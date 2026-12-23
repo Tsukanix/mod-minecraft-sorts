@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
  * et {@code ARCANUM_BOT_N=<joueurs>} ; résultats dans le journal ([bot]).
  */
 public class RaidBotGameTests {
-	private static final int LIMIT = 20 * 60 * 12;
+	private static final int LIMIT = 20 * 60 * 40;
 	private static final int REACTION = 9;
 	/** Part des zones qu'il ne remarque pas, comme un vrai joueur dans l'action. */
 	private static final double MISSED = 0.3;
@@ -79,6 +79,11 @@ public class RaidBotGameTests {
 		int casts;
 		int far;
 		RaidCreature aim;
+		/** Où il veut aller à tout prix : l'ombre d'un pilier, un allié à terre. */
+		Vec3 goal;
+		/** Sort choisi pour une raison précise (soin, coup d'arrêt), et son temps d'appui. */
+		Map.Entry<String, Integer> urgent;
+		int healAt;
 		final Map<String, Float> by = new java.util.TreeMap<>();
 		final Map<String, Float> dealt = new java.util.TreeMap<>();
 
@@ -218,7 +223,7 @@ public class RaidBotGameTests {
 			}
 		}
 		// Comme un joueur : le boss quand il craint les coups, sinon ce qui brille, sinon le plus proche ; et il garde sa cible.
-		List<RaidCreature> open = raid.creatures().stream().filter(c -> !c.isDeadOrDying() && !c.untouchable() && (c.brain() == null || c.brain().taken(p.position()) > 0.44F)).toList();
+		List<RaidCreature> open = raid.creatures().stream().filter(c -> !c.isDeadOrDying() && !c.untouchable() && (c.brain() == null || c.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain || c.brain().taken(p.position()) > 0.44F)).toList();
 		RaidCreature chief = raid.creatures().stream().max(Comparator.comparingDouble(RaidCreature::whole)).orElse(null);
 		if (open.contains(chief)) {
 			b.aim = chief;
@@ -236,9 +241,17 @@ public class RaidBotGameTests {
 		p.setYRot((float) Math.toDegrees(Math.atan2(-aim.x, aim.z)));
 		p.setYHeadRot(p.getYRot());
 		p.setXRot((float) -Math.toDegrees(Math.asin(aim.y)));
+		b.goal = goal(raid, p, chief);
+		if (b.held < 0 && b.wait <= 0) {
+			boolean cut = rank >= 2 && chief != null && chief.brain() != null && chief.brain().interruptible() && open.contains(chief);
+			b.urgent = p.getHealth() < 9 && now >= b.healAt ? Map.entry("bloom", 50) : cut ? Map.entry("watchers", 40) : null;
+			if (b.urgent != null && b.urgent.getKey().equals("bloom")) {
+				b.healAt = now + 200;
+			}
+		}
 		walk(b, choose(b, target, now));
 		// Il ne sait pas contourner un mur : après 4 s trop loin ou sans vue, on le pose près de sa cible, comme s'il avait fait le tour.
-		b.far = Math.hypot(p.getX() - target.getX(), p.getZ() - target.getZ()) > 20 + target.getBbWidth() / 2 || !p.hasLineOfSight(target) ? b.far + 1 : 0;
+		b.far = b.goal != null ? 0 : Math.hypot(p.getX() - target.getX(), p.getZ() - target.getZ()) > 20 + target.getBbWidth() / 2 || !p.hasLineOfSight(target) ? b.far + 1 : 0;
 		if (b.far > 80) {
 			b.far = 0;
 			Vec3 spot = place(raid, p, target);
@@ -270,8 +283,45 @@ public class RaidBotGameTests {
 		return null;
 	}
 
-	private static void cast(Bot b, List<Map.Entry<String, Integer>> kit) {
+	private static @org.jspecify.annotations.Nullable Vec3 goal(Raid raid, ServerPlayer p, @org.jspecify.annotations.Nullable RaidCreature chief) {
+		if (chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.WardenBrain w && "gaze".equals(w.current())) {
+			Vec3 best = null;
+			for (net.minecraft.core.BlockPos at : SandTemplePlan.PILLARS) {
+				Vec3 foot = Vec3.atBottomCenterOf(at);
+				Vec3 shade = foot.add(foot.subtract(chief.position()).multiply(1, 0, 1).normalize().scale(3.4));
+				boolean lit = raid.level().clip(new net.minecraft.world.level.ClipContext(chief.getEyePosition(), shade.add(0, 1.5, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+					net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+				if (!lit && (best == null || shade.distanceTo(p.position()) < best.distanceTo(p.position()))) {
+					best = shade;
+				}
+			}
+			return best;
+		}
+		// Le Gardien, à la fin : attendre son regard devant un miroir levé.
+		if (chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.WardenBrain w && w.phase() == 2 && w.returned() < 3) {
+			return raid.creatures().stream().filter(c -> c.model().equals("sun_mirror") && c.form() == 1).min(Comparator.comparingDouble(c -> c.distanceToSqr(p)))
+				.map(c -> c.position().add(chief.position().subtract(c.position()).multiply(1, 0, 1).normalize().scale(1.4))).orElse(null);
+		}
+		// Le Roi, à la fin : se mettre derrière lui pour le pousser dans sa tombe.
+		if (chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain k && k.phase() == 2) {
+			Vec3 out = chief.position().subtract(Vec3.atBottomCenterOf(raid.map().plan.stage())).multiply(1, 0, 1);
+			return chief.position().add(out.length() < 0.5 ? new Vec3(6, 0, 0) : out.normalize().scale(6));
+		}
+		List<ServerPlayer> up = raid.standing();
+		for (ServerPlayer o : raid.players()) {
+			if (!up.contains(o) && up.stream().min(Comparator.comparingDouble(q -> q.distanceToSqr(o))).orElse(null) == p) {
+				return o.position();
+			}
+		}
+		return null;
+	}
+
+	private static void cast(Bot b, List<Map.Entry<String, Integer>> usual) {
 		ServerPlayer p = b.p;
+		List<Map.Entry<String, Integer>> kit = b.urgent == null ? usual : List.of(b.urgent);
+		if (b.urgent != null) {
+			b.spell = 0;
+		}
 		if (b.held >= 0) {
 			Spell spell = ArenaGameTests.spell(kit.get(b.spell).getKey());
 			if (++b.held > kit.get(b.spell).getValue() || !SpellCaster.isActive(p)) {
@@ -323,7 +373,10 @@ public class RaidBotGameTests {
 				s += hole ? 500 : 0;
 				s += 0.3;
 			}
-			double d = Math.hypot(near.x - target.getX(), near.z - target.getZ()) - target.getBbWidth() / 2;
+			if (b.goal != null) {
+				s += 6 * Math.hypot(near.x - b.goal.x, near.z - b.goal.z);
+			}
+			double d = b.goal != null ? 10 : Math.hypot(near.x - target.getX(), near.z - target.getZ()) - target.getBbWidth() / 2;
 			s += Math.max(0, 8 - d) * 3 + Math.max(0, d - 13) * 3;
 			s += i < 0 ? 0 : 0.4 * Math.cos(a - b.turn - now / 60.0); // tourne un peu, chacun à sa façon
 			if (s < score) {

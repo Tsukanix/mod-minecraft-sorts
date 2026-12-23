@@ -1234,5 +1234,6 @@
   "npc.arcanum.maud.tag": "Maud Orsel",
   "npc.arcanum.tibalt.tag": "Tibalt the Deaf",
   "npc.arcanum.anselme.tag": "Anselme Kerr",
-  "message.arcanum.raid.breath": "Second wind! %s left for this try."
+  "message.arcanum.raid.breath": "Second wind! %s left for this try.",
+  "message.arcanum.raid.worn": "The guardian keeps its wounds: -%s%% health and strength."
 }
