@@ -223,7 +223,7 @@ public class RaidBotGameTests {
 			}
 		}
 		// Comme un joueur : le boss quand il craint les coups, sinon ce qui brille, sinon le plus proche ; et il garde sa cible.
-		List<RaidCreature> open = raid.creatures().stream().filter(c -> !c.isDeadOrDying() && !c.untouchable() && (c.brain() == null || c.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain || c.brain().taken(p.position()) > 0.44F)).toList();
+		List<RaidCreature> open = raid.creatures().stream().filter(c -> !c.isDeadOrDying() && !c.untouchable() && !(c.atFloor() && !c.model().equals("tombless_king")) && (c.brain() == null || c.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain || c.brain().taken(p.position()) > 0.44F)).toList();
 		RaidCreature chief = raid.creatures().stream().max(Comparator.comparingDouble(RaidCreature::whole)).orElse(null);
 		if (open.contains(chief)) {
 			b.aim = chief;

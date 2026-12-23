@@ -664,7 +664,7 @@ public final class Raid {
 			}
 			p.resetFallDistance();
 			if (!m.down && !isShielded(p) && !Relics.anchored(p, this)) {
-				p.hurtServer(level, level.damageSources().fellOutOfWorld(), p.getMaxHealth() * 0.3F);
+				p.hurtServer(level, level.damageSources().fellOutOfWorld(), p.getMaxHealth() * 0.2F);
 			}
 		} else if (outside < 0 && at.y < map.plan.ceiling()) {
 			if (p.onGround()) {

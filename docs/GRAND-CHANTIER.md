@@ -137,7 +137,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 
 | 2026-12-22 | Îles célestes : une île « tombée » est de l'air pour la réparation (`ArenaFalls`, `ArenaPlan.piece`) ; le dos du Léviathan est un morceau caché de la carte, montré en phase 3 | Aucun bloc à gérer à la main ; tout revient tout seul |
 | 2026-12-22 | Courants d'air (`ArenaPlan.winds`, `ArenaWinds`) : marcher dessus porte jusqu'à l'autre île, s'accroupir fait lâcher | Sert au raid et au JcJ |
-| 2026-12-22 | En JcJ sur cette carte, tomber dans le vide tue (`abyss`) ; en raid, 30 % de vie en moins et retour | Demandé : « chute mortelle » |
+| 2026-12-22 | En JcJ sur cette carte, tomber dans le vide tue (`abyss`) ; en raid, 20 % de vie en moins et retour | Demandé : « chute mortelle » |
 
 ## Écrire un raid
 
