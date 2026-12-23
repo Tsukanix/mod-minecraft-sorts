@@ -88,7 +88,7 @@ final class CrowdLab {
 			int n = BlastLab.server(s -> {
 				StringBuilder saves = new StringBuilder(); // la sauvegarde automatique à cet instant, puis ses morceaux refaits un à un
 				com.tsukanix.arcanum.world.SoftSave.auto = true;
-				saves.append(" automatique ").append(ms(() -> s.saveEverything(true, false, false)));
+				saves.append(" automatique ").append(spied(() -> s.saveEverything(true, false, false)));
 				com.tsukanix.arcanum.world.SoftSave.auto = false;
 				saves.append(" ; refait sans les joueurs ").append(ms(() -> s.saveAllChunks(true, false, false)));
 				saves.append(" ; cartes seules ").append(ms(() -> s.getAllLevels().forEach(l -> l.save(null, false, l.noSave))));
@@ -198,5 +198,39 @@ final class CrowdLab {
 		long from = System.nanoTime();
 		work.run();
 		return (System.nanoTime() - from) / 100_000 / 10.0 + " ms";
+	}
+
+	/** Durée d'un travail, avec ce que fait le fil pendant ce temps : la pile, regardée chaque milliseconde. */
+	private static String spied(Runnable work) {
+		Thread worker = Thread.currentThread();
+		java.util.Map<String, Integer> seen = new java.util.concurrent.ConcurrentHashMap<>();
+		java.util.concurrent.atomic.AtomicBoolean on = new java.util.concurrent.atomic.AtomicBoolean(true);
+		Thread spy = new Thread(() -> {
+			while (on.get()) {
+				StackTraceElement[] stack = worker.getStackTrace();
+				StringBuilder path = new StringBuilder();
+				int kept = 0;
+				for (int i = stack.length - 1; i >= 0; i--) {
+					String name = stack[i].getClassName().substring(stack[i].getClassName().lastIndexOf('.') + 1) + '.' + stack[i].getMethodName();
+					if (kept == 0 && !name.equals("MinecraftServer.saveEverything")) {
+						continue;
+					}
+					if (kept++ < 9) {
+						path.append(" > ").append(name);
+					}
+				}
+				if (kept > 0) {
+					seen.merge(path + " ... " + stack[0].getMethodName(), 1, Integer::sum);
+				}
+				java.util.concurrent.locks.LockSupport.parkNanos(500_000L);
+			}
+		}, "labo-espion");
+		spy.setPriority(Thread.MAX_PRIORITY);
+		spy.start();
+		String took = ms(work);
+		on.set(false);
+		seen.entrySet().stream().sorted(java.util.Map.Entry.<String, Integer>comparingByValue().reversed()).limit(14)
+			.forEach(e -> Arcanum.LOGGER.info("[espion] {} fois{}", e.getValue(), e.getKey()));
+		return took;
 	}
 }
