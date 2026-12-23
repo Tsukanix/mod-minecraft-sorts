@@ -164,7 +164,7 @@ public final class Townsfolk {
 	 * La rue : parmi tout ce qui touche le ciel autour du point d'apparition, la plus grande étendue d'un seul tenant à pied. Un toit, le
 	 * haut d'une fontaine ou une cour fermée sont plus petits ; l'intérieur des maisons ne touche pas le ciel. Vide si rien ne s'y prête.
 	 */
-	private static List<BlockPos> street(ServerLevel level, BlockPos home) {
+	public static List<BlockPos> street(ServerLevel level, BlockPos home) {
 		Set<BlockPos> seen = new HashSet<>();
 		List<BlockPos> best = List.of();
 		for (BlockPos c : BlockPos.betweenClosed(home.offset(-STREET, 0, -STREET), home.offset(STREET, 0, STREET))) {

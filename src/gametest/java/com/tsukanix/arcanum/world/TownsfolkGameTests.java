@@ -71,10 +71,17 @@ public class TownsfolkGameTests {
 					start.placeInChunk(level, level.structureManager(), gen, level.getRandom(), new BoundingBox(c.getMinBlockX(), level.getMinY(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxY(), c.getMaxBlockZ()), c);
 				}
 			}
+			// Le jeu pose le joueur sur le bloc le plus haut : ce doit être la rue, pas un toit.
+			BlockPos arrival = MedievalRealm.arrival(level, home);
+			int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, arrival.getX(), arrival.getZ());
+			int street0 = walk(level, arrival, home).size();
+			if (top != arrival.getY() || street0 < 300) {
+				wrong.add(square + " : arrivée " + arrival.toShortString() + ", dessus " + top + ", " + street0 + " cases à pied");
+			}
 			int count = Townsfolk.settle(level, home);
 			List<Mannequin> people = Townsfolk.all(level, home);
 			StringBuilder log = new StringBuilder(count + " sur 4, apparition " + home.toShortString() + ", dessus libre à " + level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, home.getX(), home.getZ())
-				+ ", place " + first.getBoundingBox());
+				+ ", place " + first.getBoundingBox() + ", arrivée " + arrival.subtract(home).toShortString() + " (" + street0 + " cases à pied)");
 			Set<BlockPos> street = people.isEmpty() ? Set.of() : walk(level, people.getFirst().blockPosition(), home);
 			for (Mannequin m : people) {
 				BlockPos p = m.blockPosition();

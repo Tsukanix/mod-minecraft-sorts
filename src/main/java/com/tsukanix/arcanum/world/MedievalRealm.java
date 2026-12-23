@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -66,8 +67,22 @@ public final class MedievalRealm {
 			Arcanum.LOGGER.warn("Royaume médiéval : pas de métropole à l'origine, apparition laissée telle quelle");
 			return;
 		}
+		target = arrival(level, target);
+		if (level.getGameRules().get(GameRules.RESPAWN_RADIUS) == 10) {
+			level.getGameRules().set(GameRules.RESPAWN_RADIUS, 0, server); // sinon le jeu tire une place à 10 blocs près, souvent un toit
+		}
 		level.setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, target, 0F, 0F));
 		Arcanum.LOGGER.info("Royaume médiéval : apparition au centre de la métropole ({})", target.toShortString());
+	}
+
+	/** La case de rue la plus proche du centre : la place peut être un château ou une cathédrale, et l'on arriverait sur son toit. */
+	static BlockPos arrival(ServerLevel level, BlockPos center) {
+		for (int x = center.getX() - 24 >> 4; x <= center.getX() + 24 >> 4; x++) {
+			for (int z = center.getZ() - 24 >> 4; z <= center.getZ() + 24 >> 4; z++) {
+				level.getChunk(x, z); // au démarrage d'un monde neuf seulement ; la métropole est déjà générée
+			}
+		}
+		return com.tsukanix.arcanum.progress.Townsfolk.street(level, center).stream().min(java.util.Comparator.comparingDouble(p -> p.distSqr(center))).orElse(center);
 	}
 
 	/** Centre de la place du quartier central (posé au tronçon 0, 0), au-dessus du sol. */
