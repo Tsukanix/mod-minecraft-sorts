@@ -11,7 +11,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
 
-/** La sauvegarde automatique écrit un joueur par tick, sans en oublier ; toute autre sauvegarde reste immédiate. */
+/** La sauvegarde automatique écrit les joueurs un par un, à côté, sans en oublier ; toute autre sauvegarde reste immédiate et passe après. */
 public class SoftSaveGameTests {
 	@GameTest(maxTicks = 200, environment = "arcanum:soft_save")
 	public void everyoneIsSaved(GameTestHelper helper) {
@@ -26,14 +26,25 @@ public class SoftSaveGameTests {
 		server.getPlayerList().saveAll();
 		SoftSave.auto = false;
 		helper.assertTrue(files.stream().noneMatch(Files::exists), "La sauvegarde automatique doit s'étaler");
-		int[] last = { 0 };
-		helper.onEachTick(() -> {
-			int n = (int) files.stream().filter(Files::exists).count();
-			helper.assertTrue(n - last[0] <= 1, "Un seul joueur par tick : " + last[0] + " puis " + n);
-			last[0] = n;
-		});
 		helper.succeedWhen(() -> {
-			helper.assertTrue(last[0] == all.size(), "Sauvés : " + last[0]);
+			long n = files.stream().filter(Files::exists).count();
+			helper.assertTrue(n == all.size(), "Sauvés : " + n);
+			// Une écriture à côté, puis une normale juste après : c'est la normale qui reste.
+			ServerPlayer p = all.getFirst();
+			p.experienceLevel = 11;
+			SoftSave.auto = true;
+			server.getPlayerList().saveAll();
+			((SoftSave.Turn) server.getPlayerList()).arcanum$saveOne();
+			p.experienceLevel = 42;
+			server.getPlayerList().saveAll();
+			for (Path f : files) {
+				try {
+					var data = net.minecraft.nbt.NbtIo.readCompressed(f, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+					helper.assertTrue(data.getIntOr("XpLevel", -1) == (f.equals(files.getFirst()) ? 42 : 0), "Fichier d'un joueur : niveau " + data.getIntOr("XpLevel", -1));
+				} catch (java.io.IOException e) {
+					throw helper.assertionException("Fichier d'un joueur illisible : " + e);
+				}
+			}
 			all.forEach(server.getPlayerList()::remove);
 		});
 	}

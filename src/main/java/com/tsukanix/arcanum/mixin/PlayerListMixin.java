@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Sauvegarde automatique à plusieurs : un joueur par tick au lieu de tous d'un coup ({@link SoftSave}). */
+/** Sauvegarde automatique : un joueur par tick au lieu de tous d'un coup ({@link SoftSave}). */
 @Mixin(PlayerList.class)
 public abstract class PlayerListMixin implements SoftSave.Turn {
 	@Shadow
@@ -31,7 +31,7 @@ public abstract class PlayerListMixin implements SoftSave.Turn {
 	@Inject(method = "saveAll", at = @At("HEAD"), cancellable = true)
 	private void arcanum$spread(CallbackInfo ci) {
 		arcanum$waiting.clear();
-		if (SoftSave.auto && players.size() > 1) {
+		if (SoftSave.auto) {
 			arcanum$waiting.addAll(players);
 			ci.cancel();
 		}
@@ -41,7 +41,12 @@ public abstract class PlayerListMixin implements SoftSave.Turn {
 	public void arcanum$saveOne() {
 		ServerPlayer p = arcanum$waiting.poll();
 		if (p != null && players.contains(p)) { // parti entre-temps : le jeu l'a déjà sauvé à son départ
-			save(p);
+			SoftSave.auto = true;
+			try {
+				save(p);
+			} finally {
+				SoftSave.auto = false;
+			}
 		}
 	}
 }

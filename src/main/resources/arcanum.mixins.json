@@ -13,6 +13,7 @@
 		"LivingEntityMixin",
 		"MinecraftServerMixin",
 		"PlayerChunkSenderMixin",
+		"PlayerDataStorageMixin",
 		"PlayerHurtMixin",
 		"PlayerListMixin",
 		"PlayerPoseMixin",
