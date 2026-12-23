@@ -1,5 +1,7 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import org.joml.Matrix4f;
+
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,10 +11,11 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.FxModel;
+import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
-import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
@@ -90,6 +93,16 @@ public class ScarletShotSpell extends Spell {
 		Vec3 vel;
 		int age;
 		LivingEntity target;
+		double flown;
+		/** Ses propres effets : le sort est fini depuis longtemps quand l'éclat arrive. */
+		FxScope fx;
+		FxModel model;
+	}
+
+	/** L'éclat, la pointe à l'origine, sa traîne derrière : elle ne dépasse jamais le chemin parcouru. */
+	private static Matrix4f shard(Vec3 dir, double flown) {
+		float length = (float) Math.clamp(flown / 3, 0.05, 1.5); // le modèle fait trois blocs
+		return new Matrix4f().rotate(ThunderDragonSpell.facing(dir)).translate(0, 0, -1.5F * length).scale(1.3F, 1.3F, length);
 	}
 
 	/** Pause après une rafale complète. */
@@ -159,6 +172,11 @@ public class ScarletShotSpell extends Spell {
 		bolt.ctx = ctx;
 		bolt.pos = SpellFx.staffTip(caster);
 		bolt.vel = caster.getLookAngle().normalize().scale(SPEED);
+		bolt.fx = new FxScope(level, caster.getUUID()).setDefaultStyle("scarlet_shot");
+		bolt.model = bolt.fx.model("scarlet_bolt", bolt.pos, shard(bolt.vel, 0), 0xFFFFFF, 5F);
+		if (bolt.model != null) {
+			bolt.model.everyTick().interpolation(1);
+		}
 		BOLTS.add(bolt);
 
 		SpellFx.sound(level, bolt.pos, "entity.blaze.shoot", 0.5F, 1.9F);
@@ -168,7 +186,7 @@ public class ScarletShotSpell extends Spell {
 		if (muzzle != null) {
 			muzzle.flash().setSpin(30F).close(5);
 		}
-		ParticleShapes.cone(level, SpellColors.dust(ctx.color(), 0.8F), bolt.pos, bolt.vel, 1.2, 15, 8, 0.2);
+		ParticleShapes.cone(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFF7A88, 0.35F), bolt.pos, bolt.vel, 1.2, 15, 8, 0.2);
 	}
 
 	private static void tickBolts(MinecraftServer server) {
@@ -178,10 +196,12 @@ public class ScarletShotSpell extends Spell {
 			try {
 				if (tickBolt(b)) {
 					it.remove();
+					b.fx.close();
 				}
 			} catch (RuntimeException e) {
 				Arcanum.LOGGER.error("Tir écarlate : exception pendant le vol, éclat retiré", e);
 				it.remove();
+				b.fx.close();
 			}
 		}
 	}
@@ -234,30 +254,48 @@ public class ScarletShotSpell extends Spell {
 		Vec3 end = blockHit.getType() == HitResult.Type.MISS ? next : blockHit.getLocation();
 		LivingEntity target = SpellFx.firstEntityOnLine(ctx, b.pos, end, 0.3);
 
-		// Traînée : fil rouge vif + étincelles maison.
-		ParticleShapes.line(level, SpellColors.dust(ctx.color(), 0.7F), b.pos, end, 0.3);
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 0.6F), end.x, end.y, end.z, 1, 0.02, 0.02, 0.02, 0);
+		b.flown += b.pos.distanceTo(end);
+		if (b.model != null) {
+			b.model.moveTo(end).pose(shard(b.vel, b.flown));
+		}
+		if (b.age > 0) { // quelques étincelles dans le sillage, pas devant les yeux du tireur
+			for (int i = 0; i < 3; i++) {
+				Vec3 p = b.pos.lerp(end, i / 3.0);
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFF7A88, 0.5F), true, true, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.01);
+			}
+		}
 
 		if (target != null) {
 			Vec3 at = target.getBoundingBox().getCenter();
 			ctx.damage(target, DAMAGE);
 			target.setInvulnerableTime(0); // une rafale de 3 éclats doit toucher 3 fois
-			impact(ctx, at, true);
+			impact(b, at, true);
 			return true;
 		}
 		if (blockHit.getType() != HitResult.Type.MISS) {
-			impact(ctx, end, false);
+			impact(b, end, false);
 			return true;
 		}
 		b.pos = next;
 		return ++b.age > MAX_FLIGHT_TICKS;
 	}
 
-	private static void impact(SpellContext ctx, Vec3 at, boolean entity) {
+	private static void impact(Bolt b, Vec3 at, boolean entity) {
+		SpellContext ctx = b.ctx;
 		ServerLevel level = ctx.level();
-		level.sendParticles(SpellColors.dust(ctx.color(), 1.2F), at.x, at.y, at.z, 10, 0.15, 0.15, 0.15, 0.0);
-		ParticleShapes.burst(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 0.8F), at, 8, 0.25);
-		level.sendParticles(SoftParticles.CRIT, at.x, at.y, at.z, entity ? 8 : 4, 0.1, 0.1, 0.1, 0.3);
+		if (b.model != null) {
+			// Il s'enfonce, et sa traîne reste un instant : le vol dure trois ou quatre ticks, sans elle on ne voit pas d'où vient le tir.
+			float trail = (float) Math.clamp((b.flown - 2.5) / 3, 0.3, 2.5);
+			b.model.moveTo(at).pose(new Matrix4f().rotate(ThunderDragonSpell.facing(b.vel)).translate(0, 0, -1.5F * trail).scale(1.3F, 1.3F, trail)).fade(8);
+		}
+		// Le sceau du tir claque sur la cible, face à lui.
+		MagicCircle seal = b.fx.circle(at.subtract(b.vel.normalize().scale(0.45)), b.vel, 0.8F, ctx.color());
+		if (seal != null) {
+			seal.setSpin(20F).close(9);
+		}
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFFFFFF, 2F), true, true, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFF5468, 0.9F), true, true, at.x, at.y, at.z, 10, 0.1, 0.1, 0.1, 0.25);
+		level.sendParticles(SoftParticles.CRIT, true, true, at.x, at.y, at.z, entity ? 8 : 4, 0.1, 0.1, 0.1, 0.3);
 		SpellFx.sound(level, at, entity ? "entity.arrow.hit_player" : "block.amethyst_block.hit", 0.6F, 1.6F);
 	}
 }

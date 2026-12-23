@@ -11,6 +11,7 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.Lightning;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.fx.BlackHoleDisc;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -104,6 +105,8 @@ public class VoidMawSpell extends Spell {
 		int cursor;
 		MagicCircle inner;
 		MagicCircle outer;
+		/** Le trou lui-même : un disque noir et sa lumière, tourné vers chacun. */
+		BlackHoleDisc hole;
 	}
 
 	@Override
@@ -124,6 +127,7 @@ public class VoidMawSpell extends Spell {
 		Vec3 facing = caster.getEyePosition().subtract(maw.center);
 		maw.inner = ctx.fx().circle(maw.center, facing, 1.2F, ctx.color());
 		maw.outer = ctx.fx().circle(maw.center.subtract(facing.normalize().scale(0.3)), facing, 2.0F, ctx.color());
+		maw.hole = ctx.fx().blackHole(maw.center, 0.5F, 0x8A4DFF);
 		if (maw.inner != null) {
 			maw.inner.setSpin(7F);
 		}
@@ -156,8 +160,10 @@ public class VoidMawSpell extends Spell {
 		if (maw.outer != null) {
 			maw.outer.setCharge(t).setRadius(2.0F + 2.2F * t);
 		}
+		if (maw.hole != null) {
+			maw.hole.setRadius(0.5F + 0.75F * t);
+		}
 
-		level.sendParticles(SoftParticles.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1F), c.x, c.y, c.z, 20, 2.5, 2.5, 2.5, 0.0);
 		level.sendParticles(SoftParticles.PORTAL, c.x, c.y, c.z, 10, 0.5, 0.5, 0.5, 1.5);
 		if (age % 10 == 1) {

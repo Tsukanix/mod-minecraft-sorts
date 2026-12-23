@@ -1,8 +1,12 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import org.joml.Matrix4f;
+
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.MagicCircle;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -11,6 +15,7 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,6 +41,9 @@ public class EmberSpell extends Spell {
 	static final double GRAVITY = 0.01;
 	static final int MAX_FLIGHT_TICKS = 60;
 
+	/** Petite flamme, pour la charge : la grande bouche la vue de près. */
+	private static final ParticleOptions SPARK = ArcanumParticles.of(ArcanumParticles.FLARE, 0xFFFFFF, 0.2F);
+
 	public EmberSpell() {
 		super(Arcanum.id("ember"));
 	}
@@ -56,6 +64,16 @@ public class EmberSpell extends Spell {
 		Vec3 vel;
 		float charge;
 		int age;
+		FxModel model;
+	}
+
+	/** Boule de feu de {@code wide} blocs, tournée vers chacun ; {@code t} la fait tourner sur elle-même. */
+	private static Matrix4f fireball(double wide, int t) {
+		return new Matrix4f().rotateZ(t * 0.45F).scale((float) (wide / 2)); // le modèle fait deux blocs
+	}
+
+	private static void send(ServerLevel level, ParticleOptions particle, Vec3 at, int count, double spread, double speed) {
+		level.sendParticles(particle, true, true, at.x, at.y, at.z, count, spread, spread, spread, speed); // visible de loin
 	}
 
 	@Override
@@ -65,16 +83,27 @@ public class EmberSpell extends Spell {
 		if (ctx.isHeld()) {
 			Vec3 tip = SpellFx.staffTip(caster);
 			double size = SpellFx.lerp(ctx.charge(), 0.08, 0.2); // vague 9 : boule plus compacte, la vue reste libre
-			level.sendParticles(SoftParticles.FLAME, tip.x, tip.y, tip.z, 2 + (int) (ctx.charge() * 6), size, size, size, 0.0);
+			Ball held = ctx.state();
+			if (held == null) {
+				held = new Ball();
+				held.model = ctx.fx().model("ember_ball", tip, fireball(0.05, 0), 0xFFFFFF, 4F);
+				if (held.model != null) {
+					held.model.faceViewer().everyTick().interpolation(1);
+				}
+				ctx.setState(held);
+			}
+			if (held.model != null) {
+				held.model.moveTo(tip).pose(fireball(SpellFx.lerp(ctx.charge(), 0.12, 0.42), ctx.heldTicks()));
+			}
 			// Le feu est aspiré vers le bout du bâton : flammes qui convergent, plus nombreuses avec la charge.
 			var random = level.getRandom();
-			int inflow = 3 + (int) (ctx.charge() * 9);
+			int inflow = ctx.heldTicks() % 2 == 0 ? 1 + (int) (ctx.charge() * 3) : 0;
 			for (int i = 0; i < inflow; i++) {
 				Vec3 from = tip.add((random.nextDouble() - 0.5) * 1.4, (random.nextDouble() - 0.5) * 1.4, (random.nextDouble() - 0.5) * 1.4);
-				ParticleShapes.moving(level, i % 3 == 0 ? SoftParticles.SMALL_FLAME : SoftParticles.FLAME, from, tip.subtract(from), 0.09);
+				ParticleShapes.moving(level, SPARK, from, tip.subtract(from), 0.09);
 			}
 			if (ctx.heldTicks() % 2 == 0) {
-				level.sendParticles(SpellColors.dust(ctx.color(), 1.2F), tip.x, tip.y, tip.z, 2, size, size, size, 0.0);
+				level.sendParticles(SpellColors.dust(ctx.color(), 0.5F), tip.x, tip.y, tip.z, 2, size, size, size, 0.0);
 			}
 			if (ctx.heldTicks() == STATS.chargeTicks()) {
 				SpellFx.sound(level, tip, "item.firecharge.use", 0.5F, 1.6F); // charge pleine
@@ -82,7 +111,7 @@ public class EmberSpell extends Spell {
 			return;
 		}
 		Ball ball = ctx.state();
-		if (ball == null) {
+		if (ball == null || ball.vel == null) {
 			ctx.end();
 			return;
 		}
@@ -96,13 +125,17 @@ public class EmberSpell extends Spell {
 		double radius = SpellFx.lerp(ball.charge, 0.3, 1.2);
 		LivingEntity target = SpellFx.firstEntityOnLine(ctx, ball.pos, end, radius * 0.5);
 
-		level.sendParticles(SoftParticles.FLAME, end.x, end.y, end.z, 4 + (int) (ball.charge * 8), radius * 0.4, radius * 0.4,
-			radius * 0.4, 0.01);
-		level.sendParticles(SoftParticles.SMOKE, ball.pos.x, ball.pos.y, ball.pos.z, 1, 0.1, 0.1, 0.1, 0.0);
-		// Traînée de braises.
-		ParticleShapes.line(level, SoftParticles.FLAME, ball.pos, end, 0.35);
-		level.sendParticles(SoftParticles.LARGE_SMOKE, ball.pos.x, ball.pos.y, ball.pos.z, 1, 0.15, 0.15, 0.15, 0.01);
-		if (ball.age % 2 == 0) {
+		if (ball.model != null) {
+			ball.model.moveTo(end).pose(fireball(radius * 1.9, ball.age));
+		}
+		if (ball.age > 1) {
+			send(level, SoftParticles.FLAME, end, 3 + (int) (ball.charge * 5), radius * 0.35, 0.01); // traînée de braises et de fumée, pas devant les yeux du lanceur
+			for (int i = 0; i < 5; i++) {
+				send(level, SoftParticles.FLAME, ball.pos.lerp(end, i / 5.0), 1, radius * 0.12, 0.0);
+			}
+			send(level, SoftParticles.LARGE_SMOKE, ball.pos, 1, 0.15, 0.01);
+		}
+		if (ball.age > 1 && ball.age % 2 == 0) {
 			level.sendParticles(SoftParticles.LAVA, ball.pos.x, ball.pos.y, ball.pos.z, 1, radius * 0.3, radius * 0.3, radius * 0.3, 0.0);
 		}
 
@@ -121,7 +154,13 @@ public class EmberSpell extends Spell {
 	@Override
 	public void onRelease(SpellContext ctx) {
 		ServerPlayer caster = ctx.caster();
-		Ball ball = new Ball();
+		Ball ball = ctx.state() instanceof Ball held ? held : new Ball();
+		if (ball.model == null) { // relâché sans tick de maintien
+			ball.model = ctx.fx().model("ember_ball", SpellFx.staffTip(caster), fireball(0.05, 0), 0xFFFFFF, 4F);
+			if (ball.model != null) {
+				ball.model.faceViewer().everyTick().interpolation(1);
+			}
+		}
 		ball.pos = SpellFx.staffTip(caster);
 		ball.vel = caster.getLookAngle().normalize().scale(SPEED);
 		ball.charge = ctx.charge();
@@ -134,7 +173,7 @@ public class EmberSpell extends Spell {
 		if (front != null) {
 			front.flash().setSpin(14F).close(8);
 		}
-		ParticleShapes.cone(ctx.level(), SoftParticles.FLAME, ball.pos, ball.vel, 2.5, 25, 12 + (int) (ball.charge * 18), 0.25);
+		ParticleShapes.cone(ctx.level(), SPARK, ball.pos, ball.vel, 2.5, 25, 8 + (int) (ball.charge * 8), 0.25);
 	}
 
 	private void explode(SpellContext ctx, Vec3 at, LivingEntity direct, float charge) {
@@ -145,13 +184,13 @@ public class EmberSpell extends Spell {
 		float splashDamage = SpellFx.lerp(charge, 3F, 7.5F);
 		float burnSeconds = SpellFx.lerp(charge, 3F, 6F);
 
-		level.sendParticles(SoftParticles.FLAME, at.x, at.y, at.z, 30 + (int) (charge * 50), radius * 0.4, radius * 0.3, radius * 0.4, 0.08);
+		send(level, SoftParticles.FLAME, at, 30 + (int) (charge * 50), radius * 0.4, 0.08);
 		level.sendParticles(SoftParticles.LARGE_SMOKE, at.x, at.y, at.z, 10, radius * 0.3, 0.4, radius * 0.3, 0.02);
 		SpellFx.sound(level, at, "entity.generic.explode", 0.4F + charge * 0.4F, 1.4F);
 		SpellFx.sound(level, at, "entity.blaze.hurt", 0.5F, 0.6F);
 
 		// Explosion en couronne : onde de choc au sol, gerbe de lave, blocs projetés.
-		level.sendParticles(charge > 0.6F ? SoftParticles.EXPLOSION_EMITTER : SoftParticles.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+		send(level, charge > 0.6F ? SoftParticles.EXPLOSION_EMITTER : SoftParticles.EXPLOSION, at, 1, 0, 0);
 		SpellStage.shockwave(ctx, "ember", at, (float) (radius * 2.2), SoftParticles.FLAME);
 		ParticleShapes.burst(level, SoftParticles.LAVA, at, 8 + (int) (charge * 16), 0.4);
 		ParticleShapes.burst(level, SoftParticles.FLAME, at.add(0, 0.5, 0), 30 + (int) (charge * 40), 0.25);

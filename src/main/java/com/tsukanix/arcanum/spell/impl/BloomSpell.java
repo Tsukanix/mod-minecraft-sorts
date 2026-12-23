@@ -1,7 +1,11 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import org.joml.Matrix4f;
+
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
@@ -58,9 +62,13 @@ public class BloomSpell extends Spell {
 		return STATS;
 	}
 
-	/** Grand cercle végétal posé là où l'on vise, qui grandit avec la zone. */
+	/** Pétales de lumière de la grande fleur. */
+	static final int PETALS = 9;
+
+	/** Grand cercle végétal posé là où l'on vise, et la fleur qui s'ouvre tout autour : ils grandissent avec la zone. */
 	private static final class Garden {
 		MagicCircle circle;
+		final FxModel[] petals = new FxModel[PETALS];
 	}
 
 	@Override
@@ -87,15 +95,13 @@ public class BloomSpell extends Spell {
 				radius * 0.5, 0.0);
 			level.sendParticles(SoftParticles.SPORE_BLOSSOM_AIR, center.x, center.y + 2.5, center.z, (int) (radius * 2), radius * 0.5, 0.8,
 				radius * 0.5, 0.0);
-			ParticleShapes.ring(level, SpellColors.dust(ctx.color(), 1.2F), center.add(0, 0.2, 0), radius, (int) (radius * 6),
-				ctx.heldTicks() * 0.08);
-			// Vu de loin : le bord du jardin luit, et des pétales montent au milieu.
-			for (int i = 0; i < 14; i++) {
-				double a = i * Math.PI / 7 + ctx.heldTicks() * 0.03;
-				level.sendParticles(com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.GLOW, 0x9CF07A, 2F), true, true,
-					center.x + Math.cos(a) * radius, center.y + 0.5, center.z + Math.sin(a) * radius, 1, 0.1, 0.15, 0.1, 0);
+			// Des pétales montent de la fleur et retombent autour.
+			for (int i = 0; i < 6; i++) {
+				double a = level.getRandom().nextDouble() * Math.PI * 2;
+				double r = radius * (0.3 + 0.6 * level.getRandom().nextDouble());
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PETAL, i % 3 == 0 ? 0xC8F5B0 : 0xFFB0D8, 1.7F), true, true,
+					center.x + Math.cos(a) * r, center.y + 0.4, center.z + Math.sin(a) * r, 0, Math.cos(a) * 0.3, 1, Math.sin(a) * 0.3, 0.16);
 			}
-			level.sendParticles(com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.GLOW, 0xFFB8DC, 1.7F), true, true, center.x, center.y + 2, center.z, 4, 0.7, 1.4, 0.7, 0);
 			stageGarden(ctx, center, (float) radius);
 		}
 		if (!pulse) {
@@ -171,6 +177,19 @@ public class BloomSpell extends Spell {
 			g.circle = ctx.fx().circle("bloom", at, new Vec3(0, 1, 0), radius, ctx.color());
 		} else {
 			g.circle.moveTo(at).setRadius(radius).setSpin(2F);
+		}
+		// La fleur : en bouton au début, grande ouverte quand la zone a fini de grandir. Penchée vers l'extérieur, elle reste sous le regard.
+		float open = Math.min(1F, ctx.heldTicks() / (float) GROW_TICKS);
+		float lean = (float) Math.toRadians(SpellFx.lerp(open, 22F, 62F));
+		for (int i = 0; i < PETALS; i++) {
+			float a = (float) (i * Math.PI * 2 / PETALS) + ctx.heldTicks() * 0.012F;
+			Matrix4f pose = new Matrix4f().rotateY(a).translate(0, 0, radius * 0.8F).rotateX(lean).scale(radius * 0.48F);
+			if (g.petals[i] == null || g.petals[i].isRemoved()) {
+				g.petals[i] = ctx.fx().model("bloom_petal", at, new Matrix4f(pose).scale(0.05F), 0xFFFFFF, 3F);
+			}
+			if (g.petals[i] != null) {
+				g.petals[i].interpolation(4).moveTo(at).pose(pose);
+			}
 		}
 	}
 }

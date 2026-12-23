@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/bloom_petal","bloom_petal":"arcanum:item/fx/bloom_petal"},"elements":[{"from":[-4,8,8],"to":[20,32,8],"faces":{"north":{"texture":"#bloom_petal","tintindex":0,"uv":[0,0,16,16]},"south":{"texture":"#bloom_petal","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}
