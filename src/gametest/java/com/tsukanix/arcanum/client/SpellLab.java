@@ -781,7 +781,11 @@ final class SpellLab {
 				if (!hours.equals("tout") && !hours.equals(hour)) {
 					continue;
 				}
-				for (String view : new String[] {"lanceur", "cible", "loin"}) {
+				String only = java.util.Objects.requireNonNullElse(System.getenv("ARCANUM_LAB_ONLY"), ""); // une seule vue : « pieds »
+				for (String view : new String[] {"lanceur", "cible", "loin", "pieds"}) {
+					if (view.equals("pieds") && !spell.id().getPath().equals("stone_cohort") || !only.isEmpty() && !only.equals(view)) {
+						continue;
+					}
 					try {
 						hour(hour.equals("jour") ? 3000 : 18000);
 						play(spell, view, hour, mage);
@@ -1011,7 +1015,24 @@ final class SpellLab {
 		}
 	}
 
+	/** La caméra au ras du sol, à côté du soldat de pierre le plus à droite : on voit ses pieds. */
+	private static void feet() throws Exception {
+		server(s -> {
+			ServerPlayer p = player(s);
+			var men = p.level().getEntitiesOfClass(com.tsukanix.arcanum.summon.Summon.class, p.getBoundingBox().inflate(90), e -> !e.isRemoved());
+			men.stream().max(java.util.Comparator.comparingDouble(e -> e.getX() - 0.01 * e.getZ())).ifPresent(e -> {
+				Vec3 ahead = e.position().add(0, 0, e.gesture() == com.tsukanix.arcanum.summon.SummonPose.CHARGE ? -1.6 : -0.5); // le temps que l'image arrive
+				p.teleportTo(p.level(), ahead.x + 3.4, ahead.y + 0.75 - p.getEyeHeight(), ahead.z - 1.2, Set.of(), 70, 1, true);
+			});
+			return null;
+		});
+	}
+
 	private static void capture(String name, int[] particles) throws Exception {
+		if (name.contains("_pieds_")) {
+			feet();
+			ticks(1);
+		}
 		particles[0] = Math.max(particles[0], client(() -> java.util.regex.Pattern.compile("\\d+").matcher(MC.particleEngine.countParticles()).results().mapToInt(m -> Integer.parseInt(m.group())).max().orElse(0)));
 		shot(name);
 	}

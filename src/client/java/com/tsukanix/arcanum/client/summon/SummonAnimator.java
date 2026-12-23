@@ -29,21 +29,26 @@ final class SummonAnimator {
 		float a = march > 0 ? t * MARCH : t * RUN;
 		float swing = Mth.sin(a) * (0.72F * march + 1.05F * run);
 		float lift = 0.75F * march + 1.2F * run;
+		float right = -swing; // angles des jambes et des genoux, gardés pour poser les pieds
+		float left = swing;
+		float kneeRight = Math.max(0, Mth.cos(a)) * lift;
+		float kneeLeft = Math.max(0, -Mth.cos(a)) * lift;
 		// Le pied d'appui claque : la jambe est raide vers l'arrière, pliée quand elle avance.
-		m.turn("leg_r", -swing, 0, 0);
-		m.turn("leg_l", swing, 0, 0);
-		m.turn("shin_r", Math.max(0, Mth.cos(a)) * lift, 0, 0);
-		m.turn("shin_l", Math.max(0, -Mth.cos(a)) * lift, 0, 0);
-		m.move("root", 0, -Math.abs(Mth.cos(a)) * (0.9F * march + 1.4F * run), 0);
+		if (g == SummonPose.LANCES) {
+			right += 0.5F * ready;
+			left -= 0.55F * ready;
+			kneeLeft += 0.6F * ready;
+		}
+		m.turn("leg_r", right, 0, 0);
+		m.turn("leg_l", left, 0, 0);
+		m.turn("shin_r", kneeRight, 0, 0);
+		m.turn("shin_l", kneeLeft, 0, 0);
+		// Le corps monte et descend juste assez pour que le pied le plus bas touche toujours le sol.
+		float drop = SOLE - Math.max(reach(right, kneeRight), reach(left, kneeLeft));
+		m.move("root", 0, drop, 0);
 		float body = 0.04F * march + 0.16F * ready + 0.3F * run;
 		m.turn("body", body, Mth.sin(a) * 0.07F * (march + run), 0);
 		m.turn("head", -body, 0, 0);
-		if (g == SummonPose.LANCES) {
-			m.turn("leg_r", 0.5F * ready, 0, 0);
-			m.turn("leg_l", -0.55F * ready, 0, 0);
-			m.turn("shin_l", 0.6F * ready, 0, 0);
-			m.move("root", 0, 1.4F * ready, 0);
-		}
 		// La lance : debout pendant la marche, à l'horizontale sous l'épaule pour la charge.
 		float arm = -0.35F - 0.25F * ready + 0.12F * Mth.sin(a) * march;
 		float fore = -1.15F + 0.35F * ready;
@@ -53,8 +58,20 @@ final class SummonAnimator {
 		m.turn("arm_l", -0.5F, 0.2F, -0.1F);
 		m.turn("fore_l", -0.45F, 0.3F, 0);
 		m.turn("shield", 0.05F - body * 0.6F, 0.28F * ready, 0);
-		m.move("shield", 1.2F * ready, 0, 0);
+		// Il le porte plus haut quand il fléchit : le bas du bouclier frôle le sol sans y entrer.
+		float hold = drop + 0.6F * march + 1.8F * ready + 3 * run;
+		m.move("shield", 1.2F * ready, -hold * Mth.cos(body), hold * Mth.sin(body));
 		m.turn("cloth", 0.05F + 0.12F * march + 0.55F * run + Mth.sin(s.ageInTicks * 0.13F) * 0.05F, 0, Mth.sin(s.ageInTicks * 0.09F) * 0.03F);
+	}
+
+	/** De la hanche à la semelle, jambe tendue, en pixels du modèle : la cuisse en fait 6. */
+	private static final float SOLE = 11.9F;
+	private static final float THIGH = 6;
+
+	/** Distance de la hanche au point le plus bas du pied, la cuisse tournée de {@code hip} et le genou plié de {@code knee}. */
+	private static float reach(float hip, float knee) {
+		float shin = hip + knee;
+		return THIGH * Mth.cos(hip) + (SOLE - THIGH) * Mth.cos(shin) + 1.9F * Math.abs(Mth.sin(shin)); // la semelle dépasse de 1,9 devant et derrière
 	}
 
 	/** Combien il reste à sortir de terre, de 1 (dessous) à 0. */
