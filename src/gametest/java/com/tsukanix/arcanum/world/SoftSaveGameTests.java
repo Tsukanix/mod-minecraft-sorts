@@ -27,6 +27,7 @@ public class SoftSaveGameTests {
 		SoftSave.auto = false;
 		helper.assertTrue(files.stream().noneMatch(Files::exists), "La sauvegarde automatique doit s'étaler");
 		helper.succeedWhen(() -> {
+			SoftSave.finish(); // le serveur d'essai enchaîne les ticks plus vite que le disque n'écrit
 			long n = files.stream().filter(Files::exists).count();
 			helper.assertTrue(n == all.size(), "Sauvés : " + n);
 			// Une écriture à côté, puis une normale juste après : c'est la normale qui reste.
@@ -65,6 +66,7 @@ public class SoftSaveGameTests {
 		Files.setLastModifiedTime(file, old);
 		auto(server);
 		helper.succeedWhen(() -> {
+			SoftSave.finish(); // le serveur d'essai enchaîne les ticks plus vite que le disque n'écrit
 			try {
 				helper.assertTrue(Files.exists(file) && Files.getLastModifiedTime(file).compareTo(old) > 0, "level.dat pas encore écrit");
 				whole(helper, file, old);
