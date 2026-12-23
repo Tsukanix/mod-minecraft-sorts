@@ -65,6 +65,7 @@ final class SpellLab {
 	private static final java.util.Map<String, int[]> MORE = java.util.Map.ofEntries(
 		java.util.Map.entry("zenith_column", new int[] {12, 21, 24, 60, 120, 176, 196, 214}),
 		java.util.Map.entry("horizon_cut", new int[] {10, 13, 16, 19, 23, 30}),
+		java.util.Map.entry("scarlet_shot", new int[] {1, 2, 3, 5, 10}), java.util.Map.entry("ember", new int[] {2, 4, 6, 10, 22}), java.util.Map.entry("gust", new int[] {1, 3, 6, 10, 22}),
 		java.util.Map.entry("ink_doubles", new int[] {6, 11, 16, 26, 40, 60}),
 		java.util.Map.entry("clear_rain", new int[] {5, 20, 60, 120, 164, 185}),
 		java.util.Map.entry("twin_gates", new int[] {4, 9, 14, 24, 40, 60}),
@@ -924,9 +925,17 @@ final class SpellLab {
 		if (spell.mode() != CastMode.TAP) {
 			int hold = hold(spell);
 			int first = id.equals("runic_grapple") ? 5 : id.equals("horizon_cut") ? 50 : hold / 2; // la chaîne en plein vol
+			if (id.equals("sunpiercer")) { // sans clic gauche, la lunette ne tire pas
+				ticks(first - 2);
+				server(s -> {
+					SpellCaster.secondary(own ? player(s) : mage);
+					return null;
+				});
+				first = 2;
+			}
 			ticks(first);
 			capture(name + "0", particles);
-			ticks(hold - first);
+			ticks(id.equals("sunpiercer") ? hold / 2 : hold - first);
 			server(s -> {
 				// le ciel est visé pendant la prise ; la cible, au moment du lancer
 				ServerPlayer p = own ? player(s) : mage;
@@ -1040,7 +1049,7 @@ final class SpellLab {
 		if (id.equals("life_thread")) {
 			return new float[] {180 - (float) Math.toDegrees(Math.atan2(1.9, 7.5)), 5}; // vers le villageois
 		}
-		if (id.equals("snare_rune") || id.equals("frost_mines")) {
+		if (id.equals("snare_rune") || id.equals("frost_mines") || id.equals("bloom")) {
 			return new float[] {180, (float) Math.toDegrees(Math.atan2(eye, CASTER_Z - TARGET_Z - 0.3))}; // à ses pieds
 		}
 		return straight(eye, TARGET_Z + CLOSE.getOrDefault(id, CASTER_Z - TARGET_Z));
