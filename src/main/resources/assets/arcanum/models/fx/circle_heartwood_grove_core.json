@@ -1,1 +1,17 @@
-{"parent":"arcanum:fx/plane","textures":{"layer":"arcanum:item/fx/circle/heartwood_grove_core"}}
+{
+	"parent": "arcanum:fx/plane",
+	"textures": {
+		"layer": "arcanum:item/fx/circle/heartwood_grove_core"
+	},
+	"elements": [
+		{
+			"from": [3, 8, 3],
+			"to": [13, 8, 13],
+			"shade": false,
+			"faces": {
+				"up": { "uv": [0, 0, 16, 16], "texture": "#layer", "tintindex": 0 },
+				"down": { "uv": [0, 16, 16, 0], "texture": "#layer", "tintindex": 0 }
+			}
+		}
+	]
+}
