@@ -1237,5 +1237,6 @@
   "message.arcanum.raid.breath": "Second souffle ! Il en reste %s pour cet essai.",
   "message.arcanum.raid.worn": "Le gardien garde ses blessures : -%s %% de vie et de force.",
   "raid.arcanum.titan.chains.alone": "Plus que deux chaînes : brisez-les l'une après l'autre !",
-  "raid.arcanum.leviathan.winded": "Il est à bout de souffle : frappez !"
+  "raid.arcanum.leviathan.winded": "Il est à bout de souffle : frappez !",
+  "raid.arcanum.leviathan.again": "Il se souvient de vous : droit vers son dos !"
 }

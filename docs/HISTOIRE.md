@@ -183,12 +183,13 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 
 ### 6. Le Léviathan des nuées / The Cloud Leviathan
 
-- **Carte** : Îles célestes brisées · **Vie** : 3 200 · **Lieu en survie** : pont de pierre rompu sur une très haute falaise
+- **Carte** : Îles célestes brisées · **Vie** : 2 000 · **Lieu en survie** : pont de pierre rompu sur une très haute falaise
 - **Qui** : La monture de **Corvin Hale**, l’élève voyageur. Il s’est endormi sur son dos et n’est plus descendu. Le Léviathan le porte toujours.
 - **Avant le boss** : traverser quatre îles avec des courants d’air ; réparer deux ancres ; mini-boss, un nid de foudre.
 - **Phase 1** : **Il tourne autour** des sept îles : frapper ses nageoires quand il passe.
 - **Phase 2** : **Il fait tomber les îles**, une toutes les 40 s : la suivante tremble 8 s. Il en reste toujours trois.
-- **Phase 3** : **Sur son dos** : le groupe monte à bord et marche jusqu’à la tête ; Corvin dort là, il faut briser les trois chaînes de sommeil.
+- **Phase 3** : **Sur son dos** : le groupe monte à bord et marche jusqu’à la tête ; Corvin dort là, il faut briser les trois chaînes de sommeil. Le tourbillon qui emporte le groupe relève ceux qui sont à terre et rend la moitié de la vie ; chaque chaîne brisée chasse les raies.
+- **Quand le frapper** : après une plongée, il plane 5 s au bord de l’île, à bout de souffle ; pendant l’aspiration, sa gueule est ouverte. Il subit alors 60 % de dégâts de plus.
 
 | Attaque | Annonce | Comment l’éviter |
 |---|---|---|

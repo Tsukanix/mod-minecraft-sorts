@@ -168,6 +168,8 @@ public final class Raid {
 	/** L'étape (re)commence quand ce compte tombe à zéro ; -1 : elle est en cours. */
 	private int pause = PAUSE_TICKS;
 	private int tries;
+	/** Dernière partie du combat atteinte à cette étape : en Normal, l'essai suivant peut y reprendre. */
+	private int reached;
 	private int endAt;
 	private boolean over;
 	private @Nullable Result result;
@@ -240,6 +242,16 @@ public final class Raid {
 	/** Une étape est en cours (pas une pause). */
 	public boolean fighting() {
 		return pause < 0 && endAt == 0;
+	}
+
+	/** Une partie du combat est atteinte : l'essai suivant pourra y reprendre. */
+	public void reach(int part) {
+		reached = Math.max(reached, part);
+	}
+
+	/** Où reprendre ; toujours 0 en Héroïque et en Mythique. */
+	public int reached() {
+		return options.difficulty() == RaidOptions.Difficulty.NORMAL ? reached : 0;
 	}
 
 	public int triesLeft() {
@@ -601,6 +613,7 @@ public final class Raid {
 				skip = false;
 				clear(stage);
 				tries = 0;
+				reached = 0;
 				index++;
 				pause = PAUSE_TICKS;
 				if (index >= stages.size()) {

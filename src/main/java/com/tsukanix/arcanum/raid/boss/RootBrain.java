@@ -245,6 +245,7 @@ public final class RootBrain extends RaidBrain {
 
 	/** Trois parterres de fleurs noires : un joueur y guérit, elle aussi si une de ses créatures y reste. */
 	private void flowers() {
+		most = Math.min(most, body.left() + REGROWN); // comme avant la floraison : ce qui est gagné sur elle l'est pour de bon
 		if (age % 400 == 0 || flowers[0] == null) {
 			double turn = body.getRandom().nextDouble() * Math.PI * 2;
 			for (int i = 0; i < flowers.length; i++) {
@@ -262,7 +263,7 @@ public final class RootBrain extends RaidBrain {
 				raid.standing().stream().filter(p -> flat(p.position(), f) < FLOWER_RADIUS && Math.abs(p.getY() - f.y) < 3).forEach(p -> p.heal(1));
 				long fed = raid.creatures().stream().filter(c -> c != body && !c.isDeadOrDying() && flat(c.position(), f) < FLOWER_RADIUS).count();
 				if (fed > 0) {
-					heal(Math.min(4, fed) * 0.0005F, THIRD);
+					heal(Math.min(4, fed) * 0.0005F, most);
 				}
 			}
 		}
@@ -393,7 +394,7 @@ public final class RootBrain extends RaidBrain {
 			sound(SoundEvents.WARDEN_HEARTBEAT, 2, 0.8F + t * 0.006F);
 			ParticleShapes.circle(level, ArcanumParticles.of(ArcanumParticles.GLOW, 0xB8FF8A, 2.2F), home.add(0, 0.3, 0), new Vec3(0, 1, 0), 9 - t * 0.09, 40, t * 0.05);
 		} else if (t == 80) {
-			heal(phase == 2 ? 0.02F : 0.06F, phase == 2 ? THIRD : most);
+			heal(phase == 2 ? 0.02F : 0.06F, most);
 		}
 	}
 }

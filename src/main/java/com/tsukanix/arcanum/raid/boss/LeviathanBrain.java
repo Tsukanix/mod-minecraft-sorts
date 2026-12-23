@@ -75,6 +75,11 @@ public final class LeviathanBrain extends RaidBrain {
 		if (falls != null) {
 			falls.restore(level, 1);
 		}
+		if (raid.reached() > 0) { // on était déjà monté sur son dos : on y retourne tout droit
+			phase = 1;
+			body.floor(THIRD);
+			body.setHealth(body.getMaxHealth() * THIRD);
+		}
 	}
 
 	@Override
@@ -200,6 +205,12 @@ public final class LeviathanBrain extends RaidBrain {
 			raid.tell(Component.translatable("raid.arcanum.leviathan.second").withStyle(ChatFormatting.YELLOW));
 			sound(SoundEvents.ENDER_DRAGON_GROWL, 5, 0.5F);
 		} else if (phase == 1) {
+			if (age < 50 && raid.reached() > 0) {
+				if (age == 20) {
+					raid.tell(Component.translatable("raid.arcanum.leviathan.again").withStyle(ChatFormatting.AQUA));
+				}
+				return;
+			}
 			if (body.atFloor() && !"board".equals(current())) {
 				start(new Move("board", 96, this::board));
 			}
@@ -503,6 +514,7 @@ public final class LeviathanBrain extends RaidBrain {
 				n++;
 			}
 			phase = 2;
+			raid.reach(1);
 			body.shape("corvin", 2.2);
 			body.noPhysics = false;
 			post = null;
@@ -546,6 +558,10 @@ public final class LeviathanBrain extends RaidBrain {
 			int broken = SkyIslesPlan.CHAINS.size() - chains.size();
 			body.floor(CHAIN_FLOORS[broken]);
 			sound(SoundEvents.ANVIL_LAND, 3, 1.5F);
+			for (RaidCreature ray : rays()) { // la chaîne claque : les raies s'enfuient, le temps de souffler
+				level.sendParticles(ParticleTypes.CLOUD, true, true, ray.getX(), ray.getY() + 0.4, ray.getZ(), 12, 0.6, 0.3, 0.6, 0.12);
+				ray.discard();
+			}
 			if (chains.isEmpty()) {
 				body.form(1);
 				raid.tell(Component.translatable("raid.arcanum.leviathan.wake").withStyle(ChatFormatting.AQUA));
@@ -641,10 +657,15 @@ public final class LeviathanBrain extends RaidBrain {
 		}
 	}
 
+	private List<RaidCreature> rays() {
+		return raid.creatures().stream().filter(c -> c.model().equals("cloud_ray") && !c.isDeadOrDying()).toList();
+	}
+
+	/** Il rappelle des raies, jamais plus d'une par joueur et une de plus : les vagues ne s'ajoutent pas. */
 	private void swarm(int t) {
 		if (t == 0) {
 			body.gesture(RaidPose.AIM, 20);
-			for (int i = 0; i < 2 + raid.players().size(); i++) {
+			for (int i = rays().size(); i < 1 + raid.players().size(); i++) {
 				boolean storm = i % 3 == 2;
 				RaidCreature c = raid.spawn("cloud_ray", new Vec3((i % 2 * 2 - 1) * 16, SkyIslesPlan.BACK_Y + 5, -10 + i * 4), 30, false, 1.3, (b, r) -> new RayBrain(b, r, storm));
 				if (c != null) {

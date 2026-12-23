@@ -341,7 +341,7 @@ public final class RaidGameTests {
 		List<ServerPlayer> all = players(helper, 1);
 		ServerPlayer a = all.getFirst();
 		Set<Integer> phases = new HashSet<>();
-		boolean[] seen = new boolean[6];
+		boolean[] seen = new boolean[8];
 		Raid[] raid = new Raid[1];
 		Raids.stop(server);
 		String error = Raids.start(server, new RaidOptions("sky_isles", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
@@ -370,6 +370,8 @@ public final class RaidGameTests {
 					}
 					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.LeviathanBrain brain) {
 						phases.add(brain.phase());
+						seen[6] |= r.triesLeft() < RaidOptions.Difficulty.NORMAL.tries;
+						seen[7] |= seen[6] && brain.phase() == 0; // l'essai suivant doit reprendre sur son dos
 						if ("board".equals(brain.current()) && !seen[4]) {
 							seen[5] = true;
 							a.setHealth(6);
@@ -388,6 +390,11 @@ public final class RaidGameTests {
 								&& !r.level().getBlockState(com.tsukanix.arcanum.arena.SkyIslesPlan.TAIL.below()).isAir()
 								&& r.level().getBlockState(map.plan.stage().below()).isAir();
 							seen[3] |= !brain.chains().isEmpty() && c.left() < 0.25F;
+							if (seen[2] && seen[4] && !seen[6]) { // un essai perdu sur son dos
+								kill(a);
+								seen[6] = r.triesLeft() < RaidOptions.Difficulty.NORMAL.tries;
+								continue;
+							}
 						}
 					}
 					hit(c, a, 5000);
@@ -398,7 +405,7 @@ public final class RaidGameTests {
 				}
 			})
 			.thenExecute(() -> {
-				helper.assertTrue(phases.size() == 3 && seen[1] && seen[2] && seen[3] && seen[4], "Phases " + phases + " " + java.util.Arrays.toString(seen));
+				helper.assertTrue(phases.size() == 3 && seen[1] && seen[2] && seen[3] && seen[4] && seen[6] && !seen[7], "Phases " + phases + " " + java.util.Arrays.toString(seen));
 				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_sky_isles"), "Le succès du gardien");
 				end(server, all);
 			})
