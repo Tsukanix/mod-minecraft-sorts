@@ -156,6 +156,11 @@ public abstract class ArenaPlan {
 		return List.of();
 	}
 
+	/** Colonnes de bulles (pieds) qui rendent le souffle sous l'eau haute ({@link ArenaTide}). */
+	public List<BlockPos> airSpots() {
+		return List.of();
+	}
+
 	/** Ce qui monte sur cette carte : lave ou eau. */
 	public Block tideFluid() {
 		return Blocks.LAVA;

@@ -204,7 +204,7 @@ public class StoneCohortSpell extends Spell {
 			}
 			// Une bannière au bout de chaque rang extérieur.
 			Summon man = new Summon(Summon.SOLDIER, level).setup(ctx, health, SCALE, i == 0 || i == FILES - 1 ? 1 : 0, color, i / FILES * 5 + i % FILES * 2)
-				.shield(0.5F).onBroken(m -> shatter(ctx, s, m, true));
+				.shield(0.5F).onStopped(hit -> clang(level, hit)).onBroken(m -> shatter(ctx, s, m, true));
 			man.snapTo(at.x, at.y, at.z, s.yaw, 0);
 			man.face(s.yaw, 0);
 			man.gesture(SummonPose.RISE, 26);
@@ -415,7 +415,7 @@ public class StoneCohortSpell extends Spell {
 					continue;
 				}
 				clang(level, q.position());
-				q.discard();
+				Summon.stop(q);
 			}
 		}
 	}

@@ -222,6 +222,75 @@ public class UltimatesGameTests {
 		});
 	}
 
+	/** Aucune flèche ne rebondit : très rapide de face, arrêtée net ; dans le dos, elle blesse puis se brise ; celle du lanceur traverse ; un trident tombe au pied. */
+	@GameTest(maxTicks = 2400, environment = "arcanum:ultimes_23")
+	public void cohortArrows(GameTestHelper helper) {
+		Stage s = new Stage(helper, 34);
+		ServerPlayer[] foe = { null };
+		Summon[] men = new Summon[4];
+		Entity[] shot = new Entity[5];
+		double[] from = { 0 };
+		s.run(t -> {
+			int k = t - 5;
+			if (k == 0) {
+				mortal(s.caster);
+				foe[0] = foe(s, 0.5, 30.5);
+				s.press(Spells.STONE_COHORT);
+			}
+			if (k == 95) {
+				SpellCaster.secondary(s.caster); // halte
+			}
+			if (k == 98) {
+				List<Summon> all = summons(s);
+				helper.assertTrue(all.size() == 12, "Soldats debout : " + all.size());
+				double front = front(s);
+				double back = all.stream().mapToDouble(Summon::getZ).min().orElseThrow();
+				java.util.Comparator<Summon> x = java.util.Comparator.comparingDouble(Summon::getX);
+				List<Summon> first = all.stream().filter(m -> m.getZ() > front - 0.5).sorted(x).toList();
+				List<Summon> last = all.stream().filter(m -> m.getZ() < back + 0.5).sorted(x).toList();
+				men[0] = first.get(2);
+				men[1] = last.get(3);
+				men[2] = last.getFirst();
+				men[3] = first.get(1);
+				shot[0] = arrow(s, foe[0], men[0].getX() - s.o.getX(), front - s.o.getZ() + 9, -3);
+				shot[1] = arrow(s, foe[0], men[1].getX() - s.o.getX(), back - s.o.getZ() - 2.5, 1);
+				shot[2] = arrow(s, s.caster, men[2].getX() - s.o.getX(), back - s.o.getZ() - 2.5, 1);
+				from[0] = front;
+				var trident = new net.minecraft.world.entity.projectile.arrow.ThrownTrident(EntityTypes.TRIDENT, s.level);
+				s.put(trident, men[3].getX() - s.o.getX(), 1.6, front - s.o.getZ() + 9);
+				trident.setOwner(foe[0]);
+				trident.setDeltaMovement(0, 0, -2.5);
+				s.level.addFreshEntity(trident);
+				s.spawned.add(trident);
+				shot[3] = trident;
+			}
+			if (k == 101) { // la deuxième arrive pendant le temps où les coups ne comptent plus
+				shot[4] = arrow(s, foe[0], men[1].getX() - s.o.getX(), men[1].getZ() - s.o.getZ() - 2.5, 1);
+			}
+			if (k == 112) {
+				helper.assertTrue(shot[0].isRemoved(), "De face, très rapide : arrêtée net, pas renvoyée");
+				near(helper, men[0].getHealth(), 40, 0, "Le bouclier prend tout");
+				helper.assertTrue(shot[1].isRemoved() && men[1].getHealth() < 40, "Dans le dos, elle blesse : " + men[1].getHealth());
+				helper.assertTrue(shot[4].isRemoved(), "Trop tôt après la première : elle se brise, sans rebondir");
+				helper.assertTrue(!shot[2].isRemoved() && shot[2].getZ() > from[0] + 1 && shot[2].getDeltaMovement().z > 0.5, "La flèche du lanceur traverse ses rangs : " + shot[2].position());
+				near(helper, men[2].getHealth(), 40, 0, "Elle ne blesse personne de son camp");
+				shot[2].discard();
+			}
+			if (k == 125) {
+				double ahead = shot[3].getZ() - men[3].getZ();
+				helper.assertTrue(!shot[3].isRemoved() && ahead > 0 && ahead < 3 && shot[3].getY() < s.o.getY() + 0.6, "Le trident est tombé au pied du soldat : " + ahead + " devant, " + shot[3].position());
+				near(helper, men[3].getHealth(), 40, 0, "Le trident ne passe pas le bouclier");
+				shot[3].discard();
+				SpellCaster.active(s.caster).cancel();
+			}
+			if (k == 140) {
+				GameTestSupport.remove(helper, foe[0]);
+				clean(s);
+			}
+			return k == 140;
+		});
+	}
+
 	static void aim(ServerPlayer p, Vec3 at) {
 		Vec3 to = at.subtract(p.getEyePosition()).normalize();
 		p.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));

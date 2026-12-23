@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** La Cathédrale engloutie : plan sûr, lieux du raid, étages reliés à pied, camps cachés, marée complète, partie entière à huit. */
 public final class CathedralGameTests {
@@ -292,6 +293,109 @@ public final class CathedralGameTests {
 				map.release(server);
 			})
 			.thenSucceed();
+	}
+
+	/** Eau au plus haut : dans une colonne de bulles, au sol, on reprend tout son souffle ; à quatre blocs, non. Et l'air n'est jamais loin à la nage. */
+	@GameTest(maxTicks = 8000, environment = "arcanum:cathedral_air")
+	public void air(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ArenaMap map = ArenaMaps.CATHEDRAL;
+		ServerLevel level = map.level(server);
+		boolean[] ready = new boolean[1];
+		map.prepare(level, l -> ready[0] = true);
+		List<ServerPlayer> all = new ArrayList<>();
+		List<BlockPos> spots = plan().airSpots();
+		helper.assertTrue(spots.size() >= 4, "Des colonnes de bulles sur la carte : " + spots.size());
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> ready[0]))
+			.thenExecute(() -> ArenaTide.raise(level, 3, 20 * 60))
+			.thenWaitUntil(() -> helper.assertTrue(map.tide.phase() == ArenaTide.Phase.HIGH && map.tide.surface() == CathedralPlan.WATER.getLast(), "L'eau monte"))
+			.thenExecuteAfter(20, () -> {
+				swim(helper, level);
+				for (int i = 0; i <= spots.size(); i++) { // un par colonne, et un dernier à côté de la première
+					ServerPlayer p = ArenaGameTests.player(helper);
+					p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+					p.getAbilities().invulnerable = false;
+					p.setAirSupply(40);
+					all.add(p);
+				}
+			})
+			.thenExecuteFor(20, () -> {
+				for (int i = 0; i < all.size(); i++) {
+					Vec3 at = Vec3.atBottomCenterOf(spots.get(i % spots.size())).add(i < spots.size() ? 0 : 4, 0, 0);
+					ServerPlayer p = all.get(i);
+					p.teleportTo(level, at.x, at.y, at.z, Set.of(), 0, 0, true);
+					p.hasChangedDimension();
+					p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+					p.doTick(); // personne ne fait vivre un joueur d'essai : c'est ici que son souffle baisse
+				}
+			})
+			.thenExecute(() -> {
+				for (int i = 0; i < all.size(); i++) {
+					ServerPlayer p = all.get(i);
+					helper.assertTrue(p.level() == level && p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER), "La tête sous l'eau : " + p.position() + ", " + p.level().dimension().identifier());
+					if (i < spots.size()) {
+						helper.assertTrue(p.getAirSupply() >= p.getMaxAirSupply() - 2, "Souffle rendu dans la colonne " + spots.get(i).toShortString() + " : " + p.getAirSupply());
+					} else {
+						helper.assertTrue(p.getAirSupply() < 40, "À côté, on continue de manquer d'air : " + p.getAirSupply());
+					}
+				}
+				all.forEach(server.getPlayerList()::remove);
+				ArenaTide.lower(level);
+			})
+			.thenWaitUntil(() -> helper.assertTrue(map.tide.calm() && map.repair.idle(), "L'eau redescend"))
+			.thenExecute(() -> map.release(server))
+			.thenSucceed();
+	}
+
+	/** Partout dans l'eau haute, combien de cases à nager jusqu'à l'air le plus proche : la surface, une colonne de bulles, une crypte à bulles. */
+	private static void swim(GameTestHelper helper, ServerLevel level) {
+		int hx = 84;
+		int hz = 66;
+		int y0 = plan().minY();
+		int ny = CathedralPlan.WATER.getLast() + 2 - y0;
+		int nx = hx * 2 + 1;
+		int nz = hz * 2 + 1;
+		int[] far = new int[nx * ny * nz];
+		Arrays.fill(far, -1);
+		java.util.function.ToIntFunction<BlockPos> index = p -> {
+			int x = p.getX() + hx;
+			int y = p.getY() - y0;
+			int z = p.getZ() + hz;
+			return x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz ? -1 : (y * nz + z) * nx + x;
+		};
+		java.util.ArrayDeque<BlockPos> next = new java.util.ArrayDeque<>();
+		for (BlockPos p : BlockPos.betweenClosed(new BlockPos(-hx, y0, -hz), new BlockPos(hx, y0 + ny - 1, hz))) {
+			boolean spot = plan().airSpots().stream().anyMatch(a -> Math.hypot(a.getX() - p.getX(), a.getZ() - p.getZ()) < ArenaTide.AIR_REACH - 0.6 && p.getY() >= a.getY());
+			if (level.getBlockState(p).is(Blocks.BUBBLE_COLUMN) || level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER) && (spot || level.getBlockState(p.above()).isAir())) {
+				far[index.applyAsInt(p)] = 0;
+				next.add(p.immutable());
+			}
+		}
+		BlockPos[] worst = {BlockPos.ZERO, BlockPos.ZERO}; // dans les cryptes, dans les nefs
+		int[] most = new int[2];
+		while (!next.isEmpty()) {
+			BlockPos p = next.poll();
+			int d = far[index.applyAsInt(p)];
+			int nave = p.getY() >= CathedralPlan.FLOOR ? 1 : 0;
+			if (d > most[nave] && level.getBlockState(p.below()).isSolidRender()) {
+				most[nave] = d;
+				worst[nave] = p;
+			}
+			for (var side : net.minecraft.core.Direction.values()) {
+				BlockPos q = p.relative(side);
+				int i = index.applyAsInt(q);
+				if (i >= 0 && far[i] < 0 && level.getFluidState(q).is(net.minecraft.tags.FluidTags.WATER) && level.getBlockState(q).getCollisionShape(level, q).isEmpty()) {
+					far[i] = d + 1;
+					next.add(q);
+				}
+			}
+		}
+		Arcanum.LOGGER.info("[cathedrale] eau au plus haut : au pire {} cases à nager jusqu'à l'air dans les nefs (depuis {}), {} dans les cryptes (depuis {})", most[1], worst[1].toShortString(), most[0],
+			worst[0].toShortString());
+		// 15 s de souffle : à la nage lente (2 blocs par seconde) dans les nefs, à la nage rapide (5,6) au fond des cryptes, avec de la marge.
+		helper.assertTrue(most[1] > 0 && most[1] <= 30, "Dans les nefs, l'air est trop loin : " + most[1] + " cases depuis " + worst[1].toShortString());
+		helper.assertTrue(most[0] > 0 && most[0] <= 60, "Dans les cryptes, l'air est trop loin : " + most[0] + " cases depuis " + worst[0].toShortString());
 	}
 
 	private static long tickStart;

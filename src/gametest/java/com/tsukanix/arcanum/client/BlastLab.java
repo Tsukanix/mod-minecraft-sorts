@@ -64,6 +64,9 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code goal:lieu} : le But cosmique, du bâton à la fin du concert (captures et durée des ticks) ;</li>
  * <li>{@code wave:lieu:vue:heure} : le vrai sort, captures de l'onde (vue : sol ou ciel ; heure : jour ou nuit).</li>
  * <li>{@code room} : la salle d'entraînement et le combat (coups, réaction, zone de danger, parade, esquive) ;</li>
+ * <li>{@code city} ou {@code city:graine} : un monde « Royaume médiéval », et les gens de Hautaccord autour de son apparition (mettre
+ * {@code city.pregenerate=false} dans build/run/labo/config/arcanum.properties, sinon toute la métropole se génère) ;</li>
+ * <li>{@code air:cathedral} : l'eau au plus haut, et les colonnes de bulles vues de dessous et de dessus ;</li>
  * <li>{@code armor} : les armures de mage, portées, de face et de dos ;</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
@@ -71,7 +74,10 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  */
 public final class BlastLab implements ClientModInitializer {
 	private static final Minecraft MC = Minecraft.getInstance();
-	private static final long SEED = 424242L;
+	private static final long HOME_SEED = 424242L;
+	private static long SEED = HOME_SEED;
+	/** Le prochain monde a le pack « Royaume médiéval ». */
+	private static boolean medieval;
 	private static int id = 1_000_000;
 
 	/** Durée de chaque image (ns), pendant une mesure. */
@@ -159,9 +165,12 @@ public final class BlastLab implements ClientModInitializer {
 		for (String job : plan.split(",")) {
 			String[] p = job.trim().split(":");
 			boolean blast = p[0].equals("bench") || p[0].equals("calm") || p[0].equals("wave") || p[0].equals("goal");
-			if (open == null || blast || open.equals("blast")) {
+			boolean city = p[0].equals("city");
+			if (open == null || blast || city || open.equals("blast")) {
+				SEED = city && p.length > 1 ? Long.parseLong(p[1]) : HOME_SEED;
+				medieval = city;
 				world(); // une explosion abîme le monde : on repart à neuf
-				open = blast ? "blast" : "calm";
+				open = blast || city ? "blast" : "calm";
 			}
 			Arcanum.LOGGER.info("[labo] {}", job);
 			switch (p[0]) {
@@ -177,6 +186,8 @@ public final class BlastLab implements ClientModInitializer {
 				case "menu" -> SpellLab.menu();
 				case "armor" -> SpellLab.armor();
 				case "folk" -> SpellLab.folk();
+				case "city" -> SpellLab.city(String.valueOf(SEED));
+				case "air" -> SpellLab.air(p[1]);
 				case "raid" -> SpellLab.raid(p[1]);
 				case "stages" -> SpellLab.stages(p[1]);
 				case "map" -> SpellLab.map(p[1]);
@@ -563,7 +574,8 @@ public final class BlastLab implements ClientModInitializer {
 		client(() -> {
 			MC.createWorldOpenFlows().createFreshLevel(name,
 				new LevelSettings(name, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,
-					WorldDataConfiguration.DEFAULT),
+					medieval ? new WorldDataConfiguration(new net.minecraft.world.level.DataPackConfig(List.of("vanilla", com.tsukanix.arcanum.world.MedievalRealm.PACK_ID.toString()), List.of()),
+						WorldDataConfiguration.DEFAULT.enabledFeatures()) : WorldDataConfiguration.DEFAULT),
 				new WorldOptions(SEED, true, false).withSeed(OptionalLong.of(SEED)), WorldPresets::createNormalWorldDimensions, new TitleScreen());
 			return null;
 		});

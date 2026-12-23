@@ -617,6 +617,89 @@ final class SpellLab {
 		}
 	}
 
+	/** Les gens de Hautaccord là où le vrai jeu les pose, au milieu de la métropole ; la passante de plus loin, elle s'efface sinon. */
+	static void city(String seed) throws Exception {
+		hud(false);
+		BlastLab.say("time set noon");
+		net.minecraft.core.BlockPos home = server(s -> {
+			player(s).setGameMode(GameType.SPECTATOR);
+			com.tsukanix.arcanum.progress.Adventure.set(s, true);
+			return s.overworld().getRespawnData().pos();
+		});
+		look(home.getX() + 0.5, home.getZ() + 0.5, home.getY() + 14, home.getX() + 0.5, home.getZ() + 6, home.getY());
+		settle();
+		Arcanum.LOGGER.info("[labo] apparition {}", home.toShortString());
+		for (double[] v : new double[][] {{0, 60, 0.1}, {26, 16, 26}, {-26, 16, -26}, {0, 26, -34}}) {
+			look(home.getX() + v[0], home.getZ() + v[2], home.getY() + v[1], home.getX() + 0.5, home.getZ() + 0.5, home.getY());
+			settle();
+			shot("cite_" + seed + "_vue_" + (int) v[0] + "_" + (int) v[2]);
+		}
+		for (var who : com.tsukanix.arcanum.progress.Townsfolk.Who.values()) {
+			double[] at = server(s -> com.tsukanix.arcanum.progress.Townsfolk.all(s.overworld(), home).stream().filter(x -> x.entityTags().contains("arcanum.townsfolk." + who.id())).findFirst()
+				.map(m -> new double[] {m.getX(), m.getY(), m.getZ()}).orElse(null));
+			Arcanum.LOGGER.info("[labo] {} : {}", who.id(), at == null ? "absent" : String.format(Locale.ROOT, "%.1f %.1f %.1f", at[0], at[1], at[2]));
+			if (at == null) {
+				continue;
+			}
+			double far = who == com.tsukanix.arcanum.progress.Townsfolk.Who.PASSANTE ? 9 : 4;
+			for (int side = 0; side < 3; side++) {
+				double a = side * Math.PI * 2 / 3 + 0.4;
+				look(at[0] + Math.cos(a) * far, at[2] + Math.sin(a) * far, at[1] + (side == 2 ? 5 : 0.6), at[0], at[2], at[1] + 0.9);
+				Thread.sleep(1200);
+				shot("cite_" + seed + "_" + who.id() + "_" + side);
+			}
+		}
+	}
+
+	/** L'eau au plus haut : une colonne de bulles vue de près, de loin, d'en haut, puis le souffle d'un joueur à côté et dedans. */
+	static void air(String id) throws Exception {
+		var map = com.tsukanix.arcanum.arena.ArenaMaps.byId(id);
+		hud(false);
+		boolean[] ready = {false};
+		server(s -> {
+			map.prepare(map.level(s), l -> ready[0] = true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		await(() -> ready[0], 180);
+		BlastLab.dimension = "arcanum:" + id;
+		var spot = map.plan.airSpots().getFirst();
+		double x = spot.getX() + 0.5;
+		double z = spot.getZ() + 0.5;
+		look(x + 6, z + 6, spot.getY() + 1, x, z, spot.getY() + 3);
+		server(s -> com.tsukanix.arcanum.arena.ArenaTide.raise(map.level(s), map.plan.tide().size() - 1, 20 * 600));
+		await(() -> map.tide.phase() == com.tsukanix.arcanum.arena.ArenaTide.Phase.HIGH, 90);
+		int n = 0;
+		for (double[] v : new double[][] {{3.5, 0.3, 3}, {0, 1, 9}, {12, 2, 13}, {13, 5, 24}, {6, 14, 12}, {14, 22, 24}}) {
+			look(x + v[0], z + v[2], spot.getY() + v[1], x, z, spot.getY() + (v[1] > 10 ? 9 : 3));
+			settle();
+			shot("air_" + id + "_" + n++);
+		}
+		hud(true);
+		server(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			return null;
+		});
+		for (int in = 0; in < 2; in++) {
+			look(x + (in == 0 ? 4.5 : 0), z, spot.getY(), x + (in == 0 ? 0 : 4), z, spot.getY() + 1.6);
+			if (in == 0) {
+				server(s -> {
+					player(s).setAirSupply(120);
+					return null;
+				});
+			}
+			ticks(20);
+			shot("air_" + id + (in == 0 ? "_souffle_dehors" : "_souffle_dedans"));
+			Arcanum.LOGGER.info("[labo] souffle {} : {}", in == 0 ? "à côté" : "dedans", server(s -> player(s).getAirSupply()));
+		}
+		server(s -> {
+			player(s).teleportTo(s.overworld(), 0.5, 100, 0.5, Set.of(), 0F, 0F, true);
+			map.release(s);
+			return null;
+		});
+		BlastLab.dimension = "minecraft:overworld";
+	}
+
 	/** Regarde la créature la plus proche, à une dizaine de blocs. */
 	private static void watch(String what) throws Exception {
 		server(s -> {
@@ -781,7 +864,11 @@ final class SpellLab {
 				if (!hours.equals("tout") && !hours.equals(hour)) {
 					continue;
 				}
-				for (String view : new String[] {"lanceur", "cible", "loin"}) {
+				String only = java.util.Objects.requireNonNullElse(System.getenv("ARCANUM_LAB_ONLY"), ""); // une seule vue : « pieds »
+				for (String view : new String[] {"lanceur", "cible", "loin", "pieds"}) {
+					if (view.equals("pieds") && !spell.id().getPath().equals("stone_cohort") || !only.isEmpty() && !only.equals(view)) {
+						continue;
+					}
 					try {
 						hour(hour.equals("jour") ? 3000 : 18000);
 						play(spell, view, hour, mage);
@@ -1011,7 +1098,24 @@ final class SpellLab {
 		}
 	}
 
+	/** La caméra au ras du sol, à côté du soldat de pierre le plus à droite : on voit ses pieds. */
+	private static void feet() throws Exception {
+		server(s -> {
+			ServerPlayer p = player(s);
+			var men = p.level().getEntitiesOfClass(com.tsukanix.arcanum.summon.Summon.class, p.getBoundingBox().inflate(90), e -> !e.isRemoved());
+			men.stream().max(java.util.Comparator.comparingDouble(e -> e.getX() - 0.01 * e.getZ())).ifPresent(e -> {
+				Vec3 ahead = e.position().add(0, 0, e.gesture() == com.tsukanix.arcanum.summon.SummonPose.CHARGE ? -1.6 : -0.5); // le temps que l'image arrive
+				p.teleportTo(p.level(), ahead.x + 3.4, ahead.y + 0.75 - p.getEyeHeight(), ahead.z - 1.2, Set.of(), 70, 1, true);
+			});
+			return null;
+		});
+	}
+
 	private static void capture(String name, int[] particles) throws Exception {
+		if (name.contains("_pieds_")) {
+			feet();
+			ticks(1);
+		}
 		particles[0] = Math.max(particles[0], client(() -> java.util.regex.Pattern.compile("\\d+").matcher(MC.particleEngine.countParticles()).results().mapToInt(m -> Integer.parseInt(m.group())).max().orElse(0)));
 		shot(name);
 	}

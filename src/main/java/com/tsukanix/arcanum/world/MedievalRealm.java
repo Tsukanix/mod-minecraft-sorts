@@ -75,9 +75,11 @@ public final class MedievalRealm {
 		// Optimisation : le départ de la structure suffit (étape STRUCTURE_STARTS), sans forcer la génération complète.
 		ChunkAccess chunk = level.getChunk(0, 0, ChunkStatus.STRUCTURE_STARTS, true);
 		StructureStart start = chunk == null ? null : chunk.getStartForStructure(city);
-		if (start == null || start.getPieces().isEmpty()) {
-			return null;
-		}
+		return start == null || start.getPieces().isEmpty() ? null : center(level, start);
+	}
+
+	/** Milieu de la première pièce de ce quartier : sa place, au ras du sol. */
+	static BlockPos center(ServerLevel level, StructureStart start) {
 		BoundingBox box = start.getPieces().get(0).getBoundingBox();
 		int x = (box.minX() + box.maxX()) / 2;
 		int z = (box.minZ() + box.maxZ()) / 2;

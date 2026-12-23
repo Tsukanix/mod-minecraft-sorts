@@ -27,6 +27,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileDeflection;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -60,6 +63,8 @@ public class Summon extends LivingEntity {
 	private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DELAY = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
+	/** Numéro d'entité du lanceur : le client sait ainsi quels tirs la traversent. */
+	private static final EntityDataAccessor<Integer> CASTER = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
 
 	/** Côté client : tick où le geste a commencé. */
 	public int poseStart;
@@ -81,6 +86,7 @@ public class Summon extends LivingEntity {
 	private int tended;
 	private @Nullable Consumer<Summon> broken;
 	private @Nullable Consumer<Float> wounded;
+	private @Nullable Consumer<Vec3> stopped;
 	/** Part des dégâts reçus de face (bouclier). */
 	private float front = 1;
 	private double fall;
@@ -110,6 +116,7 @@ public class Summon extends LivingEntity {
 		entityData.set(FORM, form);
 		entityData.set(COLOR, color);
 		entityData.set(DELAY, delay);
+		entityData.set(CASTER, spell.caster().getId());
 		return this;
 	}
 
@@ -125,8 +132,15 @@ public class Summon extends LivingEntity {
 		return this;
 	}
 
+	/** Un bouclier : de face, les coups ne font que cette part de leurs dégâts, et les tirs s'arrêtent dessus. */
 	public Summon shield(float front) {
 		this.front = front;
+		return this;
+	}
+
+	/** Appelé quand elle arrête un tir, avec l'endroit. */
+	public Summon onStopped(Consumer<Vec3> stopped) {
+		this.stopped = stopped;
 		return this;
 	}
 
@@ -138,6 +152,7 @@ public class Summon extends LivingEntity {
 		data.define(FORM, 0);
 		data.define(DELAY, 0);
 		data.define(COLOR, 0xFFFFFF);
+		data.define(CASTER, -1);
 	}
 
 	@Override
@@ -304,6 +319,40 @@ public class Summon extends LivingEntity {
 	@Override
 	public boolean canBeHitByProjectile() {
 		return getType() != GATE && getType() != BEE && super.canBeHitByProjectile();
+	}
+
+	/** Les tirs de son camp la traversent : on tire par-dessus l'épaule de ses soldats. Appelé par {@code ProjectileMixin}, des deux côtés. */
+	public boolean letsThrough(Projectile shot) {
+		Entity by = shot.getOwner();
+		return by != null && level().getEntity(entityData.get(CASTER)) instanceof Player caster
+			&& (by instanceof Summon s ? s.entityData.get(CASTER).equals(entityData.get(CASTER)) : by == caster || by instanceof Player p && !p.canHarmPlayer(caster));
+	}
+
+	/**
+	 * La flèche du jeu rebondit quand son coup ne compte pas. Ici, non : un tir qui touche le bouclier, ou qui arrive trop tôt après un
+	 * autre coup, s'arrête net. Les autres blessent comme d'habitude.
+	 */
+	@Override
+	public ProjectileDeflection deflection(Projectile shot) {
+		boolean shielded = front < 1 && gesture() != SummonPose.RISE && shot.getDeltaMovement().dot(Vec3.directionFromRotation(0, getYRot())) < 0;
+		return level().isClientSide() || !shielded && damageCooldownTime <= 10 ? super.deflection(shot) : STOP;
+	}
+
+	private static final ProjectileDeflection STOP = (shot, by, random, power) -> {
+		if (by instanceof Summon s && s.stopped != null) {
+			s.stopped.accept(shot.position());
+		}
+		stop(shot);
+	};
+
+	/** Le tir se brise ; un trident, lui, tombe au pied : on le ramasse. */
+	public static void stop(Projectile shot) {
+		if (shot instanceof ThrownTrident) {
+			shot.setDeltaMovement(shot.getDeltaMovement().multiply(-0.03, 0, -0.03));
+			shot.needsSync = true;
+		} else {
+			shot.discard();
+		}
 	}
 
 	@Override
