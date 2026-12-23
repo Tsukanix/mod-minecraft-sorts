@@ -38,6 +38,46 @@ public class SoftSaveGameTests {
 		});
 	}
 
+	/** {@code level.dat} s'écrit à côté, en entier ; une sauvegarde normale juste après attend la fin et ne laisse aucun fichier de travail. */
+	@GameTest(maxTicks = 400, environment = "arcanum:soft_save")
+	public void levelFileIsWrittenAside(GameTestHelper helper) throws java.io.IOException {
+		MinecraftServer server = helper.getLevel().getServer();
+		Path file = server.getWorldPath(LevelResource.LEVEL_DATA_FILE);
+		server.saveAllChunks(true, false, false);
+		java.nio.file.attribute.FileTime old = java.nio.file.attribute.FileTime.fromMillis(1_000_000_000L);
+		for (int i = 0; i < 3; i++) {
+			Files.setLastModifiedTime(file, old);
+			auto(server);
+			server.saveAllChunks(true, false, false);
+			whole(helper, file, old);
+		}
+		Files.setLastModifiedTime(file, old);
+		auto(server);
+		helper.succeedWhen(() -> {
+			try {
+				helper.assertTrue(Files.exists(file) && Files.getLastModifiedTime(file).compareTo(old) > 0, "level.dat pas encore écrit");
+				whole(helper, file, old);
+			} catch (java.io.IOException e) {
+				throw helper.assertionException("level.dat illisible : " + e);
+			}
+		});
+	}
+
+	private static void auto(MinecraftServer server) {
+		SoftSave.auto = true;
+		server.saveAllChunks(true, false, false);
+		SoftSave.auto = false;
+	}
+
+	private static void whole(GameTestHelper helper, Path file, java.nio.file.attribute.FileTime old) throws java.io.IOException {
+		helper.assertTrue(Files.getLastModifiedTime(file).compareTo(old) > 0, "level.dat doit être neuf");
+		var data = net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+		helper.assertTrue(data.getCompoundOrEmpty("Data").size() > 5, "level.dat doit être entier");
+		try (var all = Files.list(file.getParent())) {
+			helper.assertTrue(all.noneMatch(f -> f.getFileName().toString().matches("level\\d+\\.dat")), "Aucun fichier de travail ne doit rester");
+		}
+	}
+
 	private static void forget(List<Path> files) {
 		for (Path f : files) {
 			try {
