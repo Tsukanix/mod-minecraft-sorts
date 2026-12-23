@@ -159,6 +159,27 @@ final class RaidAnimator {
 			turn(m, "head", 0.7F * d, 0, 0);
 			kneel(m, d);
 		}
+		drag(m, s);
+	}
+
+	/** La chaîne à boulet du geôlier : hors des coups, il la traîne derrière lui, le boulet posé par terre ; pour frapper, elle passe par-dessus sa tête. */
+	private static void drag(RaidModel m, RaidRenderState s) {
+		ModelPart flail = m.bone("flail");
+		if (flail == null) {
+			return;
+		}
+		float t = s.gestureTime;
+		boolean ready = s.gesture.name().endsWith("_READY") || s.gesture == RaidPose.AIM;
+		float k = s.gesture == RaidPose.NONE || s.gesture == RaidPose.STUNNED ? 1 : ready ? 1 - ease(t / s.gestureLength / 0.6F) : ease((t / s.gestureLength - 0.5F) / 0.5F);
+		k = Math.max(k, ease(s.death / 10));
+		ModelPart root = m.bone("root");
+		float body = m.bone("body").xRot;
+		float arm = body + m.bone("arm_r").xRot;
+		float fore = arm + m.bone("fore_r").xRot;
+		// hauteur de la main, puis pente qui pose le coin du boulet (à 41 pixels de la main, 5 de rayon) sur le sol
+		float hand = 24 - root.y - (12 - 10.5F * Mth.cos(body) + 5 * Mth.cos(arm) + 6 * Mth.cos(fore));
+		float slope = (float) Math.asin(Math.clamp((hand - 5) / 41, -0.9F, 0.9F));
+		flail.xRot = Mth.lerp(k, flail.xRot, -Mth.HALF_PI - slope - fore);
 	}
 
 	private static void kneel(RaidModel m, float k) {
