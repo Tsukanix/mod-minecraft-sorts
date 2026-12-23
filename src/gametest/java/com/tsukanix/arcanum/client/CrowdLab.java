@@ -86,24 +86,13 @@ final class CrowdLab {
 			String fight = measure(tiers[0] == 1 ? 40 : 60);
 			BlastLab.shot("huit_" + id + "_tiers_" + tiers[0]);
 			int n = BlastLab.server(s -> {
-				StringBuilder saves = new StringBuilder(); // ce que coûterait la sauvegarde automatique à cet instant
-				for (ServerLevel l : s.getAllLevels()) {
-					long from = System.nanoTime();
-					l.save(null, false, l.noSave);
-					long took = System.nanoTime() - from;
-					if (took > 500_000L) {
-						saves.append(' ').append(l.dimension().identifier().getPath()).append(' ').append(took / 100_000 / 10.0).append(" ms (").append(l.getChunkSource().getLoadedChunksCount()).append(" tronçons)");
-					}
-				}
-				for (int i = 0; i < 2; i++) { // les fichiers des joueurs, puis tout d'un coup, comme le jeu
-					long from = System.nanoTime();
-					if (i == 0) {
-						s.getPlayerList().saveAll();
-					} else {
-						s.saveEverything(true, false, false);
-					}
-					saves.append(i == 0 ? " ; joueurs " : " ; tout ").append((System.nanoTime() - from) / 100_000 / 10.0).append(" ms");
-				}
+				StringBuilder saves = new StringBuilder(); // la sauvegarde automatique à cet instant, puis ses morceaux refaits un à un
+				com.tsukanix.arcanum.world.SoftSave.auto = true;
+				saves.append(" automatique ").append(ms(() -> s.saveEverything(true, false, false)));
+				com.tsukanix.arcanum.world.SoftSave.auto = false;
+				saves.append(" ; refait sans les joueurs ").append(ms(() -> s.saveAllChunks(true, false, false)));
+				saves.append(" ; cartes seules ").append(ms(() -> s.getAllLevels().forEach(l -> l.save(null, false, l.noSave))));
+				saves.append(" ; tous les joueurs ").append(ms(() -> s.getPlayerList().saveAll()));
 				Arcanum.LOGGER.info("[labo] {} : sauvegarde en plein combat :{}", id, saves);
 				fighting = false;
 				CREW.forEach(p -> SpellCaster.interrupt(p));
@@ -203,5 +192,11 @@ final class CrowdLab {
 			s.append(String.format(Locale.ROOT, "%s(%d) ", kit.get(NEXT[i] % kit.size()).id().getPath(), HELD[i]));
 		}
 		return s.toString();
+	}
+
+	private static String ms(Runnable work) {
+		long from = System.nanoTime();
+		work.run();
+		return (System.nanoTime() - from) / 100_000 / 10.0 + " ms";
 	}
 }
