@@ -511,6 +511,16 @@ public final class Raid {
 		return true;
 	}
 
+	/** Une étape du combat rend des forces à tous : ceux à terre se relèvent, chacun reprend cette part de sa vie. */
+	public void breath(float part) {
+		for (ServerPlayer p : players()) {
+			if (isDown(p)) {
+				raise(p, members.get(p.getUUID()), null);
+			}
+			p.heal(p.getMaxHealth() * part);
+		}
+	}
+
 	private void raise(ServerPlayer p, Member m, @Nullable ServerPlayer by) {
 		stand(p, m);
 		p.setHealth(p.getMaxHealth() * (REVIVE_HEALTH + (Relics.has(p, Relics.SEED) ? 0.1F : 0))); // la Graine patiente

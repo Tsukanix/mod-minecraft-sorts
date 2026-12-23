@@ -341,7 +341,7 @@ public final class RaidGameTests {
 		List<ServerPlayer> all = players(helper, 1);
 		ServerPlayer a = all.getFirst();
 		Set<Integer> phases = new HashSet<>();
-		boolean[] seen = new boolean[4];
+		boolean[] seen = new boolean[6];
 		Raid[] raid = new Raid[1];
 		Raids.stop(server);
 		String error = Raids.start(server, new RaidOptions("sky_isles", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
@@ -353,6 +353,7 @@ public final class RaidGameTests {
 				Raid r = raid[0];
 				var map = r.map();
 				var wind = map.plan.winds().getFirst();
+				seen[4] |= seen[5] && a.getHealth() > 12; // le tourbillon lui a rendu la moitié de sa vie
 				a.setHealth(a.getMaxHealth());
 				if (!seen[0]) { // le vent emporte celui qui marche dessus
 					to(a, Vec3.atBottomCenterOf(wind.from()));
@@ -369,6 +370,10 @@ public final class RaidGameTests {
 					}
 					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.LeviathanBrain brain) {
 						phases.add(brain.phase());
+						if ("board".equals(brain.current()) && !seen[4]) {
+							seen[5] = true;
+							a.setHealth(6);
+						}
 						if (brain.phase() < 2) {
 							to(a, Vec3.atBottomCenterOf(map.plan.stage()));
 						}
@@ -393,7 +398,7 @@ public final class RaidGameTests {
 				}
 			})
 			.thenExecute(() -> {
-				helper.assertTrue(phases.size() == 3 && seen[1] && seen[2] && seen[3], "Phases " + phases + " " + java.util.Arrays.toString(seen));
+				helper.assertTrue(phases.size() == 3 && seen[1] && seen[2] && seen[3] && seen[4], "Phases " + phases + " " + java.util.Arrays.toString(seen));
 				helper.assertTrue(com.tsukanix.arcanum.progress.Feats.has(a, "raid_sky_isles"), "Le succès du gardien");
 				end(server, all);
 			})

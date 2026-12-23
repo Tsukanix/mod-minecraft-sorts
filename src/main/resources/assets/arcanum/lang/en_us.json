@@ -1236,5 +1236,6 @@
   "npc.arcanum.anselme.tag": "Anselme Kerr",
   "message.arcanum.raid.breath": "Second wind! %s left for this try.",
   "message.arcanum.raid.worn": "The guardian keeps its wounds: -%s%% health and strength.",
-  "raid.arcanum.titan.chains.alone": "Only two chains left: break them one after the other!"
+  "raid.arcanum.titan.chains.alone": "Only two chains left: break them one after the other!",
+  "raid.arcanum.leviathan.winded": "It is out of breath: strike!"
 }

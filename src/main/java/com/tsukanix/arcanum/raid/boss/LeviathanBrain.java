@@ -48,6 +48,9 @@ public final class LeviathanBrain extends RaidBrain {
 	private static final int STORM = 0xBFE8FF;
 	/** Demi-largeur du couloir de la plongée. */
 	private static final double SPAN = 5;
+	/** Essoufflé après une plongée : cinq secondes tout près de l'île, plus sensible. */
+	private static final int WINDED = 100;
+	private static final float OPEN = 1.6F;
 
 	private final List<RaidCreature> chains = new ArrayList<>();
 	private final Set<UUID> struck = new HashSet<>();
@@ -61,6 +64,7 @@ public final class LeviathanBrain extends RaidBrain {
 	private Vec3 post;
 	private float yaw;
 	private int safe;
+	private int openUntil;
 
 	LeviathanBrain(RaidCreature body, Raid raid) {
 		super(body, raid);
@@ -76,6 +80,12 @@ public final class LeviathanBrain extends RaidBrain {
 	@Override
 	public int phase() {
 		return phase;
+	}
+
+	/** Essoufflé, ou la gueule grande ouverte : c'est là qu'il faut frapper. */
+	@Override
+	public float taken(Vec3 from) {
+		return phase < 2 && (age < openUntil || "suction".equals(current())) ? OPEN : 1;
 	}
 
 	/** Chaînes encore entières (tests). */
@@ -228,7 +238,7 @@ public final class LeviathanBrain extends RaidBrain {
 		}
 		pick();
 		start(switch (attacks++ % 5) {
-			case 0 -> new Move("dive", 104, this::dive);
+			case 0 -> new Move("dive", 100 + WINDED, this::dive);
 			case 1 -> new Move("hail", 76, this::hail);
 			case 2 -> new Move("arbor", 78, this::arbor);
 			case 3 -> new Move("suction", 100, true, this::suction);
@@ -239,6 +249,7 @@ public final class LeviathanBrain extends RaidBrain {
 	@Override
 	protected void interrupted() {
 		post = null;
+		openUntil = age + WINDED;
 		sound(SoundEvents.ENDER_DRAGON_HURT, 4, 0.6F);
 	}
 
@@ -267,7 +278,9 @@ public final class LeviathanBrain extends RaidBrain {
 			Danger.lane(level, c.subtract(dir.scale(isle.radius())), isle.radius() * 2, SPAN * 2, yaw, 56, body);
 		}
 		Vec3 dir = Vec3.directionFromRotation(0, yaw);
-		face(yaw);
+		if (t < 96) {
+			face(yaw);
+		}
 		if (t == 50) {
 			body.gesture(RaidPose.SLASH, 40);
 			sound(SoundEvents.PHANTOM_SWOOP, 5, 0.4F);
@@ -283,7 +296,17 @@ public final class LeviathanBrain extends RaidBrain {
 				}
 			}
 			level.sendParticles(ParticleTypes.CLOUD, true, true, body.getX(), body.getY() + 1, body.getZ(), 16, 4, 1, 4, 0.05);
-		} else if (t == 96) {
+		} else if (t == 96) { // il plane au bord de l'île, à bout de souffle
+			post = center().add(dir.scale(isle.radius() + 6)).add(0, 1.5, 0);
+			openUntil = age + WINDED;
+			body.gesture(RaidPose.STUNNED, WINDED);
+			body.setGlowingTag(true);
+			sound(SoundEvents.ENDER_DRAGON_HURT, 4, 0.5F);
+			raid.tell(Component.translatable("raid.arcanum.leviathan.winded").withStyle(ChatFormatting.GREEN));
+		} else if (t > 96 && t < 96 + WINDED) {
+			face(yawTo(center()));
+		} else if (t == 96 + WINDED) {
+			body.setGlowingTag(false);
 			post = null;
 		}
 	}
@@ -453,6 +476,7 @@ public final class LeviathanBrain extends RaidBrain {
 		BlockPos tail = SkyIslesPlan.TAIL;
 		if (t == 0) {
 			body.untouchable(true);
+			body.setGlowingTag(false);
 			body.gesture(RaidPose.CALL, 60);
 			post = Vec3.atBottomCenterOf(SkyIslesPlan.ISLES.getFirst().at()).add(0, 16, 0);
 			raid.creatures().stream().filter(c -> c != body && !c.isDeadOrDying()).toList().forEach(RaidCreature::discard);
@@ -471,6 +495,7 @@ public final class LeviathanBrain extends RaidBrain {
 			}
 		} else if (t == 60) {
 			raid.refuge(Vec3.atBottomCenterOf(tail));
+			raid.breath(0.5F); // le tourbillon relève ceux qui sont à terre
 			int n = 0;
 			for (ServerPlayer p : raid.players()) {
 				p.teleportTo(level, tail.getX() + 0.5 + (n % 3 - 1) * 3, tail.getY() + 0.2, tail.getZ() + 0.5 - n / 3 * 2, Set.of(), 180, 0, true);
