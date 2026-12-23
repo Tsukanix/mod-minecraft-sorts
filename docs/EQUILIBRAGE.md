@@ -1,11 +1,12 @@
 # Équilibrage
 
-Mesures faites par la suite d'essais, pas à la main. Pour les refaire : `BalanceGameTests` (les sorts) et `RaidBotGameTests` (les raids,
+Chiffres tirés de la suite d'essais, pas à la main. Pour les refaire : `BalanceGameTests` (les sorts) et `RaidBotGameTests` (les raids,
 avec `ARCANUM_BOT=tout` ou une liste de raids, et `ARCANUM_BOT_N=<joueurs>`).
 
 ## Les sorts
 
-Un sort lancé une fois, au maximum de sa charge, sur une cible immobile sans armure. « Dégâts par seconde » suppose qu'on n'a que la mana qui
+Calculé à partir des règles de chaque sort (`SpellDamage`, `ArenaDamage`), et non mesuré en combat : un lancer complet qui touche une cible sans
+armure, avec toute sa charge et toute la mana qu'il peut boire. « Dégâts par seconde » suppose qu'on n'a que la mana qui
 revient. La dernière colonne est la part de vie enlevée en PVP, plafonds compris. « — » : sort de soin, de défense ou de déplacement.
 
 | Tier | Sort | Dégâts | Mana | Dégâts par mana | Dégâts par seconde | PVP |
@@ -81,7 +82,7 @@ Un « faux joueur » se bat seul contre chaque boss, en Normal, dans les vraies 
 des tiers 1 à 3, réflexes de 0,45 s, et trois zones de danger sur dix qu'il ne remarque pas.
 
 **C'est un mauvais joueur, exprès.** Il ne se cache pas derrière un pilier, ne coupe pas les attaques, ne pare pas, ne relève personne, ne grimpe
-pas sur le Titan et ne lance aucun ultime. Il fait 2 à 4 dégâts par seconde ; un vrai joueur en fait à peu près le double. Il sert à trouver ce
+pas sur le Titan et ne lance aucun ultime. Il fait 2 à 4 dégâts par seconde ; un vrai joueur devrait en faire à peu près le double (estimation, pas une mesure). Il sert à trouver ce
 qui est impossible, pas à dire si un combat est amusant. **Aucun raid n'a encore été joué en entier par de vraies personnes.**
 
 | Boss | Un faux joueur | Quatre faux joueurs |
@@ -98,11 +99,12 @@ qui est impossible, pas à dire si un combat est amusant. **Aucun raid n'a encor
 | Archiviste | gagné en 6 min 42, 8 dégâts reçus par minute | pas fini en 12 min (42 % de vie restante), 5 dégâts reçus par minute |
 | Général des cendres | pas fini en 12 min (91 % de vie restante), 13 dégâts reçus par minute | pas fini en 12 min (67 % de vie restante), 11 dégâts reçus par minute |
 
-Après ces mesures, les coups ont encore été adoucis (à deux 65 %, à trois 75 %, à quatre et plus 80 %).
+La colonne « un faux joueur » mêle trois passages, faits à mesure des réglages : les conditions changent un peu d'une ligne à l'autre. Après ces
+mesures, les coups ont encore été adoucis (à deux 65 %, à trois 75 %, à quatre et plus 80 %).
 
 ### Ce que ces combats ont fait corriger
 
-- **Cœur-racine** : il se soignait plus vite que huit joueurs ne le blessaient. Ses racines ont deux fois moins de vie, son cœur reste ouvert
+- **Cœur-racine** : d'après le calcul, il se soignait plus vite qu'une équipe, même à huit, ne le blessait. Ses racines ont deux fois moins de vie, son cœur reste ouvert
   20 s et y reçoit le double, et un tronc refermé ne regagne jamais plus de 5 %.
 - **Maître des engins** : il réparait ses roues sans fin. Il a deux roues de rechange, à moitié solides.
 - **Général des cendres** : après le quatrième souvenir, il redevenait presque invulnérable. Il ne se protège plus.
