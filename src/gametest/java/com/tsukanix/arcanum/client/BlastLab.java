@@ -90,7 +90,7 @@ public final class BlastLab implements ClientModInitializer {
 	/** Durée de chaque tick du serveur (ns), avec tout ce que le mod fait en fin de tick. */
 	static final List<Long> TICKS = new ArrayList<>();
 	static volatile boolean ticking;
-	private static long tickStart;
+	static volatile long tickStart;
 	private static final Map<String, Integer> SPAWNED = new HashMap<>();
 	private static final Map<String, Integer> PEAK = new HashMap<>();
 	private static volatile long impactTick = -1;
@@ -689,6 +689,7 @@ public final class BlastLab implements ClientModInitializer {
 		TICKS.add(took);
 		if (took > 35_000_000L) {
 			Arcanum.LOGGER.info("[labo] tick lent : {} ms, {}", took / 1_000_000, CrowdLab.doing());
+			CrowdLab.tell();
 		}
 		long clock = server.overworld().getOverworldClockTime();
 		if (impactTick < 0 && Math.floorMod(clock, 24000L) == 18000L && clock != lastClock) {
