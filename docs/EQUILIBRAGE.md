@@ -84,7 +84,7 @@ une attaque, se cacher du regard du Gardien et utiliser ses miroirs, pousser le 
 
 Ils restent moins bons qu'une personne : aucun ultime, aucune parade, 2 à 4 dégâts par seconde. Quand ils ne trouvent pas leur chemin (escalier,
 bras du Titan, île voisine), l'essai les pose près de leur cible. **Ces essais montrent qu'un combat peut se gagner, pas qu'il est amusant. Aucun
-raid n'a encore été joué en entier par de vraies personnes, et les modes Héroïque et Mythique n'ont pas été essayés ainsi.**
+raid n'a encore été joué en entier par de vraies personnes, et le mode Mythique n'a pas été essayé ainsi.**
 
 Temps total jusqu'à la victoire, et entre parenthèses les essais perdus avant (on en a six) :
 
@@ -96,7 +96,7 @@ Temps total jusqu'à la victoire, et entre parenthèses les essais perdus avant 
 | Cœur-racine | 8 min 26 (0) | 8 min 01 (0) | 5 min 29 (0) | 5 min 58 (0) | 5 min 14 (0) | 5 min 42 (0) | 5 min 05 (0) | 4 min 48 (0) |
 | Chantre des abysses | 15 min 42 (4) | 18 min 54 (5) | 16 min 03 (3) | 11 min 49 (3) | 16 min 27 (4) | 10 min 39 (2) | 17 min 22 (3) | 14 min 19 (3) |
 | Léviathan des nuées | 11 min 27 (2) | 15 min 15 (5) | 12 min 24 (4) | 15 min 41 (5) | 13 min 57 (4) | 8 min 46 (1) | 12 min 32 (4) | 7 min 04 (1) |
-| Roi sans tombe | 14 min 43 (3) | 11 min 31 (4) | 15 min 34 (5) | 14 min 02 (5) | 10 min 47 (3) | 39 min 00 (2) | 39 min 06 (2) | 21 min 39 (3) |
+| Roi sans tombe | 14 min 43 (3) | 11 min 31 (4) | 15 min 34 (5) | 14 min 02 (5) | 10 min 47 (3) | 15 min 39 (3) | 17 min 03 (3) | 5 min 06 (0) |
 | Gardien aux mille yeux | 27 min 13 (3) | 21 min 18 (5) | 13 min 58 (2) | 22 min 43 (4) | 16 min 06 (2) | 22 min 22 (3) | 24 min 27 (3) | 33 min 24 (3) |
 | Titan enchaîné | 7 min 45 (0) | 14 min 23 (4) | 13 min 57 (4) | 12 min 57 (4) | 11 min 29 (4) | 9 min 46 (3) | 8 min 48 (2) | 10 min 20 (3) |
 | Archiviste | 6 min 01 (0) | 7 min 35 (1) | 7 min 22 (2) | 6 min 57 (1) | 4 min 32 (0) | 5 min 14 (1) | 5 min 18 (1) | 6 min 42 (1) |
@@ -104,11 +104,13 @@ Temps total jusqu'à la victoire, et entre parenthèses les essais perdus avant 
 
 À lire avec prudence :
 
-- Quand il y a des essais perdus, le boss vaincu était affaibli : 10 % de vie et de force en moins par essai, donc moitié moins après cinq. Le
-  Léviathan n'a été battu qu'au dernier essai, à un, quatre et huit : **c'est le raid le plus long et le plus dur, à surveiller en premier.**
-- C'est un seul combat par case, et le hasard compte. Juste avant, avec les mêmes réglages, le Roi avait gagné contre le joueur seul.
-- Le Léviathan et le Titan ont été refaits après leurs derniers réglages ; le Léviathan à quatre date d'avant son dernier allègement.
-- Groupes de deux, trois, cinq, six et sept : pas essayés.
+- Quand il y a des essais perdus, le boss vaincu était affaibli : 10 % de vie et de force en moins par essai, donc moitié moins après cinq.
+  Le Chantre, le Titan, le Général, et le Léviathan à deux et à quatre, demandent souvent quatre ou cinq essais sur six : à surveiller en premier.
+- C'est un seul combat par case, et le hasard compte.
+- Les cases ne datent pas toutes du même jour : le Léviathan, et le Roi à six, sept et huit, ont été refaits après leurs dernières corrections.
+- **Héroïque, à quatre faux joueurs** : Champion, Maître des engins, Forgeron et Cœur-racine sont battus ; les sept suivants sont perdus. Cela ne
+  prouve pas qu'ils sont trop durs pour de vrais joueurs, qui ont les ultimes et la parade, mais rien ne prouve non plus qu'ils sont bien réglés.
+- **Mythique** : pas essayé.
 
 ### Les règles qui en sortent
 
@@ -125,7 +127,11 @@ Temps total jusqu'à la victoire, et entre parenthèses les essais perdus avant 
 - **Maître des engins** : il réparait ses roues sans fin. Il a deux roues de rechange, à moitié solides.
 - **Forgeron** : il pouvait sortir de l'arène et tomber dans un trou. Un boss qui marche est maintenant ramené au milieu.
 - **Général des cendres** : après le quatrième souvenir, il redevenait presque invulnérable. Il ne se protège plus.
-- **Léviathan** : à la fin, il ne se soigne plus tant que ses chaînes le protègent. il pouvait se figer loin d'un camp, hors de la zone active de la carte. Zone agrandie, vie de base de 3 200 à 2 000, chaînes de 200 à 110, et une
+- **Léviathan** : à la fin, il ne se soigne plus tant que ses chaînes le protègent. Il pouvait se figer loin d'un camp, hors de la zone active de la carte. Zone agrandie, vie de base de 3 200 à 2 000, chaînes de 200 à 110, et une
   chute dans le vide coûte 15 % de vie au lieu de 30, puis protège 3 s : on retombait aussitôt du bord, aspiré.
+- **Léviathan, suite** : essoufflé 5 s après sa plongée, il subit 60 % de dégâts de plus, comme pendant l'aspiration. Monter sur son dos rend la
+  moitié de la vie. Ses raies ne s'accumulent plus : une par joueur, plus une. En Normal, une équipe qui a atteint son dos y reprend à l'essai suivant.
+- **Roi sans tombe** : après un essai perdu à la dernière partie, il pouvait rester enfermé sous la dalle de sa fosse (39 minutes de combat). Il en ressort.
+- **Cœur-racine, suite** : tout à la fin, elle regagnait sa vie sans limite et le combat héroïque ne finissait pas. Elle ne reprend plus que 2 %.
 - **Titan enchaîné** : sa main reste clouable 6 s au lieu de 4. Les deux dernières chaînes laissent 15 s d'écart à deux ou
   trois, 8 s au lieu de 5 à quatre et plus ; pour un joueur seul, une chaîne coupée reste coupée.
