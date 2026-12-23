@@ -2,5 +2,16 @@
 	"parent": "arcanum:fx/plane",
 	"textures": {
 		"layer": "arcanum:item/fx/circle/sunpiercer_core"
-	}
+	},
+	"elements": [
+		{
+			"from": [2.5, 8, 2.5],
+			"to": [13.5, 8, 13.5],
+			"shade": false,
+			"faces": {
+				"up": { "uv": [0, 0, 16, 16], "texture": "#layer", "tintindex": 0 },
+				"down": { "uv": [0, 16, 16, 0], "texture": "#layer", "tintindex": 0 }
+			}
+		}
+	]
 }
