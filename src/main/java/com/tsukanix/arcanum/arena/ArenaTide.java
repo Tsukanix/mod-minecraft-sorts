@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.spell.BulkEdits;
 
 import org.jspecify.annotations.Nullable;
@@ -13,6 +14,8 @@ import org.jspecify.annotations.Nullable;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -26,6 +29,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * La lave (ou l'eau) d'une carte qui monte par moments, puis redescend. Une montée est toujours annoncée {@link #WARN_TICKS} ticks avant
@@ -42,6 +46,9 @@ public final class ArenaTide {
 	public static final int RISE_TICKS = 20;
 	/** Ticks pour descendre d'un bloc. */
 	public static final int FALL_TICKS = 10;
+
+	/** Rayon d'une colonne de bulles qui rend le souffle. */
+	public static final double AIR_REACH = 2.6;
 
 	/** En partie PVP : première annonce, puis une annonce à chaque période. */
 	static final int FIRST = 20 * 40;
@@ -217,6 +224,43 @@ public final class ArenaTide {
 				}
 			}
 			default -> {
+			}
+		}
+		if (water) {
+			breathe(level);
+		}
+	}
+
+	/** Les colonnes de bulles de la carte, dès que l'eau passe la tête : s'y tenir, à n'importe quelle hauteur, rend tout son souffle. */
+	private void breathe(ServerLevel level) {
+		long now = level.getGameTime();
+		for (BlockPos spot : map.plan.airSpots()) {
+			double deep = surface + 1 - spot.getY();
+			if (deep < 2) {
+				continue;
+			}
+			double x = spot.getX() + 0.5;
+			double z = spot.getZ() + 0.5;
+			if (now % 3 == 0) {
+				level.sendParticles(BubbleColumnUpParticleOptions.HALF_POP, true, true, x, spot.getY() + deep / 2, z, 10, 0.55, deep / 4, 0.55, 0.1);
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, 0xE8FCFF, 1.8F), true, true, x, spot.getY() + deep / 2, z, 4, 0.5, deep / 4, 0.5, 0.01);
+			}
+			if (now % 6 == 0) { // l'anneau du sol, et le bouillon que l'on voit d'en haut
+				ParticleShapes.circle(level, ArcanumParticles.of(ArcanumParticles.GLOW, 0x7FE4FF, 1.4F), new Vec3(x, spot.getY() + 0.15, z), new Vec3(0, 1, 0), AIR_REACH, 18, now * 0.03);
+				level.sendParticles(ParticleTypes.SPLASH, true, true, x, surface + 1.05, z, 8, 0.7, 0.05, 0.7, 0.05);
+				ParticleShapes.circle(level, ArcanumParticles.of(ArcanumParticles.GLOW, 0x7FE4FF, 2.2F), new Vec3(x, surface + 1.1, z), new Vec3(0, 1, 0), AIR_REACH, 14, now * -0.03);
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, 0xE8FCFF, 2.6F), true, true, x, surface + 1.2, z, 4, 0.6, 0.1, 0.6, 0.01);
+			}
+			if (now % 40 == 0) {
+				level.playSound(null, x, spot.getY() + 1, z, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 1.2F, 1);
+			}
+			for (ServerPlayer p : level.players()) {
+				if (p.isAlive() && !p.isSpectator() && Math.hypot(p.getX() - x, p.getZ() - z) < AIR_REACH && p.getY() > spot.getY() - 1 && p.getY() < surface + 1) {
+					if (p.getAirSupply() < p.getMaxAirSupply() / 2) {
+						level.playSound(null, p.getX(), p.getEyeY(), p.getZ(), SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.PLAYERS, 1, 1.2F);
+					}
+					p.setAirSupply(p.getMaxAirSupply());
+				}
 			}
 		}
 	}

@@ -43,8 +43,9 @@ public final class CathedralPlan extends ArenaCanvas {
 	/** Les quatre vitraux à briser quand tout est noyé (pieds du vitrail), devant les murs du cœur. */
 	public static final List<BlockPos> WINDOWS = List.of(new BlockPos(-16, FLOOR + 5, -16), new BlockPos(16, FLOOR + 5, -16), new BlockPos(16, FLOOR + 5, 16),
 		new BlockPos(-16, FLOOR + 5, 16));
-	/** Où sortent les colonnes de bulles qui rendent l'air (pieds). */
-	public static final List<BlockPos> AIR_SPOTS = List.of(new BlockPos(-6, FLOOR, -12), new BlockPos(6, FLOOR, 12), new BlockPos(-6, FLOOR, 12), new BlockPos(6, FLOOR, -12));
+	/** Où sortent les colonnes de bulles qui rendent l'air (pieds) : quatre dans le cœur, une dans la sacristie noyée sous chaque camp, une au bout de chaque bas-côté du nord. */
+	public static final List<BlockPos> AIR_SPOTS = List.of(new BlockPos(-6, FLOOR, -12), new BlockPos(6, FLOOR, 12), new BlockPos(-6, FLOOR, 12), new BlockPos(6, FLOOR, -12),
+		new BlockPos(-76, FLOOR, 0), new BlockPos(76, FLOOR, 0), new BlockPos(-78, FLOOR, -49), new BlockPos(78, FLOOR, -49));
 
 	private static final int DEPTH = 14;
 	private static final int UP = 60;
@@ -205,6 +206,11 @@ public final class CathedralPlan extends ArenaCanvas {
 	@Override
 	public List<Integer> tide() {
 		return WATER;
+	}
+
+	@Override
+	public List<BlockPos> airSpots() {
+		return AIR_SPOTS;
 	}
 
 	@Override

@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Sébille Morn, la Chantre des abysses. Elle flotte au-dessus de la nef. Une note tenue jusqu'au bout fait monter l'eau : il faut
- * la couper. À la fin tout est noyé ; briser les vitraux fait redescendre l'eau, et des colonnes de bulles rendent l'air.
+ * la couper. À la fin tout est noyé ; briser les vitraux fait redescendre l'eau, et les colonnes de bulles de la carte rendent l'air.
  */
 public final class CantorBrain extends RaidBrain {
 	static final double HOVER = 2.2;
@@ -146,9 +146,6 @@ public final class CantorBrain extends RaidBrain {
 		if (phase == 2) {
 			glass();
 		}
-		if (water >= WAIST) {
-			air();
-		}
 	}
 
 	private void drown(int t) {
@@ -184,21 +181,6 @@ public final class CantorBrain extends RaidBrain {
 		tide(windows.isEmpty() ? SHALLOW : windows.size() <= CathedralPlan.WINDOWS.size() / 2 ? WAIST : DEEP);
 	}
 
-	/** Les colonnes de bulles, au pied des piliers : y passer rend tout son souffle. */
-	private void air() {
-		for (var a : CathedralPlan.AIR_SPOTS) {
-			Vec3 at = Vec3.atBottomCenterOf(a);
-			if (age % 3 == 0) {
-				level.sendParticles(ParticleTypes.BUBBLE, true, true, at.x, at.y + 0.3, at.z, 8, 0.7, 0.2, 0.7, 0.1);
-				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, 0xE8FCFF, 1.6F), true, true, at.x, at.y + 3, at.z, 3, 0.5, 2.4, 0.5, 0.01);
-			}
-			for (ServerPlayer p : raid.standing()) {
-				if (flat(p.position(), at) < 2.6) {
-					p.setAirSupply(p.getMaxAirSupply());
-				}
-			}
-		}
-	}
 
 	// ------------------------------------------------------------------ choisir
 
