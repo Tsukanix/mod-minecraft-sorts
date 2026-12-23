@@ -39,7 +39,7 @@ Règles du moteur (ne pas contourner) :
 - Un nouveau sort : une ligne dans Spells.java, un tier dans SpellTiers, une couleur dans SpellColors, un bâton
   (assets items/<id>_staff.json + models/item/staff/<id>.json + texture via tools/textures/hd/batons.ps1),
   les clés de langue spell.arcanum.<id>[.desc|.damage|.defense|.duration] et item.arcanum.<id>_staff en
-  fr_ca, fr_fr et en_us (fichiers CRLF), et un test fumée dans SpellSmokeGameTests (COVERED + méthode).
+  fr_ca, fr_fr et en_us (fichiers CRLF ; nom du sort et titre de musique identiques dans les trois), et un test fumée dans SpellSmokeGameTests (COVERED + méthode).
 
 Budget de performance (un serveur intégré moyen doit rester à 20 TPS) :
 - au plus ~5 ms par tick pour un sort, hors file de blocs ; BulkEdits prend 15 ms par tick pour tous les travaux ;

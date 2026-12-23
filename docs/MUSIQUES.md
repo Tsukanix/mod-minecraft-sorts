@@ -48,7 +48,7 @@ Pour une autre durée, changer `COLOSSUS_RISE_TICKS` et `COLOSSUS_MARCH_TICKS` d
 
 ## Changer le titre affiché
 
-Clés `subtitles.arcanum.music.<sort>` dans `assets/arcanum/lang/` (`fr_fr`, `fr_ca`, `en_us`).
+Clés `subtitles.arcanum.music.<sort>` dans `assets/arcanum/lang/` (`fr_fr`, `fr_ca`, `en_us`). Le titre ne se traduit pas : le même dans les trois fichiers.
 
 ## Couper les musiques
 

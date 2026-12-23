@@ -96,7 +96,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 - [x] Partie complète sans commande : `RaidGameTests.wholeAdventure` (joueur neuf, onze sceaux ouverts à la main dans l'ordre de la boussole, 100 de mana, 14 ultimes, 22 éclats pour 18 utiles) ; les combats sont gagnés un par un dans les autres essais. Pas encore joué par une vraie personne
 
 ## Étape 4 : finition
-- [x] Traductions : 1 235 textes en français, français du Canada et anglais, aucune clé manquante ; README à jour
+- [x] Traductions : 1 235 textes en français, français du Canada et anglais, aucune clé manquante ; noms de sorts et titres de musiques identiques dans toutes les langues ; README à jour
 - [x] Équilibrage : `docs/EQUILIBRAGE.md` (sorts calculés, onze boss essayés par un faux joueur, seul puis à quatre). À confirmer par de vraies parties
 
 ## Bilan : la liste de la section 11

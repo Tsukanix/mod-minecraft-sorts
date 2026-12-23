@@ -14,7 +14,7 @@ GUIDE = [  # (titre fr, page fr), (titre en, page en)
      ("Casting", "Cast: %1$s\nSpell action: %2$s\n\nEach spell costs mana, the purple bar. It comes back on its own.\n\nA staff holds a number of casts: refill it at the table.")),
     (("Se défendre", "Garde : %1$s\nEsquive : %2$s\n\nAppuie sur la garde juste avant le coup : c'est une parade, l'ennemi vacille.\n\nUne zone rouge au sol annonce un coup. Sors-en."),
      ("Defending", "Guard: %1$s\nDodge: %2$s\n\nPress guard just before the blow: that is a parry, and the enemy staggers.\n\nA red zone on the ground warns of a blow. Leave it.")),
-    (("Fabriquer", "Bâton de tier 1 :\n2 bâtons, 1 lingot de cuivre, 1 silex, 1 objet du thème.\n\nBraise : torche.\nLe livre de recettes montre les autres.\n\nTiers 2 et 3 : coffres des sanctuaires."),
+    (("Fabriquer", "Bâton de tier 1 :\n2 bâtons, 1 lingot de cuivre, 1 silex, 1 objet du thème.\n\nEmber : torche.\nLe livre de recettes montre les autres.\n\nTiers 2 et 3 : coffres des sanctuaires."),
      ("Crafting", "Tier 1 staff:\n2 sticks, 1 copper ingot, 1 flint, 1 themed item.\n\nEmber: torch.\nThe recipe book shows the others.\n\nTiers 2 and 3: sanctuary chests.")),
     (("La boussole", "Recette : 3 éclats d'améthyste, une boussole, un lapis.\n\nClic droit : elle montre le prochain gardien.\n\nSur place, un sceau : côté = difficulté, dessus = départ."),
      ("The Compass", "Recipe: 3 amethyst shards, a compass, a lapis.\n\nRight-click: it points to the next guardian.\n\nThere, a seal: side = difficulty, top = start.")),

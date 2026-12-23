@@ -167,7 +167,7 @@ Suivre le **prompt commun** de [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) §
 2. un tier dans `SpellTiers`, une couleur dans `SpellColors` ;
 3. le bâton : `items/<id>_staff.json`, `models/item/staff/<id>.json`, texture par `tools/textures/hd/batons.ps1` ;
 4. les clés `spell.arcanum.<id>` (+ `.desc`, `.damage`, `.defense`, `.duration`) et `item.arcanum.<id>_staff`
-   dans les 3 langues ;
+   dans les 3 langues (le nom du sort ne se traduit pas) ;
 5. un test fumée dans `SpellSmokeGameTests` (sinon `everySpellIsCovered` échoue).
 
 Pas à pas, avec un exemple complet : [`docs/guide/11-recettes.md`](docs/guide/11-recettes.md#ajouter-un-sort).
