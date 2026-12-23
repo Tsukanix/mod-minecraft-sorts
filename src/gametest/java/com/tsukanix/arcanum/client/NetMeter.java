@@ -39,14 +39,17 @@ final class NetMeter extends ChannelOutboundHandlerAdapter {
 	private long began;
 	private int failed;
 
-	private NetMeter(ProtocolInfo<ClientGamePacketListener> protocol) {
+	private final net.minecraft.core.RegistryAccess registries;
+
+	private NetMeter(ProtocolInfo<ClientGamePacketListener> protocol, net.minecraft.core.RegistryAccess registries) {
+		this.registries = registries;
 		this.protocol = protocol;
 	}
 
 	/** Branche le compteur sur la ligne de ce joueur (une fois), puis repart de zéro. */
 	static void start(ServerPlayer player) {
 		if (meter == null) {
-			meter = new NetMeter(GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(player.registryAccess())));
+			meter = new NetMeter(GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(player.registryAccess())), player.registryAccess());
 			try {
 				Field line = net.minecraft.server.network.ServerCommonPacketListenerImpl.class.getDeclaredField("connection");
 				line.setAccessible(true);
@@ -128,10 +131,10 @@ final class NetMeter extends ChannelOutboundHandlerAdapter {
 		if (packet instanceof net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket p) {
 			groups[0].writeBytes(raw, raw.readerIndex(), raw.readableBytes());
 			ByteBuf one = groups[1]; // plus serré : positions au 1/256 de bloc, puis l'aspect tel quel
-			one.writeInt((int) Math.round(p.getX() * 256)).writeInt((int) Math.round(p.getY() * 256)).writeInt((int) Math.round(p.getZ() * 256));
-			one.writeFloat(p.getXDist()).writeFloat(p.getYDist()).writeFloat(p.getZDist()).writeFloat(p.getMaxSpeed()).writeByte(p.getCount());
-			int head = 1 + 1 + 1 + 24 + 16 + 4; // type, deux drapeaux, position, étendue et vitesse, nombre
-			one.writeBytes(raw, raw.readerIndex() + head, Math.max(0, raw.readableBytes() - head));
+			one.writeInt((int) Math.round(p.x() * 256)).writeInt((int) Math.round(p.y() * 256)).writeInt((int) Math.round(p.z() * 256));
+			one.writeFloat(p.xDist()).writeFloat(p.yDist()).writeFloat(p.zDist()).writeFloat(p.xMaxSpeed()).writeFloat(p.yMaxSpeed()).writeFloat(p.zMaxSpeed());
+			one.writeByte(p.count()).writeByte(p.randomizationType().ordinal());
+			net.minecraft.core.particles.ParticleTypes.STREAM_CODEC.encode(new RegistryFriendlyByteBuf(one, registries), p.particle());
 		} else if (entity) {
 			groups[2].writeBytes(raw, raw.readerIndex(), raw.readableBytes());
 		}
