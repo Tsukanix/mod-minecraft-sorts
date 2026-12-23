@@ -9,7 +9,7 @@ import com.tsukanix.arcanum.Arcanum;
 /** Dit ce qui remplit un tick lent : la pile du fil du serveur, regardée toutes les demi-millisecondes dès que le tick a duré 12 ms. */
 public final class TickSpy {
 	private static final long PATIENCE = 12_000_000L;
-	private static final int DEPTH = 14;
+	private static final int DEPTH = 24;
 	private static final Map<String, Integer> SEEN = new ConcurrentHashMap<>();
 	private static volatile long began;
 	private static Thread spy;

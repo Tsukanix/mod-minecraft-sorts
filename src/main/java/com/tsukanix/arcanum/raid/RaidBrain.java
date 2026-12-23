@@ -40,7 +40,17 @@ public abstract class RaidBrain {
 	private int stunned;
 	private int pathAt;
 	private boolean lost;
+	/** Le dernier chemin trouvé a demandé une grande recherche : la suivante aussi. */
+	private boolean wide;
+	private int wideAt;
 	private static final long PATHS = 3_000_000L;
+	/**
+	 * Presque tous les chemins se trouvent en fouillant un quart de la portée (moins de 1 ms). Ceux qui n'existent pas (joueur sur un rebord)
+	 * fouillaient toute la carte à chaque fois : 10 à 50 ms. La grande recherche ne vient donc qu'après une petite ratée, et une grande
+	 * ratée n'est pas refaite avant {@link #HOPELESS} ticks.
+	 */
+	private static final float NARROW = 0.25F;
+	private static final int HOPELESS = 100;
 	private static int spentAt;
 	private static long spent;
 	private final List<Later> later = new ArrayList<>();
@@ -227,10 +237,21 @@ public abstract class RaidBrain {
 		walks = true;
 		if (age >= pathAt && budget()) {
 			long start = System.nanoTime();
-			boolean found = body.getNavigation().moveTo(to.x, to.y, to.z, speed);
+			var feet = body.getNavigation();
+			feet.setMaxVisitedNodesMultiplier(wide ? 1F : NARROW);
+			if (wide && feet.getPath() != null && !feet.getPath().canReach()) {
+				feet.stop(); // sinon le jeu rend ce chemin incomplet sans rien chercher
+			}
+			boolean found = feet.moveTo(to.x, to.y, to.z, speed);
 			spent += System.nanoTime() - start;
+			boolean there = found && feet.getPath() != null && feet.getPath().canReach();
+			boolean again = !there && !wide && age >= wideAt; // la petite recherche n'a pas suffi : la grande, tout de suite après
+			if (wide && !there) {
+				wideAt = age + HOPELESS;
+			}
+			wide = again || wide && there;
 			// De loin, le chemin change peu ; sans chemin, inutile d'insister à chaque tick.
-			pathAt = age + (!found ? 15 : flat(to, body.position()) > 16 ? 16 : 5) + body.getId() % 4;
+			pathAt = again ? age + 1 : age + (!found ? 15 : flat(to, body.position()) > 16 ? 16 : 5) + body.getId() % 4;
 			lost = !found;
 		} else if (!lost && age < pathAt - 2 && body.getNavigation().isDone()) {
 			pathAt = age + 2;
