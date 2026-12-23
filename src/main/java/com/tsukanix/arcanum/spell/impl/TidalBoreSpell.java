@@ -26,6 +26,7 @@ import com.tsukanix.arcanum.spell.SpellStats;
 import com.tsukanix.arcanum.spell.Wards;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -338,7 +339,7 @@ public class TidalBoreSpell extends Spell {
 
 	private static double top(ServerLevel level, BlockPos p) {
 		var shape = level.getBlockState(p).getCollisionShape(level, p);
-		return p.getY() + (shape.isEmpty() ? 0.9 : Math.min(1, shape.max(net.minecraft.core.Direction.Axis.Y)));
+		return p.getY() + (shape.isEmpty() ? 0.9 : Math.min(1, shape.max(Direction.Axis.Y)));
 	}
 
 	private static void smash(SpellContext ctx, State s, Panel q, double front) {

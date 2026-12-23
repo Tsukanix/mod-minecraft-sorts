@@ -5,7 +5,11 @@ import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.client.combat.CombatInput;
 import com.tsukanix.arcanum.client.input.StaffInput;
+import com.tsukanix.arcanum.client.pvp.ArcanumMenuScreen;
+import com.tsukanix.arcanum.client.pvp.PvpClient;
+import com.tsukanix.arcanum.client.pvp.SpellChoiceScreen;
 import com.tsukanix.arcanum.network.SelectSpellPayload;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.Loadout;
@@ -66,13 +70,13 @@ public final class SpellSelectScreen extends Screen {
 		KeyMapping.Category category = KeyMapping.Category.register(Arcanum.id("main"));
 		openKey = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.arcanum.spell_wheel", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, category));
-		com.tsukanix.arcanum.client.combat.CombatInput.init(category);
-		com.tsukanix.arcanum.client.pvp.ArcanumMenuScreen.register(category);
+		CombatInput.init(category);
+		ArcanumMenuScreen.register(category);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (openKey.consumeClick()) {
-				if (mc.gui.screen() == null && com.tsukanix.arcanum.client.pvp.PvpClient.choosing()) {
+				if (mc.gui.screen() == null && PvpClient.choosing()) {
 					Loadout now = mc.player.getAttached(Loadout.DATA);
-					mc.gui.setScreen(new com.tsukanix.arcanum.client.pvp.SpellChoiceScreen(now == null ? List.of() : now.slots()));
+					mc.gui.setScreen(new SpellChoiceScreen(now == null ? List.of() : now.slots()));
 				} else if (mc.gui.screen() == null && StaffInput.holdsMasterStaff(mc.player)) {
 					mc.gui.setScreen(new SpellSelectScreen());
 				}
@@ -207,7 +211,7 @@ public final class SpellSelectScreen extends Screen {
 			g.pose().scale(0.75F, 0.75F);
 			g.centeredText(font, name, 0, 0, button.isHovered() ? 0xFFFFFFFF : color);
 			g.pose().popMatrix();
-			com.tsukanix.arcanum.client.pvp.PvpClient.cooldown(g, font, id, x, y, w, h);
+			PvpClient.cooldown(g, font, id, x, y, w, h);
 		}
 	}
 

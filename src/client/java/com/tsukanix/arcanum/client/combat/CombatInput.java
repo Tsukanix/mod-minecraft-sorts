@@ -19,6 +19,7 @@ public final class CombatInput {
 	private CombatInput() {
 	}
 
+	/** Déclare les touches de garde (V) et d'esquive (C) dans la catégorie d'Arcanum. */
 	public static void init(KeyMapping.Category category) {
 		guard = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.arcanum.guard", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, category));
 		dodge = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.arcanum.dodge", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, category));

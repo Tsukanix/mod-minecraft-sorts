@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -90,7 +91,7 @@ public class InkDoublesSpell extends Spell {
 	/** Doubles encore vivants de ce lancement. */
 	public static List<InkDouble> alive(SpellContext ctx) {
 		State s = ctx.state();
-		return s == null ? List.of() : java.util.Arrays.stream(s.doubles).filter(d -> d != null && d.body.isAlive()).map(d -> d.body).toList();
+		return s == null ? List.of() : Arrays.stream(s.doubles).filter(d -> d != null && d.body.isAlive()).map(d -> d.body).toList();
 	}
 
 	private static LivingEntity target(SpellContext ctx, Vec3 aim) {

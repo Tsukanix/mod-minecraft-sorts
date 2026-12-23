@@ -62,6 +62,7 @@ public class InkDouble extends Mannequin {
 		return this;
 	}
 
+	/** Ce joueur est-il un ennemi du lanceur de ce double ? */
 	public boolean hostileTo(Player p) {
 		return p != spell.caster() && p.canHarmPlayer(spell.caster());
 	}
@@ -73,6 +74,7 @@ public class InkDouble extends Mannequin {
 		move(MoverType.SELF, new Vec3(way.x, rise, way.z));
 	}
 
+	/** Retire le double sans mort ni butin. */
 	public void vanish() {
 		over = true;
 		discard();

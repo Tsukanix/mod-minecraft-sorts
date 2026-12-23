@@ -13,6 +13,7 @@ import net.minecraft.util.ExtraCodecs;
 
 /** Paramètres d'une particule maison : couleur (RGB, celle du sort) et taille relative. */
 public record ArcanumParticleOptions(ParticleType<ArcanumParticleOptions> type, int color, float scale) implements ParticleOptions {
+	/** Lecture et écriture en données (commandes, fichiers JSON). */
 	public static MapCodec<ArcanumParticleOptions> codec(ParticleType<ArcanumParticleOptions> type) {
 		return RecordCodecBuilder.mapCodec(i -> i.group(
 			ExtraCodecs.RGB_COLOR_CODEC.optionalFieldOf("color", 0xFFFFFF).forGetter(ArcanumParticleOptions::color),
@@ -20,6 +21,7 @@ public record ArcanumParticleOptions(ParticleType<ArcanumParticleOptions> type, 
 		).apply(i, (color, scale) -> new ArcanumParticleOptions(type, color, scale)));
 	}
 
+	/** Lecture et écriture sur le réseau. */
 	public static StreamCodec<RegistryFriendlyByteBuf, ArcanumParticleOptions> streamCodec(ParticleType<ArcanumParticleOptions> type) {
 		return StreamCodec.composite(
 			ByteBufCodecs.INT, ArcanumParticleOptions::color,

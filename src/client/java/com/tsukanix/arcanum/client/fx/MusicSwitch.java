@@ -23,6 +23,7 @@ public final class MusicSwitch {
 	private MusicSwitch() {
 	}
 
+	/** Les musiques du mod sont-elles allumées ? Le fichier n'est lu qu'à la première demande. */
 	public static boolean on() {
 		if (on == null) {
 			on = !"false".equals(read().getProperty(KEY));
@@ -35,6 +36,7 @@ public final class MusicSwitch {
 		return sound.getNamespace().equals(Arcanum.MOD_ID) && sound.getPath().startsWith("music.") && !on();
 	}
 
+	/** Allume ou coupe les musiques du mod, et garde le choix dans le fichier du client. */
 	public static void set(boolean value) {
 		on = value;
 		Properties p = read();

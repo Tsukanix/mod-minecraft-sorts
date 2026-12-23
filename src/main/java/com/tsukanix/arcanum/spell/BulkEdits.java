@@ -48,11 +48,13 @@ public final class BulkEdits {
 	private BulkEdits() {
 	}
 
+	/** Branche l'avancement des chantiers à chaque tick et leur abandon à l'arrêt du serveur. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> JOBS.clear());
 	}
 
+	/** Confie un grand chantier : il avance un peu à chaque tick, sans bloquer le serveur. */
 	public static void submit(Job job) {
 		JOBS.add(job);
 	}
@@ -62,6 +64,7 @@ public final class BulkEdits {
 		JOBS.addFirst(job);
 	}
 
+	/** Nombre de chantiers en cours. */
 	public static int pending() {
 		return JOBS.size();
 	}

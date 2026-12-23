@@ -21,7 +21,12 @@ import net.fabricmc.loader.api.FabricLoader;
  * <li>{@code terrain} : les sorts peuvent-ils modifier le terrain (casser, geler, creuser…) ? (true) ;</li>
  * <li>{@code thunderDragon.damage}, {@code spectralColossus.slashDamage}, {@code spectralColossus.breathDamage},
  * {@code titanDrill.damage} : dégâts de base de la vague 8 ;</li>
- * <li>{@code titanDrill.terrain} : la Foreuse titan creuse-t-elle son tunnel ? (true) ;</li>
+ * <li>{@code titanDrill.terrain}, {@code titanDrill.music}, {@code titanDrill.fx} : la Foreuse titan creuse-t-elle son tunnel ?
+ * a-t-elle sa musique ? densité de ses effets, de 1 à 3 (true, true, 2) ;</li>
+ * <li>{@code singularity.terrain}, {@code singularity.escape}, {@code singularity.music}, {@code singularity.fx} : la Singularité
+ * arrache-t-elle les blocs ? son lanceur fait-il un saut de recul ? musique ? densité des effets, de 1 à 3 (true, true, true, 2) ;</li>
+ * <li>{@code cosmicGoal.damage}, {@code cosmicGoal.terrain}, {@code cosmicGoal.music} : But cosmique (40, true, true) ;</li>
+ * <li>{@code city.pregenerate} : générer toute la métropole à la création d'un monde « Royaume médiéval » ? (true) ;</li>
  * <li>{@code stolenMoon.damage}, {@code stolenMoon.pillarDamage} : Lune volée (impact, pilier de glace de la touche Q) ;</li>
  * <li>{@code stolenMoon.terrain} : la Lune volée change-t-elle la surface en glace ? (true) ;</li>
  * <li>{@code fx.clearAim} : pendant qu'un sort est maintenu, ne pas envoyer au lanceur les particules qui passent juste
@@ -102,9 +107,16 @@ public final class ArcanumConfig {
 		return flag("spellMusic");
 	}
 
+	/** Musique de la Singularité ? */
 	public static boolean singularityMusic() { return spellMusic() && flag("singularity.music"); }
+
+	/** Singularité : le lanceur fait-il un saut de recul à l'ouverture ? */
 	public static boolean singularityEscape() { return flag("singularity.escape"); }
+
+	/** Singularité : arrache-t-elle les blocs ? */
 	public static boolean singularityTerrain() { return terrain() && flag("singularity.terrain"); }
+
+	/** Singularité : densité des effets, de 1 (léger) à 3 (dense). */
 	public static int singularityFx() { return Math.clamp((int) number("singularity.fx"), 1, 3); }
 
 	/** Vague 9 : vue dégagée pendant la charge (voir SpellViewGuard). */
@@ -127,22 +139,27 @@ public final class ArcanumConfig {
 		return flag("terrain");
 	}
 
+	/** Dégâts de base du Dragon-Tonnerre, avant {@code damageMultiplier}. */
 	public static float thunderDragonDamage() {
 		return number("thunderDragon.damage");
 	}
 
+	/** Dégâts de base du souffle du Colosse spectral, avant {@code damageMultiplier}. */
 	public static float colossusBreathDamage() {
 		return number("spectralColossus.breathDamage");
 	}
 
+	/** Dégâts de base du coup d'épée du Colosse spectral, avant {@code damageMultiplier}. */
 	public static float colossusSlashDamage() {
 		return number("spectralColossus.slashDamage");
 	}
 
+	/** Dégâts de base de la Foreuse titan, avant {@code damageMultiplier}. */
 	public static float titanDrillDamage() {
 		return number("titanDrill.damage");
 	}
 
+	/** Musique de la Foreuse titan ? */
 	public static boolean titanDrillMusic() {
 		return spellMusic() && flag("titanDrill.music");
 	}
@@ -157,30 +174,37 @@ public final class ArcanumConfig {
 		return flag("city.pregenerate");
 	}
 
+	/** La Foreuse titan creuse-t-elle son tunnel ? */
 	public static boolean titanDrillTerrain() {
 		return flag("titanDrill.terrain") && terrain();
 	}
 
+	/** Dégâts de base de l'impact de la Lune volée, avant {@code damageMultiplier}. */
 	public static float stolenMoonDamage() {
 		return number("stolenMoon.damage");
 	}
 
+	/** Dégâts de base du pilier de glace (touche Q), avant {@code damageMultiplier}. */
 	public static float moonPillarDamage() {
 		return number("stolenMoon.pillarDamage");
 	}
 
+	/** La Lune volée change-t-elle la surface en glace ? */
 	public static boolean stolenMoonTerrain() {
 		return flag("stolenMoon.terrain") && terrain();
 	}
 
+	/** Dégâts de base du But cosmique, avant {@code damageMultiplier}. */
 	public static float cosmicGoalDamage() {
 		return number("cosmicGoal.damage");
 	}
 
+	/** Chanson du But cosmique ? */
 	public static boolean cosmicGoalMusic() {
 		return spellMusic() && flag("cosmicGoal.music");
 	}
 
+	/** Le But cosmique creuse-t-il son cratère ? */
 	public static boolean cosmicGoalTerrain() {
 		return flag("cosmicGoal.terrain") && terrain();
 	}

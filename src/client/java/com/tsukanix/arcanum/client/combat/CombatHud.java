@@ -58,6 +58,10 @@ public final class CombatHud {
 	private CombatHud() {
 	}
 
+	/**
+	 * Branche l'affichage du combat (repère de coup, combo, réaction, coups reçus, garde) et la réception de {@code CombatHit} et {@code
+	 * CombatState}.
+	 */
 	public static void init() {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, Arcanum.id("combat"), CombatHud::extract);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> clock++);

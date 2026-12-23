@@ -11,8 +11,8 @@ Arcanum ajoute **60 sorts** qu'on **charge en maintenant**, qu'on **lance en rel
 **dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
 Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
-**État : en développement** (version `0.2.0-pvp`, décembre 2026). Jouable en solo et en multijoueur, vérifié par environ
-300 tests automatiques. Ce qui reste à faire et ce qui n'a pas encore été essayé en jeu : [`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md).
+**État : en développement** (version `0.2.0-pvp`, décembre 2026). Jouable en solo et en multijoueur, vérifié par plus
+de 300 tests automatiques. Ce qui reste à faire et ce qui n'a pas encore été essayé en jeu : [`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md).
 
 ## En images
 
@@ -56,7 +56,7 @@ Les images viennent du jeu, prises par le laboratoire du projet.
 |---|---|
 | **1 : de base** (illimité) | Braise, Frimas, Bourrasque, Floraison, Tir écarlate, Apogée, Piqué, Rempart de mana, Grappin runique, Éventail d'acier, Fouet d'eau, Croissant de vent, Rune-piège, Rémanence, Paume-miroir, Fil de vie |
 | **2 : avancé** (14) | Chute d'étoile, Lance-tonnerre, Veilleurs, Amas, Orbe abyssal, Égide, Mur levé, Mines de givre, Moulin à runes, Doubles d'encre, Pluie claire, Deux-Portes |
-| **3 : majeur** (8) | Dôme des lames, Faille, Stase, Cyclone, Gueule du vide, La piss à Mick, Dragon-Tonnerre, Sceaux stellaires, Mascaret, Chaînes du silence, Obus-faucon, Essaim de cuivre, Heure lente, Parure d'orage, Route des vents, Cloche du serment, Bosquet-cœur |
+| **3 : majeur** (8) | Dôme des lames, Faille, Stase, Cyclone, Gueule du vide, La piss à Mick, Dragon-Tonnerre, Sceaux stellaires, Perce-soleil, Mascaret, Chaînes du silence, Obus-faucon, Essaim de cuivre, Heure lente, Parure d'orage, Route des vents, Cloche du serment, Bosquet-cœur |
 | **4 : ultime** (3) | Singularité, Soleil volé, Lune volée, Annihilation, Colosse spectral, Foreuse titan, But cosmique, Orgue des tempêtes, Cohorte de pierre, Aube première, Baleine céleste, Colonne du zénith, Tranche-horizon, Domaine du verdict |
 
 Chaque bâton affiche dans son info-bulle : description, dégâts, défense, durée, recharge, lancements restants et
@@ -96,7 +96,7 @@ toutes les musiques de sorts (`spellMusic`), musiques (`stolenSun.music`, `titan
 
 ## Installer le mod pour jouer
 1. Installer [Fabric Loader 0.20.1](https://fabricmc.net/use/) pour Minecraft 26.4.1.
-2. Mettre dans `%APPDATA%\.minecraft\mods` : **Fabric API 0.170.0+26.4.1** ([Modrinth](https://modrinth.com/mod/fabric-api/versions?g=26.4.1)) et `arcanum-0.1.0.jar`
+2. Mettre dans `%APPDATA%\.minecraft\mods` : **Fabric API 0.170.0+26.4.1** ([Modrinth](https://modrinth.com/mod/fabric-api/versions?g=26.4.1)) et `arcanum-<version>.jar`
    (**[télécharger le mod](https://github.com/Tsukanix/mod-minecraft-sorts/releases/latest)**, ou compilé dans `build/libs/`).
 3. Lancer le profil Fabric. Remplacer le jar seulement **jeu fermé**.
 
@@ -125,36 +125,39 @@ Pas de mappings Yarn : depuis la 26.1, Minecraft est livré avec ses noms offici
 ```bash
 git clone https://github.com/Tsukanix/mod-minecraft-sorts.git
 cd mod-minecraft-sorts
-./gradlew build          # compile ET lance les 95 tests automatiques (Windows : .\gradlew.bat build)
+./gradlew build          # compile ET lance les 331 tests automatiques (Windows : .\gradlew.bat build)
 ./gradlew runClient      # Minecraft avec le mod (créez un monde créatif plat pour tester)
 ./gradlew runGameTest    # seulement les tests
 ```
-Le premier build télécharge Minecraft (5 à 15 min). Le mod compilé est dans `build/libs/arcanum-0.1.0.jar`.
+Le premier build télécharge Minecraft (5 à 15 min). Le mod compilé est dans `build/libs/arcanum-<version>.jar` (la version est dans `gradle.properties`).
 `runServer` demande d'accepter l'EULA de Minecraft dans `run/eula.txt` : c'est à la personne qui lance de le faire.
 
 **Règle de l'équipe T (décembre 2026) :** on teste en local (`build`), et on pousse dès que tout passe, sans attendre
 la CI GitHub (`.github/workflows/build.yml` la relance quand même à chaque push).
 
 ### Organisation du code
+**Pour programmer à la main : [`docs/guide/`](docs/guide/README.md)**, avec un logigramme pour chaque partie du mod et pour chacun des 60 sorts.
+
 ```
 src/main/java/com/tsukanix/arcanum/
   Arcanum.java, ArcanumCommands.java, ArcanumConfig.java   entrée, commandes /arcanum, réglages
-  spell/            moteur : Spell, SpellContext, SpellStats, SpellTiers, SpellWorldEdits, BulkEdits, Wards…
+  spell/            moteur : Spell, SpellContext, SpellCaster, SpellTiers, SpellWorldEdits, BulkEdits, Wards…
   spell/impl/       un fichier par sort
-  item/             bâtons (maître, par sort), lancements (StaffCharges)
-  mana/             mana (attachement de données, régénération, synchro)
-  network/          paquets (appui, relâche, clic gauche, Q)
-  fx/               cercles magiques, modèles et rayons d'effet, musique, effets d'écran
-  particle/         particules et couleurs des sorts
-  block/            table de rechargement
-  gear/             armure d'archimage
-  arena/            Colisée, bâtons vierges
-  world/            sanctuaires, Royaume médiéval (placement en grappe)
-  mixin/            crochets dans Minecraft (dégâts, glace, effets)
-src/client/java/…/client/    touches, HUD, écrans, rendu (code client seulement)
-src/gametest/java/…          tests automatiques (GameTest)
-src/main/resources/          langues (fr_ca, fr_fr, en_us), modèles, textures, sons, pack medieval_realm
-tools/                       scripts : textures HD (tools/textures/hd), audio, génération de la cité
+  combat/           coups, parade, garde, esquive, éléments et réactions, zones de danger
+  item/  mana/      bâtons et lancements ; mana
+  block/  gear/     table de rechargement ; armures
+  network/          paquets entre client et serveur
+  fx/  particle/    cercles magiques, modèles, musiques, effets d'écran ; particules et couleurs
+  effect/  summon/  effets d'état ; créatures invoquées par les sorts
+  raid/  raid/boss/ déroulement des raids ; les 11 raids et leurs boss
+  arena/            Colisée, modes PVP, cartes, salle d'entraînement
+  progress/         aventure, succès, reliques, livres, personnages
+  world/            lieux de raid, sanctuaires, Royaume médiéval, sauvegarde
+  mixin/            crochets dans Minecraft
+src/client/java/…/client/    touches, affichages, écrans, rendu (code client seulement)
+src/gametest/java/…          tests automatiques (GameTest) et laboratoire
+src/main/resources/          langues (fr_ca, fr_fr, en_us), modèles, textures, sons, données, pack medieval_realm
+tools/                       scripts qui fabriquent textures, sons, modèles, cartes et recettes
 ```
 **Règle d'or :** le client n'envoie que les entrées du joueur ; **le serveur calcule tout** (mana, dégâts, blocs).
 
@@ -167,11 +170,18 @@ Suivre le **prompt commun** de [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) §
    dans les 3 langues ;
 5. un test fumée dans `SpellSmokeGameTests` (sinon `everySpellIsCovered` échoue).
 
+Pas à pas, avec un exemple complet : [`docs/guide/11-recettes.md`](docs/guide/11-recettes.md#ajouter-un-sort).
+
 ---
 
 ## Documents du projet
 | Fichier | Contenu |
 |---|---|
+| [`docs/guide/`](docs/guide/README.md) | **Guide pour programmer à la main** : architecture, logigrammes de chaque système et de chaque sort, recettes, normes |
+| [`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md) | État du grand chantier, ce qui reste à faire et à essayer |
+| [`docs/COMBAT.md`](docs/COMBAT.md), [`docs/EQUILIBRAGE.md`](docs/EQUILIBRAGE.md) | Règles et chiffres du combat |
+| [`docs/FICHES-SORTS.md`](docs/FICHES-SORTS.md) | Fiches des nouveaux sorts |
+| [`docs/HISTOIRE.md`](docs/HISTOIRE.md), [`docs/MUSIQUES.md`](docs/MUSIQUES.md) | Histoire, musiques |
 | [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) | **Prompt par sort** : chiffres actuels, intention, spectacle, optimisation, tests |
 | [`docs/PROMPT-RESULTAT-PRECIS.md`](docs/PROMPT-RESULTAT-PRECIS.md) | **Obtenir un résultat précis** : modèle de prompt à remplir, avec le Soleil volé en exemple |
 | [`docs/DESIGN-SORTS.md`](docs/DESIGN-SORTS.md) | Design des sorts et **journal des décisions** (une ligne par changement) |

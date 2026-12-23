@@ -2,8 +2,11 @@ package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -36,6 +39,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * Dragon-Tonnerre (vague 8, docs/PROMPT-VAGUE8.md, sort 1) — TAP.
@@ -52,7 +56,7 @@ public class ThunderDragonSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.tap(45, 100, 60);
 	static final double DASH = 60;
 	static final int ESCAPE_TICKS = 60;
-	private static final java.util.Map<Entity, Long> ESCAPED = new java.util.WeakHashMap<>();
+	private static final Map<Entity, Long> ESCAPED = new WeakHashMap<>();
 	static final double HIT_RADIUS = 1.8;
 	/** Ticks après l'arrivée : le katana rentre au fourreau (les dégâts tombent), puis fin du sort. */
 	static final int SHEATHE_AT = 10;
@@ -425,7 +429,7 @@ public class ThunderDragonSpell extends Spell {
 	}
 
 	/** Les cibles : celles marquées à la ruée (encore en vie, pas trop loin), plus celles qui sont sur le trajet. */
-	private static java.util.List<LivingEntity> targets(SpellContext ctx, State s) {
+	private static List<LivingEntity> targets(SpellContext ctx, State s) {
 		Vec3 a = s.start.add(0, 1.0, 0);
 		Vec3 b = s.end.add(0, 1.0, 0);
 		AABB box = new AABB(a, b).inflate(8);
@@ -464,7 +468,7 @@ public class ThunderDragonSpell extends Spell {
 			return null;
 		}
 		BlockHitResult hit = level.clip(new ClipContext(p, p.add(0, -depth, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
-			net.minecraft.world.phys.shapes.CollisionContext.empty()));
+			CollisionContext.empty()));
 		return hit.getType() == HitResult.Type.MISS ? null : hit.getLocation();
 	}
 }

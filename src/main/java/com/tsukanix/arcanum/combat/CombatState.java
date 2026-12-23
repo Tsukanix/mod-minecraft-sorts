@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.combat;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -10,11 +11,12 @@ import com.tsukanix.arcanum.spell.SpellContext;
 
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
 /** L'état de combat d'une créature, en mémoire seulement. Oublié après quelques secondes sans rien. */
 final class CombatState {
-	private static final Map<UUID, CombatState> ALL = new java.util.HashMap<>();
+	private static final Map<UUID, CombatState> ALL = new HashMap<>();
 	private static final int FORGET_TICKS = 20 * 15;
 	/** Horloge du combat : un tick du serveur, quel que soit le monde. */
 	private static long clock;
@@ -101,7 +103,7 @@ final class CombatState {
 		for (Iterator<CombatState> it = ALL.values().iterator(); it.hasNext();) {
 			CombatState s = it.next();
 			LivingEntity e = s.entity;
-			if (e.isRemoved() && !(e instanceof net.minecraft.server.level.ServerPlayer) || clock - s.usedAt > FORGET_TICKS && !s.guarding && s.rootUntil == 0) {
+			if (e.isRemoved() && !(e instanceof ServerPlayer) || clock - s.usedAt > FORGET_TICKS && !s.guarding && s.rootUntil == 0) {
 				Control.unroot(e, s);
 				it.remove();
 				continue;

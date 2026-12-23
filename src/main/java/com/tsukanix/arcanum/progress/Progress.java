@@ -30,6 +30,7 @@ public record Progress(Set<String> raids, Set<String> relics) {
 	static void init() {
 	}
 
+	/** Progression de ce joueur (vide s'il n'a encore rien fait). */
 	public static Progress of(ServerPlayer p) {
 		return p.getAttachedOrElse(DATA, NEW);
 	}

@@ -15,11 +15,13 @@ import com.tsukanix.arcanum.raid.RaidPose;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -375,7 +377,7 @@ public final class RootBrain extends RaidBrain {
 					level.sendParticles(ParticleTypes.CHERRY_LEAVES, at.x, at.y + 7, at.z, 30, 1.6, 1, 1.6, 0);
 					drop(at, 3, 10, 40, b -> {
 						level.playSound(null, b.x, b.y, b.z, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 2, 0.6F);
-						level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.DARK_OAK_WOOD.defaultBlockState()),
+						level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DARK_OAK_WOOD.defaultBlockState()),
 							b.x, b.y + 0.5, b.z, 30, 1.2, 0.5, 1.2, 0.2);
 					});
 				}

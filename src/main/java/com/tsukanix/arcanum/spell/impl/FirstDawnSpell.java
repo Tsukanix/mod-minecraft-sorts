@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -255,7 +256,7 @@ public class FirstDawnSpell extends Spell {
 				fallen.add(o);
 			}
 		}
-		fallen.sort(java.util.Comparator.comparingDouble(o -> o.distanceToSqr(p)));
+		fallen.sort(Comparator.comparingDouble(o -> o.distanceToSqr(p)));
 		int up = 0;
 		for (ServerPlayer o : fallen) {
 			if (up < RAISED && Raids.raise(o, p)) {

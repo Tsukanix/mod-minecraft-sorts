@@ -6,6 +6,7 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
+import com.tsukanix.arcanum.progress.Feats;
 import com.tsukanix.arcanum.raid.RaidOptions;
 import com.tsukanix.arcanum.raid.Raids;
 
@@ -15,6 +16,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -102,7 +104,7 @@ public final class RaidSeal extends Block {
 			p.sendSystemMessage(Component.translatable("message.arcanum.seal.difficulty", name, Component.translatable("raid.arcanum.difficulty." + difficulty(next).id())), true);
 			return;
 		}
-		if (raid(state).equals("battlefield") && !RAIDS.stream().filter(r -> !r.equals("battlefield")).allMatch(r -> com.tsukanix.arcanum.progress.Feats.has((net.minecraft.server.level.ServerPlayer) p, "raid_" + r))) {
+		if (raid(state).equals("battlefield") && !RAIDS.stream().filter(r -> !r.equals("battlefield")).allMatch(r -> Feats.has((ServerPlayer) p, "raid_" + r))) {
 			p.sendSystemMessage(Component.translatable("message.arcanum.seal.last").withStyle(ChatFormatting.RED)); // le dernier raid s'ouvre après les dix autres
 			return;
 		}
@@ -143,7 +145,7 @@ public final class RaidSeal extends Block {
 		for (int i = 0; i < n; i++) {
 			double a = random.nextDouble() * Math.PI * 2;
 			double r = 0.3 + random.nextDouble() * 1.4;
-			level.addParticle(net.minecraft.core.particles.ParticleTypes.ENCHANT, pos.getX() + 0.5 + Math.cos(a) * r, pos.getY() + 1.6 + random.nextDouble(), pos.getZ() + 0.5 + Math.sin(a) * r,
+			level.addParticle(ParticleTypes.ENCHANT, pos.getX() + 0.5 + Math.cos(a) * r, pos.getY() + 1.6 + random.nextDouble(), pos.getZ() + 0.5 + Math.sin(a) * r,
 				-Math.cos(a) * r, -1, -Math.sin(a) * r);
 		}
 	}

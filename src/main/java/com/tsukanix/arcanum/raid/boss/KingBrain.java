@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.raid.boss;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,7 +62,7 @@ public final class KingBrain extends RaidBrain {
 	KingBrain(RaidCreature body, Raid raid) {
 		super(body, raid);
 		body.floor(SECOND);
-		java.util.Arrays.fill(lit, true);
+		Arrays.fill(lit, true);
 	}
 
 	@Override

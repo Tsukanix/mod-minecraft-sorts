@@ -33,6 +33,7 @@ public final class SoftSave {
 		void run() throws Exception;
 	}
 
+	/** Sauvegarde un joueur à la fois, un par tick, au lieu de tous en même temps. */
 	public static void init() {
 		ServerTickEvents.START_SERVER_TICK.register(server -> ((Turn) server.getPlayerList()).arcanum$saveOne());
 	}

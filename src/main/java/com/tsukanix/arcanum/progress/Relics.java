@@ -1,14 +1,23 @@
 package com.tsukanix.arcanum.progress;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.ArenaMaps;
 import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.raid.Raid;
+import com.tsukanix.arcanum.raid.RaidCreature;
+import com.tsukanix.arcanum.raid.RaidPose;
 import com.tsukanix.arcanum.raid.Raids;
+import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellCaster;
+import com.tsukanix.arcanum.spell.SpellTiers;
 
 import org.jspecify.annotations.Nullable;
 
@@ -17,8 +26,14 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -91,6 +106,7 @@ public final class Relics {
 		return item;
 	}
 
+	/** Enregistre l'éclat de serment, la boussole, les livres et les onze reliques. */
 	public static void registerItems() {
 		OATH_SHARD = item("oath_shard", false);
 		GuardianCompass.register();
@@ -112,8 +128,9 @@ public final class Relics {
 		return BY_RAID.get(raid);
 	}
 
+	/** Tous les objets de la progression, pour l'onglet créatif. */
 	public static List<Item> items() {
-		List<Item> out = new java.util.ArrayList<>(BY_RAID.values());
+		List<Item> out = new ArrayList<>(BY_RAID.values());
 		out.addFirst(OATH_SHARD);
 		out.addFirst(GuardianCompass.ITEM);
 		out.addAll(0, Tomes.items());
@@ -163,7 +180,7 @@ public final class Relics {
 	}
 
 	/** Plume d'ancre : la première chute dans le vide de chaque raid ne blesse pas. */
-	public static boolean anchored(ServerPlayer p, com.tsukanix.arcanum.raid.Raid raid) {
+	public static boolean anchored(ServerPlayer p, Raid raid) {
 		return has(p, FEATHER) && raid.firstFall(p);
 	}
 
@@ -186,21 +203,21 @@ public final class Relics {
 		if (!has(p, LID) || p.getCooldowns().isOnCooldown(new ItemStack(LID))) {
 			return;
 		}
-		for (net.minecraft.world.entity.Mob m : p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(48), m -> aims(m, p))) {
+		for (Mob m : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(48), m -> aims(m, p))) {
 			if (use(p, LID, LID_TICKS)) {
 				double turn = Math.toDegrees(Math.atan2(-(m.getX() - p.getX()), m.getZ() - p.getZ())) - p.getYRot();
 				String arrow = "\u2191\u2197\u2192\u2198\u2193\u2199\u2190\u2196".substring(Math.floorMod(Math.round((float) turn / 45), 8)).substring(0, 1);
 				p.sendOverlayMessage(Component.translatable("item.arcanum.golden_lid.warn", arrow).withStyle(ChatFormatting.GOLD));
-				p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL, net.minecraft.sounds.SoundSource.PLAYERS, p.getX(), p.getY(), p.getZ(), 1, 0.7F, 0));
+				p.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_BELL, SoundSource.PLAYERS, p.getX(), p.getY(), p.getZ(), 1, 0.7F, 0));
 			}
 			return;
 		}
 	}
 
-	private static boolean aims(net.minecraft.world.entity.Mob m, ServerPlayer p) {
+	private static boolean aims(Mob m, ServerPlayer p) {
 		double d = m.distanceTo(p);
-		if (m instanceof com.tsukanix.arcanum.raid.RaidCreature c) {
-			return c.gesture() == com.tsukanix.arcanum.raid.RaidPose.AIM && d > 14;
+		if (m instanceof RaidCreature c) {
+			return c.gesture() == RaidPose.AIM && d > 14;
 		}
 		return m.getTarget() == p && (m.isInvisible() || d > 20);
 	}
@@ -215,21 +232,21 @@ public final class Relics {
 		if (!has(p, LINK)) {
 			return;
 		}
-		for (var kind : List.of(net.minecraft.world.effect.MobEffects.SLOWNESS, net.minecraft.world.effect.MobEffects.LEVITATION)) {
+		for (var kind : List.of(MobEffects.SLOWNESS, MobEffects.LEVITATION)) {
 			var e = p.getEffect(kind);
-			if (e == null || e.isInfiniteDuration() || e.getDuration() < 20 || kind == net.minecraft.world.effect.MobEffects.SLOWNESS && e.getAmplifier() < 2) {
+			if (e == null || e.isInfiniteDuration() || e.getDuration() < 20 || kind == MobEffects.SLOWNESS && e.getAmplifier() < 2) {
 				continue;
 			}
 			int left = loosen(p, e.getDuration());
 			if (left < e.getDuration()) {
 				p.removeEffect(kind);
-				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(kind, left, e.getAmplifier(), e.isAmbient(), e.isVisible(), e.showIcon()));
+				p.addEffect(new MobEffectInstance(kind, left, e.getAmplifier(), e.isAmbient(), e.isVisible(), e.showIcon()));
 			}
 			return;
 		}
 	}
 
-	private static final java.util.Map<java.util.UUID, Integer> RESTING = new java.util.HashMap<>();
+	private static final Map<UUID, Integer> RESTING = new HashMap<>();
 
 	/** Casque fendu : accroupi, mains vides, trois secondes. Une fois par raid, tout le groupe retrouve sa mana. */
 	public static void layDown(ServerPlayer p) {
@@ -237,24 +254,24 @@ public final class Relics {
 			RESTING.remove(p.getUUID());
 			return;
 		}
-		var raid = com.tsukanix.arcanum.raid.Raids.of(p);
+		var raid = Raids.of(p);
 		if (raid == null || !has(p, HELM) || raid.rested.contains(p.getUUID()) || RESTING.merge(p.getUUID(), 1, Integer::sum) < 60) {
 			return;
 		}
 		RESTING.remove(p.getUUID());
 		raid.rested.add(p.getUUID());
-		raid.players().forEach(q -> com.tsukanix.arcanum.mana.Mana.set(q, 100_000)); // plafonné au maximum de chacun
+		raid.players().forEach(q -> Mana.set(q, 100_000)); // plafonné au maximum de chacun
 		raid.tell(Component.translatable("item.arcanum.cracked_helm.used", p.getDisplayName()).withStyle(ChatFormatting.AQUA));
 	}
 
-	private record Noted(com.tsukanix.arcanum.spell.Spell spell, int at) {
+	private record Noted(Spell spell, int at) {
 	}
 
-	private static final java.util.Map<java.util.UUID, Noted> NOTED = new java.util.HashMap<>();
+	private static final Map<UUID, Noted> NOTED = new HashMap<>();
 
 	/** Page arrachée : ce sort de tier 1 repartira tout seul, sans mana. */
-	public static void noted(ServerPlayer p, com.tsukanix.arcanum.spell.Spell spell) {
-		if (com.tsukanix.arcanum.spell.SpellTiers.of(spell) == 1 && !NOTED.containsKey(p.getUUID()) && use(p, PAGE, PAGE_TICKS)) {
+	public static void noted(ServerPlayer p, Spell spell) {
+		if (SpellTiers.of(spell) == 1 && !NOTED.containsKey(p.getUUID()) && use(p, PAGE, PAGE_TICKS)) {
 			NOTED.put(p.getUUID(), new Noted(spell, p.tickCount + 15));
 		}
 	}
@@ -262,14 +279,14 @@ public final class Relics {
 	/** À chaque tick : relance le sort noté dès que le joueur a les mains libres. */
 	public static void reread(ServerPlayer p) {
 		Noted n = NOTED.get(p.getUUID());
-		if (n == null || p.tickCount >= n.at && p.tickCount < n.at + 100 && (com.tsukanix.arcanum.spell.SpellCaster.isActive(p) || !p.isAlive()) || p.tickCount < n.at && p.tickCount > n.at - 16) {
+		if (n == null || p.tickCount >= n.at && p.tickCount < n.at + 100 && (SpellCaster.isActive(p) || !p.isAlive()) || p.tickCount < n.at && p.tickCount > n.at - 16) {
 			return;
 		}
 		if (p.tickCount <= n.at + 100 && p.tickCount >= n.at && has(p, PAGE)) {
-			float mana = com.tsukanix.arcanum.mana.Mana.get(p).current();
-			com.tsukanix.arcanum.mana.Mana.set(p, 100_000); // plafonné au maximum du joueur
-			com.tsukanix.arcanum.spell.SpellCaster.castInstant(p, n.spell);
-			com.tsukanix.arcanum.mana.Mana.set(p, mana);
+			float mana = Mana.get(p).current();
+			Mana.set(p, 100_000); // plafonné au maximum du joueur
+			SpellCaster.castInstant(p, n.spell);
+			Mana.set(p, mana);
 		}
 		NOTED.remove(p.getUUID()); // après le lancer : il ne se note pas lui-même
 	}

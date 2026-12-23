@@ -7,6 +7,7 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.item.SpellStaffItem;
 import com.tsukanix.arcanum.item.StaffCharges;
 import com.tsukanix.arcanum.particle.SoftParticles;
+import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.minecraft.core.BlockPos;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -64,16 +66,17 @@ public final class RechargeTable {
 	private RechargeTable() {
 	}
 
+	/** Enregistre les tables, leurs objets et leur écran. */
 	public static void init() {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id("recharge_table"));
 		BLOCK = Registry.register(BuiltInRegistries.BLOCK, key, new TableBlock(BlockBehaviour.Properties.of().setId(key)
-			.mapColor(MapColor.COLOR_PURPLE).strength(5.0F, 1200.0F).requiresCorrectToolForDrops().sound(net.minecraft.world.level.block.sounds.BlockSoundSets.AMETHYST_BLOCK)
+			.mapColor(MapColor.COLOR_PURPLE).strength(5.0F, 1200.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.AMETHYST_BLOCK)
 			.lightLevel(state -> 7)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, Arcanum.id("recharge_table"));
 		ITEM = Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(BLOCK, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
 		ResourceKey<Block> smallKey = ResourceKey.create(Registries.BLOCK, Arcanum.id("small_recharge_table"));
 		SMALL = Registry.register(BuiltInRegistries.BLOCK, smallKey, new TableBlock(BlockBehaviour.Properties.of().setId(smallKey)
-			.mapColor(MapColor.COLOR_PURPLE).strength(2.5F, 6.0F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.AMETHYST_BLOCK).lightLevel(state -> 4)));
+			.mapColor(MapColor.COLOR_PURPLE).strength(2.5F, 6.0F).sound(BlockSoundSets.AMETHYST_BLOCK).lightLevel(state -> 4)));
 		ResourceKey<Item> smallItem = ResourceKey.create(Registries.ITEM, Arcanum.id("small_recharge_table"));
 		SMALL_ITEM = Registry.register(BuiltInRegistries.ITEM, smallItem, new BlockItem(SMALL, new Item.Properties().setId(smallItem).useBlockDescriptionPrefix()));
 		ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Arcanum.id("recharge_table"),
@@ -146,7 +149,7 @@ public final class RechargeTable {
 	 * courte). Deux au plus par bâton, sur n'importe quelle table.
 	 */
 	private static boolean improve(TableEntity table, ItemStack staff) {
-		Item shard = com.tsukanix.arcanum.progress.Relics.OATH_SHARD;
+		Item shard = Relics.OATH_SHARD;
 		if (count(table, shard) < StaffCharges.SHARDS) {
 			return false;
 		}

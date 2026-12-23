@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.raid.boss;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import com.tsukanix.arcanum.particle.ArcanumParticles;
@@ -15,12 +16,15 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -84,7 +88,7 @@ public final class SiegeBrain extends RaidBrain {
 		for (int i = falling.size() - 1; i >= 0; i--) {
 			Falling f = falling.get(i);
 			if (age == f.when - 8) {
-				ParticleShapes.sphere(level, new net.minecraft.core.particles.DustParticleOptions(0x5A5048, 2F), f.at.add(0, 7, 0), 0.8, 14);
+				ParticleShapes.sphere(level, new DustParticleOptions(0x5A5048, 2F), f.at.add(0, 7, 0), 0.8, 14);
 			} else if (age >= f.when) {
 				falling.remove(i);
 				land(f);
@@ -196,7 +200,7 @@ public final class SiegeBrain extends RaidBrain {
 			for (int dx = 0; dx < 2; dx++) {
 				for (int y = 0; y < high - dx; y++) {
 					BlockPos p = new BlockPos(x + dx, (int) home.y + y, cz + z);
-					if (level.getBlockState(p).isAir() && raid.players().stream().noneMatch(o -> o.getBoundingBox().inflate(0.3).intersects(new net.minecraft.world.phys.AABB(p)))) {
+					if (level.getBlockState(p).isAir() && raid.players().stream().noneMatch(o -> o.getBoundingBox().inflate(0.3).intersects(new AABB(p)))) {
 						level.setBlock(p, (Math.floorMod(z + y * 3, 4) == 0 ? Blocks.STRIPPED_SPRUCE_WOOD : Math.floorMod(z + y, 3) == 0 ? Blocks.CRACKED_STONE_BRICKS : Blocks.COBBLESTONE)
 							.defaultBlockState(), 2);
 					}
@@ -224,7 +228,7 @@ public final class SiegeBrain extends RaidBrain {
 				return;
 			}
 			int pick = attacks++ % 5;
-			if (pick == 4 && spares > 0 && java.util.Arrays.stream(wheels).anyMatch(w -> w == null || w.isDeadOrDying() || w.isRemoved())) {
+			if (pick == 4 && spares > 0 && Arrays.stream(wheels).anyMatch(w -> w == null || w.isDeadOrDying() || w.isRemoved())) {
 				start(new Move("repair", 84, true, this::repair));
 			} else if (pick % 2 == 0) {
 				start(new Move("boulders", 60, this::boulders));
@@ -266,9 +270,9 @@ public final class SiegeBrain extends RaidBrain {
 	}
 
 	private void land(Falling f) {
-		level.playSound(null, f.at.x, f.at.y, f.at.z, SoundEvents.GENERIC_EXPLODE.value(), net.minecraft.sounds.SoundSource.HOSTILE, 1.6F, 0.7F);
+		level.playSound(null, f.at.x, f.at.y, f.at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6F, 0.7F);
 		splinters(f.at, 30);
-		ParticleShapes.circle(level, new net.minecraft.core.particles.DustParticleOptions(0x8A7F70, 2.2F), f.at.add(0, 0.4, 0), new Vec3(0, 1, 0), f.radius * 0.8, 20, 0);
+		ParticleShapes.circle(level, new DustParticleOptions(0x8A7F70, 2.2F), f.at.add(0, 0.4, 0), new Vec3(0, 1, 0), f.radius * 0.8, 20, 0);
 		hitDisc(f.at, f.radius, f.damage, 0.9, false);
 	}
 
@@ -396,7 +400,7 @@ public final class SiegeBrain extends RaidBrain {
 		}
 		if (t < 56 && t % 6 == 0) {
 			for (double r = 1; r < 5; r += 1.2) {
-				ParticleShapes.circle(level, new net.minecraft.core.particles.DustParticleOptions(0x1C1510, 1.8F), spot.add(0, 0.15, 0), new Vec3(0, 1, 0), r, (int) (r * 6), t * 0.1);
+				ParticleShapes.circle(level, new DustParticleOptions(0x1C1510, 1.8F), spot.add(0, 0.15, 0), new Vec3(0, 1, 0), r, (int) (r * 6), t * 0.1);
 			}
 		} else if (t == 60) {
 			sound(SoundEvents.FIRECHARGE_USE, 2, 0.8F);

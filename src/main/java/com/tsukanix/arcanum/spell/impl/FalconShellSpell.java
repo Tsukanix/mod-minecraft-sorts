@@ -1,5 +1,9 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 import org.joml.Matrix4f;
 
 import com.tsukanix.arcanum.Arcanum;
@@ -276,13 +280,13 @@ public class FalconShellSpell extends Spell {
 
 	/** Une cuvette de {@link #CRATER} blocs au plus, du plus proche au plus loin. */
 	private static int crater(SpellContext ctx, Vec3 c) {
-		java.util.List<BlockPos> near = new java.util.ArrayList<>();
+		List<BlockPos> near = new ArrayList<>();
 		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(c.add(-3, -3, -3)), BlockPos.containing(c.add(3, 3, 3)))) {
 			if (Vec3.atCenterOf(p).distanceTo(c) <= 2.7 && !ctx.level().getBlockState(p).isAir()) {
 				near.add(p.immutable());
 			}
 		}
-		near.sort(java.util.Comparator.comparingDouble(p -> Vec3.atCenterOf(p).distanceToSqr(c)));
+		near.sort(Comparator.comparingDouble(p -> Vec3.atCenterOf(p).distanceToSqr(c)));
 		int n = 0;
 		for (BlockPos p : near) {
 			if (n < CRATER && ctx.edits().canEdit(p) && ctx.edits().destroy(p)) {

@@ -4,6 +4,7 @@ import com.tsukanix.arcanum.summon.SummonPose;
 
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
+/** Ce que {@link SummonRenderer} retient d'une créature de sort pour dessiner une image : geste, variante, teinte, inclinaison. */
 public final class SummonRenderState extends LivingEntityRenderState {
 	public SummonPose gesture = SummonPose.STAND;
 	/** Ticks depuis le début du geste, et sa durée. */

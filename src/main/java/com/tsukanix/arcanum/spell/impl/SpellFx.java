@@ -1,8 +1,10 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.Identifier;
@@ -12,9 +14,18 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.combat.CombatRules;
 import com.tsukanix.arcanum.spell.SpellContext;
 
 /** Outils communs aux sorts de l'équipe J : visée, cônes, poussée, sons. Tout est côté serveur. */
@@ -50,7 +61,7 @@ final class SpellFx {
 	static Vec3 aimPoint(SpellContext ctx, double range) {
 		var hit = ctx.aimHit(range);
 		ServerPlayer p = ctx.caster();
-		return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS
+		return hit.getType() == HitResult.Type.MISS
 			? p.getEyePosition().add(p.getLookAngle().normalize().scale(range)) : hit.getLocation();
 	}
 
@@ -63,7 +74,7 @@ final class SpellFx {
 			}
 			var shape = level.getBlockState(p.below()).getCollisionShape(level, p.below());
 			if (!shape.isEmpty() && level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
-				return new Vec3(at.x, p.getY() - 1 + shape.max(net.minecraft.core.Direction.Axis.Y), at.z);
+				return new Vec3(at.x, p.getY() - 1 + shape.max(Direction.Axis.Y), at.z);
 			}
 		}
 		return at;
@@ -106,7 +117,7 @@ final class SpellFx {
 	 * Avant un coup d'un sort à plusieurs coups : dès le deuxième du même lancement, l'invulnérabilité de Minecraft ne
 	 * l'arrête plus. Elle vaut toujours pour le premier.
 	 */
-	static void again(LivingEntity e, java.util.Set<LivingEntity> struck) {
+	static void again(LivingEntity e, Set<LivingEntity> struck) {
 		if (!struck.add(e)) {
 			e.damageCooldownTime = 0;
 		}
@@ -114,9 +125,9 @@ final class SpellFx {
 
 	/** Pour un piège. Les bêtes paisibles passent : il attend un joueur adverse, un monstre, ou une bête qui attaque. */
 	static boolean hostile(SpellContext ctx, LivingEntity e) {
-		return ctx.canAffect(e) && (e instanceof net.minecraft.world.entity.player.Player || e instanceof net.minecraft.world.entity.monster.Enemy
-			|| e instanceof net.minecraft.world.entity.decoration.Mannequin || e.entityTags().contains(com.tsukanix.arcanum.combat.CombatRules.PVP_TAG)
-			|| e.entityTags().contains(com.tsukanix.arcanum.combat.CombatRules.RAID_TAG) || e instanceof net.minecraft.world.entity.Mob m && m.getTarget() != null);
+		return ctx.canAffect(e) && (e instanceof Player || e instanceof Enemy
+			|| e instanceof Mannequin || e.entityTags().contains(CombatRules.PVP_TAG)
+			|| e.entityTags().contains(CombatRules.RAID_TAG) || e instanceof Mob m && m.getTarget() != null);
 	}
 
 	/** Le point est-il dans le cône (sommet aux yeux du lanceur, axe = regard) ? */
@@ -153,18 +164,18 @@ final class SpellFx {
 		}
 	}
 
-	private static final Identifier PLANTED = com.tsukanix.arcanum.Arcanum.id("planted");
+	private static final Identifier PLANTED = Arcanum.id("planted");
 
 	/** Le lanceur ne peut plus ni marcher ni sauter, ou le peut de nouveau. À défaire dans onEnd. */
 	static void plant(ServerPlayer p, boolean on) {
-		for (var type : List.of(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH)) {
+		for (var type : List.of(Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH)) {
 			var a = p.getAttribute(type);
 			if (a == null) {
 				continue;
 			}
 			if (on) {
-				a.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(PLANTED, -1,
-					net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+				a.addOrUpdateTransientModifier(new AttributeModifier(PLANTED, -1,
+					AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 			} else {
 				a.removeModifier(PLANTED);
 			}
@@ -173,16 +184,16 @@ final class SpellFx {
 
 	/** Change la vitesse de marche ({@code -0.4} : 40 % de moins) ; 0 la rend. {@code name} : un par sort. À défaire dans onEnd. */
 	static void speed(LivingEntity e, String name, double part) {
-		var a = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		var a = e.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (a == null) {
 			return;
 		}
-		Identifier id = com.tsukanix.arcanum.Arcanum.id("speed_" + name);
+		Identifier id = Arcanum.id("speed_" + name);
 		if (part == 0) {
 			a.removeModifier(id);
 		} else {
-			a.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, part,
-				net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			a.addOrUpdateTransientModifier(new AttributeModifier(id, part,
+				AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
 	}
 
@@ -204,7 +215,7 @@ final class SpellFx {
 
 	/** Joue un de nos sons ({@code sounds.json}). */
 	static void ownSound(ServerLevel level, Vec3 at, String name, float volume, float pitch) {
-		level.playSound(null, at.x, at.y, at.z, SoundEvent.createVariableRangeEvent(com.tsukanix.arcanum.Arcanum.id(name)), SoundSource.PLAYERS,
+		level.playSound(null, at.x, at.y, at.z, SoundEvent.createVariableRangeEvent(Arcanum.id(name)), SoundSource.PLAYERS,
 			volume, pitch);
 	}
 

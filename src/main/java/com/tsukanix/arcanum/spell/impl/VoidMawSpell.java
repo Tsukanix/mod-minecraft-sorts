@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.combat.Control;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -36,8 +37,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Gueule du vide (docs/DESIGN-SORTS.md §7.2, n° 6) — CHANNEL. Inspiré de « Singularity ».
- * Un trou noir fixe s'ouvre 6 blocs devant le lanceur, attire et avale entités et petits blocs,
- * puis recrache tout à la fermeture.
+ * Un trou noir fixe s'ouvre à l'endroit visé, attire les créatures et capture les blocs, puis recrache tout à la fermeture.
+ * (Mode CHANNEL avec des chiffres de charge : on vise en tenant, il s'ouvre au relâchement.)
  *
  * <p>Mise en scène (#37) : deux cercles verticaux face au lanceur tournent en sens opposés et s'élargissent avec la force ;
  * les blocs arrachés tournent en spirale vers le centre avant de disparaître.
@@ -190,7 +191,7 @@ public class VoidMawSpell extends Spell {
 		for (Entity e : level.getEntities(caster, new AABB(c, c).inflate(PULL_RADIUS),
 				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e) && !maw.swallowed.contains(e)
 					&& !maw.orbiters.contains(e) && !ThunderDragonSpell.escaping(e)
-					&& !(e instanceof LivingEntity l && com.tsukanix.arcanum.combat.Control.immune(l)))) {
+					&& !(e instanceof LivingEntity l && Control.immune(l)))) {
 			Vec3 to = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
 			double dist = to.length();
 			if (dist > PULL_RADIUS) {
@@ -215,7 +216,7 @@ public class VoidMawSpell extends Spell {
 		}
 
 		// Les créatures en orbite tournoient et souffrent. Le Dragon-Tonnerre permet de s'enfuir.
-		maw.orbiters.removeIf(e -> ThunderDragonSpell.escaping(e) || !com.tsukanix.arcanum.combat.Control.hold(e, ctx));
+		maw.orbiters.removeIf(e -> ThunderDragonSpell.escaping(e) || !Control.hold(e, ctx));
 		for (LivingEntity e : maw.orbiters) {
 			if (!e.isAlive()) {
 				continue;

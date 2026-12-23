@@ -29,6 +29,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * Croissant de vent (docs/FICHES-SORTS.md, n° 7) — CHARGE, tier 1, attaque.
@@ -301,7 +302,7 @@ public class WindCrescentSpell extends Spell {
 	/** Herbe et poussière soulevées sous le passage, traînée d'air derrière. */
 	private static void wake(ServerLevel level, State s, Vec3 at) {
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.7F), true, true, at.x, at.y, at.z, 3, s.width * 0.3, 0.1, s.width * 0.3, 0.03);
-		BlockHitResult floor = level.clip(new ClipContext(at, at.add(0, -3, 0), ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+		BlockHitResult floor = level.clip(new ClipContext(at, at.add(0, -3, 0), ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, CollisionContext.empty()));
 		if (floor.getType() == HitResult.Type.MISS) {
 			return;
 		}

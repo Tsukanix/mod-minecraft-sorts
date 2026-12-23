@@ -3,6 +3,7 @@ package com.tsukanix.arcanum.item;
 import com.mojang.serialization.Codec;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -19,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
  * changement de calibrage ne touche pas les bâtons déjà en jeu.
  */
 public final class StaffCharges {
-	/** Lancements d'un bâton neuf, pour tous les sorts tant que le calibrage n'est pas fait. */
+	/** Lancements supposés d'un bâton sans composant {@link #MAX} (le vrai nombre vient du tier : {@link #maxFor}). */
 	public static final int DEFAULT = 10;
 
 	/** Lancements restants. */
@@ -42,9 +43,9 @@ public final class StaffCharges {
 	public static void init() {
 	}
 
-	/** Lancements d'un bâton neuf de ce sort (calibrage : un nombre par sort, plus tard). */
+	/** Lancements d'un bâton neuf de ce sort (selon son tier, {@link SpellTiers#charges}). */
 	public static int maxFor(Spell spell) {
-		return com.tsukanix.arcanum.spell.SpellTiers.charges(com.tsukanix.arcanum.spell.SpellTiers.of(spell)); // vague 13 : 20 / 14 / 8 / 3
+		return SpellTiers.charges(SpellTiers.of(spell)); // vague 13 : 20 / 14 / 8 / 3
 	}
 
 	/**
@@ -60,6 +61,7 @@ public final class StaffCharges {
 		return (int) Math.round(cooldownFor(spell) * (1 - HASTE_CUT * stack.getOrDefault(HASTE, 0)));
 	}
 
+	/** Nombre d'améliorations déjà faites sur ce bâton ({@link #UPGRADES} au plus). */
 	public static int upgrades(ItemStack stack) {
 		return stack.getOrDefault(RESERVE, 0) + stack.getOrDefault(HASTE, 0);
 	}
@@ -80,13 +82,15 @@ public final class StaffCharges {
 
 	/** Vague 14 : bâton d'un sort de tier 1, lancements illimités. */
 	public static boolean unlimited(ItemStack stack) {
-		return stack.getItem() instanceof SpellStaffItem s && com.tsukanix.arcanum.spell.SpellTiers.unlimited(com.tsukanix.arcanum.spell.SpellTiers.of(s.spell()));
+		return stack.getItem() instanceof SpellStaffItem s && SpellTiers.unlimited(SpellTiers.of(s.spell()));
 	}
 
+	/** Lancements restants. */
 	public static int left(ItemStack stack) {
 		return stack.getOrDefault(LEFT, 0);
 	}
 
+	/** Lancements de ce bâton une fois plein (jamais 0 : on divise par lui). */
 	public static int max(ItemStack stack) {
 		return Math.max(1, stack.getOrDefault(MAX, DEFAULT));
 	}

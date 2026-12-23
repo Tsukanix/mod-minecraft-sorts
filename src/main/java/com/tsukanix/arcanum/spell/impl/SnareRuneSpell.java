@@ -25,6 +25,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -73,6 +74,7 @@ public class SnareRuneSpell extends Spell {
 		super(Arcanum.id("snare_rune"));
 	}
 
+	/** Branche la vie des runes, qui continue après le lancement. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (Rune r : List.copyOf(RUNES)) {
@@ -134,7 +136,7 @@ public class SnareRuneSpell extends Spell {
 
 	/** Le dessus d'un bloc : celui qu'on vise, sinon celui qui est sous le point visé. */
 	private static BlockHitResult floor(ServerLevel level, ServerPlayer p, HitResult aim) {
-		if (aim instanceof BlockHitResult b && aim.getType() == HitResult.Type.BLOCK && b.getDirection() == net.minecraft.core.Direction.UP) {
+		if (aim instanceof BlockHitResult b && aim.getType() == HitResult.Type.BLOCK && b.getDirection() == Direction.UP) {
 			return b;
 		}
 		Vec3 from = aim.getLocation();

@@ -2,8 +2,10 @@ package com.tsukanix.arcanum.progress;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -32,6 +34,7 @@ import net.minecraft.server.dialog.CommonDialogData;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.MultiActionDialog;
+import net.minecraft.server.dialog.NoticeDialog;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.PlainMessage;
 import net.minecraft.server.level.ServerLevel;
@@ -69,7 +72,7 @@ public final class Townsfolk {
 		}
 
 		public String id() {
-			return name().toLowerCase(java.util.Locale.ROOT);
+			return name().toLowerCase(Locale.ROOT);
 		}
 	}
 
@@ -152,7 +155,7 @@ public final class Townsfolk {
 			}
 			BlockPos want = home.offset(w.x, 0, w.z);
 			BlockPos at = street.stream().filter(p -> all(level, home).stream().noneMatch(m -> m.distanceToSqr(Vec3.atBottomCenterOf(p)) < 9))
-				.min(java.util.Comparator.comparingDouble(p -> p.distSqr(want))).orElseGet(() -> spot(level, want));
+				.min(Comparator.comparingDouble(p -> p.distSqr(want))).orElseGet(() -> spot(level, want));
 			if (at != null && place(level, w, at)) {
 				n++;
 			}
@@ -254,7 +257,7 @@ public final class Townsfolk {
 
 	/** Chacun regarde le joueur le plus proche ; la passante, elle, tourne le dos et s'efface quand on approche, jusqu'à la fin de l'histoire. */
 	private static void face(ServerLevel level, Mannequin m, List<ServerPlayer> near) {
-		ServerPlayer p = near.stream().min(java.util.Comparator.comparingDouble(q -> q.distanceToSqr(m))).orElseThrow();
+		ServerPlayer p = near.stream().min(Comparator.comparingDouble(q -> q.distanceToSqr(m))).orElseThrow();
 		double d = p.distanceTo(m);
 		boolean stranger = who(m) == Who.PASSANTE && !freed(p);
 		if (stranger && d < 7) {
@@ -335,7 +338,7 @@ public final class Townsfolk {
 	private static Dialog window(Component title, Component text, List<ActionButton> topics) {
 		var common = new CommonDialogData(title, Optional.empty(), true, false, DialogAction.CLOSE, List.of(new PlainMessage(text, WIDTH)), List.of());
 		ActionButton bye = button(Component.translatable("npc.arcanum.bye"), null);
-		return topics.isEmpty() ? new net.minecraft.server.dialog.NoticeDialog(common, bye) : new MultiActionDialog(common, topics, Optional.of(bye), 1);
+		return topics.isEmpty() ? new NoticeDialog(common, bye) : new MultiActionDialog(common, topics, Optional.of(bye), 1);
 	}
 
 	/** Un cadeau, une seule fois par joueur. */

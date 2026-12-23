@@ -2,8 +2,10 @@ package com.tsukanix.arcanum.raid;
 
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.progress.Feats;
 import com.tsukanix.arcanum.progress.Progress;
 import com.tsukanix.arcanum.progress.Relics;
+import com.tsukanix.arcanum.progress.Tomes;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -36,9 +38,9 @@ final class RaidRewards {
 		}
 		float mana = Adventure.maxMana(p);
 		boolean first = Progress.won(p, def.id());
-		com.tsukanix.arcanum.progress.Feats.raid(p, def.id(), raid.options().difficulty().id());
+		Feats.raid(p, def.id(), raid.options().difficulty().id());
 		if (first) {
-			var book = com.tsukanix.arcanum.progress.Tomes.ofRaid(def.id());
+			var book = Tomes.ofRaid(def.id());
 			if (book != null) {
 				item(p, new ItemStack(book));
 			}

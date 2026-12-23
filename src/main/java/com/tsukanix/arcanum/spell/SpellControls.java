@@ -41,15 +41,18 @@ public final class SpellControls {
 	private SpellControls() {
 	}
 
+	/** Branche l'envoi au client des contrôles utiles (clic droit tenu, touche Q). */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(SpellControls::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SENT.remove(handler.player.getUUID()));
 	}
 
+	/** Donne un sens à la touche Q tant que {@code active} est vrai, même sans sort aux commandes. */
 	public static void register(Predicate<ServerPlayer> active, Consumer<ServerPlayer> use) {
 		ABILITIES.add(new Ability(active, use));
 	}
 
+	/** Contrôles que ce joueur a en ce moment ({@link #SUSTAIN}, {@link #ABILITY}). */
 	public static int flags(ServerPlayer player) {
 		int flags = 0;
 		SpellContext ctx = SpellCaster.active(player);

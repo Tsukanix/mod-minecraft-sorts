@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.raid;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -54,7 +55,7 @@ public final class PointsStage extends RaidStage {
 	}
 
 	private long done() {
-		return java.util.Arrays.stream(held).filter(h -> h >= needed).count();
+		return Arrays.stream(held).filter(h -> h >= needed).count();
 	}
 
 	@Override
@@ -64,7 +65,7 @@ public final class PointsStage extends RaidStage {
 
 	@Override
 	public void start() {
-		java.util.Arrays.fill(held, 0);
+		Arrays.fill(held, 0);
 		wave = 0;
 		done.accept(raid, 0);
 	}
@@ -96,6 +97,6 @@ public final class PointsStage extends RaidStage {
 
 	@Override
 	public float progress() {
-		return (float) java.util.Arrays.stream(held).map(h -> Math.min(h, needed)).sum() / (needed * held.length);
+		return (float) Arrays.stream(held).map(h -> Math.min(h, needed)).sum() / (needed * held.length);
 	}
 }

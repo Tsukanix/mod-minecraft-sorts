@@ -81,13 +81,14 @@ public final class SunbeamRenderer {
 	private SunbeamRenderer() {
 	}
 
+	/** Branche la réception et le dessin des rayons de Perce-soleil. */
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(SunbeamPayload.TYPE, (payload, context) -> receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(SHOTS::clear));
-LevelExtractionEvents.END_EXTRACTION.register(SunbeamRenderer::extract);
-LevelRenderEvents.BEFORE_RENDER_PASS.register(context -> upload());
-// Fin de la passe principale : le relief est déjà là, avec sa profondeur.
-LevelRenderEvents.END_MAIN.register(context -> render(context.renderPass()));
+		LevelExtractionEvents.END_EXTRACTION.register(SunbeamRenderer::extract);
+		LevelRenderEvents.BEFORE_RENDER_PASS.register(context -> upload());
+		// Fin de la passe principale : le relief est déjà là, avec sa profondeur.
+		LevelRenderEvents.END_MAIN.register(context -> render(context.renderPass()));
 	}
 
 	private static void receive(SunbeamPayload payload) {

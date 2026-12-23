@@ -6,7 +6,10 @@ import static com.tsukanix.arcanum.spell.LotOneGameTests.near;
 import static com.tsukanix.arcanum.spell.LotOneGameTests.particles;
 import static com.tsukanix.arcanum.spell.LotOneGameTests.timer;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.combat.Combat;
@@ -63,6 +66,11 @@ public class UltimatesGameTests {
 		return summons(s).stream().mapToDouble(Summon::getZ).max().orElse(0);
 	}
 
+	/** Objets et orbes d'expérience à 60 blocs du terrain. */
+	private static List<Entity> loot(Stage s) {
+		return s.level.getEntitiesOfClass(Entity.class, new AABB(s.o).inflate(60), e -> e instanceof ItemEntity || e instanceof ExperienceOrb);
+	}
+
 	private static void clean(Stage s) {
 		s.helper.assertTrue(Fx.entityCount(s.caster.getUUID()) == 0, "Il reste des effets : " + Fx.entityCount(s.caster.getUUID()));
 		s.helper.assertTrue(summons(s).isEmpty(), "Il reste des créatures : " + summons(s).size());
@@ -91,9 +99,11 @@ public class UltimatesGameTests {
 		Stage s = new Stage(helper, 44);
 		Zombie[] z = { null, null };
 		int[] most = { 0 };
+		Set<UUID> old = new HashSet<>(); // des joueurs morts dans un essai voisin laissent parfois leurs objets ici
 		s.run(t -> {
 			int k = t - 5;
 			if (k == 0) {
+				loot(s).forEach(e -> old.add(e.getUUID()));
 				z[0] = s.dummy(0.5, 0, 22.5);
 				z[1] = s.dummy(4.5, 1.4, 20);
 				z[1].setNoGravity(true);
@@ -128,8 +138,8 @@ public class UltimatesGameTests {
 				near(helper, lost(z[1]), 0, 0, "On saute par-dessus la charge");
 				helper.assertTrue(summons(s).isEmpty(), "Fin de la charge : plus de soldat");
 				helper.assertTrue(most[0] <= 180, "Particules par tick : " + most[0]);
-				AABB all = new AABB(s.o).inflate(60);
-				helper.assertTrue(s.level.getEntitiesOfClass(ItemEntity.class, all).isEmpty() && s.level.getEntitiesOfClass(ExperienceOrb.class, all).isEmpty(), "Aucun butin");
+				List<Entity> fresh = loot(s).stream().filter(e -> !old.contains(e.getUUID())).toList();
+				helper.assertTrue(fresh.isEmpty(), "Aucun butin : " + fresh);
 			}
 			if (k == 200) {
 				clean(s);

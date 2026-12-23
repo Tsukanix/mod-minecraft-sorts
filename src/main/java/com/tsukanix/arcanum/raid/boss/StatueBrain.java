@@ -6,8 +6,10 @@ import com.tsukanix.arcanum.raid.RaidBrain;
 import com.tsukanix.arcanum.raid.RaidCreature;
 import com.tsukanix.arcanum.raid.RaidPose;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 
 /** Une statue de combattant : épée (coupe courte), lance (longue bande) ou marteau (petit disque). Trois au plus frappent en même temps. */
@@ -96,11 +98,11 @@ final class StatueBrain extends RaidBrain {
 			sound(SoundEvents.CROSSBOW_SHOOT, 1, 0.9F);
 			Vec3 from = body.getEyePosition();
 			Vec3 to = from.add(Vec3.directionFromRotation(0, yaw).scale(20));
-			double far = raid.level().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
-				net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getLocation().distanceTo(from); // un mur arrête le trait
+			double far = raid.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
+				ClipContext.Fluid.NONE, body)).getLocation().distanceTo(from); // un mur arrête le trait
 			for (int i = 1; i < far; i += 2) {
 				Vec3 p = from.add(Vec3.directionFromRotation(0, yaw).scale(i));
-				raid.level().sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+				raid.level().sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
 			}
 			hitLane(yaw, far, 1.2, 5, 0.3);
 		}

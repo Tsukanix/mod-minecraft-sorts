@@ -243,7 +243,7 @@ public class StarSigilsSpell extends Spell {
 		}
 	}
 
-	/** La créature hostile ou le joueur (que le sort peut toucher) le plus proche du réticule, à 32 blocs au plus. */
+	/** La créature hostile ou le joueur (que le sort peut toucher) le plus proche du réticule, à {@link #RANGE} blocs au plus. */
 	private static LivingEntity findTarget(SpellContext ctx) {
 		ServerPlayer caster = ctx.caster();
 		Vec3 eye = caster.getEyePosition();

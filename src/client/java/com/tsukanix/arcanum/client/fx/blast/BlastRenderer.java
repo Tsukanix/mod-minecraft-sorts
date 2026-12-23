@@ -99,6 +99,7 @@ public final class BlastRenderer {
 	private BlastRenderer() {
 	}
 
+	/** Branche la réception ({@code BlastPayload}), la préparation des textures et le dessin des explosions. */
 	public static void init() {
 		loadConfig();
 		ClientPlayNetworking.registerGlobalReceiver(BlastPayload.TYPE, (payload, context) -> receive(payload));
@@ -125,10 +126,12 @@ public final class BlastRenderer {
 		});
 	}
 
+	/** Finesse de la fumée, lue dans {@code arcanum-client.properties}. */
 	public static Quality quality() {
 		return quality;
 	}
 
+	/** Change la finesse de la fumée pour les prochaines explosions (utile au laboratoire). */
 	public static void setQuality(Quality q) {
 		quality = q;
 	}

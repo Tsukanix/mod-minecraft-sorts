@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.MagicCircle;
@@ -72,7 +73,7 @@ public class RimeSpell extends Spell {
 			Vec3 from = caster.getEyePosition().add(0, -0.4, 0);
 			for (double d = 4; d < range; d += 2.5) {
 				Vec3 at = from.add(caster.getLookAngle().scale(d));
-				level.sendParticles(com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.GLOW, 0xCFF2FF, (float) (1 + d * 0.14)), true, true,
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, 0xCFF2FF, (float) (1 + d * 0.14)), true, true,
 					at.x, at.y, at.z, 1, d * 0.16, d * 0.1, d * 0.16, 0);
 			}
 		}

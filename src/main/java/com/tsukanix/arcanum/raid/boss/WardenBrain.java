@@ -1,10 +1,13 @@
 package com.tsukanix.arcanum.raid.boss;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 import com.tsukanix.arcanum.arena.ArenaFalls;
 import com.tsukanix.arcanum.arena.SandTemplePlan;
+import com.tsukanix.arcanum.combat.Danger;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.raid.Raid;
@@ -382,7 +385,7 @@ public final class WardenBrain extends RaidBrain {
 			targets.clear();
 			aims.clear();
 			List<ServerPlayer> all = new ArrayList<>(raid.standing());
-			java.util.Collections.shuffle(all, new java.util.Random(body.getRandom().nextLong()));
+			Collections.shuffle(all, new Random(body.getRandom().nextLong()));
 			int n = Math.min(all.size(), 1 + open() / 5);
 			targets.addAll(all.subList(0, n));
 			targets.forEach(p -> aims.add(p.position()));
@@ -467,7 +470,7 @@ public final class WardenBrain extends RaidBrain {
 			yaw = body.getRandom().nextInt(4) * 45;
 			body.gesture(RaidPose.SLAM_READY, 26);
 			Vec3 dir = Vec3.directionFromRotation(0, yaw);
-			com.tsukanix.arcanum.combat.Danger.lane(level, spot.subtract(dir.scale(5)), 10, 9, yaw, 26, body);
+			Danger.lane(level, spot.subtract(dir.scale(5)), 10, 9, yaw, 26, body);
 			for (int side = -1; side <= 1; side += 2) {
 				int s = side;
 				raid.spawn("stone_lid", beside(s, 5.5), 100, true, 2.2, (b, r) -> new Lid(b, r, s, yaw, spot));

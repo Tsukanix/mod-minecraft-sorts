@@ -1,11 +1,14 @@
 package com.tsukanix.arcanum.client.pvp;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.tsukanix.arcanum.arena.MenuActionPayload;
 import com.tsukanix.arcanum.arena.MenuPayload;
 import com.tsukanix.arcanum.arena.PvpMode;
+import com.tsukanix.arcanum.client.fx.MusicSwitch;
 import com.tsukanix.arcanum.raid.RaidOptions;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -49,6 +52,7 @@ public final class ArcanumMenuScreen extends Screen {
 		}
 	}
 
+	/** Déclare la touche N et la réception du menu. */
 	public static void register(KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.arcanum.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_N, category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -88,8 +92,8 @@ public final class ArcanumMenuScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.translatable("screen.arcanum.menu.raid"), b -> go(Page.RAID)).pos(x + half + 6, top + 30).size(half, 50).build());
 		Button training = row(3, Component.translatable("screen.arcanum.menu.training"), () -> send(MenuActionPayload.of(MenuActionPayload.TRAINING)));
 		training.active = state.host() && !state.inside();
-		addRenderableWidget(CycleButton.onOffBuilder(com.tsukanix.arcanum.client.fx.MusicSwitch.on()).create(x, top + 114, W, 20,
-			Component.translatable("screen.arcanum.menu.music"), (self, value) -> com.tsukanix.arcanum.client.fx.MusicSwitch.set(value)));
+		addRenderableWidget(CycleButton.onOffBuilder(MusicSwitch.on()).create(x, top + 114, W, 20,
+			Component.translatable("screen.arcanum.menu.music"), (self, value) -> MusicSwitch.set(value)));
 		row(5, Component.translatable("gui.done"), this::onClose);
 	}
 
@@ -159,10 +163,10 @@ public final class ArcanumMenuScreen extends Screen {
 	}
 
 	private static List<Integer> numbers(int[] values) {
-		return java.util.Arrays.stream(values).boxed().toList();
+		return Arrays.stream(values).boxed().toList();
 	}
 
-	private <T> void cycle(int row, String name, CycleButton.Builder<T> button, java.util.function.Consumer<T> changed) {
+	private <T> void cycle(int row, String name, CycleButton.Builder<T> button, Consumer<T> changed) {
 		CycleButton<T> b = button.create((width - W) / 2, top + 20 + row * 22, W, 20, Component.translatable("screen.arcanum.menu." + name), (self, value) -> changed.accept(value));
 		b.active = state.host();
 		addRenderableWidget(b);

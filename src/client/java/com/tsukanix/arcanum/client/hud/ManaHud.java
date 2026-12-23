@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.mana.ManaData;
 import com.tsukanix.arcanum.network.CooldownPayload;
@@ -34,7 +35,7 @@ public final class ManaHud {
 	/** Hauteur de la barre (comme la barre d'expérience). */
 	private static final int HEIGHT = 5;
 
-	/** Fin de recharge par sort, en temps de jeu du client (recharges coupées en vague 6, gardé pour plus tard). */
+	/** Fin de recharge par sort, en temps de jeu du client (vide tant que les recharges du moteur sont coupées ; celles des bâtons s'affichent sur l'objet). */
 	private static final Map<Identifier, Long> COOLDOWN_END = new HashMap<>();
 	/** Durée complète de cette recharge (ticks). */
 	private static final Map<Identifier, Integer> COOLDOWN_TOTAL = new HashMap<>();
@@ -44,6 +45,7 @@ public final class ManaHud {
 	private ManaHud() {
 	}
 
+	/** Branche la barre de mana et réserve sa hauteur des deux côtés de la barre d'expérience. */
 	public static void init() {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR, ID, ManaHud::extract);
 		HudStatusBarHeightRegistry.addLeft(ID, player -> visible(player) ? HEIGHT : 0);
@@ -69,6 +71,7 @@ public final class ManaHud {
 		return level == null || end == null ? 0 : Math.max(0, end - level.getGameTime());
 	}
 
+	/** Durée totale de la dernière recharge de ce sort, en ticks (jamais 0 : on divise par elle). */
 	public static float cooldownTotal(Identifier id) {
 		return Math.max(1, COOLDOWN_TOTAL.getOrDefault(id, 1));
 	}
@@ -86,7 +89,7 @@ public final class ManaHud {
 		ManaData mana = player.getAttachedOrElse(Mana.DATA, ManaData.DEFAULT);
 		Loadout loadout = player.getAttached(Loadout.DATA);
 		// Vague 11 : avec un bâton dédié, c'est son sort qui compte.
-		Spell held = com.tsukanix.arcanum.item.StaffItem.spellOf(player.getMainHandItem());
+		Spell held = StaffItem.spellOf(player.getMainHandItem());
 		Spell spell = held != null ? held : loadout == null ? null : loadout.selectedSpell();
 		boolean full = mana.infinite() || player.isCreative();
 		Font font = mc.font;

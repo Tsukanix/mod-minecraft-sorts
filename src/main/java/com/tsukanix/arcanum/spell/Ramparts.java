@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.progress.Relics;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -55,7 +56,7 @@ public final class Ramparts {
 		private Wall(ServerPlayer owner) {
 			this.level = owner.level();
 			this.owner = owner;
-			this.max = Colosseum.fights(owner) ? ARENA_HEALTH : HEALTH * com.tsukanix.arcanum.progress.Relics.wall(owner);
+			this.max = Colosseum.fights(owner) ? ARENA_HEALTH : HEALTH * Relics.wall(owner);
 			this.health = max;
 		}
 
@@ -121,6 +122,7 @@ public final class Ramparts {
 	private Ramparts() {
 	}
 
+	/** Branche les coups donnés à la main sur les murs. */
 	public static void init() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WALLS.clear());
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> {
@@ -134,6 +136,7 @@ public final class Ramparts {
 		});
 	}
 
+	/** Crée un mur vide pour ce joueur ; le sort y ajoute ensuite ses colonnes. */
 	public static Wall raise(ServerPlayer owner) {
 		Wall w = new Wall(owner);
 		WALLS.add(w);

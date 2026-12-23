@@ -5,6 +5,8 @@ import java.util.Deque;
 import java.util.Iterator;
 import java.util.function.BiConsumer;
 
+import com.tsukanix.arcanum.ArcanumConfig;
+
 import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -24,8 +26,9 @@ import net.minecraft.world.phys.Vec3;
  * Seule façon pour un sort de modifier des blocs (docs/DESIGN-SORTS.md §5).
  *
  * <p>Protection + liste noire, puis écriture directe. Chaque changement est noté 30 s dans un journal ({@link #rewind}).
- * À venir : budget par tick, changements temporaires, config blockEffects.
- * Les sorts qui passent déjà par ici n'auront rien à changer.
+ * Ordre des vérifications : réglage {@code terrain}, limites du monde, Égide d'un autre, bloc déjà en attente, liste noire,
+ * dureté, protections. Le budget par tick est tenu par {@link SpellBudget}, les blocs provisoires par {@link TempBlocks} et les
+ * très grands chantiers par {@link BulkEdits}.
  */
 public final class SpellWorldEdits {
 	/** Dureté maximale cassable par défaut (bloc de fer). */
@@ -57,8 +60,12 @@ public final class SpellWorldEdits {
 		return canEdit(pos, DEFAULT_MAX_HARDNESS);
 	}
 
+	/**
+	 * Même question avec une autre dureté maximale : réglage {@code terrain}, limites du monde, bloc chargé,
+	 * protections, liste noire.
+	 */
 	public boolean canEdit(BlockPos pos, float maxHardness) {
-		if (!com.tsukanix.arcanum.ArcanumConfig.terrain()) {
+		if (!ArcanumConfig.terrain()) {
 			return false; // config/arcanum.properties : terrain=false
 		}
 		ServerLevel level = caster.level();

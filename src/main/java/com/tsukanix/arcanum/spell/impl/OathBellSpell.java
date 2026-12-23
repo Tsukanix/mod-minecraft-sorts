@@ -143,6 +143,7 @@ public class OathBellSpell extends Spell {
 		return damage;
 	}
 
+	/** La cloche vient-elle d'arrêter ce coup ? Lire remet la réponse à faux. */
 	public static boolean takeStopped() {
 		boolean b = stopped;
 		stopped = false;

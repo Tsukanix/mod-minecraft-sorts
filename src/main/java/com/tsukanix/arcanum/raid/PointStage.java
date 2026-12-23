@@ -28,6 +28,7 @@ public final class PointStage extends RaidStage {
 		this.maker = maker;
 	}
 
+	/** Le point à tenir ou à atteindre. */
 	public Vec3 at() {
 		return at;
 	}

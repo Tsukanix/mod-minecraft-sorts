@@ -14,6 +14,7 @@ public final class FallGuard {
 	private FallGuard() {
 	}
 
+	/** Branche le décompte des protections. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (!LEFT.isEmpty()) {
@@ -25,6 +26,7 @@ public final class FallGuard {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LEFT.clear());
 	}
 
+	/** Pas de dégâts de chute pendant {@code ticks} (la plus longue protection gagne). */
 	public static void protect(LivingEntity e, int ticks) {
 		e.resetFallDistance();
 		LEFT.merge(e, ticks, Math::max);

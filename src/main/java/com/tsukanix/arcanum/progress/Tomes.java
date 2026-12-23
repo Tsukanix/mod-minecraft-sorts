@@ -88,6 +88,7 @@ public final class Tomes {
 		};
 	}
 
+	/** Le grimoire puis les livres, pour l'onglet créatif. */
 	public static List<Item> items() {
 		List<Item> out = new ArrayList<>(TOMES);
 		out.addFirst(GRIMOIRE);
@@ -104,6 +105,7 @@ public final class Tomes {
 		return n == null ? null : tome(n);
 	}
 
+	/** Le livre que donne ce raid, ou null. */
 	public static Item ofRaid(String raid) {
 		return of(raid);
 	}

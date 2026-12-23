@@ -56,6 +56,7 @@ public final class SpellBudget {
 	private SpellBudget() {
 	}
 
+	/** Branche la file des blocs en attente. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(SpellBudget::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

@@ -77,6 +77,7 @@ public class MirrorPalmSpell extends Spell {
 		super(Arcanum.id("mirror_palm"));
 	}
 
+	/** Branche le renvoi des coups au corps-à-corps. */
 	public static void init() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof ServerPlayer p && Combat.casting() == null && melee(source) && source.getEntity() instanceof LivingEntity from) {

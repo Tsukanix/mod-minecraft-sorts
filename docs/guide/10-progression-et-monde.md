@@ -1,0 +1,122 @@
+# 10 Progression et monde
+
+[← Guide](README.md) · précédent : [09 Colisée et cartes](09-colisee-et-cartes.md) · suivant : [11 Recettes](11-recettes.md)
+
+## Le mode aventure
+
+```mermaid
+flowchart TD
+    a(["Nouveau monde"]) --> b["Rien en poche, 60 de mana"]
+    b --> c["Fabriquer un bâton de tier 1"]
+    c --> d["L'améliorer en tier 2"]
+    d --> e["Boussole des gardiens : trouver un lieu de raid"]
+    e --> f["Gagner le raid"]
+    f --> g["Éclats de serment, ultime, relique, +10 de mana (4 fois au plus)"]
+    g --> h["Tier 3, bâton maître"]
+    h --> e
+```
+
+| Classe | Rôle |
+|---|---|
+| [`Adventure`](../../src/main/java/com/tsukanix/arcanum/progress/Adventure.java) | mode activé ou non, mana maximale |
+| [`Progress`](../../src/main/java/com/tsukanix/arcanum/progress/Progress.java) | raids gagnés et reliques, gardés sur le joueur |
+| [`Feats`](../../src/main/java/com/tsukanix/arcanum/progress/Feats.java) | succès |
+| [`GuardianCompass`](../../src/main/java/com/tsukanix/arcanum/progress/GuardianCompass.java) | montre le lieu de raid le plus proche |
+| [`Relics`](../../src/main/java/com/tsukanix/arcanum/progress/Relics.java) | 11 reliques et leur pouvoir (aucun effet en PVP) |
+| [`Tomes`](../../src/main/java/com/tsukanix/arcanum/progress/Tomes.java) | grimoire et 12 livres de l'histoire |
+| [`Townsfolk`](../../src/main/java/com/tsukanix/arcanum/progress/Townsfolk.java) | quatre personnages près du point d'apparition |
+
+## Commencer un raid depuis le monde
+
+```mermaid
+flowchart LR
+    a["RaidSite : structure générée"] --> b["RaidSeal : le bloc du sceau"]
+    b -->|"clic sur un côté"| c["Difficulté"]
+    b -->|"clic sur le dessus"| d["5 s d'attente ; un second clic annule"]
+    d -->|"joueurs à moins de 10 blocs"| e(["Raids.start"])
+```
+
+Le sceau du Champ de bataille ne s'ouvre qu'à un joueur qui a déjà gagné les dix autres raids. La forme de chaque lieu est dans [`RaidSites`](../../src/main/java/com/tsukanix/arcanum/world/RaidSites.java) ; ses fichiers de données sont écrits par `tools/raid/lieux.py`.
+
+## Les sanctuaires
+
+[`Sanctuary`](../../src/main/java/com/tsukanix/arcanum/world/Sanctuary.java) pose un petit autel dans environ un tronçon neuf sur 450, seulement sur un sol ferme et sec. Son coffre contient un livre et 1 à 4 bâtons.
+
+```mermaid
+flowchart TD
+    a(["Tronçon généré"]) --> b{"Tirage : 1 sur 450 ?"}
+    b -->|"non"| no(["Rien"])
+    b -->|"oui"| c{"Sol plein, sec, pas trop haut ?"}
+    c -->|"non"| no
+    c -->|"oui"| d["Noté dans une file : on ne touche pas au monde pendant la génération"]
+    d --> e["Tick suivant : autel et coffre"]
+    e --> f{"Mode aventure ?"}
+    f -->|"oui"| g["Tiers 1 à 3, le tier 3 très rare"]
+    f -->|"non"| h["Tiers 1 à 4 : poids 50, 30, 15, 5"]
+```
+
+## Les armures
+
+| Classe | Pouvoirs |
+|---|---|
+| [`MageArmor`](../../src/main/java/com/tsukanix/arcanum/gear/MageArmor.java) | apprenti : mana ×1,25 ; garde-rune : la moitié d'un coup toutes les 10 s ; serment : 15 % de dégâts de raid en moins |
+| [`ArchmageArmor`](../../src/main/java/com/tsukanix/arcanum/gear/ArchmageArmor.java) | grand saut, esquive de 50 blocs, pas de dégâts de chute |
+
+## La table de rechargement
+
+```mermaid
+flowchart LR
+    a["Bâton et ingrédients dans la grille"] --> b{"Tous les ingrédients de son tier ?"}
+    b -->|"non"| c(["Rien ne se passe"])
+    b -->|"oui"| d["Ingrédients consommés aussitôt"]
+    d --> e(["Bâton rechargé à plein"])
+```
+
+Source : [`RechargeTable`](../../src/main/java/com/tsukanix/arcanum/block/RechargeTable.java).
+
+## La métropole du Royaume médiéval
+
+```mermaid
+flowchart TD
+    a(["Monde neuf avec le pack activé"]) --> b["CityClusterPlacement : une seule ville, centrée sur l'origine"]
+    b --> c{"city.pregenerate ?"}
+    c -->|"oui"| d["CityPregen : tout est généré pendant l'écran de chargement"]
+    c -->|"non"| e["Généré quand on s'approche"]
+    d --> f(["Apparition au centre"])
+    e --> f
+```
+
+Environ 340 petits quartiers dans un rayon de 52 tronçons. Détails : [`MONDE-MEDIEVAL.md`](../MONDE-MEDIEVAL.md).
+
+## La sauvegarde sans à-coup
+
+Par défaut, Minecraft écrit tous les joueurs dans le même tick : 193 ms mesurées à neuf joueurs. [`SoftSave`](../../src/main/java/com/tsukanix/arcanum/world/SoftSave.java) étale ce travail.
+
+```mermaid
+flowchart TD
+    a(["Sauvegarde automatique"]) --> b["Un joueur préparé par tick"]
+    b --> c["Écrit par un autre fil, dans l'ordre"]
+    d(["save-all, pause, départ, fermeture"]) --> e["Attend la fin de ces écritures"]
+    c --> e
+    e --> f["Puis sauvegarde tout de suite, comme le jeu"]
+```
+
+## Les mixins
+
+Un mixin modifie une classe de Minecraft. C'est le code le plus fragile à chaque mise à jour du jeu : n'en ajoutez un que si aucun événement Fabric ne convient.
+
+| Mixins | Pourquoi |
+|---|---|
+| [`LivingEntityMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/LivingEntityMixin.java) | tous les dégâts, objets laissés par une créature tuée |
+| [`PlayerHurtMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PlayerHurtMixin.java) | Fil de vie : partage des dégâts d'un joueur |
+| [`ServerPlayerMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ServerPlayerMixin.java) | qui peut toucher qui, au Colisée et en raid |
+| [`LivingEntityEffectMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/LivingEntityEffectMixin.java) | Rempart de mana : pas d'effet négatif |
+| [`PlayerPoseMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PlayerPoseMixin.java) | joueur à terre, allongé aux yeux des autres |
+| [`EntityMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/EntityMixin.java) | Soleil volé : rien ne tombe des créatures tuées par l'onde |
+| [`PlayerChunkSenderMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PlayerChunkSenderMixin.java) | Soleil volé : un tronçon est brûlé avant d'être montré |
+| [`FlowingFluidMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/FlowingFluidMixin.java), [`LavaFluidMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/LavaFluidMixin.java) | cartes à marée : rien ne coule ni n'allume de feu tout seul |
+| [`LevelMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/LevelMixin.java) | cartes : chaque bloc changé est noté pour la réparation, pas de météo |
+| [`ServerLevelMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ServerLevelMixin.java), [`TrackedEntityMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/TrackedEntityMixin.java) | particules et modèles groupés en un paquet, vue dégagée du lanceur |
+| [`MinecraftServerMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/MinecraftServerMixin.java), [`PlayerListMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PlayerListMixin.java), [`PlayerDataStorageMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PlayerDataStorageMixin.java), [`LevelStorageAccessMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/LevelStorageAccessMixin.java) | sauvegarde sans à-coup |
+| [`ProjectileMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ProjectileMixin.java), [`AbstractArrowAccessor`](../../src/main/java/com/tsukanix/arcanum/mixin/AbstractArrowAccessor.java) | tirs et invocations du même camp, données des flèches |
+| [`PvpStaffDropMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PvpStaffDropMixin.java) | bâton du Colisée impossible à jeter |

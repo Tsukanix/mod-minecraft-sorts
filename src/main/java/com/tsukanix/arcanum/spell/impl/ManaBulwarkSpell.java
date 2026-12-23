@@ -5,8 +5,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -15,6 +17,7 @@ import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -104,7 +107,7 @@ public class ManaBulwarkSpell extends Spell {
 						double a = turn + i * Math.PI / 3;
 						double up = Math.sin(turn * 0.7 + i) * 0.9;
 						double r = 1.5 * Math.sqrt(1 - up * up * 0.6);
-						level.sendParticles(other, com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.GLOW, ctx.color(), 2F), true, true,
+						level.sendParticles(other, ArcanumParticles.of(ArcanumParticles.GLOW, ctx.color(), 2F), true, true,
 							caster.getX() + Math.cos(a) * r, caster.getY() + 1 + up, caster.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
 					}
 				}
@@ -138,7 +141,7 @@ public class ManaBulwarkSpell extends Spell {
 				continue;
 			}
 			Vec3 p = center.add(d.scale(1.4));
-			level.sendParticles(com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.WARD, color, 0.8F),
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.WARD, color, 0.8F),
 				p.x, p.y, p.z, 1, 0, 0, 0, 0);
 		}
 	}
@@ -146,10 +149,11 @@ public class ManaBulwarkSpell extends Spell {
 	/** Coup absorbé : la carapace s'illumine (éclat d'alvéoles là où le coup arrive, tintement). */
 	private static void flare(ServerLevel level, ServerPlayer player) {
 		Vec3 c = player.position().add(0, 1.0, 0);
-		ParticleShapes.burst(level, com.tsukanix.arcanum.particle.ArcanumParticles.of(com.tsukanix.arcanum.particle.ArcanumParticles.WARD, 0x7AA8FF, 1.0F), c, 14, 0.25);
+		ParticleShapes.burst(level, ArcanumParticles.of(ArcanumParticles.WARD, 0x7AA8FF, 1.0F), c, 14, 0.25);
 		SpellFx.sound(level, player.position(), "block.amethyst_block.hit", 0.9F, 1.4F);
 	}
 
+	/** Le rempart de cette créature était-il levé dans les deux derniers ticks ? */
 	public static boolean guarded(LivingEntity e) {
 		Long t = ACTIVE.get(e.getUUID());
 		return t != null && e.level().getGameTime() - t <= 2;
@@ -166,12 +170,12 @@ public class ManaBulwarkSpell extends Spell {
 		float taken = damage * TAKEN;
 		flare((ServerLevel) player.level(), player);
 		float life = player.getHealth() + player.getAbsorptionAmount();
-		if (taken >= life && com.tsukanix.arcanum.arena.Colosseum.canBeSaved(player) && Mana.trySpend(player, SAVE_MANA)) {
-			com.tsukanix.arcanum.arena.Colosseum.saved(player);
+		if (taken >= life && Colosseum.canBeSaved(player) && Mana.trySpend(player, SAVE_MANA)) {
+			Colosseum.saved(player);
 			taken = Math.max(0F, life - 1F); // un demi-cœur
 			ServerLevel level = (ServerLevel) player.level();
 			Vec3 at = player.position().add(0, 1, 0);
-			level.sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, at.x, at.y, at.z, 40, 0.4, 0.6, 0.4, 0.4);
+			level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, at.x, at.y, at.z, 40, 0.4, 0.6, 0.4, 0.4);
 			SpellFx.sound(level, player.position(), "item.totem.use", 0.6F, 1.6F);
 			SpellFx.sound(level, player.position(), "block.amethyst_block.break", 1.0F, 0.6F);
 		}

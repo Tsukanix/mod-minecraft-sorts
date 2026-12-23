@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.spell;
 
 import com.tsukanix.arcanum.ArcanumConfig;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,7 +31,7 @@ public final class SpellViewGuard {
 		if (ctx == null || !ctx.isHeld() || !ArcanumConfig.clearAim()) {
 			return false;
 		}
-		if (p.particle().getType() == com.tsukanix.arcanum.particle.ArcanumParticles.WARD) {
+		if (p.particle().getType() == ArcanumParticles.WARD) {
 			return false; // vague 10 : la bulle d'Égide part du centre du lanceur, elle ne doit pas disparaître pour lui
 		}
 		// count = 0 : une seule particule, lancée dans la direction (xDist, yDist, zDist) : pas de dispersion.

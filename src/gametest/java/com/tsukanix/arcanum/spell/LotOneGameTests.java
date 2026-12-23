@@ -43,6 +43,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class LotOneGameTests {
 	private static final int Y = 120;
+	/** Tronçons voisins à charger autour du terrain pour que les créatures y bougent. */
+	private static final int MARGIN = 2;
 
 	/** Un terrain plat de pierre et d'herbe, vers +z, avec un lanceur ; tout est rendu à la fin. */
 	static final class Stage {
@@ -66,6 +68,13 @@ public class LotOneGameTests {
 					level.setChunkForced(x, z, true);
 					level.getChunk(x, z);
 					forced.add(new long[] { x, z });
+				}
+			}
+			// Le jeu n'anime un tronçon que si ses voisins, à deux de distance, sont prêts. Ils se génèrent en arrière-plan, et le serveur
+			// d'essai peut finir tous les ticks du test avant eux : on les attend ici.
+			for (int x = ((o.getX() - 24) >> 4) - MARGIN; x <= ((o.getX() + 24) >> 4) + MARGIN; x++) {
+				for (int z = ((o.getZ() - 24) >> 4) - MARGIN; z <= ((o.getZ() + length + 16) >> 4) + MARGIN; z++) {
+					level.getChunk(x, z);
 				}
 			}
 			for (int x = -11; x <= 11; x++) {

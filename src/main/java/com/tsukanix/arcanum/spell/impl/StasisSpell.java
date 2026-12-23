@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.combat.Control;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.fx.BlockDebris;
@@ -20,6 +22,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -126,7 +129,7 @@ public class StasisSpell extends Spell {
 		}
 		for (Frozen f : s.frozen) {
 			Entity e = f.entity();
-			if (!e.isAlive() || e instanceof net.minecraft.world.entity.LivingEntity l && !com.tsukanix.arcanum.combat.Control.hold(l, ctx)) {
+			if (!e.isAlive() || e instanceof LivingEntity l && !Control.hold(l, ctx)) {
 				continue;
 			}
 			e.setDeltaMovement(Vec3.ZERO);
@@ -162,7 +165,7 @@ public class StasisSpell extends Spell {
 		ServerPlayer caster = ctx.caster();
 		for (Entity e : level.getEntities(caster, new AABB(caster.position(), caster.position()).inflate(FREEZE_RADIUS),
 				e -> ctx.canAffect(e) && e.distanceTo(caster) <= FREEZE_RADIUS
-					&& !(e instanceof net.minecraft.world.entity.LivingEntity l && com.tsukanix.arcanum.combat.Control.immune(l)))) {
+					&& !(e instanceof LivingEntity l && Control.immune(l)))) {
 			if (s.frozen.size() >= MAX_FROZEN) {
 				break;
 			}
@@ -171,7 +174,7 @@ public class StasisSpell extends Spell {
 			EntityHold.noGravity(e);
 			EntityHold.freezeAi(e);
 		}
-		s.freezeLeft = com.tsukanix.arcanum.arena.Colosseum.stasisTicks(caster, FREEZE_TICKS);
+		s.freezeLeft = Colosseum.stasisTicks(caster, FREEZE_TICKS);
 		ctx.keepAlive();
 		ScreenFx.flash(level, caster.position(), FREEZE_RADIUS * 2, 0.35F, 0xFFE9A0);
 		ScreenFx.vignette(level, caster.position(), FREEZE_RADIUS, 0.45F, 0x6A5520, s.freezeLeft);

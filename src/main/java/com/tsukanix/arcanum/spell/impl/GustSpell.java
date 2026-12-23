@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.spell.impl;
 
 import org.joml.Matrix4f;
 
+import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.FxModel;
@@ -18,6 +19,7 @@ import com.tsukanix.arcanum.spell.SpellStats;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -172,11 +174,11 @@ public class GustSpell extends Spell {
 					flat = new Vec3(1, 0, 0);
 				}
 				living.setDeltaMovement(CycloneSpell.ejectVelocity(flat.normalize(), 0,
-					com.tsukanix.arcanum.arena.Colosseum.gustDistance(caster, LAUNCH_DISTANCE)));
+					Colosseum.gustDistance(caster, LAUNCH_DISTANCE)));
 				living.resetFallDistance();
 				living.needsSync = true;
 				if (living instanceof ServerPlayer player) {
-					player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+					player.connection.send(new ClientboundSetEntityMotionPacket(player));
 				}
 			} else {
 				SpellFx.push(e, new Vec3(look.x * force * falloff, Math.max(0.2, look.y * force * falloff), look.z * force * falloff));

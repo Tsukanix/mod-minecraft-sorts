@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.client.fx.blast;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
 
@@ -103,7 +104,7 @@ final class SmokeTexture {
 				}
 				all[b] = mips(image);
 			} catch (IOException e) {
-				throw new java.io.UncheckedIOException(e);
+				throw new UncheckedIOException(e);
 			}
 		}
 		return all;

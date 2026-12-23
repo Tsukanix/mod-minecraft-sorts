@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
 /** Dessine toutes les créatures de raid : le modèle change selon la créature. */
 public final class RaidCreatureRenderer extends LivingEntityRenderer<RaidCreature, RaidRenderState, RaidModel> {
@@ -29,6 +30,7 @@ public final class RaidCreatureRenderer extends LivingEntityRenderer<RaidCreatur
 		});
 	}
 
+	/** Associe la créature de raid à son rendu. */
 	public static void init() {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, RaidCreature.TYPE, RaidCreatureRenderer::new);
 	}
@@ -59,7 +61,7 @@ public final class RaidCreatureRenderer extends LivingEntityRenderer<RaidCreatur
 
 	/** Les nageoires et la queue dépassent de loin la boîte de la créature. */
 	@Override
-	protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(RaidCreature e, float partialTicks) {
+	protected AABB getBoundingBoxForCulling(RaidCreature e, float partialTicks) {
 		return super.getBoundingBoxForCulling(e, partialTicks).inflate(e.model().equals("leviathan") ? 12 : e.model().equals("chained_titan") || e.model().equals("titan_hand") ? 10 : 2);
 	}
 

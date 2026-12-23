@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.spell.impl;
 
 import org.joml.Matrix4f;
 
+import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
@@ -23,6 +24,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -122,9 +124,9 @@ public class BloomSpell extends Spell {
 					continue;
 				}
 				ctx.damage(e, 1.5F);
-			} else if (!(e instanceof Enemy) && !(e instanceof net.minecraft.world.entity.player.Player p
-					&& com.tsukanix.arcanum.arena.Colosseum.rivals(caster, p)
-					&& !com.tsukanix.arcanum.arena.Colosseum.allies(caster, p))) { // en partie, on ne soigne que soi et son équipe
+			} else if (!(e instanceof Enemy) && !(e instanceof Player p
+					&& Colosseum.rivals(caster, p)
+					&& !Colosseum.allies(caster, p))) { // en partie, on ne soigne que soi et son équipe
 				// Régénération I ne rend un point que toutes les 50 ticks : relancée chaque seconde, elle ne soignait rien.
 				e.heal(HEAL);
 				e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 1), caster);

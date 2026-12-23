@@ -3,6 +3,7 @@ package com.tsukanix.arcanum.raid.boss;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 import org.jspecify.annotations.Nullable;
 
@@ -77,7 +78,7 @@ public final class ArchivistRaid {
 		public void start() {
 			clear();
 			round = 0;
-			Collections.shuffle(riddles, new java.util.Random(raid.level().getRandom().nextLong()));
+			Collections.shuffle(riddles, new Random(raid.level().getRandom().nextLong()));
 			for (int i = 0; i < 4; i++) {
 				Display.TextDisplay text = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, raid.level());
 				text.setBillboardConstraints(Display.BillboardConstraints.CENTER);
@@ -94,7 +95,7 @@ public final class ArchivistRaid {
 		private void deal() {
 			held = 0;
 			wait = 20;
-			Collections.shuffle(order, new java.util.Random(raid.level().getRandom().nextLong()));
+			Collections.shuffle(order, new Random(raid.level().getRandom().nextLong()));
 			for (int i = 0; i < 4; i++) {
 				titles.get(i).setText(Component.translatable("raid.arcanum.archivist.title." + riddles.get(round) + "." + order.get(i)).withStyle(ChatFormatting.GOLD));
 			}

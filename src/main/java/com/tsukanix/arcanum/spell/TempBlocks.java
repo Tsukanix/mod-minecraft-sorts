@@ -59,6 +59,7 @@ public final class TempBlocks {
 	private TempBlocks() {
 	}
 
+	/** Branche la remise des blocs provisoires, aussi à l'arrêt du serveur. */
 	public static void init() {
 		ServerTickEvents.END_LEVEL_TICK.register(level -> tick(level, false));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> server.getAllLevels().forEach(level -> tick(level, true)));

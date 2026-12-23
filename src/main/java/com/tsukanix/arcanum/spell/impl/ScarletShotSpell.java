@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.spell.impl;
 
 import org.joml.Matrix4f;
 
+import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,6 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -134,7 +136,7 @@ public class ScarletShotSpell extends Spell {
 		}
 		if (burst.shots >= BURST) {
 			burst.shots = 0;
-			if (com.tsukanix.arcanum.arena.Colosseum.fights(caster)) {
+			if (Colosseum.fights(caster)) {
 				return; // au Colisée, la recharge du bâton remplace cette pause
 			}
 			Reload reload = new Reload();
@@ -217,7 +219,7 @@ public class ScarletShotSpell extends Spell {
 			b.target = null;
 			double best = SEEK_COS;
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
-					new net.minecraft.world.phys.AABB(b.pos, b.pos).inflate(SEEK_RANGE), b.ctx::canAffect)) {
+					new AABB(b.pos, b.pos).inflate(SEEK_RANGE), b.ctx::canAffect)) {
 				Vec3 to = e.getBoundingBox().getCenter().subtract(b.pos);
 				double dist = to.length();
 				double cos = dist < 1.0E-3 ? 1 : to.dot(dir) / dist;

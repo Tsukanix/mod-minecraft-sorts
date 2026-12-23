@@ -5,6 +5,11 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.gear.MageArmor;
+import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.progress.Relics;
+import com.tsukanix.arcanum.raid.Raid;
+import com.tsukanix.arcanum.raid.Raids;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -39,15 +44,18 @@ public final class Mana {
 	private Mana() {
 	}
 
+	/** Branche la régénération et oublie les délais des joueurs qui partent. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Mana::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> REGEN_DELAY.remove(handler.player.getUUID()));
 	}
 
+	/** Mana de ce joueur (créée pleine à la première demande). */
 	public static ManaData get(ServerPlayer player) {
 		return player.getAttachedOrCreate(DATA);
 	}
 
+	/** A-t-il au moins {@code amount} de mana ? Toujours vrai en créatif ou en mana infinie. */
 	public static boolean has(ServerPlayer player, float amount) {
 		ManaData data = get(player);
 		return data.infinite() || creative(player) || data.current() >= amount;
@@ -70,6 +78,7 @@ public final class Mana {
 		return true;
 	}
 
+	/** Rend de la mana, sans dépasser le maximum. Ne remet pas à zéro le délai de régénération. */
 	public static void refund(ServerPlayer player, float amount) {
 		if (amount > 0) {
 			ManaData data = get(player);
@@ -77,10 +86,12 @@ public final class Mana {
 		}
 	}
 
+	/** Fixe la mana, bornée entre 0 et le maximum. */
 	public static void set(ServerPlayer player, float amount) {
 		player.setAttached(DATA, get(player).withCurrent(amount));
 	}
 
+	/** Mana infinie ou non (commande {@code /arcanum mana infinite}). */
 	public static void setInfinite(ServerPlayer player, boolean infinite) {
 		ManaData data = get(player);
 		player.setAttached(DATA, (infinite ? data.withCurrent(data.max()) : data).withInfinite(infinite));
@@ -93,7 +104,7 @@ public final class Mana {
 
 	/** Remet la mana maximale à ce que ce joueur doit avoir ici et maintenant. */
 	public static void refreshMax(ServerPlayer player) {
-		float max = com.tsukanix.arcanum.progress.Adventure.maxMana(player);
+		float max = Adventure.maxMana(player);
 		if (get(player).max() != max) {
 			player.setAttached(DATA, get(player).withMax(max));
 		}
@@ -108,11 +119,11 @@ public final class Mana {
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			refreshMax(player);
-			com.tsukanix.arcanum.progress.Relics.breathe(player);
-			com.tsukanix.arcanum.progress.Relics.watched(player);
-			com.tsukanix.arcanum.progress.Relics.unchain(player);
-			com.tsukanix.arcanum.progress.Relics.reread(player);
-			com.tsukanix.arcanum.progress.Relics.layDown(player);
+			Relics.breathe(player);
+			Relics.watched(player);
+			Relics.unchain(player);
+			Relics.reread(player);
+			Relics.layDown(player);
 			if (creative(player)) {
 				ManaData data = get(player);
 				if (data.current() < data.max()) {
@@ -125,8 +136,8 @@ public final class Mana {
 			}
 			ManaData data = get(player);
 			if (data.current() < data.max()) {
-				player.setAttached(DATA, data.withCurrent(data.current() + REGEN_PER_INTERVAL * com.tsukanix.arcanum.gear.MageArmor.regen(player)
-					* (com.tsukanix.arcanum.raid.Raids.of(player) != null ? com.tsukanix.arcanum.raid.Raid.MANA : 1)));
+				player.setAttached(DATA, data.withCurrent(data.current() + REGEN_PER_INTERVAL * MageArmor.regen(player)
+					* (Raids.of(player) != null ? Raid.MANA : 1)));
 			}
 		}
 	}

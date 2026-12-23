@@ -54,6 +54,7 @@ public final class RaidModel extends EntityModel<RaidRenderState> {
 		}
 	}
 
+	/** Le modèle de ce nom, chargé une seule fois. */
 	public static RaidModel get(String id) {
 		return ALL.computeIfAbsent(id, RaidModel::load);
 	}

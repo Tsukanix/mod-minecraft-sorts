@@ -44,6 +44,7 @@ public final class BlastCloud {
 		this.payload = payload;
 	}
 
+	/** Suit les explosions en cours, pour les annoncer aux joueurs qui arrivent. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (!ACTIVE.isEmpty()) {

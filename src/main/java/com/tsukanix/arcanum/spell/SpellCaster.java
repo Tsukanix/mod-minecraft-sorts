@@ -8,8 +8,19 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.ArenaLevel;
+import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.combat.Defense;
+import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.network.CooldownPayload;
 import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.raid.Raids;
+import com.tsukanix.arcanum.spell.impl.FrostMinesSpell;
+import com.tsukanix.arcanum.spell.impl.SealedCourtSpell;
+import com.tsukanix.arcanum.spell.impl.SilenceChainsSpell;
+import com.tsukanix.arcanum.spell.impl.SlowHourSpell;
+import com.tsukanix.arcanum.spell.impl.SnareRuneSpell;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -22,9 +33,10 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Le moteur de lancement, côté serveur (docs/DESIGN-SORTS.md §2.3 et §3).
- * Un seul sort aux commandes par joueur ; ceux qui le permettent ({@link Spell#combo()}) continuent à côté. Gère : cooldown, mana, charge, paiement selon le mode, fin du sort.
+ * Un seul sort aux commandes par joueur ; ceux qui le permettent ({@link Spell#combo()}) continuent à côté. Gère : cooldown,
+ * mana, charge, paiement selon le mode, fin du sort. Logigrammes : docs/guide/03-moteur-de-sorts.md.
  *
- * <p>Entrées : {@link #press}, {@link #release}, {@link #secondary} (paquets du bâton, livres, /arcanum cast).
+ * <p>Entrées : {@link #press}, {@link #release}, {@link #secondary} (paquets du bâton, /arcanum cast).
  *
  * <p>Robustesse (#35) : une exception dans un sort arrête ce sort (log + message), jamais le serveur.
  * Un sort est aussi arrêté si le lanceur meurt, change de dimension, ou s'il dure plus de {@link #MAX_LIFETIME_TICKS}.
@@ -49,6 +61,7 @@ public final class SpellCaster {
 	private SpellCaster() {
 	}
 
+	/** Branche le tick des sorts et leur arrêt quand un joueur part. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(SpellCaster::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -65,10 +78,12 @@ public final class SpellCaster {
 		});
 	}
 
+	/** Ce joueur a-t-il un sort aux commandes (hors combos en arrière-plan) ? */
 	public static boolean isActive(ServerPlayer player) {
 		return ACTIVE.containsKey(player.getUUID());
 	}
 
+	/** Sort aux commandes de ce joueur, ou null. */
 	public static SpellContext active(ServerPlayer player) {
 		return ACTIVE.get(player.getUUID());
 	}
@@ -119,8 +134,8 @@ public final class SpellCaster {
 
 	/** Arrête le sort maintenu, y compris ceux qui continuent seuls (mort ou sortie du Colisée). */
 	public static void cancelAll(ServerPlayer player) {
-		com.tsukanix.arcanum.spell.impl.SnareRuneSpell.clear(player);
-		com.tsukanix.arcanum.spell.impl.FrostMinesSpell.clear(player);
+		SnareRuneSpell.clear(player);
+		FrostMinesSpell.clear(player);
 		release(player, true);
 		for (SpellContext ctx : background(player)) {
 			if (ctx.held) {
@@ -156,10 +171,12 @@ public final class SpellCaster {
 		return ERRORS.getOrDefault(spellId, 0);
 	}
 
+	/** Le moteur applique-t-il les recharges ? (Celles des bâtons sont à part, voir {@code ArcanumNetwork}.) */
 	public static boolean cooldownsEnabled() {
 		return cooldownsEnabled;
 	}
 
+	/** Allume ou coupe les recharges du moteur (tests). */
 	public static void setCooldownsEnabled(boolean enabled) {
 		cooldownsEnabled = enabled;
 	}
@@ -184,7 +201,7 @@ public final class SpellCaster {
 		if (cooldownLeft(player, spell) > ticks) {
 			setCooldown(player, spell.id(), ticks);
 		}
-		com.tsukanix.arcanum.arena.Colosseum.shortenCooldown(player, spell, ticks);
+		Colosseum.shortenCooldown(player, spell, ticks);
 	}
 
 	/** Pour la barre de mana du client (temps de recharge du sort choisi). */
@@ -213,17 +230,17 @@ public final class SpellCaster {
 	 */
 	public static boolean press(ServerPlayer player, Spell spell, Predicate<ServerPlayer> holdCondition) {
 		if (!player.isAlive() || player.isSpectator() || !canCombo(player, spell) || cooldownLeft(player, spell) > 0
-				|| com.tsukanix.arcanum.arena.Colosseum.forbids(player, spell) || com.tsukanix.arcanum.raid.Raids.borrowed(player, spell)) {
+				|| Colosseum.forbids(player, spell) || Raids.borrowed(player, spell)) {
 			return false;
 		}
-		if (com.tsukanix.arcanum.combat.Combat.staggered(player)) {
+		if (Combat.staggered(player)) {
 			return false; // interrompu ou garde brisée : un instant sans sort
 		}
-		if (com.tsukanix.arcanum.spell.impl.SealedCourtSpell.forbids(player, spell) || com.tsukanix.arcanum.spell.impl.SilenceChainsSpell.forbids(player)) {
+		if (SealedCourtSpell.forbids(player, spell) || SilenceChainsSpell.forbids(player)) {
 			return false;
 		}
-		if (com.tsukanix.arcanum.arena.ArenaLevel.ownSkyBusy(player, spell)) {
-			player.sendSystemMessage(com.tsukanix.arcanum.arena.ArenaLevel.skyMessage(), true);
+		if (ArenaLevel.ownSkyBusy(player, spell)) {
+			player.sendSystemMessage(ArenaLevel.skyMessage(), true);
 			return false;
 		}
 		SpellContext same = null;
@@ -254,12 +271,12 @@ public final class SpellCaster {
 		}
 		SpellContext ctx = new SpellContext(spell, player);
 		ctx.fired = payNow;
-		ctx.arenaCast = com.tsukanix.arcanum.arena.Colosseum.castStarted(player, spell);
+		ctx.arenaCast = Colosseum.castStarted(player, spell);
 		ctx.holdCondition = holdCondition;
 		ACTIVE.put(player.getUUID(), ctx);
-		com.tsukanix.arcanum.combat.Defense.lower(player); // lancer un sort baisse la garde
+		Defense.lower(player); // lancer un sort baisse la garde
 		if (payNow) {
-			com.tsukanix.arcanum.combat.Combat.launched(ctx);
+			Combat.launched(ctx);
 		}
 		ctx.openCastCircle();
 		try {
@@ -320,7 +337,7 @@ public final class SpellCaster {
 						return;
 					}
 					ctx.fired = true;
-					com.tsukanix.arcanum.combat.Combat.launched(ctx);
+					Combat.launched(ctx);
 					spell.onRelease(ctx);
 					endUnlessKeptAlive(ctx);
 				}
@@ -485,14 +502,14 @@ public final class SpellCaster {
 
 		if (ctx.held && ctx.holdCondition != null && !ctx.holdCondition.test(player)) {
 			// Autre bâton pris en main : un sort canalisé à combos continue ; sinon il est annulé.
-			if (!com.tsukanix.arcanum.item.StaffItem.isStaff(player.getMainHandItem()) || !switchAway(player)) {
+			if (!StaffItem.isStaff(player.getMainHandItem()) || !switchAway(player)) {
 				release(player, true);
 				return;
 			}
 		}
 		if (ctx.held) {
 			boolean loads = spell.mode() == CastMode.CHARGE || spell.mode() == CastMode.PRIMED;
-			if (!loads || ctx.activeTicks % 2 == 0 || !com.tsukanix.arcanum.spell.impl.SlowHourSpell.drags(player)) { // l'Heure lente adverse : la charge monte deux fois moins vite
+			if (!loads || ctx.activeTicks % 2 == 0 || !SlowHourSpell.drags(player)) { // l'Heure lente adverse : la charge monte deux fois moins vite
 				ctx.heldTicks++;
 			}
 			switch (spell.mode()) {
@@ -535,7 +552,7 @@ public final class SpellCaster {
 			return;
 		}
 		ctx.fired = true;
-		com.tsukanix.arcanum.combat.Combat.launched(ctx);
+		Combat.launched(ctx);
 		ctx.held = false;
 		ctx.spell().onRelease(ctx);
 		endUnlessKeptAlive(ctx);
@@ -570,7 +587,7 @@ public final class SpellCaster {
 				ctx.unused.run();
 			}
 			if (ctx.fired && !ctx.cancelled) {
-				com.tsukanix.arcanum.arena.Colosseum.castEnded(player, ctx.spell(), ctx.level(), ctx.spell().canContinue(player));
+				Colosseum.castEnded(player, ctx.spell(), ctx.level(), ctx.spell().canContinue(player));
 			}
 			try {
 				ctx.spell().onEnd(ctx, reason);

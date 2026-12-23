@@ -75,6 +75,7 @@ public class SealedCourtSpell extends Spell {
 		super(Arcanum.id("sealed_court"));
 	}
 
+	/** Branche la règle du domaine pour les coups portés par des créatures. */
 	public static void init() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (!OPEN.isEmpty() && source.getEntity() instanceof LivingEntity by && !(by instanceof Player) && !(by instanceof Summon)) {
@@ -146,6 +147,7 @@ public class SealedCourtSpell extends Spell {
 		return OPEN.size();
 	}
 
+	/** Ce joueur vient de frapper : dans un domaine ouvert, c'est une faute. */
 	public static void noted(ServerPlayer p) {
 		if (OPEN.isEmpty()) {
 			return;

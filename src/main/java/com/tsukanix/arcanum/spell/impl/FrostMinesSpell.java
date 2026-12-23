@@ -76,6 +76,7 @@ public class FrostMinesSpell extends Spell {
 		super(Arcanum.id("frost_mines"));
 	}
 
+	/** Branche la vie des mines, qui continue après le lancement. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (Field f : List.copyOf(FIELDS)) {

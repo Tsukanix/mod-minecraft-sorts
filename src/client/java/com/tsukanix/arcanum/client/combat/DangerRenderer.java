@@ -27,6 +27,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import com.tsukanix.arcanum.combat.DangerPayload;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -75,6 +76,7 @@ public final class DangerRenderer {
 	private DangerRenderer() {
 	}
 
+	/** Branche la réception et le dessin des zones de danger au sol ({@code DangerPayload}). */
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(DangerPayload.TYPE, (payload, context) -> add(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ZONES::clear));
@@ -130,7 +132,7 @@ public final class DangerRenderer {
 		for (int y = top + 3; y >= top - 5; y--) {
 			var shape = level.getBlockState(pos.set(x, y, z)).getCollisionShape(level, pos);
 			if (!shape.isEmpty() && level.getBlockState(pos.set(x, y + 1, z)).getCollisionShape(level, pos).isEmpty()) {
-				return new Vec3(at.x, y + shape.max(net.minecraft.core.Direction.Axis.Y) + 0.07, at.z);
+				return new Vec3(at.x, y + shape.max(Direction.Axis.Y) + 0.07, at.z);
 			}
 		}
 		return at.add(0, 0.07, 0);

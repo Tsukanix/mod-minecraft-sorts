@@ -119,6 +119,7 @@ public abstract class RaidBrain {
 		at = Integer.MAX_VALUE - 1;
 	}
 
+	/** Occupé par un geste ou étourdi : il ne choisit pas de nouvelle attaque. */
 	public final boolean busy() {
 		return move != null || stunned > 0;
 	}
@@ -143,7 +144,7 @@ public abstract class RaidBrain {
 	}
 
 	/** Un joueur vient de parer un de ses coups. */
-	public void parried(net.minecraft.server.level.ServerPlayer p) {
+	public void parried(ServerPlayer p) {
 	}
 
 	/** La créature disparaît (vaincue, étape recommencée ou raid arrêté) : rendre ce qu'elle a posé. */
@@ -155,6 +156,7 @@ public abstract class RaidBrain {
 		return walks;
 	}
 
+	/** Son geste en cours peut-il être coupé ? */
 	public boolean interruptible() {
 		return move != null && move.interruptible();
 	}

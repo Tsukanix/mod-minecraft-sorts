@@ -6,6 +6,10 @@ import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
+import com.tsukanix.arcanum.progress.Feats;
+import com.tsukanix.arcanum.progress.Relics;
+import com.tsukanix.arcanum.raid.RaidCreature;
+import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellTiers;
 import com.tsukanix.arcanum.spell.impl.BladeDomeSpell;
@@ -67,7 +71,7 @@ public final class Defense {
 		if (!able(p, s) || s.now() < s.brokenUntil || p.isUsingItem()) {
 			return;
 		}
-		SpellContext casting = com.tsukanix.arcanum.spell.SpellCaster.active(p);
+		SpellContext casting = SpellCaster.active(p);
 		if (casting != null && casting.isHeld()) {
 			return; // on ne pare pas en préparant un sort : il faut choisir
 		}
@@ -304,9 +308,9 @@ public final class Defense {
 		ScreenFx.flash(level, at, 5, 0.18F, 0xFFF3C4);
 		if (e instanceof ServerPlayer p) {
 			Mana.refund(p, PARRY_MANA);
-			com.tsukanix.arcanum.progress.Relics.parried(p);
-			com.tsukanix.arcanum.progress.Feats.grant(p, "parry");
-			if (from instanceof com.tsukanix.arcanum.raid.RaidCreature c && c.brain() != null) {
+			Relics.parried(p);
+			Feats.grant(p, "parry");
+			if (from instanceof RaidCreature c && c.brain() != null) {
 				c.brain().parried(p);
 			}
 			sync(p, s);
@@ -388,6 +392,7 @@ public final class Defense {
 		}
 	}
 
+	/** Cette créature a-t-elle sa garde levée ? */
 	public static boolean guarding(LivingEntity e) {
 		CombatState s = CombatState.get(e);
 		return s != null && s.guarding;

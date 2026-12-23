@@ -25,11 +25,14 @@ import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -298,7 +301,7 @@ public final class ArchivistBrain extends RaidBrain {
 					continue;
 				}
 				double x = k * 7 + 0.5;
-				level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.BOOKSHELF.defaultBlockState()), true, true,
+				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BOOKSHELF.defaultBlockState()), true, true,
 					x, LibraryPlan.FLOOR + 1.4, z, 24, 1.6, 0.9, 0.5, 0.05);
 				for (ServerPlayer p : raid.standing()) {
 					if (Math.abs(p.getX() - x) < 3.3 && Math.abs(p.getZ() - z) < 2.2 && p.getY() < LibraryPlan.FLOOR + 3) {

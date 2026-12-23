@@ -1,5 +1,8 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.MagicCircle;
@@ -215,7 +218,7 @@ public class ApogeeSpell extends Spell {
 		int r = (int) Math.ceil(CRATER_RADIUS);
 		Vec3 c = Vec3.atCenterOf(center);
 		int waterLevel = Integer.MIN_VALUE;
-		java.util.List<BlockPos> carved = new java.util.ArrayList<>();
+		List<BlockPos> carved = new ArrayList<>();
 		// Eau au bord : le cratère (et un bloc autour) touche-t-il de l'eau ?
 		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r - 1, -r - 1, -r - 1), center.offset(r + 1, r + 1, r + 1))) {
 			if (!level.isLoaded(pos) || Vec3.atCenterOf(pos).distanceTo(c) > CRATER_RADIUS + 1) {

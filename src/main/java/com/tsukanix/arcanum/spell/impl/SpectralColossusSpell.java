@@ -1,5 +1,9 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.EnumSet;
+import java.util.Set;
+
+import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -75,7 +79,7 @@ public class SpectralColossusSpell extends Spell {
 	/** Le sol suivi par les pieds du géant monte ou descend d'au plus ce pas par tick (relief lissé). */
 	static final double GROUND_STEP = 0.35;
 	/** Recalage en hauteur : seuls Y et la vitesse verticale changent (position, vitesse horizontale et regard gardés). */
-	private static final java.util.Set<Relative> ONLY_Y = java.util.EnumSet.of(Relative.X, Relative.Z, Relative.Y_ROT, Relative.X_ROT,
+	private static final Set<Relative> ONLY_Y = EnumSet.of(Relative.X, Relative.Z, Relative.Y_ROT, Relative.X_ROT,
 		Relative.DELTA_X, Relative.DELTA_Z, Relative.ROTATE_DELTA);
 	/** Le géant : un personnage de 32 px (2 blocs) multiplié par 6. */
 	static final float SCALE = 6F;
@@ -262,7 +266,7 @@ public class SpectralColossusSpell extends Spell {
 		deflect(ctx, s.guarding ? 9 : 6);
 		if (t % 10 == 0) {
 			caster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 30,
-				com.tsukanix.arcanum.arena.Colosseum.colossusResistance(caster, s.guarding, s.guarding ? 4 : 1), false, false, true), caster);
+				Colosseum.colossusResistance(caster, s.guarding, s.guarding ? 4 : 1), false, false, true), caster);
 		}
 		if (t % 20 == 0) {
 			ScreenFx.vignette(level, caster.position(), 1.5, 0.3F, VIOLET, 24);

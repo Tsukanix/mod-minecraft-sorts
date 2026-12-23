@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
@@ -68,7 +69,7 @@ public final class Wards {
 			this.color = color;
 			this.fx = new FxScope(level, null).setDefaultStyle("ward");
 			this.center = owner.position().add(0, CENTER_HEIGHT, 0);
-			this.left = com.tsukanix.arcanum.arena.Colosseum.wardTicks(owner, DURATION);
+			this.left = Colosseum.wardTicks(owner, DURATION);
 		}
 
 		boolean contains(Level at, Vec3 p) {
@@ -79,6 +80,7 @@ public final class Wards {
 	private Wards() {
 	}
 
+	/** Branche le suivi des bulles et leur fermeture à l'arrêt du serveur. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {

@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.summon;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 import com.tsukanix.arcanum.Arcanum;
@@ -18,13 +19,16 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -54,7 +58,7 @@ public class Summon extends LivingEntity {
 	public static final EntityType<Summon> ROAD = register("wind_road", 2.6F, 0.4F, 6);
 	public static final EntityType<Summon> TREE = register("heartwood_tree", 1.6F, 5F, 6);
 	/** Celles dont le dessin est un effet du sort. */
-	public static final java.util.List<EntityType<Summon>> UNSEEN = java.util.List.of(SEAL, GATE, LOCK, FALCON, BEE, ROAD, TREE);
+	public static final List<EntityType<Summon>> UNSEEN = List.of(SEAL, GATE, LOCK, FALCON, BEE, ROAD, TREE);
 
 	/** Geste, et un compteur au-dessus pour pouvoir rejouer le même. */
 	private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(Summon.class, EntityDataSerializers.INT);
@@ -101,8 +105,9 @@ public class Summon extends LivingEntity {
 			.noLootTable().fireImmune().clientTrackingRange(range).updateInterval(1).build(key));
 	}
 
+	/** Enregistre les créatures des sorts et leurs caractéristiques. */
 	public static void init() {
-		for (EntityType<Summon> type : java.util.List.of(SOLDIER, WHALE, SEAL, GATE, LOCK, FALCON, BEE, ROAD, TREE)) {
+		for (EntityType<Summon> type : List.of(SOLDIER, WHALE, SEAL, GATE, LOCK, FALCON, BEE, ROAD, TREE)) {
 			FabricDefaultAttributeRegistry.register(type, LivingEntity.createLivingAttributes().add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1));
 		}
 	}
@@ -163,26 +168,32 @@ public class Summon extends LivingEntity {
 		}
 	}
 
+	/** Geste en cours, joué par le client. */
 	public SummonPose gesture() {
 		return SummonPose.of(entityData.get(POSE) & 0xFF);
 	}
 
+	/** Durée du geste en cours, en ticks. */
 	public int gestureLength() {
 		return entityData.get(POSE_LENGTH);
 	}
 
+	/** Variante du modèle. */
 	public int form() {
 		return entityData.get(FORM);
 	}
 
+	/** Décalage de l'animation, pour que des créatures alignées ne bougent pas toutes ensemble. */
 	public int delay() {
 		return entityData.get(DELAY);
 	}
 
+	/** Teinte du modèle, {@code 0xRRGGBB}. */
 	public int color() {
 		return entityData.get(COLOR);
 	}
 
+	/** Joue ce geste pendant {@code ticks} ; le même geste rejoué repart du début. */
 	public void gesture(SummonPose pose, int ticks) {
 		entityData.set(POSE_LENGTH, Math.max(1, ticks));
 		entityData.set(POSE, (entityData.get(POSE) & ~0xFF) + 0x100 | pose.ordinal());
@@ -213,7 +224,7 @@ public class Summon extends LivingEntity {
 		tended = tickCount;
 		Vec3 before = position();
 		fall = onGround() ? 0.08 : Math.min(1.2, fall + 0.08);
-		move(net.minecraft.world.entity.MoverType.SELF, new Vec3(step.x, -fall, step.z));
+		move(MoverType.SELF, new Vec3(step.x, -fall, step.z));
 		return Math.hypot(getX() - before.x, getZ() - before.z);
 	}
 
@@ -225,7 +236,7 @@ public class Summon extends LivingEntity {
 	}
 
 	@Override
-	protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
+	protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
 		return seat(Math.max(0, getPassengers().indexOf(passenger)));
 	}
 
@@ -256,6 +267,7 @@ public class Summon extends LivingEntity {
 		setPos(at);
 	}
 
+	/** Retire la créature sans mort ni butin ; ses passagers descendent. */
 	public void vanish() {
 		over = true;
 		ejectPassengers();
@@ -271,7 +283,7 @@ public class Summon extends LivingEntity {
 		super.tick();
 		if (level().isClientSide() && getType() == WHALE) {
 			rollO = roll;
-			roll += (Math.clamp(net.minecraft.util.Mth.wrapDegrees(getYRot() - yRotO) / 2.5F, -1F, 1F) - roll) * 0.12F;
+			roll += (Math.clamp(Mth.wrapDegrees(getYRot() - yRotO) / 2.5F, -1F, 1F) - roll) * 0.12F;
 		}
 	}
 

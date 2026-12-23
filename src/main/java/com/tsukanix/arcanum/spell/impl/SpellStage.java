@@ -4,6 +4,7 @@ import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
+import com.tsukanix.arcanum.spell.Ramparts;
 import com.tsukanix.arcanum.spell.SpellContext;
 
 import net.minecraft.core.BlockPos;
@@ -14,8 +15,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Mise en scène commune aux sorts de l'équipe J (#37) : ondes de choc, débris d'impact, particules visibles de loin.
- * Tout est visuel : aucun bloc n'est modifié ici (les vrais changements passent par {@code ctx.edits()}).
- * Plafond de #29 respecté : chaque appel envoie au plus ~200 particules.
+ * Aucun bloc n'est modifié ici (les vrais changements passent par {@code ctx.edits()}). Un seul effet n'est pas visuel :
+ * {@link #shockwave} abîme les murs levés à portée ({@link Ramparts#blast}).
+ * Plafond de #29 : au plus 200 particules par envoi, et 320 pour une onde de choc entière.
  */
 final class SpellStage {
 	private SpellStage() {
@@ -27,7 +29,7 @@ final class SpellStage {
 	 */
 	static void shockwave(SpellContext ctx, String style, Vec3 at, float radius, ParticleOptions accent) {
 		ServerLevel level = ctx.level();
-		com.tsukanix.arcanum.spell.Ramparts.blast(ctx, at, Math.min(radius, 6)); // un mur levé à portée encaisse
+		Ramparts.blast(ctx, at, Math.min(radius, 6)); // un mur levé à portée encaisse
 		MagicCircle wave = ctx.fx().circle(style, at.add(0, 0.12, 0), new Vec3(0, 1, 0), Math.max(1F, radius * 0.15F), ctx.color());
 		if (wave != null) {
 			wave.flash().setRadius(radius).setSpin(10F).close(12 + (int) Math.min(18, radius));
