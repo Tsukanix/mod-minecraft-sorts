@@ -69,6 +69,7 @@ public class Arcanum implements ModInitializer {
 		com.tsukanix.arcanum.raid.Raids.init(); // grand chantier : mode Raid
 		com.tsukanix.arcanum.arena.Colosseum.init(); // vague 13 : bâtons vierges, parties
 		com.tsukanix.arcanum.world.Sanctuary.init(); // vague 13 : sanctuaires de sorts
+		com.tsukanix.arcanum.world.SoftSave.init(); // sauvegarde automatique sans à-coup à plusieurs
 		com.tsukanix.arcanum.world.MedievalRealm.init(); // monde « Royaume médiéval » (pack de données optionnel)
 
 		LOGGER.info("Arcanum chargé : {} sort(s) enregistré(s).", SpellRegistry.all().size());

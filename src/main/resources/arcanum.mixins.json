@@ -13,6 +13,7 @@
 		"MinecraftServerMixin",
 		"PlayerChunkSenderMixin",
 		"PlayerHurtMixin",
+		"PlayerListMixin",
 		"PlayerPoseMixin",
 		"ProjectileMixin",
 		"PvpStaffDropMixin",
