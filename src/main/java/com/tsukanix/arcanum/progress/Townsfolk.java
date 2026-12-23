@@ -1,8 +1,11 @@
 package com.tsukanix.arcanum.progress;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.block.RechargeTable;
@@ -43,6 +46,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -72,6 +76,8 @@ public final class Townsfolk {
 	private static final String TAG = "arcanum.townsfolk";
 	/** On les pose, et on les cherche, dans ce rayon autour du point d'apparition. */
 	private static final int NEAR = 48;
+	/** Rayon où l'on cherche la rue. */
+	private static final int STREET = 24;
 	private static final int WIDTH = 300;
 
 	private Townsfolk() {
@@ -133,6 +139,7 @@ public final class Townsfolk {
 	public static int settle(ServerLevel level, BlockPos home) {
 		List<Mannequin> here = new ArrayList<>(all(level, home));
 		int n = 0;
+		List<BlockPos> street = null; // cherchée seulement s'il manque quelqu'un
 		for (Who w : Who.values()) {
 			List<Mannequin> same = here.stream().filter(m -> who(m) == w).toList();
 			same.stream().skip(1).forEach(Entity::discard);
@@ -140,7 +147,12 @@ public final class Townsfolk {
 				n++;
 				continue;
 			}
-			BlockPos at = spot(level, home.offset(w.x, 0, w.z));
+			if (street == null) {
+				street = street(level, home);
+			}
+			BlockPos want = home.offset(w.x, 0, w.z);
+			BlockPos at = street.stream().filter(p -> all(level, home).stream().noneMatch(m -> m.distanceToSqr(Vec3.atBottomCenterOf(p)) < 9))
+				.min(java.util.Comparator.comparingDouble(p -> p.distSqr(want))).orElseGet(() -> spot(level, want));
 			if (at != null && place(level, w, at)) {
 				n++;
 			}
@@ -148,7 +160,47 @@ public final class Townsfolk {
 		return n;
 	}
 
-	/** La place libre la plus proche : un sol plein, deux blocs d'air, pas de liquide. Ne charge jamais de tronçon. */
+	/**
+	 * La rue : parmi tout ce qui touche le ciel autour du point d'apparition, la plus grande étendue d'un seul tenant à pied. Un toit, le
+	 * haut d'une fontaine ou une cour fermée sont plus petits ; l'intérieur des maisons ne touche pas le ciel. Vide si rien ne s'y prête.
+	 */
+	private static List<BlockPos> street(ServerLevel level, BlockPos home) {
+		Set<BlockPos> seen = new HashSet<>();
+		List<BlockPos> best = List.of();
+		for (BlockPos c : BlockPos.betweenClosed(home.offset(-STREET, 0, -STREET), home.offset(STREET, 0, STREET))) {
+			BlockPos top = level.isLoaded(c) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, c) : null;
+			if (top == null || Math.abs(top.getY() - home.getY()) > STREET || !stand(level, top) || !seen.add(top)) {
+				continue;
+			}
+			List<BlockPos> open = new ArrayList<>();
+			ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(top));
+			while (!next.isEmpty()) {
+				BlockPos p = next.poll();
+				if (level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, p).getY() <= p.getY() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
+					open.add(p);
+				}
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					for (int y = 1; y >= -1; y--) {
+						BlockPos q = p.relative(d).above(y);
+						if (Math.abs(q.getX() - home.getX()) <= STREET && Math.abs(q.getZ() - home.getZ()) <= STREET && level.isLoaded(q) && stand(level, q)
+							&& (y == 0 || free(level, (y > 0 ? p : q).above(2))) && seen.add(q)) {
+							next.add(q);
+						}
+					}
+				}
+			}
+			if (open.size() > best.size()) {
+				best = open;
+			}
+		}
+		return best;
+	}
+
+	private static boolean stand(ServerLevel level, BlockPos p) {
+		return free(level, p) && free(level, p.above()) && !free(level, p.below()) && level.getFluidState(p.below()).isEmpty();
+	}
+
+	/** Faute de rue, la place libre la plus proche : un sol plein, deux blocs d'air, pas de liquide. Ne charge jamais de tronçon. */
 	private static @Nullable BlockPos spot(ServerLevel level, BlockPos around) {
 		for (int r = 0; r <= 9; r++) {
 			for (int x = -r; x <= r; x++) {

@@ -43,7 +43,7 @@
 - [x] Salle d'entraînement : mannequins, dégâts affichés, dégâts par seconde, journal
 
 ### Le reste des bases
-- [x] Laboratoire visuel étendu : `room`, `spell:<a+b>:jour|nuit|tout`, `menu`, `map:<carte>`, `raid:<carte>`, `stages:<carte>`, `site:<raid>`, `armor`, `folk` (seul : il échoue après un autre travail). Les 60 sorts, les cartes, les boss, les menus et les personnages ont été regardés
+- [x] Laboratoire visuel étendu : `room`, `spell:<a+b>:jour|nuit|tout`, `menu`, `map:<carte>`, `raid:<carte>`, `stages:<carte>`, `site:<raid>`, `armor`, `folk` (seul : il échoue après un autre travail), `air:cathedral`, `city` ou `city:<graine>` (mettre `city.pregenerate=false` dans `build/run/labo/config/arcanum.properties`). Les 60 sorts, les cartes, les boss, les menus et les personnages ont été regardés
 - [x] Musique d'Annihilation
 - [x] Musique du Colosse spectral
 - [x] Réglage pour couper les musiques (touche N, chacun chez soi), emplacement facile à remplacer (`docs/MUSIQUES.md`)
@@ -92,7 +92,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 
 ### La progression et l'histoire
 - [x] Grimoire, succès, mana qui augmente, quatre armures de mage, améliorations de bâton, recettes pour tout (`tools/recettes_batons.py`)
-- [x] Histoire (`docs/HISTOIRE.md`) : douze livres, onze lieux, quatre personnages (Maud, Tibalt, Anselme, la passante) autour du point d'apparition, avec dialogues, cadeaux et indices (`progress/Townsfolk`). Pas vus dans la vraie métropole
+- [x] Histoire (`docs/HISTOIRE.md`) : douze livres, onze lieux, quatre personnages (Maud, Tibalt, Anselme, la passante) autour du point d'apparition, avec dialogues, cadeaux et indices (`progress/Townsfolk`). Posés dans la rue, à ciel ouvert, vus dans la vraie métropole
 - [x] Partie complète sans commande : `RaidGameTests.wholeAdventure` (joueur neuf, onze sceaux ouverts à la main dans l'ordre de la boussole, 100 de mana, 14 ultimes, 22 éclats pour 18 utiles) ; les combats sont gagnés un par un dans les autres essais. Pas encore joué par une vraie personne
 
 ## Étape 4 : finition
@@ -209,3 +209,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Décors du Temple des sables et du Pont des titans (`docs/images/temple.jpg`, `docs/images/pont.jpg`), les deux cartes sont offertes en PVP ; onze raids mesurés à 8 joueurs ; partie complète sans commande ; Maud donne le livre 1 | 311 verts, 7 min 10 ; version pvp.13 | Raids à 8 : 1,6 à 4,4 ms par tick en moyenne, vagues à 29 ms au pire (265 avant la répartition des chemins), un tick isolé de 141 ms dans la Cathédrale et de 63 au Champ de bataille, le PC étant occupé par d'autres jeux |
 | 2026-12-22 | Décors de la Bibliothèque infinie et du Champ de bataille : plus aucune carte provisoire. Cinq boss corrigés grâce au faux joueur (`docs/EQUILIBRAGE.md`). L'échec de l'Orgue venait des essais (mode aventure resté allumé), pas du jeu. Version `0.2.0-pvp.14` | 325 verts, 6 min 25 | Bibliothèque : 0,72 ms par tick à 8, pire 7. Champ de bataille : 0,33, pire 1,7 |
 | 2026-12-22 | Raids : plafond des petites cibles corrigé (il bloquait chaînes, racines et sceaux), boss ramenés dans l'arène, fins du Léviathan et du Titan revues ; onze boss battus par des faux joueurs à un, quatre et huit. Rempart et Frimas se lisent mieux de loin ; Floraison reste discrète. Version `0.2.0-pvp.15` | 325 verts, 6 min 22. Trois suites avant avaient eu un ou deux échecs, venus des essais : zombie rallumé par le soleil, sauvegarde du monde comptée dans la mesure, particules sans doute d’un essai voisin. Un pic de 125 ms au Temple, 7 s après le démarrage, reste inexpliqué (3 à 10 ms quand il est seul) | |
+| 2026-12-23 | Réserves réglées. Cohorte de pierre : pieds posés, flèches arrêtées par le bouclier au lieu de rebondir. Cathédrale : les colonnes de bulles rendent l'air sur la carte entière, en PVP aussi (avant : seulement pendant le combat de la Chantre), quatre colonnes de plus, anneaux visibles d'en haut. Geôlier : le boulet traîne au sol au lieu de flotter. Hautaccord : personnages dans la rue (avant : 10 sur 24 sous un toit) | essais touchés seulement, pas la suite complète | pas mesuré |
