@@ -69,6 +69,10 @@ public class WindCrescentSpell extends Spell {
 
 	private static final class State {
 		FxModel model;
+		/** Le sillage d'air, à plat derrière la lame : de loin, c'est lui qu'on voit. */
+		FxModel trail;
+		/** Départ de ce passage : le sillage ne remonte jamais plus loin. */
+		Vec3 start;
 		Phase phase = Phase.CHARGE;
 		int since;
 		/** 0,5 à charge minimale, 1 à pleine charge : dégâts et largeur. */
@@ -86,6 +90,34 @@ public class WindCrescentSpell extends Spell {
 			if (model != null) {
 				model.moveTo(at);
 			}
+		}
+	}
+
+	/** Longueur du sillage, et distance gardée libre devant le lanceur, en blocs. */
+	private static final double TRAIL = 7;
+	private static final double CLEAR = 3;
+
+	/** Le sillage suit la lame ; {@code room} : la place qu'il a derrière elle. */
+	private static void trail(SpellContext ctx, State s, Vec3 at, Vec3 dir, double room) {
+		float length = (float) (Math.min(TRAIL, room) / 3); // le modèle fait trois blocs
+		if (length < 0.1F) {
+			return;
+		}
+		Matrix4f pose = new Matrix4f().rotate(ThunderDragonSpell.facing(dir)).translate(0, 0, -1.5F * length).scale((float) s.width * 1.15F, 1.6F, length);
+		if (s.trail == null) {
+			s.trail = ctx.fx().model("wind_wake", at, pose, 0xFFFFFF, 10F);
+			if (s.trail != null) {
+				s.trail.everyTick().interpolation(1);
+			}
+		} else {
+			s.trail.moveTo(at).pose(pose);
+		}
+	}
+
+	private static void dropTrail(State s) {
+		if (s.trail != null) {
+			s.trail.fade(4, "wind_wake_fade");
+			s.trail = null;
 		}
 	}
 
@@ -188,6 +220,7 @@ public class WindCrescentSpell extends Spell {
 		Vec3 shown = to.add(s.drop.scale(1 - Math.min(1, s.travelled / BLEND)));
 		pose(s, s.dir, 0);
 		s.model(shown);
+		trail(ctx, s, shown, s.dir, s.travelled - CLEAR);
 		if (s.travelled > 4) {
 			wake(level, s, shown); // plus près, cela gênerait la vue du lanceur
 		}
@@ -199,6 +232,8 @@ public class WindCrescentSpell extends Spell {
 	private static void hang(State s) {
 		s.phase = Phase.HANG;
 		s.since = 0;
+		s.start = s.pos;
+		dropTrail(s);
 	}
 
 	private static void back(SpellContext ctx, State s) {
@@ -224,6 +259,11 @@ public class WindCrescentSpell extends Spell {
 		s.dir = dir;
 		pose(s, dir, 0);
 		s.model(to);
+		if (dist > 5) {
+			trail(ctx, s, to, dir, s.start.distanceTo(to));
+		} else {
+			dropTrail(s); // il s'efface avant d'arriver sous les yeux du lanceur
+		}
 		if (dist > 4) {
 			wake(level, s, to);
 		}
@@ -244,8 +284,8 @@ public class WindCrescentSpell extends Spell {
 			double hold = Math.max(0, 1 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
 			SpellFx.motion(e, dir.multiply(1, 0, 1).normalize().scale(PUSH * hold).add(0, Math.min(0.05, e.getDeltaMovement().y), 0));
 			Vec3 at = e.getBoundingBox().getCenter();
-			ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.7F), at.x, at.y, at.z, 8, 0.3, 0.4, 0.3, 0.2);
-			ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFFFFFF, 0.7F), at.x, at.y, at.z, 5, 0.1, 0.2, 0.1, 0.2);
+			ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 1F), true, true, at.x, at.y, at.z, 8, 0.3, 0.4, 0.3, 0.2);
+			ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFFFFFF, 1.6F), true, true, at.x, at.y, at.z, 5, 0.1, 0.2, 0.1, 0.2);
 		}
 	}
 
@@ -260,7 +300,7 @@ public class WindCrescentSpell extends Spell {
 
 	/** Herbe et poussière soulevées sous le passage, traînée d'air derrière. */
 	private static void wake(ServerLevel level, State s, Vec3 at) {
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.55F), at.x, at.y, at.z, 3, s.width * 0.3, 0.1, s.width * 0.3, 0.03);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.7F), true, true, at.x, at.y, at.z, 3, s.width * 0.3, 0.1, s.width * 0.3, 0.03);
 		BlockHitResult floor = level.clip(new ClipContext(at, at.add(0, -3, 0), ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
 		if (floor.getType() == HitResult.Type.MISS) {
 			return;
@@ -276,6 +316,9 @@ public class WindCrescentSpell extends Spell {
 	@Override
 	public void onEnd(SpellContext ctx, EndReason reason) {
 		State s = ctx.state();
+		if (s != null) {
+			dropTrail(s);
+		}
 		if (s == null || s.phase == Phase.CHARGE || reason == EndReason.DIED) {
 			return;
 		}

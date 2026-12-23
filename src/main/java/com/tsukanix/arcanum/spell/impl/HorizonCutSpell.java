@@ -232,7 +232,7 @@ public class HorizonCutSpell extends Spell {
 				}
 			}
 		}
-		s.danger = ctx.fx().model("horizon_sheet_b", s.from.add(0, s.height() - 0.06, 0), sheet(s.yaw, 1), RED, 10F);
+		s.danger = ctx.fx().model("horizon_danger", s.from.add(0, s.height() - 0.12, 0), sheet(s.yaw, 1), 0xFFFFFF, 10F);
 		if (s.danger != null) {
 			s.danger.everyTick().interpolation(8).pose(sheet(s.yaw, RANGE));
 		}
@@ -318,13 +318,14 @@ public class HorizonCutSpell extends Spell {
 			s.sheet.close(1);
 		}
 		if (t == FAR + 8) {
+			// Ils pâlissent d'un seul tenant : en rétrécissant, chaque segment devenait un petit tiret isolé.
 			for (FxModel m : s.front) {
 				if (m != null) {
-					m.close(8);
+					m.swap("horizon_fade_b").fade(4, "horizon_fade_c");
 				}
 			}
 			for (FxModel m : s.arcs) {
-				m.close(10);
+				m.swap("horizon_fade_b").fade(5, "horizon_fade_c");
 			}
 		}
 		if (t >= FAR && s.slice != null) {
@@ -358,7 +359,7 @@ public class HorizonCutSpell extends Spell {
 		if (s.danger != null) {
 			s.danger.fade(4); // le rouge laisse la place à la lame
 		}
-		s.sheet = model(ctx, "horizon_sheet_a", s.from.add(0, s.height(), 0), sheet(s.yaw, 1), 1);
+		s.sheet = model(ctx, "horizon_sheet_a", s.from.add(0, s.height() - 0.08, 0), sheet(s.yaw, 1), 1);
 		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		BulkEdits.submit(s.slice);
 		ScreenFx.flash(ctx.level(), s.from, RANGE, 0.35F, 0xFFFFFF);

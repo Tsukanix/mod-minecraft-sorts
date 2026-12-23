@@ -52,6 +52,8 @@ public class ScarletShotSpell extends Spell {
 	static final double SEEK_RANGE = 48;
 	static final double SEEK_COS = Math.cos(Math.toRadians(40));
 	static final double TURN = Math.toRadians(30);
+	/** La traîne s'arrête à cette distance du tireur : rien devant ses yeux. */
+	private static final double CLEAR = 3;
 	static final int BURST = 3;
 	static final int BURST_PAUSE = 20;
 
@@ -89,6 +91,7 @@ public class ScarletShotSpell extends Spell {
 
 	private static final class Bolt {
 		SpellContext ctx;
+		Vec3 start;
 		Vec3 pos;
 		Vec3 vel;
 		int age;
@@ -171,6 +174,7 @@ public class ScarletShotSpell extends Spell {
 		Bolt bolt = new Bolt();
 		bolt.ctx = ctx;
 		bolt.pos = SpellFx.staffTip(caster);
+		bolt.start = bolt.pos;
 		bolt.vel = caster.getLookAngle().normalize().scale(SPEED);
 		bolt.fx = new FxScope(level, caster.getUUID()).setDefaultStyle("scarlet_shot");
 		bolt.model = bolt.fx.model("scarlet_bolt", bolt.pos, shard(bolt.vel, 0), 0xFFFFFF, 5F);
@@ -285,15 +289,19 @@ public class ScarletShotSpell extends Spell {
 		ServerLevel level = ctx.level();
 		if (b.model != null) {
 			// Il s'enfonce, et sa traîne reste un instant : le vol dure trois ou quatre ticks, sans elle on ne voit pas d'où vient le tir.
-			float trail = (float) Math.clamp((b.flown - 2.5) / 3, 0.3, 2.5);
-			b.model.moveTo(at).pose(new Matrix4f().rotate(ThunderDragonSpell.facing(b.vel)).translate(0, 0, -1.5F * trail).scale(1.3F, 1.3F, trail)).fade(8);
+			// Elle va jusqu'au tireur, sauf les premiers blocs, et s'élargit avec la distance : une ligne rouge à soixante blocs.
+			Vec3 path = at.subtract(b.start);
+			float trail = (float) Math.max(0.3, (path.length() - CLEAR) / 3);
+			float wide = Math.min(4.5F, 1.3F + 0.8F * trail);
+			b.model.moveTo(at).pose(new Matrix4f().rotate(ThunderDragonSpell.facing(path.lengthSqr() < 0.01 ? b.vel : path)).translate(0, 0, -1.5F * trail).scale(wide, wide, trail))
+				.fade(6, "scarlet_trace");
 		}
 		// Le sceau du tir claque sur la cible, face à lui.
-		MagicCircle seal = b.fx.circle(at.subtract(b.vel.normalize().scale(0.45)), b.vel, 0.8F, ctx.color());
+		MagicCircle seal = b.fx.circle(at.subtract(b.vel.normalize().scale(0.45)), b.vel, 1.1F, ctx.color());
 		if (seal != null) {
 			seal.setSpin(20F).close(9);
 		}
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFFFFFF, 2F), true, true, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFFFFFF, 3F), true, true, at.x, at.y, at.z, 1, 0, 0, 0, 0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFF5468, 0.9F), true, true, at.x, at.y, at.z, 10, 0.1, 0.1, 0.1, 0.25);
 		level.sendParticles(SoftParticles.CRIT, true, true, at.x, at.y, at.z, entity ? 8 : 4, 0.1, 0.1, 0.1, 0.3);
 		SpellFx.sound(level, at, entity ? "entity.arrow.hit_player" : "block.amethyst_block.hit", 0.6F, 1.6F);

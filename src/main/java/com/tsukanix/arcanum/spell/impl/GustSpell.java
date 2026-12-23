@@ -103,6 +103,11 @@ public class GustSpell extends Spell {
 		if (jet != null) {
 			jet.everyTick().interpolation(5).fade(5, "gust_jet_b", "gust_jet_c").pose(jet(look, range, open));
 		}
+		// Les mêmes filets, pleins et bordés de vert sombre, en travers des premiers : c'est ce qu'on lit à soixante blocs.
+		FxModel gale = wind.model("gust_gale_a", eye, jet(look, 1.5, open * 0.2F).rotateZ((float) Math.PI / 4), 0xFFFFFF, 8F);
+		if (gale != null) {
+			gale.everyTick().interpolation(6).fade(7, "gust_gale_b", "gust_gale_c").pose(jet(look, range, open).rotateZ((float) Math.PI / 4));
+		}
 		for (int i = 0; i < RINGS; i++) {
 			double d = range * (i + 1.6) / (RINGS + 0.6);
 			float wide = (float) (2 * (0.5 + Math.tan(Math.toRadians(halfAngle)) * d) / 3); // le modèle fait trois blocs

@@ -68,6 +68,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * {@code city.pregenerate=false} dans build/run/labo/config/arcanum.properties, sinon toute la métropole se génère) ;</li>
  * <li>{@code air:cathedral} : l'eau au plus haut, et les colonnes de bulles vues de dessous et de dessus ;</li>
  * <li>{@code armor} : les armures de mage, portées, de face et de dos ;</li>
+ * <li>{@code creature:jailer} : une créature de raid seule, de côté, de près et pendant un coup ;</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
  * ARCANUM_LAB_OUT : dossier des captures. ARCANUM_LAB_TIMES : instants des captures de l'onde, séparés par « ; ».
@@ -192,6 +193,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "stages" -> SpellLab.stages(p[1]);
 				case "map" -> SpellLab.map(p[1]);
 				case "site" -> SpellLab.site(p[1]);
+				case "creature" -> SpellLab.creature(p[1]);
 				case "spell" -> SpellLab.spells(p[1], p.length > 2 ? p[2] : "tout");
 				default -> throw new IllegalArgumentException(job);
 			}
