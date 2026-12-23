@@ -34,6 +34,8 @@ public final class TitanBrain extends RaidBrain {
 	private static final float SEAL = 0.12F;
 	/** Écart permis entre les deux dernières chaînes. */
 	private static final int TOGETHER = 100;
+	/** Le même écart pour une petite équipe, qui ne peut pas frapper aux deux endroits. */
+	private static final int TOGETHER_FEW = 300;
 
 	private final RaidCreature[] hands = new RaidCreature[2];
 	private final List<RaidCreature> seals = new ArrayList<>();
@@ -116,7 +118,7 @@ public final class TitanBrain extends RaidBrain {
 		face(0);
 		if (hands[0] == null) {
 			for (int i = 0; i < 2; i++) {
-				hands[i] = raid.spawn("titan_hand", rest(i), 520, true, 3, (b, r) -> new Part(b, r, false));
+				hands[i] = raid.spawn("titan_hand", rest(i), 260, true, 3, (b, r) -> new Part(b, r, false));
 				hands[i].floor(0.02F);
 			}
 		}
@@ -160,7 +162,7 @@ public final class TitanBrain extends RaidBrain {
 			falls.raise(level, 0, false);
 		}
 		for (int k = 1; k < BridgePlan.CLIMB.size(); k++) {
-			RaidCreature s = raid.spawn("body_seal", Vec3.atBottomCenterOf(BridgePlan.CLIMB.get(k)), 400, true, 1.6, (b, r) -> new Part(b, r, false));
+			RaidCreature s = raid.spawn("body_seal", Vec3.atBottomCenterOf(BridgePlan.CLIMB.get(k)), 300, true, 1.6, (b, r) -> new Part(b, r, false));
 			if (s != null) {
 				seals.add(s);
 			}
@@ -248,7 +250,7 @@ public final class TitanBrain extends RaidBrain {
 			chains[i].form(now ? 1 : 0);
 			cut += now ? 1 : 0;
 		}
-		if (cut == 1 && ++alone > TOGETHER) {
+		if (cut == 1 && ++alone > (raid.players().size() < 4 ? TOGETHER_FEW : TOGETHER)) {
 			alone = 0;
 			for (RaidCreature c : chains) {
 				c.setHealth(c.getMaxHealth());
@@ -279,7 +281,7 @@ public final class TitanBrain extends RaidBrain {
 		}
 		int n = attacks++ % 5;
 		if (phase == 0) {
-			start(n % 5 == 3 ? new Move("sweep", 60, this::sweep) : n == 4 ? new Move("cry", 74, true, this::cry) : new Move("slam", 128, this::slam));
+			start(n % 5 == 3 ? new Move("sweep", 60, this::sweep) : n == 4 ? new Move("cry", 74, true, this::cry) : new Move("slam", 168, this::slam));
 		} else if (phase == 1) {
 			start(n % 3 == 0 ? new Move("quake", 48, this::quake) : n % 3 == 1 ? new Move("whip", 44, this::whip) : new Move("cry", 74, true, this::cry));
 		} else {
@@ -289,7 +291,7 @@ public final class TitanBrain extends RaidBrain {
 
 	// ------------------------------------------------------------------ attaques
 
-	/** L'ombre d'une main, puis la main : elle reste au sol quatre secondes, c'est là qu'il faut la clouer. */
+	/** L'ombre d'une main, puis la main : elle reste au sol six secondes, c'est là qu'il faut la clouer. */
 	private void slam(int t) {
 		Part hand = part(hands[side]);
 		if (t == 0) {
@@ -318,7 +320,7 @@ public final class TitanBrain extends RaidBrain {
 			level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3, 0.5F);
 			hand.open = true;
 			hands[side].setGlowingTag(true);
-		} else if (t == 120) {
+		} else if (t == 160) {
 			hand.open = false;
 			hands[side].setGlowingTag(false);
 			hand.place = rest(side);

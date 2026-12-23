@@ -1234,5 +1234,5 @@
   "npc.arcanum.maud.tag": "Maud Orsel",
   "npc.arcanum.tibalt.tag": "Tibalt le Sourd",
   "npc.arcanum.anselme.tag": "Anselme Kerr",
-  "message.arcanum.raid.breath": "Second souffle ! Le prochain coup fatal sera le bon."
+  "message.arcanum.raid.breath": "Second souffle ! Il en reste %s pour cet essai."
 }

@@ -197,6 +197,11 @@ public final class RaidCreature extends Monster {
 
 	// ------------------------------------------------------------------ vie
 
+	/** Sa vraie vie quand elle est pleine : celle du jeu est plafonnée. */
+	public float whole() {
+		return health;
+	}
+
 	/** Vie restante, de 0 à 1. */
 	public float left() {
 		return getHealth() / getMaxHealth();

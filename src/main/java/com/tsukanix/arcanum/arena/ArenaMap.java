@@ -148,7 +148,8 @@ public final class ArenaMap {
 		for (BlockPos p : plan.spawns()) {
 			far = Math.max(far, Math.sqrt(p.distSqr(c)));
 		}
-		int radius = (int) (far / 16) + 4;
+		// Les deux derniers rangs d'un billet ne font pas vivre les créatures ; le Léviathan prend son élan 45 blocs derrière un camp.
+		int radius = (int) (far / 16) + 7;
 		if (on) {
 			level.getChunkSource().addTicketWithRadius(ArenaLevel.SIMULATION, ChunkPos.containing(c), radius);
 		} else {

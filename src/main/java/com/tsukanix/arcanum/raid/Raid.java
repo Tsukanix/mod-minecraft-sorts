@@ -63,13 +63,16 @@ public final class Raid {
 	/** Coup d'une créature de raid : ne dépend pas de la difficulté du monde, le raid a la sienne. */
 	private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Arcanum.id("raid"));
 	/** Vie en plus par joueur supplémentaire. */
-	/** Vie d'un boss : cette part pour un joueur seul, puis autant en plus par allié (3,2 fois la vie de base à 5, 5,2 à 8). */
-	private static final float HEALTH_ALONE = 0.6F;
-	private static final float HEALTH_PER_PLAYER = 0.65F;
-	/** Part des dégâts reçus à 1, 2 et 3 joueurs : personne pour détourner le boss, soigner ou relever. */
-	private static final float[] SMALL_CREW = { 0.6F, 0.8F, 0.9F };
+	/** Vie d'un boss : la moitié de sa vie de base par joueur. Chacun a donc la même part à faire, seul ou à huit. */
+	private static final float HEALTH_ALONE = 0.5F;
+	private static final float HEALTH_PER_PLAYER = 0.5F;
+	/** Seconds souffles d'un joueur seul, par essai. */
+	private static final int BREATHS = 2;
+	/** Part des dégâts reçus à 1, 2 et 3 joueurs, puis à 4 et plus : personne pour détourner le boss, soigner ou relever. */
+	private static final float[] SMALL_CREW = { 0.5F, 0.65F, 0.75F };
+	private static final float FULL_CREW = 0.8F;
 	/** La mana revient plus vite en raid : un boss dure des minutes. */
-	public static final float MANA = 1.5F;
+	public static final float MANA = 2;
 
 	private @Nullable Vec3 refuge;
 
@@ -135,7 +138,8 @@ public final class Raid {
 		int shieldUntil;
 		/** Déjà rattrapé une fois par la Plume d'ancre. */
 		boolean caught;
-		boolean breath;
+		/** Seconds souffles déjà pris dans cet essai. */
+		int breath;
 		@Nullable Vec3 inside;
 		/** Combien de fois il est tombé, et combien d'alliés il a relevés. */
 		int falls;
@@ -356,7 +360,7 @@ public final class Raid {
 
 	private float crew() {
 		int n = players().size();
-		return n >= 1 && n <= SMALL_CREW.length ? SMALL_CREW[n - 1] : 1;
+		return n >= 1 && n <= SMALL_CREW.length ? SMALL_CREW[n - 1] : FULL_CREW;
 	}
 
 	/** Une créature vient de tomber. */
@@ -467,12 +471,12 @@ public final class Raid {
 		if (m.down || endAt > 0) {
 			return;
 		}
-		if (!m.breath && players().size() == 1) { // seul, personne ne peut le relever : un second souffle par essai
-			m.breath = true;
+		if (m.breath < BREATHS && players().size() == 1) { // seul, personne ne peut le relever
+			m.breath++;
 			m.shieldUntil = ticks + 60;
 			p.setHealth(p.getMaxHealth() * REVIVE_HEALTH);
 			p.clearFire();
-			p.sendSystemMessage(Component.translatable("message.arcanum.raid.breath").withStyle(ChatFormatting.GOLD));
+			p.sendSystemMessage(Component.translatable("message.arcanum.raid.breath", BREATHS - m.breath).withStyle(ChatFormatting.GOLD));
 			level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.7F, 1.2F);
 			return;
 		}
@@ -525,7 +529,7 @@ public final class Raid {
 				p.getFoodData().setFoodLevel(Math.max(18, p.getFoodData().getFoodLevel()));
 				Mana.refund(p, 1000);
 				Combat.reset(p);
-				m.breath = false;
+				m.breath = 0;
 			}
 		}
 	}
@@ -610,7 +614,7 @@ public final class Raid {
 			ServerPlayer p = player(m);
 			if (p != null) {
 				stand(p, m);
-				m.breath = false;
+				m.breath = 0;
 				p.setHealth(p.getMaxHealth());
 				place(p, m);
 			}

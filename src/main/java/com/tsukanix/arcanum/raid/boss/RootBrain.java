@@ -33,9 +33,11 @@ public final class RootBrain extends RaidBrain {
 
 	private static final float SECOND = 0.66F;
 	private static final float THIRD = 0.33F;
-	private static final int OPEN_TICKS = 260;
+	private static final int OPEN_TICKS = 400;
 	/** Soin par seconde et par racine vivante. */
-	private static final float ROOT_HEAL = 0.004F;
+	private static final float ROOT_HEAL = 0.0015F;
+	/** Un tronc refermé ne regagne pas plus que cela : chaque cœur ouvert fait avancer le combat. */
+	private static final float REGROWN = 0.05F;
 	private static final double FLOWER_RADIUS = 3.5;
 
 	private final Vec3 home;
@@ -44,6 +46,7 @@ public final class RootBrain extends RaidBrain {
 	private final Vec3[] flowers = new Vec3[3];
 	private int phase;
 	private int closeAt;
+	private float most = 1;
 	private int attacks;
 	private float yaw;
 	private Vec3 spot = Vec3.ZERO;
@@ -62,7 +65,7 @@ public final class RootBrain extends RaidBrain {
 
 	@Override
 	public float taken(Vec3 from) {
-		return body.form() == CLOSED ? 0.12F : body.form() == OPEN ? 1.2F : 1;
+		return body.form() == CLOSED ? 0.12F : body.form() == OPEN ? 2 : 1;
 	}
 
 	/** Une racine : elle fouette ceux qui l'approchent. */
@@ -149,7 +152,7 @@ public final class RootBrain extends RaidBrain {
 			int k = (first + i * roots.length / n) % roots.length;
 			if (gone(roots[k])) {
 				Vec3 at = places.get(k);
-				roots[k] = raid.spawn("root", at, 180, true, 2, Root::new);
+				roots[k] = raid.spawn("root", at, 90, true, 2, Root::new);
 				if (roots[k] != null) {
 					roots[k].setGlowingTag(true);
 				}
@@ -195,7 +198,7 @@ public final class RootBrain extends RaidBrain {
 				return;
 			}
 			if (age % 20 == 0) {
-				heal(alive * ROOT_HEAL, phase == 0 ? 1 : SECOND);
+				heal(alive * ROOT_HEAL, most);
 			}
 			if (age % 4 == 0) { // la sève court des racines vivantes vers le cœur
 				for (RaidCreature r : roots) {
@@ -212,6 +215,7 @@ public final class RootBrain extends RaidBrain {
 
 	private void close() {
 		body.form(CLOSED);
+		most = Math.min(phase == 0 ? 1 : SECOND, body.left() + REGROWN);
 		grow(phase == 0 ? roots.length : Math.max(2, roots.length / 2));
 		raid.tell(Component.translatable("raid.arcanum.root.closed").withStyle(ChatFormatting.YELLOW));
 	}
@@ -389,7 +393,7 @@ public final class RootBrain extends RaidBrain {
 			sound(SoundEvents.WARDEN_HEARTBEAT, 2, 0.8F + t * 0.006F);
 			ParticleShapes.circle(level, ArcanumParticles.of(ArcanumParticles.GLOW, 0xB8FF8A, 2.2F), home.add(0, 0.3, 0), new Vec3(0, 1, 0), 9 - t * 0.09, 40, t * 0.05);
 		} else if (t == 80) {
-			heal(0.06F, phase == 0 ? 1 : phase == 1 ? SECOND : THIRD);
+			heal(0.06F, phase == 2 ? THIRD : most);
 		}
 	}
 }

@@ -30,7 +30,7 @@ public final class GeneralBrain extends RaidBrain {
 	private static final int MEMORY = 0xBFE8FF;
 	private static final float[] FLOORS = { 0.78F, 0.52F, 0.12F, 0.1F };
 	private static final int MEMORIES = 4;
-	private static final int WEAK = 20 * 5;
+	private static final int WEAK = 20 * 8;
 	/** Le temps passé près de lui, sans le frapper, pour finir. */
 	private static final int CALM = 20 * 8;
 	private static final double NEAR = 7;
@@ -89,9 +89,9 @@ public final class GeneralBrain extends RaidBrain {
 	public float taken(Vec3 from) {
 		hitAt = age;
 		return switch (phase) {
-			case 0 -> bearers() > 0 ? 0.08F : 1;
+			case 0 -> bearers() > 0 ? 0.08F : 1.3F;
 			case 1 -> 1;
-			case 2 -> age < weakUntil ? 1.3F : 0.15F;
+			case 2 -> memories >= MEMORIES || age < weakUntil ? 1.3F : 0.15F; // les quatre souvenirs rendus, il ne se protège plus
 			default -> 0;
 		};
 	}
@@ -143,7 +143,7 @@ public final class GeneralBrain extends RaidBrain {
 		}
 		if (bearers() == 0) {
 			if (callAt == 0) {
-				callAt = age + (bearers.isEmpty() ? 30 : 20 * 12); // douze secondes sans protection
+				callAt = age + (bearers.isEmpty() ? 30 : 20 * 25); // vingt-cinq secondes sans protection
 				if (!bearers.isEmpty()) {
 					GeneralRaid.order(raid, "bare");
 				}

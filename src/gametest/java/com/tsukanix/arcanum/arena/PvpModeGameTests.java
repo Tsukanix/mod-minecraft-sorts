@@ -17,6 +17,9 @@ public final class PvpModeGameTests {
 	private static final int FIGHT = ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5;
 
 	private static List<ServerPlayer> start(GameTestHelper helper, int players, PvpOptions options) {
+		// Une partie prend tous les joueurs connectés : un faux joueur oublié par un autre essai compterait comme un camp de plus.
+		var list = helper.getLevel().getServer().getPlayerList();
+		List.copyOf(list.getPlayers()).forEach(list::remove);
 		List<ServerPlayer> all = IntStream.range(0, players).mapToObj(i -> ArenaGameTests.player(helper)).toList();
 		helper.assertTrue(Colosseum.start(helper.getLevel().getServer(), options), "La partie doit se préparer");
 		return all;
@@ -51,7 +54,7 @@ public final class PvpModeGameTests {
 			})
 			.thenExecuteAfter(ArenaRules.RESPAWN_TICKS + 10, () -> helper.assertTrue(b.gameMode.getGameModeForPlayer() == GameType.SPECTATOR, "Plus de vies : il regarde"))
 			.thenExecuteAfter(ArenaRules.VICTORY_TICKS, () -> {
-				helper.assertFalse(Colosseum.active(), "Le dernier camp a gagné");
+				helper.assertFalse(Colosseum.active(), "Le dernier camp a gagné ; joueurs connectés : " + server.getPlayerList().getPlayerCount());
 				helper.assertTrue(b.gameMode.getGameModeForPlayer() != GameType.SPECTATOR, "Rendu à son mode de jeu");
 				end(server, all);
 			})

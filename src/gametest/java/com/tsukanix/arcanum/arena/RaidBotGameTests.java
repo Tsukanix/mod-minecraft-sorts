@@ -51,7 +51,7 @@ public class RaidBotGameTests {
 	/** Sorts simples à viser, du début puis du milieu de l'aventure, avec le temps d'appui. */
 	private static final List<Map.Entry<String, Integer>> EARLY = List.of(Map.entry("ember", 32), Map.entry("wind_crescent", 26), Map.entry("steel_fan", 1), Map.entry("scarlet_shot", 1));
 	private static final List<Map.Entry<String, Integer>> LATE = List.of(Map.entry("rune_mill", 84), Map.entry("ember", 32), Map.entry("thunder_lance", 42), Map.entry("wind_crescent", 26),
-		Map.entry("frost_mines", 42), Map.entry("steel_fan", 1), Map.entry("silence_chains", 30), Map.entry("scarlet_shot", 1));
+		Map.entry("steel_fan", 1), Map.entry("scarlet_shot", 1));
 
 	private record Zone(DangerPayload d, int from, int until) {
 		boolean holds(Vec3 p) {
@@ -78,7 +78,9 @@ public class RaidBotGameTests {
 		float last;
 		int casts;
 		int far;
+		RaidCreature aim;
 		final Map<String, Float> by = new java.util.TreeMap<>();
+		final Map<String, Float> dealt = new java.util.TreeMap<>();
 
 		Bot(ServerPlayer p, int turn) {
 			this.p = p;
@@ -103,6 +105,11 @@ public class RaidBotGameTests {
 		int[] at = { 0, 0 }; // raid, ticks de combat
 		int[] tries = { 0 };
 		Danger.watcher = (p, d) -> bots.stream().filter(b -> b.p == p && d.hostile() && p.getRandom().nextDouble() > MISSED).forEach(b -> b.zones.add(new Zone(d, at[1], at[1] + d.ticks())));
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, taken, blocked) -> {
+			if (e instanceof RaidCreature c) {
+				bots.stream().filter(b -> b.p == source.getEntity()).forEach(b -> b.dealt.merge(c.model(), RaidCreature.real(c, taken), Float::sum));
+			}
+		});
 		helper.onEachTick(() -> {
 			if (at[0] >= todo.size()) {
 				return;
@@ -126,18 +133,22 @@ public class RaidBotGameTests {
 					}
 				}
 				at[1]++;
+				if (at[1] % 600 == 0) {
+					Arcanum.LOGGER.info("[bot]     {} s, mana {}, essais {} : {}", at[1] / 20, Mana.get(bots.getFirst().p).current(), raid.triesLeft(), raid.creatures().stream().filter(RaidCreature::boss)
+						.map(c -> c.model() + (c.brain() == null ? "" : " [" + c.brain().phase() + " " + c.brain().current() + " à " + Math.round(c.distanceTo(bots.getFirst().p)) + " vu " + c.tickCount + " en " + c.blockPosition().toShortString() + "] ") + Math.round(c.left() * c.whole()) + "/" + Math.round(c.whole())).toList());
+				}
 				for (Bot b : bots) {
 					act(b, raid, at[1], rank);
 				}
 			}
 			if (raid.result() != null || at[1] > LIMIT) {
-				RaidCreature boss = raid.creatures().stream().filter(RaidCreature::boss).max(Comparator.comparingDouble(c -> c.left())).orElse(null);
+				RaidCreature boss = raid.creatures().stream().filter(RaidCreature::boss).max(Comparator.comparingDouble(c -> c.whole())).orElse(null);
 				double taken = bots.stream().mapToDouble(b -> b.taken).sum() / n;
 				Arcanum.LOGGER.info(String.format(Locale.ROOT, "[bot] %s à %d : %s en %d s, %d essais perdus, %.0f dégâts reçus chacun par minute, %d sorts, reste %s, à %.0f blocs", id, n,
 					raid.result() == null ? "PAS FINI" : raid.result(), at[1] / 20, tries[0] - raid.triesLeft(), taken * 1200 / Math.max(1, at[1]), bots.stream().mapToInt(b -> b.casts).sum(),
 					boss == null ? "-" : boss.model() + " " + Math.round(boss.left() * 100) + " %",
 					boss == null ? 0 : boss.distanceTo(bots.getFirst().p)));
-				Arcanum.LOGGER.info("[bot]   coups : {}", bots.getFirst().by);
+				Arcanum.LOGGER.info("[bot]   coups : {} ; donnés : {}", bots.getFirst().by, bots.getFirst().dealt);
 				bots.forEach(b -> SpellCaster.interrupt(b.p));
 				Raids.stop(server);
 				at[0]++;
@@ -166,6 +177,7 @@ public class RaidBotGameTests {
 		b.taken = 0;
 		b.casts = 0;
 		b.by.clear();
+		b.dealt.clear();
 		b.last = p.getHealth();
 	}
 
@@ -192,8 +204,30 @@ public class RaidBotGameTests {
 		if (now % 80 == 0) {
 			p.heal(1); // le repos et la nourriture
 		}
-		RaidCreature target = raid.creatures().stream().filter(c -> !c.isDeadOrDying() && !c.untouchable())
-			.min(Comparator.comparingDouble(c -> c.distanceToSqr(p))).orElse(raid.creatures().stream().filter(c -> !c.isDeadOrDying()).findFirst().orElse(null));
+		// Le Général : marcher sur une lueur lui rend un souvenir ; à la fin, rester près de lui sans le frapper.
+		for (RaidCreature c : raid.creatures()) {
+			if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.GeneralBrain g && !c.isDeadOrDying() && (g.phase() == 3 || g.phase() == 2 && !g.glows().isEmpty() && b.turn == 0)) {
+				Vec3 to = g.phase() == 3 ? c.position().add(3 * Math.cos(b.turn), 0, 3 * Math.sin(b.turn)) : g.glows().getFirst();
+				Vec3 way = to.subtract(p.position()).multiply(1, 0, 1);
+				walk(b, way.length() < 0.6 ? Vec3.ZERO : way.normalize().scale(SPEED));
+				if (++b.far > 160) { // un obstacle : il en aurait fait le tour
+					b.far = 0;
+					p.teleportTo(raid.level(), to.x, to.y, to.z, java.util.Set.of(), 0, 0, true);
+				}
+				return;
+			}
+		}
+		// Comme un joueur : le boss quand il craint les coups, sinon ce qui brille, sinon le plus proche ; et il garde sa cible.
+		List<RaidCreature> open = raid.creatures().stream().filter(c -> !c.isDeadOrDying() && !c.untouchable() && (c.brain() == null || c.brain().taken(p.position()) > 0.44F)).toList();
+		RaidCreature chief = raid.creatures().stream().max(Comparator.comparingDouble(RaidCreature::whole)).orElse(null);
+		if (open.contains(chief)) {
+			b.aim = chief;
+		} else if (!open.contains(b.aim) || b.aim.distanceTo(p) > 45) {
+			b.aim = null;
+		}
+		RaidCreature target = b.aim != null ? b.aim : open.stream()
+			.min(Comparator.comparingDouble(c -> c.distanceTo(p) + (c.hasGlowingTag() ? 0 : 60))).orElse(raid.creatures().stream().filter(c -> !c.isDeadOrDying()).findFirst().orElse(null));
+		b.aim = target;
 		if (target == null) {
 			walk(b, Vec3.ZERO);
 			return;

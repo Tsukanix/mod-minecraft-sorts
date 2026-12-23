@@ -51,6 +51,8 @@ public final class SiegeBrain extends RaidBrain {
 	private float yaw;
 	private Vec3 spot = Vec3.ZERO;
 	private int rubbleAt;
+	/** Roues de rechange : il ne répare pas sans fin. */
+	private int spares = 2;
 
 	SiegeBrain(RaidCreature body, Raid raid) {
 		super(body, raid);
@@ -72,7 +74,7 @@ public final class SiegeBrain extends RaidBrain {
 		}
 		Vec3 facing = Vec3.directionFromRotation(0, body.yBodyRot);
 		Vec3 to = from.subtract(body.position()).multiply(1, 0, 1).normalize();
-		return facing.dot(to) < -0.25 ? 1.3F : 0.35F;
+		return facing.dot(to) < -0.25 ? 1.3F : raid.players().size() == 1 ? 0.65F : 0.35F; // seul, personne n'attire son regard
 	}
 
 	// ------------------------------------------------------------------ à chaque tick
@@ -222,7 +224,7 @@ public final class SiegeBrain extends RaidBrain {
 				return;
 			}
 			int pick = attacks++ % 5;
-			if (pick == 4 && java.util.Arrays.stream(wheels).anyMatch(w -> w == null || w.isDeadOrDying() || w.isRemoved())) {
+			if (pick == 4 && spares > 0 && java.util.Arrays.stream(wheels).anyMatch(w -> w == null || w.isDeadOrDying() || w.isRemoved())) {
 				start(new Move("repair", 84, true, this::repair));
 			} else if (pick % 2 == 0) {
 				start(new Move("boulders", 60, this::boulders));
@@ -349,6 +351,10 @@ public final class SiegeBrain extends RaidBrain {
 			for (int i = 0; i < wheels.length; i++) {
 				if (wheels[i] == null || wheels[i].isDeadOrDying() || wheels[i].isRemoved()) {
 					wheels[i] = wheel();
+					if (wheels[i] != null) {
+						wheels[i].setHealth(wheels[i].getMaxHealth() / 2);
+					}
+					spares--;
 					break;
 				}
 			}
