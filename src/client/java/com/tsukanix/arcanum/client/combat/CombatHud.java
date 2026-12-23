@@ -59,7 +59,7 @@ public final class CombatHud {
 	}
 
 	/**
-	 * Branche l'affichage du combat (équilibre, marques, chiffres) et la réception de {@code CombatHit} et {@code
+	 * Branche l'affichage du combat (repère de coup, combo, réaction, coups reçus, garde) et la réception de {@code CombatHit} et {@code
 	 * CombatState}.
 	 */
 	public static void init() {

@@ -34,7 +34,7 @@ flowchart LR
     c -->|"non"| z(["Ignoré"])
     c -->|"oui"| d["ScreenFxClient garde la force et la durée"]
     d --> e["CameraMixin : secousse"]
-    d --> f["Affichage : éclat, vignette, voile"]
+    d --> f["Affichage : éclat, bords assombris, lignes de vitesse, voile"]
 ```
 
 ## Une particule d'Arcanum
@@ -68,7 +68,7 @@ Les invocations suivent le même chemin avec `tools/invocations/modeles.py`, [`S
 
 ## L'arrêt sur image des coups
 
-[`HitStop`](../../src/client/java/com/tsukanix/arcanum/client/combat/HitStop.java) fige la cible de 45 à 140 ms **à l'écran seulement**. Le serveur continue : la position réelle ne change pas.
+[`HitStop`](../../src/client/java/com/tsukanix/arcanum/client/combat/HitStop.java) fige la cible de 40 à 140 ms **à l'écran seulement**. Le serveur continue : la position réelle ne change pas.
 
 ## Le nuage du Soleil volé
 

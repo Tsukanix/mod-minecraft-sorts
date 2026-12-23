@@ -76,6 +76,7 @@ stateDiagram-v2
 | [`PointStage`](../../src/main/java/com/tsukanix/arcanum/raid/PointStage.java), [`PointsStage`](../../src/main/java/com/tsukanix/arcanum/raid/PointsStage.java) | tenir un endroit, ou en remettre plusieurs en marche |
 | [`SequenceStage`](../../src/main/java/com/tsukanix/arcanum/raid/SequenceStage.java) | repasser par des lieux dans l'ordre où ils se sont allumés |
 | [`BossStage`](../../src/main/java/com/tsukanix/arcanum/raid/BossStage.java) | vaincre le gardien |
+| Étapes propres à un raid | [`ChoiceStage`](../../src/main/java/com/tsukanix/arcanum/raid/boss/ChoiceStage.java) (choisir le maître d'armes), et des classes internes : les treuils de [`SiegeRaid`](../../src/main/java/com/tsukanix/arcanum/raid/boss/SiegeRaid.java), les miroirs de [`WardenRaid`](../../src/main/java/com/tsukanix/arcanum/raid/boss/WardenRaid.java), les énigmes de [`ArchivistRaid`](../../src/main/java/com/tsukanix/arcanum/raid/boss/ArchivistRaid.java), les tombes de [`KingRaid`](../../src/main/java/com/tsukanix/arcanum/raid/boss/KingRaid.java), les bannières de [`GeneralRaid`](../../src/main/java/com/tsukanix/arcanum/raid/boss/GeneralRaid.java) |
 
 Pour une étape nouvelle, héritez de [`RaidStage`](../../src/main/java/com/tsukanix/arcanum/raid/RaidStage.java) : `title`, `start`, `tick` (vrai quand c'est fini), `progress`, `clear`.
 
@@ -111,6 +112,24 @@ sequenceDiagram
 
 Un boss ne perd pas plus de 4 % de sa vie par coup, ni 12 % par lancement : un ultime ne le termine pas d'un coup. Trois coups de force ou de foudre coupent une attaque interruptible.
 
+## Les paliers et les parades
+
+Un boss s'arrête à un palier de vie (`body.floor`) : il ne descend pas plus bas avant d'avoir changé de phase. Pour changer la durée d'un combat, ce sont ces nombres qu'il faut régler.
+
+| Boss | Paliers (vie) | Ce qui ouvre la garde |
+|---|---|---|
+| Le Champion | 70 %, 40 %, 10 % | le faire charger dans un mur : il est sonné 3 s ; couper son appel à la foule |
+| Odon Brack | 3 roues à 8 % de vie chacune, puis 35 % | le dos : ×1,3, contre ×0,35 de face (×0,65 si l'on est seul) ; il répare deux roues au plus |
+| Ildric Vane | 65 %, 30 % | 5 marques d'eau, de givre ou de bassin le refroidissent 10 s ; 6 coups, ou un seul d'acier ou de force, brisent l'armure 12 s |
+| Liriane Aube | 66 %, 33 % | fermée, elle ne prend que 12 % ; racines coupées, son cœur prend ×2 pendant 20 s |
+| Sébille Morn | 66 %, 33 % | couper sa note ; briser les vitraux à la fin |
+| Le Léviathan | 68 %, 36 %, puis 3 chaînes | après un plongeon, il reste essoufflé 5 s : ×1,6 |
+| Hector Lys | 66 %, 33 %, puis 3 chutes dans la fosse | un mort tombé à moins de 7 blocs d'un brasero allumé ne se relève pas |
+| Nadir Sol | 66 %, 33 %, puis 3 regards | chaque œil crevé coûte 0,8 % de vie ; le regard final se renvoie par une parade ou près d'un miroir |
+| Brume Oster | 76 %, 3 sceaux de 12 %, 12 %, puis 2 chaînes | la main reste 6 s au sol ; les deux chaînes cèdent à moins de 8 s d'écart (15 s à deux ou trois, sans limite seul) |
+| Ephraïm Quill | 66 %, 33 % | l'eau efface les flaques d'encre ; chaque ultime relu a sa parade |
+| Le Général | 78 %, 52 %, 12 % | un ultime ou une lueur au sol lui rend un souvenir : il est affaibli 8 s |
+
 ## Les 11 raids
 
 Chaque raid est une classe de `raid/boss/` qui tient sa liste d'étapes (`DEF`) ; le boss a son propre cerveau.
@@ -132,7 +151,7 @@ L'arme du maître d'armes choisi par le groupe vient en premier.
 
 ```mermaid
 flowchart LR
-    a["La porte"] --> b["La cour"] --> c["Saboter 2 trébuchets sur 4"] --> d["Boss dans sa tour : casser 3 roues"] --> e["Frapper le dos fragile"] --> f(["Effondrement"])
+    a["La porte"] --> b["La cour"] --> c["Saboter 2 trébuchets sur 4"] --> d["Boss dans sa tour : casser 3 roues"] --> e["À pied : frapper dans le dos"] --> f(["La tour s'effondre et coupe la cour en deux"])
 ```
 
 ### Forge : Ildric Vane
@@ -144,7 +163,10 @@ flowchart LR
     a["3 soufflets"] --> b["Le chariot de glace"] --> c["L'enclume vivante"] --> d["Boss : armure brûlante"]
     d --> e{"Refroidie ? (eau, givre, bassin)"}
     e -->|"non"| d
-    e -->|"oui"| f["Brisée par l'acier ou la force"] --> g["La lave monte"] --> h(["Il boit la lave : dernier assaut"])
+    e -->|"oui"| f["Brisée par l'acier ou la force : il est à nu"]
+    f -->|"il la refait"| d
+    f -->|"sous 65 %"| g["En plus, la lave monte : quatre îlots sûrs"]
+    g -->|"sous 30 %"| h(["Sans armure, il boit la lave des bassins"])
 ```
 
 ### Forêt : Liriane Aube
@@ -182,7 +204,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    a["6 feux"] --> b["Le tombeau"] --> c["Le fossoyeur"] --> d["Boss : garder les braseros allumés"] --> e(["Le pousser 3 fois vers la fosse"])
+    a["6 feux"] --> b["Choisir une tombe sur trois"] --> c["Le fossoyeur"] --> d["Boss : garder les braseros allumés"] --> e(["Le pousser 3 fois vers la fosse"])
 ```
 
 ### Temple des sables : Nadir Sol
@@ -191,7 +213,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    a["Les dalles"] --> b["3 miroirs"] --> c["La bête des sables"] --> d["Boss : crever ses yeux, se cacher derrière les piliers"] --> e(["Le lui renvoyer 3 fois"])
+    a["Les dalles"] --> b["3 miroirs"] --> c["La bête des sables"] --> d["Boss : crever ses yeux, se cacher derrière les piliers"] --> e(["Un seul œil : lui renvoyer son regard 3 fois"])
 ```
 
 ### Pont des titans : Brume Oster
@@ -200,7 +222,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    a["La traversée"] --> b["2 treuils"] --> c["Le geôlier"] --> d["Boss : clouer ses mains"] --> e["3 sceaux"] --> f["Le pont penche"] --> g(["2 chaînes à casser presque ensemble"])
+    a["La traversée"] --> b["2 treuils"] --> c["Le geôlier"] --> d["Boss : clouer une main au sol"] --> e["3 sceaux"] --> f["Le pont penche"] --> g(["2 chaînes à casser presque ensemble"])
 ```
 
 ### Bibliothèque : Ephraïm Quill
@@ -209,7 +231,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    a["4 livres"] --> b["Les énigmes"] --> c["L'index"] --> d["Boss : recopie votre dernier sort 6 s plus tard"] --> e["Il emprunte vos sorts : rapporter un livre les libère"] --> f(["Il relit les ultimes"])
+    a["4 livres"] --> b["Les énigmes"] --> c["L'index"] --> d["Boss : recopie votre dernier sort 6 s plus tard"] --> e["Il emprunte vos sorts : rejoindre un pupitre les libère"] --> f(["Il relit les ultimes"])
 ```
 
 ### Champ de bataille : le Général des cendres

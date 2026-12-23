@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.client.summon;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.util.Objects;
 
 import com.tsukanix.arcanum.summon.Summon;
@@ -65,8 +66,8 @@ public class SummonRenderer extends LivingEntityRenderer<Summon, SummonRenderSta
 			protected void setupRotations(SummonRenderState s, PoseStack pose, float bodyRot, float scale) {
 				super.setupRotations(s, pose, bodyRot, scale);
 				pose.translate(0, Summon.WHALE_HEART, 0);
-				pose.rotateDegrees(com.mojang.math.Axis.XP, -s.pitch);
-				pose.rotateDegrees(com.mojang.math.Axis.ZP, s.roll * 16);
+				pose.rotateDegrees(Axis.XP, -s.pitch);
+				pose.rotateDegrees(Axis.ZP, s.roll * 16);
 				pose.translate(0, -Summon.WHALE_HEART, 0);
 			}
 
