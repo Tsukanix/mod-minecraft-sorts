@@ -12,6 +12,12 @@
 
 **Usage (règle de Tsukanix du 2026-12-22, remplace les 90 % de la section 7)** : continuer jusqu'à 99 % de la limite de 5 h, par étapes courtes poussées dès qu'elles sont vertes, puis pause jusqu'à la remise à zéro. Arrêt à 95 % de la limite de la semaine : inchangé. Jamais d'usage payant.
 
+**Suite du travail (Tsukanix, relayé le 2026-12-22)** :
+- plus de 2 agents à la fois permis (« Tu peux travailler plus vite avec plus d'agent en même temps ») : jamais deux sur les mêmes fichiers, un worktree par agent qui code, une seule personne fusionne et pousse ;
+- continuer après la liste : améliorer le plus faible, puis des cycles d'optimisation (mesurer, corriger le plus lourd, remesurer pareil, suite verte, envoi, une ligne au journal avec avant et après). Seuls les gains mesurés restent, sans changer les effets, les dégâts ni la beauté des sorts ;
+- mesures de performance : sans autre suite de tests à côté ;
+- installer chaque nouvelle version utile quand Minecraft est fermé.
+
 ## Étape 0 : préparation
 
 - [x] Branche `equipe-t/grand-chantier`, demande copiée dans `docs/`

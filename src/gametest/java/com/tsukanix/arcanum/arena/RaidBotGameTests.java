@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Un faux joueur, seul ou à plusieurs, affronte chaque boss pour de vrai : mana comptée, il vise, réagit aux zones rouges avec un temps
  * de retard, esquive. Il ne connaît pas les énigmes des boss. Long : seulement avec {@code ARCANUM_BOT=<raids séparés par des virgules, ou tout>}
- * et {@code ARCANUM_BOT_N=<joueurs>} ; résultats dans le journal ([bot]).
+ * et {@code ARCANUM_BOT_N=<joueurs>}, {@code ARCANUM_BOT_LEVEL=<normal, heroic, mythic>} ; résultats dans le journal ([bot]).
  */
 public class RaidBotGameTests {
 	private static final int LIMIT = 20 * 60 * 40;
@@ -102,6 +102,8 @@ public class RaidBotGameTests {
 		}
 		String many = System.getenv("ARCANUM_BOT_N");
 		int n = many == null ? 1 : Integer.parseInt(many);
+		String hard = System.getenv("ARCANUM_BOT_LEVEL");
+		RaidOptions.Difficulty level = hard == null ? RaidOptions.Difficulty.NORMAL : RaidOptions.Difficulty.valueOf(hard.toUpperCase(Locale.ROOT));
 		MinecraftServer server = helper.getLevel().getServer();
 		Raids.stop(server);
 		List<String> order = List.copyOf(Raids.ids());
@@ -124,7 +126,7 @@ public class RaidBotGameTests {
 			Raid raid = Raids.of(bots.getFirst().p);
 			if (raid == null) {
 				if (!Raids.busy()) {
-					String error = Raids.start(server, new RaidOptions(id, RaidOptions.Variant.BOSS, RaidOptions.Difficulty.NORMAL), bots.stream().map(b -> b.p).toList());
+					String error = Raids.start(server, new RaidOptions(id, RaidOptions.Variant.BOSS, level), bots.stream().map(b -> b.p).toList());
 					helper.assertTrue(error == null, id + " : " + error);
 					at[1] = 0;
 				}
