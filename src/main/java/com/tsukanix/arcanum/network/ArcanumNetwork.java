@@ -37,6 +37,7 @@ public final class ArcanumNetwork {
 
 	public static void init() {
 		VersionPayload.init();
+		ParticlesPayload.init();
 		PayloadTypeRegistry.serverboundPlay().register(CastInputPayload.TYPE, CastInputPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SelectSpellPayload.TYPE, SelectSpellPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);

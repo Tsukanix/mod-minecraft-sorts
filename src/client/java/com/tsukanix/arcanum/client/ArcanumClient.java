@@ -2,13 +2,17 @@ package com.tsukanix.arcanum.client;
 
 import com.tsukanix.arcanum.client.hud.ManaHud;
 import com.tsukanix.arcanum.client.input.StaffInput;
+import com.tsukanix.arcanum.network.ParticlesPayload;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class ArcanumClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		StaffInput.init();
+		// Les particules d'un tick arrivent ensemble : chacune suit ensuite le chemin habituel du jeu.
+		ClientPlayNetworking.registerGlobalReceiver(ParticlesPayload.TYPE, (payload, context) -> payload.particles().forEach(context.player().connection::handleParticleEvent));
 		com.tsukanix.arcanum.client.input.ArchmageInput.init(); // vague 13
 		com.tsukanix.arcanum.client.screen.BlankStaffScreen.register(); // vague 13
 		ManaHud.init();
