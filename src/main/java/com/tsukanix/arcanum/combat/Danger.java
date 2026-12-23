@@ -1,5 +1,7 @@
 package com.tsukanix.arcanum.combat;
 
+import java.util.function.BiConsumer;
+
 import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -17,7 +19,7 @@ public final class Danger {
 	private static final double SEEN = 96;
 
 	/** Pour les essais : un faux joueur n'a pas d'écran où lire les zones. */
-	public static java.util.function.@Nullable BiConsumer<ServerPlayer, DangerPayload> watcher;
+	public static @Nullable BiConsumer<ServerPlayer, DangerPayload> watcher;
 
 	private Danger() {
 	}

@@ -32,11 +32,28 @@ flowchart TD
 flowchart LR
     a["RaidSite : structure générée"] --> b["RaidSeal : le bloc du sceau"]
     b -->|"clic sur un côté"| c["Difficulté"]
-    b -->|"clic sur le dessus"| d["Ouvert 5 s : les joueurs proches entrent"]
-    d --> e(["Raids.start"])
+    b -->|"clic sur le dessus"| d["5 s d'attente ; un second clic annule"]
+    d -->|"joueurs à moins de 10 blocs"| e(["Raids.start"])
 ```
 
-La forme de chaque lieu est dans [`RaidSites`](../../src/main/java/com/tsukanix/arcanum/world/RaidSites.java) ; ses fichiers de données sont écrits par `tools/raid/lieux.py`.
+Le sceau du Champ de bataille ne s'ouvre qu'à un joueur qui a déjà gagné les dix autres raids. La forme de chaque lieu est dans [`RaidSites`](../../src/main/java/com/tsukanix/arcanum/world/RaidSites.java) ; ses fichiers de données sont écrits par `tools/raid/lieux.py`.
+
+## Les sanctuaires
+
+[`Sanctuary`](../../src/main/java/com/tsukanix/arcanum/world/Sanctuary.java) pose un petit autel dans environ un tronçon neuf sur 450, seulement sur un sol ferme et sec. Son coffre contient un livre et 1 à 4 bâtons.
+
+```mermaid
+flowchart TD
+    a(["Tronçon généré"]) --> b{"Tirage : 1 sur 450 ?"}
+    b -->|"non"| no(["Rien"])
+    b -->|"oui"| c{"Sol plein, sec, pas trop haut ?"}
+    c -->|"non"| no
+    c -->|"oui"| d["Noté dans une file : on ne touche pas au monde pendant la génération"]
+    d --> e["Tick suivant : autel et coffre"]
+    e --> f{"Mode aventure ?"}
+    f -->|"oui"| g["Tiers 1 à 3, le tier 3 très rare"]
+    f -->|"non"| h["Tiers 1 à 4 : poids 50, 30, 15, 5"]
+```
 
 ## Les armures
 

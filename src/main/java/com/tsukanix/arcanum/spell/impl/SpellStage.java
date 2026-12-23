@@ -15,8 +15,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Mise en scène commune aux sorts de l'équipe J (#37) : ondes de choc, débris d'impact, particules visibles de loin.
- * Tout est visuel : aucun bloc n'est modifié ici (les vrais changements passent par {@code ctx.edits()}).
- * Plafond de #29 respecté : chaque appel envoie au plus ~200 particules.
+ * Aucun bloc n'est modifié ici (les vrais changements passent par {@code ctx.edits()}). Un seul effet n'est pas visuel :
+ * {@link #shockwave} abîme les murs levés à portée ({@link Ramparts#blast}).
+ * Plafond de #29 : au plus 200 particules par envoi, et 320 pour une onde de choc entière.
  */
 final class SpellStage {
 	private SpellStage() {

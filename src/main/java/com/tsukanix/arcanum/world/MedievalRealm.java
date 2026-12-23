@@ -32,7 +32,7 @@ import net.minecraft.world.level.storage.LevelData;
  *
  * <p>À la création d'un monde : Plus d'options… → Packs de données → passer « Royaume médiéval » à droite.
  * Le pack (resourcepacks/medieval_realm, généré par tools/medieval/generer_cite.py) rend les montagnes
- * bien plus hautes et pose <b>une seule métropole</b> (une quarantaine de quartiers fortifiés, ~830 blocs de rayon),
+ * bien plus hautes et pose <b>une seule métropole</b> (environ 340 petits quartiers, ~830 blocs de rayon),
  * centrée sur l'origine du monde ; le point d'apparition est placé en son centre à la création du monde
  * (vague 15). Un monde créé sans le pack ne change pas.
  */
