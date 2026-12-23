@@ -173,15 +173,15 @@ La recette est dans `src/main/resources/data/arcanum/recipe/`. Pour un tier 2 ou
 Les mêmes clés dans `lang/fr_ca.json`, `lang/fr_fr.json` et `lang/en_us.json` :
 
 ```json
-"spell.arcanum.star_burst": "Éclat d'étoile",
+"spell.arcanum.star_burst": "Star Burst",
 "spell.arcanum.star_burst.desc": "Une petite explosion de lumière à l'endroit visé.",
 "spell.arcanum.star_burst.damage": "12,5 autour du point visé",
 "spell.arcanum.star_burst.defense": "aucune",
 "spell.arcanum.star_burst.duration": "instantané",
-"item.arcanum.star_burst_staff": "Bâton d'Éclat d'étoile"
+"item.arcanum.star_burst_staff": "Bâton : Star Burst"
 ```
 
-Les dégâts affichés sont ceux **après** `damageMultiplier` : 5 × 2,5 = 12,5. Le test `LangGameTests` surveille les trois langues.
+Les dégâts affichés sont ceux **après** `damageMultiplier` : 5 × 2,5 = 12,5. Les noms de sorts et les titres de musiques ne se traduisent pas : le même texte dans les trois fichiers. Le test `LangGameTests` surveille les deux règles.
 
 ### 6. Le test
 
