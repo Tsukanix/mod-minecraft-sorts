@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
@@ -26,6 +27,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+
+import org.joml.Matrix4f;
 
 /**
  * Sceaux stellaires (docs/DESIGN-SORTS.md §7.3, n° 16) — CHARGE. Inspiré de « Constellation ».
@@ -70,7 +73,13 @@ public class StarSigilsSpell extends Spell {
 		return STATS;
 	}
 
+	/** Étoiles filantes affichées à la fois ; les autres gardent leur traînée de particules. */
+	private static final int SHOWN = 36;
+	private static final int GOLD = 0xFFD070;
+
 	private static final class Star {
+		FxModel bolt;
+		double flown;
 		Vec3 pos;
 		Vec3 vel;
 		int sigil;
@@ -81,7 +90,12 @@ public class StarSigilsSpell extends Spell {
 
 	private static final class State {
 		final List<MagicCircle> sigils = new ArrayList<>();
+		/** Un disque de nuit à étoile d'or dans chaque cercle : le ciel et le sol le laissent lire. */
+		final List<FxModel> seals = new ArrayList<>();
+		/** Le départ des étoiles de chaque cercle : les sceaux affichés, eux, sont un peu en avant. */
+		final Vec3[] origin = new Vec3[MAX_SIGILS];
 		final List<Star> stars = new ArrayList<>();
+		int shown;
 		LivingEntity target;
 	}
 
@@ -95,8 +109,37 @@ public class StarSigilsSpell extends Spell {
 		return caster.getEyePosition().add(look.scale(-0.4)).add(right.scale(Math.cos(a) * 1.9)).add(up.scale(Math.sin(a) * 1.5 - 0.2));
 	}
 
+	/** Où l'on voit le i-ème sceau : la même couronne, plus large et devant le lanceur, au bord de son écran. */
+	private static Vec3 shownAt(ServerPlayer caster, int i) {
+		Vec3 eye = caster.getEyePosition();
+		Vec3 look = caster.getLookAngle().normalize();
+		Vec3 out = sigilPos(caster, i).subtract(eye).add(look.scale(0.4));
+		return eye.add(look.scale(2)).add(out.scale(1.65));
+	}
+
+	private static Matrix4f seal(Vec3 look, float turn, float size) {
+		return new Matrix4f().rotate(ThunderDragonSpell.facing(look)).rotateZ(turn).scale(size);
+	}
+
+	/** L'étoile filante, la tête à l'origine ; sa traînée ne dépasse pas le chemin parcouru. */
+	private static Matrix4f bolt(Vec3 dir, double flown) {
+		float length = (float) Math.clamp(flown / 3, 0.1, 3.2); // le modèle fait trois blocs
+		float wide = (float) Math.clamp(0.9 + flown * 0.24, 0.9, 3.6); // fine au départ, près du lanceur ; large au loin
+		return new Matrix4f().rotate(ThunderDragonSpell.facing(dir)).translate(0, 0, -1.5F * length).scale(wide, wide, length);
+	}
+
+	private static void finish(State s, Star star, Vec3 at) {
+		star.done = true;
+		if (star.bolt != null) {
+			star.bolt.moveTo(at).fade(3);
+			star.bolt = null;
+			s.shown--;
+		}
+	}
+
 	@Override
 	public void onPress(SpellContext ctx) {
+		ctx.fx().allowUpTo(96); // cinq sceaux et leurs cercles, et les étoiles en vol
 		ctx.setState(new State());
 	}
 
@@ -121,7 +164,12 @@ public class StarSigilsSpell extends Spell {
 		// Les cercles suivent le lanceur ; une étoile scintille au centre de chacun.
 		for (int i = 0; i < s.sigils.size(); i++) {
 			MagicCircle c = s.sigils.get(i);
-			Vec3 at = sigilPos(caster, i);
+			Vec3 at = shownAt(caster, i);
+			s.origin[i] = sigilPos(caster, i);
+			FxModel seal = s.seals.get(i);
+			if (seal != null) {
+				seal.moveTo(at).pose(seal(caster.getLookAngle(), ctx.heldTicks() * 0.03F, 0.8F));
+			}
 			if (c != null && !c.isRemoved()) {
 				c.moveTo(at).setCharge(Math.min(1F, (ctx.heldTicks() - i * TICKS_PER_SIGIL) / (float) TICKS_PER_SIGIL));
 			}
@@ -131,7 +179,7 @@ public class StarSigilsSpell extends Spell {
 		}
 		// Prochain cercle : poussière d'étoiles qui converge vers sa place.
 		if (wanted < MAX_SIGILS) {
-			Vec3 next = sigilPos(caster, wanted);
+			Vec3 next = shownAt(caster, wanted);
 			var random = level.getRandom();
 			for (int i = 0; i < 2; i++) {
 				Vec3 from = next.add((random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 2);
@@ -149,8 +197,11 @@ public class StarSigilsSpell extends Spell {
 		int wanted = Math.min(MAX_SIGILS, ctx.heldTicks() / TICKS_PER_SIGIL);
 		while (s.sigils.size() < wanted) {
 			int i = s.sigils.size();
-			Vec3 at = sigilPos(caster, i);
-			MagicCircle c = ctx.fx().circle("star_sigils", at, caster.getLookAngle(), 0.7F, ctx.color());
+			Vec3 at = shownAt(caster, i);
+			s.origin[i] = sigilPos(caster, i);
+			FxModel seal = ctx.fx().model("star_seal", at, seal(caster.getLookAngle(), 0, 0.05F), 0xFFFFFF, 8F);
+			s.seals.add(seal == null ? null : seal.everyTick().interpolation(3).pose(seal(caster.getLookAngle(), 0, 0.8F)));
+			MagicCircle c = ctx.fx().circle("star_sigils", at, caster.getLookAngle(), 0.95F, ctx.color());
 			if (c != null) {
 				c.flash().setSpin(6F);
 			}
@@ -233,12 +284,24 @@ public class StarSigilsSpell extends Spell {
 			}
 			if (star.pos == null) {
 				MagicCircle c = star.sigil < s.sigils.size() ? s.sigils.get(star.sigil) : null;
-				star.pos = c == null || c.isRemoved() ? sigilPos(caster, star.sigil) : c.center();
+				star.pos = c == null || c.isRemoved() || s.origin[star.sigil] == null ? sigilPos(caster, star.sigil) : s.origin[star.sigil];
 				Vec3 look = caster.getLookAngle().normalize();
 				// Départ en éventail, puis les étoiles se rabattent sur la cible.
 				star.vel = look.add(star.pos.subtract(caster.getEyePosition()).normalize().scale(0.6)).normalize().scale(SPEED);
 				if (c != null && !c.isRemoved()) {
-					c.moveTo(sigilPos(caster, star.sigil)).flash();
+					c.moveTo(shownAt(caster, star.sigil)).flash();
+					s.origin[star.sigil] = sigilPos(caster, star.sigil);
+				}
+				FxModel seal = star.sigil < s.seals.size() ? s.seals.get(star.sigil) : null;
+				if (seal != null && !seal.isRemoved()) { // il bat à chaque étoile
+					seal.moveTo(shownAt(caster, star.sigil)).pose(seal(caster.getLookAngle(), i * 0.2F, i / s.sigils.size() % 2 == 0 ? 0.92F : 0.74F));
+				}
+				if (s.shown < SHOWN) {
+					star.bolt = ctx.fx().model("star_bolt", star.pos, bolt(star.vel, 0), 0xFFFFFF, 10F);
+					if (star.bolt != null) {
+						star.bolt.everyTick().interpolation(1);
+						s.shown++;
+					}
 				}
 				if (i % 3 == 0) {
 					SpellFx.sound(level, star.pos, "entity.firework_rocket.launch", 0.5F, 1.4F + star.sigil * 0.1F);
@@ -253,6 +316,11 @@ public class StarSigilsSpell extends Spell {
 						c.close(8); // dernière étoile partie : les cercles s'éteignent
 					}
 				}
+				for (FxModel seal : s.seals) {
+					if (seal != null) {
+						seal.close(8);
+					}
+				}
 			}
 			if (s.target != null && s.target.isAlive() && !s.target.isRemoved() && ctx.canAffect(s.target)) {
 				Vec3 want = s.target.getBoundingBox().getCenter().subtract(star.pos).normalize().scale(SPEED);
@@ -265,30 +333,36 @@ public class StarSigilsSpell extends Spell {
 			}
 			Vec3 next = star.pos.add(star.vel);
 			if (!level.isLoaded(BlockPos.containing(next))) {
-				star.done = true;
+				finish(s, star, star.pos);
 				continue;
 			}
 			BlockHitResult blockHit = level.clip(new ClipContext(star.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
 			Vec3 end = blockHit.getType() == HitResult.Type.MISS ? next : blockHit.getLocation();
 			LivingEntity hit = SpellFx.firstEntityOnLine(ctx, star.pos, end, 0.4);
 
-			// 100 étoiles à la fois : traînée plus espacée pour ne pas noyer le client sous les particules.
-			ParticleShapes.line(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 0.7F), star.pos, end, 1.2);
-			level.sendParticles(SpellColors.dust(0xFFFFFF, 1.1F), end.x, end.y, end.z, 1, 0, 0, 0, 0);
+			star.flown += star.pos.distanceTo(end);
+			if (star.bolt != null) {
+				star.bolt.moveTo(end).pose(bolt(star.vel, star.flown));
+			}
+			// Jusqu'à cent étoiles à la fois : une ou deux étincelles chacune, pas plus.
+			if (star.age > 0) {
+				Vec3 mid = star.pos.lerp(end, level.getRandom().nextDouble());
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, star.bolt == null ? GOLD : ctx.color(), star.bolt == null ? 1.4F : 0.8F), true, true, mid.x, mid.y, mid.z, 1, 0.05, 0.05, 0.05, 0);
+			}
 
 			if (hit != null) {
 				ctx.damage(hit, DAMAGE);
 				hit.setInvulnerableTime(0); // toutes les étoiles doivent toucher
 				burst(ctx, hit.getBoundingBox().getCenter(), null);
-				star.done = true;
+				finish(s, star, end);
 			} else if (blockHit.getType() != HitResult.Type.MISS) {
 				burst(ctx, end, blockHit.getBlockPos());
-				star.done = true;
+				finish(s, star, end);
 			} else {
 				star.pos = next;
 				if (++star.age > MAX_FLIGHT_TICKS) {
 					burst(ctx, star.pos, null);
-					star.done = true;
+					finish(s, star, star.pos);
 				}
 			}
 		}
@@ -300,8 +374,9 @@ public class StarSigilsSpell extends Spell {
 	/** Éclat d'étoile ; un bloc fragile touché (verre, feuilles, plante) vole en éclats. */
 	private static void burst(SpellContext ctx, Vec3 at, BlockPos block) {
 		ServerLevel level = ctx.level();
-		ParticleShapes.burst(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1.1F), at, 16, 0.2);
-		level.sendParticles(SoftParticles.FIREWORK, at.x, at.y, at.z, 8, 0.1, 0.1, 0.1, 0.12);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, GOLD, 4F), true, true, at.x, at.y, at.z, 1, 0.2, 0.2, 0.2, 0);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 1.1F), true, true, at.x, at.y, at.z, 10, 0.1, 0.1, 0.1, 0.2);
+		level.sendParticles(SoftParticles.FIREWORK, at.x, at.y, at.z, 6, 0.1, 0.1, 0.1, 0.12);
 		SpellFx.sound(level, at, "entity.firework_rocket.twinkle", 0.8F, 1.3F);
 		if (block != null) {
 			BlockState state = level.getBlockState(block);

@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/star_seal","star_seal":"arcanum:item/fx/star_seal"},"elements":[{"from":[-8,-8,8],"to":[24,24,8],"faces":{"north":{"texture":"#star_seal","tintindex":0,"uv":[0,0,16,16]},"south":{"texture":"#star_seal","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

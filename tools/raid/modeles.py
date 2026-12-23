@@ -1232,7 +1232,17 @@ def jailer():
     b = m.bone("flail", "fore_r", (0, 6, 0), (60, 0, 0))
     for i in range(7):
         m.box(b, (-1, -4 - i * 4, -1 + i % 2), (2, 4, 1 + i % 2), IRON)
-    m.box(b, (-5, -41, -5), (10, 10, 10), rust, 0.2)
+    # Le boulet : fer noir, coins rabattus, une pointe sur chaque face. Même centre et même rayon (5) qu'avant : RaidAnimator le pose au sol.
+    black, spike = Material("#23252b", "metal", 0.2, 0.55), Material("#565b66", "metal", 0.12, 0.45)
+    m.box(b, (-4, -40, -4), (8, 8, 8), black)
+    m.box(b, (-5, -39, -3), (10, 6, 6), black)
+    m.box(b, (-3, -41, -3), (6, 10, 6), black)
+    m.box(b, (-3, -39, -5), (6, 6, 10), black)
+    for x, y, z in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+        for at, wide, long in ((4, 3, 2), (6, 1, 2)):               # une embase, puis la pointe
+            size = tuple(long if v else wide for v in (x, y, z))
+            c = [v * (at + long / 2) for v in (x, y, z)]
+            m.box(b, (c[0] - size[0] / 2, c[1] - 36 - size[1] / 2, c[2] - size[2] / 2), size, spike, 0.2 if wide == 1 else 0)
     m.save()
 
 

@@ -66,6 +66,7 @@ final class SpellLab {
 		java.util.Map.entry("zenith_column", new int[] {12, 21, 24, 60, 120, 176, 196, 214}),
 		java.util.Map.entry("horizon_cut", new int[] {10, 13, 16, 19, 23, 30}),
 		java.util.Map.entry("scarlet_shot", new int[] {1, 2, 3, 5, 10}), java.util.Map.entry("ember", new int[] {2, 4, 6, 10, 22}), java.util.Map.entry("gust", new int[] {1, 3, 6, 10, 22}),
+		java.util.Map.entry("rift", new int[] {3, 6, 10, 16, 24, 34, 48}), java.util.Map.entry("star_sigils", new int[] {2, 6, 20, 45, 72, 80}),
 		java.util.Map.entry("ink_doubles", new int[] {6, 11, 16, 26, 40, 60}),
 		java.util.Map.entry("clear_rain", new int[] {5, 20, 60, 120, 164, 185}),
 		java.util.Map.entry("twin_gates", new int[] {4, 9, 14, 24, 40, 60}),
@@ -846,6 +847,44 @@ final class SpellLab {
 
 	// ------------------------------------------------------------------ les sorts
 
+	/** Une créature de raid seule dans la salle, sans son cerveau : de côté, de près, et pendant ses coups. */
+	static void creature(String model) throws Exception {
+		enter();
+		hour(3000);
+		hud(false);
+		var body = server(s -> {
+			player(s).setGameMode(GameType.SPECTATOR);
+			ServerLevel level = player(s).level();
+			var c = new com.tsukanix.arcanum.raid.RaidCreature(com.tsukanix.arcanum.raid.RaidCreature.TYPE, level);
+			c.shape(model, 1.8);
+			c.setNoAi(true); // sans raid, elle disparaîtrait au premier tick de pensée
+			c.snapTo(X, 64, 33, 0, 0);
+			c.addTag("arcanum_labo");
+			level.addFreshEntity(c);
+			return c;
+		});
+		look(X + 7, 30, 65, X, 32, 65.5);
+		settle();
+		shot("creature_" + model + "_cote");
+		look(X + 3.2, 27.5, 64.2, X, 29.8, 64.4);
+		ticks(10);
+		shot("creature_" + model + "_pres");
+		look(X + 8, 38, 65, X, 32, 66);
+		for (var g : new com.tsukanix.arcanum.raid.RaidPose[] {com.tsukanix.arcanum.raid.RaidPose.SLASH_READY, com.tsukanix.arcanum.raid.RaidPose.SLASH}) {
+			server(s -> {
+				body.gesture(g, 24);
+				return null;
+			});
+			ticks(g == com.tsukanix.arcanum.raid.RaidPose.SLASH ? 4 : 18);
+			shot("creature_" + model + "_" + g.name().toLowerCase(Locale.ROOT));
+		}
+		server(s -> {
+			body.discard();
+			return Training.leave(player(s));
+		});
+		BlastLab.dimension = "minecraft:overworld";
+	}
+
 	/** {@code which} : identifiants séparés par « + », ou tier1 à tier4 ; {@code hours} : jour, nuit ou tout. */
 	static void spells(String which, String hours) throws Exception {
 		List<Spell> spells = new ArrayList<>();
@@ -865,9 +904,9 @@ final class SpellLab {
 				if (!hours.equals("tout") && !hours.equals(hour)) {
 					continue;
 				}
-				String only = java.util.Objects.requireNonNullElse(System.getenv("ARCANUM_LAB_ONLY"), ""); // une seule vue : « pieds »
-				for (String view : new String[] {"lanceur", "cible", "loin", "pieds"}) {
-					if (view.equals("pieds") && !spell.id().getPath().equals("stone_cohort") || !only.isEmpty() && !only.equals(view)) {
+				String only = java.util.Objects.requireNonNullElse(System.getenv("ARCANUM_LAB_ONLY"), ""); // quelques vues : « pieds », « loin+soixante » (à 60 blocs)
+				for (String view : new String[] {"lanceur", "cible", "loin", "pieds", "soixante"}) {
+					if (view.equals("pieds") && !spell.id().getPath().equals("stone_cohort") || view.equals("soixante") && only.isEmpty() || !only.isEmpty() && !List.of(only.split("\\+")).contains(view)) {
 						continue;
 					}
 					try {
@@ -993,6 +1032,8 @@ final class SpellLab {
 			command("execute in " + ROOM + " run tp " + server(s -> player(s).getScoreboardName()) + " " + X + " 64 " + from + " " + aim[0] + " " + aim[1]);
 		} else if (view.equals("cible")) {
 			look(X + 2.2, TARGET_Z - 2.5, 64.2, X, from, id.equals("sky_whale") ? 72 : 65.2);
+		} else if (view.equals("soixante")) {
+			look(X + 48, 46, 96, X, 29, 66);
 		} else {
 			look(X + 27, 26, 75, X, 29, id.equals("sky_whale") ? 76 : 66); // à l'intérieur de la colonnade
 		}
@@ -1020,9 +1061,28 @@ final class SpellLab {
 				});
 				first = 2;
 			}
+			if (id.equals("rift")) { // trois traits : l'horizon, une diagonale vers le ciel, une vers le sol
+				for (float[] a : new float[][] {{142, 4}, {218, -4}, {155, 12}, {205, -40}, {205, 20}, {160, -25}}) {
+					if (own) {
+						command("execute in " + ROOM + " run tp " + server(s -> player(s).getScoreboardName()) + " " + X + " 64 " + from + " " + a[0] + " " + a[1]);
+					} else {
+						server(s -> {
+							mage.setYRot(a[0]);
+							mage.setXRot(a[1]);
+							return null;
+						});
+					}
+					ticks(3);
+					server(s -> {
+						SpellCaster.secondary(own ? player(s) : mage);
+						return null;
+					});
+				}
+				first = 2;
+			}
 			ticks(first);
 			capture(name + "0", particles);
-			ticks(id.equals("sunpiercer") ? hold / 2 : hold - first);
+			ticks(id.equals("sunpiercer") ? hold / 2 : id.equals("rift") ? 2 : hold - first);
 			server(s -> {
 				// le ciel est visé pendant la prise ; la cible, au moment du lancer
 				ServerPlayer p = own ? player(s) : mage;
@@ -1032,7 +1092,7 @@ final class SpellLab {
 				SpellCaster.release(p, false);
 				return null;
 			});
-			if (own && aim[1] < 0) {
+			if (own && (aim[1] < 0 || id.equals("rift"))) {
 				command("execute in " + ROOM + " run tp " + server(s -> player(s).getScoreboardName()) + " " + X + " 64 " + from + " 180 5");
 			}
 		} else {
@@ -1092,6 +1152,15 @@ final class SpellLab {
 			var v = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
 			v.snapTo(X - 1.4, 64, TARGET_Z + 1.5, 0, 0);
 			v.setNoAi(true);
+			v.addTag("arcanum_labo");
+			level.addFreshEntity(v);
+		}
+		if (id.equals("star_sigils")) { // les étoiles ne cherchent que les monstres et les joueurs
+			var v = net.minecraft.world.entity.EntityTypes.HUSK.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+			v.snapTo(X - 2, 64, TARGET_Z - 4, 0, 0);
+			v.setNoAi(true);
+			v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1024);
+			v.setHealth(1024);
 			v.addTag("arcanum_labo");
 			level.addFreshEntity(v);
 		}

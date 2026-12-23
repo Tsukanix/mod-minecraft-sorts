@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
-import com.tsukanix.arcanum.fx.Beam;
+import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
@@ -29,10 +29,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import org.joml.Matrix4f;
 
 /**
  * Faille (docs/DESIGN-SORTS.md §7.3, n° 10) — SEQUENCE. Inspiré de « Cleave ».
@@ -80,8 +81,9 @@ public class RiftSpell extends Spell {
 	static final double SEGMENT_ANGLE = Math.toRadians(12);
 	static final int PREVIEW_SEGMENTS = 6;
 	static final int TRAIL_SEGMENTS = 8;
-	static final float PREVIEW_THICKNESS = 0.12F;
-	static final float TRAIL_THICKNESS = 1.4F;
+	/** Largeur des traits (le modèle, halo compris, fait trois quarts de bloc). */
+	static final float PREVIEW_THICKNESS = 0.8F;
+	static final float TRAIL_THICKNESS = 5F;
 	/** Vitesse de balayage de la lame (radians par tick) ; une coupe dure au moins {@link #MIN_SWEEP_TICKS} ticks. */
 	static final double SWEEP_RAD_PER_TICK = 0.16;
 	static final int MIN_SWEEP_TICKS = 4;
@@ -92,14 +94,9 @@ public class RiftSpell extends Spell {
 	static final int LINGER_TICKS = 30;
 	static final int MAX_SHARDS = 12;
 	static final int MAX_SPARKS_PER_TICK = 24;
-	/** Contour lumineux des traits (rouge vif). */
-	static final int GLOW = 0xFF1A1A;
-	/**
-	 * Lame : morceaux {début, fin, épaisseur} le long du regard. Plus épaisse au loin, pour garder la même largeur
-	 * à l'écran sur 100 blocs. Le premier morceau a en plus une gaine de verre rouge.
-	 */
-	private static final double[][] BLADE = {{0, 20, 0.24}, {20, 60, 0.55}, {60, REACH, 1.1}};
-	private static final double[] SHEATH = {0, 20, 0.6};
+	/** La lame part à deux blocs et demi du torse et s'élargit avec la distance : rien ne bouche la vue du lanceur. */
+	private static final double BLADE_FROM = 2.5;
+	private static final float BLADE_WIDTH = 4.6F;
 
 	public RiftSpell() {
 		super(Arcanum.id("rift"));
@@ -128,8 +125,8 @@ public class RiftSpell extends Spell {
 		final Vec3 side;
 		final Vec3 normal;
 		final double angle;
-		final List<Beam> preview = new ArrayList<>();
-		final List<Beam> trail = new ArrayList<>();
+		final List<FxModel> preview = new ArrayList<>();
+		final List<FxModel> trail = new ArrayList<>();
 		final LongOpenHashSet visited = new LongOpenHashSet();
 		final Set<Integer> hit = new HashSet<>();
 
@@ -155,7 +152,7 @@ public class RiftSpell extends Spell {
 		/** Trait en cours de tracé (clic gauche enfoncé) : direction de départ et origine, sinon null. */
 		Vec3 dragStart;
 		Vec3 dragOrigin;
-		final List<Beam> live = new ArrayList<>();
+		final List<FxModel> live = new ArrayList<>();
 		// Coupe animée
 		boolean sweeping;
 		int cutIndex;
@@ -163,13 +160,14 @@ public class RiftSpell extends Spell {
 		int phaseTicks;
 		int sweepTicks;
 		double cutPhi;
-		final Beam[] blade = new Beam[BLADE.length + 1];
+		FxModel blade;
 		int shards;
 	}
 
 	@Override
 	public void onPress(SpellContext ctx) {
 		ctx.setState(new State());
+		ctx.fx().allowUpTo(64);
 		SpellFx.sound(ctx.level(), ctx.caster().position(), "block.beacon.power_select", 1.0F, 1.8F);
 	}
 
@@ -205,11 +203,21 @@ public class RiftSpell extends Spell {
 		level.sendParticles(particle, true, true, at.x, at.y, at.z, count, spread, spread, spread, speed);
 	}
 
+	/** Un trait de {@code p0} à {@code p1}, une face tournée vers {@code center}. */
+	private static Matrix4f strip(Vec3 p0, Vec3 p1, Vec3 center, float thickness) {
+		Vec3 x = p1.subtract(p0);
+		Vec3 z = center.subtract(p0.lerp(p1, 0.5)).normalize();
+		Vec3 y = z.cross(x).normalize().scale(thickness);
+		x = x.scale(1.01 / 3); // le modèle fait trois blocs
+		z = z.scale(thickness);
+		return new Matrix4f((float) x.x, (float) x.y, (float) x.z, 0, (float) y.x, (float) y.y, (float) y.z, 0, (float) z.x, (float) z.y, (float) z.z, 0, 0, 0, 0, 1);
+	}
+
 	/**
 	 * Arc de cercle en traits pleins (une corde par tranche de 12°), de {@code a} sur {@code angle} radians, dessiné
 	 * jusqu'à {@code upTo}. Crée, déplace ou efface les traits de {@code beams} pour qu'ils suivent.
 	 */
-	private static void syncArc(SpellContext ctx, List<Beam> beams, Vec3 center, Vec3 a, Vec3 side, double angle,
+	private static void syncArc(SpellContext ctx, List<FxModel> beams, Vec3 center, Vec3 a, Vec3 side, double angle,
 			double radius, float thickness, int maxSegments, double upTo) {
 		int n = angle < 1.0E-3 ? 0 : Math.clamp((long) Math.ceil(angle / SEGMENT_ANGLE), 1, maxSegments);
 		int used = 0;
@@ -221,25 +229,30 @@ public class RiftSpell extends Spell {
 			double s1 = Math.min(angle * (i + 1) / n, upTo);
 			Vec3 p0 = center.add(dir(a, side, s0).scale(radius));
 			Vec3 p1 = center.add(dir(a, side, s1).scale(radius));
+			if (p0.distanceToSqr(p1) < 1.0E-6) {
+				break;
+			}
+			Vec3 mid = p0.lerp(p1, 0.5);
+			Matrix4f pose = strip(p0, p1, center, thickness);
 			if (i < beams.size()) {
-				beams.get(i).set(p0, p1);
+				beams.get(i).moveTo(mid).pose(pose);
 			} else {
-				Beam beam = ctx.fx().beam(Blocks.CONCRETE.red().defaultBlockState(), p0, p1, thickness, GLOW);
+				FxModel beam = ctx.fx().model("rift_line", mid, pose, 0xFFFFFF, 10F);
 				if (beam == null) {
 					break;
 				}
-				beams.add(beam);
+				beams.add(beam.everyTick().interpolation(1));
 			}
 			used = i + 1;
 		}
 		while (beams.size() > used) {
-			beams.remove(beams.size() - 1).fadeOut(3);
+			beams.remove(beams.size() - 1).swap("rift_line_fade").fade(3);
 		}
 	}
 
-	private static void clear(List<Beam> beams, int fadeTicks) {
-		for (Beam beam : beams) {
-			beam.fadeOut(fadeTicks);
+	private static void clear(List<FxModel> beams, int fadeTicks) {
+		for (FxModel beam : beams) {
+			beam.swap("rift_line_fade").fade(fadeTicks);
 		}
 		beams.clear();
 	}
@@ -392,7 +405,7 @@ public class RiftSpell extends Spell {
 		SpellFx.sound(level, at, "item.trident.riptide_3", 1.2F, 1.3F);
 		ScreenFx.flash(level, at, 24, 0.35F, ctx.color());
 		ScreenFx.shake(level, at, 24, 0.8F, 6);
-		ParticleShapes.burst(level, SpellColors.dust(ctx.color(), 2.0F), chest(caster), 40, 0.3);
+		ParticleShapes.burst(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 0.6F), chest(caster), 24, 0.3);
 		beginCut(ctx, s);
 	}
 
@@ -423,9 +436,7 @@ public class RiftSpell extends Spell {
 				double len = REACH * Math.min(1.0, s.phaseTicks / (double) EXTEND_TICKS);
 				setBlade(ctx, s, cut.a, len);
 				if (s.phaseTicks == 1) {
-					ParticleShapes.burst(level, SpellColors.dust(ctx.color(), 2.2F), chest(caster), 24, 0.35);
-					level.sendParticles(SoftParticles.SWEEP_ATTACK, chest(caster).x, chest(caster).y, chest(caster).z, 3, 0.4, 0.4,
-						0.4, 0);
+					ParticleShapes.burst(level, ArcanumParticles.of(ArcanumParticles.STAR_SPARK, ctx.color(), 0.6F), chest(caster), 16, 0.35);
 				}
 				if (s.phaseTicks >= EXTEND_TICKS) {
 					s.phase = Phase.SWEEP;
@@ -463,10 +474,8 @@ public class RiftSpell extends Spell {
 					} else {
 						s.phase = Phase.LINGER;
 						s.phaseTicks = 0;
-						for (Beam beam : s.blade) {
-							if (beam != null) {
-								beam.fadeOut(3);
-							}
+						if (s.blade != null) {
+							s.blade.close(1);
 						}
 						SpellFx.sound(level, caster.position(), "block.glass.break", 1.0F, 0.5F);
 					}
@@ -488,27 +497,19 @@ public class RiftSpell extends Spell {
 		}
 	}
 
-	/** Place la lame : du torse du lanceur, le long de {@code d}, sur {@code length} blocs. */
+	/** Place la lame : devant le torse du lanceur, le long de {@code d}, jusqu'à {@code length} blocs. */
 	private static void setBlade(SpellContext ctx, State s, Vec3 d, double length) {
-		Vec3 from = chest(ctx.caster());
-		for (int i = 0; i <= BLADE.length; i++) {
-			double[] part = i < BLADE.length ? BLADE[i] : SHEATH;
-			double a0 = Math.min(part[0], length);
-			double a1 = Math.min(part[1], length);
-			Vec3 p0 = from.add(d.scale(a0));
-			Vec3 p1 = from.add(d.scale(a1));
-			float thickness = a1 - a0 < 0.05 ? 0F : (float) part[2];
-			Beam beam = s.blade[i];
-			if (beam == null || beam.isRemoved()) {
-				if (thickness == 0F) {
-					continue;
-				}
-				boolean sheath = i == BLADE.length;
-				BlockState state = sheath ? Blocks.STAINED_GLASS.red().defaultBlockState() : Blocks.CONCRETE.red().defaultBlockState();
-				s.blade[i] = ctx.fx().beam(state, p0, p1, thickness, sheath ? -1 : GLOW);
-			} else {
-				beam.set(p0, p1).setThickness(thickness);
+		Vec3 from = chest(ctx.caster()).add(d.scale(BLADE_FROM));
+		float long3 = (float) Math.max(0.01, (length - BLADE_FROM) / 3); // le modèle fait trois blocs
+		float wide = BLADE_WIDTH * (float) Math.max(0.05, length / REACH);
+		Matrix4f pose = new Matrix4f().rotate(ThunderDragonSpell.facing(d)).translate(0, 0, 1.5F * long3).scale(wide, wide, long3);
+		if (s.blade == null || s.blade.isRemoved()) {
+			s.blade = ctx.fx().model("rift_blade", from, pose, 0xFFFFFF, 10F);
+			if (s.blade != null) {
+				s.blade.everyTick().interpolation(1);
 			}
+		} else {
+			s.blade.moveTo(from).pose(pose);
 		}
 	}
 
@@ -518,12 +519,10 @@ public class RiftSpell extends Spell {
 		RandomSource random = level.getRandom();
 		Vec3 from = chest(ctx.caster());
 		for (int i = 0; i < 6; i++) {
-			Vec3 p = from.add(d.scale(3 + random.nextDouble() * (REACH - 3)));
+			Vec3 p = from.add(d.scale(8 + random.nextDouble() * (REACH - 8)));
 			far(level, ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.6F), p, 1, 0.2, 0);
 			far(level, SoftParticles.CRIT, p, 3, 0.3, 0.3);
 		}
-		Vec3 near = from.add(d.scale(2.5));
-		level.sendParticles(SoftParticles.SWEEP_ATTACK, near.x, near.y, near.z, 1, 0.2, 0.2, 0.2, 0);
 		far(level, SpellColors.dust(ctx.color(), 3.0F), from.add(d.scale(REACH)), 6, 0.6, 0);
 	}
 

@@ -45,6 +45,9 @@ public class SteelFanSpell extends Spell {
 	private static final double WIDTH = 0.4;
 	/** Les lames quittent la main, puis rejoignent leur vraie trajectoire (celle du regard) sur cette distance. */
 	private static final double BLEND = 5;
+	/** Longueur du trait, et distance gardée libre devant le lanceur, en blocs. */
+	private static final double TRAIL = 6;
+	private static final double CLEAR = 3;
 	private static final int STEEL = 0xE6ECF5;
 	private static final int EDGE = 0x8FB8FF;
 
@@ -64,6 +67,8 @@ public class SteelFanSpell extends Spell {
 
 	private static final class Blade {
 		FxModel model;
+		/** Le trait d'acier derrière la lame : de loin, c'est lui qu'on voit. */
+		FxModel trail;
 		Vec3 dir;
 		double travelled;
 		boolean done;
@@ -168,6 +173,31 @@ public class SteelFanSpell extends Spell {
 		return s.eye.add(b.dir.scale(travelled)).add(s.drop.scale(1 - Math.min(1, travelled / BLEND)));
 	}
 
+	/** Il commence à trois blocs du lanceur : rien devant ses yeux. */
+	private static void trail(SpellContext ctx, Blade b, Vec3 at) {
+		float length = (float) (Math.min(TRAIL, b.travelled - CLEAR) / 3); // le modèle fait trois blocs
+		if (length < 0.1F) {
+			return;
+		}
+		float wide = (float) Math.min(2.6, 0.8 + 0.12 * b.travelled); // fin près du lanceur, large au loin
+		Matrix4f pose = new Matrix4f().rotate(ThunderDragonSpell.facing(b.dir)).translate(0, 0, -1.5F * length).scale(wide, wide, length);
+		if (b.trail == null) {
+			b.trail = ctx.fx().model("steel_trace", at, pose, 0xFFFFFF, 10F);
+			if (b.trail != null) {
+				b.trail.everyTick().interpolation(1);
+			}
+		} else {
+			b.trail.moveTo(at).pose(pose);
+		}
+	}
+
+	private static void dropTrail(Blade b) {
+		if (b.trail != null) {
+			b.trail.fade(3, "steel_trace_fade");
+			b.trail = null;
+		}
+	}
+
 	private static void fly(SpellContext ctx, State s, Blade b, int i) {
 		ServerLevel level = ctx.level();
 		Vec3 from = s.eye.add(b.dir.scale(b.travelled));
@@ -181,11 +211,13 @@ public class SteelFanSpell extends Spell {
 		LivingEntity e = SpellFx.firstTouched(ctx, from, end, WIDTH);
 		if (e != null) {
 			b.done = true;
+			dropTrail(b);
 			strike(ctx, s, b, e, i);
 			return;
 		}
 		if (wall.getType() != HitResult.Type.MISS) {
 			b.done = true;
+			dropTrail(b);
 			b.travelled += from.distanceTo(end);
 			Vec3 at = shown(s, b, b.travelled);
 			if (b.model != null) {
@@ -197,6 +229,7 @@ public class SteelFanSpell extends Spell {
 		}
 		b.travelled += SPEED;
 		Vec3 at = shown(s, b, b.travelled);
+		trail(ctx, b, at);
 		if (b.model != null) {
 			b.model.moveTo(at).pose(new Matrix4f().rotate(b.turn).scale(0.8F));
 		}
@@ -211,6 +244,7 @@ public class SteelFanSpell extends Spell {
 	/** Bout de la portée : la lame tombe en poussière. */
 	private static void fade(ServerLevel level, State s, Blade b) {
 		b.done = true;
+		dropTrail(b);
 		Vec3 at = shown(s, b, b.travelled);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, STEEL, 0.7F), at.x, at.y, at.z, 5, 0.15, 0.1, 0.15, 0.02);
 		if (b.model != null) {
@@ -245,6 +279,6 @@ public class SteelFanSpell extends Spell {
 		if (s.clinks++ < 4) {
 			SpellFx.ownSound(level, at, "steel_fan.clink", 0.5F, 0.86F + i * 0.06F);
 		}
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, STEEL, 0.7F), at.x, at.y, at.z, 4, 0.04, 0.04, 0.04, 0.16);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, STEEL, 1.1F), true, true, at.x, at.y, at.z, 4, 0.04, 0.04, 0.04, 0.16);
 	}
 }
