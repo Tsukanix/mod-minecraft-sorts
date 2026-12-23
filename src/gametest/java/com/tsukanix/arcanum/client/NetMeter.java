@@ -60,6 +60,7 @@ final class NetMeter extends ChannelOutboundHandlerAdapter {
 		synchronized (meter) {
 			meter.kinds.clear();
 			meter.seconds.clear();
+			java.util.Arrays.fill(meter.grouped, 0);
 			meter.failed = 0;
 			meter.began = System.nanoTime();
 		}
@@ -89,6 +90,7 @@ final class NetMeter extends ChannelOutboundHandlerAdapter {
 					sent += deflater.deflate(out);
 				}
 			}
+			group(packet, buf);
 			String kind = packet instanceof ClientboundCustomPayloadPacket p ? p.payload().type().id().toString() : packet.type().id().getPath();
 			long[] sum = kinds.computeIfAbsent(kind, k -> new long[3]);
 			sum[0] += sent;
@@ -106,6 +108,50 @@ final class NetMeter extends ChannelOutboundHandlerAdapter {
 		}
 	}
 
+	/** Ce que coûteraient les mêmes paquets regroupés : tout un tick dans un seul envoi comprimé. */
+	private final ByteBuf[] groups = { Unpooled.buffer(), Unpooled.buffer(), Unpooled.buffer() };
+	private final long[] grouped = new long[3];
+	private int tick = -1;
+
+	private void group(Packet<?> packet, ByteBuf raw) {
+		int now = BlastLab.TICKS.size();
+		if (now != tick) {
+			tick = now;
+			for (int g = 0; g < groups.length; g++) {
+				if (groups[g].isReadable()) {
+					grouped[g] += squeezed(groups[g]);
+					groups[g].clear();
+				}
+			}
+		}
+		boolean entity = packet instanceof net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket || packet instanceof net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
+		if (packet instanceof net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket p) {
+			groups[0].writeBytes(raw, raw.readerIndex(), raw.readableBytes());
+			ByteBuf one = groups[1]; // plus serré : positions au 1/256 de bloc, puis l'aspect tel quel
+			one.writeInt((int) Math.round(p.getX() * 256)).writeInt((int) Math.round(p.getY() * 256)).writeInt((int) Math.round(p.getZ() * 256));
+			one.writeFloat(p.getXDist()).writeFloat(p.getYDist()).writeFloat(p.getZDist()).writeFloat(p.getMaxSpeed()).writeByte(p.getCount());
+			int head = 1 + 1 + 1 + 24 + 16 + 4; // type, deux drapeaux, position, étendue et vitesse, nombre
+			one.writeBytes(raw, raw.readerIndex() + head, Math.max(0, raw.readableBytes() - head));
+		} else if (entity) {
+			groups[2].writeBytes(raw, raw.readerIndex(), raw.readableBytes());
+		}
+	}
+
+	private int squeezed(ByteBuf buf) {
+		int raw = buf.readableBytes();
+		if (raw < THRESHOLD) {
+			return raw + 25; // avec le nom de l'envoi
+		}
+		deflater.reset();
+		deflater.setInput(buf.array(), buf.arrayOffset() + buf.readerIndex(), raw);
+		deflater.finish();
+		int sent = 25;
+		while (!deflater.finished()) {
+			sent += deflater.deflate(out);
+		}
+		return sent;
+	}
+
 	static String tell(int lines) {
 		synchronized (meter) {
 			double time = (System.nanoTime() - meter.began) / 1e9;
@@ -114,6 +160,8 @@ final class NetMeter extends ChannelOutboundHandlerAdapter {
 			StringBuilder s = new StringBuilder(String.format(Locale.ROOT, "%.0f Ko/s par joueur (pire seconde : %.0f Ko ; %d paquets non comptés)", all / time / 1000, peak / 1000.0, meter.failed));
 			meter.kinds.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue()[0], a.getValue()[0])).limit(lines)
 				.forEach(e -> s.append(String.format(Locale.ROOT, " | %s %.1f Ko/s, %.0f/s, %d o brut", e.getKey(), e.getValue()[0] / time / 1000, e.getValue()[1] / time, e.getValue()[2] / e.getValue()[1])));
+			s.append(String.format(Locale.ROOT, " || regroupés par tick : particules %.1f Ko/s, particules serrées %.1f Ko/s, créatures et décors %.1f Ko/s", meter.grouped[0] / time / 1000,
+				meter.grouped[1] / time / 1000, meter.grouped[2] / time / 1000));
 			return s.toString();
 		}
 	}
