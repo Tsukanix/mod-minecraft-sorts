@@ -225,7 +225,10 @@ public class RaidBotGameTests {
 		// Comme un joueur : le boss quand il craint les coups, sinon ce qui brille, sinon le plus proche ; et il garde sa cible.
 		List<RaidCreature> open = raid.creatures().stream().filter(c -> !c.isDeadOrDying() && !c.untouchable() && !(c.atFloor() && !c.model().equals("tombless_king")) && (c.brain() == null || c.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain || c.brain().taken(p.position()) > 0.44F)).toList();
 		RaidCreature chief = raid.creatures().stream().max(Comparator.comparingDouble(RaidCreature::whole)).orElse(null);
-		if (open.contains(chief)) {
+		RaidCreature chain = open.stream().filter(c -> c.model().equals("sleep_chain")).min(Comparator.comparingDouble(c -> c.distanceToSqr(p))).orElse(null);
+		if (chain != null) {
+			b.aim = chain; // le message le dit : briser les chaînes d'abord
+		} else if (open.contains(chief)) {
 			b.aim = chief;
 		} else if (!open.contains(b.aim) || b.aim.distanceTo(p) > 45) {
 			b.aim = null;
@@ -296,6 +299,10 @@ public class RaidBotGameTests {
 				}
 			}
 			return best;
+		}
+		// Le Léviathan aspire : courir à l'opposé de sa gueule.
+		if (chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.LeviathanBrain l && "suction".equals(l.current())) {
+			return p.position().add(p.position().subtract(chief.position()).multiply(1, 0, 1).normalize().scale(8));
 		}
 		// Le Gardien, à la fin : attendre son regard devant un miroir levé.
 		if (chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.WardenBrain w && w.phase() == 2 && w.returned() < 3) {
@@ -371,6 +378,8 @@ public class RaidBotGameTests {
 				boolean hole = p.level().noCollision(p, p.getBoundingBox().move(step.scale(4)).expandTowards(0, -3, 0));
 				s += wall ? 60 : 0;
 				s += hole ? 500 : 0;
+				// Prudent près du vide : un recul l'y pousserait.
+				s += p.level().noCollision(p, p.getBoundingBox().move(step.scale(16)).expandTowards(0, -3, 0)) ? 12 : 0;
 				s += 0.3;
 			}
 			if (b.goal != null) {

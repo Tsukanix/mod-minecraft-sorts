@@ -78,37 +78,48 @@ revient. La dernière colonne est la part de vie enlevée en PVP, plafonds compr
 
 ## Les raids
 
-Un « faux joueur » se bat seul contre chaque boss, en Normal, dans les vraies règles : armure de fer puis de diamant, mana de l'aventure, sorts
-des tiers 1 à 3, réflexes de 0,45 s, et trois zones de danger sur dix qu'il ne remarque pas.
+Des « faux joueurs » se battent contre chaque boss, en Normal, avec les vraies règles : armure de fer puis de diamant, mana de l'aventure, sorts des
+tiers 1 à 3, réflexes de 0,45 s, et trois zones de danger sur dix qu'ils ne remarquent pas. Ils savent se soigner, relever un allié, couper
+une attaque, se cacher du regard du Gardien et utiliser ses miroirs, pousser le Roi dans sa tombe et rendre ses souvenirs au Général.
 
-**C'est un mauvais joueur, exprès.** Il ne se cache pas derrière un pilier, ne coupe pas les attaques, ne pare pas, ne relève personne, ne grimpe
-pas sur le Titan et ne lance aucun ultime. Il fait 2 à 4 dégâts par seconde ; un vrai joueur devrait en faire à peu près le double (estimation, pas une mesure). Il sert à trouver ce
-qui est impossible, pas à dire si un combat est amusant. **Aucun raid n'a encore été joué en entier par de vraies personnes.**
+Ils restent moins bons qu'une personne : aucun ultime, aucune parade, 2 à 4 dégâts par seconde. Quand ils ne trouvent pas leur chemin (escalier,
+bras du Titan, île voisine), l'essai les pose près de leur cible. **Ces essais montrent qu'un combat peut se gagner, pas qu'il est amusant. Aucun
+raid n'a encore été joué en entier par de vraies personnes, et seuls les groupes d'un et de quatre ont été essayés.**
+
+Temps total jusqu'à la victoire, essais perdus compris (six au plus) :
 
 | Boss | Un faux joueur | Quatre faux joueurs |
 |---|---|---|
-| Champion sans couronne | gagné en 1 min 58, 0 dégâts reçus par minute | gagné en 1 min 28, 0 dégâts reçus par minute |
-| Maître des engins | gagné en 4 min 44, 15 dégâts reçus par minute | six essais perdus en 8 min 17, 20 dégâts reçus par minute |
-| Forgeron de magma | pas fini en 12 min (41 % de vie restante), 4 dégâts reçus par minute | pas fini en 12 min (27 % de vie restante), 7 dégâts reçus par minute |
-| Cœur-racine | pas fini en 12 min (53 % de vie restante), 7 dégâts reçus par minute | pas fini en 12 min (33 % de vie restante), 11 dégâts reçus par minute |
-| Chantre des abysses | six essais perdus en 5 min 44, 37 dégâts reçus par minute | six essais perdus en 5 min 34, 28 dégâts reçus par minute |
-| Léviathan des nuées | pas fini en 12 min (53 % de vie restante), 16 dégâts reçus par minute | six essais perdus en 11 min 48, 14 dégâts reçus par minute |
-| Roi sans tombe | pas fini en 12 min (78 % de vie restante), 20 dégâts reçus par minute | six essais perdus en 10 min 05, 17 dégâts reçus par minute |
-| Gardien aux mille yeux | six essais perdus en 9 min 03, 27 dégâts reçus par minute | six essais perdus en 3 min 24, 34 dégâts reçus par minute |
-| Titan enchaîné | pas fini en 12 min (99 % de vie restante), 17 dégâts reçus par minute | six essais perdus en 10 min 13, 18 dégâts reçus par minute |
-| Archiviste | gagné en 6 min 42, 8 dégâts reçus par minute | pas fini en 12 min (42 % de vie restante), 5 dégâts reçus par minute |
-| Général des cendres | pas fini en 12 min (91 % de vie restante), 13 dégâts reçus par minute | pas fini en 12 min (67 % de vie restante), 11 dégâts reçus par minute |
+| Champion sans couronne | 1 min 51 | 1 min 42 |
+| Maître des engins | 5 min 10 | 2 min 45 |
+| Forgeron de magma | 12 min 53 | 11 min 05 |
+| Cœur-racine | 17 min 37 | 7 min 22 |
+| Chantre des abysses | 18 min 32 | 13 min 02 |
+| Léviathan des nuées | @L1@ | @L4@ |
+| Roi sans tombe | 12 min 30 | 11 min 53 |
+| Gardien aux mille yeux | 24 min 35 | 23 min 40 |
+| Titan enchaîné | @T1@ | 15 min 27 |
+| Archiviste | 5 min 32 | 7 min 21 |
+| Général des cendres | 7 min 21 | 26 min 03 |
 
-La colonne « un faux joueur » mêle trois passages, faits à mesure des réglages : les conditions changent un peu d'une ligne à l'autre. Après ces
-mesures, les coups ont encore été adoucis (à deux 65 %, à trois 75 %, à quatre et plus 80 %).
+Les réglages ont bougé un peu entre les passages : chaque ligne donne le dernier résultat de ce boss, pas une série faite d'un coup.
+
+### Les règles qui en sortent
+
+- La vie d'un boss vaut la moitié de sa vie de base par joueur. La mana revient deux fois plus vite qu'ailleurs.
+- On reçoit 50 % des dégâts seul, 65 % à deux, 75 % à trois, 80 % à quatre et plus. Seul, on a deux seconds souffles par essai.
+- En Normal, chaque essai perdu laisse le gardien blessé : 10 % de vie et de force en moins. Rien en Héroïque ni en Mythique.
 
 ### Ce que ces combats ont fait corriger
 
-- **Cœur-racine** : d'après le calcul, il se soignait plus vite qu'une équipe, même à huit, ne le blessait. Ses racines ont deux fois moins de vie, son cœur reste ouvert
-  20 s et y reçoit le double, et un tronc refermé ne regagne jamais plus de 5 %.
+- **Petites cibles** (chaînes, racines, roues, sceaux, braseros, mains) : le plafond des boss, 12 % de la vie par sort, valait aussi pour elles. Il
+  fallait donc au moins neuf sorts pour casser la moindre chaîne. Un sort peut maintenant toujours enlever 45 points de vie, et un coup 15.
+- **Cœur-racine** : il se soignait plus vite qu'on ne le blessait, au début comme à la fin. Racines deux fois plus fragiles, cœur ouvert 20 s et
+  deux fois plus sensible, soins de la fin réduits.
 - **Maître des engins** : il réparait ses roues sans fin. Il a deux roues de rechange, à moitié solides.
+- **Forgeron** : il pouvait sortir de l'arène et tomber dans un trou. Un boss qui marche est maintenant ramené au milieu.
 - **Général des cendres** : après le quatrième souvenir, il redevenait presque invulnérable. Il ne se protège plus.
-- **Léviathan** : il pouvait se figer loin d'un camp, hors de la zone active de la carte. La zone est plus grande.
-- **Titan enchaîné** : sa main reste clouable 6 s au lieu de 4 ; à moins de quatre joueurs, les deux dernières chaînes laissent 15 s d'écart.
-- **Tous** : la vie d'un boss vaut la moitié de sa vie de base par joueur, la mana revient deux fois plus vite en raid, et un joueur seul a deux
-  seconds souffles par essai.
+- **Léviathan** : à la fin, il ne se soigne plus tant que ses chaînes le protègent. il pouvait se figer loin d'un camp, hors de la zone active de la carte. Zone agrandie, vie de base de 3 200 à 2 300, chaînes de 200 à 150, et une
+  chute dans le vide coûte 15 % de vie au lieu de 30, puis protège 3 s : on retombait aussitôt du bord, aspiré.
+- **Titan enchaîné** : sa main reste clouable 6 s au lieu de 4. Les deux dernières chaînes laissent 15 s d'écart à deux ou
+  trois ; pour un joueur seul, une chaîne coupée reste coupée.

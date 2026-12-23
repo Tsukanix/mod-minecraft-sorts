@@ -485,7 +485,7 @@ public final class LeviathanBrain extends RaidBrain {
 			body.snapTo(head.x, head.y, head.z, 0, 0);
 			face(0);
 			for (BlockPos b : SkyIslesPlan.CHAINS) {
-				RaidCreature c = raid.spawn("sleep_chain", Vec3.atBottomCenterOf(b), 200, true, 1.7, Chain::new);
+				RaidCreature c = raid.spawn("sleep_chain", Vec3.atBottomCenterOf(b), 150, true, 1.7, Chain::new);
 				if (c != null) {
 					c.setGlowingTag(true);
 					chains.add(c);
@@ -610,7 +610,9 @@ public final class LeviathanBrain extends RaidBrain {
 					p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 2, false, false));
 				}
 			}
-			body.setHealth(Math.min(body.getMaxHealth() * THIRD, body.getHealth() + body.getMaxHealth() * 0.03F));
+			if (!body.atFloor()) { // au palier, seules les chaînes comptent : il ne reprend plus de vie
+				body.setHealth(Math.min(body.getMaxHealth() * THIRD, body.getHealth() + body.getMaxHealth() * 0.03F));
+			}
 		}
 	}
 

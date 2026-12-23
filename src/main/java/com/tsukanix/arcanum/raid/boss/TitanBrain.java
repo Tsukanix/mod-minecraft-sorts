@@ -34,7 +34,7 @@ public final class TitanBrain extends RaidBrain {
 	private static final float SEAL = 0.12F;
 	/** Écart permis entre les deux dernières chaînes. */
 	private static final int TOGETHER = 100;
-	/** Le même écart pour une petite équipe, qui ne peut pas frapper aux deux endroits. */
+	/** Le même écart à deux ou trois. Seul, une chaîne coupée reste coupée. */
 	private static final int TOGETHER_FEW = 300;
 
 	private final RaidCreature[] hands = new RaidCreature[2];
@@ -250,7 +250,7 @@ public final class TitanBrain extends RaidBrain {
 			chains[i].form(now ? 1 : 0);
 			cut += now ? 1 : 0;
 		}
-		if (cut == 1 && ++alone > (raid.players().size() < 4 ? TOGETHER_FEW : TOGETHER)) {
+		if (cut == 1 && raid.players().size() > 1 && ++alone > (raid.players().size() < 4 ? TOGETHER_FEW : TOGETHER)) {
 			alone = 0;
 			for (RaidCreature c : chains) {
 				c.setHealth(c.getMaxHealth());

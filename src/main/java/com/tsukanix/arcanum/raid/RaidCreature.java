@@ -61,6 +61,9 @@ public final class RaidCreature extends Monster {
 	/** Plafonds d'un boss : par coup, et par lancement. */
 	private static final float HIT_CAP = 0.04F;
 	private static final float CAST_CAP = 0.12F;
+	/** Ce qu'un coup et un lancement peuvent toujours enlever : une chaîne ou une roue ne demande pas neuf sorts. */
+	private static final float HIT_LEAST = 15;
+	private static final float CAST_LEAST = 45;
 	/** Coups de FORCE ou de FOUDRE pour couper une attaque interruptible. */
 	private static final int INTERRUPT_HITS = 3;
 
@@ -253,10 +256,10 @@ public final class RaidCreature extends Monster {
 		}
 		float real = damage * bonus * (brain == null ? 1 : brain.taken(source.getEntity().position()));
 		if (boss) {
-			real = Math.min(real, health * HIT_CAP);
+			real = Math.min(real, Math.max(health * HIT_CAP, HIT_LEAST));
 			if (cast != null) {
 				float done = casts.getOrDefault(cast, 0F);
-				real = Math.min(real, health * CAST_CAP - done);
+				real = Math.min(real, Math.max(health * CAST_CAP, CAST_LEAST) - done);
 				if (real <= 0) {
 					return false;
 				}

@@ -55,9 +55,9 @@ public final class BossStage extends RaidStage {
 		return false;
 	}
 
-	/** Sorti de l'arène ou tombé dans un trou trois secondes de suite : il revient au milieu. */
+	/** Sorti de l'arène ou tombé dans un trou trois secondes de suite : il revient au milieu. Le Colisée est grand, plat et fermé : rien à faire là. */
 	private void leash() {
-		if (boss.isDeadOrDying() || boss.brain() == null || !boss.brain().walks()) {
+		if (raid.map().plan == com.tsukanix.arcanum.arena.ColosseumPlan.PLAN || boss.isDeadOrDying() || boss.brain() == null || !boss.brain().walks()) {
 			return;
 		}
 		Vec3 middle = Vec3.atBottomCenterOf(raid.map().plan.stage());

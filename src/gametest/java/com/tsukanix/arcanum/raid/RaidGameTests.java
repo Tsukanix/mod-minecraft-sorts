@@ -903,6 +903,19 @@ public final class RaidGameTests {
 			.thenExecute(() -> {
 				helper.assertTrue(moves.containsAll(Set.of("lance_charge", "triple", "sand", "fists", "shift")), "Toutes ses attaques : " + moves + " ticks " + Raids.of(a).creatures().getFirst().tickCount + " pos " + Raids.of(a).creatures().getFirst().position() + a.position());
 				helper.assertTrue(hurt[0] >= 3, "Un joueur immobile est touché : " + hurt[0]);
+				Raid raid = Raids.of(a);
+				RaidCreature small = raid.spawn("sleep_chain", a.position().add(4, 0, 0), 80, true, 1, (b, r) -> null);
+				int blows = 0;
+				while (!small.isDeadOrDying() && blows < 20) {
+					hit(small, a, 50);
+					blows++;
+				}
+				helper.assertTrue(blows == 3, "Une petite cible de 40 cède en trois gros coups : " + blows);
+				RaidCreature big = raid.spawn("sleep_chain", a.position().add(-4, 0, 0), 2000, true, 1, (b, r) -> null);
+				float before = big.getHealth();
+				hit(big, a, 5000);
+				float lost = (before - big.getHealth()) / before;
+				helper.assertTrue(lost > 0.035F && lost < 0.045F, "Un vrai boss perd au plus 4 % par coup : " + lost);
 				end(server, all);
 			})
 			.thenSucceed();
