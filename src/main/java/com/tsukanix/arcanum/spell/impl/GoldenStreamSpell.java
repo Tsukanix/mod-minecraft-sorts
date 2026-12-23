@@ -1,6 +1,13 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.joml.Matrix4f;
+
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.FxModel;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -36,6 +43,10 @@ public class GoldenStreamSpell extends Spell {
 	/** Chute du jet (blocs) au bout de sa portée. */
 	static final double DROP = 9.0;
 	static final double STEP = 1.0;
+	/** Tronçons du jet affiché. */
+	static final int SEGMENTS = 16;
+	/** Rien devant les yeux du lanceur en deçà (blocs). */
+	static final double CLEAR = 3;
 	static final int YELLOW_DARK = 0xC9A100;
 	static final double MIN_RADIUS = 1.0;
 	static final double MAX_RADIUS = 3.5;
@@ -64,6 +75,8 @@ public class GoldenStreamSpell extends Spell {
 	private static final class Stream {
 		int ticks;
 		float charge;
+		/** Le liquide : des tronçons bout à bout, du bâton au point d'impact. */
+		final FxModel[] jet = new FxModel[SEGMENTS];
 	}
 
 	@Override
@@ -74,11 +87,11 @@ public class GoldenStreamSpell extends Spell {
 			// Charge : une spirale de particules jaunes qui se resserre autour du lanceur et monte vers le bâton.
 			float k = ctx.charge();
 			Vec3 tip = SpellFx.staffTip(caster);
-			ParticleShapes.spiral(level, SpellColors.dust(ctx.color(), 1.2F), caster.position(), SpellFx.lerp(k, 1.6, 0.6), 2.0,
+			ParticleShapes.spiral(level, SpellColors.dust(ctx.color(), 0.4F), caster.position(), SpellFx.lerp(k, 1.6, 0.7), 1.2,
 				2.0, 10 + (int) (k * 14), ctx.heldTicks() * 0.35);
-			ParticleShapes.ring(level, SpellColors.dust(YELLOW_DARK, 1.0F), caster.position().add(0, 0.1, 0), SpellFx.lerp(k, 2.0, 1.0),
+			ParticleShapes.ring(level, SpellColors.dust(YELLOW_DARK, 0.45F), caster.position().add(0, 0.1, 0), SpellFx.lerp(k, 2.0, 1.0),
 				12 + (int) (k * 12), -ctx.heldTicks() * 0.2);
-			level.sendParticles(ParticleTypes.FALLING_HONEY, tip.x, tip.y, tip.z, 1 + (int) (k * 3), 0.15, 0.15, 0.15, 0.0);
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.MAGMA, ctx.color(), 0.15F), tip.x, tip.y, tip.z, 1 + (int) (k * 2), 0.12, 0.12, 0.12, 0.0);
 			if (ctx.heldTicks() % 8 == 0) {
 				SpellFx.sound(level, tip, "block.bubble_column.upwards_ambient", 0.6F, 0.8F + k);
 			}
@@ -102,11 +115,18 @@ public class GoldenStreamSpell extends Spell {
 	@Override
 	public void onRelease(SpellContext ctx) {
 		Stream s = new Stream();
+		ctx.fx().allowUpTo(64); // le jet ne prend pas la place des débris
+		for (int i = 0; i < SEGMENTS; i++) {
+			s.jet[i] = ctx.fx().model("golden_jet", SpellFx.staffTip(ctx.caster()), new Matrix4f().scale(0.01F), 0xFFFFFF, 6F);
+			if (s.jet[i] != null) {
+				s.jet[i].everyTick().interpolation(1);
+			}
+		}
 		s.charge = ctx.charge();
 		ctx.setState(s);
 		ctx.keepAlive();
 		Vec3 tip = SpellFx.staffTip(ctx.caster());
-		ParticleShapes.burst(ctx.level(), SpellColors.dust(ctx.color(), 1.6F), tip, 30, 0.3);
+		ParticleShapes.burst(ctx.level(), ArcanumParticles.of(ArcanumParticles.MAGMA, ctx.color(), 0.15F), tip, 8, 0.2);
 		SpellFx.sound(ctx.level(), tip, "entity.generic.splash", 1.0F, 1.2F);
 	}
 
@@ -121,6 +141,8 @@ public class GoldenStreamSpell extends Spell {
 		float push = SpellFx.lerp(s.charge, 0.25F, 0.6F);
 
 		java.util.Set<Integer> hurt = new java.util.HashSet<>();
+		List<Vec3> path = new ArrayList<>();
+		path.add(start);
 		Vec3 prev = start;
 		Vec3 end = null;
 		for (double d = STEP; d <= length; d += STEP) {
@@ -132,14 +154,11 @@ public class GoldenStreamSpell extends Spell {
 			}
 			BlockHitResult hit = level.clip(new ClipContext(prev, p, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
 			Vec3 seg = hit.getType() == HitResult.Type.MISS ? p : hit.getLocation();
-			// Le liquide : deux tailles de gouttes jaunes, un peu de dispersion qui grandit avec la distance.
-			double spread = 0.05 + t * 0.25;
-			level.sendParticles(SpellColors.dust(ctx.color(), 1.4F), seg.x, seg.y, seg.z, 2, spread, spread, spread, 0.0);
-			if (random.nextInt(3) == 0) {
-				level.sendParticles(SpellColors.dust(YELLOW_DARK, 1.0F), seg.x, seg.y, seg.z, 1, spread, spread, spread, 0.0);
-			}
-			if (random.nextInt(6) == 0) {
-				level.sendParticles(ParticleTypes.FALLING_HONEY, seg.x, seg.y, seg.z, 1, spread, spread, spread, 0.0);
+			path.add(seg);
+			// Des gouttes se détachent du jet, de plus en plus loin de lui avec la distance.
+			double spread = 0.12 + t * 0.35;
+			if (d >= CLEAR && random.nextInt(2) == 0) {
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.MAGMA, random.nextBoolean() ? ctx.color() : YELLOW_DARK, 0.3F), true, true, seg.x, seg.y, seg.z, 1, spread, spread, spread, 0.05);
 			}
 			if (s.ticks % 2 == 0) {
 				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(prev, seg).inflate(0.6),
@@ -163,9 +182,12 @@ public class GoldenStreamSpell extends Spell {
 			end = prev;
 		}
 
+		draw(s, path);
+
 		// Éclaboussures à l'impact ; le feu touché s'éteint.
 		level.sendParticles(ParticleTypes.SPLASH, end.x, end.y + 0.2, end.z, 12, 0.6, 0.1, 0.6, 0.2);
-		level.sendParticles(SpellColors.dust(ctx.color(), 1.8F), end.x, end.y + 0.1, end.z, 8, 0.8, 0.05, 0.8, 0.0);
+		level.sendParticles(SpellColors.dust(ctx.color(), 1.3F), true, true, end.x, end.y + 0.1, end.z, 8, 0.8, 0.05, 0.8, 0.0);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.MAGMA, ctx.color(), 0.5F), true, true, end.x, end.y + 0.3, end.z, 14, 0.3, 0.1, 0.3, 0.35);
 		if (s.ticks % 4 == 0) {
 			ParticleShapes.shockwave(level, SpellColors.dust(YELLOW_DARK, 1.2F), end.add(0, 0.1, 0), 0.3, 16, 0.15);
 			SpellFx.sound(level, end, "entity.generic.splash", 0.4F, 1.4F + random.nextFloat() * 0.3F);
@@ -177,6 +199,33 @@ public class GoldenStreamSpell extends Spell {
 			}
 		}
 		erode(ctx, end, look, SpellFx.lerp(s.charge, MIN_RADIUS, MAX_RADIUS));
+	}
+
+	/** Pose les tronçons le long du chemin : fin au bâton, épais au loin, avec des renflements qui courent vers l'impact. */
+	private static void draw(Stream s, List<Vec3> path) {
+		int last = path.size() - 1;
+		for (int i = 0; i < SEGMENTS; i++) {
+			FxModel m = s.jet[i];
+			if (m == null) {
+				continue;
+			}
+			Vec3 a = along(path, last * i / (double) SEGMENTS);
+			Vec3 b = along(path, last * (i + 1) / (double) SEGMENTS);
+			double length = a.distanceTo(b);
+			if (length < 1.0E-3) {
+				m.pose(new Matrix4f().scale(0.01F));
+				continue;
+			}
+			float far = Math.min(1F, last * i / (float) SEGMENTS / 24F);
+			float wide = (0.2F + 1.2F * far) * (1F + 0.16F * (float) Math.sin(i * 1.7 - s.ticks * 1.4));
+			m.moveTo(a).pose(new Matrix4f().rotate(ThunderDragonSpell.facing(b.subtract(a))).translate(0, 0, (float) length / 2)
+				.scale(wide, wide, (float) (length * 1.04 / 3))); // le modèle fait trois blocs
+		}
+	}
+
+	private static Vec3 along(List<Vec3> path, double at) {
+		int i = Math.min((int) at, path.size() - 1);
+		return i + 1 >= path.size() ? path.getLast() : path.get(i).lerp(path.get(i + 1), at - i);
 	}
 
 	/** Le jet efface une sphère de blocs au point d'impact ; quelques copies sont projetées en arrière (débris). */

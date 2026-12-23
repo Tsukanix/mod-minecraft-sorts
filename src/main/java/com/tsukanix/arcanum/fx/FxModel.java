@@ -46,6 +46,9 @@ public final class FxModel extends FxObject {
 	private int closing = -1;
 	private boolean everyTick;
 	private int color;
+	private String[] stages;
+	private int stageTicks;
+	private int stageAge;
 
 	FxModel(ServerLevel level, FxScope scope, String model, Vec3 pos, Matrix4fc pose, int color, float viewRange) {
 		super(level, scope);
@@ -150,6 +153,16 @@ public final class FxModel extends FxObject {
 		return this;
 	}
 
+	/**
+	 * S'efface au lieu de rétrécir : passe d'un modèle au suivant tous les {@code ticks} ticks, puis disparaît d'un coup après
+	 * le dernier (ex. un anneau de vent de plus en plus transparent). La fin du sort ne le coupe pas.
+	 */
+	public FxModel fade(int ticks, String... models) {
+		this.stages = models;
+		this.stageTicks = Math.max(1, ticks);
+		return this;
+	}
+
 	/** Rétrécit vers son centre en {@code ticks} ticks, puis disparaît. */
 	public void close(int ticks) {
 		if (closing >= 0 || isRemoved()) {
@@ -173,7 +186,9 @@ public final class FxModel extends FxObject {
 
 	@Override
 	protected void onScopeClosed() {
-		close(CLOSE_TICKS);
+		if (stages == null) {
+			close(CLOSE_TICKS);
+		}
 	}
 
 	@Override
@@ -183,6 +198,13 @@ public final class FxModel extends FxObject {
 		}
 		if (closing >= 0) {
 			return closing-- > 0;
+		}
+		if (stages != null && ++stageAge % stageTicks == 0) {
+			int next = stageAge / stageTicks - 1;
+			if (next >= stages.length) {
+				return false;
+			}
+			swap(stages[next]);
 		}
 		if (life > 0 && --life == 0) {
 			close(CLOSE_TICKS);

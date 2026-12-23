@@ -103,6 +103,8 @@ public class HorizonCutSpell extends Spell {
 		final FxModel[] front = new FxModel[FRONT];
 		/** La nappe de lumière que la coupe laisse derrière elle, vue d'en haut et de loin. */
 		FxModel sheet;
+		/** Le secteur menacé, en rouge, pendant l'annonce. */
+		FxModel danger;
 		final Set<LivingEntity> met = new HashSet<>();
 		Slice slice;
 		int thrown;
@@ -169,9 +171,14 @@ public class HorizonCutSpell extends Spell {
 		return Vec3.directionFromRotation(0, (float) yaw);
 	}
 
-	/** Une ligne verticale mince, large de {@code w} blocs, face au centre. */
-	private static Matrix4f line(double yaw, double w, float tall) {
-		return new Matrix4f().rotateY(-(float) Math.toRadians(yaw)).scale((float) (w / 3), tall, 1);
+	/** Une ligne mince, large de {@code w} blocs, face au centre ; sa bande à plat, {@code deep} blocs, se voit d'en haut. */
+	private static Matrix4f line(double yaw, double w, float tall, float deep) {
+		return new Matrix4f().rotateY(-(float) Math.toRadians(yaw)).scale((float) (w / 3), tall, deep);
+	}
+
+	/** Profondeur de la bande à plat à {@code r} blocs du lanceur : fine tout près, large au loin. */
+	private static float deep(double r) {
+		return 0.5F + 0.045F * (float) r;
 	}
 
 	private static Vec3 onGround(ServerLevel level, State s, double yaw, double r) {
@@ -186,7 +193,7 @@ public class HorizonCutSpell extends Spell {
 			s.blade.moveTo(SpellFx.hand(p, 0.8, 0.3, 0.45)).pose(blade(p, Math.min(1, t / (float) LOCK)));
 		}
 		if (s.mark != null) { // le lanceur, et ceux qui le voient, savent quelle hauteur il prépare
-			s.mark.moveTo(onGround(level, s, s.yaw, 3.5)).pose(line(s.yaw, 0.5 + 3.5 * t / LOCK, 0.35F));
+			s.mark.moveTo(onGround(level, s, s.yaw, 3.5)).pose(line(s.yaw, 0.5 + 3.5 * t / LOCK, 0.35F, 0.3F));
 		}
 		if (t == 8 || t == 22 || t == 34) {
 			SpellFx.sound(level, s.from, "entity.warden.heartbeat", 2F, 0.8F);
@@ -201,6 +208,7 @@ public class HorizonCutSpell extends Spell {
 
 	private static void lock(SpellContext ctx, State s) {
 		ServerLevel level = ctx.level();
+		ctx.fx().allowUpTo(64); // 32 segments d'annonce, 14 de lame, les nappes : au plafond normal, la dernière manquerait
 		s.from = ctx.caster().position();
 		if (s.mark != null) {
 			s.mark.close(3);
@@ -215,13 +223,18 @@ public class HorizonCutSpell extends Spell {
 					continue;
 				}
 				float tall = 0.6F + arc[0] * 0.03F;
-				FxModel m = ctx.fx().model("horizon_line", at, line(yaw, 0.1, tall), RED, 10F);
+				float deep = deep(arc[0]);
+				FxModel m = ctx.fx().model("horizon_line", at, line(yaw, 0.1, tall, deep), RED, 10F);
 				if (m != null) {
-					m.interpolation(5).pose(line(yaw, w, tall));
+					m.interpolation(5).pose(line(yaw, w, tall, deep));
 					s.arcs.add(m);
 					s.reach.add((double) arc[0]);
 				}
 			}
+		}
+		s.danger = ctx.fx().model("horizon_sheet_b", s.from.add(0, s.height() - 0.06, 0), sheet(s.yaw, 1), RED, 10F);
+		if (s.danger != null) {
+			s.danger.everyTick().interpolation(8).pose(sheet(s.yaw, RANGE));
 		}
 		s.slice = new Slice(ctx.caster(), s.from, s.yaw, s.high);
 		SpellFx.sound(level, s.from, "block.note_block.bell", 3F, 0.6F);
@@ -340,7 +353,10 @@ public class HorizonCutSpell extends Spell {
 			s.blade.interpolation(4).pose(new Matrix4f().rotateY(-(float) Math.toRadians(s.yaw)).rotateY(-2.2F).translate(1.1F, 0, 0).scale(0.9F, 0.75F, 0.75F));
 		}
 		for (int i = 0; i < FRONT; i++) {
-			s.front[i] = model(ctx, "horizon_front", s.from.add(0, s.height(), 0), line(s.yaw, 0.1, 0.3F), 1);
+			s.front[i] = model(ctx, "horizon_front", s.from.add(0, s.height(), 0), line(s.yaw, 0.1, 0.3F, 0.3F), 1);
+		}
+		if (s.danger != null) {
+			s.danger.fade(4); // le rouge laisse la place à la lame
 		}
 		s.sheet = model(ctx, "horizon_sheet_a", s.from.add(0, s.height(), 0), sheet(s.yaw, 1), 1);
 		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
@@ -349,8 +365,9 @@ public class HorizonCutSpell extends Spell {
 		SpellFx.sound(ctx.level(), s.from, "entity.player.attack.sweep", 3F, 0.5F);
 	}
 
+	/** Le bas de l'image est l'avant ; le jeu retourne les objets affichés, d'où le demi-tour (sinon elle s'ouvre dans le dos). */
 	private static Matrix4f sheet(float yaw, double r) {
-		return new Matrix4f().rotateY(-(float) Math.toRadians(yaw)).scale((float) (r * 2 / 3));
+		return new Matrix4f().rotateY((float) Math.PI - (float) Math.toRadians(yaw)).scale((float) (r * 2 / 3));
 	}
 
 	private static double front(int t) {
@@ -371,7 +388,7 @@ public class HorizonCutSpell extends Spell {
 			double stop = Math.min(Math.max(1.5, r), Wards.shadow(level, s.from, dir(yaw), RANGE));
 			Vec3 at = onGround(level, s, yaw, stop);
 			if (s.front[i] != null) {
-				s.front[i].moveTo(at).pose(line(yaw, 2 * stop * Math.tan(Math.toRadians(step / 2)) * 1.03, 0.7F + 0.035F * (float) stop));
+				s.front[i].moveTo(at).pose(line(yaw, 2 * stop * Math.tan(Math.toRadians(step / 2)) * 1.03, 0.9F + 0.05F * (float) stop, 1.3F * deep(stop)));
 			}
 			if (stop > 5) { // jamais devant les yeux du lanceur
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.ICE_SHARD, PETAL, 1F), true, true, at.x, at.y, at.z, 6, 0.12 * stop / 2, 0.1, 0.12 * stop / 2, 0.12);
