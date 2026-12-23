@@ -86,6 +86,16 @@ final class CrowdLab {
 			String fight = measure(tiers[0] == 1 ? 40 : 60);
 			BlastLab.shot("huit_" + id + "_tiers_" + tiers[0]);
 			int n = BlastLab.server(s -> {
+				StringBuilder saves = new StringBuilder(); // ce que coûterait la sauvegarde automatique à cet instant
+				for (ServerLevel l : s.getAllLevels()) {
+					long from = System.nanoTime();
+					l.save(null, false, l.noSave);
+					long took = System.nanoTime() - from;
+					if (took > 500_000L) {
+						saves.append(' ').append(l.dimension().identifier().getPath()).append(' ').append(took / 100_000 / 10.0).append(" ms (").append(l.getChunkSource().getLoadedChunksCount()).append(" tronçons)");
+					}
+				}
+				Arcanum.LOGGER.info("[labo] {} : sauvegarde en plein combat :{}", id, saves);
 				fighting = false;
 				CREW.forEach(p -> SpellCaster.interrupt(p));
 				return casts;
