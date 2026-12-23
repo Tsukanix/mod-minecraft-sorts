@@ -722,6 +722,11 @@ public class StolenMoonSpell extends Spell {
 	private static final List<Pillar> PILLARS = new ArrayList<>();
 	private static final Map<UUID, Long> LAST_PILLAR = new HashMap<>();
 
+	/** Piliers en l'air ou debout, pas encore fondus (tests). */
+	public static int pillars() {
+		return PILLARS.size();
+	}
+
 	/** Q avec Pas lunaire : un pilier de glace tombe du ciel là où le lanceur vise (48 blocs au plus). */
 	static void dropPillar(ServerPlayer player) {
 		ServerLevel level = player.level();

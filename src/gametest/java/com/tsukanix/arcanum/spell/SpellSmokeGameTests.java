@@ -5,6 +5,7 @@ import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.Fx;
+import com.tsukanix.arcanum.spell.impl.StolenMoonSpell;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -70,8 +71,10 @@ public class SpellSmokeGameTests {
 	 * Sorts qui lancent de vrais blocs très loin (tornade) : après leur fin, le test attend que ces blocs soient tous
 	 * retombés (rayon {@link #SETTLE_RADIUS}, au plus {@link #SETTLE_MAX} ticks). Sinon le lot de tests suivant démarre
 	 * pendant qu'ils sont encore en l'air, et ils tombent chez lui (l'eau du test Frimas remplacée par de la terre, #56).
+	 * De même pour les piliers de glace de la Lune volée : ils fondent sept secondes plus tard, et leurs 180 particules
+	 * seraient comptées dans l'essai suivant.
 	 */
-	private static final Set<String> SETTLE = Set.of("cyclone");
+	private static final Set<String> SETTLE = Set.of("cyclone", "stolen_moon");
 	private static final double SETTLE_RADIUS = 96;
 	private static final int SETTLE_MAX = 200;
 
@@ -716,8 +719,8 @@ public class SpellSmokeGameTests {
 					endedAt[0] = tick[0];
 				}
 				int left = Fx.entityCount(player.getUUID());
-				if (left == 0 && SETTLE.contains(path) && tick[0] - endedAt[0] < SETTLE_MAX && blocksInFlight(helper)) {
-					return; // des blocs lancés par le sort sont encore en l'air
+				if (left == 0 && SETTLE.contains(path) && tick[0] - endedAt[0] < SETTLE_MAX && (blocksInFlight(helper) || StolenMoonSpell.pillars() > 0)) {
+					return; // des blocs lancés par le sort sont encore en l'air, ou ses piliers debout
 				}
 				if (left == 0 || tick[0] - endedAt[0] > FX_LINGER) {
 					done[0] = true;
@@ -814,7 +817,7 @@ public class SpellSmokeGameTests {
 			if (!stride[0] && player.hasEffect(com.tsukanix.arcanum.effect.ArcanumEffects.MOON_STRIDE)) {
 				stride[0] = true;
 				SpellCaster.ability(player);
-			} else if (stride[0] && t % 20 == 0) {
+			} else if (stride[0] && t % 20 == 0 && SpellCaster.isActive(player)) {
 				SpellCaster.ability(player);
 			}
 			if (t > 50 && !SpellCaster.isActive(player)) {
