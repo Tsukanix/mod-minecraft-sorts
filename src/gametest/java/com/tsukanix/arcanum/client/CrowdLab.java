@@ -95,6 +95,15 @@ final class CrowdLab {
 						saves.append(' ').append(l.dimension().identifier().getPath()).append(' ').append(took / 100_000 / 10.0).append(" ms (").append(l.getChunkSource().getLoadedChunksCount()).append(" tronçons)");
 					}
 				}
+				for (int i = 0; i < 2; i++) { // les fichiers des joueurs, puis tout d'un coup, comme le jeu
+					long from = System.nanoTime();
+					if (i == 0) {
+						s.getPlayerList().saveAll();
+					} else {
+						s.saveEverything(true, false, false);
+					}
+					saves.append(i == 0 ? " ; joueurs " : " ; tout ").append((System.nanoTime() - from) / 100_000 / 10.0).append(" ms");
+				}
 				Arcanum.LOGGER.info("[labo] {} : sauvegarde en plein combat :{}", id, saves);
 				fighting = false;
 				CREW.forEach(p -> SpellCaster.interrupt(p));
