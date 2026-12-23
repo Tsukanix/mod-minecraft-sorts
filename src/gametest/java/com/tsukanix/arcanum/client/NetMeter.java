@@ -25,7 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Ce que le serveur enverrait à un joueur par le réseau : chaque paquet est encodé et comprimé comme pour un vrai ami (seuil de 256 octets).
- * En solo le jeu ne l'encode pas, on le fait donc ici, à côté.
+ * En solo le jeu ne comprime rien : on refait donc les deux ici, à côté.
  */
 final class NetMeter extends ChannelOutboundHandlerAdapter {
 	private static final int THRESHOLD = 256;
@@ -52,7 +52,7 @@ final class NetMeter extends ChannelOutboundHandlerAdapter {
 				line.setAccessible(true);
 				Field channel = Connection.class.getDeclaredField("channel");
 				channel.setAccessible(true);
-				((Channel) channel.get(line.get(player.connection))).pipeline().addFirst("labo-reseau", meter);
+				((Channel) channel.get(line.get(player.connection))).pipeline().addAfter("encoder", "labo-reseau", meter); // juste avant l'emballage
 			} catch (ReflectiveOperationException e) {
 				throw new IllegalStateException(e);
 			}
