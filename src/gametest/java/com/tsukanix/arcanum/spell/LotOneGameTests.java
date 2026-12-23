@@ -168,8 +168,13 @@ public class LotOneGameTests {
 					return false;
 				}
 			}
-			return true;
+			// Les sorts du groupe d'essais précédent finissent parfois au même endroit : on attend cinq ticks sans une particule (100 au plus).
+			calm = particles(caster) == 0 ? calm + 1 : 0;
+			return calm >= 5 || ++patience > 100;
 		}
+
+		private int calm;
+		private int patience;
 
 		/** Appelle {@code step} à chaque tick, à partir de 1 ; {@code true} = fini. Une erreur rend aussi le terrain. */
 		void run(java.util.function.IntPredicate step) {
