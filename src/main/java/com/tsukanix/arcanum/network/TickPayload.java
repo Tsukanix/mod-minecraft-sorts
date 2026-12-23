@@ -17,20 +17,21 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Serveur → joueur : toutes les particules d'un tick en un seul envoi. À huit joueurs, le jeu en envoyait 900 par seconde et par joueur, une
- * par une, trop petites pour être comprimées : plus de la moitié du réseau d'une bataille. Ici les positions sont arrondies au 1/256 de
- * bloc, et tout se comprime ensemble. À l'arrivée, chacune suit exactement le chemin habituel du jeu. Un joueur sans cet envoi (faux
- * joueurs des essais) reçoit les paquets normaux.
+ * Serveur → joueur : toutes les particules d'un tick et tous les changements de forme des modèles (entités d'affichage) en un seul envoi. À huit
+ * joueurs, le jeu en envoyait 2 000 par seconde et par joueur, un par un, trop petits pour être comprimés : presque tout le réseau d'une
+ * bataille. Ici les positions des particules sont arrondies au 1/256 de bloc, et tout se comprime ensemble. À l'arrivée, chacun suit exactement
+ * le chemin habituel du jeu. Un joueur sans cet envoi (faux joueurs des essais) reçoit les paquets normaux.
  */
-public record ParticlesPayload(List<ClientboundLevelParticlesPacket> particles) implements CustomPacketPayload {
-	public static final CustomPacketPayload.Type<ParticlesPayload> TYPE = new CustomPacketPayload.Type<>(Arcanum.id("particles"));
-	public static final StreamCodec<RegistryFriendlyByteBuf, ParticlesPayload> CODEC = StreamCodec.of(ParticlesPayload::write, ParticlesPayload::read);
+public record TickPayload(List<ClientboundSetEntityDataPacket> shapes, List<ClientboundLevelParticlesPacket> particles) implements CustomPacketPayload {
+	public static final CustomPacketPayload.Type<TickPayload> TYPE = new CustomPacketPayload.Type<>(Arcanum.id("tick"));
+	public static final StreamCodec<RegistryFriendlyByteBuf, TickPayload> CODEC = StreamCodec.of(TickPayload::write, TickPayload::read);
 	/** Un envoi ne dépasse jamais la taille permise par le jeu (1 Mio). */
-	private static final int MOST = 4000;
+	private static final int MOST = 3000;
 	private static final double GRID = 256;
 	/** Au-delà, l'arrondi ne tient plus dans un entier : paquet normal. */
 	private static final double FAR = 8_000_000;
@@ -45,7 +46,7 @@ public record ParticlesPayload(List<ClientboundLevelParticlesPacket> particles) 
 
 	private static final Map<ServerPlayer, Waiting> WAITING = new IdentityHashMap<>();
 
-	private record Waiting(ServerLevel level, List<ClientboundLevelParticlesPacket> list) {
+	private record Waiting(ServerLevel level, List<ClientboundSetEntityDataPacket> shapes, List<ClientboundLevelParticlesPacket> list) {
 	}
 
 	@Override
@@ -60,16 +61,33 @@ public record ParticlesPayload(List<ClientboundLevelParticlesPacket> particles) 
 
 	/** Garde cette particule pour la fin du tick. Faux : à envoyer normalement. */
 	public static boolean keep(ServerPlayer player, ServerLevel level, ClientboundLevelParticlesPacket p) {
-		if (!level.getServer().isSameThread() || Math.abs(p.x()) > FAR || Math.abs(p.y()) > FAR || Math.abs(p.z()) > FAR || !ServerPlayNetworking.canSend(player, TYPE)) {
+		if (Math.abs(p.x()) > FAR || Math.abs(p.y()) > FAR || Math.abs(p.z()) > FAR || !able(player, level)) {
 			return false;
 		}
+		waiting(player, level).list.add(p);
+		return true;
+	}
+
+	/** Garde ce changement de forme pour la fin du tick, dans l'ordre. Faux : à envoyer normalement. */
+	public static boolean keep(ServerPlayer player, ServerLevel level, ClientboundSetEntityDataPacket p) {
+		if (!able(player, level)) {
+			return false;
+		}
+		waiting(player, level).shapes.add(p);
+		return true;
+	}
+
+	private static boolean able(ServerPlayer player, ServerLevel level) {
+		return level.getServer().isSameThread() && ServerPlayNetworking.canSend(player, TYPE);
+	}
+
+	private static Waiting waiting(ServerPlayer player, ServerLevel level) {
 		Waiting w = WAITING.get(player);
 		if (w == null || w.level != level) { // changé de monde : les anciennes ne se verraient plus
-			w = new Waiting(level, new ArrayList<>());
+			w = new Waiting(level, new ArrayList<>(), new ArrayList<>());
 			WAITING.put(player, w);
 		}
-		w.list.add(p);
-		return true;
+		return w;
 	}
 
 	private static void flush() {
@@ -80,14 +98,22 @@ public record ParticlesPayload(List<ClientboundLevelParticlesPacket> particles) 
 			if (player.level() != w.level || player.hasDisconnected()) {
 				return;
 			}
-			for (int from = 0; from < w.list.size(); from += MOST) {
-				ServerPlayNetworking.send(player, new ParticlesPayload(w.list.subList(from, Math.min(w.list.size(), from + MOST))));
+			for (int from = 0; from < Math.max(w.shapes.size(), w.list.size()); from += MOST) {
+				ServerPlayNetworking.send(player, new TickPayload(part(w.shapes, from), part(w.list, from)));
 			}
 		});
 		WAITING.clear();
 	}
 
-	private static void write(RegistryFriendlyByteBuf buf, ParticlesPayload payload) {
+	private static <T> List<T> part(List<T> all, int from) {
+		return all.subList(Math.min(all.size(), from), Math.min(all.size(), from + MOST));
+	}
+
+	private static void write(RegistryFriendlyByteBuf buf, TickPayload payload) {
+		buf.writeVarInt(payload.shapes.size());
+		for (ClientboundSetEntityDataPacket p : payload.shapes) {
+			ClientboundSetEntityDataPacket.STREAM_CODEC.encode(buf, p);
+		}
 		buf.writeVarInt(payload.particles.size());
 		for (ClientboundLevelParticlesPacket p : payload.particles) {
 			boolean spread = p.xDist() != 0 || p.yDist() != 0 || p.zDist() != 0;
@@ -110,7 +136,12 @@ public record ParticlesPayload(List<ClientboundLevelParticlesPacket> particles) 
 		}
 	}
 
-	private static ParticlesPayload read(RegistryFriendlyByteBuf buf) {
+	private static TickPayload read(RegistryFriendlyByteBuf buf) {
+		int m = buf.readVarInt();
+		List<ClientboundSetEntityDataPacket> shapes = new ArrayList<>(Math.min(m, MOST));
+		for (int i = 0; i < m; i++) {
+			shapes.add(ClientboundSetEntityDataPacket.STREAM_CODEC.decode(buf));
+		}
 		int n = buf.readVarInt();
 		List<ClientboundLevelParticlesPacket> list = new ArrayList<>(Math.min(n, MOST));
 		for (int i = 0; i < n; i++) {
@@ -131,6 +162,6 @@ public record ParticlesPayload(List<ClientboundLevelParticlesPacket> particles) 
 			list.add(new ClientboundLevelParticlesPacket(particle, (flags & OVERRIDE) != 0, (flags & ALWAYS) != 0, x, y, z, dx, dy, dz, sx, sy, sz, count,
 				KINDS[flags >> KIND_SHIFT & 3]));
 		}
-		return new ParticlesPayload(list);
+		return new TickPayload(shapes, list);
 	}
 }

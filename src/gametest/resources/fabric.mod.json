@@ -37,7 +37,7 @@
 			"com.tsukanix.arcanum.world.RecipeGameTests",
 			"com.tsukanix.arcanum.world.TownsfolkGameTests",
 			"com.tsukanix.arcanum.world.SoftSaveGameTests",
-			"com.tsukanix.arcanum.network.ParticlesGameTests",
+			"com.tsukanix.arcanum.network.TickPayloadGameTests",
 			"com.tsukanix.arcanum.world.MedievalRealmGameTests",
 			"com.tsukanix.arcanum.world.CityGenBench"
 		]

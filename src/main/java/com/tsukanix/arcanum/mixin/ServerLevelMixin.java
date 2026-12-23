@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.tsukanix.arcanum.network.ParticlesPayload;
+import com.tsukanix.arcanum.network.TickPayload;
 import com.tsukanix.arcanum.spell.SpellViewGuard;
 
 import net.minecraft.network.protocol.Packet;
@@ -19,7 +19,7 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 /**
  * Vague 9 : vue dégagée pendant la charge. Chaque envoi de particules à un joueur passe par cette méthode : on y tait,
  * pour le lanceur qui maintient un sort, celles qui naîtraient juste devant ses yeux (voir {@link SpellViewGuard}).
- * Les autres partent ensemble à la fin du tick ({@link ParticlesPayload}).
+ * Les autres partent ensemble à la fin du tick ({@link TickPayload}).
  */
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin {
@@ -35,7 +35,7 @@ public abstract class ServerLevelMixin {
 	@WrapOperation(method = "sendParticles(Lnet/minecraft/server/level/ServerPlayer;ZDDDLnet/minecraft/network/protocol/Packet;)Z",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"))
 	private void arcanum$together(ServerGamePacketListenerImpl line, Packet<?> packet, Operation<Void> send) {
-		if (!(packet instanceof ClientboundLevelParticlesPacket p && ParticlesPayload.keep(line.player, (ServerLevel) (Object) this, p))) {
+		if (!(packet instanceof ClientboundLevelParticlesPacket p && TickPayload.keep(line.player, (ServerLevel) (Object) this, p))) {
 			send.call(line, packet);
 		}
 	}

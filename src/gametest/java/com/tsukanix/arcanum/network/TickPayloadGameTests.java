@@ -16,10 +16,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.world.level.block.Blocks;
 
-/** Les particules envoyées ensemble arrivent comme parties : même aspect, mêmes vitesses, place au 1/256 de bloc près. */
-public class ParticlesGameTests {
+/** Les particules et les formes envoyées ensemble arrivent comme parties : même aspect, mêmes vitesses, place au 1/256 de bloc près. */
+public class TickPayloadGameTests {
 	@GameTest
 	public void arriveAsSent(GameTestHelper helper) {
 		List<ParticleOptions> looks = List.of(ParticleTypes.FLAME, new DustParticleOptions(0xFF8040, 1.7F), new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()),
@@ -33,10 +34,26 @@ public class ParticlesGameTests {
 				random.nextGaussian() * 90_000, i % 4 == 0 ? 0 : random.nextFloat() - 0.5F, i % 4 == 0 ? 0 : 0.25F, 0, s, three ? 0.5F : s, three ? 0.125F : s, i % 6 * 50,
 				RandomizationType.values()[i % RandomizationType.values().length]));
 		}
+		List<ClientboundSetEntityDataPacket> shapes = new ArrayList<>();
+		for (int i = 0; i < 50; i++) {
+			var model = new net.minecraft.world.entity.Display.ItemDisplay(net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY, helper.getLevel());
+			model.setCustomName(net.minecraft.network.chat.Component.literal("forme " + i));
+			model.setGlowingTag(i % 2 == 0);
+			shapes.add(new ClientboundSetEntityDataPacket(model.getId(), model.getEntityData().getNonDefaultValues()));
+		}
 		var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
-		ParticlesPayload.CODEC.encode(buf, new ParticlesPayload(sent));
+		TickPayload.CODEC.encode(buf, new TickPayload(shapes, sent));
 		int bytes = buf.readableBytes();
-		List<ClientboundLevelParticlesPacket> got = ParticlesPayload.CODEC.decode(buf).particles();
+		TickPayload all = TickPayload.CODEC.decode(buf);
+		List<ClientboundLevelParticlesPacket> got = all.particles();
+		helper.assertTrue(all.shapes().size() == shapes.size(), "Toutes les formes");
+		for (int i = 0; i < shapes.size(); i++) {
+			var a = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+			var b = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+			ClientboundSetEntityDataPacket.STREAM_CODEC.encode(a, shapes.get(i));
+			ClientboundSetEntityDataPacket.STREAM_CODEC.encode(b, all.shapes().get(i));
+			helper.assertTrue(a.equals(b), "Forme différente : " + i);
+		}
 		helper.assertTrue(!buf.isReadable() && got.size() == sent.size(), "Tout doit être lu");
 		for (int i = 0; i < sent.size(); i++) {
 			var a = sent.get(i);

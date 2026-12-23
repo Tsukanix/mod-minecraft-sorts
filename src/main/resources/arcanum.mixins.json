@@ -20,7 +20,8 @@
 		"ProjectileMixin",
 		"PvpStaffDropMixin",
 		"ServerLevelMixin",
-		"ServerPlayerMixin"
+		"ServerPlayerMixin",
+		"TrackedEntityMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
