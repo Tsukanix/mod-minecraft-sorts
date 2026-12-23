@@ -119,7 +119,7 @@ Les réglages ont bougé un peu entre les passages : chaque ligne donne le derni
 - **Maître des engins** : il réparait ses roues sans fin. Il a deux roues de rechange, à moitié solides.
 - **Forgeron** : il pouvait sortir de l'arène et tomber dans un trou. Un boss qui marche est maintenant ramené au milieu.
 - **Général des cendres** : après le quatrième souvenir, il redevenait presque invulnérable. Il ne se protège plus.
-- **Léviathan** : à la fin, il ne se soigne plus tant que ses chaînes le protègent. il pouvait se figer loin d'un camp, hors de la zone active de la carte. Zone agrandie, vie de base de 3 200 à 2 300, chaînes de 200 à 150, et une
+- **Léviathan** : à la fin, il ne se soigne plus tant que ses chaînes le protègent. il pouvait se figer loin d'un camp, hors de la zone active de la carte. Zone agrandie, vie de base de 3 200 à 2 000, chaînes de 200 à 110, et une
   chute dans le vide coûte 15 % de vie au lieu de 30, puis protège 3 s : on retombait aussitôt du bord, aspiré.
 - **Titan enchaîné** : sa main reste clouable 6 s au lieu de 4. Les deux dernières chaînes laissent 15 s d'écart à deux ou
-  trois ; pour un joueur seul, une chaîne coupée reste coupée.
+  trois, 8 s au lieu de 5 à quatre et plus ; pour un joueur seul, une chaîne coupée reste coupée.

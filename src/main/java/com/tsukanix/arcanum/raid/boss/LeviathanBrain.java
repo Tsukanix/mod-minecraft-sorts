@@ -485,7 +485,7 @@ public final class LeviathanBrain extends RaidBrain {
 			body.snapTo(head.x, head.y, head.z, 0, 0);
 			face(0);
 			for (BlockPos b : SkyIslesPlan.CHAINS) {
-				RaidCreature c = raid.spawn("sleep_chain", Vec3.atBottomCenterOf(b), 150, true, 1.7, Chain::new);
+				RaidCreature c = raid.spawn("sleep_chain", Vec3.atBottomCenterOf(b), 110, true, 1.7, Chain::new);
 				if (c != null) {
 					c.setGlowingTag(true);
 					chains.add(c);

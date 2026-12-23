@@ -33,7 +33,7 @@ public final class TitanBrain extends RaidBrain {
 	private static final float[] FLOORS = { 0.76F, 0.40F, 0.12F, 0.1F };
 	private static final float SEAL = 0.12F;
 	/** Écart permis entre les deux dernières chaînes. */
-	private static final int TOGETHER = 100;
+	private static final int TOGETHER = 160;
 	/** Le même écart à deux ou trois. Seul, une chaîne coupée reste coupée. */
 	private static final int TOGETHER_FEW = 300;
 
@@ -229,12 +229,17 @@ public final class TitanBrain extends RaidBrain {
 	private void last() {
 		phase = 3;
 		body.untouchable(true);
-		raid.tell(Component.translatable("raid.arcanum.titan.chains").withStyle(ChatFormatting.LIGHT_PURPLE));
+		raid.tell((raid.players().size() == 1 ? Component.translatable("raid.arcanum.titan.chains.alone")
+			: Component.translatable("raid.arcanum.titan.chains", together() / 20)).withStyle(ChatFormatting.LIGHT_PURPLE));
 		start(new Move("bow", 40, t -> {
 			if (t == 0) {
 				body.gesture(RaidPose.STUNNED, 40);
 			}
 		}));
+	}
+
+	private int together() {
+		return raid.players().size() < 4 ? TOGETHER_FEW : TOGETHER;
 	}
 
 	/** Les deux chaînes : si l'une cède seule trop longtemps, elle se reforme. */
@@ -250,7 +255,7 @@ public final class TitanBrain extends RaidBrain {
 			chains[i].form(now ? 1 : 0);
 			cut += now ? 1 : 0;
 		}
-		if (cut == 1 && raid.players().size() > 1 && ++alone > (raid.players().size() < 4 ? TOGETHER_FEW : TOGETHER)) {
+		if (cut == 1 && raid.players().size() > 1 && ++alone > together()) {
 			alone = 0;
 			for (RaidCreature c : chains) {
 				c.setHealth(c.getMaxHealth());

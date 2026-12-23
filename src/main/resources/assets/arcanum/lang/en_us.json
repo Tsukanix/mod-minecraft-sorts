@@ -867,7 +867,7 @@
   "raid.arcanum.titan.climb": "Her hand is pinned: climb her arm and break the three seals!",
   "raid.arcanum.titan.seal": "Seal broken: %s of 3",
   "raid.arcanum.titan.tilt": "A chain gave way: she leans towards you, strike the yoke!",
-  "raid.arcanum.titan.chains": "Only two chains left: split up, and break them within five seconds of each other!",
+  "raid.arcanum.titan.chains": "Only two chains left: split up, and break them within %s seconds of each other!",
   "raid.arcanum.titan.again": "Too late: the chain has mended.",
   "raid.arcanum.titan.sweep": "Her arm sweeps the landing: jump!",
   "raid.arcanum.titan.quake": "She is about to stir: crouch!",
@@ -1235,5 +1235,6 @@
   "npc.arcanum.tibalt.tag": "Tibalt the Deaf",
   "npc.arcanum.anselme.tag": "Anselme Kerr",
   "message.arcanum.raid.breath": "Second wind! %s left for this try.",
-  "message.arcanum.raid.worn": "The guardian keeps its wounds: -%s%% health and strength."
+  "message.arcanum.raid.worn": "The guardian keeps its wounds: -%s%% health and strength.",
+  "raid.arcanum.titan.chains.alone": "Only two chains left: break them one after the other!"
 }

@@ -867,7 +867,7 @@
   "raid.arcanum.titan.climb": "Sa main est clouée : grimpez sur son bras et brisez les trois sceaux !",
   "raid.arcanum.titan.seal": "Sceau brisé : %s sur 3",
   "raid.arcanum.titan.tilt": "Une chaîne a cédé : elle se penche vers vous, frappez le joug !",
-  "raid.arcanum.titan.chains": "Plus que deux chaînes : partagez-vous, et brisez-les à moins de cinq secondes d'écart !",
+  "raid.arcanum.titan.chains": "Plus que deux chaînes : partagez-vous, et brisez-les à moins de %s secondes d'écart !",
   "raid.arcanum.titan.again": "Trop tard : la chaîne s'est reformée.",
   "raid.arcanum.titan.sweep": "Son bras balaie la place : sautez !",
   "raid.arcanum.titan.quake": "Elle va remuer : accroupissez-vous !",
@@ -1235,5 +1235,6 @@
   "npc.arcanum.tibalt.tag": "Tibalt le Sourd",
   "npc.arcanum.anselme.tag": "Anselme Kerr",
   "message.arcanum.raid.breath": "Second souffle ! Il en reste %s pour cet essai.",
-  "message.arcanum.raid.worn": "Le gardien garde ses blessures : -%s %% de vie et de force."
+  "message.arcanum.raid.worn": "Le gardien garde ses blessures : -%s %% de vie et de force.",
+  "raid.arcanum.titan.chains.alone": "Plus que deux chaînes : brisez-les l'une après l'autre !"
 }

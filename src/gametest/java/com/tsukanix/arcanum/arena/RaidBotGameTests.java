@@ -224,6 +224,12 @@ public class RaidBotGameTests {
 		}
 		// Comme un joueur : le boss quand il craint les coups, sinon ce qui brille, sinon le plus proche ; et il garde sa cible.
 		List<RaidCreature> open = raid.creatures().stream().filter(c -> !c.isDeadOrDying() && !c.untouchable() && !(c.atFloor() && !c.model().equals("tombless_king")) && (c.brain() == null || c.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain || c.brain().taken(p.position()) > 0.44F)).toList();
+		// Les deux chaînes du Titan : l'équipe se partage, comme le dit le message ; qui a fini aide l'autre.
+		List<RaidCreature> last = open.stream().filter(c -> c.model().equals("last_chain")).sorted(Comparator.comparingDouble(net.minecraft.world.entity.Entity::getX)).toList();
+		if (last.size() == 2) {
+			open = List.of(last.get(raid.players().indexOf(p) % 2));
+			b.aim = open.getFirst();
+		}
 		RaidCreature chief = raid.creatures().stream().max(Comparator.comparingDouble(RaidCreature::whole)).orElse(null);
 		RaidCreature chain = open.stream().filter(c -> c.model().equals("sleep_chain")).min(Comparator.comparingDouble(c -> c.distanceToSqr(p))).orElse(null);
 		if (chain != null) {
