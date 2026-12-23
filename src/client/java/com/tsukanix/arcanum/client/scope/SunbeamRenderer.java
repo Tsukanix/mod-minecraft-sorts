@@ -81,6 +81,7 @@ public final class SunbeamRenderer {
 	private SunbeamRenderer() {
 	}
 
+	/** Branche la réception et le dessin des rayons de Perce-soleil. */
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(SunbeamPayload.TYPE, (payload, context) -> receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(SHOTS::clear));

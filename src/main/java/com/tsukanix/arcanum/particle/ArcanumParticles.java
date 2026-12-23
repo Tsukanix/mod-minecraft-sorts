@@ -110,9 +110,11 @@ public final class ArcanumParticles {
 	/** Tourbillon de vent (remplace la rafale). Teinté. */
 	public static final ParticleType<ArcanumParticleOptions> GUST = register("gust");
 
+	/** Enregistre les types de particules (la classe se charge ici). */
 	public static void init() {
 	}
 
+	/** Une particule de ce type, avec sa couleur {@code 0xRRGGBB} et sa taille (1 = normale). */
 	public static ArcanumParticleOptions of(ParticleType<ArcanumParticleOptions> type, int color, float scale) {
 		return new ArcanumParticleOptions(type, color & 0xFFFFFF, scale);
 	}

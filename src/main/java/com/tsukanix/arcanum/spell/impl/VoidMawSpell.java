@@ -37,8 +37,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Gueule du vide (docs/DESIGN-SORTS.md §7.2, n° 6) — CHANNEL. Inspiré de « Singularity ».
- * Un trou noir fixe s'ouvre 6 blocs devant le lanceur, attire et avale entités et petits blocs,
- * puis recrache tout à la fermeture.
+ * Un trou noir fixe s'ouvre à l'endroit visé, attire les créatures et capture les blocs, puis recrache tout à la fermeture.
+ * (Mode CHANNEL avec des chiffres de charge : on vise en tenant, il s'ouvre au relâchement.)
  *
  * <p>Mise en scène (#37) : deux cercles verticaux face au lanceur tournent en sens opposés et s'élargissent avec la force ;
  * les blocs arrachés tournent en spirale vers le centre avant de disparaître.

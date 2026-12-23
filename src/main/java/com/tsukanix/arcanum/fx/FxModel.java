@@ -175,10 +175,12 @@ public final class FxModel extends FxObject {
 		display.setTransformation(new Transformation(new Matrix4f(pose).scale(0.02F)));
 	}
 
+	/** Position actuelle du modèle. */
 	public Vec3 position() {
 		return pos;
 	}
 
+	/** Le modèle est-il en train de disparaître ? */
 	public boolean isClosing() {
 		return closing >= 0;
 	}

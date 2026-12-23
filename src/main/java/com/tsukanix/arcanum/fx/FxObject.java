@@ -34,6 +34,7 @@ public abstract class FxObject {
 		removeNow();
 	}
 
+	/** L'effet a-t-il fini de disparaître ? Ne plus s'en servir ensuite. */
 	public boolean isRemoved() {
 		return removed;
 	}

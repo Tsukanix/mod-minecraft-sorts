@@ -23,6 +23,7 @@ public enum RaidPose {
 
 	private static final RaidPose[] ALL = values();
 
+	/** Le geste de ce numéro, reçu du réseau ; {@link #NONE} s'il n'existe pas. */
 	public static RaidPose of(int i) {
 		return i < 0 || i >= ALL.length ? NONE : ALL[i];
 	}

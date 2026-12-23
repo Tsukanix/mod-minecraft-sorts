@@ -27,6 +27,7 @@ public final class ArcanumNetwork {
 	private ArcanumNetwork() {
 	}
 
+	/** Ce joueur tient-il un bâton d'Arcanum en main principale ? */
 	public static boolean holdsStaff(ServerPlayer player) {
 		return StaffItem.isStaff(player.getMainHandItem());
 	}
@@ -40,6 +41,7 @@ public final class ArcanumNetwork {
 		return dedicated != null ? dedicated : Loadout.of(player).selectedSpell();
 	}
 
+	/** Déclare tous les paquets du mod et ce que le serveur fait de ceux du client. */
 	public static void init() {
 		VersionPayload.init();
 		TickPayload.init();

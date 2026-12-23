@@ -66,6 +66,7 @@ public final class RechargeTable {
 	private RechargeTable() {
 	}
 
+	/** Enregistre les tables, leurs objets et leur écran. */
 	public static void init() {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id("recharge_table"));
 		BLOCK = Registry.register(BuiltInRegistries.BLOCK, key, new TableBlock(BlockBehaviour.Properties.of().setId(key)

@@ -44,15 +44,18 @@ public final class Mana {
 	private Mana() {
 	}
 
+	/** Branche la régénération et oublie les délais des joueurs qui partent. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Mana::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> REGEN_DELAY.remove(handler.player.getUUID()));
 	}
 
+	/** Mana de ce joueur (créée pleine à la première demande). */
 	public static ManaData get(ServerPlayer player) {
 		return player.getAttachedOrCreate(DATA);
 	}
 
+	/** A-t-il au moins {@code amount} de mana ? Toujours vrai en créatif ou en mana infinie. */
 	public static boolean has(ServerPlayer player, float amount) {
 		ManaData data = get(player);
 		return data.infinite() || creative(player) || data.current() >= amount;
@@ -75,6 +78,7 @@ public final class Mana {
 		return true;
 	}
 
+	/** Rend de la mana, sans dépasser le maximum. Ne remet pas à zéro le délai de régénération. */
 	public static void refund(ServerPlayer player, float amount) {
 		if (amount > 0) {
 			ManaData data = get(player);
@@ -82,10 +86,12 @@ public final class Mana {
 		}
 	}
 
+	/** Fixe la mana, bornée entre 0 et le maximum. */
 	public static void set(ServerPlayer player, float amount) {
 		player.setAttached(DATA, get(player).withCurrent(amount));
 	}
 
+	/** Mana infinie ou non (commande {@code /arcanum mana infinite}). */
 	public static void setInfinite(ServerPlayer player, boolean infinite) {
 		ManaData data = get(player);
 		player.setAttached(DATA, (infinite ? data.withCurrent(data.max()) : data).withInfinite(infinite));

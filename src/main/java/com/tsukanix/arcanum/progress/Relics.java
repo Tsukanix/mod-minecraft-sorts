@@ -106,6 +106,7 @@ public final class Relics {
 		return item;
 	}
 
+	/** Enregistre l'éclat de serment, la boussole, les livres et les onze reliques. */
 	public static void registerItems() {
 		OATH_SHARD = item("oath_shard", false);
 		GuardianCompass.register();
@@ -127,6 +128,7 @@ public final class Relics {
 		return BY_RAID.get(raid);
 	}
 
+	/** Tous les objets de la progression, pour l'onglet créatif. */
 	public static List<Item> items() {
 		List<Item> out = new ArrayList<>(BY_RAID.values());
 		out.addFirst(OATH_SHARD);

@@ -45,6 +45,7 @@ public final class MedievalRealm {
 	private MedievalRealm() {
 	}
 
+	/** Déclare le pack de données optionnel, le placement en grappe et la prégénération. */
 	public static void init() {
 		CityClusterPlacement.init(); // vague 14 : métropole en grappe de cités
 		CityPregen.init(); // métropole générée pendant l'écran de chargement d'un monde neuf

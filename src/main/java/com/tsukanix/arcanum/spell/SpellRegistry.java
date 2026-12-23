@@ -14,6 +14,7 @@ public final class SpellRegistry {
 	private SpellRegistry() {
 	}
 
+	/** Ajoute un sort. Deux sorts du même nom sont une erreur de programmation : on s'arrête tout de suite. */
 	public static <T extends Spell> T register(T spell) {
 		if (SPELLS.putIfAbsent(spell.id(), spell) != null) {
 			throw new IllegalStateException("Sort déjà enregistré : " + spell.id());
@@ -21,10 +22,12 @@ public final class SpellRegistry {
 		return spell;
 	}
 
+	/** Le sort de cet identifiant, ou null. */
 	public static Spell get(Identifier id) {
 		return SPELLS.get(id);
 	}
 
+	/** Tous les sorts, sort de test compris (vue non modifiable). */
 	public static Collection<Spell> all() {
 		return Collections.unmodifiableCollection(SPELLS.values());
 	}

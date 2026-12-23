@@ -304,7 +304,7 @@ public class BladeDomeSpell extends Spell {
 		for (int i = 0; i < count; i++) {
 			double theta = random.nextDouble() * Math.PI * 2;
 			double phi = random.nextDouble() * Math.PI / 2;
-			level.sendParticles(fast ? SoftParticles.CRIMSON_SPORE : SoftParticles.CRIMSON_SPORE,
+			level.sendParticles(SoftParticles.CRIMSON_SPORE,
 				c.x + radius * Math.cos(phi) * Math.cos(theta), c.y + radius * Math.sin(phi), c.z + radius * Math.cos(phi) * Math.sin(theta),
 				1, 0, 0, 0, 0);
 		}

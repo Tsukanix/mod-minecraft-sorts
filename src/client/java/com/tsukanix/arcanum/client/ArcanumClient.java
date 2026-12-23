@@ -20,6 +20,10 @@ import com.tsukanix.arcanum.network.TickPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
+/**
+ * Entrée du mod côté client : touches, affichage et rendu. Rien ici ne décide d'un effet de jeu : le client envoie ce que fait
+ * le joueur et dessine ce que le serveur annonce. Schéma : docs/guide/08-client.md.
+ */
 public class ArcanumClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {

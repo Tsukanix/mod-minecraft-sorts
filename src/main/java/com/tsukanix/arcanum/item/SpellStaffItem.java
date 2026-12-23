@@ -27,6 +27,7 @@ public class SpellStaffItem extends StaffItem {
 		this.spell = spell;
 	}
 
+	/** Le seul sort que lance ce bâton. */
 	public Spell spell() {
 		return spell;
 	}

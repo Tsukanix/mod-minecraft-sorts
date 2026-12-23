@@ -65,6 +65,7 @@ public final class ChampionBrain extends RaidBrain {
 		return phase;
 	}
 
+	/** Arme de la phase en cours. */
 	public int weapon() {
 		return order.get(phase);
 	}

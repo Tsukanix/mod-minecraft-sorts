@@ -58,6 +58,7 @@ public final class ScreenFxClient {
 	private ScreenFxClient() {
 	}
 
+	/** Lit les réglages du client, puis branche la réception et le dessin des effets d'écran. */
 	public static void init() {
 		loadConfig();
 		ClientPlayNetworking.registerGlobalReceiver(ScreenFxPayload.TYPE, (payload, context) -> play(payload));

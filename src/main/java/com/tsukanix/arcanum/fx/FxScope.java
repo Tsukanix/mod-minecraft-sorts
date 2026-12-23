@@ -31,6 +31,7 @@ public final class FxScope {
 		this.owner = owner;
 	}
 
+	/** Dessin des cercles créés sans style (un nom de {@link MagicCircle}). */
 	public FxScope setDefaultStyle(String style) {
 		this.defaultStyle = MagicCircle.styleOrDefault(style);
 		return this;
@@ -53,6 +54,7 @@ public final class FxScope {
 		return owner;
 	}
 
+	/** Monde où vivent ces effets. */
 	public ServerLevel level() {
 		return level;
 	}
@@ -179,6 +181,7 @@ public final class FxScope {
 		objects.remove(fx);
 	}
 
+	/** Le groupe est-il fermé ? Il ne crée alors plus rien. */
 	public boolean isClosed() {
 		return closed;
 	}

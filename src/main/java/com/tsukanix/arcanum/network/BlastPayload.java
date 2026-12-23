@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
  * Serveur → client : une explosion du Soleil volé ({@link com.tsukanix.arcanum.fx.BlastCloud}). Un seul paquet par
- * explosion et par joueur : le client calcule tout (champignon, plus tard onde de choc) à partir de la graine et du
+ * explosion et par joueur : le client calcule tout (champignon, onde de choc) à partir de la graine et du
  * moment de l'impact, donc tous les joueurs voient la même chose.
  *
  * @param start temps de jeu du monde ({@code getGameTime}) à l'impact

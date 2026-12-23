@@ -4,6 +4,7 @@ import com.tsukanix.arcanum.raid.RaidPose;
 
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
+/** Ce que {@link RaidCreatureRenderer} retient d'une créature de raid pour dessiner une image : modèle, variante, geste. */
 public final class RaidRenderState extends LivingEntityRenderState {
 	public String model = "statue";
 	public int form;

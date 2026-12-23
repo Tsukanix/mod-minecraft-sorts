@@ -57,6 +57,7 @@ public final class Sanctuary {
 	private record Pending(ServerLevel level, BlockPos ground, long seed) {
 	}
 
+	/** Branche la pose des sanctuaires, au tick qui suit la génération du tronçon. */
 	public static void init() {
 		ServerChunkEvents.CHUNK_GENERATE.register(Sanctuary::onGenerate);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {

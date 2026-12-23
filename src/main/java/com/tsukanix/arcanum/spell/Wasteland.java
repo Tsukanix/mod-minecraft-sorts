@@ -135,6 +135,7 @@ public final class Wasteland {
 	private Wasteland() {
 	}
 
+	/** Brûle aussi les tronçons qui se chargent plus tard dans une zone déjà déclarée. */
 	public static void init() {
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
 			List<Zone> zones = level.getAttached(ZONES);

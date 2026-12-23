@@ -111,6 +111,7 @@ public final class MagicCircle extends FxObject {
 		"afterimage", "mirror_palm", "life_thread", "frost_mines", "rune_mill", "ink_doubles", "clear_rain", "twin_gates", "silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "storm_regalia", "wind_road", "oath_bell", "heartwood_grove",
 		"stone_cohort", "first_dawn", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
 
+	/** Ce style s'il existe, sinon le style par défaut. */
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;
 	}
@@ -147,11 +148,13 @@ public final class MagicCircle extends FxObject {
 		return this;
 	}
 
+	/** Rayon visé, en blocs : le cercle y va en douceur. */
 	public MagicCircle setRadius(float radius) {
 		this.radius = Math.max(0.1F, radius);
 		return this;
 	}
 
+	/** Rayon visé, en blocs. */
 	public float radius() {
 		return radius;
 	}
@@ -182,6 +185,7 @@ public final class MagicCircle extends FxObject {
 		}
 	}
 
+	/** Centre du cercle. */
 	public Vec3 center() {
 		return center;
 	}

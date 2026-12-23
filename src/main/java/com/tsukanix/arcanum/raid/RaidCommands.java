@@ -18,6 +18,7 @@ public final class RaidCommands {
 	private RaidCommands() {
 	}
 
+	/** Commande {@code /arcanum <name> start|stop|skip|join|leave}. */
 	public static LiteralArgumentBuilder<CommandSourceStack> build(String name) {
 		LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start").requires(HOST);
 		for (String id : Raids.ids()) {

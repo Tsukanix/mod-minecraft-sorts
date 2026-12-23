@@ -57,6 +57,7 @@ public final class ScreenFx {
 		sendTo(player, ScreenFxPayload.SHAKE, degrees, 0, ticks);
 	}
 
+	/** Éclair à l'écran de ce seul joueur ({@code strength} de 0 à 1). */
 	public static void flashPlayer(ServerPlayer player, float strength, int color) {
 		sendTo(player, ScreenFxPayload.FLASH, strength, color, 8);
 	}

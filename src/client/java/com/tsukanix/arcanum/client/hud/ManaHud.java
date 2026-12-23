@@ -35,7 +35,7 @@ public final class ManaHud {
 	/** Hauteur de la barre (comme la barre d'expérience). */
 	private static final int HEIGHT = 5;
 
-	/** Fin de recharge par sort, en temps de jeu du client (recharges coupées en vague 6, gardé pour plus tard). */
+	/** Fin de recharge par sort, en temps de jeu du client (vide tant que les recharges du moteur sont coupées ; celles des bâtons s'affichent sur l'objet). */
 	private static final Map<Identifier, Long> COOLDOWN_END = new HashMap<>();
 	/** Durée complète de cette recharge (ticks). */
 	private static final Map<Identifier, Integer> COOLDOWN_TOTAL = new HashMap<>();
@@ -45,6 +45,7 @@ public final class ManaHud {
 	private ManaHud() {
 	}
 
+	/** Branche la barre de mana et réserve sa hauteur des deux côtés de la barre d'expérience. */
 	public static void init() {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR, ID, ManaHud::extract);
 		HudStatusBarHeightRegistry.addLeft(ID, player -> visible(player) ? HEIGHT : 0);
@@ -70,6 +71,7 @@ public final class ManaHud {
 		return level == null || end == null ? 0 : Math.max(0, end - level.getGameTime());
 	}
 
+	/** Durée totale de la dernière recharge de ce sort, en ticks (jamais 0 : on divise par elle). */
 	public static float cooldownTotal(Identifier id) {
 		return Math.max(1, COOLDOWN_TOTAL.getOrDefault(id, 1));
 	}

@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Client → serveur : choisir un sort parmi ceux équipés (molette, plus tard roue R). */
+/** Client → serveur : choisir un sort parmi ceux équipés (accroupi + molette, ou écran R). */
 public record SelectSpellPayload(Identifier spellId) implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<SelectSpellPayload> TYPE = new CustomPacketPayload.Type<>(Arcanum.id("select_spell"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, SelectSpellPayload> CODEC = Identifier.STREAM_CODEC

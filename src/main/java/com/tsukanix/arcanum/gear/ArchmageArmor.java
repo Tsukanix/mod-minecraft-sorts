@@ -73,6 +73,7 @@ public final class ArchmageArmor {
 	private ArchmageArmor() {
 	}
 
+	/** Les quatre pièces, de la tête aux pieds. */
 	public static List<Item> items() {
 		return List.of(HOOD, ROBE, LEGGINGS, BOOTS);
 	}
@@ -98,6 +99,7 @@ public final class ArchmageArmor {
 		return Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).humanoidArmor(material, type)));
 	}
 
+	/** Branche le saut et l'esquive demandés par le client. */
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(ArmorMovePayload.TYPE, ArmorMovePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ArmorMovePayload.TYPE, (payload, context) -> move(context.player(), payload.move()));

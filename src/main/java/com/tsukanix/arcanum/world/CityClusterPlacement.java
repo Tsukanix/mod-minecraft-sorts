@@ -18,9 +18,8 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  * {@code cell} tronçons de côté, un centre de métropole est tiré au hasard, et une cité (un quartier : place, rues,
  * maisons, remparts) est posée tous les {@code step} tronçons sur une grille, jusqu'à {@code radius} tronçons du centre.
  *
- * <p>Réglage du pack « Royaume médiéval » : rayon 52 tronçons (environ 830 blocs), un quartier tous les 15 tronçons (240
- * blocs, juste plus que le diamètre d'une cité) : une quarantaine de quartiers, soit environ 50 fois la surface d'une
- * cité seule.
+ * <p>Réglage du pack « Royaume médiéval » : rayon 52 tronçons (environ 830 blocs), un petit quartier tous les 5 tronçons
+ * (80 blocs) : environ 340 quartiers. (La première version posait une quarantaine de grands quartiers, bien plus longs à générer.)
  *
  * <p>Vague 15 : avec {@code single}, il n'y a qu'<b>une</b> métropole par monde, centrée sur l'origine ; le point
  * d'apparition du monde est placé en son centre à la création ({@link MedievalRealm}).
@@ -33,6 +32,7 @@ public record CityClusterPlacement(int cell, int radius, int step, int salt, boo
 		Codec.INT.fieldOf("salt").forGetter(CityClusterPlacement::salt),
 		Codec.BOOL.optionalFieldOf("single", false).forGetter(CityClusterPlacement::single)).apply(i, CityClusterPlacement::new));
 
+	/** Enregistre ce type de placement, avant le gel des registres. */
 	public static void init() {
 		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, Arcanum.id("city_cluster"), CODEC);
 	}

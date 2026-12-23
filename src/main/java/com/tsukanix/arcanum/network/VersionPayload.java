@@ -34,11 +34,13 @@ public record VersionPayload(String version) implements CustomPacketPayload {
 		return FabricLoader.getInstance().getModContainer(Arcanum.MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString();
 	}
 
+	/** Message bilingue montré à un joueur dont la version n'est pas celle de l'hôte. */
 	public static Component mismatch(String host, String guest) {
 		return Component.literal("Arcanum: the host has version " + host + ", you have " + guest + ".\nUse the same Arcanum jar as the host."
 			+ "\n\nArcanum : l'hôte a la version " + host + ", vous avez " + guest + ".\nPrenez le même jar Arcanum que l'hôte.");
 	}
 
+	/** Branche la vérification de version pendant la connexion, avant l'entrée en jeu. */
 	public static void init() {
 		PayloadTypeRegistry.clientboundConfiguration().register(TYPE, CODEC);
 		// Avant la comparaison des registres de Fabric, dont le message ne dit pas quel jar changer.

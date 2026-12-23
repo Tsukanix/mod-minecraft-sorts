@@ -46,6 +46,7 @@ public final class Scope {
 	private Scope() {
 	}
 
+	/** Branche la lunette de Perce-soleil : ouverture, fermeture, dessin. */
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(ScopePayload.TYPE, (payload, context) -> receive(payload, context.player()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());

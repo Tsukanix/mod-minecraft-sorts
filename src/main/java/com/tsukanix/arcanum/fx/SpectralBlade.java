@@ -82,6 +82,7 @@ public final class SpectralBlade extends FxObject {
 		return this;
 	}
 
+	/** Taille visée : la lame y va en douceur. */
 	public SpectralBlade setScale(float scale) {
 		this.targetScale = scale;
 		return this;
@@ -95,10 +96,12 @@ public final class SpectralBlade extends FxObject {
 		return this;
 	}
 
+	/** La lame est-elle partie vers sa cible ? */
 	public boolean isStriking() {
 		return strikeTarget != null;
 	}
 
+	/** Position actuelle de la lame. */
 	public Vec3 position() {
 		return pos;
 	}

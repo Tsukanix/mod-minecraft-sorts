@@ -105,6 +105,7 @@ public class Summon extends LivingEntity {
 			.noLootTable().fireImmune().clientTrackingRange(range).updateInterval(1).build(key));
 	}
 
+	/** Enregistre les créatures des sorts et leurs caractéristiques. */
 	public static void init() {
 		for (EntityType<Summon> type : List.of(SOLDIER, WHALE, SEAL, GATE, LOCK, FALCON, BEE, ROAD, TREE)) {
 			FabricDefaultAttributeRegistry.register(type, LivingEntity.createLivingAttributes().add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1));
@@ -167,26 +168,32 @@ public class Summon extends LivingEntity {
 		}
 	}
 
+	/** Geste en cours, joué par le client. */
 	public SummonPose gesture() {
 		return SummonPose.of(entityData.get(POSE) & 0xFF);
 	}
 
+	/** Durée du geste en cours, en ticks. */
 	public int gestureLength() {
 		return entityData.get(POSE_LENGTH);
 	}
 
+	/** Variante du modèle. */
 	public int form() {
 		return entityData.get(FORM);
 	}
 
+	/** Décalage de l'animation, pour que des créatures alignées ne bougent pas toutes ensemble. */
 	public int delay() {
 		return entityData.get(DELAY);
 	}
 
+	/** Teinte du modèle, {@code 0xRRGGBB}. */
 	public int color() {
 		return entityData.get(COLOR);
 	}
 
+	/** Joue ce geste pendant {@code ticks} ; le même geste rejoué repart du début. */
 	public void gesture(SummonPose pose, int ticks) {
 		entityData.set(POSE_LENGTH, Math.max(1, ticks));
 		entityData.set(POSE, (entityData.get(POSE) & ~0xFF) + 0x100 | pose.ordinal());
@@ -260,6 +267,7 @@ public class Summon extends LivingEntity {
 		setPos(at);
 	}
 
+	/** Retire la créature sans mort ni butin ; ses passagers descendent. */
 	public void vanish() {
 		over = true;
 		ejectPassengers();

@@ -62,10 +62,12 @@ public final class Raids {
 		return ALL.get(id);
 	}
 
+	/** Noms de tous les raids, dans l'ordre d'ajout. */
 	public static List<String> ids() {
 		return List.copyOf(ALL.keySet());
 	}
 
+	/** Enregistre les onze raids et branche leur suivi. */
 	public static void init() {
 		RaidReturn.init();
 		RaidCreature.init();
@@ -183,10 +185,12 @@ public final class Raids {
 		return raid != null && raid == of(fallen) && raid.raise(fallen, by);
 	}
 
+	/** Un raid est-il en cours ou en préparation ? */
 	public static boolean busy() {
 		return !RUNNING.isEmpty() || !PREPARING.isEmpty();
 	}
 
+	/** Raids en cours (deux pour une course). */
 	public static List<Raid> running() {
 		return RUNNING;
 	}
@@ -239,11 +243,13 @@ public final class Raids {
 		return false;
 	}
 
+	/** Fait sortir ce joueur de son raid et le ramène chez lui. Faux s'il n'y était pas. */
 	public static boolean leave(ServerPlayer p) {
 		Raid raid = of(p);
 		return raid != null && raid.leave(p, true);
 	}
 
+	/** Arrête tous les raids. Faux s'il n'y en avait pas. */
 	public static boolean stop(MinecraftServer server) {
 		if (!busy()) {
 			return false;

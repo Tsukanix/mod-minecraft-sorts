@@ -344,6 +344,7 @@ public final class SpellMusic {
 	private SpellMusic() {
 	}
 
+	/** Enregistre les sons (la classe se charge ici, avant le gel des registres). */
 	public static void init() {
 		// charge la classe : les sons sont enregistrés par les champs statiques
 	}

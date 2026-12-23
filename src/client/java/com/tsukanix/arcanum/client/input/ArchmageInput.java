@@ -27,6 +27,7 @@ public final class ArchmageInput {
 	private ArchmageInput() {
 	}
 
+	/** Surveille à chaque tick les doubles appuis de la panoplie d'archimage. */
 	public static void init() {
 		ClientTickEvents.END_CLIENT_TICK.register(ArchmageInput::tick);
 	}

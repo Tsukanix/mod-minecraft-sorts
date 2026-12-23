@@ -64,7 +64,7 @@ import com.tsukanix.arcanum.spell.impl.ZenithColumnSpell;
 
 /**
  * Enregistrement des sorts. Chaque équipe ajoute ici une ligne par sort.
- * Un livre est créé automatiquement pour chaque sort enregistré.
+ * Un bâton « &lt;sort&gt;_staff » est créé automatiquement pour chacun ({@link com.tsukanix.arcanum.item.ModItems}).
  */
 public final class Spells {
 	// Vague 1 : élémentaires (équipe J, #12)

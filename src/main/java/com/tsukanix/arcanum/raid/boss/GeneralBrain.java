@@ -65,6 +65,7 @@ public final class GeneralBrain extends RaidBrain {
 		return memories;
 	}
 
+	/** Lueurs à atteindre pendant l'horizon noir (copie). */
 	public List<Vec3> glows() {
 		return List.copyOf(glows);
 	}

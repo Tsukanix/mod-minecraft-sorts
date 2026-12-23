@@ -46,20 +46,23 @@ import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Entrée du mod, des deux côtés (client et serveur). Tout est enregistré ici, une seule fois, avant le gel des registres.
+ *
+ * <p><b>L'ordre compte</b> : les réglages d'abord, puis la mana et les sorts équipés (données suivies par le client), les sorts,
+ * et enfin les objets, car il y a un bâton par sort enregistré. Un nouveau système s'ajoute par une ligne {@code X.init()} à la
+ * fin de son groupe. Schéma : docs/guide/02-demarrage-et-reglages.md.
+ */
 public class Arcanum implements ModInitializer {
+	/** Identifiant du mod : espace de noms de tout ce qu'il enregistre. */
 	public static final String MOD_ID = "arcanum";
 
-	// This logger is used to write text to the console and the log file.
-	// It is considered best practice to use your mod id as the logger's name.
-	// That way, it's clear which mod wrote info, warnings, and errors.
+	/** Journal du mod (console et {@code logs/latest.log}). */
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	@Override
 	public void onInitialize() {
-		// This code runs as soon as Minecraft is in a mod-load-ready state.
-		// However, some things (like resources) may still be uninitialized.
-		// Proceed with mild caution.
-
+		// Les ressources (textures, données) ne sont pas encore chargées à ce moment : on ne fait qu'enregistrer.
 		ArcanumConfig.load(); // config/arcanum.properties (vague 8)
 		ArcanumEffects.init(); // vague 8b
 		Mana.init();
@@ -105,6 +108,7 @@ public class Arcanum implements ModInitializer {
 		LOGGER.info("Arcanum chargé : {} sort(s) enregistré(s).", SpellRegistry.all().size());
 	}
 
+	/** Identifiant {@code arcanum:<path>} : à utiliser pour tout ce que le mod enregistre. */
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}

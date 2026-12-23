@@ -76,6 +76,7 @@ public final class DangerRenderer {
 	private DangerRenderer() {
 	}
 
+	/** Branche la réception et le dessin des zones de danger au sol ({@code DangerPayload}). */
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(DangerPayload.TYPE, (payload, context) -> add(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ZONES::clear));

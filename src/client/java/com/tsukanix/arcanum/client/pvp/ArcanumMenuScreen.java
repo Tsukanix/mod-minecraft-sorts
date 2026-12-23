@@ -52,6 +52,7 @@ public final class ArcanumMenuScreen extends Screen {
 		}
 	}
 
+	/** Déclare la touche N et la réception du menu. */
 	public static void register(KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.arcanum.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_N, category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {

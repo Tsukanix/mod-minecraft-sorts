@@ -30,6 +30,7 @@ public final class RaidCreatureRenderer extends LivingEntityRenderer<RaidCreatur
 		});
 	}
 
+	/** Associe la créature de raid à son rendu. */
 	public static void init() {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, RaidCreature.TYPE, RaidCreatureRenderer::new);
 	}

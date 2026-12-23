@@ -82,6 +82,7 @@ public record CombatRules(
 		return raids(e) || Raids.of(e) != null ? RAID : WORLD;
 	}
 
+	/** Mannequin d'entraînement qui suit les règles du PVP ? */
 	public static boolean pvpDummy(LivingEntity e) {
 		return e.entityTags().contains(PVP_TAG);
 	}

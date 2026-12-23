@@ -12,8 +12,10 @@ public abstract class RaidStage {
 		this.raid = raid;
 	}
 
+	/** Titre affiché au début de l'étape et sur la barre. */
 	public abstract Component title();
 
+	/** Pose l'étape : créatures, objets, points. Appelé aussi après une défaite. */
 	public abstract void start();
 
 	/** Vrai quand l'étape est réussie. */

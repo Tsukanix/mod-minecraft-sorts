@@ -64,6 +64,7 @@ public final class Combat {
 	private Combat() {
 	}
 
+	/** Branche les paquets de combat, l'oubli des états et la suite des coups reçus. */
 	public static void init() {
 		CombatNetwork.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> CombatState.tickAll());
@@ -72,6 +73,7 @@ public final class Combat {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> CombatState.clear());
 	}
 
+	/** Prévenir {@code listener} de chaque coup de sort porté (ex. le journal de la salle d'entraînement). */
 	public static void listen(Listener listener) {
 		LISTENERS.add(listener);
 	}

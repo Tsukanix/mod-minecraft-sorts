@@ -24,14 +24,17 @@ public abstract class Spell {
 		this.id = id;
 	}
 
+	/** Identifiant {@code arcanum:<nom>} : il donne aussi le bâton, les textes et la couleur. */
 	public Identifier id() {
 		return id;
 	}
 
+	/** Façon de lancer le sort : décide de quand il est payé et de quand il finit. */
 	public CastMode mode() {
 		return CastMode.TAP;
 	}
 
+	/** Tous les chiffres du sort (mana, recharge, charge, portée). */
 	public SpellStats stats() {
 		return SpellStats.NONE;
 	}

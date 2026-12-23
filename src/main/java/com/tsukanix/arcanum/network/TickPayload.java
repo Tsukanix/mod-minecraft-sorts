@@ -54,6 +54,7 @@ public record TickPayload(List<ClientboundSetEntityDataPacket> shapes, List<Clie
 		return TYPE;
 	}
 
+	/** Déclare le paquet et son envoi à la fin de chaque tick. */
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(server -> flush());

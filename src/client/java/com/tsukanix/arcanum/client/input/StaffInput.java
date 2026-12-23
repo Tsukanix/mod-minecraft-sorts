@@ -33,12 +33,14 @@ public final class StaffInput {
 	private StaffInput() {
 	}
 
+	/** Branche la lecture des clics, de la molette et des touches du bâton, et les contrôles demandés par le serveur. */
 	public static void init() {
 		ClientTickEvents.START_CLIENT_TICK.register(StaffInput::tick);
 		ClientPlayNetworking.registerGlobalReceiver(SpellControlsPayload.TYPE, (payload, context) -> controls = payload.flags());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> controls = 0);
 	}
 
+	/** Ce joueur tient-il un bâton d'Arcanum en main principale ? */
 	public static boolean holdsStaff(LocalPlayer player) {
 		return player != null && StaffItem.isStaff(player.getMainHandItem());
 	}

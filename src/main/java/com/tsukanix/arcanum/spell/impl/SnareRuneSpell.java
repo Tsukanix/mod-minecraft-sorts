@@ -74,6 +74,7 @@ public class SnareRuneSpell extends Spell {
 		super(Arcanum.id("snare_rune"));
 	}
 
+	/** Branche la vie des runes, qui continue après le lancement. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (Rune r : List.copyOf(RUNES)) {

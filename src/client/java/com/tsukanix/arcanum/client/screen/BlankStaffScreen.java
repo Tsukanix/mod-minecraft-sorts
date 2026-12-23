@@ -31,6 +31,7 @@ public final class BlankStaffScreen extends Screen {
 		this.tier = tier;
 	}
 
+	/** Ouvre l'écran quand le serveur le demande ({@code OpenBlankStaffPayload}). */
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(OpenBlankStaffPayload.TYPE,
 			(payload, context) -> Minecraft.getInstance().gui.setScreen(new BlankStaffScreen(payload.tier())));

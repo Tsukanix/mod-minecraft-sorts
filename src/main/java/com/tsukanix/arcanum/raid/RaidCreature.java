@@ -116,6 +116,7 @@ public final class RaidCreature extends Monster {
 		addTag(CombatRules.RAID_TAG);
 	}
 
+	/** Donne à cette créature la classe qui décide de ses gestes. */
 	public void brain(RaidBrain brain) {
 		this.brain = brain;
 	}
@@ -128,6 +129,7 @@ public final class RaidCreature extends Monster {
 		return raid;
 	}
 
+	/** Est-ce un boss (barre de vie, dégâts plafonnés) ? */
 	public boolean boss() {
 		return boss;
 	}
@@ -166,6 +168,7 @@ public final class RaidCreature extends Monster {
 		};
 	}
 
+	/** Nom de son modèle, connu du client. */
 	public String model() {
 		return entityData.get(MODEL);
 	}
@@ -181,22 +184,27 @@ public final class RaidCreature extends Monster {
 		getAttribute(Attributes.SCALE).setBaseValue(scale);
 	}
 
+	/** Geste en cours, joué par le client. */
 	public RaidPose gesture() {
 		return RaidPose.of(entityData.get(POSE) & 0xFF);
 	}
 
+	/** Durée du geste en cours, en ticks. */
 	public int gestureLength() {
 		return entityData.get(POSE_LENGTH);
 	}
 
+	/** Variante du modèle montrée par le client (arme, armure fêlée…). */
 	public int form() {
 		return entityData.get(FORM);
 	}
 
+	/** Change la variante du modèle. */
 	public void form(int form) {
 		entityData.set(FORM, form);
 	}
 
+	/** Joue ce geste pendant {@code ticks} ; le même geste rejoué repart du début. */
 	public void gesture(RaidPose pose, int ticks) {
 		entityData.set(POSE_LENGTH, Math.max(1, ticks));
 		entityData.set(POSE, (entityData.get(POSE) & ~0xFF) + 0x100 | pose.ordinal());
@@ -219,18 +227,22 @@ public final class RaidCreature extends Monster {
 		return e instanceof RaidCreature c ? shown * c.health / c.getMaxHealth() : shown;
 	}
 
+	/** Part de vie (0 à 1) sous laquelle il ne peut pas descendre avant un moment du combat ; 0 = aucune. */
 	public void floor(float part) {
 		floor = part;
 	}
 
+	/** Est-il arrivé à ce plancher de vie ? */
 	public boolean atFloor() {
 		return floor > 0 && left() <= floor + 0.0005F;
 	}
 
+	/** Les coups ne lui font-ils rien pour l'instant ? */
 	public boolean untouchable() {
 		return untouchable;
 	}
 
+	/** Le rend intouchable, ou non. */
 	public void untouchable(boolean on) {
 		untouchable = on;
 	}
@@ -299,6 +311,7 @@ public final class RaidCreature extends Monster {
 		}
 	}
 
+	/** A-t-elle été achevée par un porteur de la Clé de fosse ? Rien ne la relève alors. */
 	public boolean sealed() {
 		return sealed;
 	}

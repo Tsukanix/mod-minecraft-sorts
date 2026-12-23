@@ -41,7 +41,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Visée libre, puis 300 ticks d’accrétion au relâchement. Seul un cycle terminé produit l’onde finale. */
+/**
+ * Singularité (tier 4) : le grand trou noir. Visée libre tant qu'on tient, puis {@link #DURATION} ticks d'accrétion au
+ * relâchement : il arrache les blocs couche par couche ({@link #SHELLS}), met les créatures en orbite, et prend aussi le lanceur
+ * après {@link #CASTER_PULL_DELAY} ticks, sans le blesser. Seul un cycle terminé produit l'onde finale ; un sort coupé se referme
+ * en silence. (Mode CHANNEL avec des chiffres de charge : le trou s'ouvre au relâchement.)
+ */
 public class SingularitySpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(80, 80, 20, 10, 300, 30);
 	static final double AIM_RANGE = 30;

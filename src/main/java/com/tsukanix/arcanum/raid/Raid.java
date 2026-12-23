@@ -70,7 +70,6 @@ public final class Raid {
 	static final int MAX_CREATURES = 60;
 	/** Coup d'une créature de raid : ne dépend pas de la difficulté du monde, le raid a la sienne. */
 	private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Arcanum.id("raid"));
-	/** Vie en plus par joueur supplémentaire. */
 	/** Vie d'un boss : la moitié de sa vie de base par joueur. Chacun a donc la même part à faire, seul ou à huit. */
 	private static final float HEALTH_ALONE = 0.5F;
 	private static final float HEALTH_PER_PLAYER = 0.5F;
@@ -206,26 +205,32 @@ public final class Raid {
 
 	// ------------------------------------------------------------------ ce que voient les étapes et les créatures
 
+	/** Dimension du raid. */
 	public ServerLevel level() {
 		return level;
 	}
 
+	/** Carte du raid. */
 	public ArenaMap map() {
 		return map;
 	}
 
+	/** Fiche du raid (nom, carte, étapes). */
 	public RaidDef def() {
 		return def;
 	}
 
+	/** Compte des exploits de chacun. */
 	public RaidScore score() {
 		return score;
 	}
 
+	/** Variante et difficulté choisies. */
 	public RaidOptions options() {
 		return options;
 	}
 
+	/** Le raid est-il fini (gagné, perdu ou arrêté) ? */
 	public boolean over() {
 		return over;
 	}
@@ -234,10 +239,12 @@ public final class Raid {
 		return result;
 	}
 
+	/** Numéro de l'étape en cours, à partir de 0. */
 	public int stageIndex() {
 		return index;
 	}
 
+	/** Étape en cours (la dernière, une fois le raid fini). */
 	public RaidStage stage() {
 		return stages.get(Math.min(index, stages.size() - 1));
 	}
@@ -262,6 +269,7 @@ public final class Raid {
 		return options.difficulty() == RaidOptions.Difficulty.NORMAL ? reached : 0;
 	}
 
+	/** Essais restants. */
 	public int triesLeft() {
 		return options.difficulty().tries - tries;
 	}
@@ -290,10 +298,12 @@ public final class Raid {
 		return out;
 	}
 
+	/** Créatures du raid, mortes comprises tant qu'elles ne sont pas retirées. */
 	public List<RaidCreature> creatures() {
 		return creatures;
 	}
 
+	/** Nombre de créatures encore en vie. */
 	public long alive() {
 		return creatures.stream().filter(c -> !c.isDeadOrDying() && !c.isRemoved()).count();
 	}
@@ -397,10 +407,12 @@ public final class Raid {
 		ParticleShapes.sphere(level, ArcanumParticles.of(ArcanumParticles.GLOW, 0xE9D9A8, 1.2F), c.getBoundingBox().getCenter(), 0.8, 24);
 	}
 
+	/** Écrit ce message à tous les joueurs du raid. */
 	public void tell(Component message) {
 		players().forEach(p -> p.sendSystemMessage(message));
 	}
 
+	/** Affiche ce titre à tous les joueurs du raid. */
 	public void title(Component title, Component sub) {
 		for (ServerPlayer p : players()) {
 			p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 45, 12));

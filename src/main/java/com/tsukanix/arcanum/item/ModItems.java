@@ -23,6 +23,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+/** Objets du mod (bâtons, armures, tables, reliques) et onglet créatif. Un bâton par sort, créé à partir du registre des sorts. */
 public final class ModItems {
 	private static final List<SpellStaffItem> SPELL_STAFFS = new ArrayList<>();
 	/** Bâton maître : tous les sorts (touche R), sans limite de lancements. */
@@ -79,6 +80,7 @@ public final class ModItems {
 			.build());
 	}
 
+	/** Tous les bâtons de sort, dans l'ordre du registre des sorts. */
 	public static List<SpellStaffItem> spellStaffs() {
 		return Collections.unmodifiableList(SPELL_STAFFS);
 	}

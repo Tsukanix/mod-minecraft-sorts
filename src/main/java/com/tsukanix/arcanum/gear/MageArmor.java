@@ -95,6 +95,7 @@ public enum MageArmor {
 		}
 	}
 
+	/** Enregistre les pièces de chaque panoplie. Appelé par {@code ModItems.init()}. */
 	public static void registerItems() {
 		for (MageArmor set : values()) {
 			Map<ArmorType, Integer> defense = new EnumMap<>(ArmorType.class);
@@ -111,10 +112,12 @@ public enum MageArmor {
 		}
 	}
 
+	/** Oublie les runes de protection des joueurs qui partent. */
 	public static void init() {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> RUNES.remove(handler.player.getUUID()));
 	}
 
+	/** Les pièces de cette panoplie. */
 	public List<Item> items() {
 		return items;
 	}

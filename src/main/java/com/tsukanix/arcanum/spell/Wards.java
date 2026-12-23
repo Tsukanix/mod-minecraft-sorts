@@ -80,6 +80,7 @@ public final class Wards {
 	private Wards() {
 	}
 
+	/** Branche le suivi des bulles et leur fermeture à l'arrêt du serveur. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {

@@ -122,6 +122,7 @@ public final class Ramparts {
 	private Ramparts() {
 	}
 
+	/** Branche les coups donnés à la main sur les murs. */
 	public static void init() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WALLS.clear());
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> {
@@ -135,6 +136,7 @@ public final class Ramparts {
 		});
 	}
 
+	/** Crée un mur vide pour ce joueur ; le sort y ajoute ensuite ses colonnes. */
 	public static Wall raise(ServerPlayer owner) {
 		Wall w = new Wall(owner);
 		WALLS.add(w);

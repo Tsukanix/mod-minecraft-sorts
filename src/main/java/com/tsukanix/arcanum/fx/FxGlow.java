@@ -50,6 +50,7 @@ public final class FxGlow extends FxObject {
 		return this;
 	}
 
+	/** Éteint la lueur en douceur. */
 	public void close() {
 		if (closing < 0) {
 			closing = 1;

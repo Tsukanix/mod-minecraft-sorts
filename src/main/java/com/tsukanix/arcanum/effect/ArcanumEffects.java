@@ -32,6 +32,7 @@ public final class ArcanumEffects {
 	private ArcanumEffects() {
 	}
 
+	/** Enregistre les effets de potion du mod. */
 	public static void init() {
 		// charge la classe : les effets sont enregistrés par les champs statiques
 	}

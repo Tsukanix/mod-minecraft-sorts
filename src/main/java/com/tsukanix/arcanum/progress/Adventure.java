@@ -39,6 +39,7 @@ public final class Adventure {
 	private Adventure() {
 	}
 
+	/** Branche la progression, les succès, les habitants, et décide du mode à la création du monde. */
 	public static void init() {
 		Progress.init();
 		Feats.init();
@@ -51,10 +52,12 @@ public final class Adventure {
 		});
 	}
 
+	/** Le mode aventure est-il actif dans ce monde ? */
 	public static boolean on(MinecraftServer server) {
 		return Boolean.TRUE.equals(server.overworld().getAttached(DATA));
 	}
 
+	/** Active ou coupe le mode aventure ; le choix est gardé avec le monde. */
 	public static void set(MinecraftServer server, boolean on) {
 		server.overworld().setAttached(DATA, on);
 	}
@@ -67,6 +70,7 @@ public final class Adventure {
 		return FIRST_MANA + MANA_PER_RAID * Math.min(MANA_RAIDS, Progress.of(p).raids().size());
 	}
 
+	/** Commande {@code /arcanum <name> on|off}. */
 	public static LiteralArgumentBuilder<CommandSourceStack> build(String name) {
 		var root = Commands.literal(name).requires(PvpCommands.HOST).executes(c -> tell(c.getSource()));
 		for (boolean on : List.of(true, false)) {

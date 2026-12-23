@@ -12,7 +12,8 @@ import net.minecraft.world.item.ItemStack;
 /**
  * À la première connexion dans un monde, le joueur reçoit le bâton (demande de Tommy-Jean : plus de pile de livres ;
  * le sort se choisit dans l'écran des sorts, touche R). Un tag sur le joueur évite de le redonner à chaque connexion.
- * Rien en mode aventure : le premier bâton se fabrique. Les livres de test restent disponibles avec /arcanum books.
+ * Rien en mode aventure : le premier bâton se fabrique. Tous les bâtons restent disponibles avec /arcanum staffs.
+ * (Le nom de la classe date des livres de sorts, remplacés par les bâtons en vague 11.)
  */
 public final class StarterBooks {
 	private static final String GIVEN_TAG = Arcanum.MOD_ID + ".starter_books_given";
@@ -22,6 +23,7 @@ public final class StarterBooks {
 
 	private static final String GUIDE_TAG = "arcanum.guide_given";
 
+	/** Donne le bâton de départ à la connexion (voir {@link StarterBooks}). */
 	public static void init() {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> giveIfNeeded(handler.player));
 	}

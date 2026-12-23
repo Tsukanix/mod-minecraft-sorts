@@ -47,6 +47,7 @@ public class SummonRenderer extends LivingEntityRenderer<Summon, SummonRenderSta
 		});
 	}
 
+	/** Associe chaque créature de sort à son rendu (ou à aucun rendu pour les corps invisibles). */
 	public static void init() {
 		Summon.UNSEEN.forEach(SummonRenderer::unseen);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Summon.SOLDIER,

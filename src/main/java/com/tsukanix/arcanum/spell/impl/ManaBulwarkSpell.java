@@ -153,6 +153,7 @@ public class ManaBulwarkSpell extends Spell {
 		SpellFx.sound(level, player.position(), "block.amethyst_block.hit", 0.9F, 1.4F);
 	}
 
+	/** Le rempart de cette créature était-il levé dans les deux derniers ticks ? */
 	public static boolean guarded(LivingEntity e) {
 		Long t = ACTIVE.get(e.getUUID());
 		return t != null && e.level().getGameTime() - t <= 2;

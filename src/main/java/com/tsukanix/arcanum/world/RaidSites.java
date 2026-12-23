@@ -47,6 +47,7 @@ public final class RaidSites {
 		return ALL.get(raid);
 	}
 
+	/** Enregistre les onze lieux de raid et le bloc du sceau. */
 	public static void init() {
 		RaidSite.init();
 		RaidSeal.init();

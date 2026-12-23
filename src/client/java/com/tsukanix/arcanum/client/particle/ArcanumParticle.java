@@ -771,6 +771,7 @@ public final class ArcanumParticle extends SingleQuadParticle {
 
 	// ---------- Enregistrement ----------
 
+	/** Associe chaque type de particule du mod à son comportement ({@code Kind}). */
 	public static void init() {
 		register(ArcanumParticles.RUNE, Kind.RUNE);
 		register(ArcanumParticles.STAR_SPARK, Kind.STAR_SPARK);

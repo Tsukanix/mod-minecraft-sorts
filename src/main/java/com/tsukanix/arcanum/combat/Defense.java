@@ -392,6 +392,7 @@ public final class Defense {
 		}
 	}
 
+	/** Cette créature a-t-elle sa garde levée ? */
 	public static boolean guarding(LivingEntity e) {
 		CombatState s = CombatState.get(e);
 		return s != null && s.guarding;

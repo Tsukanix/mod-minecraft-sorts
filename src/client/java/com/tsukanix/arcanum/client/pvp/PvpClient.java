@@ -33,6 +33,7 @@ public final class PvpClient {
 	private PvpClient() {
 	}
 
+	/** Branche le tableau de la partie et la réception de son état ({@code PvpStatePayload}). */
 	public static void init() {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR, Arcanum.id("pvp"), PvpClient::extract);
 		ClientPlayNetworking.registerGlobalReceiver(PvpStatePayload.TYPE, (payload, context) -> state = payload);
@@ -47,14 +48,17 @@ public final class PvpClient {
 		});
 	}
 
+	/** Dernier état de partie reçu du serveur. */
 	public static PvpStatePayload state() {
 		return state;
 	}
 
+	/** Est-on dans la loge, à choisir ses sorts ? */
 	public static boolean choosing() {
 		return state.phase() == PvpStatePayload.CHOOSING;
 	}
 
+	/** Un nombre de ticks écrit en minutes et secondes ({@code 3:07}). */
 	public static String clock(int ticks) {
 		int s = ticks / 20;
 		return s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
@@ -140,6 +144,7 @@ public final class PvpClient {
 		}
 	}
 
+	/** Dessine l'icône d'un sort dans un carré de {@code size} pixels. */
 	public static void icon(GuiGraphicsExtractor g, Identifier id, int x, int y, int size) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);

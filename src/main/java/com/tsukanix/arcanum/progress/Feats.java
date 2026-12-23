@@ -78,6 +78,7 @@ public final class Feats {
 		}
 	}
 
+	/** Ce joueur a-t-il déjà ce succès ({@code arcanum:<id>}) ? */
 	public static boolean has(ServerPlayer p, String id) {
 		AdvancementHolder a = p.level().getServer().getAdvancements().get(Arcanum.id(id));
 		return a != null && p.getAdvancements().getOrStartProgress(a).isDone();
