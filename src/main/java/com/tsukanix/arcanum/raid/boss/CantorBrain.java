@@ -181,7 +181,6 @@ public final class CantorBrain extends RaidBrain {
 		tide(windows.isEmpty() ? SHALLOW : windows.size() <= CathedralPlan.WINDOWS.size() / 2 ? WAIST : DEEP);
 	}
 
-
 	// ------------------------------------------------------------------ choisir
 
 	@Override
