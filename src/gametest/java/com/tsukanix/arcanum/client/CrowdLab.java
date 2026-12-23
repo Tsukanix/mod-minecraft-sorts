@@ -48,7 +48,6 @@ final class CrowdLab {
 		var map = ArenaMaps.byId(id);
 		boolean[] ready = { false };
 		BlastLab.server(s -> {
-			spy(Thread.currentThread());
 			map.prepare(map.level(s), l -> ready[0] = true);
 			return null;
 		});
@@ -113,7 +112,12 @@ final class CrowdLab {
 	private static String measure(int seconds) throws Exception {
 		BlastLab.TICKS.clear();
 		BlastLab.ticking = true;
+		BlastLab.server(s -> {
+			NetMeter.start(BlastLab.player(s));
+			return null;
+		});
 		String fps = BlastLab.fps(seconds);
+		Arcanum.LOGGER.info("[réseau] {}", NetMeter.tell(14));
 		BlastLab.ticking = false;
 		return fps + " | ticks : " + BlastLab.ticks(0, BlastLab.TICKS.size());
 	}
@@ -199,50 +203,5 @@ final class CrowdLab {
 		long from = System.nanoTime();
 		work.run();
 		return (System.nanoTime() - from) / 100_000 / 10.0 + " ms";
-	}
-
-	/** Ce que faisait le serveur pendant le tick en cours : sa pile, regardée toutes les demi-millisecondes. */
-	private static final java.util.Map<String, Integer> SEEN = new java.util.concurrent.ConcurrentHashMap<>();
-	private static Thread spy;
-
-	private static void spy(Thread server) {
-		if (spy != null) {
-			return;
-		}
-		spy = new Thread(() -> {
-			long tick = 0;
-			while (server.isAlive()) {
-				java.util.concurrent.locks.LockSupport.parkNanos(500_000L);
-				if (tick != BlastLab.tickStart) {
-					tick = BlastLab.tickStart;
-					SEEN.clear();
-				}
-				if (System.nanoTime() - tick < 12_000_000L) {
-					continue; // seulement les ticks déjà longs, pour ne pas ralentir les autres
-				}
-				StackTraceElement[] stack = server.getStackTrace();
-				StringBuilder path = new StringBuilder();
-				int kept = 0;
-				for (int i = stack.length - 1; i >= 0 && kept < 14; i--) {
-					String name = stack[i].getClassName().substring(stack[i].getClassName().lastIndexOf('.') + 1) + '.' + stack[i].getMethodName();
-					if (kept > 0 || name.equals("MinecraftServer.tickServer")) {
-						kept++;
-						path.append(" > ").append(name);
-					}
-				}
-				if (kept > 0) {
-					SEEN.merge(path + " ... " + stack[0].getMethodName(), 1, Integer::sum);
-				}
-			}
-		}, "labo-espion");
-		spy.setDaemon(true);
-		spy.setPriority(Thread.MAX_PRIORITY);
-		spy.start();
-	}
-
-	/** Un tick lent vient de finir : ce qui l'a rempli après ses 12 premières millisecondes. */
-	static void tell() {
-		SEEN.entrySet().stream().sorted(java.util.Map.Entry.<String, Integer>comparingByValue().reversed()).limit(14)
-			.forEach(e -> Arcanum.LOGGER.info("[espion] {} fois{}", e.getValue(), e.getKey()));
 	}
 }

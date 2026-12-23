@@ -35,6 +35,7 @@ final class TickPause {
 	}
 
 	static void start() {
+		TickSpy.start();
 		before = total();
 		busy = cpu();
 		saved = 0;
@@ -49,6 +50,7 @@ final class TickPause {
 			return own;
 		}
 		Arcanum.LOGGER.info("[tick] {} ms : {} ms de calcul, {} ms de pause mémoire, {} ms de sauvegarde du monde, le reste d'attente", nanos / 1_000_000, work / 1_000_000, pause / 1_000_000, saved / 1_000_000);
+		TickSpy.tell(6);
 		return Math.min(own, work + GRAIN);
 	}
 }
