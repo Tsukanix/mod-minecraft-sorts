@@ -67,6 +67,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code city} ou {@code city:graine} : un monde « Royaume médiéval », et les gens de Hautaccord autour de son apparition (mettre
  * {@code city.pregenerate=false} dans build/run/labo/config/arcanum.properties, sinon toute la métropole se génère) ;</li>
  * <li>{@code air:cathedral} : l'eau au plus haut, et les colonnes de bulles vues de dessous et de dessus ;</li>
+ * <li>{@code crowd:carte} : huit faux joueurs se battent sans arrêt, images par seconde et durée des ticks ({@link CrowdLab}) ;</li>
  * <li>{@code armor} : les armures de mage, portées, de face et de dos ;</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
@@ -181,6 +182,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "wave" -> wave(p[1], p[2], p[3]);
 				case "arena" -> arena();
 				case "match" -> match();
+				case "crowd" -> CrowdLab.run(p[1]);
 				case "goal" -> goal(p[1]);
 				case "room" -> SpellLab.room();
 				case "menu" -> SpellLab.menu();
@@ -683,6 +685,9 @@ public final class BlastLab implements ClientModInitializer {
 			return;
 		}
 		TICKS.add(took);
+		if (took > 35_000_000L) {
+			Arcanum.LOGGER.info("[labo] tick lent : {} ms, {}", took / 1_000_000, CrowdLab.doing());
+		}
 		long clock = server.overworld().getOverworldClockTime();
 		if (impactTick < 0 && Math.floorMod(clock, 24000L) == 18000L && clock != lastClock) {
 			impactTick = TICKS.size() - 1; // le soleil a touché : le sort vient de faire tomber la nuit
@@ -706,7 +711,7 @@ public final class BlastLab implements ClientModInitializer {
 			t[(int) (t.length * 0.95)] / 1e6, t[t.length - 1] / 1e6, Arrays.stream(t).filter(v -> v > 50_000_000L).count(), t.length);
 	}
 
-	private static String fps(int seconds) throws Exception {
+	static String fps(int seconds) throws Exception {
 		synchronized (FRAMES) {
 			FRAMES.clear();
 			cpu = 0;
