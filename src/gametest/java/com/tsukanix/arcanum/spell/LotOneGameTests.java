@@ -674,7 +674,7 @@ public class LotOneGameTests {
 		TICK[1] = TICK[2] = TICK[3] = 0;
 	}
 
-	/** Particules envoyées à ce joueur depuis le dernier appel (un joueur de test garde ses paquets dans une file). */
+	/** Particules envoyées à ce joueur depuis le dernier appel (un joueur de test garde ses paquets dans une file), sans celles d'un essai voisin. */
 	static int particles(ServerPlayer p) {
 		try {
 			Field c = ServerCommonPacketListenerImpl.class.getDeclaredField("connection");
@@ -685,7 +685,7 @@ public class LotOneGameTests {
 			channel.runPendingTasks();
 			int n = 0;
 			for (Object o; (o = channel.readOutbound()) != null;) {
-				if (o instanceof ClientboundLevelParticlesPacket q) {
+				if (o instanceof ClientboundLevelParticlesPacket q && p.distanceToSqr(q.x(), q.y(), q.z()) < 110 * 110) {
 					n += Math.max(1, q.count());
 				}
 			}

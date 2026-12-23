@@ -252,6 +252,7 @@ public class LotFourGameTests {
 			if (k == 0) {
 				z[0] = s.dummy(2.5, 0, 8.5);
 				z[1] = s.dummy(0.5, 0, 20.5);
+				z[0].setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET)); // sinon le soleil le rallume
 				z[0].setRemainingFireTicks(400);
 				s.block(-3, 0, 8, Blocks.CAULDRON);
 				s.block(-2, -1, 10, Blocks.NETHERRACK);

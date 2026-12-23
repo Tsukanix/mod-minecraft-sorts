@@ -108,7 +108,7 @@ public class RaidBotGameTests {
 		List<String> todo = wanted.equals("tout") ? order : Arrays.asList(wanted.split(","));
 		List<Bot> bots = IntStream.range(0, n).mapToObj(i -> new Bot(ArenaGameTests.player(helper), i)).toList();
 		int[] at = { 0, 0 }; // raid, ticks de combat
-		int[] tries = { 0 };
+		int[] tries = { 0, 0 }; // au départ, et ce qu'il en reste avant la victoire (le raid les rend toutes à la fin)
 		Danger.watcher = (p, d) -> bots.stream().filter(b -> b.p == p && d.hostile() && p.getRandom().nextDouble() > MISSED).forEach(b -> b.zones.add(new Zone(d, at[1], at[1] + d.ticks())));
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, taken, blocked) -> {
 			if (e instanceof RaidCreature c) {
@@ -146,11 +146,14 @@ public class RaidBotGameTests {
 					act(b, raid, at[1], rank);
 				}
 			}
+			if (raid.result() == null || raid.triesLeft() < tries[1]) {
+				tries[1] = raid.triesLeft();
+			}
 			if (raid.result() != null || at[1] > LIMIT) {
 				RaidCreature boss = raid.creatures().stream().filter(RaidCreature::boss).max(Comparator.comparingDouble(c -> c.whole())).orElse(null);
 				double taken = bots.stream().mapToDouble(b -> b.taken).sum() / n;
 				Arcanum.LOGGER.info(String.format(Locale.ROOT, "[bot] %s à %d : %s en %d s, %d essais perdus, %.0f dégâts reçus chacun par minute, %d sorts, reste %s, à %.0f blocs", id, n,
-					raid.result() == null ? "PAS FINI" : raid.result(), at[1] / 20, tries[0] - raid.triesLeft(), taken * 1200 / Math.max(1, at[1]), bots.stream().mapToInt(b -> b.casts).sum(),
+					raid.result() == null ? "PAS FINI" : raid.result(), at[1] / 20, tries[0] - tries[1], taken * 1200 / Math.max(1, at[1]), bots.stream().mapToInt(b -> b.casts).sum(),
 					boss == null ? "-" : boss.model() + " " + Math.round(boss.left() * 100) + " %",
 					boss == null ? 0 : boss.distanceTo(bots.getFirst().p)));
 				Arcanum.LOGGER.info("[bot]   coups : {} ; donnés : {}", bots.getFirst().by, bots.getFirst().dealt);

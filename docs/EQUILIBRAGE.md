@@ -84,25 +84,31 @@ une attaque, se cacher du regard du Gardien et utiliser ses miroirs, pousser le 
 
 Ils restent moins bons qu'une personne : aucun ultime, aucune parade, 2 à 4 dégâts par seconde. Quand ils ne trouvent pas leur chemin (escalier,
 bras du Titan, île voisine), l'essai les pose près de leur cible. **Ces essais montrent qu'un combat peut se gagner, pas qu'il est amusant. Aucun
-raid n'a encore été joué en entier par de vraies personnes, et seuls les groupes d'un et de quatre ont été essayés.**
+raid n'a encore été joué en entier par de vraies personnes, et les modes Héroïque et Mythique n'ont pas été essayés ainsi.**
 
-Temps total jusqu'à la victoire, essais perdus compris (six au plus) :
+Temps total jusqu'à la victoire, et entre parenthèses les essais perdus avant (on en a six) :
 
-| Boss | Un faux joueur | Quatre faux joueurs |
-|---|---|---|
-| Champion sans couronne | 1 min 51 | 1 min 42 |
-| Maître des engins | 5 min 10 | 2 min 45 |
-| Forgeron de magma | 12 min 53 | 11 min 05 |
-| Cœur-racine | 17 min 37 | 7 min 22 |
-| Chantre des abysses | 18 min 32 | 13 min 02 |
-| Léviathan des nuées | @L1@ | @L4@ |
-| Roi sans tombe | 12 min 30 | 11 min 53 |
-| Gardien aux mille yeux | 24 min 35 | 23 min 40 |
-| Titan enchaîné | @T1@ | 15 min 27 |
-| Archiviste | 5 min 32 | 7 min 21 |
-| Général des cendres | 7 min 21 | 26 min 03 |
+| Boss | Un | Quatre | Huit |
+|---|---|---|---|
+| Champion sans couronne | 1 min 52 (0) | 1 min 31 (0) | 1 min 31 (0) |
+| Maître des engins | 3 min 40 (0) | 3 min 25 (0) | 2 min 39 (0) |
+| Forgeron de magma | 10 min 13 (0) | 10 min 23 (0) | 10 min 29 (0) |
+| Cœur-racine | 8 min 26 (0) | 5 min 58 (0) | 4 min 48 (0) |
+| Chantre des abysses | 15 min 42 (4) | 11 min 49 (3) | 14 min 19 (3) |
+| Léviathan des nuées | 39 min 11 (5) | 37 min 59 (5) | 33 min 50 (5) |
+| Roi sans tombe | 14 min 43 (3) | 14 min 02 (5) | 21 min 39 (3) |
+| Gardien aux mille yeux | 27 min 13 (3) | 22 min 43 (4) | 33 min 24 (3) |
+| Titan enchaîné | 7 min 45 (0) | 12 min 57 (4) | 10 min 20 (3) |
+| Archiviste | 6 min 01 (0) | 6 min 57 (1) | 6 min 42 (1) |
+| Général des cendres | 18 min 37 (2) | 30 min 00 (5) | 6 min 09 (0) |
 
-Les réglages ont bougé un peu entre les passages : chaque ligne donne le dernier résultat de ce boss, pas une série faite d'un coup.
+À lire avec prudence :
+
+- Quand il y a des essais perdus, le boss vaincu était affaibli : 10 % de vie et de force en moins par essai, donc moitié moins après cinq. Le
+  Léviathan n'a été battu qu'au dernier essai, à un, quatre et huit : **c'est le raid le plus long et le plus dur, à surveiller en premier.**
+- C'est un seul combat par case, et le hasard compte. Juste avant, avec les mêmes réglages, le Roi avait gagné contre le joueur seul.
+- Le Léviathan et le Titan ont été refaits après leurs derniers réglages ; le Léviathan à quatre date d'avant son dernier allègement.
+- Groupes de deux, trois, cinq, six et sept : pas essayés.
 
 ### Les règles qui en sortent
 

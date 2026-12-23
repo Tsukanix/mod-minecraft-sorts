@@ -100,11 +100,11 @@ Fiches : `docs/FICHES-SORTS.md`.
 - [x] 60 sorts testés, mesurés, avec bâton, textes et règle PVP
 - [x] 14 sorts de tier 4 avec leur musique (jamais écoutées par une personne)
 - [x] 10 nouvelles cartes PVP en plus du Colisée
-- [ ] 11 raids et 11 boss uniques : faits. **« Gagnables de 1 à 8 joueurs » n'est pas prouvé.** Le faux joueur gagne seul contre le Champion, le Maître des engins et l'Archiviste. Contre les autres, il ne gagne pas : il ne sait ni se cacher, ni couper une attaque, ni relever. Il faut de vraies parties
+- [x] 11 raids et 11 boss uniques, gagnables à un, quatre et huit en Normal : des faux joueurs battent les onze boss (`docs/EQUILIBRAGE.md`), les plus durs après plusieurs essais perdus. Jamais joués par de vraies personnes ; Héroïque et Mythique pas essayés
 - [x] PVP et Raid séparés, avec variantes, règles et menu
 - [x] Progression complète en survie sans commande (essai automatique ; les combats y sont passés, pas joués)
 - [x] Histoire en jeu, en français et en anglais
-- [ ] Performance : limites respectées dans les essais isolés. Restent des pics rares quand le PC est chargé (141 et 63 ms vus une fois). Images par seconde et vraie partie à 8 jamais mesurées
+- [ ] Performance : limites respectées dans les essais isolés. Restent des pics rares quand le PC est chargé (141 ms deux fois au Temple, pendant la suite complète ; 3 à 20 ms quand la carte est seule). La sauvegarde automatique du monde coûte 71 ms avec toutes les cartes chargées. Images par seconde et vraie partie à 8 jamais mesurées
 - [x] README et documents à jour
 
 ## Décisions prises
@@ -119,6 +119,7 @@ Fiches : `docs/FICHES-SORTS.md`.
 | 2026-12-22 | Les gens de Hautaccord sont des mannequins du jeu avec nos textures, et leurs dialogues les fenêtres du jeu | Rien à dessiner en plus ; ils reviennent s'il en manque un |
 | 2026-12-22 | L'Archiviste ne copie jamais deux sorts de suite | Sinon, face à des joueurs actifs, ses ultimes n'arrivaient jamais |
 | 2026-12-22 | Raids : la moitié de la vie de base du boss par joueur ; dégâts reçus à 50 / 65 / 75 / 80 % pour 1, 2, 3 et 4 joueurs ou plus ; mana deux fois plus rapide ; seul, deux seconds souffles par essai | Le faux joueur perdait ses six essais sur cinq boss ; rien ne change en PVP |
+| 2026-12-22 | En Normal, chaque essai perdu affaiblit le boss de 10 % (vie et force) ; un sort enlève toujours au moins 45 points aux petites cibles (chaînes, racines, roues) | Une équipe moyenne finit par passer ; avant, casser une chaîne demandait neuf sorts quelle que soit la force |
 | 2026-12-22 | Bibliothèque : huit rayonnages changent de place toutes les 25 s en PVP, jamais en raid | La fiche demande des « rayonnages mobiles » |
 | 2026-12-22 | `/arcanum raid skip` passe une étape, jamais le boss | Pour essayer, ou aider une équipe bloquée |
 | 2026-12-22 | Bâtons de tier 2 et 3 : on améliore un bâton plus petit (tier 2 : or et améthystes ; tier 3 : diamants et un éclat de serment). Tier 4 : seulement par les raids | Finir le mod sans commande ni chance dans les coffres |
@@ -167,7 +168,7 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 - **Les gens de Hautaccord** : dans un nouveau monde, quatre personnages près du point d'apparition. Clic droit pour parler.
 - **Armures** (apprenti, garde-rune, serment) et **améliorations de bâton** (3 éclats de serment sur une table de rechargement).
 - **Les quatre dernières cartes PVP** (pvp.14) : Temple, Pont, Bibliothèque (les rayonnages bougent toutes les 25 s) et Champ de bataille.
-- **Un raid seul** (pvp.14) : les boss sont adoucis. Dis lesquels restent trop durs, surtout la Chantre et le Gardien aux mille yeux.
+- **Un raid seul** (pvp.15) : les boss sont adoucis. Dis lesquels restent trop durs ou trop longs, surtout le Léviathan et le Gardien aux mille yeux.
 - Menu (touche N) et variantes PVP à plusieurs : équipes, drapeau, colline, dernière équipe debout, duel.
 - Salle d'entraînement : `/arcanum training`, puis `/arcanum training attack` pour la parade (V) et l'esquive (C).
 - Musiques d'Annihilation, du Colosse spectral et des deux raids : personne ne les a encore écoutées.
@@ -201,3 +202,4 @@ son succès (`tools/raid/succes.py`), sa relique (`Relics`) et ses textes. Le te
 | 2026-12-22 | Quatre personnages et leurs dialogues ; raids de l'Archiviste et du Général filmés de bout en bout (`docs/images/raid-general-fin.jpg`) : ultimes de l'Archiviste réparés, consignes trop longues déplacées dans le journal ; Route des vents posée sur le sol | voir la ligne suivante | |
 | 2026-12-22 | Décors du Temple des sables et du Pont des titans (`docs/images/temple.jpg`, `docs/images/pont.jpg`), les deux cartes sont offertes en PVP ; onze raids mesurés à 8 joueurs ; partie complète sans commande ; Maud donne le livre 1 | 311 verts, 7 min 10 ; version pvp.13 | Raids à 8 : 1,6 à 4,4 ms par tick en moyenne, vagues à 29 ms au pire (265 avant la répartition des chemins), un tick isolé de 141 ms dans la Cathédrale et de 63 au Champ de bataille, le PC étant occupé par d'autres jeux |
 | 2026-12-22 | Décors de la Bibliothèque infinie et du Champ de bataille : plus aucune carte provisoire. Cinq boss corrigés grâce au faux joueur (`docs/EQUILIBRAGE.md`). L'échec de l'Orgue venait des essais (mode aventure resté allumé), pas du jeu. Version `0.2.0-pvp.14` | 325 verts, 6 min 25 | Bibliothèque : 0,72 ms par tick à 8, pire 7. Champ de bataille : 0,33, pire 1,7 |
+| 2026-12-22 | Raids : plafond des petites cibles corrigé (il bloquait chaînes, racines et sceaux), boss ramenés dans l'arène, fins du Léviathan et du Titan revues ; onze boss battus par des faux joueurs à un, quatre et huit. Rempart et Frimas se lisent mieux de loin ; Floraison reste discrète. Version `0.2.0-pvp.15` | 325 verts, 6 min 22. Trois suites avant avaient eu un ou deux échecs, venus des essais : zombie rallumé par le soleil, sauvegarde du monde comptée dans la mesure, particules sans doute d’un essai voisin. Un pic de 125 ms au Temple, 7 s après le démarrage, reste inexpliqué (3 à 10 ms quand il est seul) | |
