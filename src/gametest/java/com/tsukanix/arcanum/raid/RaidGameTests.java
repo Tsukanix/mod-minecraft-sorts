@@ -419,7 +419,7 @@ public final class RaidGameTests {
 		List<ServerPlayer> all = players(helper, 1);
 		ServerPlayer a = all.getFirst();
 		Set<Integer> phases = new HashSet<>();
-		boolean[] seen = new boolean[3];
+		boolean[] seen = new boolean[4];
 		Raid[] raid = new Raid[1];
 		Raids.stop(server);
 		String error = Raids.start(server, new RaidOptions("necropolis", RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL), all);
@@ -440,6 +440,15 @@ public final class RaidGameTests {
 						continue;
 					}
 					if (c.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain brain) {
+						if (phases.isEmpty()) { // enfermé sous la dalle de la fosse : il doit en ressortir
+							if (!seen[3]) {
+								seen[3] = true;
+								c.snapTo(middle.x, middle.y - 4, middle.z, 0, 0);
+							}
+							if (c.getY() < middle.y - 1) {
+								continue;
+							}
+						}
 						phases.add(brain.phase());
 						pits = brain.pits() + " fosses, " + brain.burning() + " braseros";
 						Vec3 away = c.position().subtract(middle).multiply(1, 0, 1);

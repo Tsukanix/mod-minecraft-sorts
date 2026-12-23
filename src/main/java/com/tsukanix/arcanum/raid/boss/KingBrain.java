@@ -147,6 +147,10 @@ public final class KingBrain extends RaidBrain {
 		}
 		braziers();
 		watch();
+		Vec3 c = MagmaRaid.center(raid);
+		if (phase < 2 && age % 10 == 0 && body.getY() < c.y - 2) { // après un essai perdu : tombé dans la fosse avant que sa dalle revienne
+			body.snapTo(c.x, c.y, c.z, body.getYRot(), 0);
+		}
 		if (phase == 0 && body.atFloor()) {
 			phase = 1;
 			body.floor(THIRD);

@@ -88,19 +88,19 @@ raid n'a encore été joué en entier par de vraies personnes, et les modes Hér
 
 Temps total jusqu'à la victoire, et entre parenthèses les essais perdus avant (on en a six) :
 
-| Boss | Un | Quatre | Huit |
-|---|---|---|---|
-| Champion sans couronne | 1 min 52 (0) | 1 min 31 (0) | 1 min 31 (0) |
-| Maître des engins | 3 min 40 (0) | 3 min 25 (0) | 2 min 39 (0) |
-| Forgeron de magma | 10 min 13 (0) | 10 min 23 (0) | 10 min 29 (0) |
-| Cœur-racine | 8 min 26 (0) | 5 min 58 (0) | 4 min 48 (0) |
-| Chantre des abysses | 15 min 42 (4) | 11 min 49 (3) | 14 min 19 (3) |
-| Léviathan des nuées | 39 min 11 (5) | 37 min 59 (5) | 33 min 50 (5) |
-| Roi sans tombe | 14 min 43 (3) | 14 min 02 (5) | 21 min 39 (3) |
-| Gardien aux mille yeux | 27 min 13 (3) | 22 min 43 (4) | 33 min 24 (3) |
-| Titan enchaîné | 7 min 45 (0) | 12 min 57 (4) | 10 min 20 (3) |
-| Archiviste | 6 min 01 (0) | 6 min 57 (1) | 6 min 42 (1) |
-| Général des cendres | 18 min 37 (2) | 30 min 00 (5) | 6 min 09 (0) |
+| Boss | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Champion sans couronne | 1 min 52 (0) | 1 min 38 (0) | 1 min 28 (0) | 1 min 31 (0) | 1 min 25 (0) | 1 min 37 (0) | 1 min 30 (0) | 1 min 31 (0) |
+| Maître des engins | 3 min 40 (0) | 3 min 23 (0) | 3 min 41 (0) | 3 min 25 (0) | 2 min 51 (0) | 2 min 26 (0) | 3 min 01 (0) | 2 min 39 (0) |
+| Forgeron de magma | 10 min 13 (0) | 10 min 47 (0) | 9 min 44 (0) | 10 min 23 (0) | 10 min 22 (0) | 10 min 02 (0) | 9 min 34 (0) | 10 min 29 (0) |
+| Cœur-racine | 8 min 26 (0) | 8 min 01 (0) | 5 min 29 (0) | 5 min 58 (0) | 5 min 14 (0) | 5 min 42 (0) | 5 min 05 (0) | 4 min 48 (0) |
+| Chantre des abysses | 15 min 42 (4) | 18 min 54 (5) | 16 min 03 (3) | 11 min 49 (3) | 16 min 27 (4) | 10 min 39 (2) | 17 min 22 (3) | 14 min 19 (3) |
+| Léviathan des nuées | 11 min 27 (2) | 15 min 15 (5) | 12 min 24 (4) | 15 min 41 (5) | 13 min 57 (4) | 8 min 46 (1) | 12 min 32 (4) | 7 min 04 (1) |
+| Roi sans tombe | 14 min 43 (3) | 11 min 31 (4) | 15 min 34 (5) | 14 min 02 (5) | 10 min 47 (3) | 39 min 00 (2) | 39 min 06 (2) | 21 min 39 (3) |
+| Gardien aux mille yeux | 27 min 13 (3) | 21 min 18 (5) | 13 min 58 (2) | 22 min 43 (4) | 16 min 06 (2) | 22 min 22 (3) | 24 min 27 (3) | 33 min 24 (3) |
+| Titan enchaîné | 7 min 45 (0) | 14 min 23 (4) | 13 min 57 (4) | 12 min 57 (4) | 11 min 29 (4) | 9 min 46 (3) | 8 min 48 (2) | 10 min 20 (3) |
+| Archiviste | 6 min 01 (0) | 7 min 35 (1) | 7 min 22 (2) | 6 min 57 (1) | 4 min 32 (0) | 5 min 14 (1) | 5 min 18 (1) | 6 min 42 (1) |
+| Général des cendres | 18 min 37 (2) | 29 min 56 (5) | 29 min 58 (5) | 30 min 00 (5) | 27 min 42 (4) | 22 min 43 (4) | 16 min 31 (2) | 6 min 09 (0) |
 
 À lire avec prudence :
 

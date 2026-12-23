@@ -38,6 +38,8 @@ public final class RootBrain extends RaidBrain {
 	private static final float ROOT_HEAL = 0.0015F;
 	/** Un tronc refermé ne regagne pas plus que cela : chaque cœur ouvert fait avancer le combat. */
 	private static final float REGROWN = 0.05F;
+	/** De même une fois tout fleuri, où elle se soigne bien plus souvent. */
+	private static final float REGROWN_IN_BLOOM = 0.02F;
 	private static final double FLOWER_RADIUS = 3.5;
 
 	private final Vec3 home;
@@ -245,7 +247,7 @@ public final class RootBrain extends RaidBrain {
 
 	/** Trois parterres de fleurs noires : un joueur y guérit, elle aussi si une de ses créatures y reste. */
 	private void flowers() {
-		most = Math.min(most, body.left() + REGROWN); // comme avant la floraison : ce qui est gagné sur elle l'est pour de bon
+		most = Math.min(most, body.left() + REGROWN_IN_BLOOM); // comme avant la floraison : ce qui est gagné sur elle l'est pour de bon
 		if (age % 400 == 0 || flowers[0] == null) {
 			double turn = body.getRandom().nextDouble() * Math.PI * 2;
 			for (int i = 0; i < flowers.length; i++) {
