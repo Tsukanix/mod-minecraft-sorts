@@ -14,6 +14,8 @@ Cette version est la **référence** depuis le 24 décembre 2026. Toute nouvelle
 | [`origines.md`](origines.md) | qui a imaginé chaque sort |
 | [`a-developper.md`](a-developper.md) | le grand rêve de chaque sage, l'Arbre du monde, les questions ouvertes |
 
+Pour bâtir ces lieux, suivre le [master prompt d'architecture](../PROMPT-ARCHITECTURE.md), avec ses images de référence.
+
 ## Qui a décidé quoi
 
 - **[Tsukanix]** : Tsukanix l'a demandé.
