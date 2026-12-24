@@ -49,8 +49,8 @@ public class RaidBotGameTests {
 		{ Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS } };
 	private static final EquipmentSlot[] SLOTS = { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
 	/** Sorts simples à viser, du début puis du milieu de l'aventure, avec le temps d'appui. */
-	private static final List<Map.Entry<String, Integer>> EARLY = List.of(Map.entry("ember", 32), Map.entry("wind_crescent", 26), Map.entry("steel_fan", 1), Map.entry("scarlet_shot", 1));
-	private static final List<Map.Entry<String, Integer>> LATE = List.of(Map.entry("rune_mill", 84), Map.entry("ember", 32), Map.entry("thunder_lance", 42), Map.entry("wind_crescent", 26),
+	private static final List<Map.Entry<String, Integer>> EARLY = List.of(Map.entry("ember", 32), Map.entry("wind_crescent", 1), Map.entry("steel_fan", 1), Map.entry("scarlet_shot", 1));
+	private static final List<Map.Entry<String, Integer>> LATE = List.of(Map.entry("rune_mill", 84), Map.entry("ember", 32), Map.entry("thunder_lance", 42), Map.entry("wind_crescent", 1),
 		Map.entry("steel_fan", 1), Map.entry("scarlet_shot", 1));
 
 	private record Zone(DangerPayload d, int from, int until) {

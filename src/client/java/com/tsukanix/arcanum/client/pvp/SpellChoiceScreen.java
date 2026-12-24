@@ -22,11 +22,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 /**
- * Choix des sorts de la partie : une ligne par tier, un clic coche ou décoche. Chaque changement part au serveur tout de
+ * Choix des sorts de la partie : une ligne par tier (deux s'il est grand), un clic coche ou décoche. Chaque changement part au serveur tout de
  * suite ; ce qui manque à la fin du compte à rebours est tiré au sort. Se ferme tout seul quand le combat commence.
  */
 public final class SpellChoiceScreen extends Screen {
 	private static final int HEADER = 11;
+	/** Sorts sur une ligne, au plus ; au-delà, le tier en prend une deuxième. */
+	private static final int PER_LINE = 13;
 
 	private record Cell(Button button, Spell spell) {
 	}
@@ -34,8 +36,8 @@ public final class SpellChoiceScreen extends Screen {
 	private final Set<Identifier> chosen;
 	private final List<Cell> cells = new ArrayList<>();
 	private Button ready;
-	private int rowH;
-	private int top;
+	/** Haut de chaque tier (index 1 à 4). */
+	private final int[] tops = new int[SpellTiers.MAX + 1];
 
 	public SpellChoiceScreen(List<Identifier> chosen) {
 		super(Component.translatable("screen.arcanum.pvp.choice"));
@@ -46,27 +48,34 @@ public final class SpellChoiceScreen extends Screen {
 	protected void init() {
 		cells.clear();
 		int widest = 1;
+		int lines = 0;
 		for (int tier = SpellTiers.MIN; tier <= SpellTiers.MAX; tier++) {
-			widest = Math.max(widest, SpellTiers.spells(tier).size());
+			int n = SpellTiers.spells(tier).size();
+			lines += lines(n);
+			widest = Math.max(widest, perLine(n));
 		}
-		top = 20;
-		rowH = Math.min(64, (height - top - 28) / SpellTiers.MAX);
+		int y = 20;
 		int cellW = Math.min(70, (width - 12) / widest);
-		int cellH = rowH - HEADER - 2;
+		int cellH = Math.min(51, (height - y - 28 - SpellTiers.MAX * HEADER) / lines - 2);
 		for (int tier = SpellTiers.MIN; tier <= SpellTiers.MAX; tier++) {
 			List<Spell> spells = SpellTiers.spells(tier);
-			int left = (width - spells.size() * cellW) / 2;
+			int perLine = perLine(spells.size());
+			tops[tier] = y;
+			y += HEADER;
 			for (int k = 0; k < spells.size(); k++) {
 				Spell spell = spells.get(k);
+				int line = k / perLine;
+				int left = (width - Math.min(perLine, spells.size() - line * perLine) * cellW) / 2;
 				Button button = Button.builder(Component.empty(), b -> toggle(spell))
-					.pos(left + k * cellW + 1, top + (tier - 1) * rowH + HEADER)
+					.pos(left + k % perLine * cellW + 1, y + line * (cellH + 2))
 					.size(cellW - 2, cellH)
-					.tooltip(Tooltip.create(Component.translatable(spell.translationKey()).append("\n")
+					.tooltip(Tooltip.create(spell.displayName().append("\n")
 						.append(Component.translatable(spell.translationKey() + ".desc")).append("\n")
 						.append(Component.translatable("item.arcanum.staff.recharge", ArenaRules.cooldown(spell) / 20))))
 					.build();
 				cells.add(new Cell(addRenderableWidget(button), spell));
 			}
+			y += lines(spells.size()) * (cellH + 2);
 		}
 		addRenderableWidget(Button.builder(Component.translatable("screen.arcanum.pvp.random"), b -> {
 			chosen.clear();
@@ -78,6 +87,15 @@ public final class SpellChoiceScreen extends Screen {
 			onClose();
 		}).pos(width / 2 + 4, height - 24).size(100, 20).build());
 		label();
+	}
+
+	private static int lines(int spells) {
+		return Math.max(1, (spells + PER_LINE - 1) / PER_LINE);
+	}
+
+	/** Des lignes de même longueur : 22 sorts font deux fois 11. */
+	private static int perLine(int spells) {
+		return Math.max(1, (spells + lines(spells) - 1) / lines(spells));
 	}
 
 	private long count(int tier) {
@@ -128,16 +146,16 @@ public final class SpellChoiceScreen extends Screen {
 			long n = count(tier);
 			int need = ArenaRules.STAFFS[tier];
 			g.centeredText(font, Component.translatable("item.arcanum.tier." + tier).append("   " + n + " / " + need), width / 2,
-				top + (tier - 1) * rowH + 1, n == need ? 0xFF9CF09C : 0xFFE8E8F0);
+				tops[tier] + 1, n == need ? 0xFF9CF09C : 0xFFE8E8F0);
 		}
 		for (Cell cell : cells) {
 			Button b = cell.button();
 			Identifier id = cell.spell().id();
 			int color = 0xFF000000 | SpellColors.of(id.getPath());
 			boolean on = chosen.contains(id);
-			int icon = Math.min(28, b.getHeight() - 14);
+			int icon = Math.min(28, Math.min(b.getWidth() - 4, b.getHeight() - 14));
 			PvpClient.icon(g, id, b.getX() + (b.getWidth() - icon) / 2, b.getY() + 3, icon);
-			Component name = Component.translatable(cell.spell().translationKey());
+			Component name = cell.spell().displayName();
 			float scale = Math.min(0.75F, (b.getWidth() - 4F) / font.width(name));
 			g.pose().pushMatrix();
 			g.pose().translate(b.getX() + b.getWidth() / 2F, b.getY() + b.getHeight() - 9);

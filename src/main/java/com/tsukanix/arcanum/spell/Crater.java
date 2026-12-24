@@ -226,6 +226,7 @@ public final class Crater implements BulkEdits.Job {
 					if (poi) {
 						level.updatePOIOnBlockStateChange(m.immutable(), s, AIR);
 					}
+					BulkJournal.record(level, m.asLong(), s, AIR);
 					broken++;
 					lowest = y;
 					// Lumière : le bord du trou, les faces entre tronçons et les sources ; l'intérieur se remplit tout seul.

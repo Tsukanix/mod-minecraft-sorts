@@ -41,24 +41,22 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Aube première (docs/FICHES-SORTS.md, n° 30) — PRIMED, tier 4, soutien.
+ * Aube première (docs/FICHES-SORTS.md, n° 30) — PRIMED, tier 2, soutien.
  *
  * <p>Quatre secondes de prière immobile : la nuit tombe, une ligne claire paraît derrière le lanceur. Puis le soleil se lève :
- * les marques des alliés tombent, un bouclier les couvre, et la zone les soigne {@link #BEATS} fois. En raid, deux alliés à
+ * les marques des alliés tombent, un grand bouclier les couvre pendant {@link #BEATS} secondes. Elle ne soigne pas. En raid, deux alliés à
  * terre se relèvent. Elle ne blesse personne ; les morts-vivants y marchent moins vite.
  */
 public class FirstDawnSpell extends Spell {
 	static final int CAST = 80;
-	private static final SpellStats STATS = SpellStats.primed(80, CAST, 600, 0);
+	private static final SpellStats STATS = SpellStats.primed(45, CAST, 600, 0);
 	static final double RADIUS = 24;
 	static final int BEAT = 20;
 	static final int BEATS = 10;
-	/** Fin des soins et du bouclier ; fin des fleurs. */
+	/** Fin du bouclier ; fin des fleurs. */
 	static final int DUSK = CAST + BEAT * BEATS;
 	static final int END = DUSK + 60;
-	static final float HEAL = 3;
-	static final float HEAL_ARENA = 1.5F;
-	static final float SHIELD = 10;
+	static final float SHIELD = 20;
 	static final float SHIELD_ARENA = 6;
 	static final int RAISED = 2;
 	/** Plus loin que cela de son point de départ, la prière est rompue. */
@@ -468,8 +466,7 @@ public class FirstDawnSpell extends Spell {
 	private static void beat(SpellContext ctx, State s, int u) {
 		ServerLevel level = ctx.level();
 		for (LivingEntity e : allies(ctx, s)) {
-			if (e.getHealth() < e.getMaxHealth()) {
-				e.heal(Colosseum.decides(e) ? HEAL_ARENA : HEAL);
+			if (e.getAbsorptionAmount() > 0) { // la lumière reste sur qui a encore son bouclier
 				double low = e == ctx.caster() ? 0.2 : 0.9; // jamais devant les yeux du lanceur
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, GOLD, 1F), true, true, e.getX(), e.getY() + low, e.getZ(), 4, 0.4, 0.2, 0.4, 0.01);
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PETAL, PINK, 0.8F), e.getX(), e.getY() + low, e.getZ(), 3, 0.4, 0.2, 0.4, 0.02);

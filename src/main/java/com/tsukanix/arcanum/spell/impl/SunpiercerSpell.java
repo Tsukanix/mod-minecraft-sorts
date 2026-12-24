@@ -7,6 +7,7 @@ import com.tsukanix.arcanum.network.ScopePayload;
 import com.tsukanix.arcanum.network.SunbeamPayload;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
+import com.tsukanix.arcanum.spell.Ramparts;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
@@ -151,6 +152,11 @@ public class SunpiercerSpell extends Spell {
 		Vec3 eye = caster.getEyePosition();
 		Vec3 dir = caster.getLookAngle().normalize();
 		Vec3 end = eye.add(dir.scale(reach(level, eye, dir)));
+		Vec3 wall = Ramparts.stop(ctx, eye, end);
+		if (wall != null) { // un mur levé adverse arrête le rayon : rien derrière, ni dégâts ni tunnel
+			end = wall;
+			Ramparts.hit(ctx, wall);
+		}
 
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(HIT_RADIUS + 1), ctx::canAffect)) {
 			AABB box = e.getBoundingBox().inflate(HIT_RADIUS);

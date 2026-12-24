@@ -78,7 +78,7 @@ flowchart TD
     l --> i
 ```
 
-Le **journal** garde 30 secondes de changements : c'est lui que la Stase rembobine.
+Le **journal** garde 5 minutes de changements. La Stase rembobine les 30 dernières secondes, l'Arbre du monde tout. Les très grands sorts passent par `BulkEdits` : ils notent leurs blocs dans `BulkJournal` (`new Writer(joueur).journal()`), que seul l'Arbre du monde relit.
 
 ## Quel outil pour quel travail
 

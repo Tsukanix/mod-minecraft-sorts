@@ -236,7 +236,7 @@ public final class SpellCaster {
 		if (Combat.staggered(player)) {
 			return false; // interrompu ou garde brisée : un instant sans sort
 		}
-		if (SealedCourtSpell.forbids(player, spell) || SilenceChainsSpell.forbids(player)) {
+		if (SealedCourtSpell.forbids(player, spell) || SilenceChainsSpell.forbids(player) || SlowHourSpell.forbids(player, spell)) {
 			return false;
 		}
 		if (ArenaLevel.ownSkyBusy(player, spell)) {
@@ -604,7 +604,7 @@ public final class SpellCaster {
 		ERRORS.merge(ctx.spell().id(), 1, Integer::sum);
 		Arcanum.LOGGER.error("Sort {} : exception dans {}, sort arrêté", ctx.spell().id(), hook, e);
 		ctx.caster().sendSystemMessage(Component.translatable("message.arcanum.spell_error",
-			Component.translatable(ctx.spell().translationKey())), true);
+			ctx.spell().displayName()), true);
 		finish(ctx, EndReason.CANCELLED);
 		// Petite pause de sécurité (même sans recharges) : ne pas inonder le log si le joueur insiste sur un sort cassé.
 		setCooldown(ctx.caster(), ctx.spell().id(), 40);

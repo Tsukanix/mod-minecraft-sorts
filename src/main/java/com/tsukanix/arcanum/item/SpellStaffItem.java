@@ -36,6 +36,13 @@ public class SpellStaffItem extends StaffItem {
 	public static final ChatFormatting[] TIER_COLORS = { ChatFormatting.WHITE, ChatFormatting.GREEN, ChatFormatting.AQUA,
 		ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD };
 
+	/** « Bâton : World Tree (bêta) » tant que le sort n'est pas officiel. */
+	@Override
+	public Component getName(ItemStack stack) {
+		Component name = super.getName(stack);
+		return SpellTiers.beta(spell) ? Component.translatable(Spell.BETA_KEY, name) : name;
+	}
+
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 		String key = "spell." + spell.id().getNamespace() + "." + spell.id().getPath();
@@ -44,6 +51,7 @@ public class SpellStaffItem extends StaffItem {
 			builder.accept(Component.translatable("item.arcanum.tier." + tier).withStyle(TIER_COLORS[tier]));
 		}
 		builder.accept(Component.translatable(key + ".desc").withStyle(ChatFormatting.GRAY));
+		builder.accept(Component.translatable(key + ".origin").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 		// Vague 12 : fiche du sort (dégâts, défense, durée, recharge).
 		builder.accept(Component.translatable("item.arcanum.staff.damage", Component.translatable(key + ".damage")).withStyle(ChatFormatting.RED));
 		builder.accept(Component.translatable("item.arcanum.staff.defense", Component.translatable(key + ".defense")).withStyle(ChatFormatting.BLUE));

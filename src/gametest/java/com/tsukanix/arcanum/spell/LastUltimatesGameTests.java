@@ -5,7 +5,6 @@ import static com.tsukanix.arcanum.spell.LotOneGameTests.lost;
 import static com.tsukanix.arcanum.spell.LotOneGameTests.near;
 import static com.tsukanix.arcanum.spell.LotOneGameTests.particles;
 import static com.tsukanix.arcanum.spell.LotOneGameTests.timer;
-import static com.tsukanix.arcanum.spell.UltimatesGameTests.aim;
 import static com.tsukanix.arcanum.spell.UltimatesGameTests.foe;
 
 import com.tsukanix.arcanum.Arcanum;
@@ -19,14 +18,12 @@ import com.tsukanix.arcanum.summon.Summon;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
-/** Derniers ultimes (docs/FICHES-SORTS.md, n° 24 à 26) : Colonne du zénith, Tranche-horizon, Domaine du verdict. */
+/** Derniers ultimes (docs/FICHES-SORTS.md, n° 24 et 26) : Colonne du zénith, Domaine du verdict. */
 public class LastUltimatesGameTests {
 	private static void quiet(Stage s) {
 		s.helper.assertTrue(Fx.entityCount(s.caster.getUUID()) == 0, "Il reste des effets : " + Fx.entityCount(s.caster.getUUID()));
@@ -45,15 +42,21 @@ public class LastUltimatesGameTests {
 
 	// ------------------------------------------------------------------ Colonne du zénith
 
-	/** Cible fixe au centre : 8 coups, 200. À 4 blocs du centre : deux tiers. Sous un toit : pareil. Rien avant t100. */
+	/** Dans la colonne, même sous un toit : 8 coups, 500. À 7 blocs : un peu moins ; à 14 blocs sous un toit : rien. Rien avant t100. Le sol devient du verre. */
 	@GameTest(maxTicks = 1600, environment = "arcanum:ultimes_13")
 	public void zenithHits(GameTestHelper helper) {
 		Stage s = new Stage(helper, 40);
-		Zombie[] z = { null, null, null };
+		Zombie[] z = { null, null, null, null };
 		int[] most = { 0 };
 		s.run(t -> {
 			int k = t - 5;
 			if (k == 0) {
+				z[3] = s.dummy(-6.5, 0, 28.5);
+				for (int x = -9; x <= -5; x++) {
+					for (int d = 26; d <= 30; d++) {
+						s.block(x, 4, d, Blocks.STONE);
+					}
+				}
 				z[0] = s.dummy(0.5, 0, 16.5);
 				z[1] = s.dummy(4.5, 0, 16.5);
 				z[2] = s.dummy(0.5, 0, 23.5);
@@ -69,6 +72,7 @@ public class LastUltimatesGameTests {
 			if (k >= 0 && k <= 245) {
 				s.put(z[0], 0.5, 0, 16.5);
 				s.put(z[1], 4.5, 0, 16.5);
+				s.put(z[2], 0.5, 0, 23.5); // chaque coup la repousse un peu
 				s.look(s.at(0.5, 0, 16.5));
 			}
 			if (k >= 1 && k <= 282) {
@@ -80,10 +84,11 @@ public class LastUltimatesGameTests {
 			}
 			if (k == 246) {
 				log("colonne", lost(z[0]), most[0]);
-				near(helper, lost(z[0]), 200, 0.5, "Huit coups au centre");
-				near(helper, lost(z[1]), 200 * 2 / 3.0, 3, "À quatre blocs du centre");
-				near(helper, lost(z[2]), 0, 0, "À sept blocs");
-				helper.assertTrue(glass(s) > 50 && glass(s) <= 1500, "Sol vitrifié : " + glass(s));
+				near(helper, lost(z[0]), 500, 1, "Huit coups au centre");
+				near(helper, lost(z[1]), 500, 1, "Dans la colonne, à quatre blocs du centre");
+				near(helper, lost(z[2]), 484, 8, "À sept blocs, la chaleur");
+				near(helper, lost(z[3]), 0, 0, "À l'abri sous un toit");
+				helper.assertTrue(glass(s) > 1000 && glass(s) <= 1400, "Sol vitrifié : " + glass(s));
 			}
 			if (k == 290) {
 				helper.assertTrue(most[0] <= 260, "Particules par tick : " + most[0]);
@@ -93,7 +98,7 @@ public class LastUltimatesGameTests {
 		});
 	}
 
-	/** Une cible qui court (0,28 bloc par tick) dès le verrou n'est jamais touchée ; ralentie à 0,17, elle l'est au moins six fois. */
+	/** Une cible qui court (0,28 bloc par tick) dès le verrou sort de la colonne et ne prend que sa chaleur ; ralentie à 0,17, elle prend tout. */
 	@GameTest(maxTicks = 2400, environment = "arcanum:ultimes_14")
 	public void zenithChase(GameTestHelper helper) {
 		Stage s = new Stage(helper, 76);
@@ -106,25 +111,26 @@ public class LastUltimatesGameTests {
 			double from = 14.5;
 			if (k == 0 && t >= 5) {
 				if (z[0] != null) {
-					near(helper, lost(z[0]), 0, 0, "Elle court plus vite que la colonne");
+					near(helper, lost(z[0]), 435, 45, "Elle court plus vite que la colonne : la chaleur seulement");
 					z[0].discard();
 				}
 				SpellCaster.clearCooldowns(s.caster);
 				z[0] = s.dummy(0.5, 0, from);
 				last[0] = 0;
+				hits[0] = 0;
 				s.press(Spells.ZENITH_COLUMN);
 			}
 			if (k >= 0 && t >= 5) {
 				double at = from + Math.clamp(k - 60, 0, 185) * (slow ? 0.17 : 0.28);
 				s.put(z[0], 0.5, 0, at);
 				s.look(s.at(0.5, 0, at));
-				if (lost(z[0]) > last[0]) {
+				if (lost(z[0]) - last[0] > 62) { // un coup entier
 					hits[0]++;
-					last[0] = lost(z[0]);
 				}
+				last[0] = lost(z[0]);
 			}
 			if (slow && k == 300) {
-				helper.assertTrue(hits[0] >= 6, "Coups sur une cible lente : " + hits[0]);
+				helper.assertTrue(hits[0] >= 6, "Coups entiers sur une cible lente : " + hits[0]);
 				quiet(s);
 			}
 			return slow && k == 300;
@@ -154,126 +160,15 @@ public class LastUltimatesGameTests {
 				s.press(Spells.ZENITH_COLUMN);
 			}
 			if (k == 90 + 130) {
-				near(helper, lost(z[0]), 50, 0.5, "Deux coups");
+				near(helper, lost(z[0]), 125, 0.5, "Deux coups");
 				helper.assertTrue(Combat.interrupt(s.caster), "On doit pouvoir couper le lanceur pendant qu'il guide la colonne");
 			}
 			if (k == 90 + 180) {
-				near(helper, lost(z[0]), 50, 0.5, "Coupée : plus de coup");
+				near(helper, lost(z[0]), 125, 0.5, "Coupée : plus de coup");
 				helper.assertTrue(SpellMusic.SpellScore.heardBy(s.caster) == null, "La musique continue");
 				quiet(s);
 			}
 			return k == 90 + 180;
-		});
-	}
-
-	// ------------------------------------------------------------------ Tranche-horizon
-
-	/** Haute : debout 175, accroupi 0, à 60 blocs 65 % ; une Égide abrite ce qui est derrière ; un tronc perd un bloc. Puis basse : on saute. */
-	@GameTest(maxTicks = 1600, environment = "arcanum:ultimes_16")
-	public void horizonHeights(GameTestHelper helper) {
-		Stage s = new Stage(helper, 66);
-		LivingEntity[] z = new LivingEntity[5];
-		ServerPlayer[] p = { null, null };
-		int[] most = { 0 };
-		s.run(t -> {
-			int k = t - 5;
-			if (k == 0) {
-				z[0] = s.dummy(0.5, 0, 20.5);
-				z[1] = s.dummy(2.5, 0, 60.4);
-				z[2] = s.dummy(-10.4, 0, 28.4); // derrière la bulle
-				z[3] = s.dummy(0.5, 0, -8.5); // dans le dos
-				p[0] = foe(s, 3.5, 10.5);
-				p[1] = foe(s, -5.9, 16);
-				Wards.raise(p[1], 0x5CE6F0);
-				for (int y = 0; y < 5; y++) {
-					s.block(7, y, 14, Blocks.OAK_LOG);
-				}
-				particles(s.caster);
-				timer();
-				s.look(s.at(0.5, 1.6, 30));
-				s.press(Spells.HORIZON_CUT);
-			}
-			if (k >= 0 && k <= 75) {
-				p[0].setPose(Pose.CROUCHING);
-				p[0].refreshDimensions();
-			}
-			if (k >= 1 && k <= 100) {
-				most[0] = Math.max(most[0], particles(s.caster));
-			}
-			if (k == 58) {
-				near(helper, lost(z[0]), 0, 0, "Rien pendant l'annonce");
-			}
-			if (k == 76) {
-				log("tranche haute", lost(z[0]), most[0]);
-				near(helper, lost(z[0]), 175, 0.5, "Debout");
-				near(helper, lost(z[1]), 175 * 0.65, 1, "À soixante blocs");
-				near(helper, lost(z[2]), 0, 0, "Derrière une Égide");
-				near(helper, lost(z[3]), 0, 0, "Dans le dos");
-				near(helper, lost(p[0]), 0, 0, "Accroupi");
-			}
-			if (k == 90) {
-				for (int y = 0; y < 5; y++) {
-					helper.assertTrue(s.level.getBlockState(s.o.offset(7, y, 14)).isAir() == (y == 1), "Tronc, hauteur " + y);
-				}
-			}
-			if (k == 125) {
-				helper.assertTrue(most[0] <= 240, "Particules par tick : " + most[0]);
-				quiet(s);
-				Wards.drop(p[1]);
-				SpellCaster.clearCooldowns(s.caster);
-				s.press(Spells.HORIZON_CUT);
-				SpellCaster.secondary(s.caster);
-				z[1].setNoGravity(true);
-			}
-			if (k >= 125 && k <= 200) {
-				s.put(z[1], 2.5, 1.2, 60.4);
-			}
-			if (k == 201) {
-				near(helper, lost(z[0]), 350, 0.5, "Basse : debout");
-				near(helper, lost(z[1]), 175 * 0.65, 1, "Basse : on saute");
-				helper.assertTrue(lost(z[2]) > 100, "L'Égide n'est plus là");
-			}
-			if (k == 215) {
-				helper.assertTrue(s.level.getBlockState(s.o.offset(7, 0, 14)).isAir(), "Le pied du tronc est coupé");
-				helper.assertTrue(s.pristine(), "Le sol ne doit pas changer");
-			}
-			if (k == 250) {
-				quiet(s);
-				GameTestSupport.remove(helper, p[0]);
-				GameTestSupport.remove(helper, p[1]);
-			}
-			return k == 250;
-		});
-	}
-
-	/** Relâchée avant deux secondes : rien n'est payé ni coupé. Coupée pendant l'annonce : aucun dégât. */
-	@GameTest(maxTicks = 900, environment = "arcanum:ultimes_17")
-	public void horizonStopped(GameTestHelper helper) {
-		Stage s = new Stage(helper, 30);
-		Zombie[] z = { null };
-		s.run(t -> {
-			int k = t - 5;
-			if (k == 0) {
-				z[0] = s.dummy(0.5, 0, 12.5);
-				s.press(Spells.HORIZON_CUT);
-			}
-			if (k == 25) {
-				SpellCaster.release(s.caster, false);
-				helper.assertFalse(SpellCaster.isActive(s.caster), "Relâchée trop tôt : finie");
-				helper.assertTrue(SpellCaster.cooldownLeft(s.caster, Spells.HORIZON_CUT) == 0, "Pas de recharge");
-			}
-			if (k == 50) {
-				quiet(s);
-				s.press(Spells.HORIZON_CUT);
-			}
-			if (k == 50 + 52) {
-				helper.assertTrue(Combat.interrupt(s.caster), "On doit pouvoir couper l'annonce");
-			}
-			if (k == 150) {
-				near(helper, lost(z[0]), 0, 0, "Aucun dégât");
-				quiet(s);
-			}
-			return k == 150;
 		});
 	}
 
@@ -330,6 +225,7 @@ public class LastUltimatesGameTests {
 			}
 			if (k == 64) {
 				helper.assertTrue(Math.hypot(p[1].getX() - s.caster.getX(), p[1].getZ() - s.caster.getZ()) < 20.6, "On ne sort pas");
+				helper.assertTrue(s.level.noCollision(p[1]) && Math.abs(p[1].getY() - s.o.getY()) < 4.5, "Ramené là où il tient debout : " + p[1].position());
 			}
 			if (k == 80) {
 				helper.assertTrue(SpellCaster.press(p[1], Spells.GUST), "L'accusé peut lancer"); // un vrai lancement
@@ -356,9 +252,9 @@ public class LastUltimatesGameTests {
 			if (k == 330) {
 				log("verdict", lost(p[2]), most[0]);
 				near(helper, lost(p[0]), 0, 0, "Aucun sort");
-				near(helper, lost(p[1]), 100, 0.5, "Deux sorts");
-				near(helper, lost(p[2]), 200, 0.5, "Six sorts, quatre lames");
-				near(helper, lost(z[0]), 100, 0.5, "Créature : deux coups comptés");
+				near(helper, lost(p[1]), 250, 0.5, "Deux sorts");
+				near(helper, lost(p[2]), 500, 0.5, "Six sorts, quatre lames");
+				near(helper, lost(z[0]), 250, 0.5, "Créature : deux coups comptés");
 			}
 			if (k == 365) {
 				helper.assertTrue(most[0] <= 200, "Particules par tick : " + most[0]);
@@ -427,14 +323,14 @@ public class LastUltimatesGameTests {
 		});
 	}
 
-	/** Trois ultimes de plus : tier 4, un bâton chacun. */
+	/** Deux ultimes de plus : tier 4, un bâton chacun. */
 	@GameTest
 	public void lastUltimatesExist(GameTestHelper helper) {
-		for (Spell spell : new Spell[] { Spells.ZENITH_COLUMN, Spells.HORIZON_CUT, Spells.SEALED_COURT }) {
+		for (Spell spell : new Spell[] { Spells.ZENITH_COLUMN, Spells.SEALED_COURT }) {
 			helper.assertTrue(SpellTiers.of(spell) == 4, spell.id() + " doit être de tier 4");
 			helper.assertTrue(com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().anyMatch(i -> i.spell() == spell), spell.id() + " n'a pas de bâton");
 		}
-		helper.assertTrue(SpellTiers.spells(4).size() == 14, "Quatorze ultimes : " + SpellTiers.spells(4).size());
+		helper.assertTrue(SpellTiers.spells(4).size() == 13, "Treize ultimes : " + SpellTiers.spells(4).size());
 		helper.succeed();
 	}
 }

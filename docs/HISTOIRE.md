@@ -4,7 +4,7 @@
 > Demande : [`MASTER-PROMPT.md`](MASTER-PROMPT.md) §4.4, 4.5 et 4.7. Les nouveaux sorts sont dans [`FICHES-SORTS.md`](FICHES-SORTS.md).
 > Tout est original. Rien n’est encore codé : les chiffres des boss sont un point de départ, propres aux raids, jamais au JcJ.
 
-> **L’univers a changé le 24 décembre 2026** : l’origine du monde et des sorts est maintenant dans [`UNIVERS.md`](UNIVERS.md), et l’histoire racontée dans [`RECIT.md`](RECIT.md). Ce fichier reste la référence pour les boss, les raids, la progression et les livres **actuellement en jeu**.
+> **L’univers a changé le 24 décembre 2026** : l’origine du monde et des sorts est maintenant dans [`histoire/`](histoire/README.md) (première ébauche : [`UNIVERS.md`](UNIVERS.md) et [`RECIT.md`](RECIT.md)). Ce fichier reste la référence pour les boss, les raids, la progression et les livres **actuellement en jeu**.
 
 ## 1. L’histoire en bref
 
@@ -12,7 +12,7 @@
 
 Autrefois, la magie n’appartenait à personne. Elle passait dans le monde comme une crue : un jour un feu, un jour une montagne déplacée. Une femme, **Ysaure Venn**, comprit qu’on pouvait l’arrêter en lui donnant une forme : un geste, toujours le même, enfermé dans du bois. Le premier bâton était né. Le geste dormait dedans, et le monde aussi.
 
-Avec onze élèves, elle signa **l’Accord** : enfermer toute la magie sauvage, et ne la réveiller qu’en cas de besoin. Pour cela ils bâtirent :
+Avec onze autres sages, elle signa **l’Accord** : enfermer toute la magie sauvage, et ne la réveiller qu’en cas de besoin. Pour cela ils bâtirent :
 
 - **les bâtons**, qui gardent un geste chacun ;
 - **les sanctuaires**, où les bâtons se reposent. Un geste trop longtemps enfermé pousse sur sa serrure ; la pierre l’apaise ;
@@ -21,21 +21,21 @@ Avec onze élèves, elle signa **l’Accord** : enfermer toute la magie sauvage,
 
 ### La faute
 
-Vint une crue plus forte que toutes les autres. Les bâtons ordinaires n’auraient pas suffi. Ysaure n’avait plus qu’un seul contenant assez grand : elle-même. Elle arrêta la crue en **quatorze gestes**. Puis, pour que personne ne puisse les refaire tous, elle les détacha d’elle un par un. Chaque geste emporta un morceau de sa mémoire. Au quatorzième, il ne resta qu’un corps vide, debout, qui ne savait plus son nom.
+Vint une crue plus forte que toutes les autres. Les bâtons ordinaires n’auraient pas suffi. Ysaure n’avait plus qu’un seul contenant assez grand : elle-même. Elle porta contre la crue **les grands rêves** des douze. Chaque rêve lancé emporta un morceau de sa mémoire. Au dernier, il ne resta qu’un corps vide, debout, qui ne savait plus son nom.
 
-**Les quatorze sorts ultimes sont Ysaure.** Quand on lance Colonne du zénith, c’est sa colère. Aube première, sa tendresse. But cosmique, le jour où elle a ri. Personne ne se cache derrière les sorts ultimes : quelqu’un y est enfermé.
+**Les sorts ultimes sont les rêves des sages, mêlés à la mémoire d’Ysaure.** Quand on lance Cohorte de pierre, on entend l’armée d’Odon et la première fois qu’on a suivi Ysaure. But cosmique, la fête de Garance et le jour où Ysaure a ri. Quelqu’un dort derrière chacun.
 
-Les onze élèves se partagèrent les gestes et jurèrent de les garder séparés : réunis, ils rappelleraient la crue. Ils s’installèrent chacun dans une arène. Mais un geste ultime use celui qui le porte. Avec le temps, les gardiens devinrent leur serment : ils ne savent plus pourquoi ils gardent, seulement qu’il faut garder.
+Les onze sages reprirent leurs rêves et jurèrent de les garder séparés : réunis, ils rappelleraient la crue. Ils s’installèrent chacun dans une arène. Mais un geste ultime use celui qui le porte. Avec le temps, les gardiens devinrent leur serment : ils ne savent plus pourquoi ils gardent, seulement qu’il faut garder.
 
-Le onzième élève, **Aurel Tamm**, garda le corps vide. Il l’habilla d’une armure pour le protéger. Quand il mourut, l’armure se leva seule. C’est **le Général des cendres**. Il lève des armées par habitude, contre une crue qui n’est plus là.
+Le onzième, **Aurel Tamm**, garda le corps vide. Il l’habilla d’une armure pour le protéger. Quand il mourut, l’armure se leva seule. C’est **le Général des cendres**. Il lève des armées par habitude, contre une crue qui n’est plus là.
 
 ### Et le joueur ?
 
-Les serrures s’usent. Des bâtons s’éveillent dans des mains ordinaires : celles du joueur. À chaque gardien vaincu, il délivre un gardien et reçoit un ou deux gestes. Les gardiens croyaient que réunir les gestes ramènerait la crue. **Ils se trompaient** : ce qui débordait, c’était l’oubli. Quand le joueur affronte le Général avec les treize premiers gestes, chaque ultime lancé contre lui rend un souvenir au corps vide. Le quatorzième, **Singularité**, est celui qu’elle a gardé jusqu’au bout sans le savoir : le vide lui-même.
+Les serrures s’usent. Des bâtons s’éveillent dans des mains ordinaires : celles du joueur. À chaque gardien vaincu, il délivre un gardien et reçoit un ou deux gestes. Les gardiens croyaient que réunir les gestes ramènerait la crue. **Ils se trompaient** : ce qui débordait, c’était l’oubli. Quand le joueur affronte le Général, chaque grand rêve lancé contre lui rend un souvenir au corps vide. Le dernier, **Singularité**, est celui qu’elle a gardé jusqu’au bout sans le savoir : le vide lui-même.
 
 ### La fin
 
-Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne reprend pas ses gestes. Elle fait le **quinzième** : poser son bâton. Elle le laisse au joueur et part à pied vers Hautaccord, où on la retrouve ensuite, simple habitante. Les quatorze sorts restent au joueur, mais ce ne sont plus des prisons : ce sont des souvenirs prêtés.
+Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne reprend pas ses gestes. Elle fait **le dernier** : poser son bâton. Elle le laisse au joueur et part à pied vers Hautaccord, où on la retrouve ensuite, simple habitante. Les grands rêves restent au joueur, mais ce ne sont plus des prisons : ce sont des souvenirs prêtés.
 
 **Pourquoi rejouer les raids ?** La pierre-mémoire garde le combat. Les gardiens y sont libres ; on affronte leur souvenir. Les difficultés héroïque et mythique sont des souvenirs plus anciens, donc plus forts.
 
@@ -46,7 +46,7 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 | Moment | Il apprend | Où |
 |---|---|---|
 | Premier bâton | Un bâton garde un geste | Livre 1, sanctuaire |
-| Hautaccord | Il y a eu un Accord et onze élèves | Livres 2 et 3, personnages |
+| Hautaccord | Il y a eu un Accord et douze sages | Livres 2 et 3, personnages |
 | Raids 1 à 4 | Les gardiens étaient des gens ; ils sont soulagés de tomber | Livres 4 et 5, dernières paroles des boss |
 | Raids 5 à 7 | Les ultimes ont une seule voix, celle d’une femme | Livres 6 à 8 |
 | Temple, Pont, Bibliothèque | Cette femme s’est brisée elle-même | Livres 9 à 11 |
@@ -76,7 +76,7 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 ### 1. Le Champion sans couronne / The Uncrowned Champion
 
 - **Carte** : Colisée · **Vie** : 1 200 · **Lieu en survie** : amphithéâtre en ruine, dans une plaine
-- **Qui** : **Garance Rohl**, la plus jeune élève. Elle a juré de ne jamais perdre, donc elle n’a jamais pu s’arrêter.
+- **Qui** : **Garance Rohl**, la plus jeune des douze. Elle a juré de ne jamais perdre, donc elle n’a jamais pu s’arrêter.
 - **Avant le boss** : deux vagues de statues de combattants ; puis un mini-boss au choix du groupe, qui dit quelle arme elle prendra en premier.
 - **Phase 1** : **Lance** (100 à 70 %) : distances longues, elle tourne autour du groupe.
 - **Phase 2** : **Deux lames** (70 à 40 %) : rapide, enchaîne trois coups, le dernier s’esquive ou se pare.
@@ -157,7 +157,7 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 | Chute de branche | feuilles qui tombent, 2 s | quitter la pluie de feuilles |
 
 - **Relique** : **Graine patiente** : à terre en raid, on peut être relevé 5 s de plus, et l’on revient avec 10 % de vie en plus.
-- **Tier 4 donné** : **Aube première** (`first_dawn`)
+- **Tier 4 donné** : **Colonne du zénith** (`zenith_column`), la lumière que son arbre cherche encore
 - **Musique** : flûtes, bois frappé, voix sans paroles ; le battement ralentit à chaque racine coupée
 - **Dernière parole** : « Vous allez bien ? Alors ça va. » / “Are you well? Then so am I.”
 
@@ -186,7 +186,7 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 ### 6. Le Léviathan des nuées / The Cloud Leviathan
 
 - **Carte** : Îles célestes brisées · **Vie** : 2 000 · **Lieu en survie** : pont de pierre rompu sur une très haute falaise
-- **Qui** : La monture de **Corvin Hale**, l’élève voyageur. Il s’est endormi sur son dos et n’est plus descendu. Le Léviathan le porte toujours.
+- **Qui** : La monture de **Corvin Hale**, le sage voyageur. Il s’est endormi sur son dos et n’est plus descendu. Le Léviathan le porte toujours.
 - **Avant le boss** : traverser quatre îles avec des courants d’air ; réparer deux ancres ; mini-boss, un nid de foudre.
 - **Phase 1** : **Il tourne autour** des sept îles : frapper ses nageoires quand il passe.
 - **Phase 2** : **Il fait tomber les îles**, une toutes les 40 s : la suivante tremble 8 s. Il en reste toujours trois.
@@ -202,7 +202,7 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 | Tonnelle d’éclairs | lignes au sol, 1,2 s | se placer entre les lignes |
 
 - **Relique** : **Plume d’ancre** : une chute mortelle par raid est changée en retour sur l’île la plus proche.
-- **Tier 4 donné** : **Baleine céleste** (`sky_whale`)
+- **Tier 4 donné** : **Sceaux stellaires** (`star_sigils`), les étoiles de tous ses voyages
 - **Musique** : cuivres lointains, vent, grands silences pendant les passages
 - **Dernière parole** : « Terre ? Déjà ? » / “Land? Already?”
 
@@ -246,14 +246,14 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 | Larme brûlante | goutte au plafond, 1,5 s | quitter le cercle |
 
 - **Relique** : **Paupière d’or** : prévient (son et bord d’écran) quand un ennemi invisible ou très lointain vise le joueur.
-- **Tier 4 donné** : **Colonne du zénith** (`zenith_column`) et **Soleil volé** (`stolen_sun`)
+- **Tier 4 donné** : **Soleil volé** (`stolen_sun`)
 - **Musique** : percussions sèches, luth, bourdon ; arrêt total juste avant le regard
 - **Dernière parole** : « Je… peux fermer les yeux ? » / “May I… close my eyes?”
 
 ### 9. Le Titan enchaîné / The Chained Titan
 
 - **Carte** : Pont des titans · **Vie** : 4 500 (sceaux : 400 chacun) · **Lieu en survie** : pont démesuré qui s’arrête au milieu du vide
-- **Qui** : **Brume Oster**, la plus petite des onze. Elle a mis son esprit dans un géant pour porter le pont. On l’a enchaînée quand elle a voulu s’asseoir.
+- **Qui** : **Brume Oster**, la plus petite des douze. Elle a mis son esprit dans un géant pour porter le pont. On l’a enchaînée quand elle a voulu s’asseoir.
 - **Avant le boss** : avancer sous les éboulis ; défendre deux treuils ; mini-boss, le geôlier.
 - **Phase 1** : **Les mains** : elles s’abattent sur le pont ; les immobiliser permet de grimper.
 - **Phase 2** : **L’escalade** : bras, épaule, nuque ; un sceau à briser à chaque étage, trois en tout. Tomber ramène au pont, sans mourir.
@@ -269,7 +269,7 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 | Cri (interruptible) | bouche ouverte, 3 s | frapper un sceau pour l’arrêter |
 
 - **Relique** : **Maillon rompu** : une fois par minute, un contrôle subi dure moitié moins.
-- **Tier 4 donné** : **Colosse spectral** (`spectral_colossus`) et **Tranche-horizon** (`horizon_cut`)
+- **Tier 4 donné** : **Colosse spectral** (`spectral_colossus`)
 - **Musique** : chœur grave, chaînes, grosse caisse ; thème doux au sommet
 - **Dernière parole** : « Je m’assois un peu. » / “I’ll just sit for a while.”
 
@@ -291,7 +291,7 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 | Encre renversée | flaque, 2 s | la contourner ; l’eau la nettoie |
 
 - **Relique** : **Page arrachée** : le dernier sort de tier 1 lancé est noté ; une fois par 30 s, il part une seconde fois sans mana.
-- **Tier 4 donné** : **Domaine du verdict** (`sealed_court`) et **Annihilation** (`annihilation`)
+- **Tier 4 donné** : **Domaine du verdict** (`sealed_court`)
 - **Musique** : clavecin, plumes, pages ; il reprend le thème du dernier ultime lancé
 - **Dernière parole** : « Je l’ai écrit. Puis j’ai eu honte. » / “I wrote it down. Then I was ashamed.”
 
@@ -303,7 +303,7 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 - **Phase 1** : **L’armée** : il commande de loin ; 40 soldats de cendre au plus, qui tombent quand leur porte-bannière tombe.
 - **Phase 2** : **Le duel** : il descend ; épée, bannière et cendres.
 - **Phase 3** : **Les souvenirs** : tout ultime lancé sur lui ouvre 5 s de faiblesse et fait revenir un souvenir. Sans ultime disponible, les lueurs au sol font pareil. Il en faut quatre.
-- **Phase 4** : **Singularité** : son casque se fend, il ouvre un trou noir. S’accrocher aux bannières plantées, puis lui rendre les treize gestes : rester près de lui, sans le frapper, 8 s sous l’orage. Le combat s’arrête.
+- **Phase 4** : **Singularité** : son casque se fend, il ouvre un trou noir. S’accrocher aux bannières plantées, puis lui rendre les grands rêves : rester près de lui, sans le frapper, 8 s sous l’orage. Le combat s’arrête.
 
 | Attaque | Annonce | Comment l’éviter |
 |---|---|---|
@@ -313,28 +313,28 @@ Le Général tombe à genoux, retire son casque, et Ysaure dit son nom. Elle ne 
 | Relève (interruptible) | bannière plantée, 3,5 s | l’interrompre, sinon 8 soldats reviennent |
 | Horizon noir | le son disparaît, 4 s ; tout est attiré | s’accrocher à une bannière, tenir ses alliés |
 
-- **Relique** : **Casque fendu** : le quinzième geste. Une fois par raid, poser son bâton 3 s rend toute la mana du groupe.
-- **Tier 4 donné** : **Singularité** (`singularity`)
+- **Relique** : **Casque fendu** : le dernier geste. Une fois par raid, poser son bâton 3 s rend toute la mana du groupe.
+- **Tier 4 donné** : **Annihilation** (`annihilation`) et **Singularité** (`singularity`)
 - **Musique** : marche brisée ; à chaque souvenir, un morceau du thème d’Ysaure revient, complet seulement à la fin
 - **Dernière parole** : « Ysaure. Je m’appelle Ysaure. » / “Ysaure. My name is Ysaure.”
 
-## 4. Les 14 sorts de tier 4 : qui donne quoi
+## 4. Les grands rêves : qui donne quoi
 
 | Ordre | Boss | Sorts donnés | Le souvenir d’Ysaure |
 |---|---|---|---|
 | 1 | Le Champion sans couronne | But cosmique | le jour où elle a ri |
 | 2 | Le Maître des engins | Cohorte de pierre | la première fois qu’on l’a suivie |
 | 3 | Le Forgeron de magma | Foreuse titan | son obstination |
-| 4 | Le Cœur-racine | Aube première | sa tendresse |
+| 4 | Le Cœur-racine | Colonne du zénith | sa tendresse |
 | 5 | La Chantre des abysses | Orgue des tempêtes | la chanson de sa mère |
-| 6 | Le Léviathan des nuées | Baleine céleste | son envie de partir |
+| 6 | Le Léviathan des nuées | Sceaux stellaires | son envie de partir |
 | 7 | Le Roi sans tombe | Lune volée | son premier deuil |
-| 8 | Le Gardien aux mille yeux | Colonne du zénith, Soleil volé | sa colère, son orgueil |
-| 9 | Le Titan enchaîné | Colosse spectral, Tranche-horizon | sa force, sa rupture |
-| 10 | L’Archiviste | Domaine du verdict, Annihilation | son jugement, sa faute |
-| 11 | Le Général des cendres | Singularité | l’oubli |
+| 8 | Le Gardien aux mille yeux | Soleil volé | sa colère |
+| 9 | Le Titan enchaîné | Colosse spectral | sa force |
+| 10 | L’Archiviste | Domaine du verdict | son jugement |
+| 11 | Le Général des cendres | Annihilation, Singularité | sa faute, l’oubli |
 
-Total : 8 boss × 1 sort + 3 boss × 2 sorts = 14.
+Chaque gardien donne un grand rêve, et le dernier en donne deux. Aube première et Baleine céleste ne sont plus des ultimes : leurs bâtons se fabriquent.
 
 ## 5. La progression, du premier jour à la fin
 
@@ -342,14 +342,14 @@ Règle : **mode aventure**, sans aucune commande. La mana part de 60 et monte de
 
 | Étape | Temps de jeu visé | Ce que fait le joueur | Ce qu’il gagne | Mana |
 |---|---|---|---|---|
-| 1. Le premier geste | 0 à 20 min | Fabrique un **bâton d’apprenti** : 2 bâtons, 1 lingot de cuivre, 1 silex et un objet du thème (torche : Braise ; plume : Bourrasque ; fleur : Floraison ; chaîne : Grappin runique) | 1 sort de tier 1 au choix, le grimoire | 60 |
-| 2. Les premiers pas | 20 min à 2 h | Ajoute de l’améthyste, du quartz ou du prisme marin pour fabriquer les autres | Jusqu’à 16 sorts de tier 1 | 60 |
+| 1. Le premier geste | 0 à 20 min | Fabrique un **bâton d’apprenti** : 2 bâtons, 1 lingot de cuivre, 1 silex et un objet du thème (torche : Braise ; plume : Croissant de vent ; fleur : Fil de vie ; chaîne : Grappin runique) | 1 sort de tier 1 au choix, le grimoire | 60 |
+| 2. Les premiers pas | 20 min à 2 h | Ajoute de l’améthyste, du quartz ou du prisme marin pour fabriquer les autres | Tous les sorts de tier 1 | 60 |
 | 3. Les sanctuaires | 2 à 5 h | Suit les flèches du grimoire jusqu’à un sanctuaire ; épreuve courte à chaque coffre | Bâtons de tier 2, livres 1 et 3, robe de mage | 60 |
 | 4. Hautaccord | 4 à 6 h | Rencontre Maud, Tibalt et Anselme ; petite table de recharge (tiers 2) | Livre 2, quêtes, carte des lieux | 60 |
 | 5. Raids 1 à 4 | 6 à 14 h | Colisée, Citadelle, Forge, Forêt | 4 ultimes, reliques, tiers 3 dans les cryptes | 70 → 100 |
 | 6. Raids 5 à 7 | 14 à 22 h | Cathédrale, Îles, Nécropole ; Nether et End pour la table complète | 3 ultimes, tous les tiers 3, armure d’archimage | 100 |
-| 7. Raids 8 à 10 | 22 à 32 h | Temple, Pont, Bibliothèque ; lit la page arrachée | 6 ultimes | 100 |
-| 8. Le dernier raid | 32 à 35 h | Champ de bataille en ruine | Singularité, la fin, le casque | 100 |
+| 7. Raids 8 à 10 | 22 à 32 h | Temple, Pont, Bibliothèque ; lit la page arrachée | 3 ultimes | 100 |
+| 8. Le dernier raid | 32 à 35 h | Champ de bataille en ruine | Annihilation, Singularité, la fin, le casque | 100 |
 | 9. Après | libre | Héroïque et mythique, bâtons améliorés, défis | Matériaux rares, apparences | 100 |
 
 **Ordre libre par paquets** : dans une étape, les raids se font dans l’ordre voulu ; tous ceux d’une étape ouvrent la suivante. À l’étape 5, il faut commencer par le Colisée (But cosmique : 60 mana) ; les ultimes des trois autres demandent 80 mana au plus.
@@ -374,9 +374,9 @@ Règle : **mode aventure**, sans aucune commande. La mana part de 60 et monte de
 
 *Lieu : Hautaccord, grande place.*
 
-> **FR** : Nous, onze élèves et notre maîtresse, promettons ceci. La magie aura une forme. Chaque forme aura un gardien. Aucun gardien n’en portera plus qu’il ne peut. Nos querelles se régleront sur la pierre-mémoire, jamais dans les champs. Signé à Hautaccord, un matin de pluie. La douzième signature est effacée.
+> **FR** : Nous douze, venus d’univers qui ne devaient jamais se toucher, promettons ceci. Ce qu’on imagine aura une forme. Chaque forme aura un gardien. Aucun gardien n’en portera plus qu’il ne peut. Nos querelles se régleront sur la pierre-mémoire, jamais dans les champs. Signé à Hautaccord, un matin de pluie. La douzième signature est effacée.
 
-> **EN** : We, eleven students and our teacher, promise this. Magic shall have a shape. Every shape shall have a keeper. No keeper shall bear more than they can. Our quarrels shall be settled on memory-stone, never in the fields. Signed at Highaccord, one rainy morning. The twelfth signature has been rubbed out.
+> **EN** : We twelve, come from universes that were never meant to touch, promise this. What we imagine shall have a shape. Every shape shall have a keeper. No keeper shall bear more than they can. Our quarrels shall be settled on memory-stone, never in the fields. Signed at Highaccord, one rainy morning. The twelfth signature has been rubbed out.
 
 ### Livre 3 : La pierre qui se souvient / The Stone That Remembers
 
@@ -406,9 +406,9 @@ Règle : **mode aventure**, sans aucune commande. La mana part de 60 et monte de
 
 *Lieu : Cathédrale engloutie.*
 
-> **FR** : J’ai écouté les grands gestes, l’un après l’autre, l’oreille contre le bois. Le soleil. La lune. L’orage. Ils devraient chanter chacun leur note. Mais c’est la même femme. Tantôt elle rit, tantôt elle pleure. Je n’ai rien dit aux autres. Je crois que je connais sa voix.
+> **FR** : J’ai écouté les grands rêves, l’un après l’autre, l’oreille contre le bois. Le soleil. La lune. L’orage. Je connais ceux qui les ont rêvés. Je devrais entendre leurs voix. Mais c’est la même femme. Tantôt elle rit, tantôt elle pleure. Je n’ai rien dit aux autres. Je crois que je connais sa voix.
 
-> **EN** : I listened to the great gestures, one after another, my ear against the wood. The sun. The moon. The storm. Each should sing its own note. But it is the same woman. Now she laughs, now she weeps. I told the others nothing. I believe I know her voice.
+> **EN** : I listened to the great dreams, one after another, my ear against the wood. The sun. The moon. The storm. I know the ones who dreamed them. I should be hearing their voices. But it is the same woman. Now she laughs, now she weeps. I told the others nothing. I believe I know her voice.
 
 ### Livre 7 : Carnet du voyageur / The Traveller’s Notebook
 
@@ -422,9 +422,9 @@ Règle : **mode aventure**, sans aucune commande. La mana part de 60 et monte de
 
 *Lieu : Nécropole gelée.*
 
-> **FR** : Rang un : les maçons. Rang deux : les cuisiniers, qui étaient drôles. Rang trois : les enfants de la crue ; parler bas. Rang quatre : dix élèves, places réservées. Rang cinq : Ysaure. La fosse est creusée. Personne n’est venu. J’ai balayé la neige tout l’hiver, au cas où.
+> **FR** : Rang un : les maçons. Rang deux : les cuisiniers, qui étaient drôles. Rang trois : les enfants de la crue ; parler bas. Rang quatre : dix sages, places réservées. Rang cinq : Ysaure. La fosse est creusée. Personne n’est venu. J’ai balayé la neige tout l’hiver, au cas où.
 
-> **EN** : Row one: the masons. Row two: the cooks, who were funny. Row three: the children of the flood; speak softly. Row four: ten students, places kept. Row five: Ysaure. The grave is dug. Nobody came. I swept the snow all winter, just in case.
+> **EN** : Row one: the masons. Row two: the cooks, who were funny. Row three: the children of the flood; speak softly. Row four: ten sages, places kept. Row five: Ysaure. The grave is dug. Nobody came. I swept the snow all winter, just in case.
 
 ### Livre 9 : Ce que l’œil a vu / What the Eye Saw
 
@@ -446,17 +446,17 @@ Règle : **mode aventure**, sans aucune commande. La mana part de 60 et monte de
 
 *Lieu : Bibliothèque infinie, après l’Archiviste.*
 
-> **FR** : Elle n’est pas morte. Elle a mis la crue en quatorze gestes, et s’est mise dedans avec. Nous avons emporté les gestes. Aurel a emporté ce qui restait : un corps debout, qui demandait poliment son nom. Nous aurions pu lui répondre. Nous avons eu peur. Moi, Ephraïm, j’ai arraché cette page.
+> **FR** : Elle n’est pas morte. Elle a porté nos grands rêves contre la crue, et chacun a emporté un morceau de sa mémoire. Nous avons repris les rêves. Aurel a emporté ce qui restait : un corps debout, qui demandait poliment son nom. Nous aurions pu lui répondre. Nous avons eu peur. Moi, Ephraïm, j’ai arraché cette page.
 
-> **EN** : She did not die. She shaped the flood into fourteen gestures, and shaped herself in with it. We took the gestures. Aurel took what was left: a body, standing, politely asking its name. We could have answered. We were afraid. I, Ephraim, tore out this page.
+> **EN** : She did not die. She carried our great dreams against the flood, and each one took a piece of her memory with it. We took the dreams back. Aurel took what was left: a body, standing, politely asking its name. We could have answered. We were afraid. I, Ephraim, tore out this page.
 
-### Livre 12 : Le quinzième geste / The Fifteenth Gesture
+### Livre 12 : Le dernier geste / The Last Gesture
 
 *Lieu : donné par Ysaure, après la fin.*
 
-> **FR** : Le plus difficile n’est pas d’appeler le soleil. C’est d’ouvrir la main. Je te laisse mes quatorze souvenirs ; sers-t’en, ils aiment sortir. Quand tu seras fatigué, pose ton bâton contre un mur et viens boire quelque chose. J’habite près du pont. Je me souviens du chemin.
+> **FR** : Le plus difficile n’est pas d’appeler le soleil. C’est d’ouvrir la main. Je te laisse les grands rêves ; sers-t’en, ils aiment sortir. Quand tu seras fatigué, pose ton bâton contre un mur et viens boire quelque chose. J’habite près du pont. Je me souviens du chemin.
 
-> **EN** : The hardest part is not calling down the sun. It is opening your hand. I leave you my fourteen memories; use them, they like going out. When you are tired, lean your staff against a wall and come have a drink. I live near the bridge. I remember the way.
+> **EN** : The hardest part is not calling down the sun. It is opening your hand. I leave you the great dreams; use them, they like going out. When you are tired, lean your staff against a wall and come have a drink. I live near the bridge. I remember the way.
 
 ## 7. À trancher par Tsukanix ou le chef de projet
 

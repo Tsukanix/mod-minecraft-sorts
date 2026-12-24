@@ -215,7 +215,7 @@ public final class GeneralBrain extends RaidBrain {
 		if (age % 6 == 0) {
 			ParticleShapes.circle(level, ArcanumParticles.of(ArcanumParticles.GLOW, peace ? MEMORY : EMBER, 2), body.position().add(0, 0.3, 0), new Vec3(0, 1, 0), NEAR, 40, age * 0.02);
 			int lit = calm * 13 / CALM;
-			for (int i = 0; i < lit; i++) { // treize gestes, un à un
+			for (int i = 0; i < lit; i++) { // les grands rêves, un à un
 				double a = i * Math.PI * 2 / 13;
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, MEMORY, 3), true, true, body.getX() + Math.cos(a) * 3, body.getY() + 3.4, body.getZ() + Math.sin(a) * 3, 1, 0, 0, 0, 0);
 			}

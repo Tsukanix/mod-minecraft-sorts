@@ -69,8 +69,8 @@ import net.minecraft.world.phys.AABB;
  *
  * <p>Seuls les tronçons chargés sont traités (jamais de chargement forcé) ; ceux qui se chargent plus tard (même des jours
  * après) le sont à leur premier chargement ; un tronçon qui se charge devant le front pendant l'onde attend le front. Les
- * zones (monde) et les tronçons déjà faits (tronçon) sont sauvegardés : la terre brûlée survit à un redémarrage. Pas de
- * journal : la Stase ne la rembobine pas.
+ * zones (monde) et les tronçons déjà faits (tronçon) sont sauvegardés : la terre brûlée survit à un redémarrage. La
+ * Stase ne la rembobine pas ; l'arbre du monde répare ce qui est près du centre ({@link BulkJournal}).
  */
 public final class Wasteland {
 	public static final int RADIUS = 1000;
@@ -84,6 +84,8 @@ public final class Wasteland {
 	public static final double FRONT_SPEED = 2.5;
 	/** Bord du cratère (pour la ruine des bâtiments : ~90 % ici). */
 	static final int CRATER = 68;
+	/** Jusqu'ici, ce que la terre brûlée change est noté ({@link BulkJournal}) : l'arbre du monde peut le réparer. */
+	static final int JOURNAL_RADIUS = 200;
 	/** Cendre : poudre de béton grise et noire. */
 	static final Block ASH_GRAY = Blocks.CONCRETE_POWDER.pick(DyeColor.GRAY);
 	static final Block ASH_BLACK = Blocks.CONCRETE_POWDER.pick(DyeColor.BLACK);
@@ -409,6 +411,7 @@ public final class Wasteland {
 				cols[i] = idx[i];
 				ds[i] = d[idx[i]];
 			}
+			pass.journal = wave.clipMin == null && ds[0] <= JOURNAL_RADIUS;
 			nanos = System.nanoTime() - t;
 		}
 
@@ -599,6 +602,8 @@ public final class Wasteland {
 		/** Blocs restés debout qui peuvent ne plus tenir (torches, portes, rails, panneaux, sable…). */
 		final LongArrayFIFOQueue loose = new LongArrayFIFOQueue();
 		int changed;
+		/** Ce passage est noté pour l'arbre du monde. */
+		boolean journal;
 
 		Pass(ServerLevel level, long seed) {
 			this.level = level;
@@ -1000,8 +1005,15 @@ public final class Wasteland {
 
 		private boolean set(int x, int y, int z, BlockState state) {
 			BlockPos pos = new BlockPos(x, y, z);
-			if (!level.isInWorldBounds(pos) || Wards.protects(level, pos) || !level.setBlock(pos, state, BulkEdits.FLAGS)) {
+			if (!level.isInWorldBounds(pos) || Wards.protects(level, pos)) {
 				return false;
+			}
+			BlockState before = journal ? level.getBlockState(pos) : null;
+			if (!level.setBlock(pos, state, BulkEdits.FLAGS)) {
+				return false;
+			}
+			if (journal) {
+				BulkJournal.record(level, pos.asLong(), before, state);
 			}
 			changed++;
 			return true;

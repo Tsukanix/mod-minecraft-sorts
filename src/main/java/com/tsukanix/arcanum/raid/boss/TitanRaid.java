@@ -33,7 +33,7 @@ public final class TitanRaid {
 				r -> r.spawn("jailer", MagmaRaid.center(r), 760, true, 1.8, Jailer::new))),
 		raid -> new BossStage(raid, Component.translatable("raid.arcanum.titan"), Component.translatable("raid.arcanum.titan.last"),
 			r -> r.spawn("chained_titan", Vec3.atBottomCenterOf(BridgePlan.HEAD), 4500, true, TitanBrain.SIZE, TitanBrain::new)),
-		TitanRaid::wave, "spectral_colossus,horizon_cut", RaidScore.Tracks.of("bridge", 12, 4));
+		TitanRaid::wave, "spectral_colossus", RaidScore.Tracks.of("bridge", 12, 4));
 
 	private TitanRaid() {
 	}

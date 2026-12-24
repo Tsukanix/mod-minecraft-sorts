@@ -55,7 +55,7 @@ public class TidalBoreSpell extends Spell {
 	static final int CARRY_TICKS = 30;
 	static final int HIT_EVERY = 12;
 	static final int MAX_HITS = 3;
-	static final float DAMAGE = 7;
+	static final float DAMAGE = 14;
 	private static final double START = 3;
 	private static final int FALL_TICKS = 12;
 	private static final int WET_TICKS = 60;

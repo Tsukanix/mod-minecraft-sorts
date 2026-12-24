@@ -31,7 +31,7 @@ public final class GeneralRaid {
 			new Targets(raid, "raid.arcanum.general.lieutenants", false)),
 		raid -> new BossStage(raid, Component.translatable("raid.arcanum.general"), Component.translatable("raid.arcanum.general.last"),
 			r -> r.spawn("ashen_general", Vec3.atBottomCenterOf(BattlefieldPlan.COMMAND), 5500, true, GeneralBrain.SIZE, GeneralBrain::new)),
-		GeneralRaid::wave, "singularity", RaidScore.Tracks.of("battlefield", 12, 4));
+		GeneralRaid::wave, "annihilation,singularity", RaidScore.Tracks.of("battlefield", 12, 4));
 
 	private GeneralRaid() {
 	}

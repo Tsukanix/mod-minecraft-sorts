@@ -134,7 +134,7 @@ public void onTick(SpellContext ctx) {
 | Fichier | Ligne à ajouter |
 |---|---|
 | [`Spells`](../../src/main/java/com/tsukanix/arcanum/spell/Spells.java), avant `TEST` | `public static final Spell STAR_BURST = SpellRegistry.register(new StarBurstSpell());` |
-| [`SpellTiers`](../../src/main/java/com/tsukanix/arcanum/spell/SpellTiers.java) | `Map.entry("star_burst", 1)` |
+| [`SpellTiers`](../../src/main/java/com/tsukanix/arcanum/spell/SpellTiers.java) | `Map.entry("star_burst", 1)`, et `"star_burst"` dans `BETA` : un nouveau sort est « bêta » |
 | [`SpellColors`](../../src/main/java/com/tsukanix/arcanum/particle/SpellColors.java) | `Map.entry("star_burst", 0xFFE27A)` |
 | [`Element`](../../src/main/java/com/tsukanix/arcanum/combat/Element.java) | `Map.entry("star_burst", STAR)` |
 | [`ArenaDamage`](../../src/main/java/com/tsukanix/arcanum/arena/ArenaDamage.java) (équipe J : demander) | pourcentage de vie, et dégâts de base d'un lancement complet |
@@ -182,6 +182,8 @@ Les mêmes clés dans `lang/fr_ca.json`, `lang/fr_fr.json` et `lang/en_us.json` 
 ```
 
 Les dégâts affichés sont ceux **après** `damageMultiplier` : 5 × 2,5 = 12,5. Les noms de sorts et les titres de musiques ne se traduisent pas : le même texte dans les trois fichiers. Le test `LangGameTests` surveille les deux règles.
+
+N'écrivez jamais « bêta » dans ces textes : le jeu l'ajoute au nom du sort et du bâton (`Spell.displayName()`) tant que le sort est dans `SpellTiers.BETA`. **Pour le rendre officiel, retirez-le de cette liste**, une fois son histoire et ses structures dans le mod ([la règle](../histoire/regles.md)).
 
 ### 6. Le test
 

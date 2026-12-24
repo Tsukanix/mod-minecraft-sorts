@@ -46,7 +46,7 @@ public final class ArchivistBrain extends RaidBrain {
 	private static final int NOTE = 20 * 6;
 	private static final int LOAN = 20 * 20;
 	/** Les ultimes relus, dans l'ordre ; un seul par parade à connaître. */
-	private static final List<String> ULTIMATES = List.of("stolen_sun", "singularity", "sky_whale", "spectral_colossus");
+	private static final List<String> ULTIMATES = List.of("stolen_sun", "singularity", "tempest_organ", "spectral_colossus");
 
 	private record Note(Identifier spell, int at) {
 	}
@@ -214,7 +214,7 @@ public final class ArchivistBrain extends RaidBrain {
 	}
 
 	private void name(Spell s) {
-		raid.tell(Component.translatable("raid.arcanum.archivist.copy", Component.translatable(s.translationKey())).withStyle(ChatFormatting.YELLOW));
+		raid.tell(Component.translatable("raid.arcanum.archivist.copy", s.displayName()).withStyle(ChatFormatting.YELLOW));
 	}
 
 	/** Le sort d'un joueur, rendu à 60 % : la forme suit son élément. */
@@ -363,7 +363,7 @@ public final class ArchivistBrain extends RaidBrain {
 						Danger.lane(level, new Vec3(k * 7 + 0.5, LibraryPlan.FLOOR, -LibraryPlan.STAGE), LibraryPlan.STAGE * 2, 7, 0, 80, body);
 					}
 				}
-				default -> { } // la baleine : une onde, rien à fuir
+				default -> { } // l'orgue : une onde, rien à fuir
 			}
 		}
 		if (t < 80 && t % 3 == 0) {

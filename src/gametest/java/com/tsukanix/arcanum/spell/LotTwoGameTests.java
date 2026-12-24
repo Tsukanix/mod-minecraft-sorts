@@ -86,10 +86,10 @@ public class LotTwoGameTests {
 
 	// ------------------------------------------------------------------ Éventail d'acier
 
-	/** À 2 blocs : 7 coups, 35 dégâts ; à 10 blocs : 1 ou 2 ; cible marquée : une seule exécution ; un mur arrête tout. */
+	/** À 2 blocs : 7 coups, 35 dégâts ; à 10 blocs : 1 ou 2 ; à 33 blocs : 1 encore ; cible marquée : une seule exécution ; un mur arrête tout. */
 	@GameTest(maxTicks = 2200, environment = "arcanum:lot2_1")
 	public void fanBlades(GameTestHelper helper) {
-		Stage s = new Stage(helper, 30);
+		Stage s = new Stage(helper, 40);
 		Hits hits = new Hits(s.caster);
 		Zombie[] e = new Zombie[1];
 		s.run(t -> {
@@ -126,8 +126,19 @@ public class LotTwoGameTests {
 					s.press(Spells.STEEL_FAN);
 				}
 				case 150 -> {
-					hits.on = false;
 					helper.assertTrue(lost(e[0]) == 0, "Le mur arrête les lames");
+					for (int x = -4; x <= 4; x++) {
+						for (int y = 0; y < 4; y++) {
+							s.block(x, y, 4, Blocks.AIR);
+						}
+					}
+					e[0].discard();
+					e[0] = s.dummy(0.5, 0, 33.5);
+					s.press(Spells.STEEL_FAN);
+				}
+				case 190 -> {
+					hits.on = false;
+					helper.assertTrue(hits.on(e[0]) == 1, "Coups à 33 blocs : " + hits.on(e[0]));
 					return clean(s);
 				}
 				default -> {
@@ -247,7 +258,7 @@ public class LotTwoGameTests {
 
 	// ------------------------------------------------------------------ Croissant de vent
 
-	/** Pleine charge : 2 coups, 25 ; charge minimale : la moitié ; rattrapé : 4 mana rendues ; un mur derrière lui : perdu. */
+	/** Instantané : 2 coups, 25, même relâché aussitôt ; rattrapé : 4 mana rendues ; un mur derrière lui : perdu. */
 	@GameTest(maxTicks = 2200, environment = "arcanum:lot2_5")
 	public void crescentReturns(GameTestHelper helper) {
 		Stage s = new Stage(helper, 30);
@@ -259,29 +270,29 @@ public class LotTwoGameTests {
 				e[0] = s.dummy(0.5, 0, 10.5);
 				s.press(Spells.WIND_CRESCENT);
 			}
-			if (t == 5 + 25 || t == 105 + 5 || t == 205 + 25) {
+			if (t == 5 + 1 || t == 105 + 1 || t == 205 + 1) {
 				SpellCaster.release(s.caster, false);
 				helper.assertTrue(SpellCaster.isActive(s.caster), "Le croissant part");
 			}
 			if (t == 95) {
 				helper.assertTrue(hits.on(e[0]) == 2, "Coups : " + hits.on(e[0]));
-				near(helper, lost(e[0]), 25, 0.5, "Dégâts à pleine charge");
+				near(helper, lost(e[0]), 25, 0.5, "Dégâts");
 				helper.assertFalse(SpellCaster.isActive(s.caster), "Rattrapé");
 				e[0].discard();
 			}
-			if (t == 112) {
+			if (t == 107) {
 				Mana.setInfinite(s.caster, false);
 				Mana.set(s.caster, 40);
 				mana[0] = 0;
 			}
-			if (t > 112 && t < 195) { // le plus grand saut de mana en un tick : le remboursement
+			if (t > 107 && t < 195) { // le plus grand saut de mana en un tick : le remboursement
 				float now = Mana.get(s.caster).current();
-				mana[0] = Math.max(mana[0], now - (t == 113 ? now : mana[1]));
+				mana[0] = Math.max(mana[0], now - (t == 108 ? now : mana[1]));
 				mana[1] = now;
 			}
 			if (t == 195) {
-				helper.assertTrue(hits.on(e[0]) == 2, "Coups à charge minimale : " + hits.on(e[0]));
-				near(helper, lost(e[0]), 12.5, 0.8, "Dégâts à charge minimale");
+				helper.assertTrue(hits.on(e[0]) == 2, "Coups : " + hits.on(e[0]));
+				near(helper, lost(e[0]), 25, 0.5, "Dégâts");
 				helper.assertTrue(mana[0] >= 4 && mana[0] < 5.5, "Mana rendue : " + mana[0]);
 				Mana.setInfinite(s.caster, true);
 				e[0].discard();
@@ -289,20 +300,20 @@ public class LotTwoGameTests {
 			if (t == 205) {
 				s.press(Spells.WIND_CRESCENT);
 			}
-			if (t == 205 + 40) {
+			if (t == 205 + 16) {
 				for (int x = -4; x <= 4; x++) {
 					for (int y = 0; y < 5; y++) {
 						s.block(x, y, 4, Blocks.GLASS);
 					}
 				}
 			}
-			if (t == 205 + 50) {
+			if (t == 205 + 20) {
 				Mana.setInfinite(s.caster, false);
 				Mana.set(s.caster, 40);
 				mana[0] = 0;
 				mana[1] = 40;
 			}
-			if (t > 205 + 50 && t < 300) {
+			if (t > 205 + 20 && t < 300) {
 				float now = Mana.get(s.caster).current();
 				mana[0] = Math.max(mana[0], now - mana[1]);
 				mana[1] = now;
@@ -324,7 +335,7 @@ public class LotTwoGameTests {
 	public void snareCatches(GameTestHelper helper) {
 		Stage s = new Stage(helper, 30);
 		Hits hits = new Hits(s.caster);
-		Zombie[] e = new Zombie[1];
+		Zombie[] e = new Zombie[2];
 		int[] rooted = { 0 };
 		s.run(t -> {
 			int k = t - 5;
@@ -339,10 +350,11 @@ public class LotTwoGameTests {
 			}
 			if (k == 18) {
 				helper.assertTrue(lost(e[0]) == 0 && SnareRuneSpell.count(s.caster) == 1, "Pas encore armée");
-				s.put(e[0], 0.5, 0, 12.5);
+				s.put(e[0], 0.5, 0, 20.5);
 			}
 			if (k == 30) {
-				s.put(e[0], 1.5, 0, 6.5);
+				s.put(e[0], 5.5, 0, 6.5); // à 5 blocs du centre
+				e[1] = s.dummy(-5.5, 0, 6.5); // à 6 blocs : dedans aussi, mais plus loin
 			}
 			if (k > 30 && k < 100 && e[0].getAttributeValue(Attributes.MOVEMENT_SPEED) == 0) {
 				rooted[0]++;
@@ -351,6 +363,8 @@ public class LotTwoGameTests {
 				helper.assertTrue(hits.on(e[0]) == 1, "Coups : " + hits.on(e[0]));
 				near(helper, lost(e[0]), 15, 0.5, "Dégâts");
 				helper.assertTrue(Combat.has(e[0], Mark.MARKED), "Marqué");
+				helper.assertTrue(hits.on(e[1]) == 0 && lost(e[1]) == 0, "Une seule cible par rune");
+				e[1].discard();
 			}
 			if (k == 100) {
 				near(helper, rooted[0], 40, 1, "Ticks cloué");
@@ -360,7 +374,7 @@ public class LotTwoGameTests {
 					s.press(Spells.SNARE_RUNE);
 				}
 				helper.assertTrue(SnareRuneSpell.count(s.caster) == 2, "Deux runes au plus : " + SnareRuneSpell.count(s.caster));
-				s.put(e[0], -4, 0, 7.5); // la plus vieille a disparu : il ne risque rien
+				s.put(e[0], -9.5, 0, 7.5); // la plus vieille a disparu : il ne risque rien
 			}
 			if (k == 100 + RUNE_LIFE - 20) {
 				helper.assertTrue(hits.on(e[0]) == 1 && SnareRuneSpell.count(s.caster) == 2, "Encore là juste avant 30 s");
@@ -449,9 +463,6 @@ public class LotTwoGameTests {
 			}
 			if (k == 80) {
 				s.press(Spells.WIND_CRESCENT);
-			}
-			if (k == 80 + 25) {
-				SpellCaster.release(s.caster, false);
 			}
 			if (k == 180) {
 				s.look(s.at(0.5, 0, 6.5));

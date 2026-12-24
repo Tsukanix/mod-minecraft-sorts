@@ -239,6 +239,47 @@ public class LotFourGameTests {
 		});
 	}
 
+	/** Sans ennemi, ils se comportent comme des joueurs : près du lanceur, souvent à l'arrêt, et ils le suivent quand il s'éloigne. */
+	@GameTest(maxTicks = 900, environment = "arcanum:lot4_11")
+	public void inkDoublesIdle(GameTestHelper helper) {
+		Stage s = new Stage(helper, 30);
+		SpellContext[] ctx = { null };
+		Vec3[] was = { null, null };
+		int[] still = { 0, 0 };
+		s.run(t -> {
+			int k = t - 5;
+			if (k == 0) {
+				s.press(Spells.INK_DOUBLES);
+				ctx[0] = SpellCaster.active(s.caster);
+			}
+			if (k >= 40 && k <= 120) {
+				List<InkDouble> all = InkDoublesSpell.alive(ctx[0]);
+				helper.assertTrue(all.size() == 2, "Deux doubles : " + all.size());
+				for (int i = 0; i < 2; i++) {
+					Vec3 at = all.get(i).position();
+					if (was[i] != null && at.distanceTo(was[i]) < 0.02) {
+						still[i]++;
+					}
+					was[i] = at;
+					helper.assertTrue(at.distanceTo(s.caster.position()) < 8, "Trop loin du lanceur : " + at.distanceTo(s.caster.position()));
+				}
+			}
+			if (k == 120) {
+				helper.assertTrue(still[0] >= 12 && still[1] >= 12, "Ils s'arrêtent, au lieu de tourner en rond : " + still[0] + ", " + still[1]);
+				s.put(s.caster, 0.5, 0, 14.5);
+			}
+			if (k == 165) {
+				for (InkDouble d : InkDoublesSpell.alive(ctx[0])) {
+					helper.assertTrue(d.distanceTo(s.caster) < 6, "Ils rejoignent le lanceur : " + d.distanceTo(s.caster));
+				}
+			}
+			if (k == 185) {
+				quiet(s);
+			}
+			return k == 185;
+		});
+	}
+
 	// ------------------------------------------------------------------ Pluie claire
 
 	/** Soigne 16 points, éteint, mouille jusqu'à 4 s après, éteint les feux, remplit un chaudron. Un vent dans le nuage l'écourte de 3 s. */
@@ -270,8 +311,10 @@ public class LotFourGameTests {
 				s.put(s.caster, 0.5, 0, 6.5);
 				s.caster.getFoodData().setFoodLevel(10); // pas de repos naturel
 				s.caster.setHealth(4);
+				Combat.mark(s.caster, Mark.CHILLED, 400);
 			}
 			if (k == 51) {
+				helper.assertFalse(Combat.has(s.caster, Mark.CHILLED), "La pluie retire toutes les marques des siens");
 				helper.assertFalse(z[0].isOnFire(), "Le feu s'éteint");
 				helper.assertTrue(Combat.has(z[0], Mark.WET), "Mouillée");
 				helper.assertFalse(Combat.has(z[1], Mark.WET), "Dehors : sèche");
@@ -284,6 +327,8 @@ public class LotFourGameTests {
 			if (k == 260) {
 				helper.assertTrue(Combat.has(z[0], Mark.WET), "Encore mouillée à t260");
 				log("pluie", lost(z[0]), most[0]);
+				near(helper, lost(z[0]), 41, 5, "5 points par seconde à un mort-vivant (et le feu du début)");
+				near(helper, lost(z[1]), 0, 0, "Dehors : rien");
 				helper.assertTrue(most[0] <= 180, "Particules par tick : " + most[0]);
 			}
 			if (k == 280) {
@@ -452,7 +497,7 @@ public class LotFourGameTests {
 		});
 	}
 
-	/** Quatorze sorts de tier 2 dans le tableau, un bâton pour chacun des nouveaux. */
+	/** Quatre sorts de tier 2 de plus dans le tableau, un bâton pour chacun des nouveaux. */
 	@GameTest
 	public void lotFourExists(GameTestHelper helper) {
 		for (Spell spell : List.of(Spells.RUNE_MILL, Spells.INK_DOUBLES, Spells.CLEAR_RAIN, Spells.TWIN_GATES)) {

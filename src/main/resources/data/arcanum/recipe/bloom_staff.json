@@ -2,15 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    " TF",
-    " SC",
-    "S  "
+    "ATA",
+    " B ",
+    " G "
   ],
   "key": {
-    "T": "#minecraft:flowers",
-    "F": "minecraft:flint",
-    "S": "minecraft:stick",
-    "C": "minecraft:copper_ingot"
+    "A": "minecraft:amethyst_shard",
+    "T": "minecraft:flowering_azalea",
+    "B": "arcanum:life_thread_staff",
+    "G": "minecraft:gold_ingot"
   },
   "result": {
     "id": "arcanum:bloom_staff",

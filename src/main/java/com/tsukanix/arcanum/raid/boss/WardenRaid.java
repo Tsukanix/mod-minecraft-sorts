@@ -39,7 +39,7 @@ public final class WardenRaid {
 				r -> r.spawn("sand_beast", MagmaRaid.center(r), 700, true, 2, BeastBrain::new))),
 		raid -> new BossStage(raid, Component.translatable("raid.arcanum.warden"), Component.translatable("raid.arcanum.warden.last"),
 			r -> r.spawn("thousand_eyed", MagmaRaid.center(r), 3800, true, WardenBrain.SIZE, WardenBrain::new)),
-		WardenRaid::wave, "zenith_column,stolen_sun", RaidScore.Tracks.of("sand_temple", 9, 3));
+		WardenRaid::wave, "stolen_sun", RaidScore.Tracks.of("sand_temple", 9, 3));
 
 	private WardenRaid() {
 	}

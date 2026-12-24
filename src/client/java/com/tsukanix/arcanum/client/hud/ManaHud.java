@@ -135,7 +135,7 @@ public final class ManaHud {
 			return;
 		}
 		int color = 0xFF000000 | SpellColors.of(spell.id().getPath());
-		Component name = Component.translatable(spell.translationKey());
+		Component name = spell.displayName();
 		int nameX = g.guiWidth() / 2 + 91 + 8;
 		int nameY = g.guiHeight() - 15;
 		g.text(font, name, nameX, nameY, color, true);

@@ -31,6 +31,7 @@ public class InkDouble extends Mannequin {
 	private boolean over;
 	private int tended;
 	private double rise;
+	private boolean leap;
 
 	public InkDouble(SpellContext spell, float health) {
 		super(EntityTypes.MANNEQUIN, spell.level());
@@ -67,10 +68,16 @@ public class InkDouble extends Mannequin {
 		return p != spell.caster() && p.canHarmPlayer(spell.caster());
 	}
 
+	/** Un saut au prochain pas, comme celui d'un joueur. */
+	public void jump() {
+		leap = true;
+	}
+
 	/** Un pas de {@code way} (horizontal) : il monte les marches, saute par-dessus un mur bas et retombe. Le sort s'occupe de lui. */
 	public void step(Vec3 way) {
 		tended = tickCount;
-		rise = onGround() ? horizontalCollision && way.lengthSqr() > 0.01 ? 0.42 : -0.08 : Math.max(-1.5, rise - 0.08);
+		rise = onGround() ? leap || horizontalCollision && way.lengthSqr() > 0.01 ? 0.42 : -0.08 : Math.max(-1.5, rise - 0.08);
+		leap = false;
 		move(MoverType.SELF, new Vec3(way.x, rise, way.z));
 	}
 

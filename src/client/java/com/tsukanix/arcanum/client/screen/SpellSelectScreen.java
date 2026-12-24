@@ -122,7 +122,7 @@ public final class SpellSelectScreen extends Screen {
 				.pos(left + (k % cols) * CELL_W + 2, top + (k / cols) * CELL_H + 2)
 				.size(CELL_W - 4, CELL_H - 4);
 			if (spell != null) {
-				b.tooltip(Tooltip.create(Component.translatable(spell.translationKey())
+				b.tooltip(Tooltip.create(spell.displayName()
 					.append("\n")
 					.append(Component.translatable(spell.translationKey() + ".desc"))));
 			}
@@ -205,7 +205,7 @@ public final class SpellSelectScreen extends Screen {
 			g.pose().scale(ICON / 16F, ICON / 16F);
 			g.blit(GuiPipeline.TEXTURED, icon, 0, 0, 0F, 0F, 16, 16, 16, 16);
 			g.pose().popMatrix();
-			Component name = Component.translatable(spell != null ? spell.translationKey() : id.toString());
+			Component name = spell != null ? spell.displayName() : Component.literal(id.toString());
 			g.pose().pushMatrix();
 			g.pose().translate(x + w / 2F, y + h - 11);
 			g.pose().scale(0.75F, 0.75F);

@@ -23,12 +23,12 @@ import net.minecraft.world.phys.Vec3;
 
 /** Équilibrage du Colisée ({@link ArenaDamage}) : le tableau, les plafonds avec les vrais sorts, le centre des sorts ultimes, les limites. */
 public class ArenaDamageGameTests {
-	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread", "first_dawn", "clear_rain", "twin_gates", "slow_hour", "wind_road", "heartwood_grove");
+	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread", "first_dawn", "clear_rain", "twin_gates", "slow_hour", "wind_road", "heartwood_grove", "world_tree");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
 		"tempest_organ", "snare_rune", "frost_mines", "sky_whale", "zenith_column");
 	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ",
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "rune_mill", "ink_doubles", "silence_chains", "falcon_shell", "copper_swarm", "storm_regalia", "oath_bell", "stone_cohort", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "rune_mill", "ink_doubles", "silence_chains", "falcon_shell", "copper_swarm", "oath_bell", "stone_cohort", "sky_whale", "zenith_column", "sealed_court");
 	/** Ticks où l'adversaire est cloué par la Rune-piège. */
 	private static int rooted;
 	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
@@ -70,7 +70,7 @@ public class ArenaDamageGameTests {
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_9")
 	public void pvpCaps2(GameTestHelper helper) {
 		caps(helper, new Shot("plunge", 5, 62), new Shot("amass", 10, 65), new Shot("abyss_orb", 8, 60),
-			new Shot("thunder_dragon", 7, 32), new Shot("star_sigils", 15, 62), new Shot("titan_drill", 40, 1), new Shot("spectral_colossus", 5, 1));
+			new Shot("thunder_dragon", 7, 32), new Shot("titan_drill", 40, 1), new Shot("spectral_colossus", 5, 1));
 	}
 
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_10")
@@ -93,12 +93,12 @@ public class ArenaDamageGameTests {
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_20")
 	public void pvpCaps6(GameTestHelper helper) {
 		rooted = 0;
-		caps(helper, new Shot("steel_fan", 2, 1), new Shot("water_lash", 5, 1), new Shot("wind_crescent", 8, 26), new Shot("snare_rune", 6, 40));
+		caps(helper, new Shot("steel_fan", 2, 1), new Shot("water_lash", 5, 1), new Shot("wind_crescent", 8, 1), new Shot("snare_rune", 6, 40));
 	}
 
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_21")
 	public void pvpCaps7(GameTestHelper helper) {
-		caps(helper, new Shot("frost_mines", 10, 42));
+		caps(helper, new Shot("frost_mines", 10, 42), new Shot("star_sigils", 15, 62));
 	}
 
 	/** Ultimes des raids : la cohorte charge dès qu'elle est debout. */
@@ -112,10 +112,10 @@ public class ArenaDamageGameTests {
 		caps(helper, new Shot("sky_whale", 16, 63));
 	}
 
-	/** Derniers ultimes : la colonne reste sur sa cible, la coupe part à 20 blocs, l'accusé lance quatre sorts dans le domaine. */
+	/** Derniers ultimes : la colonne reste sur sa cible, l'accusé lance quatre sorts dans le domaine. */
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_4")
 	public void pvpCaps10(GameTestHelper helper) {
-		caps(helper, new Shot("zenith_column", 16, 62), new Shot("horizon_cut", 20, 45));
+		caps(helper, new Shot("zenith_column", 16, 62));
 	}
 
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_5")
@@ -133,15 +133,63 @@ public class ArenaDamageGameTests {
 		caps(helper, new Shot("silence_chains", 8, 30), new Shot("falcon_shell", 15, 90));
 	}
 
-	/** Deux sorts de tier 3 au plus par partie : trois parties pour ce lot. */
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot5_2")
 	public void pvpCaps14(GameTestHelper helper) {
-		caps(helper, new Shot("copper_swarm", 8, 1), new Shot("storm_regalia", 3, 1));
+		caps(helper, new Shot("copper_swarm", 8, 1));
 	}
 
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot5_3")
 	public void pvpCaps15(GameTestHelper helper) {
 		caps(helper, new Shot("oath_bell", 9, 20));
+	}
+
+	/** Au Colisée, l'Arbre du monde : 20 points de vie à un allié, trois secondes sans dégâts, rien pour l'adversaire, aucun arbre gardé. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:world_tree_3")
+	public void pvpWorldTree(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		java.util.List<ServerPlayer> all = java.util.List.of(ArenaGameTests.player(helper), ArenaGameTests.player(helper), ArenaGameTests.player(helper), ArenaGameTests.player(helper));
+		ServerPlayer a = all.getFirst();
+		ServerPlayer[] who = new ServerPlayer[2];
+		ServerLevel arena = server.getLevel(ArenaLevel.KEY);
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, PvpOptions.teams(5, false)), "La partie doit se préparer");
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))
+			.thenExecute(() -> ArenaGameTests.pick(a, "world_tree"))
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
+				who[0] = all.stream().filter(p -> Colosseum.allies(a, p)).findFirst().orElseThrow();
+				who[1] = all.stream().filter(p -> p != a && !Colosseum.allies(a, p)).findFirst().orElseThrow();
+				Mana.setInfinite(a, true);
+				a.teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 30.5, Set.of(), 180F, 0F, true);
+				who[0].teleportTo(arena, 8.5, ColosseumPlan.FLOOR, 30.5, Set.of(), 0F, 0F, true);
+				who[1].teleportTo(arena, -8.5, ColosseumPlan.FLOOR, 30.5, Set.of(), 0F, 0F, true);
+				vulnerable(who[0]);
+				vulnerable(who[1]);
+				vulnerable(a);
+			})
+			.thenExecuteAfter(2, () -> {
+				aim(a, new net.minecraft.world.phys.Vec3(0.5, ColosseumPlan.FLOOR, 16.5));
+				helper.assertTrue(SpellCaster.press(a, ArenaGameTests.spell("world_tree")), "Arbre du monde ne part pas");
+			})
+			.thenExecuteAfter(62, () -> {
+				who[0].setHealth(20);
+				who[1].setHealth(20);
+				SpellCaster.release(a, false);
+			})
+			.thenExecuteAfter(20, () -> {
+				helper.assertTrue(who[0].getHealth() >= 40 && who[0].getHealth() <= 42, // le repos rend un point de temps en temps
+					 "Vie de l'allié : " + who[0].getHealth());
+				helper.assertTrue(who[1].getHealth() >= 20 && who[1].getHealth() <= 22, "Vie de l'adversaire : " + who[1].getHealth());
+				helper.assertTrue(com.tsukanix.arcanum.spell.Wards.blessed(who[0]) && !com.tsukanix.arcanum.spell.Wards.blessed(who[1]), "Seul l'allié est protégé");
+			})
+			.thenExecuteAfter(60, () -> {
+				helper.assertFalse(com.tsukanix.arcanum.spell.Wards.blessed(who[0]), "Trois secondes, pas plus");
+				helper.assertTrue(com.tsukanix.arcanum.spell.WorldTree.near(arena, 0.5, 16.5, 200) == null, "Aucun arbre gardé sur une carte de combat");
+			})
+			.thenExecute(() -> {
+				Colosseum.stop(server);
+				all.forEach(p -> server.getPlayerList().remove(p));
+			})
+			.thenSucceed();
 	}
 
 	/** Au Colisée : Fil de vie rend 12 points en 160 ticks à un allié ; une Paume-miroir réussie n'attend plus que 20 ticks. */
@@ -196,7 +244,7 @@ public class ArenaDamageGameTests {
 			.thenSucceed();
 	}
 
-	/** Aube première au Colisée : bouclier de 6, et 15 points rendus en 200 ticks à un allié. */
+	/** Aube première au Colisée : bouclier de 6 pendant 200 ticks pour un allié, aucun soin. */
 	@GameTest(maxTicks = 6000, environment = "arcanum:arena_ultimes_2")
 	public void pvpDawn(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
@@ -228,7 +276,7 @@ public class ArenaDamageGameTests {
 			})
 			.thenExecuteAfter(8, () -> {
 				helper.assertTrue(who[0].getAbsorptionAmount() == 6 && who[1].getAbsorptionAmount() == 0, "Bouclier : " + who[0].getAbsorptionAmount() + " / " + who[1].getAbsorptionAmount());
-				helper.assertTrue(who[0].getHealth() == 20, "Pas encore de soin");
+				helper.assertTrue(who[0].getHealth() == 20, "Pas de soin");
 			})
 			.thenExecuteAfter(100, () -> { // le repos rend de la vie après un moment sans coup : un coup nul le retarde
 				for (int i = 0; i < 2; i++) {
@@ -244,7 +292,7 @@ public class ArenaDamageGameTests {
 				Arcanum.LOGGER.info("[plafond] Aube première : 20 -> {} (adversaire {})", health, other);
 				Colosseum.stop(server);
 				all.forEach(p -> server.getPlayerList().remove(p));
-				helper.assertTrue(Math.abs(health - 35) <= 0.5, "Vie de l'allié : " + health + " au lieu de 35");
+				helper.assertTrue(health == 20, "Aucun soin : " + health);
 				helper.assertTrue(other == 20, "L'adversaire n'est pas soigné : " + other);
 				helper.assertTrue(shield == 0, "Le bouclier s'en va : " + shield);
 			})
@@ -353,7 +401,6 @@ public class ArenaDamageGameTests {
 			case "sunpiercer" -> true;
 			case "spectral_colossus" -> t % 20 == 0;
 			case "blade_dome" -> t == 10;
-			case "storm_regalia" -> t % 13 == 0; // un joueur de test reste sur place : la cible est à portée du coup
 			case "raised_rampart" -> t == 20;
 			default -> false;
 		}) {

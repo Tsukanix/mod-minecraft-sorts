@@ -13,14 +13,13 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Musiques de sorts à partition ({@link SpellScore}) : pistes livrées, un seul propriétaire, arrêt à l'annulation. */
 public class SpellMusicGameTests {
-	private static final List<String> TRACKS = List.of("annihilation.rise", "annihilation.shock",
+	private static final List<String> TRACKS = List.of("annihilation.rise", "annihilation.shock", "star_sigils.rise", "star_sigils.burst", "world_tree.rise", "world_tree.bloom",
 		"spectral_colossus.rise", "spectral_colossus.march", "spectral_colossus.end",
 		"tempest_organ.rise", "tempest_organ.storm",
 		"stone_cohort.rise", "stone_cohort.march", "stone_cohort.charge",
 		"first_dawn.rise", "first_dawn.theme", "first_dawn.end",
 		"sky_whale.rise", "sky_whale.swim", "sky_whale.plunge",
 		"zenith_column.rise", "zenith_column.theme", "zenith_column.end",
-		"horizon_cut.rise", "horizon_cut.cut",
 		"sealed_court.rise", "sealed_court.march", "sealed_court.end");
 
 	/** Chaque piste est enregistrée, déclarée en flux dans sounds.json, et son fichier OGG est dans le mod. */
@@ -58,7 +57,7 @@ public class SpellMusicGameTests {
 			helper.assertTrue(!subtitle.startsWith("subtitles.arcanum") || french.has(subtitle), "Sous-titre manquant : " + subtitle);
 		}
 		for (String spell : List.of("afterimage.dash", "mirror_palm.gong", "life_thread.bell", "frost_mines.burst", "rune_mill.shot", "ink_doubles.hit", "clear_rain.rain", "twin_gates.pass", "silence_chains.hit", "falcon_shell.blast", "copper_swarm.sting", "slow_hour.stop",
-			"storm_regalia.leap", "wind_road.blow", "oath_bell.chord", "heartwood_grove.heart")) {
+			"wind_road.blow", "oath_bell.chord", "heartwood_grove.heart")) {
 			helper.assertTrue(sounds.has(spell), "Sort muet : " + spell);
 		}
 		helper.succeed();

@@ -22,7 +22,7 @@ public final class SkyRaid {
 				r -> r.spawn("storm_nest", MagmaRaid.center(r), 560, true, 2.2, NestBrain::new))),
 		raid -> new BossStage(raid, Component.translatable("raid.arcanum.leviathan"), Component.translatable("raid.arcanum.leviathan.last"),
 			r -> r.spawn("leviathan", MagmaRaid.center(r).add(0, 14, -52), 2000, true, LeviathanBrain.SIZE, LeviathanBrain::new)),
-		SkyRaid::wave, "sky_whale", RaidScore.Tracks.of("sky_isles", 11, 3));
+		SkyRaid::wave, "star_sigils", RaidScore.Tracks.of("sky_isles", 11, 3));
 
 	private SkyRaid() {
 	}

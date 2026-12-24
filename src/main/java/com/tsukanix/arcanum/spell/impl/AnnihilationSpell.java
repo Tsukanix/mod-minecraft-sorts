@@ -41,8 +41,8 @@ public class AnnihilationSpell extends Spell {
 	static final double SPEED = 2.5;
 	static final double MIN_RADIUS = 1.5;
 	static final double MAX_RADIUS = 7.0;
-	static final float MIN_DAMAGE = 20F;
-	static final float MAX_DAMAGE = 80F;
+	static final float MIN_DAMAGE = 50F;
+	static final float MAX_DAMAGE = 200F;
 	/** Débris visuels aspirés dans la sphère, au plus, par tick. */
 	static final int DEBRIS_PER_TICK = 8;
 	/** Taille de la sphère pendant la charge, par rapport à sa taille au lancement. */

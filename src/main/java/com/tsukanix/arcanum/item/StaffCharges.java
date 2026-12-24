@@ -15,9 +15,8 @@ import net.minecraft.world.item.ItemStack;
  * Vague 11 (demande de Tsukanix) : nombre de lancements d'un bâton de sort. Chaque lancement réussi en retire un ; à 0,
  * le bâton ne lance plus (il reste dans l'inventaire, pour la future table de rechargement).
  *
- * <p><b>Calibrage à venir</b> (docs/PROMPT-EQUILIBRAGE.md) : pour l'instant tous les bâtons ont {@link #DEFAULT} lancements.
- * Le nombre par sort se changera dans {@link #maxFor} ; le maximum est enregistré sur chaque bâton ({@link #MAX}), donc un
- * changement de calibrage ne touche pas les bâtons déjà en jeu.
+ * <p>Le nombre vient du tier du sort ({@link #maxFor}), jamais de ce que le bâton a gardé en mémoire : quand un sort change de
+ * tier, les bâtons déjà en jeu suivent. Seules les améliorations ({@link #RESERVE}) sont propres à chaque bâton.
  */
 public final class StaffCharges {
 	/** Lancements supposés d'un bâton sans composant {@link #MAX} (le vrai nombre vient du tier : {@link #maxFor}). */
@@ -25,7 +24,7 @@ public final class StaffCharges {
 
 	/** Lancements restants. */
 	public static final DataComponentType<Integer> LEFT = register("charges");
-	/** Lancements d'un bâton plein (pour la barre et l'info-bulle). */
+	/** Lancements d'un bâton plein ; pour un bâton de sort, {@link #max} fait foi. */
 	public static final DataComponentType<Integer> MAX = register("max_charges");
 
 	/** Améliorations faites avec des éclats de serment : lancements en plus, et recharges raccourcies. */
@@ -74,8 +73,7 @@ public final class StaffCharges {
 		DataComponentType<Integer> kind = haste ? HASTE : RESERVE;
 		stack.set(kind, stack.getOrDefault(kind, 0) + 1);
 		if (!haste) {
-			stack.set(MAX, max(stack) + 1);
-			stack.set(LEFT, left(stack) + 1);
+			stack.set(LEFT, left(stack) + 1); // après la réserve : le plafond vient de monter
 		}
 		return true;
 	}
@@ -85,13 +83,16 @@ public final class StaffCharges {
 		return stack.getItem() instanceof SpellStaffItem s && SpellTiers.unlimited(SpellTiers.of(s.spell()));
 	}
 
-	/** Lancements restants. */
+	/** Lancements restants, jamais plus qu'un bâton plein. */
 	public static int left(ItemStack stack) {
-		return stack.getOrDefault(LEFT, 0);
+		return Math.min(max(stack), stack.getOrDefault(LEFT, 0));
 	}
 
 	/** Lancements de ce bâton une fois plein (jamais 0 : on divise par lui). */
 	public static int max(ItemStack stack) {
+		if (stack.getItem() instanceof SpellStaffItem s) {
+			return Math.max(1, maxFor(s.spell()) + stack.getOrDefault(RESERVE, 0));
+		}
 		return Math.max(1, stack.getOrDefault(MAX, DEFAULT));
 	}
 

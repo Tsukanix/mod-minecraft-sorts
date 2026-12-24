@@ -178,14 +178,18 @@ public final class SpellMusic {
 	public static final Holder<SoundEvent> ZENITH_THEME = register("music.zenith_column.theme");
 	public static final Holder<SoundEvent> ZENITH_END = register("music.zenith_column.end");
 
-	/** Tranche-horizon (tools/audio/derniers_ultimes.py) : dégainé (60 ticks), coupe et résonance. */
-	public static final Holder<SoundEvent> HORIZON_RISE = register("music.horizon_cut.rise");
-	public static final Holder<SoundEvent> HORIZON_CUT = register("music.horizon_cut.cut");
-
 	/** Domaine du verdict (tools/audio/derniers_ultimes.py) : porte (50 ticks), marche (260 ticks ; les lames tombent à la fin), accord. */
 	public static final Holder<SoundEvent> COURT_RISE = register("music.sealed_court.rise");
 	public static final Holder<SoundEvent> COURT_MARCH = register("music.sealed_court.march");
 	public static final Holder<SoundEvent> COURT_END = register("music.sealed_court.end");
+
+	/** Sceaux stellaires (tools/audio/sceaux_stellaires.py) : une note par cercle (toutes les 12 ticks), puis la rafale (70 ticks) et sa retombée. */
+	public static final Holder<SoundEvent> SIGILS_RISE = register("music.star_sigils.rise");
+	public static final Holder<SoundEvent> SIGILS_BURST = register("music.star_sigils.burst");
+
+	/** Arbre du monde (tools/audio/arbre_du_monde.py) : la graine (60 ticks), puis la pousse et la bénédiction (320 ticks). */
+	public static final Holder<SoundEvent> TREE_RISE = register("music.world_tree.rise");
+	public static final Holder<SoundEvent> TREE_BLOOM = register("music.world_tree.bloom");
 
 	/**
 	 * Musique d'un sort en trois parties, réutilisable : début, boucle (facultative), fin (facultative). Une instance par

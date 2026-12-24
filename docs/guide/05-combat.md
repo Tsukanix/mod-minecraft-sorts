@@ -84,8 +84,7 @@ flowchart TD
     a(["hurtServer"]) --> b["Defense.incoming"]
     b --> c["Pas lunaire de l'attaquant"]
     c --> d["Cloche du serment"]
-    d --> e["Parure d'orage"]
-    e --> f["Rune de l'armure de mage"]
+    d --> f["Rune de l'armure de mage"]
     f --> g["Rempart de mana"]
     g --> h{"Coup annulé ? (défense, cloche, chute protégée, relique, Égide)"}
     h -->|"oui"| i(["Aucun dégât"])

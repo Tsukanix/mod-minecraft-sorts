@@ -37,6 +37,8 @@ public final class Ramparts {
 	/** Dégâts d'un sort au mur, par tier (1 à 4). */
 	private static final float[] BY_TIER = { 0, 10, 20, 35, 60 };
 	private static final float PROJECTILE = 6;
+	/** Un même lancement de tier 1 à 3 n'enlève pas plus que cela : seul un tier 4 brise un mur neuf. */
+	private static final float CAST_MAX = 45;
 
 	private static final List<Wall> WALLS = new ArrayList<>();
 
@@ -49,6 +51,8 @@ public final class Ramparts {
 		private final Set<BlockPos> blocks = new HashSet<>();
 		private AABB box;
 		private final Map<Object, Long> last = new HashMap<>();
+		/** Ce que chaque lancement lui a déjà enlevé. */
+		private final Map<SpellContext, Float> taken = new HashMap<>();
 		private final Set<Entity> stopped = new HashSet<>();
 		/** Endroit du dernier coup reçu, à lire une fois ({@link #takeHit}). */
 		private Vec3 hit;
@@ -161,6 +165,35 @@ public final class Ramparts {
 		}
 	}
 
+	/**
+	 * Premier point d'un mur adverse sur ce trajet, ou null : rien de ce sort ne passe derrière. Pour les sorts qui traversent la
+	 * matière (Perce-soleil, Faille) ; le mur encaisse seulement si on appelle {@link #hit}.
+	 */
+	public static Vec3 stop(SpellContext ctx, Vec3 from, Vec3 to) {
+		Vec3 best = null;
+		for (Wall w : WALLS) {
+			if (w.level != ctx.level() || w.health <= 0 || w.box == null || !w.hostile(ctx.caster()) || !w.box.contains(from) && w.box.clip(from, to).isEmpty()) {
+				continue;
+			}
+			for (BlockPos p : w.blocks) {
+				Vec3 at = new AABB(p).clip(from, to).orElse(null);
+				if (at != null && (best == null || at.distanceToSqr(from) < best.distanceToSqr(from))) {
+					best = at;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Le trajet de ce sort s'est arrêté en {@code at} ({@link #stop}) : ce mur encaisse. */
+	public static void hit(SpellContext ctx, Vec3 at) {
+		for (Wall w : List.copyOf(WALLS)) {
+			if (w.level == ctx.level() && w.box != null && w.hostile(ctx.caster()) && w.box.inflate(0.01).contains(at)) {
+				hurtBySpell(w, ctx.caster(), at);
+			}
+		}
+	}
+
 	/** Un sort éclate à {@code at} : les murs à portée encaissent. */
 	public static void blast(SpellContext ctx, Vec3 at, double radius) {
 		for (Wall w : List.copyOf(WALLS)) {
@@ -171,15 +204,24 @@ public final class Ramparts {
 	}
 
 	private static void hurtBySpell(Wall w, ServerPlayer attacker, Vec3 at) {
-		int tier = 1;
-		SpellContext active = SpellCaster.active(attacker);
-		if (active != null) {
-			tier = SpellTiers.of(active.spell());
-		} else {
+		SpellContext cast = SpellCaster.active(attacker);
+		if (cast == null) {
 			for (SpellContext ctx : SpellCaster.background(attacker)) {
-				tier = Math.max(tier, SpellTiers.of(ctx.spell()));
+				if (cast == null || SpellTiers.of(ctx.spell()) > SpellTiers.of(cast.spell())) {
+					cast = ctx;
+				}
 			}
 		}
-		w.hurt(attacker, BY_TIER[Math.clamp(tier, 1, 4)] * w.max / HEALTH, at);
+		int tier = cast == null ? 1 : Math.clamp(SpellTiers.of(cast.spell()), 1, 4);
+		float amount = BY_TIER[tier];
+		if (cast != null && tier < 4) {
+			amount = Math.min(amount, CAST_MAX - w.taken.getOrDefault(cast, 0F));
+			if (amount <= 0) {
+				return;
+			}
+		}
+		if (w.hurt(attacker, amount * w.max / HEALTH, at) && cast != null) {
+			w.taken.merge(cast, amount, Float::sum);
+		}
 	}
 }

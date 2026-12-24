@@ -47,7 +47,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Baleine céleste (docs/FICHES-SORTS.md, n° 27) — STEER, tier 4, invocation.
+ * Baleine céleste (docs/FICHES-SORTS.md, n° 27) — STEER, tier 3, invocation.
  *
  * <p>Trois secondes d'appel : le sol devient une eau noire où l'on chante. La baleine jaillit, emporte sur son dos le lanceur et
  * ses alliés, et nage vers le regard ; il pleut dessous, les ennemis sont mouillés. Clic gauche (ou après 8 s) : elle bascule et
@@ -56,7 +56,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class SkyWhaleSpell extends Spell {
 	static final int CALL = 60;
-	private static final SpellStats STATS = new SpellStats(90, 90, 0, 600, 0, 0, CALL, 230, 80);
+	private static final SpellStats STATS = new SpellStats(60, 60, 0, 600, 0, 0, CALL, 230, 80);
 	/** La baleine a fini de monter ; premier plongeon possible ; plongeon d'office. */
 	static final int ALOFT = 100;
 	static final int EARLY = 140;
@@ -646,7 +646,7 @@ public class SkyWhaleSpell extends Spell {
 		private int i;
 
 		Bowl(ServerPlayer caster, BlockPos center) {
-			this.writer = new BulkEdits.Writer(caster);
+			this.writer = new BulkEdits.Writer(caster).journal();
 			this.center = center;
 		}
 

@@ -81,8 +81,8 @@ public final class MagicCircle extends FxObject {
 		// Deuxième lot, tier 1 (tools/textures/lot2.py)
 		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
 		// Troisième lot (tools/textures/lot3.py)
-		"afterimage", "mirror_palm", "life_thread", "frost_mines", "rune_mill", "ink_doubles", "clear_rain", "twin_gates", "silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "storm_regalia", "wind_road", "oath_bell", "heartwood_grove",
-		"stone_cohort", "first_dawn", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
+		"afterimage", "mirror_palm", "life_thread", "frost_mines", "rune_mill", "ink_doubles", "clear_rain", "twin_gates", "silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "wind_road", "oath_bell", "heartwood_grove",
+		"stone_cohort", "first_dawn", "sky_whale", "zenith_column", "sealed_court", "world_tree");
 
 	/**
 	 * Styles en haute définition (tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
@@ -108,8 +108,8 @@ public final class MagicCircle extends FxObject {
 		// Deuxième lot, tier 1 (tools/textures/lot2.py)
 		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
 		// Troisième lot (tools/textures/lot3.py)
-		"afterimage", "mirror_palm", "life_thread", "frost_mines", "rune_mill", "ink_doubles", "clear_rain", "twin_gates", "silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "storm_regalia", "wind_road", "oath_bell", "heartwood_grove",
-		"stone_cohort", "first_dawn", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
+		"afterimage", "mirror_palm", "life_thread", "frost_mines", "rune_mill", "ink_doubles", "clear_rain", "twin_gates", "silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "wind_road", "oath_bell", "heartwood_grove",
+		"stone_cohort", "first_dawn", "sky_whale", "zenith_column", "sealed_court", "world_tree");
 
 	/** Ce style s'il existe, sinon le style par défaut. */
 	public static String styleOrDefault(String style) {

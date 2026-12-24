@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DTD",
+    " B ",
+    " O "
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "T": "minecraft:heart_of_the_sea",
+    "B": "arcanum:clear_rain_staff",
+    "O": "arcanum:oath_shard"
+  },
+  "result": {
+    "id": "arcanum:sky_whale_staff",
+    "count": 1
+  },
+  "show_notification": false
+}

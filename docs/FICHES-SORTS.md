@@ -1,4 +1,8 @@
-# Fiches des 30 nouveaux sorts
+# Fiches des nouveaux sorts
+
+> **Refonte du 24 décembre 2026.** Le tableau du §2 est à jour (tiers, mana, dégâts, part JcJ). Les fiches du §3 gardent l’intention
+> d’origine, rangées dans leurs anciens tiers : quand un chiffre diffère, le code et le [guide](guide/sorts/README.md) font foi.
+> Les n° 19 et 25 manquent exprès : Parure d’orage s’est fondue dans Dragon-Tonnerre, et Tranche-horizon dans Faille.
 
 > Écrit par l’agent « Idées et histoire » le 22 décembre 2026, pour la branche `equipe-t/grand-chantier`.
 > Demande : [`MASTER-PROMPT.md`](MASTER-PROMPT.md) §4.1. Sorts actuels, à ne pas répéter : [`PROMPT-SORTS.md`](PROMPT-SORTS.md).
@@ -27,7 +31,7 @@
 | 4 | `water_lash` | Fouet d’eau | Water Lash | 1 | Attaque | EAU | TAP | 5 | 10 | 25 | 2 | 15 % | 0,6 s |
 | 5 | `steel_fan` | Éventail d’acier | Steel Fan | 1 | Attaque | ACIER | TAP | 9 | 14 | 35 | 7 | 18 % | 1,2 s |
 | 6 | `snare_rune` | Rune-piège | Snare Rune | 1 | Contrôle | FORCE | TAP | 14 | 6 | 15 | 1 | 15 % | 5 s |
-| 7 | `wind_crescent` | Croissant de vent | Wind Crescent | 1 | Attaque | VENT | CHARGE | 7 à 16 | 10 | 25 | 2 | 16 % | 1,2 s |
+| 7 | `wind_crescent` | Croissant de vent | Wind Crescent | 1 | Attaque | VENT | TAP | 9 | 10 | 25 | 2 | 16 % | 1,2 s |
 | 8 | `life_thread` | Fil de vie | Thread of Life | 1 | Soutien | VIE | CHANNEL | 4 + 5 par seconde | 0 | 0 | 0 | 0 % | 2 s |
 | 9 | `rune_mill` | Moulin à runes | Rune Mill | 2 | Attaque | FEU | CHANNEL | 10 + 8 par seconde | 24 | 60 | 30 | 30 % | 8 s |
 | 10 | `frost_mines` | Mines de givre | Frost Mines | 2 | Contrôle | GIVRE | CHARGE | 20 à 38 | 20 | 50 | 2 | 24 % | 10 s |
@@ -35,26 +39,25 @@
 | 12 | `clear_rain` | Pluie claire | Clear Rain | 2 | Soutien | EAU | PRIMED | 34 | 0 | 0 | 0 | 0 % | 15 s |
 | 13 | `twin_gates` | Deux-Portes | Twin Gates | 2 | Mobilité | ASTRE | SEQUENCE | 30 | 0 | 0 | 0 | 0 % | 15 s |
 | 14 | `raised_rampart` | Mur levé | Raised Rampart | 2 | Défense | FORCE | SEQUENCE | 26 | 14 | 35 | 1 | 20 % | 11 s |
-| 15 | `silence_chains` | Chaînes du silence | Chains of Silence | 3 | Contrôle | ACIER | PRIMED | 45 | 24 | 60 | 6 | 36 % | 20 s |
-| 16 | `falcon_shell` | Obus-faucon | Falcon Shell | 3 | Attaque | FEU | STEER | 40 + 6 par seconde | 26 | 65 | 1 | 48 % | 13 s |
-| 17 | `copper_swarm` | Essaim de cuivre | Copper Swarm | 3 | Invocation | ACIER | SEQUENCE | 42 | 32 | 80 | 8 | 44 % | 18 s |
+| 15 | `silence_chains` | Chaînes du silence | Chains of Silence | 2 | Contrôle | ACIER | PRIMED | 45 | 24 | 60 | 6 | 36 % | 20 s |
+| 16 | `falcon_shell` | Obus-faucon | Falcon Shell | 3 | Attaque | FEU | STEER | 40 + 6 par seconde | 48 | 120 | 1 | 48 % | 13 s |
+| 17 | `copper_swarm` | Essaim de cuivre | Copper Swarm | 2 | Invocation | ACIER | SEQUENCE | 42 | 32 | 80 | 8 | 36 % | 18 s |
 | 18 | `slow_hour` | Heure lente | Slow Hour | 3 | Contrôle | ASTRE | PRIMED | 48 | 0 | 0 | 0 | 0 % | 22 s |
-| 19 | `storm_regalia` | Parure d’orage | Storm Regalia | 3 | Mobilité | FOUDRE | SEQUENCE | 50 | 30 | 75 | 5 | 42 % | 24 s |
-| 20 | `wind_road` | Route des vents | Wind Road | 3 | Mobilité | VENT | STEER | 35 + 5 par seconde | 0 | 0 | 0 | 0 % | 18 s |
-| 21 | `oath_bell` | Cloche du serment | Oath Bell | 3 | Défense | FORCE | PRIMED | 46 | 30 | 75 | 1 | 45 % | 21 s |
-| 22 | `tidal_bore` | Mascaret | Tidal Bore | 3 | Contrôle | EAU | CHARGE | 30 à 52 | 21 | 52,5 | 3 | 38 % | 16 s |
-| 23 | `heartwood_grove` | Bosquet-cœur | Heartwood Grove | 3 | Soutien | VIE | PRIMED | 50 | 0 | 0 | 0 | 0 % | 25 s |
-| 24 | `zenith_column` | Colonne du zénith | Zenith Column | 4 | Attaque | FEU | PRIMED | 90 | 80 | 200 | 8 | 85 % | 25 s |
-| 25 | `horizon_cut` | Tranche-horizon | Horizon Cut | 4 | Attaque | ACIER | SEQUENCE | 85 | 70 | 175 | 1 | 88 % | 30 s |
-| 26 | `sealed_court` | Domaine du verdict | Sealed Court | 4 | Contrôle | VIDE | PRIMED | 90 | 80 | 200 | 4 | 80 % | 30 s |
-| 27 | `sky_whale` | Baleine céleste | Sky Whale | 4 | Invocation | EAU | STEER | 90 | 72 | 180 | 2 | 82 % | 30 s |
-| 28 | `stone_cohort` | Cohorte de pierre | Stone Cohort | 4 | Invocation | FORCE | PRIMED | 70 | 64 | 160 | 8 | 75 % | 28 s |
-| 29 | `tempest_organ` | Orgue des tempêtes | Tempest Organ | 4 | Attaque | FOUDRE | SEQUENCE | 80 | 81 | 202,5 | 9 | 78 % | 28 s |
-| 30 | `first_dawn` | Aube première | First Dawn | 4 | Soutien | VIE | PRIMED | 80 | 0 | 0 | 0 | 0 % | 30 s |
+| 20 | `wind_road` | Route des vents | Wind Road | 2 | Mobilité | VENT | STEER | 25 + 5 par seconde | 0 | 0 | 0 | 0 % | 18 s |
+| 21 | `oath_bell` | Cloche du serment | Oath Bell | 2 | Défense | FORCE | PRIMED | 45 | 30 | 75 | 1 | 36 % | 21 s |
+| 22 | `tidal_bore` | Mascaret | Tidal Bore | 3 | Contrôle | EAU | CHARGE | 30 à 52 | 42 | 105 | 3 | 38 % | 16 s |
+| 23 | `heartwood_grove` | Bosquet-cœur | Heartwood Grove | 2 | Soutien | VIE | PRIMED | 40 | 0 | 0 | 0 | 0 % | 25 s |
+| 24 | `zenith_column` | Colonne du zénith | Zenith Column | 4 | Attaque | FEU | PRIMED | 80 | 200 | 500 | 8 | 85 % | 25 s |
+| 26 | `sealed_court` | Domaine du verdict | Sealed Court | 4 | Contrôle | VIDE | PRIMED | 90 | 200 | 500 | 4 | 80 % | 30 s |
+| 27 | `sky_whale` | Baleine céleste | Sky Whale | 3 | Invocation | EAU | STEER | 60 | 72 | 180 | 2 | 60 % | 30 s |
+| 28 | `stone_cohort` | Cohorte de pierre | Stone Cohort | 4 | Invocation | FORCE | PRIMED | 70 | 200 | 500 | 8 | 75 % | 28 s |
+| 29 | `tempest_organ` | Orgue des tempêtes | Tempest Organ | 4 | Attaque | FOUDRE | SEQUENCE | 80 | 200,25 | 500,625 | 9 | 78 % | 28 s |
+| 30 | `first_dawn` | Aube première | First Dawn | 2 | Soutien | VIE | PRIMED | 45 | 0 | 0 | 0 | 0 % | 30 s |
+| 31 | `world_tree` | Arbre du monde | World Tree | 4 | Soutien | VIE | PRIMED | 100 | 200 (monstres) | 500 | 10 | 0 % | 60 s |
 
-**Rôles** : attaque 8, contrôle 6, défense 3, invocation 4, mobilité 5, soutien 4. Soutien et défense : 7 (6 demandés). Mobilité : 5 (5 demandés).
+**Rôles** : attaque 7, contrôle 6, défense 3, invocation 4, mobilité 4, soutien 4.
 
-**Éléments** : ACIER 5, ASTRE 2, EAU 4, FEU 3, FORCE 5, FOUDRE 3, GIVRE 1, VENT 2, VIDE 2, VIE 3.
+**Éléments** : ACIER 4, ASTRE 2, EAU 4, FEU 3, FORCE 5, FOUDRE 2, GIVRE 1, VENT 2, VIDE 2, VIE 3.
 
 Lignes prêtes pour `ArenaDamage.TABLE` (les sorts absents valent déjà 0) :
 
@@ -68,17 +71,15 @@ Map.entry("frost_mines", new Rule(24, 20)),
 Map.entry("ink_doubles", new Rule(22, 20)),
 Map.entry("raised_rampart", new Rule(20, 14)),
 Map.entry("silence_chains", new Rule(36, 24)),
-Map.entry("falcon_shell", new Rule(48, 26)),
-Map.entry("copper_swarm", new Rule(44, 32)),
-Map.entry("storm_regalia", new Rule(42, 30)),
-Map.entry("oath_bell", new Rule(45, 30)),
-Map.entry("tidal_bore", new Rule(38, 21)),
-Map.entry("zenith_column", new Rule(85, 80)),
-Map.entry("horizon_cut", new Rule(88, 70)),
-Map.entry("sealed_court", new Rule(80, 80)),
-Map.entry("sky_whale", new Rule(82, 72)),
-Map.entry("stone_cohort", new Rule(75, 64)),
-Map.entry("tempest_organ", new Rule(78, 81)),
+Map.entry("falcon_shell", new Rule(48, 48)),
+Map.entry("copper_swarm", new Rule(36, 32)),
+Map.entry("oath_bell", new Rule(36, 30)),
+Map.entry("tidal_bore", new Rule(38, 42)),
+Map.entry("zenith_column", new Rule(85, 200)),
+Map.entry("sealed_court", new Rule(80, 200)),
+Map.entry("sky_whale", new Rule(60, 72)),
+Map.entry("stone_cohort", new Rule(75, 200)),
+Map.entry("tempest_organ", new Rule(78, 200.25)),
 ```
 
 Les sorts dont les coups n’ont pas tous la même force (Baleine céleste) suivent la même règle : un coup vaut sa part de la base totale.
@@ -191,7 +192,7 @@ Les sorts dont les coups n’ont pas tous la même force (Baleine céleste) suiv
 - **Allure** : Fil doré `#FFE79A` tressé de vert `#7BE08A`, une perle de lumière qui voyage à chaque soin, petites feuilles aux deux bouts.
 - **Sons** : Bourdon chaleureux, une clochette par perle, corde qui casse à la rupture.
 - **Parade** : Se mettre entre les deux pour cacher la vue 1 s, ou frapper le soigneur (canalisation interruptible).
-- **Combo** : **Parure d’orage** (`storm_regalia`) : le soigneur tient l’allié qui bondit au contact.
+- **Combo** : **Rémanence** (`afterimage`) : le soigneur rattrape l’allié qui s’éloigne.
 - **Coût technique** : 1 modèle de fil, 1 perle, aucun bloc. 15 particules par tick au plus.
 - **Test** : allié à 20 PV sur 60 au Colisée : 32 ± 0,5 PV après 160 ticks ; mur posé entre les deux : fin en 20 ticks ; 8 dégâts à l’allié : 6 pour lui, 2 pour le lanceur.
 
@@ -291,7 +292,7 @@ Les sorts dont les coups n’ont pas tous la même force (Baleine céleste) suiv
 - **Allure** : Maillons noirs `#23252E` à braise rouge `#E0364C`, sceaux gravés, cadenas de lumière sur la poitrine de la cible.
 - **Sons** : Murmures étouffés, six chocs de métal en rythme ternaire, silence presque total chez la cible, puis rupture.
 - **Parade** : Le cercle se fige 10 ticks avant : une esquive en sort. Un allié peut casser les chaînes (15 dégâts, ou n’importe quel coup d’ACIER).
-- **Combo** : **Tranche-horizon** (`horizon_cut`) : cible tenue puis **marquée**, grand coup d’ACIER : **exécution**.
+- **Combo** : **Éventail d’acier** (`steel_fan`) : cible tenue puis **marquée**, coup d’ACIER : **exécution**.
 - **Coût technique** : 6 sceaux, 6 modèles de chaîne, 1 recherche d’entités toutes les 2 ticks. 90 particules par tick au plus.
 - **Test** : cible immobile : 6 coups et sort refusé à t60, accepté à t90 ; cible partie à t16 : 0 coup ; coup d’ACIER allié à t40 : libérée au tick suivant. Dégâts d’un lancement complet : 60 hors Colisée, 21,6 au Colisée (± 0,5).
 
@@ -335,20 +336,6 @@ Les sorts dont les coups n’ont pas tous la même force (Baleine céleste) suiv
 - **Combo** : **Sceaux stellaires** (`star_sigils`) : les étoiles alliées filent à pleine vitesse sur des cibles ralenties.
 - **Coût technique** : 1 cadran, 1 recherche d’entités par tick, vitesse par attribut (pas de téléportation). 120 particules par tick au plus.
 - **Test** : projectile ennemi à 2 blocs/tick : 0,5 ± 0,05 dans la zone, 2 à la sortie ; marche ennemie −40 ± 3 % au Colisée ; attribut retiré à t150 et en cas de déconnexion.
-
-#### 19. Parure d’orage / Storm Regalia (`storm_regalia`)
-
-- **Identité** : tier 3 · mobilité · FOUDRE · SEQUENCE · `SpellStats(50, 50, 0, 480, 0, 0, 0, 0, 14)`
-- **Chiffres** : mana 50 · 10 s ou 5 bonds · recharge 24 s · portée 14 blocs · rayon ou zone : 3,5 (atterrissage)
-- **Dégâts** : base 6 × 5 coups = 30, soit 75 réels
-- **JcJ** : `Rule(42, 30)`, 25,2 points sur 60. 8,4 % par bond réussi. Pas d’invulnérabilité pendant un bond ; la parure retire 20 % des dégâts reçus.
-- **Déroulé** : t0–12 : la foudre habille le lanceur, onde de choc légère sans dégât. t12–212 : **clic gauche** = bond vers le point visé, 14 blocs au plus en 6 ticks, même en l’air ; à l’arrivée, éclair en étoile et un coup à 3,5 blocs. 12 ticks au moins entre deux bonds, cinq au plus. Trois bonds touchés de suite rendent 10 mana. Pas de dégâts de chute. Fin : 20 ticks à −30 % de vitesse, l’ouverture du lanceur.
-- **Allure** : Armure de filaments `#8FE3FF` sur fond bleu nuit `#14204A`, couronne à cinq pointes qui s’éteignent une à une (les bonds restants), arcs aux pieds.
-- **Sons** : Mise en tension, coup de tonnerre court à chaque bond (de plus en plus aigu), grésillement continu et discret.
-- **Parade** : La couronne compte les bonds : garder son esquive pour l’arrivée (6 ticks de vol visibles), punir la fin.
-- **Combo** : **Pluie claire** (`clear_rain`) : bondir d’un ennemi **mouillé** à l’autre : **surcharges** en chaîne.
-- **Coût technique** : 1 armure (6 modèles attachés), 1 recherche d’entités par arrivée. 110 particules par tick au plus.
-- **Test** : 5 bonds sur un mannequin : 5 coups, le 6e refusé ; bond de 14 ± 0,5 bloc en 6 ticks ; chute de 20 blocs : 0 dégât pendant la parure. Dégâts d’un lancement complet : 75 hors Colisée, 25,2 au Colisée (± 0,5).
 
 #### 20. Route des vents / Wind Road (`wind_road`)
 
@@ -420,21 +407,6 @@ Les sorts dont les coups n’ont pas tous la même force (Baleine céleste) suiv
 - **Combo** : **Heure lente** (`slow_hour`) : une cible à −40 % ne distance plus la colonne.
 - **Coût technique** : 1 colonne (3 cylindres), 6 anneaux ; vitrification par `BulkEdits`, une seule couche, 1 500 blocs au plus ; pas de chargement de tronçon : la colonne s’arrête au bord de la zone chargée. 260 particules par tick au plus.
 - **Test** : mannequin fixe au centre : 8 coups ; cible qui court (0,28 bloc/tick) dès t60 : 0 coup ; cible ralentie à 0,17 : 6 coups au moins ; blocs changés ≤ 1 500 ; annulée à t70 : 0 dégât, 0 effet restant. Dégâts d’un lancement complet : 200 hors Colisée, 51 au Colisée (± 0,5).
-
-#### 25. Tranche-horizon / Horizon Cut (`horizon_cut`)
-
-- **Identité** : tier 4 · attaque · ACIER · SEQUENCE · `SpellStats(85, 85, 0, 600, 0, 0, 60, 0, 96)`
-- **Chiffres** : mana 85 · dégainé 3 s ; coupe 0,5 s · recharge 30 s · portée 96 blocs · rayon ou zone : secteur de 140°, 96 blocs, épaisseur 0,4
-- **Dégâts** : base 70 × 1 coup = 70, soit 175 réels
-- **JcJ** : `Rule(88, 70)`, 52,8 points sur 60. Un seul coup. Plein effet jusqu’à 24 blocs, puis baisse régulière jusqu’à 30 % à 96 blocs.
-- **Déroulé** : t0–40 : le lanceur s’immobilise, une lame de lumière sort lentement du bâton ; les bruits s’éteignent. **Clic gauche** : change la hauteur, basse (0,8 bloc du sol) ou haute (1,75 bloc) ; la coupe épouse le relief. t40 : hauteur fixée ; une ligne rouge horizontale traverse tout le secteur à la bonne hauteur. t60–70 : la coupe parcourt les 96 blocs. t80 : le son arrive, les arbres et les toits glissent, une tranche d’un bloc est retirée. t70–110 : le lanceur rengaine, à découvert.
-- **Allure** : Monde presque gris pendant 10 ticks (option à couper), ligne rouge `#FF2D3F`, puis fil blanc `#FFFFFF` d’un bout à l’autre de l’horizon ; pétales de métal `#C8D3E6`.
-- **Sons** : Silence, cœur qui bat, un tintement unique, puis tonnerre de pierre une demi-seconde plus tard.
-- **Musique** : montée 0–3 s (un seul instrument à cordes pincées, de plus en plus lent) · impact 3–4 s (silence de 0,2 s, note claire, puis orchestre grave) · fin 4–7 s (résonance et vent).
-- **Parade** : La ligne est visible 1 s : **basse, on saute ; haute, on s’accroupit**. Une **Égide** arrête la coupe derrière elle.
-- **Combo** : **Chaînes du silence** (`silence_chains`) : cible **marquée** : **exécution**, dans le plafond de 90 %.
-- **Coût technique** : 1 lame, 1 ligne, 40 débris au plus ; environ 11 300 colonnes, une couche, par `BulkEdits` (anneau par anneau, zone chargée seulement) ; feuilles et bois tombent en débris d’effet, pas en blocs. 240 particules par tick au plus.
-- **Test** : mannequin debout à 20 blocs : 1 coup ; joueur accroupi, coupe haute : 0 ; joueur à 1,2 bloc du sol, coupe basse : 0 ; Égide : bloc derrière intact. Dégâts d’un lancement complet : 175 hors Colisée, 52,8 au Colisée (± 0,5).
 
 #### 26. Domaine du verdict / Sealed Court (`sealed_court`)
 
@@ -529,8 +501,8 @@ Ils se répondent : le grappin s’accroche au sommet du mur, le mur protège la
 
 | Lot | Sorts | Ce qu’il apporte |
 |---|---|---|
-| 2 | `water_lash`, `clear_rain`, `storm_regalia`, `sky_whale` | Le reste de l’eau et de la foudre ; soin de zone ; passagers |
-| 3 | `snare_rune`, `steel_fan`, `silence_chains`, `horizon_cut` | « Marqué » et « exécution » ; refus de sort ; grande coupe par `BulkEdits` |
+| 2 | `water_lash`, `clear_rain`, `sky_whale` | Le reste de l’eau et de la foudre ; soin de zone ; passagers |
+| 3 | `snare_rune`, `steel_fan`, `silence_chains` | « Marqué » et « exécution » ; refus de sort ; grande coupe par `BulkEdits` |
 | 4 | `mirror_palm`, `frost_mines`, `oath_bell`, `stone_cohort` | Renvoi, « gelé » et « éclat » ; formation de créatures |
 | 5 | `life_thread`, `afterimage`, `heartwood_grove`, `first_dawn` | Les soutiens, à finir avant les raids difficiles |
 | 6 | `wind_crescent`, `rune_mill`, `falcon_shell`, `zenith_column` | Feu et vent, « brasier », guidage au regard |

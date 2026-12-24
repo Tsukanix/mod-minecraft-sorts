@@ -29,7 +29,7 @@ Il décrit la version `0.2.0-pvp.19`. Quand le code et le guide se contredisent,
 | [11 Recettes](11-recettes.md) | ajouter quelque chose, pas à pas | **pratique** |
 | [12 Tests et outils](12-tests-et-outils.md) | vérifier son travail, chercher une panne | pratique |
 | [13 Normes et glossaire](13-normes-et-glossaire.md) | règles d'écriture, vocabulaire, points à surveiller | référence |
-| [`sorts/`](sorts/README.md) | un logigramme pour chacun des 60 sorts | un par sort |
+| [`sorts/`](sorts/README.md) | un logigramme pour chacun des sorts | un par sort |
 
 ## Lire les logigrammes
 
@@ -53,4 +53,4 @@ Le guide ne répète pas ce qui est déjà écrit ailleurs :
 - chiffres et règles du combat : [`COMBAT.md`](../COMBAT.md), [`EQUILIBRAGE.md`](../EQUILIBRAGE.md) ;
 - intention et chiffres des sorts : [`FICHES-SORTS.md`](../FICHES-SORTS.md), [`PROMPT-SORTS.md`](../PROMPT-SORTS.md), et le journal des décisions dans [`DESIGN-SORTS.md`](../DESIGN-SORTS.md) ;
 - état du grand chantier et ce qui reste à essayer : [`GRAND-CHANTIER.md`](../GRAND-CHANTIER.md) ;
-- univers et règles de l'histoire : [`UNIVERS.md`](../UNIVERS.md), [`RECIT.md`](../RECIT.md) ; boss, raids et livres : [`HISTOIRE.md`](../HISTOIRE.md) ; musiques : [`MUSIQUES.md`](../MUSIQUES.md) ; tests : [`TESTS.md`](../TESTS.md) ; Royaume médiéval : [`MONDE-MEDIEVAL.md`](../MONDE-MEDIEVAL.md).
+- histoire de référence : [`histoire/`](../histoire/README.md) ; première ébauche : [`UNIVERS.md`](../UNIVERS.md), [`RECIT.md`](../RECIT.md) ; boss, raids et livres : [`HISTOIRE.md`](../HISTOIRE.md) ; musiques : [`MUSIQUES.md`](../MUSIQUES.md) ; tests : [`TESTS.md`](../TESTS.md) ; Royaume médiéval : [`MONDE-MEDIEVAL.md`](../MONDE-MEDIEVAL.md).

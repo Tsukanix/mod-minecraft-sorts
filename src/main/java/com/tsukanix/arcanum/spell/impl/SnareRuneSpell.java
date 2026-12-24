@@ -46,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Le lancement finit tout de suite, la rune vit seule : {@link #ARM} ticks pour s'armer, puis presque invisible jusqu'à
  * {@link #LIFE}. Une créature hostile y entre : déclic, et le sol se referme {@link #CLOSE} ticks plus tard (un coup, clouée,
- * marquée). Un projectile la déclenche à vide ; on peut aussi sauter par-dessus. Deux par lanceur ; la plus vieille disparaît.
+ * marquée). Elle n'en prend qu'une : la première. Un projectile la déclenche à vide ; on peut aussi la survoler. Deux par lanceur ; la plus vieille disparaît.
  * Elle s'efface si son lanceur meurt, part ou change de monde.
  */
 public class SnareRuneSpell extends Spell {
@@ -59,13 +59,17 @@ public class SnareRuneSpell extends Spell {
 	static final int ROOT_ARENA = 24;
 	static final int MARKED = 120;
 	static final int MAX = 2;
-	static final double RADIUS = 1.8;
+	static final double RADIUS = 7.2;
 	/** Au-dessus de cette hauteur, on passe sans la toucher. */
 	private static final double HEIGHT = 1.2;
+	/** Dénivelé suivi par le dessin : qui marche sur une pente, dans le cercle, est dessus. */
+	private static final double SLOPE = 3;
 	/** Celle qui l'a déclenchée est encore prise jusqu'à cette distance : on ne s'en sort pas juste en courant. */
-	private static final double GRIP = 3.3;
-	private static final double HUM = 4;
+	private static final double GRIP = RADIUS + 1.5;
+	private static final double HUM = 12;
 	private static final double DROP = 6;
+	/** Échelle du dessin : son bord est à {@link #RADIUS}. */
+	private static final float DRAWN = 4.8F;
 	private static final int PALE = 0xF0DFFF;
 
 	private static final List<Rune> RUNES = new ArrayList<>();
@@ -175,9 +179,9 @@ public class SnareRuneSpell extends Spell {
 			this.at = floor.getLocation();
 			this.block = floor.getBlockPos();
 			this.fx = new FxScope(level, owner.getUUID());
-			this.drawing = fx.model("snare_1", at.add(0, 0.03, 0), new Matrix4f().scale(0.5F, 1F, 0.5F), 0xFFFFFF, 1.5F);
+			this.drawing = fx.model("snare_1", at.add(0, 0.03, 0), new Matrix4f().scale(2F, 1F, 2F), 0xFFFFFF, 3F);
 			if (drawing != null) {
-				drawing.interpolation(12).pose(new Matrix4f().rotateY(0.6F).scale(1.2F, 1F, 1.2F));
+				drawing.interpolation(12).pose(new Matrix4f().rotateY(0.6F).scale(DRAWN, 1F, DRAWN));
 			}
 			SpellFx.ownSound(level, at, "snare_rune.chalk", 0.7F, 1F);
 		}
@@ -185,7 +189,7 @@ public class SnareRuneSpell extends Spell {
 		void erase() {
 			if (RUNES.remove(this)) {
 				if (closing < 0 && level.isLoaded(block)) {
-					level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, ctx.color(), 0.7F), at.x, at.y + 0.1, at.z, 10, 0.8, 0.02, 0.8, 0.02);
+					level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, ctx.color(), 0.7F), at.x, at.y + 0.1, at.z, 16, 3.2, 0.02, 3.2, 0.02);
 				}
 				fx.close();
 			}
@@ -229,7 +233,7 @@ public class SnareRuneSpell extends Spell {
 			}
 			if (age < ARM) {
 				double a = age / (double) ARM * Math.PI * 4 + 0.6;
-				Vec3 dot = at.add(Math.cos(a) * 1.6, 0.08, Math.sin(a) * 1.6);
+				Vec3 dot = at.add(Math.cos(a) * RADIUS * 0.9, 0.08, Math.sin(a) * RADIUS * 0.9);
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, PALE, 0.8F), dot.x, dot.y, dot.z, 2, 0.03, 0.02, 0.03, 0.01);
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, ctx.color(), 0.3F), dot.x, dot.y, dot.z, 1, 0.05, 0.02, 0.05, 0.01);
 				return;
@@ -238,7 +242,7 @@ public class SnareRuneSpell extends Spell {
 				drawing.swap("snare_armed");
 			}
 			SpellFx.sound(level, at, "block.amethyst_block.chime", 0.5F, 0.6F);
-			level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, ctx.color(), 0.8F), at.x, at.y + 0.08, at.z, 12, 0.9, 0.02, 0.9, 0.02);
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, ctx.color(), 0.8F), at.x, at.y + 0.08, at.z, 16, 3.6, 0.02, 3.6, 0.02);
 			for (Projectile p : level.getEntitiesOfClass(Projectile.class, zone().inflate(1))) {
 				known.add(p.getId());
 			}
@@ -252,8 +256,8 @@ public class SnareRuneSpell extends Spell {
 				if (p.distanceToSqr(at) > 48 * 48 || p != owner && owner.canHarmPlayer(p)) {
 					continue;
 				}
-				for (int i = 0; i < 6; i++) {
-					double a = Math.PI * 2 * i / 6 + age * 0.05;
+				for (int i = 0; i < 10; i++) {
+					double a = Math.PI * 2 * i / 10 + age * 0.05;
 					level.sendParticles(p, dot, false, false, at.x + Math.cos(a) * RADIUS, at.y + 0.08, at.z + Math.sin(a) * RADIUS, 1, 0, 0, 0, 0);
 				}
 			}
@@ -265,7 +269,7 @@ public class SnareRuneSpell extends Spell {
 			for (ServerPlayer p : level.players()) {
 				double d = p.position().distanceTo(at);
 				if (d <= HUM) {
-					p.connection.send(new ClientboundSoundPacket(sound, SoundSource.PLAYERS, at.x, at.y, at.z, (float) (0.75 - 0.1 * d), 1F, level.getRandom().nextLong()));
+					p.connection.send(new ClientboundSoundPacket(sound, SoundSource.PLAYERS, at.x, at.y, at.z, (float) (0.75 - 0.4 * d / HUM), 1F, level.getRandom().nextLong()));
 				}
 			}
 		}
@@ -276,10 +280,11 @@ public class SnareRuneSpell extends Spell {
 			return new AABB(at.x - RADIUS, at.y - 0.5, at.z - RADIUS, at.x + RADIUS, at.y + HEIGHT, at.z + RADIUS);
 		}
 
-		private boolean inside(Vec3 feet, double radius, double height) {
-			double dx = feet.x - at.x;
-			double dz = feet.z - at.z;
-			return dx * dx + dz * dz <= radius * radius && feet.y - at.y < height && feet.y - at.y > -0.6;
+		private boolean inside(LivingEntity e, double radius, double height) {
+			double dx = e.getX() - at.x;
+			double dz = e.getZ() - at.z;
+			double dy = e.getY() - at.y;
+			return dx * dx + dz * dz <= radius * radius && (dy < height && dy > -0.6 || e.onGround() && Math.abs(dy) <= SLOPE);
 		}
 
 		private boolean hostile(LivingEntity e) {
@@ -288,8 +293,8 @@ public class SnareRuneSpell extends Spell {
 
 		private void watch() {
 			LivingEntity first = null;
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, zone(), this::hostile)) {
-				if (inside(e.position(), RADIUS, HEIGHT) && (first == null || e.distanceToSqr(at) < first.distanceToSqr(at))) {
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, zone().inflate(0, SLOPE, 0), this::hostile)) {
+				if (inside(e, RADIUS, HEIGHT) && (first == null || e.distanceToSqr(at) < first.distanceToSqr(at))) {
 					first = e;
 				}
 			}
@@ -313,12 +318,12 @@ public class SnareRuneSpell extends Spell {
 			closing = 0;
 			if (drawing != null) {
 				drawing.swap("snare_3").interpolation(CLOSE);
-				drawing.pose(new Matrix4f().rotateY(1.6F).scale(1.2F, 1F, 1.2F));
+				drawing.pose(new Matrix4f().rotateY(1.6F).scale(DRAWN, 1F, DRAWN));
 			}
 			for (int i = 0; i < 4; i++) {
-				jaws[i] = fx.model("snare_jaw", at, jaw(i, -1.75F, 1.7F, 0.5F), 0xFFFFFF, 2F);
+				jaws[i] = fx.model("snare_jaw", at, jaw(i, -1.75F, 6.8F, 1.5F), 0xFFFFFF, 2F);
 				if (jaws[i] != null) {
-					jaws[i].everyTick().interpolation(3).pose(jaw(i, -1.1F, 1.6F, 0.8F));
+					jaws[i].everyTick().interpolation(3).pose(jaw(i, -1.1F, 6.4F, 2.4F));
 				}
 			}
 			SpellFx.sound(level, at, "block.tripwire.click_on", 1F, 1.5F);
@@ -337,12 +342,12 @@ public class SnareRuneSpell extends Spell {
 				if (prey != null && caught(prey)) {
 					bite = new Vec3(prey.getX(), at.y, prey.getZ());
 				}
-				pose(-0.75F, 1.5F, 0.95F);
+				pose(-0.75F, 3.4F, 1.8F);
 			} else if (closing == CLOSE - 1) {
 				if (prey != null && caught(prey)) {
 					bite = new Vec3(prey.getX(), at.y, prey.getZ());
 				}
-				pose(0.06F, 0.8F, 1.05F);
+				pose(0.06F, 0.9F, 1.2F);
 			} else if (closing == CLOSE) {
 				snap();
 			}
@@ -358,21 +363,20 @@ public class SnareRuneSpell extends Spell {
 		}
 
 		private boolean caught(LivingEntity e) {
-			return ctx.canAffect(e) && inside(e.position(), e == prey ? GRIP : RADIUS, e == prey ? 2 : HEIGHT);
+			return ctx.canAffect(e) && inside(e, GRIP, 2);
 		}
 
 		private void snap() {
 			SpellFx.ownSound(level, bite, "snare_rune.snap", 1F, 1F);
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, PALE, 0.9F), bite.x, bite.y + 0.5, bite.z, 12, 0.3, 0.3, 0.3, 0.2);
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, ctx.color(), 1.4F), bite.x, bite.y + 0.4, bite.z, 4, 0.3, 0.2, 0.3, 0.02);
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, zone().inflate(GRIP), e -> e == prey ? caught(e) : hostile(e) && caught(e))) {
-				if (!ctx.damage(e, DAMAGE)) {
-					continue; // parée ou esquivée
-				}
-				Combat.mark(e, Mark.MARKED, MARKED);
-				if (Control.root(e, Colosseum.decides(e) ? ROOT_ARENA : ROOT)) {
-					SpellFx.motion(e, new Vec3(0, Math.min(0, e.getDeltaMovement().y), 0));
-				}
+			LivingEntity e = prey;
+			if (e == null || !caught(e) || !ctx.damage(e, DAMAGE)) {
+				return; // déclenchée à vide, sortie à temps, parée ou esquivée
+			}
+			Combat.mark(e, Mark.MARKED, MARKED);
+			if (Control.root(e, Colosseum.decides(e) ? ROOT_ARENA : ROOT)) {
+				SpellFx.motion(e, new Vec3(0, Math.min(0, e.getDeltaMovement().y), 0));
 			}
 		}
 	}

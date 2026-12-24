@@ -50,6 +50,8 @@ public final class Wards {
 	static final int FEEDBACK_TICKS = 10;
 
 	private static final Map<UUID, Ward> WARDS = new LinkedHashMap<>();
+	/** Joueurs que rien ne blesse, sans bulle (arbre du monde), et le tick du serveur où cela finit. */
+	private static final Map<UUID, Integer> BLESSED = new HashMap<>();
 
 	private static final class Ward {
 		final UUID owner;
@@ -82,10 +84,14 @@ public final class Wards {
 
 	/** Branche le suivi des bulles et leur fermeture à l'arrêt du serveur. */
 	public static void init() {
-		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			tick();
+			BLESSED.values().removeIf(until -> until <= server.getTickCount());
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			WARDS.values().forEach(w -> w.fx.close());
 			WARDS.clear();
+			BLESSED.clear();
 		});
 	}
 
@@ -96,6 +102,16 @@ public final class Wards {
 			old.fx.close();
 		}
 		WARDS.put(owner.getUUID(), new Ward(owner, color));
+	}
+
+	/** Rien ne blesse ce joueur pendant {@code ticks}, sauf {@code /kill} et le vide. */
+	public static void bless(ServerPlayer player, int ticks) {
+		BLESSED.merge(player.getUUID(), player.level().getServer().getTickCount() + ticks, Math::max);
+	}
+
+	public static boolean blessed(LivingEntity entity) {
+		Integer until = BLESSED.isEmpty() ? null : BLESSED.get(entity.getUUID());
+		return until != null && entity.level() instanceof ServerLevel level && level.getServer().getTickCount() < until;
 	}
 
 	/** Le joueur a-t-il une bulle ? (tests) */
@@ -148,6 +164,9 @@ public final class Wards {
 
 	/** Cette créature est-elle à l'abri dans une bulle ? (sauf /kill et le vide, qui passent toujours) */
 	public static boolean shields(LivingEntity entity, DamageSource source) {
+		if (blessed(entity)) {
+			return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+		}
 		if (WARDS.isEmpty() || !(entity.level() instanceof ServerLevel level) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return false;
 		}

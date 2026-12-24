@@ -28,7 +28,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Essaim de cuivre (docs/FICHES-SORTS.md, n° 17) — SEQUENCE, tier 3, invocation.
+ * Essaim de cuivre (docs/FICHES-SORTS.md, n° 17) — SEQUENCE, tier 2, invocation.
  *
  * <p>Huit insectes tournent autour du lanceur. Chacun sert une fois : il se jette seul sur un projectile qui arrive, ou il part piquer
  * la cible visée (clic gauche : deux ; Q : tous, un toutes les {@link #GAP} ticks). Chacun a {@link #HEALTH} PV.

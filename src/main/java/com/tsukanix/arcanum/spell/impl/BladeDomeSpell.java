@@ -57,7 +57,7 @@ public class BladeDomeSpell extends Spell {
 	/** Lenteur III dans le dôme. */
 	static final int SLOW = 2;
 	private static final Identifier NO_JUMP = Arcanum.id("blade_dome_no_jump");
-	static final float CUT_DAMAGE = 3;
+	static final float CUT_DAMAGE = 6;
 
 	public BladeDomeSpell() {
 		super(Arcanum.id("blade_dome"));
@@ -178,7 +178,7 @@ public class BladeDomeSpell extends Spell {
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(d.center, d.center).inflate(RADIUS),
 				e -> ctx.canAffect(e) && e.position().distanceTo(d.center) <= RADIUS)) {
-			e.setInvulnerableTime(0); // le rythme rapide doit vraiment toucher toutes les 6 ticks
+			e.damageCooldownTime = 0; // le rythme rapide doit vraiment toucher toutes les 6 ticks
 			ctx.damage(e, CUT_DAMAGE);
 			strike(d, e.position().add(0, e.getBbHeight() / 2, 0)); // une épée fond sur la cible
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.2F), e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 1, 0, 0, 0, 0);

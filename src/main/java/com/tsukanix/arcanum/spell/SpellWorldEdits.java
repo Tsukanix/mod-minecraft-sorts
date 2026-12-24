@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Seule façon pour un sort de modifier des blocs (docs/DESIGN-SORTS.md §5).
  *
- * <p>Protection + liste noire, puis écriture directe. Chaque changement est noté 30 s dans un journal ({@link #rewind}).
+ * <p>Protection + liste noire, puis écriture directe. Chaque changement est noté 5 min dans un journal ({@link #rewind}).
  * Ordre des vérifications : réglage {@code terrain}, limites du monde, Égide d'un autre, bloc déjà en attente, liste noire,
  * dureté, protections. Le budget par tick est tenu par {@link SpellBudget}, les blocs provisoires par {@link TempBlocks} et les
  * très grands chantiers par {@link BulkEdits}.
@@ -34,7 +34,7 @@ public final class SpellWorldEdits {
 	/** Dureté maximale cassable par défaut (bloc de fer). */
 	public static final float DEFAULT_MAX_HARDNESS = 5f;
 
-	/** Durée de vie d'une entrée du journal (30 s). La Stase rembobine avec. */
+	/** La Stase rembobine les 30 dernières secondes. Le journal garde plus longtemps ({@link BulkJournal#KEEP}), pour l'arbre du monde. */
 	public static final int JOURNAL_TICKS = 600;
 	/** Taille max du journal (les plus anciennes entrées partent en premier). ~100 octets par entrée. */
 	public static final int JOURNAL_MAX = 100_000;
@@ -192,7 +192,7 @@ public final class SpellWorldEdits {
 
 	private static void record(ServerLevel level, BlockPos pos, BlockState before, BlockState after) {
 		long now = level.getGameTime();
-		while (!JOURNAL.isEmpty() && now - JOURNAL.peekFirst().tick() > JOURNAL_TICKS) {
+		while (!JOURNAL.isEmpty() && now - JOURNAL.peekFirst().tick() > BulkJournal.KEEP) {
 			JOURNAL.pollFirst();
 		}
 		JOURNAL.addLast(new Entry(level.dimension(), pos.immutable(), before, after, now));
@@ -232,12 +232,18 @@ public final class SpellWorldEdits {
 	/** Comme {@link #rewind(ServerLevel, Vec3, double, int)}, en signalant chaque bloc restauré (effets visuels). */
 	public static int rewind(ServerLevel level, Vec3 center, double radius, int max,
 			@Nullable BiConsumer<BlockPos, BlockState> onRestore) {
+		return rewind(level, center, radius, max, JOURNAL_TICKS, onRestore);
+	}
+
+	/** Avec l'âge maximal des changements à annuler ({@link BulkJournal#KEEP} au plus). */
+	public static int rewind(ServerLevel level, Vec3 center, double radius, int max, int age,
+			@Nullable BiConsumer<BlockPos, BlockState> onRestore) {
 		long now = level.getGameTime();
 		int restored = 0;
 		Iterator<Entry> it = JOURNAL.descendingIterator();
 		while (it.hasNext() && restored < max) {
 			Entry e = it.next();
-			if (now - e.tick() > JOURNAL_TICKS) {
+			if (now - e.tick() > age) {
 				break;
 			}
 			if (e.dimension() != level.dimension() || Vec3.atCenterOf(e.pos()).distanceToSqr(center) > radius * radius) {

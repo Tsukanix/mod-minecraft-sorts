@@ -280,19 +280,19 @@ public class LotOneGameTests {
 					s.caster.setXRot(-40);
 					s.press(Spells.RUNIC_GRAPPLE);
 				}
-				case 20 -> {
+				case 28 -> {
 					helper.assertFalse(SpellCaster.isActive(s.caster), "Chaîne revenue à vide : sort fini");
-					// 8 à l'ouverture, 0,2 par tick tenu (12 ticks), 4 rendues ; la mana remonte un peu toute seule.
+					// 8 à l'ouverture, 0,2 par tick tenu (20 ticks), 4 rendues ; la mana remonte un peu toute seule.
 					float spent = mana[0] - Mana.get(s.caster).current();
-					helper.assertTrue(spent > 0 && spent < 8 - 4 + 0.2F * 12 + 0.1F, "Mana dépensée : " + spent);
+					helper.assertTrue(spent > 0 && spent < 8 - 4 + 0.2F * 20 + 0.1F, "Mana dépensée : " + spent);
 					Mana.setInfinite(s.caster, true);
 					target[0] = s.dummy(0.5, 0, 12.5);
 				}
-				case 25 -> {
+				case 33 -> {
 					s.look(target[0].getBoundingBox().getCenter());
 					s.press(Spells.RUNIC_GRAPPLE);
 				}
-				case 35 -> {
+				case 43 -> {
 					helper.assertTrue(s.caster.getDeltaMovement().z > 0.3, "Le lanceur doit être tiré : " + s.caster.getDeltaMovement());
 					helper.assertTrue(lost(target[0]) == 0 && target[0].getDeltaMovement().horizontalDistance() < 0.01, "La cible ne doit rien subir");
 					// Un coup d'acier de 4 ou plus sur le lanceur (ici, annoncé directement au combat).
@@ -306,14 +306,14 @@ public class LotOneGameTests {
 					s.caster.damageCooldownTime = 0;
 					helper.assertTrue(new SpellContext(Spells.RIFT, foe).damage(s.caster, 3), "Le coup doit porter");
 				}
-				case 38 -> {
+				case 46 -> {
 					helper.assertFalse(SpellCaster.isActive(s.caster), "Chaîne coupée : sort fini");
 					GameTestSupport.remove(helper, (ServerPlayer) s.spawned.removeLast());
 				}
 				default -> {
 				}
 			}
-			return t == 60;
+			return t == 68;
 		});
 	}
 
@@ -413,6 +413,73 @@ public class LotOneGameTests {
 		});
 	}
 
+	/** Perce-soleil et Faille s'arrêtent sur un mur adverse : devant, on est touché ; derrière, jamais ; un tier 3 ne brise pas un mur neuf. */
+	@GameTest(maxTicks = 2300, environment = "arcanum:lot1_12")
+	public void rampartShelters(GameTestHelper helper) {
+		Stage s = new Stage(helper, 30);
+		Zombie[] z = { null, null };
+		ServerPlayer[] owner = { null };
+		float[] before = { 0 };
+		s.run(t -> {
+			int k = t - 5;
+			if (k == 0) {
+				z[0] = s.dummy(0.5, 0, 3.5);
+				z[1] = s.dummy(0.5, 0, 9.5);
+				owner[0] = UltimatesGameTests.foe(s, 0.5, 12.5);
+				s.spawned.add(owner[0]);
+				Mana.setInfinite(owner[0], true);
+			}
+			if (k == 1 || k == 100) {
+				SpellCaster.clearCooldowns(owner[0]);
+				UltimatesGameTests.aim(owner[0], s.at(0.5, 0, 6.5));
+				helper.assertTrue(SpellCaster.press(owner[0], Spells.RAISED_RAMPART), "Mur refusé");
+				SpellCaster.release(owner[0], false);
+			}
+			if (k >= 1) {
+				s.put(z[0], 0.5, 0, 3.5); // le recul la pousserait
+			}
+			if (k == 15 || k == 115) {
+				helper.assertTrue(s.count(Blocks.BARRIER) == 28, "Mur debout : " + s.count(Blocks.BARRIER));
+				before[0] = lost(z[0]);
+				s.look(s.at(0.5, 1.6, 9.5));
+				s.press(k == 15 ? Spells.SUNPIERCER : Spells.RIFT);
+			}
+			if (k > 20 && k <= 60) {
+				SpellCaster.secondary(s.caster); // ses trois balles
+			}
+			if (k >= 120 && k < 150 && (k - 120) % 5 == 0) { // trois traits, de gauche à droite puis retour
+				int i = (k - 120) / 5;
+				s.look(s.at(i % 4 == 0 || i % 4 == 3 ? -2.5 : 3.5, 1.6, 8.5));
+				SpellCaster.secondary(s.caster);
+			}
+			if (k == 152) {
+				SpellCaster.release(s.caster, false);
+			}
+			if (k == 70 || k == 230) {
+				String what = k == 70 ? "Perce-soleil" : "Faille";
+				helper.assertTrue(lost(z[0]) - before[0] >= 35, what + " doit toucher devant le mur : " + (lost(z[0]) - before[0]));
+				near(helper, lost(z[1]), 0, 0, what + " derrière le mur");
+				near(helper, lost(owner[0]), 0, 0, what + " : le maître du mur");
+				helper.assertTrue(s.count(Blocks.BARRIER) == 28, what + " ne brise pas un mur neuf : " + s.count(Blocks.BARRIER));
+				Ramparts.Wall w = Ramparts.at(s.level, s.o.offset(0, 1, 6));
+				helper.assertTrue(w != null && w.part() < 0.6F, what + " doit entamer le mur");
+				if (k == 70) {
+					helper.assertTrue(s.pristine(), "Aucun tunnel derrière le mur");
+				}
+				for (SpellContext c : List.copyOf(SpellCaster.background(owner[0]))) {
+					c.cancel();
+				}
+				if (SpellCaster.active(owner[0]) != null) {
+					SpellCaster.active(owner[0]).cancel();
+				}
+			}
+			if (k == 300) {
+				GameTestSupport.remove(helper, owner[0]);
+			}
+			return k == 300;
+		});
+	}
+
 	// ------------------------------------------------------------------ Mascaret
 
 	/** Pleine charge, cible à 15 blocs : 3 coups (52,5), portée de 15 à 26 blocs, mouillée ; le feu s'éteint, pas d'eau. */
@@ -446,7 +513,7 @@ public class LotOneGameTests {
 			}
 			wet[0] |= k > 42 && Combat.has(z[0], Mark.WET);
 			if (k == 130) {
-				near(helper, lost(z[0]), 52.5, 0.5, "Dégâts du Mascaret");
+				near(helper, lost(z[0]), 105, 0.5, "Dégâts du Mascaret");
 				helper.assertTrue(seen[1] == 3, "Coups : " + seen[1]);
 				double far = z[0].getZ() - from[0];
 				helper.assertTrue(far >= 15 && far <= 26, "Portée de " + far);
@@ -492,7 +559,7 @@ public class LotOneGameTests {
 
 	// ------------------------------------------------------------------ Orgue des tempêtes
 
-	/** Cible fixe visée : 9 coups (202,5) entre t56 et t152 ; neuf clics justes ; roussi remis. */
+	/** Cible fixe visée : 9 coups (500) entre t56 et t152 ; neuf clics justes : l'orage la frappe une fois de plus ; roussi remis. */
 	@GameTest(maxTicks = 2700, environment = "arcanum:lot1_7")
 	public void organStrikes(GameTestHelper helper) {
 		Stage s = new Stage(helper, 40);
@@ -531,7 +598,7 @@ public class LotOneGameTests {
 					+ com.tsukanix.arcanum.spell.impl.LotOneAccess.rightNotes(SpellCaster.active(s.caster)));
 			}
 			if (k == 160) {
-				near(helper, lost(z[0]), 202.5, 0.5, "Dégâts de l'orgue");
+				near(helper, lost(z[0]), 500.6, 0.5, "Dégâts de l'orgue");
 				helper.assertTrue(seen[1] == 9 && seen[2] >= 56 && seen[2] <= 58 && seen[3] >= 152 && seen[3] <= 154,
 					"Coups : " + seen[1] + ", de t" + seen[2] + " à t" + seen[3]);
 				helper.assertTrue(s.count(Blocks.COARSE_DIRT) > 0, "Le sol doit roussir");
@@ -540,6 +607,7 @@ public class LotOneGameTests {
 				helper.assertTrue(z[0].getZ() > s.o.getZ() + 19, "Accord final : la cible doit être repoussée, " + z[0].position());
 			}
 			if (k == 215) {
+				near(helper, lost(z[0]), 550.6, 0.5, "L'orage des neuf notes justes");
 				helper.assertFalse(SpellCaster.isActive(s.caster), "Fini");
 				helper.assertTrue(Fx.entityCount(s.caster.getUUID()) == 0, "Il reste des effets");
 			}
@@ -551,7 +619,7 @@ public class LotOneGameTests {
 		});
 	}
 
-	/** Une cible qui bouge à 0,3 bloc par tick prend 2 coups au plus. */
+	/** Une cible qui bouge à 0,3 bloc par tick prend 2 pleins coups au plus ; la foudre qui se répand la touche quand même. */
 	@GameTest(maxTicks = 2400, environment = "arcanum:lot1_8")
 	public void organMissesMovers(GameTestHelper helper) {
 		Stage s = new Stage(helper, 40);
@@ -569,13 +637,14 @@ public class LotOneGameTests {
 				double a = k * 0.3 / 8;
 				s.put(z[0], 0.5 + 8 * Math.cos(a), 0, 16.5 + 8 * Math.sin(a));
 				s.look(z[0].position());
-				if (lost(z[0]) > seen[0] + 0.01F) {
-					seen[0] = lost(z[0]);
+				if (lost(z[0]) > seen[0] + 20) {
 					hits[0]++;
 				}
+				seen[0] = lost(z[0]);
 			}
 			if (k == 160) {
 				helper.assertTrue(hits[0] <= 2, "Coups sur une cible qui bouge : " + hits[0]);
+				helper.assertTrue(lost(z[0]) > 80 && lost(z[0]) < 260, "Elle prend ce qui se répand : " + lost(z[0]));
 				SpellCaster.active(s.caster).cancel(); // le reste du sort est vérifié ailleurs
 			}
 			return k == 190;
@@ -636,7 +705,7 @@ public class LotOneGameTests {
 			switch (k) {
 				case 0 -> {
 					helper.assertFalse(new SpellContext(Spells.RIFT, s.caster).canAffect(ally), "L'allié doit être protégé");
-					s.look(ally.getBoundingBox().getCenter());
+					s.look(ally.getEyePosition()); // à plat : le crochet, qui porte loin, ne doit pas finir dans le sol derrière lui
 					s.press(Spells.RUNIC_GRAPPLE);
 				}
 				case 8 -> helper.assertTrue(s.caster.getDeltaMovement().length() < 0.3, "Accroché à un allié : " + s.caster.getDeltaMovement());

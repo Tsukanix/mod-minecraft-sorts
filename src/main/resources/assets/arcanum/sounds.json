@@ -239,6 +239,14 @@
     "subtitle": "subtitles.arcanum.music.annihilation",
     "sounds": [{ "name": "arcanum:music/annihilation_shock", "stream": true }]
   },
+  "music.star_sigils.rise": {
+    "subtitle": "subtitles.arcanum.music.star_sigils",
+    "sounds": [{ "name": "arcanum:music/star_sigils_rise", "stream": true }]
+  },
+  "music.star_sigils.burst": {
+    "subtitle": "subtitles.arcanum.music.star_sigils",
+    "sounds": [{ "name": "arcanum:music/star_sigils_burst", "stream": true }]
+  },
   "music.spectral_colossus.rise": {
     "subtitle": "subtitles.arcanum.music.spectral_colossus",
     "sounds": [{ "name": "arcanum:music/spectral_colossus_rise", "stream": true }]
@@ -506,6 +514,14 @@
     "subtitle": "subtitles.arcanum.sky_whale.impact",
     "sounds": ["arcanum:sky_whale/impact"]
   },
+  "music.world_tree.rise": {
+    "subtitle": "subtitles.arcanum.music.world_tree",
+    "sounds": [{ "name": "arcanum:music/world_tree_rise", "stream": true }]
+  },
+  "music.world_tree.bloom": {
+    "subtitle": "subtitles.arcanum.music.world_tree",
+    "sounds": [{ "name": "arcanum:music/world_tree_bloom", "stream": true }]
+  },
   "music.zenith_column.rise": {
     "subtitle": "subtitles.arcanum.music.zenith_column",
     "sounds": [{ "name": "arcanum:music/zenith_column_rise", "stream": true }]
@@ -517,14 +533,6 @@
   "music.zenith_column.end": {
     "subtitle": "subtitles.arcanum.music.zenith_column",
     "sounds": [{ "name": "arcanum:music/zenith_column_end", "stream": true }]
-  },
-  "music.horizon_cut.rise": {
-    "subtitle": "subtitles.arcanum.music.horizon_cut",
-    "sounds": [{ "name": "arcanum:music/horizon_cut_rise", "stream": true }]
-  },
-  "music.horizon_cut.cut": {
-    "subtitle": "subtitles.arcanum.music.horizon_cut",
-    "sounds": [{ "name": "arcanum:music/horizon_cut_cut", "stream": true }]
   },
   "music.sealed_court.rise": {
     "subtitle": "subtitles.arcanum.music.sealed_court",
@@ -677,26 +685,6 @@
   "slow_hour.spring": {
     "subtitle": "subtitles.arcanum.slow_hour.spring",
     "sounds": ["arcanum:slow_hour/spring"]
-  },
-  "storm_regalia.dress": {
-    "subtitle": "subtitles.arcanum.storm_regalia.dress",
-    "sounds": ["arcanum:storm_regalia/dress"]
-  },
-  "storm_regalia.hum": {
-    "subtitle": "subtitles.arcanum.storm_regalia.hum",
-    "sounds": ["arcanum:storm_regalia/hum"]
-  },
-  "storm_regalia.leap": {
-    "subtitle": "subtitles.arcanum.storm_regalia.leap",
-    "sounds": ["arcanum:storm_regalia/leap"]
-  },
-  "storm_regalia.land": {
-    "subtitle": "subtitles.arcanum.storm_regalia.land",
-    "sounds": ["arcanum:storm_regalia/land"]
-  },
-  "storm_regalia.end": {
-    "subtitle": "subtitles.arcanum.storm_regalia.end",
-    "sounds": ["arcanum:storm_regalia/end"]
   },
   "wind_road.blow": {
     "subtitle": "subtitles.arcanum.wind_road.blow",

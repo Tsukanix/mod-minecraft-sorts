@@ -7,6 +7,9 @@
 > Pour viser un rendu précis (image de référence, vitesse, cible de performance), ajoutez le modèle de
 > [`PROMPT-RESULTAT-PRECIS.md`](PROMPT-RESULTAT-PRECIS.md) §3.
 >
+> **Refonte du 24 décembre 2026 :** les tiers et plusieurs dégâts ont changé. Les tiers à jour sont dans le [guide](guide/sorts/README.md),
+> et l'origine de chaque sort dans [`UNIVERS.md`](UNIVERS.md). Les sorts d'avant le grand chantier passent en premier, animation comprise.
+>
 > **Règle n° 1 (Tsukanix) :** on ne change ni l'effet ni le comportement d'un sort sans sa demande écrite. Une fiche dit
 > ce qu'on *peut* améliorer (rendu, fluidité, robustesse), pas une permission de redessiner le sort.
 

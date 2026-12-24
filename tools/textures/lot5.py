@@ -10,7 +10,7 @@ from atelier import (Model, circle_textures, curve, fx_texture, glyph, grid, ico
 from lot3 import drawn, fill, soft
 from lot4 import FLAT, animated, disc, star
 
-CHAIN, BIRD, BEE, HOUR, STORM, ROAD, BELL, GROVE = 0xE0364C, 0xFF6A2B, 0xC8743C, 0xF3E3B3, 0x8FE3FF, 0xCFF7EE, 0xC79A4B, 0x7CFFB0
+CHAIN, BIRD, BEE, HOUR, ROAD, BELL, GROVE = 0xE0364C, 0xFF6A2B, 0xC8743C, 0xF3E3B3, 0xCFF7EE, 0xC79A4B, 0x7CFFB0
 C8 = (8, 8, 8)
 
 def flat(name, y=8):
@@ -316,98 +316,6 @@ def hour():
     icon('slow_hour', HOUR, art)
     staff('slow_hour', 'star_sigils', lambda img, k: art(img, 64 * k, .67, .32, .23))
 
-# ================================================================ Parure d'orage
-def bolt(rng, p, q, amp, n=7):
-    out = [p]
-    for i in range(1, n):
-        t = i / n
-        out.append((p[0] + (q[0] - p[0]) * t + rng.uniform(-amp, amp), p[1] + (q[1] - p[1]) * t + rng.uniform(-amp, amp)))
-    return out + [q]
-
-def regalia():
-    S, F = 128, 4
-    frames = []
-    for f in range(F):                                                                          # filaments qui changent
-        rng = random.Random(500 + f)
-        def net(d, k):
-            for i in range(5):
-                a = (i + .5) * k / 5
-                d.line(bolt(rng, (a, 0), (a + rng.uniform(-.1, .1) * k, k), k * .05, 9), fill=255, width=k // 60, joint='curve')
-            for i in range(4):
-                b = (i + .5) * k / 4
-                d.line(bolt(rng, (0, b), (k, b), k * .05, 9), fill=190, width=k // 90, joint='curve')
-        c = drawn(S, net)
-        a = np.clip(c + soft(c, 3) * .8 + soft(c, 8) * .5 + .22, 0, .92)
-        frames.append(image(ramp(np.clip(c + .4 * soft(c, 3), 0, 1), 0x14204A, 0x4FA8E8, 0x8FE3FF, 0xFFFFFF), a))
-    animated('storm_net', frames, 2)
-    x, y = grid(64)
-    c = np.exp(-((x - .5) / (.05 + .22 * y)) ** 2) * np.clip((y - .02) * 8, 0, 1)
-    fx_texture('storm_point', image(ramp(np.clip(c * (1.2 - .6 * y), 0, 1), 0x2A5FB8, 0x8FE3FF, 0xFFFFFF), np.clip(c * 1.4, 0, 1)))
-    m = Model()
-    kw = dict(light=15, shade=False)
-    m.box((3.2, 1, 5), (12.8, 14, 11), 'storm_net', faces=('north', 'south', 'east', 'west'), **kw)  # plastron
-    for s in (-1, 1):                                                                           # épaulières et pans dans le dos
-        a, b = sorted((8 + s * 4.4, 8 + s * 10.4))
-        m.box((a, 11.6, 4.4), (b, 15, 11.6), 'storm_net', rot=(0, 0, s * -14, (8 + s * 4.4, 13, 8)), **kw)
-        m.box((a, 13.8, 5.4), (b + s * .8 if s > 0 else b, 16.4, 10.6), 'storm_net', rot=(0, 0, s * -30, (8 + s * 4.4, 13, 8)), **kw)
-        a, b = sorted((8 + s * .4, 8 + s * 6.4))
-        m.box((a, -14, 4), (b, 13, 4), 'storm_net', rot=(16, 0, s * 7, (8, 13, 4)), faces=('north', 'south'), **kw)
-    m.save('storm_mantle')
-    def ring(d, k):
-        rng = random.Random(77)
-        c = k / 2
-        for q, w in ((.40, 70), (.30, 110)):
-            p = [on(c, k * (q + rng.uniform(-.045, .045)), math.tau * i / 26) for i in range(26)]
-            d.line(p + p[:2], fill=255, width=k // w, joint='curve')
-        for i in range(7):
-            a = rng.uniform(0, math.tau)
-            d.line(bolt(rng, on(c, k * .32, a), on(c, k * .48, a + .3), k * .02, 5), fill=220, width=k // 110)
-    fx_texture('storm_ring', lit(128, ring, (0x2A6FC8, 0x8FE3FF, 0xFFFFFF)))
-    Model().box((-6, 8, -6), (22, 8, 22), 'storm_ring', faces=('up', 'down'), **FLAT).save('storm_ring')
-    m = Model()
-    for t in (0, 90):
-        m.box((4.5, 1, 8), (11.5, 17, 8), 'storm_point', rot=(0, t, 0, C8), faces=('north', 'south'), **FLAT)
-    m.box((7.2, 2, 7.2), (8.8, 8, 8.8), 'storm_net', rot=(0, 45, 0, C8), **kw)
-    m.save('storm_spike')
-
-    def crown(cx, cy, u, h=1.):
-        p = [(cx - u, cy + u * .42)]
-        for i in range(5):
-            q = -1 + .5 * i
-            top = -.95 + .30 * abs(i - 2) * .8
-            p.append((cx + q * u * 1.06, cy + top * u * h))
-            if i < 4:
-                p.append((cx + (q + .25) * u, cy - .02 * u))
-        return p + [(cx + u, cy + u * .42)]
-    def core(d, c, r, w, polar):
-        p = crown(c, c + r * .16, r * .60)
-        d.line(p + p[:1], fill=255, width=int(w * 1.4), joint='curve')
-        rng = random.Random(8)
-        for i in range(5):
-            a = math.tau * i / 5 + math.pi / 2
-            d.line(bolt(rng, polar(c, r * .70, a), polar(c, r * .97, a), r * .05, 4), fill=255, width=w)
-    circle_textures('storm_regalia', STORM, 5, 2, core, 65, runes=18, ticks=30)
-    def art(img, n, cx=.5, cy=.52, u=.31, arcs=True):
-        d = ImageDraw.Draw(img)
-        cx, cy, u = cx * n, cy * n, u * n
-        rng = random.Random(21)
-        if arcs:
-            for i in range(9):
-                a = math.tau * i / 9 + .2
-                p = bolt(rng, (cx + u * .8 * math.cos(a), cy + u * .6 * math.sin(a)), (cx + u * 1.45 * math.cos(a), cy + u * 1.35 * math.sin(a)), u * .09, 5)
-                d.line(p, fill=fill(0x4FA8E8), width=int(u * .085), joint='curve')
-                d.line(p, fill=fill(0xE8FBFF), width=int(u * .035), joint='curve')
-        p = crown(cx, cy, u)
-        d.line(p + p[:2], fill=fill(0x0A1230), width=int(u * .20), joint='curve')
-        shaded(img, p, 0xE8FBFF, 0x6FC4F5, 0x1C2F70, outline=0x8FE3FF, width=int(u * .06))
-        d.rounded_rectangle((cx - u * 1.05, cy + u * .32, cx + u * 1.05, cy + u * .62), u * .08, fill=fill(0x14204A), outline=fill(0x8FE3FF), width=int(u * .055))
-        for i in range(5):
-            q = -1 + .5 * i
-            disc(d, cx + q * u * 1.06, cy + (-.95 + .24 * abs(i - 2)) * u, u * .11, fill(0xFFFFFF))
-            d.polygon(star(cx + q * u * .80, cy + u * .47, u * .10, .4), fill=fill(0xE8FBFF))
-    icon('storm_regalia', STORM, art)
-    staff('storm_regalia', 'thunder_lance', lambda img, k: art(img, 64 * k, .66, .34, .20))
-
 # ================================================================ Route des vents
 def road():
     W, H, F = 96, 96, 8
@@ -700,7 +608,6 @@ if __name__ == '__main__':
     falcon()
     swarm()
     hour()
-    regalia()
     road()
     bell()
     grove()
