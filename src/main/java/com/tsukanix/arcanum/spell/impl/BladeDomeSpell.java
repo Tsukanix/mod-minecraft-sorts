@@ -178,7 +178,7 @@ public class BladeDomeSpell extends Spell {
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(d.center, d.center).inflate(RADIUS),
 				e -> ctx.canAffect(e) && e.position().distanceTo(d.center) <= RADIUS)) {
-			e.setInvulnerableTime(0); // le rythme rapide doit vraiment toucher toutes les 6 ticks
+			e.damageCooldownTime = 0; // le rythme rapide doit vraiment toucher toutes les 6 ticks
 			ctx.damage(e, CUT_DAMAGE);
 			strike(d, e.position().add(0, e.getBbHeight() / 2, 0)); // une épée fond sur la cible
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, ctx.color(), 1.2F), e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 1, 0, 0, 0, 0);

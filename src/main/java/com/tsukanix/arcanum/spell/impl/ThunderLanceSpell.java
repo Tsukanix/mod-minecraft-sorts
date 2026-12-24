@@ -281,7 +281,7 @@ public class ThunderLanceSpell extends Spell {
 
 		if (target != null) {
 			ctx.damage(target, LANCE_DAMAGE);
-			target.setInvulnerableTime(0); // la foudre frappe juste après
+			target.damageCooldownTime = 0; // la foudre frappe juste après
 			plant(ctx, s, target.getBoundingBox().getCenter());
 			return;
 		}
@@ -348,7 +348,7 @@ public class ThunderLanceSpell extends Spell {
 			double r = half + GRID_STEP / 2;
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(s.pos, s.pos).inflate(r, 5, r), ctx::canAffect)) {
 				ctx.damage(e, BOLT_DAMAGE);
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				e.igniteForSeconds(5F);
 			}
 		}
@@ -383,7 +383,7 @@ public class ThunderLanceSpell extends Spell {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(ground, ground).inflate(BOLT_RADIUS, 4, BOLT_RADIUS),
 				e -> ctx.canAffect(e) && horizontalDistSqr(e.position(), ground) <= BOLT_RADIUS * BOLT_RADIUS)) {
 			ctx.damage(e, BOLT_DAMAGE);
-			e.setInvulnerableTime(0); // chaque éclair compte, même 5 ticks après le précédent
+			e.damageCooldownTime = 0; // chaque éclair compte, même 5 ticks après le précédent
 			e.igniteForSeconds(5F);
 		}
 		scorch(ctx, BlockPos.containing(ground));
