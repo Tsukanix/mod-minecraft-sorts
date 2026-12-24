@@ -61,6 +61,7 @@ public final class Quests {
 		LastRound.init();
 		SmallWall.init();
 		SlowBranch.init();
+		HighTide.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY == 0 && Adventure.on(server)) {
 				List.copyOf(server.getPlayerList().getPlayers()).forEach(Quests::check);
@@ -125,6 +126,7 @@ public final class Quests {
 			case BASILE -> passed(p, QuestStep.SCORE) ? ".end" : passed(p, QuestStep.OATH) ? ".oath" : passed(p, QuestStep.LAST_ROUND) ? ".heard" : passed(p, QuestStep.BASILE) ? ".point" : ".hello";
 			case GERSENDE -> passed(p, QuestStep.WHISTLE) ? ".end" : passed(p, QuestStep.ORDER) ? ".order" : passed(p, QuestStep.NICHE) ? ".light" : passed(p, QuestStep.GERSENDE) ? ".knock" : ".hello";
 			case GARANCE -> passed(p, QuestStep.SEED) ? ".end" : passed(p, QuestStep.WELL) ? ".well" : passed(p, QuestStep.BRANCH) ? ".bloom" : passed(p, QuestStep.GARANCE) ? ".wait" : ".hello";
+			case FIRMIN -> passed(p, QuestStep.TABLE) ? ".end" : passed(p, QuestStep.HARBOUR) ? ".harbour" : passed(p, QuestStep.HIGH_TIDE) ? ".answer" : passed(p, QuestStep.FIRMIN) ? ".wait" : ".hello";
 			default -> passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
 		};
 	}
@@ -150,6 +152,10 @@ public final class Quests {
 			case GARANCE -> {
 				event(p, QuestStep.GARANCE);
 				tell(p, QuestStep.SEED, WorldOre.SAPSTONE);
+			}
+			case FIRMIN -> {
+				event(p, QuestStep.FIRMIN);
+				tell(p, QuestStep.TABLE, WorldOre.TIDE_PEARL);
 			}
 			case PASSANTE, TAULE -> { }
 		}

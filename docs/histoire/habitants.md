@@ -51,9 +51,9 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Donne. C'est un sifflet de guetteur, ça ne porte pas à cent pas. »
 - *À la fin* : « Le soir, je les allume toutes. Personne ne rentre. Je les allume quand même. »
 
-![Garance dans sa cour](../images/histoire/garance.jpg)
+![Perrine dans sa cour](../images/histoire/garance.jpg)
 
-**Garance Mille-Nœuds**, herboriste de Haute-Sève. Elle parle bas et finit rarement ses phrases, parce que l'arbre pourrait écouter.
+**Perrine Mille-Nœuds**, herboriste de Haute-Sève. Elle parle bas et finit rarement ses phrases, parce que l'arbre pourrait écouter.
 
 - *Première rencontre* : « Moins fort. Il écoute, et il se vexe pour… »
 - *Son monde* : « On ne coupait rien. On disait à l'arbre où l'on aurait besoin d'une marche, et le petit-fils montait dessus. »
@@ -61,6 +61,17 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après les branches* : « Il a fleuri. Tu n'as rien fait, et il a fleuri. Personne ne va me… »
 - *Après la ruine* : « Il respire encore ? Alors il a encore soif. Pauvre petit. »
 - *À la fin* : « J'ai planté la tienne ici. Je ne la regarde pas trop. Ça les… »
+
+![Firmin au bord de sa cour](../images/histoire/firmin.jpg)
+
+**Firmin Deux-Étages**, déménageur de marée d'Ondelune. Chaque soir il monte ses six meubles, chaque matin il les redescend. La mer ne vient plus depuis longtemps.
+
+- *Première rencontre* : « Ne reste pas en bas ! Enfin… si, reste. Elle a encore du retard. »
+- *Ses meubles* : « Six meubles, douze voyages. Je refuse qu'on dise que c'est inutile. »
+- *Son monde* : « D'un clocher à l'autre, on se chantait ce qu'on avait mangé. »
+- *Après la marée* : « Quelqu'un a répondu. De l'autre côté, quelqu'un a répondu. »
+- *Après la ruine* : « Deux assiettes, tu dis ? Alors ils l'attendaient pour dîner. »
+- *À la fin* : « J'ai laissé une chaise en bas, ce soir. Au cas où elle voudrait s'asseoir. »
 
 ## Les autres quartiers
 

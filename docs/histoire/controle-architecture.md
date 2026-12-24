@@ -35,6 +35,20 @@ La liste du §10 de [`PROMPT-ARCHITECTURE.md`](../PROMPT-ARCHITECTURE.md), rempl
 | Rien ne flotte, graine fixe, temps mesuré | Oui | Oui | Oui | Oui ; le monde se crée en 2,1 s avec les quatre ruines |
 | Accord de Tsukanix | En attente | En attente | En attente | En attente |
 
+## Ondelune
+
+| Point | Cour de Firmin | Port des Éclusiers |
+| --- | --- | --- |
+| Relief, point dominant, axe d'arrivée | Oui : une cour creusée de sept blocs devant une haute maison | Oui : la rue droite mène au clocher, le canal monte de huit blocs derrière |
+| Silhouette reconnaissable | Oui | Oui : un clocher, et des barques sur les toits |
+| Trois plans, pas de mur nu de plus de 7 x 6 | Oui | Oui |
+| Palette et matériaux du monde | Oui | Oui |
+| Objet de mémoire sans panneau | Oui : les six meubles en bas | Oui : la table mise pour deux |
+| Intérieur au niveau de l'extérieur | Sans objet | Rez-de-chaussée et tour seulement |
+| Ruine : le sort se devine avant d'entrer | Sans objet | Oui : ligne de sel, écluses ouvertes vers la ville, bateaux sur les toits |
+| Rien ne flotte, graine fixe, temps mesuré | Oui | Oui, sauf les bouts de passerelle, tenus d'un seul côté |
+| Accord de Tsukanix | En attente | En attente |
+
 Les coutures de Colossie et de l'arène de Liesse ne se lisent pas encore depuis la rue. Les autres mondes seront contrôlés avec leur quartier.
 
 ## Ce qui n'a pas été vu en jeu

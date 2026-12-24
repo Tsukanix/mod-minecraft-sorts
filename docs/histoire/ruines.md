@@ -92,12 +92,15 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ### Le port des Éclusiers (Tidal Bore, tier 3, style d'Ondelune)
 
+![La rue du port et la vague](../images/histoire/eclusiers.jpg)
+
 - **Qui.** Les gardiens des portes d'eau d'Ondelune. Le soir de la collision, la mer n'est pas revenue.
 - **Leur rêve.** La rappeler, une seule fois, pour lui dire au revoir.
 - **La chute.** Elle est venue. Elle ne savait pas que la ville avait été rebâtie plus bas.
 - **Ce qu'on voit en arrivant.** Un port très loin de la mer, des bateaux posés sur les toits.
-- **Le chemin.** De toit en toit, par les ponts des bateaux.
+- **Le chemin.** Par les galeries, à la hauteur où l'eau montait le soir. Deux barques servent de ponts. Au milieu, il faut traverser la rue.
 - **L'épreuve.** Une cloche sonne, puis une vague traverse la rue. Il faut être monté avant le troisième coup.
+- **Dans le jeu.** Trois coups en quatre secondes, puis la vague descend toute la rue. Elle fait 6 de dégâts, jamais la mort, et ramène vers l'entrée. Entre deux vagues, dix secondes et demie de calme. Derrière la tour, quatre écluses géantes, toutes ouvertes vers la ville.
 - **L'objet de mémoire.** Une table mise pour deux, au rez-de-chaussée, sous une ligne de sel.
 - **Le moment marquant.** En haut, toutes les écluses sont ouvertes dans le même sens : vers eux.
 - **Le livre** :

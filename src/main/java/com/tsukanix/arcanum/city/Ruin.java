@@ -18,7 +18,9 @@ public enum Ruin {
 	/** Les fossés des Rois-maçons, une ville entière au bout de la rue de Murval. */
 	MACONS(352, -544, 104, 40),
 	/** Le puits des Puisatiers, au bout de la rue de Haute-Sève : le seul dessin qui descend sous terre. */
-	PUISATIERS(-496, 432, 96, 40);
+	PUISATIERS(-496, 432, 96, 40),
+	/** Le port des Éclusiers, au bout de la rue d'Ondelune, très loin de la mer. */
+	ECLUSIERS(-192, 656, 96, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 
