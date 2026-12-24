@@ -1,5 +1,7 @@
 # L'univers d'Arcanum : les règles de l'histoire
 
+> **Première ébauche, gardée pour mémoire.** La version de référence est dans [`histoire/`](histoire/README.md).
+
 > **TL;DR (EN)**: Canon rules for the mod's lore, for both teams. The full tale is in [`RECIT.md`](RECIT.md). Section 1 is fixed.
 > A new spell never changes the tale: it adds **one line** to the register (section 5). Spells that existed before the "grand chantier"
 > belong to the *Age of the Sages* and take priority; every later spell belongs to the *Awakening*, which never ends.
