@@ -912,6 +912,38 @@ final class StoryLab {
 		});
 	}
 
+	/** Images et ticks par seconde là où la ville pèse le plus, dix secondes à chaque endroit. */
+	static void measure() throws Exception {
+		Ruin r = Ruin.MACONS;
+		double n = Math.hypot(r.x(), r.z());
+		double c = -r.x() / n;
+		double d = -r.z() / n;
+		int g = server(s -> r.spot("entree").getY() - 1);
+		List<View> views = List.of(new View("toits de la ville et la tour", 118, -80, 130, 0, 0, 100), new View("rue de Braséane", 88, -40, 86, 150, -68, 94),
+			new View("devant les 29 soldats", r.x() + c * 90, r.z() + d * 90, g + 3, r.x(), r.z(), g + 8));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), v.y(), v.tx(), v.tz(), v.ty());
+			BlastLab.settle();
+			Thread.sleep(3000);
+			int sum = 0;
+			int low = Integer.MAX_VALUE;
+			for (int i = 0; i < 10; i++) {
+				Thread.sleep(1000);
+				int fps = net.minecraft.client.Minecraft.getInstance().getFps();
+				sum += fps;
+				low = Math.min(low, fps);
+			}
+			double tick = server(s -> s.getAverageTickTimeNanos() / 1e6);
+			shot("mesure_" + views.indexOf(v));
+			Arcanum.LOGGER.info("[labo] mesure, {} : {} images/s en moyenne, {} au pire, tick {} ms", v.name(), sum / 10, low, String.format("%.1f", tick));
+		}
+	}
+
 	private static void press(ServerPlayer p, BlockPos at) {
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, p.level(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
 	}

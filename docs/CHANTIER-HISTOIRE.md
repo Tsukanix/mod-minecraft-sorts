@@ -21,6 +21,8 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - Labo `coffre` (chambre forte), `minerais` (chaque minerai dans son pays), `betes:N` (trois monstres à partir du numéro N de `CreatureSpawns.all()` ; Liesse est 3).
 - Poser un bloc dans la ville, même dans un essai : `Hautaccord.work(...)`, sinon la protection l'annule sans rien dire.
 
+**Pause du 24 décembre, 12:11** : 74 % de l'usage de 5 heures. Tout est enregistré, rien n'est à moitié fait. Reprise à 14:12, à la quête de Haute-Sève.
+
 ## Plan
 
 ### 0. Préparation
@@ -123,6 +125,8 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 | 24 décembre, 11:31 | Suite complète avec Liesse | 369 tests, 5 min 26 s |
 | 24 décembre, 12:05 | Suite complète avec les monstres de Haute-Sève | 379 tests, 5 min 46 s |
 | 24 décembre, 11:55 | Suite complète avec Murval | 375 tests, 5 min 31 s |
+| 24 décembre, 12:06 | Création d'un monde avec la ville et les trois ruines | 2,06 s |
+| 24 décembre, 12:10 | Labo `mesure`, vue 8 : toits et tour ; rue de Braséane ; 29 soldats | 2658 ; 2673 ; 1074 images/s (petite fenêtre du labo) ; tick 1,5 ms au plus |
 | 24 décembre, 10:54 | Création d'un monde avec la ville et la ruine | 2,03 s |
 
 ## Journal
