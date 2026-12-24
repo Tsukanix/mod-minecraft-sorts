@@ -35,6 +35,7 @@ import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.quest.ColdHearth;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
+import com.tsukanix.arcanum.quest.LastVigil;
 import com.tsukanix.arcanum.quest.SlowBranch;
 import com.tsukanix.arcanum.quest.SmallWall;
 import com.tsukanix.arcanum.ruin.StoneMarch;
@@ -1084,6 +1085,85 @@ final class StoryLab {
 		BlastLab.look(tree.getX() * 0.2 + door.getX() * 0.8, tree.getZ() * 0.2 + door.getZ() * 0.8, door.getY() + 1, door.getX() * 2 - tree.getX(), door.getZ() * 2 - tree.getZ(), door.getY() + 1);
 		BlastLab.settle();
 		shot("branches_5_dessus");
+	}
+
+	/** La dernière veillée : la ruelle éteinte, un regard trop tôt, les six chaises, et ceux qu'on voit enfin. */
+	static void vigil() throws Exception {
+		BlockPos a = server(s -> Hautaccord.spot("ambroise"));
+		BlockPos table = server(s -> Hautaccord.spot("veille_table"));
+		int g = a.getY();
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set 18000");
+		BlastLab.look(a.getX() - 2.6, a.getZ() + 0.9, g + 0.3, a.getX() + 0.5, a.getZ() + 0.3, g + 1.2);
+		BlastLab.settle();
+		Thread.sleep(1500);
+		shot("veillee_1_ambroise");
+		BlastLab.look(a.getX() - 5, table.getZ() + 0.5, g + 2, table.getX() + 14, table.getZ() + 0.5, g + 3);
+		BlastLab.settle();
+		shot("veillee_2_ruelle");
+		BlastLab.look(table.getX() + 5, table.getZ() + 2.5, g, table.getX() + 14, table.getZ() - 5, g + 1);
+		Thread.sleep(800);
+		shot("veillee_3_chaise");
+		BlastLab.command("time set noon");
+		BlastLab.look(a.getX() - 16, table.getZ() + 22, g + 18, table.getX() + 10, table.getZ() + 0.5, g + 4);
+		BlastLab.settle();
+		shot("veillee_4_jour");
+		BlastLab.command("time set 18000");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().clearContent();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.VIGIL_TEAR.gem(), 2));
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.AMBROISE);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {} (attendu VIGIL)", Quests.current(p, QuestStep.Line.BLANCVEILLE));
+			press(p, table);
+			return null;
+		});
+		for (int i = 0; i < LastVigil.CHAIRS; i++) {
+			int n = i;
+			BlockPos chair = server(s -> Hautaccord.spot("veille_chaise_" + n));
+			double yaw = Math.toRadians(server(s -> Hautaccord.yaw("veille_chaise_" + n)));
+			double x = chair.getX() + 0.5 - Math.sin(yaw) * (i == 5 ? -2.3 : 2.3);
+			double z = chair.getZ() + 0.5 + Math.cos(yaw) * (i == 5 ? -2.3 : 2.3);
+			if (i == 0) { // il regarde trop tôt
+				BlastLab.look(x, z, g, 2 * x - chair.getX() - 0.5, 2 * z - chair.getZ() - 0.5, g + 1.6);
+				Thread.sleep(2000);
+				BlastLab.look(x, z, g, chair.getX() + 0.5, chair.getZ() + 0.5, g + 0.6);
+				Thread.sleep(600);
+				shot("veillee_5_trop_tot");
+				Arcanum.LOGGER.info("[labo] regard trop tôt : {} assis (attendu 0)", (Object) server(s -> LastVigil.seated()));
+			}
+			BlastLab.look(x, z, g, 2 * x - chair.getX() - 0.5, 2 * z - chair.getZ() - 0.5, g + 1.6);
+			Thread.sleep(2600);
+			if (i == 3) {
+				shot("veillee_6_attente");
+			}
+			Thread.sleep(2400);
+			Arcanum.LOGGER.info("[labo] chaise {} : {} assis (attendu {})", i, server(s -> LastVigil.seated()), i + 1);
+		}
+		server(s -> {
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.look(table.getX() - 3.5, table.getZ() + 0.9, g + 0.6, table.getX() + 14, table.getZ() + 0.5, g + 1.5);
+		Thread.sleep(1500);
+		shot("veillee_7_tous");
+		BlastLab.look(table.getX() + 5.5, table.getZ() + 0.5, g + 0.4, table.getX() + 16, table.getZ() - 2.5, g + 1);
+		Thread.sleep(700);
+		shot("veillee_8_assis");
+		Arcanum.LOGGER.info("[labo] veillée : {} ms par tick", (Object) server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0));
+		Arcanum.LOGGER.info("[labo] silhouettes {}, étape {} (attendu 6 et null)", server(s -> LastVigil.shown()), server(s -> Quests.current(player(s), QuestStep.Line.BLANCVEILLE)));
+		Thread.sleep(16000);
+		BlastLab.look(a.getX() - 5, table.getZ() + 0.5, g + 2, table.getX() + 14, table.getZ() + 0.5, g + 3);
+		Thread.sleep(800);
+		shot("veillee_9_apres");
+		Arcanum.LOGGER.info("[labo] silhouettes {} (attendu 0)", (Object) server(s -> LastVigil.shown()));
 	}
 
 	/** Images et ticks par seconde là où la ville pèse le plus, dix secondes à chaque endroit. */

@@ -62,6 +62,17 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Il respire encore ? Alors il a encore soif. Pauvre petit. »
 - *À la fin* : « J'ai planté la tienne ici. Je ne la regarde pas trop. Ça les… »
 
+![Ambroise à l'entrée de sa ruelle](../images/histoire/ambroise.jpg)
+
+**Ambroise Demi-Paupière**, veilleur de Blancveille. Il s'endort à chaque veillée et jure que non. Il parle comme quelqu'un qu'on vient de réveiller.
+
+- *Première rencontre* : « Je ne dormais pas. Je veillais en dedans. »
+- *Son métier* : « Un veilleur ne dort pas. Il repose ses yeux. Un par un. Parfois les deux la même nuit. »
+- *Son monde* : « La terre ne s'ouvrait pas, alors nos morts restaient des voisins. Très calmes. »
+- *Après la veillée* : « Ils sont venus ? Tous ? Et moi qui… Elle avait son châle ? »
+- *Après la ruine* : « Encore pliée, la couverture ? Alors elle n'a pas eu froid. »
+- *À la fin* : « Cette nuit, bon, j'ai dormi. Et ce matin j'avais ma couverture jusqu'au menton. Non. Ne m'explique pas. »
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.

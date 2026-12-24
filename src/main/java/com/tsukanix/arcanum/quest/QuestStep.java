@@ -57,11 +57,17 @@ public enum QuestStep {
 	SAPSTONE(Line.SEVE, p -> p.getInventory().contains(s -> s.is(WorldOre.SAPSTONE.gem()))),
 	BRANCH(Line.SEVE),
 	WELL(Line.SEVE, p -> false, Ruin.PUISATIERS::exists),
-	SEED(Line.SEVE, p -> false, Ruin.PUISATIERS::exists);
+	SEED(Line.SEVE, p -> false, Ruin.PUISATIERS::exists),
+
+	AMBROISE(Line.BLANCVEILLE),
+	VIGIL_TEAR(Line.BLANCVEILLE, p -> p.getInventory().contains(s -> s.is(WorldOre.VIGIL_TEAR.gem()))),
+	VIGIL(Line.BLANCVEILLE),
+	SLOW_TOWN(Line.BLANCVEILLE, p -> false, () -> false),
+	TOMORROW(Line.BLANCVEILLE, p -> false, () -> false);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
-		MAIN, BRASEANE, LIESSE, MURVAL, SEVE;
+		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BLANCVEILLE;
 
 		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
 		public String id() {

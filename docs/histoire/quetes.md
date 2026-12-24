@@ -121,3 +121,25 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 **Récompense** : trois Sève-pierres et la recette de la bibliothèque enchantée de Haute-Sève.
 
 **Le moment marquant.** La dernière branche fleurit au-dessus du joueur, qui n'a rien fait d'autre que rester.
+
+## La quête de Blancveille : « La dernière veillée » [Proposé, dans le jeu]
+
+![Ceux de la ruelle des Chaises](../images/histoire/veillee.jpg)
+
+**Ce qu'elle apprend.** À Blancveille, la terre gelée ne rendait personne : les morts restaient des voisins, et on leur gardait une chaise. Au dégel, la moitié des noms a coulé avec la neige.
+
+**Qui la donne.** Ambroise Demi-Paupière, veilleur. Il s'endort pendant les veillées et jure que non.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Ambroise | ruelle des Chaises, à Blancveille | lui parler |
+| Trouver une Larme de veille | sous les pays de neige | en avoir une |
+| Tenir compagnie aux chaises vides | la ruelle | poser la Larme sur la table, puis tourner le dos à chaque chaise |
+| Trouver le bourg des Horlogers | la ruine, au nord de la ville | arriver à la chambre du beffroi |
+| Raconter la chambre | Ambroise | lui parler |
+
+**Le jeu.** Cinq portes, cinq chaises vides, et des lanternes éteintes. On s'approche d'une chaise et on lui tourne le dos. Des pas viennent dans la neige, le bois craque, et l'on apprend une seule chose de qui s'est assis : une canne, une soupe, deux petits pieds qui se balancent. La maison rallume alors ses lanternes. Qui se retourne trop tôt trouve la chaise vide, et recommence celle-là seulement. La sixième chaise, à la table d'Ambroise, vient en dernier.
+
+**Récompense** : trois Larmes de veille et la recette de la bibliothèque enchantée de Blancveille.
+
+**Le moment marquant.** « Maintenant, tu peux te retourner. » Ils sont là tous les six, assis devant leurs portes, en silhouettes. Puis ils s'en vont l'un après l'autre, et il reste deux mots : « À demain. »
