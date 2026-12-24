@@ -940,8 +940,252 @@ def frost(seed):
     return paint
 
 
+# ---------------------------------------------------------------- Hautes-Brises
+
+SAIL = Material("#eef0ea", "cloth", 0.12, 0.2)
+SAIL_BLUE = Material("#7fb4d8", "cloth", 0.14, 0.2)
+SPAR = Material("#b98a55", "wood", 0.16, 0.3)
+ROPE = Material("#cdb58a", "cloth", 0.2, 0.2)
+WEATHERED = Material("#5f8f7e", "metal", 0.14, 0.35)
+SLATE = Material("#33465e", "cloth", 0.16, 0.2)
+SLATE_LIGHT = Material("#56708c", "cloth", 0.16, 0.2)
+STEEL = Material("#c3ccd4", "metal", 0.1, 0.45)
+STORM = Material("#39455a", "cloth", 0.16, 0.25)
+STORM_DARK = Material("#232c3d", "cloth", 0.16, 0.25)
+STORM_PALE = Material("#a9b8c9", "cloth", 0.14, 0.2)
+HORN = Material("#d9a441", "stone", 0.12, 0.35)
+VOLT = Material("#8fdcff", "stone", 0.08, 0.1, glow=True)
+TURF = Material("#6f9a4b", "stone", 0.18, 0.2)
+ISLE = Material("#8a8378", "stone", 0.18, 0.3)
+
+
+def feather(seed, tip=None, spine="#8fa3ba"):
+    """Une longue plume : la hampe claire, les barbes en biais, et le bout qui change de couleur."""
+    def paint(face, x, y, w, h):
+        if face not in ("top", "bottom"):
+            return None
+        if abs(x - w // 2) < 1:
+            return rgb(spine)
+        if tip and y > h * 0.72 + abs(x - w / 2) * 0.6:
+            return rgb(tip)
+        return rgb("#1c2433") if (y + abs(x - w // 2) + seed) % 7 == 0 else None
+    return paint
+
+
+def spark(seed):
+    """La foudre dans la plume : un trait brisé, blanc au cœur."""
+    r = random.Random(seed)
+    turns = [r.uniform(-1, 1) for _ in range(12)]
+
+    def paint(face, x, y, w, h):
+        if face not in ("top", "bottom"):
+            return rgb("#bff0ff"), True
+        k = y / 6
+        a, b = turns[int(k) % 12], turns[(int(k) + 1) % 12]
+        d = abs(x - w / 2 - (a + (b - a) * (k % 1)) * w * 0.32)
+        return (rgb("#f4fdff"), True) if d < 1.2 else (rgb("#8fdcff"), True) if d < 2.6 else (rgb("#3f8fd0"), True)
+    return paint
+
+
+def volevent():
+    """Un cerf-volant en losange, recousu cent fois. Deux yeux, une bouche en fil, et la ficelle cassée qui pend encore."""
+    m = Model("volevent", "kite", 128, 91)
+    m.under = 0.85
+    m.bone("root")
+    m.bone("body", "root", (0, 12, 0), (-18, 0, 0))
+    m.box("body", (-0.5, -15, -0.6), (1, 31, 1), SPAR)
+    m.box("body", (-1.5, -4, -1), (3, 2, 2), WEATHERED)
+    rows = ((-13, 10, 24), (-11, 8, 20), (-9, 6, 15), (-7, 3, 10), (-4, 1, 5))   # haut, bas (dessin), hauteur de chaque bande, du mât vers le bout
+    for side, s in (("r", -1), ("l", 1)):
+        w = m.bone("wing_" + side, "body", (0, 0, 0))
+        for i, (top, _, tall) in enumerate(rows):
+            stuff = (SAIL if (i // 2 + (s > 0)) % 2 == 0 else SAIL_BLUE)
+
+            def patch(face, x, y, ww, h, i=i, s=s):
+                if face not in ("front", "back"):
+                    return None
+                if i == 1 and face == "front" and 9 * 2 <= y < 12 * 2 + 1:                     # les yeux
+                    return (rgb("#fff3a8"), True) if 0 < x < ww - 1 else rgb("#20303f")
+                if i < 2 and face == "front" and abs(y - (15 * 2 + (2 if i == 0 else 0) + (x % 4 < 2))) < 1:
+                    return rgb("#8c2f39")                                                        # la bouche, au point de croix
+                if (x + y * 2 + i * 7) % 23 == 0:
+                    return rgb("#b9a27a")
+                return rgb("#8c2f39") if y < 2 or y >= h - 2 else None                            # l'ourlet
+            m.box(w, (i * 2 + 0.0 if s > 0 else -i * 2 - 2, top, -0.5), (2, tall, 1), stuff, 0, patch)
+        m.box(w, (0 if s > 0 else -11, -3, 0.2), (11, 1, 1), SPAR)
+        st = m.bone("ribbon_" + side, w, (s * 10, -2, 0), (0, 0, 0))
+        m.box(st, (-1, 0, 0), (2, 9, 1), SAIL_BLUE if s > 0 else Material("#8c2f39", "cloth", 0.14, 0.2), -0.2)
+        k = m.bone("streamer_" + side, st, (0, 9, 0))
+        m.box(k, (-1, 0, 0), (2, 8, 1), SAIL, -0.25)
+    parent, y = "body", 15
+    for i in range(6):                                                           # la queue et ses nœuds
+        t = m.bone(f"tail_{i}", parent, (0, y, 0))
+        m.box(t, (-0.5, 0, -0.5), (1, 5, 1), ROPE, -0.2)
+        if i:
+            c = (Material("#8c2f39", "cloth", 0.14, 0.2), SAIL_BLUE, HORN)[i % 3]
+            m.box(t, (-3, 1, -0.5), (2, 3, 1), c)
+            m.box(t, (1, 1, -0.5), (2, 3, 1), c)
+            m.box(t, (-1, 1.5, -1), (2, 2, 2), c, -0.2)
+        parent, y = t, 5
+    m.bone("string", "body", (0, -3, -1), (-40, 0, 0))                           # la ficelle : cassée net, sa bobine est restée dans une main
+    m.box("string", (-0.5, 0, -0.5), (1, 11, 1), ROPE, -0.3)
+    m.bone("string_1", "string", (0, 11, 0))
+    m.box("string_1", (-0.5, 0, -0.5), (1, 7, 1), ROPE, -0.3)
+    m.bone("form_1_hole", "body", (0, 0, 0))                                     # déchiré
+    dark = Material("#1a2430", "stone", 0.05, 0.05)
+    for x, yy, h in ((3, -6, 9), (4.6, -3, 7), (-7, 0, 5), (-5.6, 1, 6), (6, -5, 4)):
+        m.box("form_1_hole", (x, yy, -0.6), (2, h, 1), dark, 0.1)
+    m.box("form_1_hole", (4, 4, -1.4), (3, 5, 1), SAIL)
+    m.save()
+
+
+def coupe_corde():
+    """L'oiseau qui coupait les amarres : son bec est une paire de ciseaux, les anneaux lui font une crête. À ses pattes, des bouts de corde."""
+    m = Model("coupe_corde", "shears", 192, 92)
+    m.under = 0.8
+    m.bone("root")
+    m.bone("body", "root", (0, 6, 2), (8, 0, 0))
+    m.box("body", (-3.5, -3, -7), (7, 7, 13), SLATE, 0, lambda f, x, y, w, h: rgb("#e9e4d3") if f == "bottom" or (f in ("left", "right", "front") and y > h * 0.62 + (x % 4 < 2) * 2) else rgb("#26364a") if (x + (y // 3 % 2) * 2) % 5 == 0 else None)
+    m.box("body", (-3, 1, -8), (6, 4, 3), Material("#e9e4d3", "cloth", 0.12, 0.2))
+    m.bone("neck", "body", (0, -1, -7), (28, 0, 0))
+    m.box("neck", (-1.5, -2, -9), (3, 4, 10), SLATE_LIGHT)
+    m.box("neck", (-2, -2.5, -4), (4, 5, 1), ROPE)                               # un collier de corde
+    m.bone("head", "neck", (0, 0, -9), (-24, 0, 0))
+    m.box("head", (-2.5, -3, -5), (5, 5, 6), SLATE, 0, lambda f, x, y, w, h: (rgb("#ffc94a"), True) if f in ("left", "right") and 3 <= y < 6 and 4 <= x < 7 else rgb("#e9e4d3") if f in ("left", "right") and 2 <= y < 7 and 3 <= x < 8 else None)
+    for name, y, s in (("blade_up", -1, -1), ("blade_down", 0, 1)):               # le bec : deux lames qui se croisent
+        b = m.bone(name, "head", (0, y, -4), (s * -5, 0, 0))
+        m.box(b, (-0.5 + s * 0.4, -1, -13), (1, 2, 13), STEEL, 0, lambda f, x, y, w, h, s=s: rgb("#f6fbff") if f in ("left", "right") and (y >= h - 1 if s < 0 else y < 1) else None)
+        m.box(b, (-0.5 + s * 0.4, -1 + s * 0.6, -9), (1, 2, 8), STEEL, 0.1)
+        r = m.bone(name + "_ring", b, (0, 0, 3), (s * 38, 0, 0))                 # les anneaux, derrière la tête
+        for at, size in (((-1, -1.5, 0), (2, 1, 6)), ((-1, 2.5, 0), (2, 1, 6)), ((-1, -1, 5.5), (2, 4, 1)), ((-1, -1, -0.5), (2, 4, 1))):
+            m.box(r, (at[0] + s * 0.4, at[1], at[2]), size, WEATHERED)
+    m.box("head", (-3, -1.5, -5), (6, 2, 2), WEATHERED)                          # la vis
+    for side, s in (("r", -1), ("l", 1)):
+        def at(a, w):
+            return -a - w if s < 0 else a
+        w = m.bone("wing_" + side, "body", (s * 3, -2, -4))
+        m.box(w, (at(0, 13), -1, -2), (13, 2, 5), SLATE)
+        for i in range(3):
+            m.box(w, (at(0.4 + i * 4.3, 4), -0.4 + i * 0.05, 2), (4, 1, 10 + i), SLATE_LIGHT, 0, feather(i, "#e9e4d3"))
+        k = m.bone("tip_" + side, w, (s * 13, 0, 0))
+        m.box(k, (at(0, 12), -0.8, -2), (12, 1, 4), SLATE)
+        for i in range(4):
+            m.box(k, (at(0.2 + i * 3.2, 3), -0.4 + i * 0.05, 1.6), (3, 1, 13 - i * 2), SLATE, 0, feather(i + 4, "#e9e4d3"))
+        g = m.bone("leg_" + side, "body", (s * 2, 3, 2))
+        m.box(g, (-0.5, 0, -0.5), (1, 8, 1), HORN)
+        f = m.bone("claw_" + side, g, (0, 8, 0))
+        for x, a in ((-1.6, -14), (0, 0), (1.6, 14)):
+            t = m.bone(f"toe_{side}{a}", f, (x * 0.4, 0, 0), (0, -a, 0))
+            m.box(t, (-0.5, 0, -4), (1, 1, 4), HORN)
+            m.box(t, (-0.5, 0.6, -5), (1, 3, 1), STEEL)
+        m.box(f, (-0.5, 0, 0), (1, 1, 3), HORN)
+        c = m.bone("cord_" + side, f, (s * 0.5, 0, 0))                           # la corde qu'il n'a jamais lâchée
+        m.box(c, (-1, -2, -1), (2, 2, 2), ROPE)
+        m.box(c, (-0.5, 0, 0.5), (1, 7 if s > 0 else 4, 1), ROPE, 0.1)
+        m.box(c, (-1, 6 if s > 0 else 3, 0), (2, 2, 2), ROPE, -0.2, lambda f, x, y, w, h: rgb("#8f7a52") if x % 2 else None)
+    m.bone("tail", "body", (0, -1, 6))
+    for i, a in enumerate((-24, 0, 24)):
+        t = m.bone(f"fan_{i}", "tail", (0, 0, 0), (0, a, 0))
+        m.box(t, (-1.5, -0.5 - i * 0.06, 0), (3, 1, 13 if a else 9), SLATE, 0, feather(i, "#e9e4d3"))
+    m.save()
+
+
+def roc_des_iles():
+    """L'oiseau qui portait les îles. Il en a gardé un morceau sur le dos : de l'herbe, un arbre, une échelle qui ne touche plus rien."""
+    m = Model("roc_des_iles", "roc", 512, 93)
+    m.under = 0.8
+
+    def down(seed, belly=False):
+        def paint(face, x, y, w, h):
+            row = y // 5
+            if belly and (face == "bottom" or face != "top" and y > h * 0.66):
+                return rgb("#c9d3dd") if (x + row * 3) % 7 else rgb("#93a4b6")
+            k = (x + (row % 2) * 4 + seed) % 8
+            return rgb("#1d2534") if y % 5 == 4 and k not in (3, 4) else rgb("#5d6f89") if y % 5 == 0 and k in (3, 4) else None
+        return paint
+    m.bone("root")
+    m.bone("body", "root", (0, -4, 4), (-6, 0, 0))
+    m.box("body", (-12, -10, -18), (24, 21, 32), STORM, 0, down(1, True))
+    m.box("body", (-10, -8, -25), (20, 18, 9), STORM, 0, down(2, True))
+    m.box("body", (-9, -7, 13), (18, 14, 9), STORM_DARK, 0, down(3))
+    m.bone("isle", "body", (0, -10, -2), (6, 0, 0))                              # le morceau d'île
+    m.box("isle", (-9, -3, -10), (18, 4, 20), ISLE, 0, lambda f, x, y, w, h: rgb("#5f5a52") if (x * 3 + y * 5) % 17 < 2 else None)
+    m.box("isle", (-10, -5, -11), (20, 2, 22), TURF, 0, lambda f, x, y, w, h: rgb("#8dbb5c") if (x * 7 + y * 11) % 13 < 3 else None)
+    m.box("isle", (-6, -14, 2), (2, 9, 2), SPAR)
+    m.box("isle", (-10, -21, -2), (10, 8, 10), TURF, 0, lambda f, x, y, w, h: rgb("#4f7a37") if (x * 5 + y * 3 + x * y) % 7 < 3 else None)
+    m.box("isle", (-8, -24, 0), (6, 4, 6), TURF, 0, lambda f, x, y, w, h: rgb("#4f7a37") if (x * 5 + y * 3) % 7 < 2 else None)
+    m.box("isle", (2, -11, -7), (6, 6, 6), Material("#e4dccb", "wood", 0.12, 0.2), 0, lambda f, x, y, w, h: (rgb("#ffd98a"), True) if f in ("front", "left") and 4 <= x < 8 and 4 <= y < 8 else None)
+    m.box("isle", (1, -13, -8), (8, 2, 8), SAIL_BLUE)
+    m.box("isle", (3, -15, -6), (4, 2, 4), SAIL_BLUE)
+    lad = m.bone("ladder", "isle", (10, -3, 4))
+    for z in (-2, 2):
+        m.box(lad, (0, 0, z), (1, 20, 1), ROPE)
+    for y in range(2, 20, 4):
+        m.box(lad, (0, y, -2), (1, 1, 4), SPAR)
+    m.bone("neck", "body", (0, -5, -22), (-24, 0, 0))
+    m.box("neck", (-7, -7, -12), (14, 14, 15), STORM, 0, down(4, True))
+    m.bone("throat", "neck", (0, 0, -11), (16, 0, 0))
+    m.box("throat", (-6, -6, -10), (12, 12, 12), STORM, 0, down(5, True))
+    for i, (x, y) in enumerate(((-8, -3), (7, -3), (-7, 3), (6, 3))):             # la collerette
+        m.box("neck", (x, y, -8), (1, 6, 12), STORM_PALE)
+    m.bone("head", "throat", (0, -1, -9), (14, 0, 0))
+
+    def face(f, x, y, w, h):
+        if f in ("left", "right"):
+            back = x if f == "left" else w - 1 - x
+            if 8 <= y < 13 and 6 <= back < 13:
+                return (rgb("#f4fdff"), True) if 9 <= back < 11 and 9 <= y < 12 else (rgb("#8fdcff"), True)
+            if 6 <= y < 8 and 4 <= back < 15:
+                return rgb("#141a26")
+        return down(6)(f, x, y, w, h)
+    m.box("head", (-6, -8, -12), (12, 12, 14), STORM_PALE, 0, face)
+    m.box("head", (-6.5, -7, -13), (13, 3, 9), STORM_DARK)                       # les sourcils
+    m.box("head", (-3, -5, -20), (6, 6, 9), HORN)
+    m.box("head", (-2.5, -4, -24), (5, 6, 5), HORN)
+    m.box("head", (-1.5, 0, -26), (3, 7, 4), HORN)                               # le crochet
+    m.bone("jaw", "head", (0, 2, -11))
+    m.box("jaw", (-2.5, -1, -9), (5, 3, 10), Material("#b07f2c", "stone", 0.12, 0.3))
+    for i, (x, l, a) in enumerate(((0, 20, 26), (-3.5, 15, 14), (3.5, 15, 14))):  # la crête
+        c = m.bone(f"crest_{i}", "head", (x, -7, -4), (a, x * -4, 0))
+        m.box(c, (-1.5, -1, 0), (3, 2, l), VOLT, 0, spark(10 + i))
+    for side, s in (("r", -1), ("l", 1)):
+        def at(a, w):
+            return -a - w if s < 0 else a
+        # trois segments : le bras, l'avant-bras, la main ; chacun ses plumes, et par-dessus ses plumes de foudre
+        spans = (("wing_", "body", (s * 11, -6, -10), 26, 7, 16, 30), ("fore_", "wing_", (s * 25, 0, 0), 28, 6, 13, 34), ("tip_", "fore_", (s * 27, 0, 0), 24, 4, 9, 32))
+        for k, (n, parent, pivot, long, thick, deep, plume) in enumerate(spans):
+            w = m.bone(n + side, parent if parent == "body" else parent + side, pivot)
+            m.box(w, (at(0, long), -thick / 2, -deep / 2), (long, thick, deep), STORM if k < 2 else STORM_DARK, 0, down(7 + k))
+            m.box(w, (at(0, long), -thick / 2 - 0.6, -deep / 2 - 1), (long, 2, 6), STORM_PALE, 0, down(9))
+            n_f = 4
+            wide = long // n_f
+            for i in range(n_f):
+                l = plume - (k == 2) * i * 5
+                m.box(w, (at(i * wide + 0.1, wide), -0.6 + i * 0.12, deep / 2 - 3), (wide, 1, l), STORM_DARK if (i + k) % 2 else STORM, 0, feather(i + k * 4, "#a9b8c9"))
+            v = m.bone(f"volt_{side}{k}", w, (0, 0, 0))
+            for i in range(n_f):
+                l = plume - (k == 2) * i * 5 + 4
+                m.box(v, (at(i * wide + wide / 2 - 1.4, 3), -1.4 + i * 0.12, deep / 2 - 1), (3, 2, l), VOLT, 0, spark(20 + i + k * 4))
+        g = m.bone("leg_" + side, "body", (s * 7, 8, 4), (6, 0, 0))
+        m.box(g, (-4, -3, -4), (8, 11, 8), STORM, 0, down(12))
+        sh = m.bone("shin_" + side, g, (0, 8, 0))
+        m.box(sh, (-2, 0, -2), (4, 9, 4), HORN)
+        f = m.bone("claw_" + side, sh, (0, 9, 0))
+        for i, a in enumerate((-26, 0, 26)):
+            t = m.bone(f"toe_{side}{i}", f, (0, 0, 0), (0, -a, 0))
+            m.box(t, (-1.5, 0, -10), (3, 3, 10), HORN)
+            m.box(t, (-1, 1, -13), (2, 5, 3), STORM_DARK)
+        m.box(f, (-1.5, 0, 0), (3, 3, 7), HORN)
+        m.box(f, (-1, 1, 6), (2, 5, 2), STORM_DARK)
+    m.bone("tail", "body", (0, -3, 20))
+    for i in range(5):
+        t = m.bone(f"fan_{i}", "tail", (0, i * 0.2, 0), (0, (i - 2) * 15, 0))
+        m.box(t, (-3.5, -0.5, 0), (7, 1, 34 - abs(i - 2) * 4), STORM if i % 2 else STORM_DARK, 0, feather(i, "#a9b8c9"))
+    m.save()
+
+
 ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine,
-       meduse_de_clocher, pecheur_de_voix, maree_debout]
+       meduse_de_clocher, pecheur_de_voix, maree_debout, volevent, coupe_corde, roc_des_iles]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

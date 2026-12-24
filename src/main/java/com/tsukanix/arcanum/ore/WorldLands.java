@@ -34,4 +34,9 @@ public final class WorldLands {
 	public static boolean shore(Holder<Biome> b) {
 		return tide(b) || b.is(BiomeTags.IS_BEACH);
 	}
+
+	/** Hautes-Brises : les sommets et les collines battues par le vent. */
+	public static boolean wind(Holder<Biome> b) {
+		return b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL);
+	}
 }

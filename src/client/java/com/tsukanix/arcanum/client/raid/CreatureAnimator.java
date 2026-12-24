@@ -31,6 +31,9 @@ final class CreatureAnimator {
 			case "bell" -> bell(m, s);
 			case "fisher" -> fisher(m, s);
 			case "tide" -> tide(m, s);
+			case "kite" -> kite(m, s);
+			case "shears" -> shears(m, s);
+			case "roc" -> roc(m, s);
 			default -> {
 				return false;
 			}
@@ -445,5 +448,110 @@ final class CreatureAnimator {
 		float beat = 1 + 0.12F * Math.max(0, Mth.sin(s.ageInTicks * 0.45F));
 		core.xScale = beat;
 		core.yScale = beat;
+	}
+
+	/** Volevent : tout en toile. Il bat, il ondule ; quand il se cabre, il se tend ; en piqué, il est droit comme une flèche. */
+	private static void kite(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float lean = ready(s, RaidPose.THRUST_READY);
+		float dive = s.gesture == RaidPose.THRUST ? RaidAnimator.ease(s.gestureTime / 2) * (1 - RaidAnimator.ease((s.gestureTime - 9) / 4)) : 0;
+		float down = down(s);
+		boolean torn = s.form == 1;
+		ModelPart body = m.bone("body");
+		body.xRot += Mth.sin(t * 0.13F) * 0.12F - 0.55F * lean + 1.75F * dive - 1.2F * down + 0.25F * Math.min(1, s.walkAnimationSpeed * 2);
+		body.zRot += Mth.sin(t * 0.17F) * (torn ? 0.4F : 0.16F) + (lean > 0 ? Mth.sin(t * 1.9F) * 0.06F : 0);
+		body.y += Mth.sin(t * 0.21F) * 0.8F + 9 * down;
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			float flap = Mth.sin(t * (torn ? 1.1F : 0.55F) + (torn && side > 0 ? 1.4F : 0)) * (0.2F + 0.1F * lean) * (1 - dive);
+			turn(m, "wing_" + n, 0, side * (0.22F + flap + 0.35F * dive - 0.2F * lean), 0);
+			turn(m, "ribbon_" + n, 0.3F + Mth.sin(t * 0.3F + side) * 0.35F, 0, Mth.sin(t * 0.23F + side) * 0.3F);
+			turn(m, "streamer_" + n, Mth.sin(t * 0.3F - 1 + side) * 0.5F, 0, 0);
+		}
+		for (int i = 0; i < 6; i++) {
+			turn(m, "tail_" + i, (i == 0 ? 0.45F : 0.08F) * (1 - dive) + Mth.sin(t * 0.26F - i * 0.8F) * 0.13F, 0, Mth.sin(t * 0.2F - i * 0.9F) * 0.22F * (1 - 0.7F * dive));
+		}
+		turn(m, "string", Mth.sin(t * 0.19F) * 0.2F + 0.8F * dive, 0, Mth.sin(t * 0.15F) * 0.2F);
+		turn(m, "string_1", Mth.sin(t * 0.19F - 0.9F) * 0.4F, 0, Mth.sin(t * 0.15F - 0.9F) * 0.3F);
+	}
+
+	/** Coupe-corde : ses lames s'ouvrent quand il vise et claquent quand il tombe. Posé, il souffle, les ailes à demi ouvertes. */
+	private static void shears(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float aim = ready(s, RaidPose.AIM);
+		float fall = s.gesture == RaidPose.THRUST ? RaidAnimator.ease(s.gestureTime / 2) * (1 - RaidAnimator.ease((s.gestureTime - 6) / 3)) : 0;
+		boolean lift = s.gesture == RaidPose.SLAM;
+		float down = down(s);
+		float beat = Mth.sin(t * (lift ? 0.85F : aim > 0 ? 0.7F : 0.38F));
+		float wide = (lift ? 0.75F : 0.45F) * (1 - fall) * (1 - down);
+		ModelPart body = m.bone("body");
+		body.y += -beat * 1.2F * (1 - down) + 1.5F * down;
+		body.xRot += -0.35F * aim + 1.1F * fall - 0.25F * down + down * Mth.sin(t * 0.45F) * 0.04F;
+		turn(m, "neck", 0.55F * aim - 0.5F * fall - 0.55F * down + beat * 0.05F, 0, 0);
+		turn(m, "head", 0.35F * aim + 0.35F * down + s.xRot * Mth.DEG_TO_RAD * 0.3F, s.yRot * Mth.DEG_TO_RAD * 0.4F, 0);
+		float open = 0.06F + 0.42F * aim + (aim > 0 ? Mth.sin(t * 0.6F) * 0.05F : 0) + 0.3F * down * Math.max(0, Mth.sin(t * 0.45F));
+		if (s.gesture == RaidPose.THRUST) {
+			open = 0.45F * (1 - RaidAnimator.ease((s.gestureTime - 5) / 2));
+		}
+		turn(m, "blade_up", -open, 0, 0);
+		turn(m, "blade_down", open, 0, 0);
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			turn(m, "wing_" + n, 0, side * (-0.7F * fall - 0.55F * down), side * (-0.15F - beat * wide + 0.5F * down));
+			turn(m, "tip_" + n, 0, side * (-0.6F * fall - 1.5F * down), side * (0.1F - Mth.sin(t * (lift ? 0.85F : 0.38F) - 0.8F) * wide * 0.8F));
+			turn(m, "leg_" + n, (lift ? 0 : 0.7F) * (1 - down) - 0.5F * aim - 0.3F * down - 0.8F * fall, 0, side * -0.06F);
+			turn(m, "claw_" + n, 0.4F * aim, 0, 0);
+			turn(m, "cord_" + n, Mth.sin(t * 0.2F + side) * 0.3F, 0, Mth.sin(t * 0.16F + side) * 0.2F);
+		}
+		turn(m, "tail", -0.3F * aim + 0.3F * down + beat * 0.08F, 0, 0);
+	}
+
+	/** Le Roc des îles : de longs battements. Pris au sol, il s'étale et tire sur ses serres ; les ailes nues, il marche. */
+	private static void roc(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		boolean bare = s.form == 3;
+		float call = ready(s, RaidPose.AIM) + (s.gesture == RaidPose.SHOOT ? 1 - RaidAnimator.ease((s.gestureTime - s.gestureLength + 12) / 12) : 0);
+		float stare = ready(s, RaidPose.THRUST_READY);
+		float fall = s.gesture == RaidPose.THRUST ? 1 - RaidAnimator.ease((s.gestureTime - 9) / 6) : 0;
+		float down = down(s);
+		float gust = ready(s, RaidPose.SLASH_READY);
+		float blown = hit(s, RaidPose.SLASH);
+		float crouch = ready(s, RaidPose.SLAM_READY);
+		float hop = s.gesture == RaidPose.SLAM ? 1 - RaidAnimator.ease((s.gestureTime - 8) / 6) : 0;
+		float fly = bare ? 0 : (1 - down) * (1 - fall);
+		float pull = down * Math.max(0, Mth.sin(t * 0.3F)); // il tire
+		float beat = Mth.sin(t * (stare > 0 ? 0.42F : 0.26F));
+		float walk = s.walkAnimationPos * 0.6F;
+		float amount = bare ? Math.min(1, s.walkAnimationSpeed * 2) : 0;
+		ModelPart body = m.bone("body");
+		body.y += -beat * 3 * fly + 7 * down - 2.5F * pull + 5 * crouch - Math.abs(Mth.sin(walk)) * 1.5F * amount;
+		body.xRot += 0.12F * down - 0.18F * pull - 0.5F * stare + 0.35F * fall - 0.3F * gust + 0.3F * blown + 0.2F * crouch - 0.35F * call * fly;
+		body.zRot += Mth.sin(walk) * 0.06F * amount;
+		turn(m, "neck", 0.25F * down + 0.4F * pull + 0.65F * stare - 0.3F * fall - 0.4F * call + 0.25F * gust, 0, 0);
+		turn(m, "throat", 0.3F * stare - 0.2F * call + Mth.sin(t * 0.09F) * 0.04F, s.yRot * Mth.DEG_TO_RAD * 0.25F, 0);
+		turn(m, "head", 0.25F * stare + s.xRot * Mth.DEG_TO_RAD * 0.3F, s.yRot * Mth.DEG_TO_RAD * 0.35F, 0);
+		turn(m, "jaw", 0.06F + 0.55F * Math.min(1, call + pull + fall + 0.7F * gust), 0, 0);
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			boolean plucked = (s.form & (side < 0 ? 1 : 2)) != 0;
+			for (int k = 0; k < 3; k++) {
+				ModelPart volt = m.bone("volt_" + n + k);
+				volt.visible = !plucked;
+				volt.yScale = 1 + 0.5F * call * Math.max(0, Mth.sin(t * 1.7F + k));
+			}
+			// en l'air il bat ; pris, il étale tout au ras du sol ; nu, il replie
+			float fold = bare ? 1 - Math.max(gust, blown) : 0;
+			turn(m, "wing_" + n, 0, side * (-0.75F * fall - 0.35F * fold + 0.5F * blown), side * (-0.1F - beat * 0.45F * fly - 0.5F * call * fly - 0.75F * fall + 0.42F * down - 0.35F * pull + 0.3F * fold - 0.8F * gust + 0.6F * blown));
+			turn(m, "fore_" + n, 0, side * (0.1F * fall - 1.25F * fold), side * (0.12F - Mth.sin(t * (stare > 0 ? 0.42F : 0.26F) - 0.7F) * 0.35F * fly - 0.22F * down + 0.15F * pull));
+			turn(m, "tip_" + n, 0, side * (-0.4F * fall - 1.1F * fold), side * (0.05F - Mth.sin(t * (stare > 0 ? 0.42F : 0.26F) - 1.4F) * 0.4F * fly - 0.15F * down));
+			turn(m, "leg_" + n, side * Mth.sin(walk) * 0.6F * amount + (bare ? 0 : 0.75F * (1 - down) * (1 - Math.max(stare, fall))) - 0.7F * stare - 0.9F * fall - 0.6F * crouch - 0.6F * hop - 0.12F * down, 0, 0);
+			turn(m, "shin_" + n, Math.max(0, side * Mth.cos(walk)) * 0.6F * amount + 0.9F * crouch + (bare ? 0 : 0.3F * (1 - down) * (1 - Math.max(stare, fall))), 0, 0);
+			turn(m, "claw_" + n, -0.5F * Math.max(stare, fall), 0, 0);
+		}
+		for (int i = 0; i < 3; i++) {
+			turn(m, "crest_" + i, 0.35F * Math.min(1, call + stare) + Mth.sin(t * 0.17F + i) * 0.06F - 0.3F * down, 0, 0);
+		}
+		turn(m, "tail", 0.15F * beat * fly - 0.35F * stare - 0.2F * fall + 0.25F * down, 0, 0);
+		turn(m, "ladder", Mth.sin(t * 0.13F) * 0.2F, 0, Mth.sin(t * 0.11F) * 0.12F - 0.15F);
 	}
 }

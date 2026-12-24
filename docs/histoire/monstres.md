@@ -102,6 +102,15 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 - **Pêcheur de voix** (24 points de vie). Sa ligne file sur 11 blocs : 3 points, et il tient la voix de sa prise 2,5 secondes. Pas de sort pendant ce temps. Un coup, ou 14 blocs de distance, casse la ligne.
 - **La Marée debout** (250 points de vie). Dressée, elle est faite d'eau : elle ne prend que 45 % des dégâts, et retombe pour 20 points sur ce qu'elle surplombe. Une fois étalée, elle prend tout. Un sort de givre, ou quatre boules de neige, la gèle pendant qu'elle se dresse : 7,5 secondes à 170 % des dégâts. Ses rouleaux : 16.
 
+### Dans le jeu : Hautes-Brises
+
+![Le Volevent, le Coupe-corde et le Roc des îles ; en bas, le Roc pris au sol](../images/histoire/monstres-hautes-brises.jpg)
+
+- **Où.** Les montagnes et les collines, en plein air, au-dessus de la couche 75. Murval vit aussi en montagne : les deux mondes y viennent aussi souvent l'un que l'autre.
+- **Volevent** (22 points de vie). Il tourne trop vite pour un tir droit, puis pique sur 13 blocs : 5 points, et l'on est soulevé. À la moitié de sa vie, sa toile se déchire et il vole bas. S'il pique dans un mur, il se froisse 2 secondes.
+- **Coupe-corde** (26 points de vie). Il vise 2,3 secondes, immobile, à 4 blocs et demi du sol : le temps qu'une étoile tombe. Puis il pince (3 points), soulève et lâche. Il ne monte jamais plus haut que ce que sa proie peut supporter. S'accroupir, ou lui lancer un sort, le fait lâcher. Il se pose ensuite 3 secondes.
+- **Le Roc des îles** (250 points de vie). En l'air, il ne prend que 45 % des dégâts. Ses plumes tombent en foudre, 16 points chacune. Puis il fixe un cercle et s'y laisse tomber : 22 points. S'il n'attrape personne, ses serres restent prises 6 secondes, ailes étalées. De côté, on frappe une aile (160 %) ; de face, le corps (60 %). Une aile qui a perdu 55 points perd ses plumes de foudre. Les deux ailes nues, il ne s'envole plus : bourrasque (9) et bond (18).
+
 ### Les petits boss [Proposé]
 
 | Monde | Petit boss | Ce qu'il fait | Comment le battre |

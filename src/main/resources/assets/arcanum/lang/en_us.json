@@ -1601,5 +1601,8 @@
   "entity.arcanum.pecheur_de_voix": "Voice Fisher",
   "entity.arcanum.maree_debout": "The Standing Tide",
   "message.arcanum.voice_fisher.silent": "Your voice is on its line: no spells",
-  "message.arcanum.voice_fisher.caught": "It caught your voice! Hit it, or get away"
+  "message.arcanum.voice_fisher.caught": "It caught your voice! Hit it, or get away",
+  "entity.arcanum.volevent": "Windsnatcher",
+  "entity.arcanum.coupe_corde": "Ropecutter",
+  "entity.arcanum.roc_des_iles": "The Isle Roc"
 }

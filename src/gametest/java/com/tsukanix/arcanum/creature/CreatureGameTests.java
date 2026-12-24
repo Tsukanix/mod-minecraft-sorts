@@ -465,4 +465,93 @@ public class CreatureGameTests {
 			.thenWaitUntil(() -> helper.assertTrue(sea.form() == MareeDebout.SEA, "Elle finit par fondre"))
 			.thenExecute(sea::discard).thenSucceed();
 	}
+
+	private static void wide(GameTestHelper helper) {
+		for (BlockPos b : BlockPos.betweenClosed(-3, 0, -3, 10, 0, 10)) {
+			helper.setBlock(b, Blocks.STONE);
+		}
+	}
+
+	private static LivingEntity heavy(GameTestHelper helper, int x, int z) {
+		Mob pig = helper.spawn(EntityTypes.PIG, x, 1, z);
+		pig.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+		pig.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+		pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		pig.setHealth(900);
+		return pig;
+	}
+
+	/** Le Volevent tourne en l'air, pique, touche ; le tir rouge le déchire, et il ne monte plus. */
+	@GameTest(maxTicks = 400)
+	public void windsnatcherDives(GameTestHelper helper) {
+		wide(helper);
+		Volevent v = helper.spawn(CreatureSpawns.VOLEVENT, 1, 3, 4);
+		LivingEntity p = heavy(helper, 5, 4);
+		v.setTarget(p);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(p.getHealth() < 900, "Il devrait toucher en piquant"))
+			.thenExecute(() -> {
+				float hit = v.taken(v.damageSources().mobAttack(p), 8, cast("scarlet_shot", caster));
+				helper.assertTrue(hit == 16, "Le tir rouge fait le double : " + hit);
+				v.setHealth(v.getMaxHealth() - 12);
+			})
+			.thenWaitUntil(() -> helper.assertTrue(v.form() == Volevent.TORN, "À moitié de sa vie, il est déchiré"))
+			.thenExecute(v::discard).thenSucceed();
+	}
+
+	/** Le Coupe-corde soulève sa proie, la lâche, et se pose. Presque morte, elle survit quand même à la chute. */
+	@GameTest(maxTicks = 500)
+	public void ropecutterNeverKills(GameTestHelper helper) {
+		wide(helper);
+		CoupeCorde c = helper.spawn(CreatureSpawns.COUPE_CORDE, 2, 4, 4);
+		LivingEntity p = heavy(helper, 4, 4);
+		p.setHealth(9); // le pincement en prend 3 : il en reste 6
+		c.setTarget(p);
+		double ground = helper.absolutePos(new BlockPos(0, 1, 0)).getY();
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(c.preparing(), "Il devrait viser"))
+			.thenExecuteAfter(40, () -> helper.assertTrue(c.preparing() && c.getDeltaMovement().horizontalDistance() < 0.1, "Il vise assez longtemps, immobile, pour qu'une étoile tombe"))
+			.thenWaitUntil(() -> helper.assertTrue(p.getVehicle() == c && p.getY() > ground + 4, "Il devrait la soulever"))
+			.thenWaitUntil(() -> helper.assertTrue(!p.isPassenger() && p.onGround(), "Il devrait la lâcher"))
+			.thenExecute(() -> {
+				helper.assertTrue(p.isAlive() && p.getHealth() >= 1 && p.getHealth() < 6, "La chute blesse sans tuer : " + p.getHealth());
+				helper.assertTrue(c.stunned(), "Il se pose ensuite, essoufflé");
+				p.setHealth(2);
+				helper.assertTrue(CoupeCorde.safe(p) <= 3, "Une proie presque morte n'est presque pas soulevée");
+				c.discard();
+			}).thenSucceed();
+	}
+
+	/** Le Roc manque sa proie : il reste pris. On frappe une aile, puis l'autre ; ensuite il ne vole plus. */
+	@GameTest(maxTicks = 900)
+	public void rocLosesItsWings(GameTestHelper helper) {
+		wide(helper);
+		RocDesIles r = helper.spawn(CreatureSpawns.ROC_DES_ILES, 4, 8, 4);
+		LivingEntity p = heavy(helper, 4, 4);
+		r.setTarget(p);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = r.damageSources().mobAttack(p);
+		helper.assertTrue(Math.abs(r.taken(source, 100, cast("ember", caster)) - 45) < 0.01, "En l'air, presque rien ne l'atteint");
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(r.gesture() == RaidPose.THRUST_READY, "Il devrait viser pour tomber"))
+			.thenExecute(() -> p.snapTo(helper.absoluteVec(new Vec3(-2, 1, -2)))) // la proie s'écarte
+			.thenWaitUntil(() -> helper.assertTrue(r.stunned(), "Manqué, il reste pris"))
+			.thenExecuteAfter(5, () -> {
+				Vec3 way = Vec3.directionFromRotation(0, r.yBodyRot);
+				Vec3 left = new Vec3(way.z, 0, -way.x);
+				caster.snapTo(r.position().add(way.scale(4)));
+				helper.assertTrue(Math.abs(r.taken(source, 10, cast("ember", caster)) - 6) < 0.01 && r.form() == 0, "Par devant, il se protège");
+				caster.snapTo(r.position().add(left.scale(4)));
+				helper.assertTrue(Math.abs(r.taken(source, 40, cast("ember", caster)) - 64) < 0.01 && r.form() == RocDesIles.LEFT, "L'aile gauche perd ses plumes : " + r.form());
+				caster.snapTo(r.position().add(left.scale(-4)));
+				r.taken(source, 40, cast("ember", caster));
+				helper.assertTrue(r.bare(), "Puis la droite");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(!r.stunned() && r.attacking(), "Il se bat encore"))
+			.thenExecute(() -> helper.assertTrue(r.onGround() || r.gesture() == RaidPose.SLAM, "Mais il ne vole plus"))
+			.thenExecute(r::discard).thenSucceed();
+	}
 }

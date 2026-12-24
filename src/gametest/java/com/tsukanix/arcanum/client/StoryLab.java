@@ -75,6 +75,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import com.tsukanix.arcanum.raid.RaidPose;
 
 /** Le laboratoire du mode histoire : le journal, puis les lieux. */
 final class StoryLab {
@@ -435,7 +436,12 @@ final class StoryLab {
 		Mob[] shown = new Mob[4];
 		server(s -> {
 			for (int i = 0; i < 3; i++) {
-				shown[i] = pose(s.overworld(), CreatureSpawns.all().get(from + i), new int[] {-3, 0, 5}[i], floor, i == 2 ? -4 : 0);
+				shown[i] = pose(s.overworld(), CreatureSpawns.all().get(from + i), new int[] {-3, 0, 5}[i], floor + (from == 15 && i < 2 ? 2 : 0), i == 2 ? -4 : 0);
+				if (from == 15 && i == 1) { // de trois quarts : on voit ses ciseaux
+					shown[i].setYRot(-60);
+					shown[i].setYHeadRot(-60);
+					shown[i].setYBodyRot(-60);
+				}
 			}
 			return null;
 		});
@@ -461,7 +467,7 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 12 ? 22 : 10 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 12 || from == 15 ? 22 : 10 : from == 15 ? 14 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
@@ -474,6 +480,22 @@ final class StoryLab {
 						var ball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(EntityTypes.SNOWBALL, s.overworld());
 						for (int n = 0; n < 4; n++) {
 							shown[0].hurtServer(s.overworld(), s.overworld().damageSources().thrown(ball, null), 0);
+						}
+						return null;
+					});
+				}
+				if (from == 15 && which == 2) { // le Roc : sa proie s'écarte, il reste pris ; puis on lui frappe les deux ailes
+					int step = k;
+					server(s -> {
+						RaidPose pose = ((WorldCreature) shown[0]).gesture();
+						if (pose == RaidPose.THRUST_READY) {
+							shown[1].snapTo(8, floor, 5);
+						} else if (pose == RaidPose.STUNNED && step > 12) {
+							for (int side = -1; side <= 1; side += 2) {
+								Vec3 way = Vec3.directionFromRotation(0, shown[0].yBodyRot);
+								shown[2].snapTo(shown[0].position().add(way.z * side * 5, 0, -way.x * side * 5));
+								shown[0].hurtServer(s.overworld(), s.overworld().damageSources().mobAttack(shown[2]), 40);
+							}
 						}
 						return null;
 					});
