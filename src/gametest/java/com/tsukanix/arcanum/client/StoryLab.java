@@ -520,13 +520,16 @@ final class StoryLab {
 			player(s).setGameMode(GameType.SPECTATOR);
 			int i = 0;
 			for (WorldOre o : WorldOre.values()) {
-				s.overworld().setBlockAndUpdate(new BlockPos(i, 280, 90), o.ore().defaultBlockState());
-				s.overworld().setBlockAndUpdate(new BlockPos(i, 282, 90), o.block().defaultBlockState());
+				BlockPos at280 = new BlockPos(i, 280, 90);
+				Hautaccord.work(() -> s.overworld().setBlockAndUpdate(at280, o.ore().defaultBlockState()));
+				BlockPos at282 = new BlockPos(i, 282, 90);
+				Hautaccord.work(() -> s.overworld().setBlockAndUpdate(at282, o.block().defaultBlockState()));
 				i++;
 			}
 			i = 0;
 			for (WorldShelf shelf : WorldShelf.values()) {
-				s.overworld().setBlockAndUpdate(new BlockPos(i++, 284, 90), shelf.block().defaultBlockState());
+				BlockPos at284 = new BlockPos(i++, 284, 90);
+				Hautaccord.work(() -> s.overworld().setBlockAndUpdate(at284, shelf.block().defaultBlockState()));
 			}
 			return null;
 		});

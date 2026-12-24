@@ -6,7 +6,8 @@
 ## Point de reprise
 
 Les six bases existent et Braséane se joue du début à la fin : Orsane, le Cœur de forge, le foyer froid, le nid des Fauconniers, la bibliothèque.
-Suite, dans l'ordre : liste de contrôle d'architecture de Braséane ; chambre forte qui se remplit ; puis Liesse (section 4).
+La chambre forte se remplit. Les onze minerais et les douze bibliothèques existent. Liesse a ses trois monstres.
+Suite, dans l'ordre : quête, habitant et ruine de Liesse (Blade Dome, les Lames jurées) ; liste de contrôle d'architecture de Braséane ; puis Murval.
 
 - Ville : `tools/hautaccord` (dessin, `construire.py` en 10 s) puis `city/` (`CityGen` la pose, `Hautaccord` la garde et nomme ses lieux).
 - Laboratoire : `ARCANUM_LAB=ville` (captures, `ARCANUM_LAB_VUES` choisit), `garde` (tout essayer de casser), `foyer` (la quête de Braséane).
@@ -14,6 +15,8 @@ Suite, dans l'ordre : liste de contrôle d'architecture de Braséane ; chambre f
 - Une étape de quartier : `QuestStep` avec sa `Line`.
 - Un monstre : voir `creature/package-info.java`. Son modèle dans `tools/creatures/modeles.py`. Labo `monstres`.
 - Une ruine : son dessin comme `tools/hautaccord/fauconniers.js` (`construire.py fauconniers`), une ligne dans `city/Ruin`, son épreuve dans `ruin/`. Labo `ruine`.
+- Labo `coffre` (chambre forte), `minerais` (chaque minerai dans son pays), `betes:N` (trois monstres à partir du numéro N de `CreatureSpawns.all()` ; Liesse est 3).
+- Poser un bloc dans la ville, même dans un essai : `Hautaccord.work(...)`, sinon la protection l'annule sans rien dire.
 
 ## Plan
 
@@ -54,7 +57,10 @@ Suite, dans l'ordre : liste de contrôle d'architecture de Braséane ; chambre f
 
 ### 4 à 8. Ensuite
 
-- [ ] Liesse, Murval, Haute-Sève, Ondelune, Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
+- [x] les onze minerais, leurs pays et leurs cadeaux ; les douze bibliothèques
+- [x] Liesse : Cabotin, Porte-fanfare, Taureau de la Finale
+- [ ] Liesse : quête, habitant, ruine
+- [ ] Murval, Haute-Sève, Ondelune, Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
 - [ ] la secte
 - [ ] l'histoire entière et les récompenses de raid
 - [ ] finition
@@ -73,6 +79,10 @@ Suite, dans l'ordre : liste de contrôle d'architecture de Braséane ; chambre f
 | Le nid des Fauconniers est toujours en 592, -272 | Même place dans chaque partie, comme la ville, tout droit après la porte de Braséane |
 | Le coffre d'une tour sert chaque joueur une fois | À plusieurs, personne n'arrive trop tard |
 | On peut casser les murs de la ruine, pas le coffre, le livre ni le perchoir | Un donjon se fouille ; le souvenir reste pour les suivants |
+| Un masque qui rit ment, un masque qui pleure frappe (Cabotin) | On apprend à le lire, sans texte |
+| Pierre-plume : seuls les sorts que l'on vise portent plus loin | Les autres ont une longueur fixe dans leur dessin |
+| Os de géant : 2 points aux monstres tout proches, jamais aux joueurs ni aux bêtes | Agrandir chaque sort demanderait de tous les réécrire |
+| Les reliques de la chambre forte sont des images | Personne ne perd la sienne |
 
 ## À trancher par Tsukanix
 
@@ -86,7 +96,6 @@ Suite, dans l'ordre : liste de contrôle d'architecture de Braséane ; chambre f
 ## En attente de Tsukanix
 
 - Prévenir Thom sur l'issue 51 : rien n'a été envoyé.
-- Un sort de tier 3 demande 5 bibliothèques autour de la table, un tier 4 en demande 8. Il n'en existe que 2 : on ne peut pas encore les infuser en survie.
 
 ## À améliorer
 
@@ -99,6 +108,9 @@ Suite, dans l'ordre : liste de contrôle d'architecture de Braséane ; chambre f
 | Quand | Quoi | Valeur |
 | --- | --- | --- |
 | 24 décembre, 09:33 | Suite complète, état de départ | 337 tests, 5 min 2 s |
+| 24 décembre, 10:59 | Suite complète avec monstres et ruine | 363 tests, 5 min 7 s |
+| 24 décembre, 11:09 | Suite complète avec minerais et chambre forte | 364 tests, 4 min 59 s |
+| 24 décembre, 10:54 | Création d'un monde avec la ville et la ruine | 2,03 s |
 
 ## Journal
 
@@ -108,3 +120,6 @@ Suite, dans l'ordre : liste de contrôle d'architecture de Braséane ; chambre f
 - 24 décembre, 10:35 : base 4, infusion et Bassin. 13 tests, suite complète 355 sur 355.
 - 24 décembre, 10:42 : base des monstres. La crue, Scorion, Souffleur, Haut-Fourneau, 7 tests. Regardés attaquer (`monstres`).
 - 24 décembre, 10:54 : base des ruines, le nid des Fauconniers. Un test monte à pied jusqu'au coffre. Dans le vrai jeu (`ruine`) : un faucon fait 8 points à découvert, 0 sous l'abri ; le coffre sert une fois ; la quête d'Orsane se termine.
+- 24 décembre, 11:00 : la chambre forte. Vide, 4 puis 11 reliques dans le vrai jeu (`coffre`), jamais deux fois la même.
+- 24 décembre, 11:03 : dix minerais et dix bibliothèques. Chacun trouvé dans 25 tronçons neufs de son pays (`minerais`). Un test par cadeau.
+- 24 décembre, 11:13 : monstres de Liesse, 3 tests, regardés attaquer (`betes:3`). Un défaut trouvé par le test : le tambour, trop près de sa cible, ne roulait plus jamais.
