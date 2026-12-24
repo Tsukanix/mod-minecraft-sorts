@@ -1482,5 +1482,8 @@
   "block.arcanum.library_midi": "Midi Library",
   "block.arcanum.library_colossie": "Colossie Library",
   "block.arcanum.library_marge": "Marge Library",
-  "block.arcanum.library_cendreval": "Cendreval Library"
+  "block.arcanum.library_cendreval": "Cendreval Library",
+  "entity.arcanum.cabotin": "Mummer",
+  "entity.arcanum.porte_fanfare": "Bandleader",
+  "entity.arcanum.taureau_finale": "The Bull of the Final"
 }

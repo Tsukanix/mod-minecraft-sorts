@@ -18,6 +18,9 @@ final class CreatureAnimator {
 			case "crab" -> crab(m, s);
 			case "bellows" -> bellows(m, s);
 			case "furnace" -> furnace(m, s);
+			case "mask" -> mask(m, s);
+			case "drum" -> drum(m, s);
+			case "bull" -> bull(m, s);
 			default -> {
 				return false;
 			}
@@ -42,6 +45,84 @@ final class CreatureAnimator {
 			p.yRot += y;
 			p.zRot += z;
 		}
+	}
+
+	/** Une courbe qui monte pendant l'étourdissement, et redescend à la fin. */
+	private static float down(RaidRenderState s) {
+		return s.gesture == RaidPose.STUNNED ? RaidAnimator.ease(s.gestureTime / 8) * (1 - RaidAnimator.ease((s.gestureTime - s.gestureLength + 10) / 10)) : 0;
+	}
+
+	/** Cabotin : tout dans la révérence. Il s'accroupit, saute, et salue. */
+	private static void mask(RaidModel m, RaidRenderState s) {
+		float walk = s.walkAnimationPos * 1.3F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 1.8F);
+		float crouch = ready(s, RaidPose.SLAM_READY);
+		boolean air = s.gesture == RaidPose.SLAM && s.gestureTime < 9 || s.gesture == RaidPose.SHIFT;
+		float fly = air ? RaidAnimator.ease(s.gestureTime / 3) : 0;
+		float idle = Mth.sin(s.ageInTicks * 0.12F);
+		ModelPart body = m.bone("body");
+		body.y += 4 * crouch - 2 * fly - Math.abs(Mth.sin(walk)) * 2.2F * amount;
+		body.zRot += Mth.sin(walk) * 0.14F * amount + idle * 0.04F;
+		body.xRot += 0.35F * crouch - 0.25F * fly;
+		turn(m, "head", s.xRot * Mth.DEG_TO_RAD - 0.3F * crouch, s.yRot * Mth.DEG_TO_RAD, idle * 0.1F + 0.35F * crouch * Mth.sin(s.ageInTicks * 0.8F));
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			turn(m, "leg_" + n, side * Mth.sin(walk) * 0.9F * amount - 0.9F * crouch + 0.7F * fly, 0, 0);
+			turn(m, "shin_" + n, 1.5F * crouch + Math.max(0, side * Mth.cos(walk)) * 0.8F * amount + 0.3F * fly, 0, 0);
+			turn(m, "arm_" + n, -side * Mth.sin(walk) * 0.7F * amount + 0.9F * crouch - 1.9F * fly, 0, side * (-0.5F - 0.5F * crouch - 0.5F * fly + idle * 0.1F));
+		}
+	}
+
+	/** Porte-fanfare : il marche au pas, les genoux hauts ; pendant le roulement, les baguettes ne s'arrêtent plus. */
+	private static void drum(RaidModel m, RaidRenderState s) {
+		float walk = s.walkAnimationPos;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2);
+		float swing = ready(s, RaidPose.SLASH_READY);
+		float swung = hit(s, RaidPose.SLASH);
+		boolean roll = s.gesture == RaidPose.CALL;
+		float shout = hit(s, RaidPose.SHIFT);
+		float down = down(s);
+		ModelPart body = m.bone("body");
+		body.y += -Math.abs(Mth.sin(walk)) * 1.6F * amount + 4 * down;
+		body.xRot += 0.3F * down - 0.18F * shout + (roll ? Mth.sin(s.ageInTicks * 1.1F) * 0.05F : 0);
+		body.yRot += 0.5F * swing - 0.7F * swung;
+		turn(m, "head", s.xRot * Mth.DEG_TO_RAD + 0.5F * down - 0.3F * shout, s.yRot * Mth.DEG_TO_RAD, 0);
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			float step = side * Mth.sin(walk);
+			turn(m, "leg_" + n, -Math.max(0, step) * 1.2F * amount + Math.max(0, -step) * 0.3F * amount - 0.8F * down, 0, 0);
+			turn(m, "shin_" + n, Math.max(0, step) * 1.2F * amount + 1.3F * down, 0, 0);
+			float beat = roll ? Mth.sin(s.ageInTicks * 1.05F + (side > 0 ? TAU / 2 : 0)) * 0.55F : Mth.sin(walk * 2 + (side > 0 ? TAU / 2 : 0)) * 0.2F * amount;
+			turn(m, "arm_" + n, -0.9F + beat - 1.4F * shout + (side < 0 ? -1.3F * swing + 0.4F * swung : 0) + 0.7F * down, side * 0.35F, 0);
+		}
+	}
+
+	/** Taureau de la Finale : il gratte le sol, baisse la tête, et part ; les bannières suivent avec retard. */
+	private static void bull(RaidModel m, RaidRenderState s) {
+		boolean run = s.gesture == RaidPose.THRUST;
+		float walk = run ? s.gestureTime * 0.9F : s.walkAnimationPos * 0.7F;
+		float amount = run ? 1.2F : Math.min(1, s.walkAnimationSpeed * 1.8F);
+		float aim = ready(s, RaidPose.THRUST_READY) + (run ? 1 : 0);
+		float rear = ready(s, RaidPose.SLAM_READY);
+		float slam = hit(s, RaidPose.SLAM);
+		float down = down(s);
+		ModelPart body = m.bone("body");
+		body.xRot += -0.55F * rear + 0.14F * slam + 0.08F * aim + (run ? Mth.sin(walk) * 0.1F : 0);
+		body.y += -5 * rear + (run ? Math.abs(Mth.sin(walk)) * -2 : 0) + 2 * down;
+		turn(m, "neck", 0.75F * aim - 0.3F * rear + 0.35F * slam + 0.6F * down + (down > 0 ? Mth.sin(s.ageInTicks * 0.9F) * 0.08F : 0), 0, 0);
+		turn(m, "head", 0.35F * aim + s.xRot * Mth.DEG_TO_RAD * 0.5F, s.yRot * Mth.DEG_TO_RAD * 0.6F * (1 - Math.min(1, aim)), down * Mth.sin(s.ageInTicks * 0.7F) * 0.14F);
+		float scrape = s.gesture == RaidPose.THRUST_READY ? Math.max(0, Mth.sin(s.gestureTime * 0.7F)) : 0;
+		turn(m, "leg_fr", Mth.sin(walk) * 0.75F * amount - 0.9F * rear + 0.8F * scrape, 0, 0);
+		turn(m, "leg_fl", (run ? Mth.sin(walk + 0.5F) : -Mth.sin(walk)) * 0.75F * amount - 1.1F * rear, 0, 0);
+		turn(m, "leg_br", (run ? -Mth.sin(walk) : -Mth.sin(walk)) * 0.75F * amount + 0.45F * rear, 0, 0);
+		turn(m, "leg_bl", (run ? -Mth.sin(walk + 0.5F) : Mth.sin(walk)) * 0.75F * amount + 0.45F * rear, 0, 0);
+		float wind = Mth.sin(s.ageInTicks * (run ? 0.9F : 0.15F));
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			turn(m, "flag_" + n, 0.12F * wind + (run ? 0.9F : 0.25F * amount), 0, side * (0.08F * wind - (run ? 0.3F : 0)));
+			turn(m, "cloth_" + n, 0, 0, side * (-0.06F - 0.05F * wind - (run ? 0.35F : 0)));
+		}
+		turn(m, "tail", 0.2F * wind + (run ? 0.9F : 0), 0, 0.3F * Mth.sin(s.ageInTicks * 0.11F));
 	}
 
 	/** Scorion : les pattes par trois, comme un vrai crabe ; les pinces s'ouvrent grand, puis claquent. */

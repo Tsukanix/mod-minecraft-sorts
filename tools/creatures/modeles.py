@@ -180,6 +180,187 @@ def haut_fourneau():
     m.save()
 
 
+# ------------------------------------------------------------------ Liesse : le rouge et l'or d'une fête qui n'a pas fini
+FEAST_RED = Material("#a8231f", "cloth", 0.14, 0.15)
+FEAST_GOLD = Material("#d9a02c", "metal", 0.12, 0.35)
+IVORY = Material("#e9dcc0", "stone", 0.06, 0.3)
+PLUM = Material("#4a2340", "cloth", 0.14, 0.12)
+SKIN_DRUM = Material("#e6d3a8", "leather", 0.08, 0.15)
+HIDE = Material("#5a2a1c", "leather", 0.2, 0.12)
+DARK_HIDE = Material("#33180f", "leather", 0.18, 0.12)
+HOOF = Material("#1f1a18", "stone", 0.14, 0.3)
+
+
+def masque(weeps):
+    """Le visage peint : deux yeux en amande et une bouche, vers le haut ou vers le bas."""
+    def paint(face, x, y, w, h):
+        if face != "front":
+            return None
+        u, v = (x + 0.5) / w * 2 - 1, (y + 0.5) / h
+        side = abs(u)
+        lid = 0.36 + (side - 0.45) * (0.18 if weeps else -0.18)
+        if abs(side - 0.45) < 0.24 and abs(v - lid) < 0.055 * (1 - ((side - 0.45) / 0.24) ** 2) + 0.012:
+            return rgb("#ffd76a"), True
+        if abs(side - 0.45) < 0.32 and abs(v - lid) < 0.12 * (1 - ((side - 0.45) / 0.34) ** 2) + 0.01:
+            return rgb("#1a1014")
+        curve = 0.72 + (0.16 * side * side if weeps else 0.1 - 0.2 * side * side)
+        if side < 0.6 and abs(v - curve) < 0.075 * (1 - (side / 0.62) ** 2) + 0.01:
+            return rgb("#1a1014")
+        if weeps and abs(side - 0.45) < 0.05 and 0.44 < v < 0.68:
+            return rgb("#4f86c8")                                      # une larme peinte
+        if not weeps and (side - 0.66) ** 2 + ((v - 0.6) * 1.1) ** 2 < 0.018:
+            return rgb("#c8433a")                                      # les joues
+        if min(x, y, w - 1 - x, h - 1 - y) < 1:
+            return rgb("#d9a02c")
+        return None
+    return paint
+
+
+def stripes(a, b, n=4):
+    return lambda face, x, y, w, h: rgb(a if x // n % 2 == 0 else b) if face in ("front", "back", "left", "right") else None
+
+
+def cabotin():
+    """Un masque de théâtre plus grand que son acteur. Forme 0 : il rit, et il ment ; forme 1 : il pleure, et il frappe."""
+    m = Model("cabotin", "mask", 128, 51)
+    m.bone("root")
+    m.bone("body", "root", (0, 14, 0))
+    m.box("body", (-3, -5, -2), (6, 7, 4), PLUM, 0, stripes("#a8231f", "#4a2340", 2))
+    m.box("body", (-3.5, 1, -2.5), (7, 2, 5), FEAST_GOLD)
+    m.bone("head", "body", (0, -5, 0))
+    for i, (w, y) in enumerate(((12, -1), (9, -2))):
+        m.box("head", (-w / 2, y, -w / 2 + 1), (w, 1, w - 2), IVORY if i else FEAST_RED)   # la collerette
+    for form, name, weeps in ((0, "laughs", False), (1, "weeps", True)):
+        b = m.bone(f"form_{form}_{name}", "head", (0, -2, -1))
+        m.box(b, (-6, -14, -3), (12, 13, 2), IVORY, 0, masque(weeps))
+        m.box(b, (-5, -1, -3), (10, 1, 2), IVORY)
+        m.box(b, (-5, -13, -1), (10, 11, 3), PLUM)
+        m.box(b, (-1, -9, -4), (2, 4, 1), IVORY)
+    for s in (-1, 0, 1):
+        n = f"horn_{s + 1}"
+        m.bone(n, "head", (s * 4.5, -15, 0), (0, 0, s * 38))
+        m.box(n, (-1.5, -6 - (s == 0) * 2, -1.5), (3, 7 + (s == 0) * 2, 3), FEAST_RED if s else FEAST_GOLD)
+        m.box(n, (-1, -8 - (s == 0) * 2, -1), (2, 2, 2), FEAST_GOLD if s else FEAST_RED)
+    for side, s in (("r", -1), ("l", 1)):
+        m.bone("arm_" + side, "body", (s * 3.5, -4, 0))
+        m.box("arm_" + side, (-1, 0, -1), (2, 8, 2), FEAST_RED if s < 0 else PLUM)
+        m.box("arm_" + side, (-1.5, 7, -1.5), (3, 3, 3), IVORY)
+        m.bone("leg_" + side, "root", (s * 2, 16, 0))
+        m.box("leg_" + side, (-1, 0, -1), (2, 5, 2), PLUM if s < 0 else FEAST_RED)
+        m.bone("shin_" + side, "leg_" + side, (0, 4, 0))
+        m.box("shin_" + side, (-1, 0, -1), (2, 4, 2), PLUM if s < 0 else FEAST_RED)
+        m.box("shin_" + side, (-1.5, 2, -4), (3, 2, 5), FEAST_GOLD)
+    m.save()
+
+
+def porte_fanfare():
+    """Un costume de tambour-major sans personne dedans : la caisse, le plumet et les baguettes ont continué."""
+    m = Model("porte_fanfare", "drum", 128, 52)
+
+    def void(face, x, y, w, h):
+        if face == "front" and h * 0.35 < y < h * 0.8:
+            if h * 0.48 < y < h * 0.62 and w * 0.12 < min(x, w - 1 - x) < w * 0.36:
+                return rgb("#ffd76a"), True
+            return rgb("#120c10")
+        return None
+
+    def ropes(face, x, y, w, h):
+        if face in ("top", "bottom"):
+            return None
+        if y < 3 or y > h - 4:
+            return rgb("#d9a02c")
+        t = (x + y * 0.7) % 9, (x - y * 0.7) % 9
+        return rgb("#e9dcc0") if min(t) < 1.1 else None
+    m.bone("root")
+    m.bone("body", "root", (0, 12, 0))
+    m.box("body", (-4.5, -11, -2.5), (9, 11, 5), FEAST_RED)
+    m.box("body", (-3, -10, -3), (6, 8, 1), FEAST_GOLD, -0.1, stripes("#d9a02c", "#a8231f", 2))
+    m.box("body", (-5, -2, -3), (10, 2, 6), PLUM)
+    for s in (-1, 1):
+        m.box("body", (s * 6 - 2, -12, -3), (4, 2, 6), FEAST_GOLD)      # les épaulettes
+    m.box("body", (-7, -7, -12), (14, 9, 9), FEAST_RED, 0, ropes)       # la caisse
+    m.box("body", (-7.5, -8, -12.5), (15, 1, 10), FEAST_GOLD)
+    m.box("body", (-6.5, -8.5, -11.5), (13, 1, 8), SKIN_DRUM, 0.1)
+    m.bone("head", "body", (0, -11, 0))
+    m.box("head", (-3.5, -7, -3.5), (7, 7, 7), PLUM, 0, void)
+    m.box("head", (-4, -14, -4), (8, 8, 8), FEAST_RED)
+    m.box("head", (-4.5, -8, -5.5), (9, 1, 9), HOOF)
+    m.box("head", (-2, -13, -4.6), (4, 4, 1), FEAST_GOLD)
+    m.box("head", (-1, -22, -3), (2, 9, 2), IVORY)
+    m.box("head", (-1.5, -21, -3.5), (3, 6, 3), IVORY)
+    for side, s in (("r", -1), ("l", 1)):
+        m.bone("arm_" + side, "body", (s * 6, -10, 0))
+        m.box("arm_" + side, (-1.5, -1, -1.5), (3, 9, 3), FEAST_RED)
+        m.box("arm_" + side, (-2, 7, -2), (4, 3, 4), IVORY)
+        m.box("arm_" + side, (-0.5, 8, -9), (1, 1, 9), WOOD)
+        m.box("arm_" + side, (-1, 7.5, -11), (2, 2, 2), IVORY)
+        m.bone("leg_" + side, "root", (s * 2.5, 12, 0))
+        m.box("leg_" + side, (-2, 0, -2), (4, 6, 4), PLUM, 0, stripes("#4a2340", "#d9a02c", 3))
+        m.bone("shin_" + side, "leg_" + side, (0, 6, 0))
+        m.box("shin_" + side, (-2, 0, -2), (4, 6, 4), HOOF)
+        m.box("shin_" + side, (-2, 4, -3.5), (4, 2, 2), HOOF)
+    m.save()
+
+
+def taureau_finale():
+    """Le taureau de la plus grande finale : on l'a couvert de bannières et on n'est jamais venu les lui enlever."""
+    m = Model("taureau_finale", "bull", 256, 53)
+
+    def eyes(face, x, y, w, h):
+        if face in ("left", "right") and h * 0.24 < y < h * 0.4 and abs(x - (w * 0.7 if face == "left" else w * 0.3)) < w * 0.12:
+            return rgb("#ffb03a"), True
+        if face == "front" and h * 0.2 < y < h * 0.34 and w * 0.06 < min(x, w - 1 - x) < w * 0.24:
+            return rgb("#ffd76a"), True
+        return None
+
+    def banner(face, x, y, w, h):
+        """Rouge, un galon d'or, et un soleil au milieu."""
+        if min(x, w - 1 - x) < 2 or y > h - 4 or y < 2:
+            return rgb("#d9a02c")
+        d = math.hypot(x - w / 2 + 0.5, y - h * 0.45)
+        if d < min(w, h) * 0.2 or d < min(w, h) * 0.36 and int(math.degrees(math.atan2(y - h * 0.45, x - w / 2 + 0.5)) + 360) // 22 % 2 == 0:
+            return rgb("#f0c24a")
+        return None
+    m.bone("root")
+    m.bone("body", "root", (0, 0, 4))
+    m.box("body", (-10, -12, -18), (20, 19, 18), HIDE)                    # le garrot
+    m.box("body", (-8, -9, 0), (16, 15, 17), HIDE)
+    m.box("body", (-8, -16, -16), (16, 5, 14), DARK_HIDE)                 # la bosse
+    m.box("body", (-11, -13, -11), (22, 3, 6), FEAST_GOLD)                # la sangle
+    m.box("body", (-9, -10, 3), (18, 2, 12), FEAST_RED, 0.2, banner)
+    for side, s in (("r", -1), ("l", 1)):
+        m.bone("cloth_" + side, "body", (s * 10.5, -12, -8))
+        m.box("cloth_" + side, (-0.5, 0, -8), (1, 20, 22), FEAST_RED, 0, banner)
+        m.bone("flag_" + side, "body", (s * 7, -15, -4), (-14, 0, s * 12))
+        m.box("flag_" + side, (-0.5, -26, -0.5), (1, 28, 1), WOOD)
+        m.box("flag_" + side, (-1, -28, -1), (2, 2, 2), FEAST_GOLD)
+        m.box("flag_" + side, (-0.5, -26, 0.5), (1, 18, 12), FEAST_RED if s < 0 else IVORY, 0, banner)
+    m.bone("neck", "body", (0, -4, -17))
+    m.box("neck", (-7, -7, -7), (14, 14, 9), DARK_HIDE)
+    m.bone("head", "neck", (0, -1, -6))
+    m.box("head", (-6, -5, -10), (12, 11, 10), HIDE, 0, eyes)
+    m.box("head", (-4.5, 0, -15), (9, 7, 6), DARK_HIDE)
+    m.box("head", (-2, 5, -16), (4, 3, 1), FEAST_GOLD)                    # l'anneau
+    m.box("head", (-6.5, -6, -9), (13, 3, 6), FEAST_GOLD)
+    for s in (-1, 1):
+        n = "horn_" + ("r" if s < 0 else "l")
+        m.bone(n, "head", (s * 6, -4, -5))
+        m.box(n, (-7 if s < 0 else 0, -2, -2), (7, 4, 4), IVORY)
+        m.box(n, (-10 if s < 0 else 6, -6, -3), (4, 6, 4), IVORY, -0.2)
+        m.box(n, (-9.5 if s < 0 else 6.5, -9, -9), (3, 4, 9), IVORY, -0.3)
+        m.box(n, (-9 if s < 0 else 7, -8.5, -13), (2, 3, 4), FEAST_GOLD, -0.1)
+    for n, x, z in (("fr", -6, -10), ("fl", 6, -10), ("br", -5, 17), ("bl", 5, 17)):
+        m.bone("leg_" + n, "root", (x, 6, z))
+        m.box("leg_" + n, (-3.5, -3, -4), (7, 11, 8), HIDE)
+        m.box("leg_" + n, (-2.5, 8, -2.5), (5, 7, 5), DARK_HIDE)
+        m.box("leg_" + n, (-3, 14, -3.5), (6, 4, 6), HOOF)
+        m.box("leg_" + n, (-3, 12, -3), (6, 1, 6), FEAST_GOLD, 0.1)
+    m.bone("tail", "body", (0, -7, 17), (14, 0, 0))
+    m.box("tail", (-1, 0, -1), (2, 14, 2), DARK_HIDE)
+    m.box("tail", (-1.5, 13, -1.5), (3, 6, 3), FEAST_RED)
+    m.save()
+
+
 def crue():
     """Les fissures de la crue : une peau transparente qui va sur n'importe quel monstre du jeu, en violet et en rouge."""
     from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -210,7 +391,7 @@ def crue():
     print("crue")
 
 
-ALL = [crue, scorion, souffleur, haut_fourneau]
+ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

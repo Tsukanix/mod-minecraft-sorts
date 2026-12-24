@@ -11,6 +11,8 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
@@ -189,5 +191,58 @@ public class CreatureGameTests {
 		CreatureSpawns.beside(z, helper.getLevel()); // au-dessus de la couche 0 : personne ne vient
 		helper.assertTrue(at.getY() < 0 || helper.getLevel().getEntitiesOfClass(WorldCreature.class, z.getBoundingBox().inflate(6)).isEmpty(), "Trop haut pour Braséane");
 		helper.succeed();
+	}
+
+	/** Le masque qui rit ment, le masque qui pleure frappe. */
+	@GameTest(maxTicks = 400)
+	public void cabotinMaskTells(GameTestHelper helper) {
+		floor(helper);
+		LivingEntity p = prey(helper, 5, 5);
+		Cabotin c = helper.spawn(CreatureSpawns.CABOTIN, 2, 1, 2);
+		c.setTarget(p);
+		helper.onEachTick(() -> helper.assertTrue(p.getHealth() == p.getMaxHealth() || c.form() == Cabotin.WEEPS || c.rest > 0, "Touché par une feinte"));
+		helper.succeedWhen(() -> helper.assertTrue(p.getHealth() < p.getMaxHealth(), "Il finit par frapper"));
+	}
+
+	/** Le tambour rend ses voisins plus rapides ; un sort pendant le roulement le fait taire. */
+	@GameTest(maxTicks = 600)
+	public void drumRolls(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		LivingEntity p = prey(helper, 6, 6);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		PorteFanfare d = helper.spawn(CreatureSpawns.PORTE_FANFARE, 2, 1, 2);
+		Zombie z = helper.spawn(EntityTypes.ZOMBIE, 1, 1, 5);
+		z.setNoAi(true);
+		d.setTarget(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(d.gesture() == RaidPose.CALL, "Le roulement devrait commencer"))
+			.thenExecute(() -> {
+				hit(cast("ember", caster), d, 1);
+				helper.assertTrue(d.stunned() && !z.hasEffect(MobEffects.SPEED), "Un sort devrait le faire taire");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(z.hasEffect(MobEffects.SPEED), "Le roulement suivant devrait porter"))
+			.thenSucceed();
+	}
+
+	/** Attiré dans un mur, le Taureau y reste planté, et chaque coup compte plus. */
+	@GameTest(maxTicks = 300)
+	public void bullHitsTheWall(GameTestHelper helper) {
+		floor(helper);
+		for (BlockPos b : BlockPos.betweenClosed(7, 1, 0, 7, 5, 7)) {
+			helper.setBlock(b, Blocks.STONE);
+		}
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		TaureauFinale bull = helper.spawn(CreatureSpawns.TAUREAU_FINALE, 1, 1, 4);
+		LivingEntity p = prey(helper, 6, 4);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		bull.setTarget(p);
+		var source = bull.damageSources().mobAttack(bull);
+		helper.assertTrue(bull.taken(source, 10, cast("ember", caster)) == 7, "Le cuir amortit");
+		helper.succeedWhen(() -> helper.assertTrue(bull.stunned() && bull.taken(source, 10, cast("ember", caster)) == 16, "Il devrait rester planté"));
 	}
 }

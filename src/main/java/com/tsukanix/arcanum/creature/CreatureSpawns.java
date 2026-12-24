@@ -1,11 +1,14 @@
 package com.tsukanix.arcanum.creature;
 
+import java.util.function.BiPredicate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.tsukanix.arcanum.ore.WorldLands;
 import com.tsukanix.arcanum.Arcanum;
 
+import net.minecraft.sounds.SoundEvent;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 public final class CreatureSpawns {
 	/** Part des monstres apparus près de la lave qui amènent un Scorion ou un Souffleur : un peu moins qu'un zombie ou un creeper. */
 	private static final float COMMON = 0.16F;
-	/** Un Haut-Fourneau dans une région, un jour sur cinq environ. */
+	/** Un petit boss de chaque monde dans une région, un jour sur cinq environ. */
 	private static final int DAYS = 5;
 	private static final int REGION = 512;
 	private static final int LAVA = 8;
@@ -40,9 +43,25 @@ public final class CreatureSpawns {
 	public static final EntityType<Souffleur> SOUFFLEUR = type("souffleur", EntityType.Builder.<Souffleur>of(Souffleur::new, MobCategory.MONSTER).sized(0.9F, 1.4F));
 	public static final EntityType<HautFourneau> HAUT_FOURNEAU = type("haut_fourneau", EntityType.Builder.<HautFourneau>of(HautFourneau::new, MobCategory.MONSTER).sized(1.9F, 4.2F));
 
+	public static final EntityType<Cabotin> CABOTIN = type("cabotin", EntityType.Builder.<Cabotin>of(Cabotin::new, MobCategory.MONSTER).sized(0.8F, 1.7F));
+	public static final EntityType<PorteFanfare> PORTE_FANFARE = type("porte_fanfare", EntityType.Builder.<PorteFanfare>of(PorteFanfare::new, MobCategory.MONSTER).sized(1, 1.9F));
+	public static final EntityType<TaureauFinale> TAUREAU_FINALE = type("taureau_finale", EntityType.Builder.<TaureauFinale>of(TaureauFinale::new, MobCategory.MONSTER).sized(2.4F, 2.7F));
+
+	/** Le pays d'un monde : où ses monstres viennent, les deux communs, le grand, et ce qu'on entend quand le grand arrive. */
+	private record Land(BiPredicate<ServerLevel, BlockPos> where, EntityType<? extends WorldCreature> first, EntityType<? extends WorldCreature> second,
+			EntityType<? extends MiniBoss> great, SoundEvent call, float pitch) {
+	}
+
+	private static final List<Land> LANDS = List.of(
+		new Land((l, p) -> p.getY() < 0 && lavaNear(l, p), SCORION, SOUFFLEUR, HAUT_FOURNEAU, SoundEvents.ANVIL_LAND, 0.4F),
+		new Land((l, p) -> p.getY() > 50 && l.canSeeSky(p) && WorldLands.feast(l.getBiome(p)), CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, SoundEvents.RAVAGER_ROAR, 0.6F));
+
 	/** Régions qui ont déjà eu leur petit boss aujourd'hui. */
-	private static final Set<Long> SEEN = new HashSet<>();
+	private static final Set<Region> SEEN = new HashSet<>();
 	private static long day = -1;
+
+	private record Region(Land land, long at) {
+	}
 
 	private CreatureSpawns() {
 	}
@@ -57,27 +76,34 @@ public final class CreatureSpawns {
 		FabricDefaultAttributeRegistry.register(SCORION, Scorion.attributes());
 		FabricDefaultAttributeRegistry.register(SOUFFLEUR, Souffleur.attributes());
 		FabricDefaultAttributeRegistry.register(HAUT_FOURNEAU, HautFourneau.attributes());
+		FabricDefaultAttributeRegistry.register(CABOTIN, Cabotin.attributes());
+		FabricDefaultAttributeRegistry.register(PORTE_FANFARE, PorteFanfare.attributes());
+		FabricDefaultAttributeRegistry.register(TAUREAU_FINALE, TaureauFinale.attributes());
 		Flood.init();
 	}
 
 	/** Tous les monstres des mondes. */
 	public static List<EntityType<? extends WorldCreature>> all() {
-		return List.of(SCORION, SOUFFLEUR, HAUT_FOURNEAU);
+		return List.of(SCORION, SOUFFLEUR, HAUT_FOURNEAU, CABOTIN, PORTE_FANFARE, TAUREAU_FINALE);
 	}
 
 	/** Un monstre du jeu vient d'apparaître ici : un monstre d'un monde vient-il avec lui ? */
 	static void beside(Mob mob, ServerLevel level) {
+		BlockPos p = mob.blockPosition();
 		boolean common = mob.getRandom().nextFloat() < COMMON;
-		boolean great = mob.getY() < 0 && hasDay(level, mob.blockPosition());
-		if (mob.getY() >= 0 || !common && !great || !lavaNear(level, mob.blockPosition())) {
+		for (Land land : LANDS) {
+			boolean great = hasDay(level, p, land);
+			if (!common && !great || !land.where.test(level, p)) {
+				continue; // le plus souvent, rien à chercher dans le terrain
+			}
+			if (great && place(land.great, mob, level)) {
+				SEEN.add(new Region(land, region(p)));
+				level.playSound(null, p, SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 6, 0.5F);
+				level.playSound(null, p, land.call, SoundSource.HOSTILE, 6, land.pitch);
+			} else if (common) {
+				place(mob.getRandom().nextBoolean() ? land.first : land.second, mob, level);
+			}
 			return;
-		}
-		if (great && place(HAUT_FOURNEAU, mob, level)) {
-			SEEN.add(region(mob.blockPosition()));
-			level.playSound(null, mob.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 6, 0.5F);
-			level.playSound(null, mob.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 6, 0.4F);
-		} else if (common) {
-			place(mob.getRandom().nextBoolean() ? SCORION : SOUFFLEUR, mob, level);
 		}
 	}
 
@@ -86,15 +112,15 @@ public final class CreatureSpawns {
 	}
 
 	/** Est-ce le jour du petit boss dans cette région, et n'est-il pas encore venu ? Le même jour pour tous, à graine égale. */
-	private static boolean hasDay(ServerLevel level, BlockPos p) {
+	private static boolean hasDay(ServerLevel level, BlockPos p, Land land) {
 		long today = level.getGameTime() / 24000;
 		if (today != day) {
 			day = today;
 			SEEN.clear();
 		}
 		long region = region(p);
-		return Math.floorMod((level.getSeed() ^ region * 0x9E3779B97F4A7C15L ^ today * 0xC2B2AE3D27D4EB4FL) >>> 20, DAYS) == 0 && !SEEN.contains(region)
-			&& level.getEntities(HAUT_FOURNEAU, e -> region(e.blockPosition()) == region).isEmpty();
+		return Math.floorMod((level.getSeed() + LANDS.indexOf(land) * 7919L ^ region * 0x9E3779B97F4A7C15L ^ today * 0xC2B2AE3D27D4EB4FL) >>> 20, DAYS) == 0 && !SEEN.contains(new Region(land, region))
+			&& level.getEntities(land.great, e -> region(e.blockPosition()) == region).isEmpty();
 	}
 
 	/** Y a-t-il de la lave tout près ? Une colonne sur deux suffit : la lave s'étale. */

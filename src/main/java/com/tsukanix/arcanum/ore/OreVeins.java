@@ -51,7 +51,7 @@ public final class OreVeins {
 
 	private static final int BED_TRIES = 12;
 	private static final List<Bed> BEDS = List.of(
-		new Bed(WorldOre.FEAST_AMBER, b -> b.is(Biomes.PLAINS) || b.is(Biomes.SUNFLOWER_PLAINS) || b.is(BiomeTags.IS_SAVANNA), 20, 62, 4, 0.9F, false),
+		new Bed(WorldOre.FEAST_AMBER, WorldLands::feast, 20, 62, 4, 0.9F, false),
 		new Bed(WorldOre.WATCHSTONE, b -> b.is(BiomeTags.IS_MOUNTAIN), 85, 190, 4, 0.9F, false),
 		new Bed(WorldOre.SAPSTONE, b -> b.is(BiomeTags.IS_FOREST) && !b.is(Biomes.DARK_FOREST) || b.is(BiomeTags.IS_JUNGLE), 25, 62, 4, 0.7F, false),
 		new Bed(WorldOre.TIDE_PEARL, b -> b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER), 0, 0, 2, 0.35F, false),

@@ -20,6 +20,7 @@ import com.tsukanix.arcanum.spell.Spells;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.Mark;
 import com.tsukanix.arcanum.creature.CreatureSpawns;
+import com.tsukanix.arcanum.creature.WorldCreature;
 import com.tsukanix.arcanum.creature.Flood;
 import com.tsukanix.arcanum.infusion.Infusion;
 import com.tsukanix.arcanum.infusion.InfusionMenu;
@@ -410,6 +411,58 @@ final class StoryLab {
 		}
 	}
 
+	/** Les trois monstres d'un monde, dans une salle claire : côte à côte, puis chacun attaque un mouton. Le premier de la liste : son numéro. */
+	static void beasts(String first) throws Exception {
+		int from = Integer.parseInt(first);
+		int floor = -44;
+		server(s -> {
+			for (BlockPos p : BlockPos.betweenClosed(-18, floor - 1, -18, 18, floor + 13, 18)) {
+				boolean wall = p.getY() < floor || Math.abs(p.getX()) == 18 || Math.abs(p.getZ()) == 18;
+				boolean lamp = p.getY() == floor + 13 && p.getX() % 4 == 0 && p.getZ() % 4 == 0;
+				boolean glow = !wall && p.getY() == floor + 4 && p.getX() % 5 == 0 && p.getZ() % 5 == 0;
+				s.overworld().setBlock(p, (glow ? Blocks.LIGHT : p.getY() < floor ? Blocks.SMOOTH_SANDSTONE : lamp ? Blocks.SEA_LANTERN : wall || p.getY() == floor + 13 ? Blocks.QUARTZ_BLOCK : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
+			s.getGameRules().set(GameRules.SPAWN_MOBS, false, s);
+			player(s).setGameMode(GameType.CREATIVE);
+			return null;
+		});
+		BlastLab.look(0.5, 5, floor + 0.5, 0.5, -6, floor + 1.4);
+		BlastLab.settle();
+		Mob[] shown = new Mob[4];
+		server(s -> {
+			for (int i = 0; i < 3; i++) {
+				shown[i] = pose(s.overworld(), CreatureSpawns.all().get(from + i), new int[] {-3, 0, 5}[i], floor, i == 2 ? -4 : 0);
+			}
+			return null;
+		});
+		Thread.sleep(1500);
+		shot("betes_0_ensemble");
+		for (int i = 0; i < 3; i++) {
+			int which = i;
+			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? 12 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + 1.4);
+			server(s -> {
+				for (Mob m : shown) {
+					if (m != null) {
+						m.discard();
+					}
+				}
+				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, which == 2 ? 10 : 3, floor, -3);
+				prey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+				prey.setHealth(900);
+				shown[1] = prey;
+				shown[2] = pose(s.overworld(), EntityTypes.HUSK, -5, floor, -5);
+				shown[0] = CreatureSpawns.all().get(from + which).spawn(s.overworld(), new BlockPos(which == 2 ? -7 : -3, floor, -3), EntitySpawnReason.COMMAND);
+				shown[0].setTarget(prey);
+				return null;
+			});
+			for (int k = 0; k < (which == 2 ? 10 : 6); k++) {
+				Thread.sleep(450);
+				shot("betes_" + (1 + which) + "_" + k);
+			}
+			Arcanum.LOGGER.info("[labo] {} : proie à {}", server(s -> ((WorldCreature) shown[0]).model()), server(s -> shown[1].getHealth()));
+		}
+	}
+
 	/** Chaque minerai dans son pays : combien de blocs dans 25 tronçons neufs, puis tous les blocs côte à côte. */
 	static void ores() throws Exception {
 		Map<WorldOre, ResourceKey<Biome>> lands = new LinkedHashMap<>();
@@ -459,20 +512,25 @@ final class StoryLab {
 		}
 		server(s -> {
 			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.look(6, 100, 281, 6, 90.5, 282.5);
+		BlastLab.settle();
+		server(s -> {
+			player(s).setGameMode(GameType.SPECTATOR);
 			int i = 0;
 			for (WorldOre o : WorldOre.values()) {
-				s.overworld().setBlockAndUpdate(new BlockPos(i, 200, 0), o.ore().defaultBlockState());
-				s.overworld().setBlockAndUpdate(new BlockPos(i, 202, 0), o.block().defaultBlockState());
+				s.overworld().setBlockAndUpdate(new BlockPos(i, 280, 90), o.ore().defaultBlockState());
+				s.overworld().setBlockAndUpdate(new BlockPos(i, 282, 90), o.block().defaultBlockState());
 				i++;
 			}
 			i = 0;
 			for (WorldShelf shelf : WorldShelf.values()) {
-				s.overworld().setBlockAndUpdate(new BlockPos(i++, 204, 0), shelf.block().defaultBlockState());
+				s.overworld().setBlockAndUpdate(new BlockPos(i++, 284, 90), shelf.block().defaultBlockState());
 			}
 			return null;
 		});
-		BlastLab.look(5.5, 9, 202, 5.5, 0, 202.5);
-		BlastLab.settle();
+		Thread.sleep(1500);
 		shot("minerais");
 	}
 

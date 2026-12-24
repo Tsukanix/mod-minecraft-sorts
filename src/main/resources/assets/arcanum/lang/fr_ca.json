@@ -1482,5 +1482,8 @@
   "block.arcanum.library_midi": "Bibliothèque de Midi",
   "block.arcanum.library_colossie": "Bibliothèque de Colossie",
   "block.arcanum.library_marge": "Bibliothèque de la Marge",
-  "block.arcanum.library_cendreval": "Bibliothèque de Cendreval"
+  "block.arcanum.library_cendreval": "Bibliothèque de Cendreval",
+  "entity.arcanum.cabotin": "Cabotin",
+  "entity.arcanum.porte_fanfare": "Porte-fanfare",
+  "entity.arcanum.taureau_finale": "Le Taureau de la Finale"
 }
