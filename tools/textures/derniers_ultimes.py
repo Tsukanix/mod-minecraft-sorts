@@ -253,30 +253,6 @@ def court():
     fx_texture('court_sky', image(b * (1 - k[..., None]) + rgb(0xB9A8FF) * k[..., None], np.clip((1 - r) * 40, 0, 1)))
     flat('court_sky', ('up', 'down'))
 
-    S = 512
-    x, y = grid(S)
-    dx, dy = x - .5, y - .5
-    r, a = np.hypot(dx, dy) * 2, np.arctan2(dy, dx)
-    def floor(d, n):
-        c = n / 2
-        for q, w in ((.985, 5), (.95, 2), (.66, 2), (.64, 2), (.30, 2), (.10, 3)):
-            d.ellipse((c - q * c, c - q * c, c + q * c, c + q * c), outline=230, width=n * w // 1024)
-        for i in range(24):
-            t = math.tau * i / 24
-            q0 = .66 if i % 2 else .30
-            d.line([(c + q0 * c * math.cos(t), c + q0 * c * math.sin(t)), (c + .95 * c * math.cos(t), c + .95 * c * math.sin(t))], fill=110, width=n // 700)
-        for i in range(8):
-            t = math.tau * i / 8
-            u = math.tau * (i + 3) / 8
-            d.line([(c + .64 * c * math.cos(t), c + .64 * c * math.sin(t)), (c + .64 * c * math.cos(u), c + .64 * c * math.sin(u))], fill=150, width=n // 600)
-    k = drawn(S, floor)
-    mirror = np.clip(np.cos(a * 24) * 1.6 - .9, 0, 1) * np.clip((r - .55) / .45, 0, 1) * .34          # reflet des colonnes
-    col = ramp(np.clip(.25 + .5 * noise(264, S, S, 6, 4) * (1 - .4 * r), 0, 1), 0x030208, 0x0B0716, 0x1E1338)
-    col = col + (rgb(0x8A7CC8) - col) * mirror[..., None]
-    col = col + (rgb(0xC9BEFF) - col) * np.clip(k + .35 * soft(k, 3), 0, 1)[..., None]
-    fx_texture('court_floor', image(col, np.clip((1 - r) * 60, 0, 1) * .97))
-    flat('court_floor')
-
     x, y = grid(32, 64)
     flute = .5 + .5 * np.cos(x * math.tau * 4)
     fx_texture('court_marble', image(ramp(np.clip(.30 + .45 * flute + .25 * noise(265, 32, 64, 4, 3), 0, 1), 0x6E62A0, 0xB9AEE0, 0xECE8FF), np.full(x.shape, 1.)))

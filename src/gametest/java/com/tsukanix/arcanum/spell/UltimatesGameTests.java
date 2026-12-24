@@ -93,7 +93,7 @@ public class UltimatesGameTests {
 
 	// ------------------------------------------------------------------ Cohorte de pierre
 
-	/** 12 soldats à t90 ; charge sur une cible : 8 coups, 160 ; celle qui est en l'air est épargnée ; ni butin, ni reste ; au plus 180 particules par tick. */
+	/** 50 soldats à t90 ; charge sur une cible : 25 coups, 500 ; celle qui est en l'air est épargnée ; ni butin, ni reste ; au plus 180 particules par tick. */
 	@GameTest(maxTicks = 2200, environment = "arcanum:ultimes_2")
 	public void cohortCharge(GameTestHelper helper) {
 		Stage s = new Stage(helper, 44);
@@ -118,13 +118,13 @@ public class UltimatesGameTests {
 				helper.assertTrue(summons(s).isEmpty(), "Rien ne sort avant la fin du lancement");
 			}
 			if (k == 90) {
-				helper.assertTrue(summons(s).size() == 12, "Soldats debout : " + summons(s).size());
+				helper.assertTrue(summons(s).size() == 50, "Soldats debout : " + summons(s).size());
 				Summon man = summons(s).getFirst();
 				helper.assertFalse(SpellCaster.active(s.caster).canAffect(man), "Un soldat n'est pas une cible pour son lanceur");
 				man.hurtServer(s.level, s.level.damageSources().indirectMagic(s.caster, s.caster), 10);
 				near(helper, man.getHealth(), 40, 0, "Vie d'un soldat");
 				man.hurtServer(s.level, s.level.damageSources().mobAttack(z[0]), 500);
-				helper.assertTrue(summons(s).size() == 11, "Un soldat à bout de vie se brise");
+				helper.assertTrue(summons(s).size() == 49, "Un soldat à bout de vie se brise");
 			}
 			if (k == 92) {
 				SpellCaster.ability(s.caster);
@@ -133,8 +133,9 @@ public class UltimatesGameTests {
 				near(helper, lost(z[0]), 0, 0, "Lances baissées : pas encore de coup");
 			}
 			if (k == 134) {
+				helper.assertTrue(TICK[2] / 1e6 / Math.max(1, TICK[3]) < 8, "Trop lourd pour le serveur : " + TICK[2] / 1e6 / Math.max(1, TICK[3]) + " ms par tick");
 				Arcanum.LOGGER.info("[ultimes] cohorte : {} points, {} particules au plus, pire tick {} ms, moyen {} ms", lost(z[0]), most[0], TICK[1] / 1e6, TICK[2] / 1e6 / Math.max(1, TICK[3]));
-				near(helper, lost(z[0]), 160, 0.5, "Huit soldats sur la même cible");
+				near(helper, lost(z[0]), 500, 1, "Vingt-cinq soldats sur la même cible");
 				near(helper, lost(z[1]), 0, 0, "On saute par-dessus la charge");
 				helper.assertTrue(summons(s).isEmpty(), "Fin de la charge : plus de soldat");
 				helper.assertTrue(most[0] <= 180, "Particules par tick : " + most[0]);
@@ -160,7 +161,7 @@ public class UltimatesGameTests {
 			}
 			if (k == 130) {
 				z[0] = front(s);
-				near(helper, z[0] - s.at(0, 0, 0.5 + 7 + 2.5).z, 10, 0.8, "40 ticks de marche");
+				near(helper, z[0] - s.at(0, 0, 0.5 + 9 + 4.6).z, 10, 0.8, "40 ticks de marche");
 				SpellCaster.secondary(s.caster);
 			}
 			if (k == 150) {
@@ -171,14 +172,14 @@ public class UltimatesGameTests {
 				SpellCaster.release(s.caster, false);
 			}
 			if (k == 155) {
-				helper.assertTrue(SpellCaster.background(s.caster).size() + (SpellCaster.isActive(s.caster) ? 1 : 0) >= 1 && summons(s).size() == 12, "La cohorte marche pendant un autre sort");
+				helper.assertTrue(SpellCaster.background(s.caster).size() + (SpellCaster.isActive(s.caster) ? 1 : 0) >= 1 && summons(s).size() == 50, "La cohorte marche pendant un autre sort");
 				near(helper, summons(s).getFirst().getYRot(), 10, 3, "Deux degrés par tick");
 				s.caster.setYRot(0);
 			}
 			if (k == 405) {
-				helper.assertTrue(summons(s).size() == 12, "Encore debout : " + summons(s).size());
+				helper.assertTrue(summons(s).size() == 50, "Encore debout : " + summons(s).size());
 				double far = summons(s).stream().mapToDouble(e -> e.distanceTo(s.caster)).max().orElse(0);
-				helper.assertTrue(far <= 29.5, "Trop loin : " + far);
+				helper.assertTrue(far <= 32.5, "Trop loin : " + far);
 			}
 			if (k == 460) {
 				helper.assertTrue(summons(s).isEmpty(), "Il reste des soldats à t460");
@@ -252,7 +253,7 @@ public class UltimatesGameTests {
 			}
 			if (k == 98) {
 				List<Summon> all = summons(s);
-				helper.assertTrue(all.size() == 12, "Soldats debout : " + all.size());
+				helper.assertTrue(all.size() == 50, "Soldats debout : " + all.size());
 				double front = front(s);
 				double back = all.stream().mapToDouble(Summon::getZ).min().orElseThrow();
 				java.util.Comparator<Summon> x = java.util.Comparator.comparingDouble(Summon::getX);
@@ -264,7 +265,7 @@ public class UltimatesGameTests {
 				men[3] = first.get(1);
 				shot[0] = arrow(s, foe[0], men[0].getX() - s.o.getX(), front - s.o.getZ() + 9, -3);
 				shot[1] = arrow(s, foe[0], men[1].getX() - s.o.getX(), back - s.o.getZ() - 2.5, 1);
-				shot[2] = arrow(s, s.caster, men[2].getX() - s.o.getX(), back - s.o.getZ() - 2.5, 1);
+				shot[2] = arrow(s, s.caster, men[2].getX() - s.o.getX(), back - s.o.getZ() - 2.5, 1.6);
 				from[0] = front;
 				var trident = new net.minecraft.world.entity.projectile.arrow.ThrownTrident(EntityTypes.TRIDENT, s.level);
 				s.put(trident, men[3].getX() - s.o.getX(), 1.6, front - s.o.getZ() + 9);
@@ -341,7 +342,7 @@ public class UltimatesGameTests {
 				s.press(Spells.STONE_COHORT);
 			}
 			if (k == 180) {
-				helper.assertTrue(summons(s).size() == 12, "Debout");
+				helper.assertTrue(summons(s).size() == 50, "Debout");
 				SpellCaster.active(s.caster).cancel();
 			}
 			if (k == 183) {

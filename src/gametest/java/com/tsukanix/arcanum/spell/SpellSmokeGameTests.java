@@ -240,9 +240,10 @@ public class SpellSmokeGameTests {
 		scripted(helper, "sky_whale", 63, 10, 420, null);
 	}
 
+	/** Regard vers le haut : la colonne se pose en l'air, sinon elle vitrifierait le sol des essais suivants sur 250 blocs. */
 	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_20")
 	public void zenithColumn(GameTestHelper helper) {
-		run(helper, "zenith_column", -1, 10);
+		run(helper, "zenith_column", -1, -80);
 	}
 
 	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_21")

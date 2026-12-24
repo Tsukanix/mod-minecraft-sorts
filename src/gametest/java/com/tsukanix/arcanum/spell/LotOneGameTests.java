@@ -703,7 +703,7 @@ public class LotOneGameTests {
 			switch (k) {
 				case 0 -> {
 					helper.assertFalse(new SpellContext(Spells.RIFT, s.caster).canAffect(ally), "L'allié doit être protégé");
-					s.look(ally.getBoundingBox().getCenter());
+					s.look(ally.getEyePosition()); // à plat : le crochet, qui porte loin, ne doit pas finir dans le sol derrière lui
 					s.press(Spells.RUNIC_GRAPPLE);
 				}
 				case 8 -> helper.assertTrue(s.caster.getDeltaMovement().length() < 0.3, "Accroché à un allié : " + s.caster.getDeltaMovement());

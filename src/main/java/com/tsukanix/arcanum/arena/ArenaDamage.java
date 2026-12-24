@@ -36,7 +36,7 @@ public final class ArenaDamage {
 		Map.entry("plunge", new Rule(22, 21)),
 		Map.entry("steel_fan", new Rule(18, 14)), // 7 lames
 		Map.entry("water_lash", new Rule(15, 10)), // aller et retour
-		Map.entry("wind_crescent", new Rule(16, 10)), // aller et retour, à pleine charge
+		Map.entry("wind_crescent", new Rule(16, 10)), // aller et retour
 		Map.entry("snare_rune", new Rule(15, 6)),
 		// Tier 2 : 20 à 36 %
 		Map.entry("silence_chains", new Rule(36, 24)), // 6 chaînes
@@ -71,9 +71,9 @@ public final class ArenaDamage {
 		Map.entry("titan_drill", new Rule(90, 60)),
 		Map.entry("cosmic_goal", new Rule(90, 132)), // le but, puis 8 ondes
 		Map.entry("tempest_organ", new Rule(78, 81)), // 9 notes
-		Map.entry("stone_cohort", new Rule(75, 64)), // 8 soldats au plus par victime
+		Map.entry("stone_cohort", new Rule(75, 200)), // 25 soldats au plus par victime
 		Map.entry("sky_whale", new Rule(82, 72)), // le plongeon, puis la vague
-		Map.entry("zenith_column", new Rule(85, 80)), // 8 coups dans le cœur
+		Map.entry("zenith_column", new Rule(85, 200)), // 8 coups dans la colonne
 		Map.entry("horizon_cut", new Rule(88, 70)), // un seul coup, plein effet jusqu'à 24 blocs
 		Map.entry("sealed_court", new Rule(80, 80)), // 4 lames au plus par victime
 		Map.entry("spectral_colossus", new Rule(75, 60)));

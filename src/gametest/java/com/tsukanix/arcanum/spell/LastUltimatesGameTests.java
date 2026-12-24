@@ -45,15 +45,21 @@ public class LastUltimatesGameTests {
 
 	// ------------------------------------------------------------------ Colonne du zénith
 
-	/** Cible fixe au centre : 8 coups, 200. À 4 blocs du centre : deux tiers. Sous un toit : pareil. Rien avant t100. */
+	/** Dans la colonne, même sous un toit : 8 coups, 500. À 7 blocs : un peu moins ; à 14 blocs sous un toit : rien. Rien avant t100. Le sol devient du verre. */
 	@GameTest(maxTicks = 1600, environment = "arcanum:ultimes_13")
 	public void zenithHits(GameTestHelper helper) {
 		Stage s = new Stage(helper, 40);
-		Zombie[] z = { null, null, null };
+		Zombie[] z = { null, null, null, null };
 		int[] most = { 0 };
 		s.run(t -> {
 			int k = t - 5;
 			if (k == 0) {
+				z[3] = s.dummy(-6.5, 0, 28.5);
+				for (int x = -9; x <= -5; x++) {
+					for (int d = 26; d <= 30; d++) {
+						s.block(x, 4, d, Blocks.STONE);
+					}
+				}
 				z[0] = s.dummy(0.5, 0, 16.5);
 				z[1] = s.dummy(4.5, 0, 16.5);
 				z[2] = s.dummy(0.5, 0, 23.5);
@@ -80,10 +86,11 @@ public class LastUltimatesGameTests {
 			}
 			if (k == 246) {
 				log("colonne", lost(z[0]), most[0]);
-				near(helper, lost(z[0]), 200, 0.5, "Huit coups au centre");
-				near(helper, lost(z[1]), 200 * 2 / 3.0, 3, "À quatre blocs du centre");
-				near(helper, lost(z[2]), 0, 0, "À sept blocs");
-				helper.assertTrue(glass(s) > 50 && glass(s) <= 1500, "Sol vitrifié : " + glass(s));
+				near(helper, lost(z[0]), 500, 1, "Huit coups au centre");
+				near(helper, lost(z[1]), 500, 1, "Dans la colonne, à quatre blocs du centre");
+				near(helper, lost(z[2]), 484, 8, "À sept blocs, la chaleur");
+				near(helper, lost(z[3]), 0, 0, "À l'abri sous un toit");
+				helper.assertTrue(glass(s) > 1000 && glass(s) <= 1400, "Sol vitrifié : " + glass(s));
 			}
 			if (k == 290) {
 				helper.assertTrue(most[0] <= 260, "Particules par tick : " + most[0]);
@@ -93,7 +100,7 @@ public class LastUltimatesGameTests {
 		});
 	}
 
-	/** Une cible qui court (0,28 bloc par tick) dès le verrou n'est jamais touchée ; ralentie à 0,17, elle l'est au moins six fois. */
+	/** Une cible qui court (0,28 bloc par tick) dès le verrou sort de la colonne et ne prend que sa chaleur ; ralentie à 0,17, elle prend tout. */
 	@GameTest(maxTicks = 2400, environment = "arcanum:ultimes_14")
 	public void zenithChase(GameTestHelper helper) {
 		Stage s = new Stage(helper, 76);
@@ -106,25 +113,26 @@ public class LastUltimatesGameTests {
 			double from = 14.5;
 			if (k == 0 && t >= 5) {
 				if (z[0] != null) {
-					near(helper, lost(z[0]), 0, 0, "Elle court plus vite que la colonne");
+					near(helper, lost(z[0]), 435, 45, "Elle court plus vite que la colonne : la chaleur seulement");
 					z[0].discard();
 				}
 				SpellCaster.clearCooldowns(s.caster);
 				z[0] = s.dummy(0.5, 0, from);
 				last[0] = 0;
+				hits[0] = 0;
 				s.press(Spells.ZENITH_COLUMN);
 			}
 			if (k >= 0 && t >= 5) {
 				double at = from + Math.clamp(k - 60, 0, 185) * (slow ? 0.17 : 0.28);
 				s.put(z[0], 0.5, 0, at);
 				s.look(s.at(0.5, 0, at));
-				if (lost(z[0]) > last[0]) {
+				if (lost(z[0]) - last[0] > 62) { // un coup entier
 					hits[0]++;
-					last[0] = lost(z[0]);
 				}
+				last[0] = lost(z[0]);
 			}
 			if (slow && k == 300) {
-				helper.assertTrue(hits[0] >= 6, "Coups sur une cible lente : " + hits[0]);
+				helper.assertTrue(hits[0] >= 6, "Coups entiers sur une cible lente : " + hits[0]);
 				quiet(s);
 			}
 			return slow && k == 300;
@@ -154,11 +162,11 @@ public class LastUltimatesGameTests {
 				s.press(Spells.ZENITH_COLUMN);
 			}
 			if (k == 90 + 130) {
-				near(helper, lost(z[0]), 50, 0.5, "Deux coups");
+				near(helper, lost(z[0]), 125, 0.5, "Deux coups");
 				helper.assertTrue(Combat.interrupt(s.caster), "On doit pouvoir couper le lanceur pendant qu'il guide la colonne");
 			}
 			if (k == 90 + 180) {
-				near(helper, lost(z[0]), 50, 0.5, "Coupée : plus de coup");
+				near(helper, lost(z[0]), 125, 0.5, "Coupée : plus de coup");
 				helper.assertTrue(SpellMusic.SpellScore.heardBy(s.caster) == null, "La musique continue");
 				quiet(s);
 			}
@@ -330,6 +338,7 @@ public class LastUltimatesGameTests {
 			}
 			if (k == 64) {
 				helper.assertTrue(Math.hypot(p[1].getX() - s.caster.getX(), p[1].getZ() - s.caster.getZ()) < 20.6, "On ne sort pas");
+				helper.assertTrue(s.level.noCollision(p[1]) && Math.abs(p[1].getY() - s.o.getY()) < 4.5, "Ramené là où il tient debout : " + p[1].position());
 			}
 			if (k == 80) {
 				helper.assertTrue(SpellCaster.press(p[1], Spells.GUST), "L'accusé peut lancer"); // un vrai lancement
