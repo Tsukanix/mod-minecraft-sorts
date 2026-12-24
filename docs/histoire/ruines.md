@@ -73,12 +73,15 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ### Le puits des Puisatiers (Void Maw, tier 3, style de Haute-Sève)
 
+![Le puits et sa tour](../images/histoire/puisatiers.jpg)
+
 - **Qui.** Des sourciers de Haute-Sève. Leur forêt n'avait plus de racines, ils cherchaient où elles étaient parties.
 - **Leur rêve.** Un puits assez profond pour trouver l'eau d'avant.
 - **La chute.** Le puits a eu soif aussi.
 - **Ce qu'on voit en arrivant.** Des maisons-troncs toutes penchées du même côté, vers un immense trou rond. La tour tient au bord, par une seule racine.
 - **Le chemin.** Une racine géante descend en spirale autour du trou.
 - **L'épreuve.** Le puits respire. Quand il aspire, il faut se tenir contre une racine ; quand il souffle, on avance.
+- **Dans le jeu.** Le puits souffle quatre secondes et demie, prévient une seconde et demie, aspire deux secondes et demie. Dix-huit racines pendantes au plus où se tenir. Qui tombe est recraché à la dernière racine tenue : 5 de dégâts, jamais la mort. N'importe quelle graine à planter remonte en azalée fleurie.
 - **L'objet de mémoire.** Un arrosoir d'enfant, posé au bord, encore plein.
 - **Le moment marquant.** Une graine lâchée dans le trou ne tombe pas : elle remonte, et elle a germé.
 - **Le livre** :

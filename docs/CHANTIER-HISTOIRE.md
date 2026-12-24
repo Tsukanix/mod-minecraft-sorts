@@ -8,7 +8,7 @@
 Les six bases existent et Braséane se joue du début à la fin : Orsane, le Cœur de forge, le foyer froid, le nid des Fauconniers, la bibliothèque.
 La chambre forte se remplit. Les onze minerais et les douze bibliothèques existent. Liesse a ses trois monstres.
 Liesse se joue du début à la fin : Basile, l'Ambre de fête, la dernière manche, le cercle des Lames jurées.
-Haute-Sève a ses trois monstres. Suite : sa quête (« La branche qui hésite », dans `quetes.md`), puis sa ruine (le puits des Puisatiers, dans `ruines.md`), puis Ondelune.
+Haute-Sève a ses monstres, sa quête et sa ruine. Suite : Ondelune (monstres, habitant et quête, ruine, textes), puis les Hautes-Brises.
 Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/StoneMarch` + `macons.js` pour la ruine.
 
 - Ville : `tools/hautaccord` (dessin, `construire.py` en 10 s) puis `city/` (`CityGen` la pose, `Hautaccord` la garde et nomme ses lieux).
@@ -66,7 +66,7 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - [x] Liesse : Cabotin, Porte-fanfare, Taureau de la Finale
 - [x] Murval : Marche-mur, Bélier de tuf, La Porte qui marche ; Gersende et le mur des petits ; les Rois-maçons
 - [x] Liesse : Basile, la dernière manche, le cercle des Lames jurées
-- [ ] Haute-Sève : [x] Grimpe-lierre, Cerf-racine, La Vieille Souche ; [ ] Garance et la branche qui hésite (fiche écrite) ; [ ] le puits des Puisatiers
+- [x] Haute-Sève : [x] Grimpe-lierre, Cerf-racine, La Vieille Souche ; [x] Garance et la branche qui hésite ; [x] le puits des Puisatiers
 - [ ] Ondelune, Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
 - [ ] la secte
 - [ ] l'histoire entière et les récompenses de raid
@@ -145,3 +145,6 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - 24 décembre, 11:48 : Murval. Dans le vrai jeu : la niche creuse trouvée, 7 bougies sur 7 (`niches`) ; 0 dégât entre deux rangs, 14 devant un bouclier, coffre une seule fois (`macons`).
 - `late_parry_counts_at100ms` a échoué deux fois au milieu d'une suite complète (10:47, 11:40), jamais seul. Il n'a pas de rapport avec l'histoire. Son message dit maintenant l'état des deux joueurs, pour comprendre la prochaine fois.
 - 24 décembre, 12:00 : monstres de Haute-Sève, 4 tests, regardés attaquer (`betes:9`). Proies : 895, 895 et 860 points de vie sur 900.
+- 24 décembre, 12:46 : architecture reprise. 466 rez-de-chaussée meublés, 83 coutures de minerai. Restent faibles : celles de Liesse, Colossie et des Hautes-Brises ; les étages sont vides.
+- 24 décembre, 12:46 : Haute-Sève. Dans le vrai jeu : les trois branches poussent, reculent si l'on court, puis fleurissent (`branches`) ; au puits, 0 dégât contre une racine, 5 sans racine, la graine remonte en azalée, coffre une seule fois (`puits`). Première version : l'aspiration n'attirait pas le joueur, elle est maintenant envoyée à son écran. Pas joué d'un bout à l'autre à pied : la descente est vérifiée par le test `wellCanBeClimbed`.
+- 24 décembre, 12:53 : suite complète, un seul échec, `crater_drops_nothing` : les feuilles de l'essai fanaient toutes seules et lâchaient parfois une pousse. Elles sont maintenant durables. `tidal_bore_carries` a échoué une fois au milieu d'une suite (12:37, « Feu pas éteint »), jamais seul : cause inconnue.

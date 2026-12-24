@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -132,8 +133,9 @@ public final class BreathingWell {
 			} else if (t == OUT) {
 				p.sendOverlayMessage(Component.translatable("message.arcanum.well.warn").withStyle(ChatFormatting.GOLD));
 			} else if (draws(t) && near < 0 && far > 1) {
-				p.push(dx / far * PULL, 0, dz / far * PULL);
-				p.needsSync = true;
+				Vec3 walk = p.getKnownMovement(); // ses pas comptent encore : on peut lutter, pas gagner
+				p.setDeltaMovement(walk.x * 0.55 + dx / far * PULL, Math.min(walk.y, 0.1), walk.z * 0.55 + dz / far * PULL);
+				p.connection.send(new ClientboundSetEntityMotionPacket(p));
 			}
 		}
 		for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, new AABB(mouth).inflate(HOLE, 0, HOLE).setMinY(bottom - 1).setMaxY(mouth.getY() - 5), e -> e.getItem().is(ItemTags.VILLAGER_PLANTABLE_SEEDS))) {

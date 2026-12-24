@@ -51,6 +51,17 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Donne. C'est un sifflet de guetteur, ça ne porte pas à cent pas. »
 - *À la fin* : « Le soir, je les allume toutes. Personne ne rentre. Je les allume quand même. »
 
+![Garance dans sa cour](../images/histoire/garance.jpg)
+
+**Garance Mille-Nœuds**, herboriste de Haute-Sève. Elle parle bas et finit rarement ses phrases, parce que l'arbre pourrait écouter.
+
+- *Première rencontre* : « Moins fort. Il écoute, et il se vexe pour… »
+- *Son monde* : « On ne coupait rien. On disait à l'arbre où l'on aurait besoin d'une marche, et le petit-fils montait dessus. »
+- *Son panier* : « Je ramasse ce qui tombe. Mon panier est vide depuis mardi. C'est bon signe. »
+- *Après les branches* : « Il a fleuri. Tu n'as rien fait, et il a fleuri. Personne ne va me… »
+- *Après la ruine* : « Il respire encore ? Alors il a encore soif. Pauvre petit. »
+- *À la fin* : « J'ai planté la tienne ici. Je ne la regarde pas trop. Ça les… »
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.

@@ -960,6 +960,11 @@ final class StoryLab {
 				return null;
 			});
 			BlastLab.look(px, pz, a.getY() + 0.3, x + c * 27, z + d * 27, g);
+			server(s -> {
+				player(s).getAbilities().flying = false;
+				player(s).onUpdateAbilities();
+				return null;
+			});
 			for (int j = 0; j < 10; j++) {
 				Thread.sleep(900);
 				if (j % 2 == 0) {

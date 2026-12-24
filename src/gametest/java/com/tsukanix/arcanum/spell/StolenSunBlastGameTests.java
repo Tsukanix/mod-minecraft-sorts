@@ -62,8 +62,8 @@ public class StolenSunBlastGameTests {
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			helper.setBlock(new BlockPos(4, 5, 4).relative(d), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, d));
 		}
-		helper.setBlock(1, 6, 1, Blocks.OAK_LEAVES);
-		helper.setBlock(2, 5, 1, Blocks.OAK_LEAVES);
+		helper.setBlock(1, 6, 1, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true)); // sinon elles fanent toutes seules, et une pousse tombe
+		helper.setBlock(2, 5, 1, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
 		helper.setBlock(4, 6, 4, Blocks.SAND); // au-dessus du trou : elle tomberait
 		helper.setBlock(5, 6, 4, Blocks.SANDSTONE);
 		helper.setBlock(6, 1, 1, Blocks.POPPY);

@@ -100,7 +100,9 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 
 **Le moment marquant.** Une bougie s'allume dans la niche. Puis les six autres s'ouvrent, l'une après l'autre.
 
-## La quête de Haute-Sève : « La branche qui hésite » [Proposé, pas encore dans le jeu]
+## La quête de Haute-Sève : « La branche qui hésite » [Proposé, dans le jeu]
+
+![La cour en fleurs](../images/histoire/branche-fleurs.jpg)
 
 **Ce qu'elle apprend.** À Haute-Sève, on ne coupait pas un arbre : on lui demandait de pousser autrement, et on attendait. Depuis la collision, plus personne n'attend.
 
