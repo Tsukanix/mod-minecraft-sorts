@@ -43,9 +43,9 @@ public enum Element {
 		Map.entry("steel_fan", STEEL), Map.entry("water_lash", WATER), Map.entry("wind_crescent", WIND), Map.entry("snare_rune", FORCE),
 		Map.entry("afterimage", STORM), Map.entry("mirror_palm", FORCE), Map.entry("life_thread", LIFE), Map.entry("frost_mines", FROST),
 		Map.entry("rune_mill", FIRE), Map.entry("ink_doubles", VOID), Map.entry("clear_rain", WATER), Map.entry("twin_gates", STAR),
-		Map.entry("silence_chains", STEEL), Map.entry("falcon_shell", FIRE), Map.entry("copper_swarm", STEEL), Map.entry("slow_hour", STAR), Map.entry("storm_regalia", STORM), Map.entry("wind_road", WIND), Map.entry("oath_bell", FORCE), Map.entry("heartwood_grove", LIFE),
+		Map.entry("silence_chains", STEEL), Map.entry("falcon_shell", FIRE), Map.entry("copper_swarm", STEEL), Map.entry("slow_hour", STAR), Map.entry("wind_road", WIND), Map.entry("oath_bell", FORCE), Map.entry("heartwood_grove", LIFE),
 		Map.entry("stone_cohort", FORCE), Map.entry("first_dawn", LIFE), Map.entry("sky_whale", WATER),
-		Map.entry("zenith_column", FIRE), Map.entry("horizon_cut", STEEL), Map.entry("sealed_court", VOID));
+		Map.entry("zenith_column", FIRE), Map.entry("sealed_court", VOID));
 
 	/** Élément du sort : celui qu'il déclare ({@link Spell#element()}), sinon celui de cette table. */
 	public static Element of(Spell spell) {

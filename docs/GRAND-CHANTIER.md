@@ -37,7 +37,7 @@
 - [x] Parade, garde qui se brise, esquive avec invulnérabilité
 - [x] Interruption des charges, ouverture après un sort de tier 4 (testé ; jamais vu à deux vrais joueurs)
 - [x] Protection après un contrôle (testé ; jamais vu à deux vrais joueurs)
-- [x] Mobilité enchaînée, y compris en l'air (esquive en l'air, Grappin, Route des vents, Parure d'orage)
+- [x] Mobilité enchaînée, y compris en l'air (esquive en l'air, Grappin, Route des vents)
 - [x] Zones de danger au sol, couleurs d'équipe, « ce qui m'a touché »
 - [x] Compensation de la latence (testé à 100 ms simulés ; jamais essayé en vrai réseau)
 - [x] Salle d'entraînement : mannequins, dégâts affichés, dégâts par seconde, journal
@@ -61,8 +61,8 @@
 Fiches : `docs/FICHES-SORTS.md`.
 - [x] Tier 1 (8) : 8 / 8
 - [x] Tier 2 (6) : Mur levé, Mines de givre, Moulin à runes, Doubles d'encre, Pluie claire, Deux-Portes
-- [x] Tier 3 (9) : Mascaret, Chaînes du silence, Obus-faucon, Essaim de cuivre, Heure lente, Parure d'orage, Route des vents, Cloche du serment, Bosquet-cœur
-- [x] Tier 4 (7) : Orgue des tempêtes, Cohorte de pierre, Aube première, Baleine céleste, Colonne du zénith, Tranche-horizon, Domaine du verdict
+- [x] Tier 3 (9) : Mascaret, Chaînes du silence, Obus-faucon, Essaim de cuivre, Heure lente, Parure d'orage, Route des vents, Cloche du serment, Bosquet-cœur (tiers revus et Parure d'orage fondue dans Dragon-Tonnerre le 24 décembre)
+- [x] Tier 4 (7) : Orgue des tempêtes, Cohorte de pierre, Aube première, Baleine céleste, Colonne du zénith, Tranche-horizon, Domaine du verdict (tiers revus et Tranche-horizon fondue dans Faille le 24 décembre)
 
 ### Les cartes et leurs raids
 | Carte | Carte PVP | Raid et boss |

@@ -32,17 +32,19 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
- * Croissant de vent (docs/FICHES-SORTS.md, n° 7) — CHARGE, tier 1, attaque.
+ * Croissant de vent (docs/FICHES-SORTS.md, n° 7) — TAP, tier 1, attaque.
  *
  * <p>Une lame d'air traverse tout ce qu'elle touche, s'arrête au bout de sa portée ou au premier mur, puis revient au lanceur
  * et frappe une seconde fois. Rattrapée : {@link #REFUND} mana. Un mur sur le chemin du retour la disperse.
  */
 public class WindCrescentSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.charge(7, 16, 24, 4, 24, 22);
+	private static final SpellStats STATS = SpellStats.tap(9, 24, 22);
 	static final float DAMAGE = 5;
 	static final float REFUND = 4;
 	private static final double OUT_SPEED = 1.2;
 	private static final double BACK_SPEED = 1.5;
+	/** Largeur de la lame, en blocs. */
+	private static final double WIDTH = 2;
 	private static final int HANG = 4;
 	private static final int BACK_MAX = 60;
 	/** Vitesse d'une poussée de 0,8 bloc au sol. */
@@ -58,7 +60,7 @@ public class WindCrescentSpell extends Spell {
 
 	@Override
 	public CastMode mode() {
-		return CastMode.CHARGE;
+		return CastMode.TAP;
 	}
 
 	@Override
@@ -66,7 +68,7 @@ public class WindCrescentSpell extends Spell {
 		return STATS;
 	}
 
-	private enum Phase { CHARGE, OUT, HANG, BACK }
+	private enum Phase { OUT, HANG, BACK }
 
 	private static final class State {
 		FxModel model;
@@ -74,11 +76,8 @@ public class WindCrescentSpell extends Spell {
 		FxModel trail;
 		/** Départ de ce passage : le sillage ne remonte jamais plus loin. */
 		Vec3 start;
-		Phase phase = Phase.CHARGE;
+		Phase phase = Phase.OUT;
 		int since;
-		/** 0,5 à charge minimale, 1 à pleine charge : dégâts et largeur. */
-		double power;
-		double width;
 		Vec3 pos;
 		Vec3 dir;
 		Vec3 drop;
@@ -104,7 +103,7 @@ public class WindCrescentSpell extends Spell {
 		if (length < 0.1F) {
 			return;
 		}
-		Matrix4f pose = new Matrix4f().rotate(ThunderDragonSpell.facing(dir)).translate(0, 0, -1.5F * length).scale((float) s.width * 1.15F, 1.6F, length);
+		Matrix4f pose = new Matrix4f().rotate(ThunderDragonSpell.facing(dir)).translate(0, 0, -1.5F * length).scale((float) (WIDTH * 1.15), 1.6F, length);
 		if (s.trail == null) {
 			s.trail = ctx.fx().model("wind_wake", at, pose, 0xFFFFFF, 10F);
 			if (s.trail != null) {
@@ -122,34 +121,20 @@ public class WindCrescentSpell extends Spell {
 		}
 	}
 
-	/** La force pour cette durée de maintien. */
-	static double power(int held) {
-		int min = STATS.minChargeTicks();
-		return 0.5 + 0.5 * Math.clamp((held - min) / (double) (STATS.chargeTicks() - min), 0, 1);
-	}
-
 	@Override
 	public void onPress(SpellContext ctx) {
 		State s = new State();
 		ctx.setState(s);
-		s.model = ctx.fx().model("wind_crescent", SpellFx.staffTip(ctx.caster()), new Matrix4f().scale(0.05F), 0xFFFFFF, 2.5F);
-		if (s.model != null) {
-			s.model.everyTick().interpolation(1);
-		}
-	}
-
-	@Override
-	public void onRelease(SpellContext ctx) {
-		State s = ctx.state();
-		ServerPlayer p = ctx.caster();
 		ctx.keepAlive();
-		s.phase = Phase.OUT;
-		s.power = power(ctx.heldTicks());
-		s.width = 1.2 + 0.8 * (s.power * 2 - 1);
+		ServerPlayer p = ctx.caster();
 		s.pos = p.getEyePosition();
 		s.dir = p.getLookAngle().normalize();
 		s.drop = SpellFx.hand(p, 0, 0.45, 0.55).subtract(s.pos);
 		Vec3 at = SpellFx.staffTip(p);
+		s.model = ctx.fx().model("wind_crescent", at, new Matrix4f().rotate(ThunderDragonSpell.facing(s.dir)).scale(0.2F), 0xFFFFFF, 2.5F);
+		if (s.model != null) {
+			s.model.everyTick().interpolation(1);
+		}
 		SpellFx.sound(ctx.level(), at, "entity.breeze.shoot", 0.5F, 1.5F);
 		SpellFx.ownSound(ctx.level(), at, "wind_crescent.flight", 0.9F, 1.15F);
 		ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.4F), at.x, at.y - 0.2, at.z, 3, 0.2, 0.05, 0.2, 0.05);
@@ -160,7 +145,6 @@ public class WindCrescentSpell extends Spell {
 		State s = ctx.state();
 		s.since++;
 		switch (s.phase) {
-			case CHARGE -> charge(ctx, s);
 			case OUT -> out(ctx, s);
 			case HANG -> {
 				// Quatre ticks sur place : il tourne sur lui-même, face au lanceur.
@@ -174,25 +158,6 @@ public class WindCrescentSpell extends Spell {
 				}
 			}
 			case BACK -> back(ctx, s);
-		}
-	}
-
-	private static void charge(SpellContext ctx, State s) {
-		ServerPlayer p = ctx.caster();
-		int held = ctx.heldTicks();
-		float k = Math.min(1, held / (float) STATS.chargeTicks());
-		Vec3 at = SpellFx.hand(p, 1.05, 0.5, 0.5);
-		if (s.model != null) {
-			s.model.moveTo(at).pose(new Matrix4f().rotate(ThunderDragonSpell.facing(p.getLookAngle())).rotateX(-0.5F).rotateZ(-0.35F).scale(0.08F + 0.26F * k));
-		}
-		if (held % 4 == 1 && held <= STATS.chargeTicks()) {
-			SpellFx.sound(ctx.level(), at, "entity.breeze.idle_air", 0.25F + 0.2F * k, 0.7F + 0.9F * k);
-		}
-		if (held == STATS.chargeTicks()) {
-			SpellFx.sound(ctx.level(), at, "entity.breeze.charge", 0.4F, 1.8F);
-			ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, 0xFFFFFF, 0.9F), at.x, at.y, at.z, 5, 0.2, 0.05, 0.2, 0.03);
-		} else if (held % 2 == 0) {
-			ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.5F), at.x, at.y, at.z, 1, 0.3, 0.1, 0.3, 0.03);
 		}
 	}
 
@@ -272,14 +237,14 @@ public class WindCrescentSpell extends Spell {
 
 	/** Traverse les créatures : un coup chacune par passage, poussées dans le sens du vent. */
 	private static void sweep(SpellContext ctx, State s, Vec3 from, Vec3 to, Vec3 dir) {
-		double half = s.width / 2;
+		double half = WIDTH / 2;
 		for (LivingEntity e : ctx.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(half + 1), ctx::canAffect)) {
 			AABB box = e.getBoundingBox().inflate(half, 0.35, half);
 			if (!box.contains(from) && box.clip(from, to).isEmpty() || !s.passed.add(e)) {
 				continue;
 			}
 			SpellFx.again(e, s.struck);
-			if (!ctx.damage(e, (float) (DAMAGE * s.power))) {
+			if (!ctx.damage(e, DAMAGE)) {
 				continue;
 			}
 			double hold = Math.max(0, 1 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
@@ -295,13 +260,13 @@ public class WindCrescentSpell extends Spell {
 		if (s.model != null) {
 			float lean = s.phase == Phase.BACK ? -0.35F : 0.35F;
 			Quaternionf q = ThunderDragonSpell.facing(dir).rotateX(-0.42F).rotateZ(lean).rotateY((float) Math.toRadians(spin));
-			s.model.pose(new Matrix4f().rotate(q).scale((float) (s.width / 2.05)));
+			s.model.pose(new Matrix4f().rotate(q).scale((float) (WIDTH / 2.05)));
 		}
 	}
 
 	/** Herbe et poussière soulevées sous le passage, traînée d'air derrière. */
 	private static void wake(ServerLevel level, State s, Vec3 at) {
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.7F), true, true, at.x, at.y, at.z, 3, s.width * 0.3, 0.1, s.width * 0.3, 0.03);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, GREEN, 0.7F), true, true, at.x, at.y, at.z, 3, WIDTH * 0.3, 0.1, WIDTH * 0.3, 0.03);
 		BlockHitResult floor = level.clip(new ClipContext(at, at.add(0, -3, 0), ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, CollisionContext.empty()));
 		if (floor.getType() == HitResult.Type.MISS) {
 			return;
@@ -309,9 +274,9 @@ public class WindCrescentSpell extends Spell {
 		Vec3 on = floor.getLocation();
 		var state = level.getBlockState(floor.getBlockPos());
 		if (!state.isAir() && state.getFluidState().isEmpty()) {
-			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), on.x, on.y + 0.1, on.z, 5, s.width * 0.35, 0.05, s.width * 0.35, 0.08);
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), on.x, on.y + 0.1, on.z, 5, WIDTH * 0.35, 0.05, WIDTH * 0.35, 0.08);
 		}
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, DUST, 0.6F), on.x, on.y + 0.15, on.z, 2, s.width * 0.3, 0.05, s.width * 0.3, 0.02);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, DUST, 0.6F), on.x, on.y + 0.15, on.z, 2, WIDTH * 0.3, 0.05, WIDTH * 0.3, 0.02);
 	}
 
 	@Override
@@ -320,7 +285,7 @@ public class WindCrescentSpell extends Spell {
 		if (s != null) {
 			dropTrail(s);
 		}
-		if (s == null || s.phase == Phase.CHARGE || reason == EndReason.DIED) {
+		if (s == null || reason == EndReason.DIED) {
 			return;
 		}
 		if (s.caught) {

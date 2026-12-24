@@ -8,12 +8,12 @@
   ],
   "key": {
     "D": "minecraft:diamond",
-    "T": "minecraft:lightning_rod",
-    "B": "arcanum:thunder_lance_staff",
+    "T": "minecraft:heart_of_the_sea",
+    "B": "arcanum:clear_rain_staff",
     "O": "arcanum:oath_shard"
   },
   "result": {
-    "id": "arcanum:storm_regalia_staff",
+    "id": "arcanum:sky_whale_staff",
     "count": 1
   },
   "show_notification": false

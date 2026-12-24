@@ -69,14 +69,13 @@ public final class SpellColors {
 		Map.entry("falcon_shell", 0xFF6A2B),
 		Map.entry("copper_swarm", 0xC8743C),
 		Map.entry("slow_hour", 0xF3E3B3),
-		Map.entry("storm_regalia", 0x8FE3FF),
 		Map.entry("wind_road", 0xCFF7EE),
 		Map.entry("oath_bell", 0xC79A4B),
 		Map.entry("heartwood_grove", 0x7CFFB0),
 		// Ultimes des raids
 		Map.entry("stone_cohort", 0x8FE8FF),
 		Map.entry("first_dawn", 0xFFE8B8), Map.entry("sky_whale", 0x4FB7D9),
-		Map.entry("zenith_column", 0xFF9A3D), Map.entry("horizon_cut", 0xFF2D3F), Map.entry("sealed_court", 0xB9A8FF));
+		Map.entry("zenith_column", 0xFF9A3D), Map.entry("sealed_court", 0xB9A8FF));
 
 	private SpellColors() {
 	}

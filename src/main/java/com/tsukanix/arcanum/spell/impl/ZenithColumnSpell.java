@@ -1,6 +1,5 @@
 package com.tsukanix.arcanum.spell.impl;
 
-import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -9,6 +8,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.Danger;
 import com.tsukanix.arcanum.fx.FxGlow;
@@ -16,6 +16,7 @@ import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.fx.SpellMusic;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.spell.BulkEdits;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
 import com.tsukanix.arcanum.spell.Spell;
@@ -26,10 +27,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,7 +41,9 @@ import net.minecraft.world.phys.Vec3;
  * Colonne du zénith (docs/FICHES-SORTS.md, n° 24) — PRIMED, tier 4, feu.
  *
  * <p>Un point s'allume tout en haut du ciel, quatre fils cherchent la cible, puis une colonne de lumière descend. Pendant huit
- * secondes elle suit le regard du lanceur, moins vite qu'un joueur qui marche, frappe une fois par seconde et vitrifie le sol.
+ * secondes elle suit le regard du lanceur, moins vite qu'un joueur qui marche, et frappe une fois par seconde. Dans la colonne, rien
+ * n'arrête la lumière ; au-delà, sa chaleur porte jusqu'à {@link #HEAT} blocs, de moins en moins fort, et seulement à ciel ouvert.
+ * Le sol se vitrifie du pied de la colonne vers le bord ({@link GlassSheet}).
  * Le lanceur ne bouge pas, et des coups peuvent l'interrompre jusqu'à la fin.
  */
 public class ZenithColumnSpell extends Spell {
@@ -47,15 +53,19 @@ public class ZenithColumnSpell extends Spell {
 	static final int FADE = 240;
 	static final int END = 280;
 	private static final double RANGE = 120;
-	private static final SpellStats STATS = SpellStats.primed(90, CAST, 500, RANGE);
+	private static final SpellStats STATS = SpellStats.primed(80, CAST, 500, RANGE);
 	static final double RADIUS = 5;
-	private static final double CORE = 2;
+	/** Portée de la chaleur et du sol vitrifié (demande d'Edward : 250 blocs de rayon). */
+	static final int HEAT = 250;
+	/** Portée de la chaleur entre combattants, et cercle de danger montré au sol. */
+	private static final double HEAT_ARENA = 40;
+	/** Au-dessous, on ne compte pas le coup. */
+	private static final float LEAST = 0.2F;
 	private static final double SPEED = 0.2;
 	static final int BEAT = 20;
-	private static final float DAMAGE = 10;
+	private static final int BEATS = (FADE - FALL) / BEAT;
+	private static final float DAMAGE = 25;
 	private static final double ABOVE = 60;
-	static final int GLASS_MAX = 1500;
-	private static final int COLUMNS_PER_TICK = 24;
 	private static final int RINGS = 6;
 	private static final int THREADS = 4;
 	private static final double SKY = 46;
@@ -99,9 +109,7 @@ public class ZenithColumnSpell extends Spell {
 		FxModel melt;
 		final FxModel[] rings = new FxModel[RINGS];
 		final Set<LivingEntity> struck = new HashSet<>();
-		final Set<Long> seen = new HashSet<>();
-		final ArrayDeque<BlockPos> glaze = new ArrayDeque<>();
-		int glazed;
+		GlassSheet sheet;
 		boolean planted;
 		final SpellMusic.SpellScore music = new SpellMusic.SpellScore(SpellMusic.ZENITH_RISE, FALL, SpellMusic.ZENITH_THEME, 4000, SpellMusic.ZENITH_END);
 	}
@@ -191,7 +199,7 @@ public class ZenithColumnSpell extends Spell {
 		State s = ctx.state();
 		ctx.keepAlive();
 		s.at = aim(ctx);
-		Danger.disc(ctx.level(), s.at, RADIUS, FALL - CAST, ctx.caster());
+		Danger.disc(ctx.level(), s.at, HEAT_ARENA, FALL - CAST, ctx.caster());
 		SpellFx.sound(ctx.level(), s.at, "block.beacon.power_select", 2.5F, 1.8F);
 	}
 
@@ -214,7 +222,6 @@ public class ZenithColumnSpell extends Spell {
 			glow(ctx, s, t);
 		}
 		draw(s, t);
-		glaze(ctx, s);
 		if (t > FALL && t <= FADE && (t - FALL) % BEAT == 0) {
 			beat(ctx, s);
 		}
@@ -245,11 +252,13 @@ public class ZenithColumnSpell extends Spell {
 		for (int i = 0; i < RINGS; i++) {
 			s.rings[i] = model(ctx, "zenith_ring", s.at.add(0, 40, 0), new Matrix4f().scale(0.02F), 2);
 		}
-		ScreenFx.flash(level, s.at, 60, 0.55F, WHITE);
-		ScreenFx.shake(level, s.at, 60, 1.4F, 14);
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ORANGE, 1F), true, true, s.at.x, s.at.y + 0.2, s.at.z, 0, 12, 0, 0, 1);
+		ScreenFx.flash(level, s.at, HEAT, 0.55F, WHITE);
+		ScreenFx.shake(level, s.at, HEAT, 1.4F, 14);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ORANGE, 1F), true, true, s.at.x, s.at.y + 0.2, s.at.z, 0, 40, 0, 0, 1);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, 0x8A5A44, 3F), true, true, s.at.x, s.at.y + 0.4, s.at.z, 40, 3, 0.3, 3, 0.18);
-		SpellFx.sound(level, s.at, "entity.generic.explode", 3F, 0.6F);
+		s.sheet = new GlassSheet(ctx.caster(), BlockPos.containing(s.at));
+		BulkEdits.submit(s.sheet);
+		SpellFx.sound(level, s.at, "entity.generic.explode", 12F, 0.6F);
 		SpellFx.sound(level, s.at, "item.firecharge.use", 3F, 0.5F);
 	}
 
@@ -315,6 +324,7 @@ public class ZenithColumnSpell extends Spell {
 
 	private static void glow(SpellContext ctx, State s, int t) {
 		ServerLevel level = ctx.level();
+		front(ctx, s);
 		RandomSource r = level.getRandom();
 		for (int i = 0; i < 5; i++) { // gouttes de sol fondu au bord
 			double a = r.nextDouble() * Math.PI * 2;
@@ -332,21 +342,58 @@ public class ZenithColumnSpell extends Spell {
 		}
 	}
 
-	/** Toute la hauteur compte : un toit n'arrête rien. */
+	/** 1 dans la colonne, puis de moins en moins : 0,8 à 20 blocs, 0,4 à 55, 0,1 à 110, presque rien au bord. */
+	static float heat(double distance) {
+		return distance <= RADIUS ? 1 : (float) Math.pow(Math.max(0, (HEAT - distance) / (HEAT - RADIUS)), 4);
+	}
+
+	/** Rien au-dessus de sa tête, feuilles mises à part. */
+	static boolean open(ServerLevel level, LivingEntity e) {
+		LevelChunk chunk = level.getChunkSource().getChunkNow(e.getBlockX() >> 4, e.getBlockZ() >> 4);
+		return chunk != null && chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, e.getBlockX() & 15, e.getBlockZ() & 15) <= e.getEyeY();
+	}
+
+	/** Dans la colonne, toute la hauteur compte : un toit n'arrête rien. Au-delà, un toit ou une grotte protège de la chaleur. */
 	private static void beat(SpellContext ctx, State s) {
 		ServerLevel level = ctx.level();
-		AABB box = new AABB(s.at.x - RADIUS, s.at.y - 4, s.at.z - RADIUS, s.at.x + RADIUS, s.at.y + ABOVE, s.at.z + RADIUS);
+		AABB box = new AABB(s.at, s.at).inflate(HEAT, ABOVE, HEAT);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, ctx::canAffect)) {
 			double d = Math.hypot(e.getX() - s.at.x, e.getZ() - s.at.z);
-			if (d > RADIUS) {
+			if (d > (Colosseum.decides(e) ? HEAT_ARENA : HEAT) || d <= RADIUS && e.getY() < s.at.y - 4 || d > RADIUS && !open(level, e)) {
+				continue;
+			}
+			float base = DAMAGE * heat(d);
+			if (base < LEAST) {
 				continue;
 			}
 			SpellFx.again(e, s.struck);
-			ctx.damage(e, DAMAGE * (float) (d <= CORE ? 1 : 1 - 0.5 * (d - CORE) / (RADIUS - CORE)));
-			level.sendParticles(ArcanumParticles.of(ArcanumParticles.FLARE, WHITE, 1.2F), true, true, e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 6, 0.3, 0.5, 0.3, 0.05);
+			ctx.blast(e, base, 1F / BEATS, d, HEAT_ARENA);
+			if (d <= HEAT_ARENA) {
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.FLARE, WHITE, 1.2F), true, true, e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 6, 0.3, 0.5, 0.3, 0.05);
+			}
 		}
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, WHITE, 1F), true, true, s.at.x, s.at.y + 0.2, s.at.z, 0, RADIUS + 1, 0, 0, 1);
-		SpellFx.sound(level, s.at, "entity.warden.sonic_boom", 1.1F, 0.6F);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ORANGE, 1F), true, true, s.at.x, s.at.y + 0.3, s.at.z, 0, HEAT_ARENA, 0, 0, 1);
+		SpellFx.sound(level, s.at, "entity.warden.sonic_boom", 3F, 0.6F);
+	}
+
+	/** Le front de verre qui avance : des braises sur tout son bord. */
+	private static void front(SpellContext ctx, State s) {
+		if (s.sheet == null || s.sheet.done()) {
+			return;
+		}
+		ServerLevel level = ctx.level();
+		double r = s.sheet.radius();
+		for (int i = 0; i < 16; i++) {
+			double a = level.getRandom().nextDouble() * Math.PI * 2;
+			int x = Mth.floor(s.at.x + Math.cos(a) * r);
+			int z = Mth.floor(s.at.z + Math.sin(a) * r);
+			LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+			if (chunk != null) {
+				int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) + 1;
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.EMBER, i % 2 == 0 ? ORANGE : RED, 2F), true, true, x + 0.5, y + 0.3, z + 0.5, 0, 0, 1, 0, 0.3);
+			}
+		}
 	}
 
 	private static void fade(SpellContext ctx, State s) {
@@ -363,54 +410,112 @@ public class ZenithColumnSpell extends Spell {
 
 	// ---------- Sol vitrifié ----------
 
-	/** Une couche de verre sombre sous la colonne ; l'herbe, la neige et les feuilles basses brûlent. */
-	private static void glaze(SpellContext ctx, State s) {
-		ServerLevel level = ctx.level();
-		int t = ctx.activeTicks();
-		if (t < FADE && t % 2 == 0) {
-			double reach = Math.min(RADIUS - 0.4, 1 + (t - FALL) * 0.5);
-			for (int dx = -5; dx <= 5; dx++) {
-				for (int dz = -5; dz <= 5; dz++) {
-					if (dx * dx + dz * dz > reach * reach) {
+	/**
+	 * Une couche de verre sombre, anneau par anneau, du pied de la colonne jusqu'à {@link #HEAT} blocs quand la colonne s'éteint. L'herbe,
+	 * la neige et les arbres brûlent ; l'eau, la lave, les blocs à inventaire et les blocs incassables restent. Seuls les tronçons
+	 * chargés changent. Couper le lanceur arrête le verre là où il en est.
+	 */
+	static final class GlassSheet implements BulkEdits.Job {
+		/** Écart de hauteur toléré avec le pied de la colonne. */
+		private static final int REACH_Y = 40;
+		private static final int DEEP = 40;
+		private final BulkEdits.Writer writer;
+		private final ServerLevel level;
+		private final BlockPos center;
+		private final long start;
+		private final BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+		private boolean stopped;
+		private int ring;
+		private int dx = -1;
+		private int dz = -1;
+
+		GlassSheet(ServerPlayer caster, BlockPos center) {
+			this.writer = new BulkEdits.Writer(caster);
+			this.level = caster.level();
+			this.center = center;
+			this.start = level.getGameTime();
+		}
+
+		double radius() {
+			return Math.min(ring, HEAT);
+		}
+
+		boolean done() {
+			return stopped || ring > HEAT;
+		}
+
+		void stop() {
+			stopped = true;
+		}
+
+		@Override
+		public boolean step(long deadline) {
+			double reach = 1 + (level.getGameTime() - start) * (double) HEAT / (FADE - FALL);
+			int n = 0;
+			while (!done() && ring <= reach) {
+				// Anneau « ring » : cellules dont la distance au centre est entre ring et ring + 1, une bande en x après l'autre.
+				long lo = (long) ring * ring;
+				long hi = (long) (ring + 1) * (ring + 1);
+				for (; dx <= ring + 1; dx++, dz = Integer.MIN_VALUE) {
+					long left = hi - 1 - (long) dx * dx;
+					if (left < 0) {
 						continue;
 					}
-					BlockPos p = BlockPos.containing(s.at.x + dx, s.at.y + 5, s.at.z + dz);
-					if (s.seen.add(BlockPos.asLong(p.getX(), 0, p.getZ()))) {
-						s.glaze.add(p);
+					int most = (int) Math.sqrt(left);
+					int least = lo > (long) dx * dx ? (int) Math.ceil(Math.sqrt(lo - (long) dx * dx)) : 0;
+					for (dz = Math.max(dz, -most); dz <= most; dz++) {
+						if (dz > -least && dz < least) {
+							dz = least; // l'intérieur est déjà fait
+							if (dz > most) {
+								break;
+							}
+						}
+						int x = center.getX() + dx;
+						int z = center.getZ() + dz;
+						if (writer.allowed(x, z)) {
+							melt(x, z);
+						}
+						if ((++n & 15) == 0 && System.nanoTime() >= deadline) {
+							dz++;
+							return false;
+						}
 					}
 				}
+				ring++;
+				dx = -(ring + 1);
+				dz = Integer.MIN_VALUE;
 			}
+			return done();
 		}
-		for (int n = 0; n < COLUMNS_PER_TICK && !s.glaze.isEmpty() && s.glazed < GLASS_MAX; n++) {
-			melt(ctx, s, s.glaze.poll());
-		}
-	}
 
-	private static void melt(SpellContext ctx, State s, BlockPos top) {
-		ServerLevel level = ctx.level();
-		BlockPos.MutableBlockPos m = top.mutable();
-		for (int down = 0; down < 12 && level.isLoaded(m); down++, m.move(0, -1, 0)) {
-			BlockState state = level.getBlockState(m);
-			if (state.isAir()) {
-				continue;
-			}
-			if (!state.getFluidState().isEmpty()) {
+		private void melt(int x, int z) {
+			LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+			if (chunk == null) {
 				return;
 			}
-			if (state.getCollisionShape(level, m).isEmpty() || state.is(BlockTags.LEAVES) || state.is(Blocks.SNOW)) {
-				if (s.glazed < GLASS_MAX && ctx.edits().set(m.immutable(), Blocks.AIR.defaultBlockState())) {
-					s.glazed++;
-				}
-				continue;
+			int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
+			if (Math.abs(top - center.getY()) > REACH_Y) {
+				return;
 			}
-			if (state.isCollisionShapeFullBlock(level, m) && s.glazed < GLASS_MAX) {
-				int k = Math.floorMod(m.getX() * 31 + m.getZ() * 17 + m.getX() * m.getZ(), 7);
-				BlockState glass = (k < 4 ? Blocks.TINTED_GLASS : k < 6 ? Blocks.STAINED_GLASS.black() : Blocks.STAINED_GLASS.brown()).defaultBlockState();
-				if (ctx.edits().set(m.immutable(), glass)) {
-					s.glazed++;
+			for (int y = top; y > top - DEEP && y >= level.getMinY(); y--) {
+				m.set(x, y, z);
+				BlockState state = writer.get(m);
+				if (state.isAir()) {
+					continue;
 				}
+				if (!state.getFluidState().isEmpty() || !BulkEdits.Writer.editable(state)) {
+					return;
+				}
+				if (state.getCollisionShape(level, m).isEmpty() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.is(Blocks.SNOW)) {
+					writer.set(m, Blocks.AIR.defaultBlockState());
+					continue;
+				}
+				if (state.isCollisionShapeFullBlock(level, m)) {
+					int k = Math.floorMod(x * 31 + z * 17 + x * z, 7);
+					writer.set(m, (k < 4 ? Blocks.TINTED_GLASS : k < 6 ? Blocks.STAINED_GLASS.black() : Blocks.STAINED_GLASS.brown()).defaultBlockState());
+				}
+				return;
 			}
-			return;
 		}
 	}
 
@@ -424,6 +529,9 @@ public class ZenithColumnSpell extends Spell {
 			SpellFx.plant(ctx.caster(), false);
 		}
 		if (ctx.activeTicks() < FADE) {
+			if (s.sheet != null) {
+				s.sheet.stop();
+			}
 			s.music.stop(ctx.level());
 		}
 	}

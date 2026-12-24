@@ -34,7 +34,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Chaînes du silence (docs/FICHES-SORTS.md, n° 15) — PRIMED, tier 3, contrôle.
+ * Chaînes du silence (docs/FICHES-SORTS.md, n° 15) — PRIMED, tier 2, contrôle.
  *
  * <p>Six sceaux suivent la cible jusqu'à {@link #FREEZE}, puis se figent ; au lancement, une chaîne en jaillit toutes les
  * {@link #EACH} ticks et frappe ce qui est dans le cercle. Touchée par trois chaînes, la cible est clouée un instant et ne peut plus

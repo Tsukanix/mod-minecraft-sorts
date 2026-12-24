@@ -57,6 +57,12 @@ public class PlungeSpell extends Spell {
 		return STATS;
 	}
 
+	/** Comme au tier 1, d'où il vient : il continue pendant qu'on lance un autre sort. */
+	@Override
+	public boolean combo() {
+		return true;
+	}
+
 	private static final class State {
 		double startY;
 		Vec3 target;

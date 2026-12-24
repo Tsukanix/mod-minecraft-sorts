@@ -12,6 +12,7 @@ import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.combat.Defense;
 import com.tsukanix.arcanum.combat.Mark;
 import com.tsukanix.arcanum.fx.Fx;
 import com.tsukanix.arcanum.mana.Mana;
@@ -21,7 +22,6 @@ import com.tsukanix.arcanum.spell.impl.HeartwoodGroveSpell;
 import com.tsukanix.arcanum.spell.impl.OathBellSpell;
 import com.tsukanix.arcanum.spell.impl.SilenceChainsSpell;
 import com.tsukanix.arcanum.spell.impl.SlowHourSpell;
-import com.tsukanix.arcanum.spell.impl.StormRegaliaSpell;
 import com.tsukanix.arcanum.spell.impl.WindRoadSpell;
 import com.tsukanix.arcanum.summon.Summon;
 
@@ -78,12 +78,6 @@ public class LotFiveGameTests {
 		s.level.addFreshEntity(a);
 		s.spawned.add(a);
 		return a;
-	}
-
-	/** Un joueur de test n'a pas de client : on fait ici ce que ferait le sien. */
-	private static void walk(ServerPlayer p) {
-		Vec3 v = p.getDeltaMovement();
-		p.setPos(p.position().add(v));
 	}
 
 	private static void again(Stage s, LivingEntity e) {
@@ -192,7 +186,7 @@ public class LotFiveGameTests {
 			}
 			if (k == 145) {
 				log("faucon", lost(z[0]), most[0]);
-				near(helper, lost(z[0]), 65, 0.5, "Plein effet au contact");
+				near(helper, lost(z[0]), 120, 0.5, "Plein effet au contact");
 				helper.assertTrue(burning[0], "Brûlure");
 				int holes = 0;
 				for (int x = -11; x <= 11; x++) {
@@ -294,7 +288,7 @@ public class LotFiveGameTests {
 
 	// ------------------------------------------------------------------ Heure lente
 
-	/** Flèche à 2 blocs par tick : un quart dedans, tout à la sortie. Marche et charge ralenties ; tout est rendu. */
+	/** Flèche à 2 blocs par tick : un quart dedans, tout à la sortie. Ralentis de 40 % à l'entrée, arrêtés après 4 s, sans saut ni ruée ; tout est rendu. */
 	@GameTest(maxTicks = 900, environment = "arcanum:lot5_4")
 	public void slowHour(GameTestHelper helper) {
 		Stage s = new Stage(helper, 40);
@@ -319,11 +313,11 @@ public class LotFiveGameTests {
 			}
 			if (k == 30) {
 				helper.assertTrue(SlowHourSpell.open() == 1, "Ouverte");
-				near(helper, z[0].getAttributeValue(Attributes.MOVEMENT_SPEED) / was[1], 0.4, 0.03, "Monstre");
-				near(helper, p[0].getAttributeValue(Attributes.MOVEMENT_SPEED), 0.06, 0.003, "Joueur ennemi");
+				near(helper, z[0].getAttributeValue(Attributes.MOVEMENT_SPEED) / was[1], 0.56, 0.05, "Monstre à l'entrée");
+				near(helper, p[0].getAttributeValue(Attributes.MOVEMENT_SPEED), 0.056, 0.005, "Joueur ennemi à l'entrée");
 				near(helper, s.caster.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.1, 0.001, "Le lanceur garde sa vitesse");
 				helper.assertTrue(SlowHourSpell.drags(p[0]) && !SlowHourSpell.drags(s.caster), "Seules les charges ennemies traînent");
-				a[0] = arrow(s, z[0], 2.5, 1.5, 9.5, -2);
+				a[0] = arrow(s, z[0], 2.5, 1.5, 38.5, -2);
 				a[1] = arrow(s, s.caster, -2.5, 1.5, -5.5, 2);
 			}
 			if (k == 34) {
@@ -333,6 +327,14 @@ public class LotFiveGameTests {
 			if (k == 44) {
 				near(helper, (was[0] - a[0].getZ()) / 10, 0.5, 0.06, "Flèche ennemie dans la zone");
 			}
+			if (k == 112) {
+				near(helper, z[0].getAttributeValue(Attributes.MOVEMENT_SPEED), 0, 0.001, "Monstre arrêté");
+				near(helper, p[0].getAttributeValue(Attributes.MOVEMENT_SPEED), 0, 0.001, "Joueur ennemi arrêté");
+				near(helper, p[0].getAttributeValue(Attributes.JUMP_STRENGTH), 0, 0.001, "Aucun saut");
+				Mana.setInfinite(p[0], true);
+				helper.assertFalse(SpellCaster.press(p[0], Spells.AFTERIMAGE), "Aucune ruée");
+				helper.assertFalse(Defense.dodge(p[0]), "Aucune esquive");
+			}
 			if (k == 145) {
 				Arcanum.LOGGER.info("[lot5] flèche à la fin : {} {}", a[0].isAlive(), a[0].getDeltaMovement());
 				near(helper, a[0].getDeltaMovement().length(), 2, 0.35, "Elle reprend toute sa vitesse");
@@ -340,6 +342,7 @@ public class LotFiveGameTests {
 			if (k == 160) {
 				near(helper, z[0].getAttributeValue(Attributes.MOVEMENT_SPEED), was[1], 0.001, "Monstre rendu");
 				near(helper, p[0].getAttributeValue(Attributes.MOVEMENT_SPEED), 0.1, 0.001, "Joueur rendu");
+				helper.assertTrue(p[0].getAttributeValue(Attributes.JUMP_STRENGTH) > 0.4, "Le saut est rendu");
 				log("heure lente", 0, most[0]);
 				helper.assertTrue(most[0] <= 120, "Particules par tick : " + most[0]);
 			}
@@ -348,75 +351,6 @@ public class LotFiveGameTests {
 				GameTestSupport.remove(helper, p[0]);
 			}
 			return k == 190;
-		});
-	}
-
-	// ------------------------------------------------------------------ Parure d'orage
-
-	/** Un bond de 14 blocs en 6 ticks, puis cinq bonds sur une cible : 75, le sixième refusé ; −20 % reçus, pas de chute. */
-	@GameTest(maxTicks = 1200, environment = "arcanum:lot5_5")
-	public void stormRegalia(GameTestHelper helper) {
-		Stage s = new Stage(helper, 40);
-		Zombie[] z = { null };
-		int[] most = { 0 };
-		SpellContext[] ctx = { null };
-		s.run(t -> {
-			int k = t - 5;
-			if (k == 0) {
-				z[0] = s.dummy(6.5, 0, 25.5);
-				mortal(s.caster);
-				s.caster.getFoodData().setFoodLevel(10);
-				particles(s.caster);
-				timer();
-			}
-			if (k == 0 || k == 320) {
-				s.put(s.caster, 0.5, 0, 0.5);
-				s.caster.setDeltaMovement(Vec3.ZERO);
-				s.press(Spells.STORM_REGALIA);
-				ctx[0] = cast(s);
-			}
-			if (k > 0) {
-				walk(s.caster);
-				most[0] = Math.max(most[0], particles(s.caster));
-			}
-			if (k == 20) {
-				near(helper, hurt(s.caster, z[0], 10), 8, 0.05, "Un cinquième de moins");
-				s.look(s.at(0.5, 1.62, 40));
-				SpellCaster.secondary(s.caster);
-				SpellCaster.secondary(s.caster);
-				helper.assertTrue(StormRegaliaSpell.leaps(ctx[0]) == 1, "Un bond à la fois");
-			}
-			if (k == 27) {
-				near(helper, s.caster.getZ() - s.o.getZ() - 0.5, 14, 0.6, "Bond de 14 blocs en 6 ticks");
-				s.caster.fallDistance = 20;
-			}
-			if (k == 29) {
-				near(helper, s.caster.fallDistance, 0, 0.5, "La chute est oubliée");
-			}
-			if (k == 215) {
-				near(helper, s.caster.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.07, 0.002, "Ralenti à la fin");
-			}
-			if (k == 260) {
-				quiet(s);
-				again(s, z[0]);
-				s.put(z[0], 0.5, 0, 9.5);
-			}
-			if (k > 320) {
-				s.put(z[0], 0.5, 0, 9.5);
-			}
-			if (k > 334 && k < 440 && k % 14 == 0) {
-				s.look(z[0].getBoundingBox().getCenter());
-				SpellCaster.secondary(s.caster);
-			}
-			if (k == 440) {
-				log("parure", lost(z[0]), most[0]);
-				near(helper, lost(z[0]), 75, 0.5, "Cinq bonds, cinq coups");
-				helper.assertTrue(most[0] <= 110, "Particules par tick : " + most[0]);
-			}
-			if (k == 470) {
-				quiet(s);
-			}
-			return k == 470;
 		});
 	}
 
@@ -580,7 +514,7 @@ public class LotFiveGameTests {
 
 	// ------------------------------------------------------------------ Bosquet-cœur
 
-	/** 36 points de soin, cinq fruits, un fruit rend 15 ; abattu, il ne soigne plus. */
+	/** 18 points de soin, six fruits, un fruit rend 15 ; abattu, il ne soigne plus. */
 	@GameTest(maxTicks = 1400, environment = "arcanum:lot5_8")
 	public void heartwoodGrove(GameTestHelper helper) {
 		Stage s = new Stage(helper, 30);
@@ -624,8 +558,8 @@ public class LotFiveGameTests {
 			}
 			if (k == 293) {
 				log("bosquet", s.caster.getHealth(), most[0]);
-				near(helper, s.caster.getHealth(), 76, 0.5, "36 points de soin");
-				helper.assertTrue(HeartwoodGroveSpell.fruits(ctx[0]) == 5, "Fruits : " + HeartwoodGroveSpell.fruits(ctx[0]));
+				near(helper, s.caster.getHealth(), 58, 0.5, "18 points de soin");
+				helper.assertTrue(HeartwoodGroveSpell.fruits(ctx[0]) == 6, "Fruits : " + HeartwoodGroveSpell.fruits(ctx[0]));
 				helper.assertTrue(most[0] <= 90, "Particules par tick : " + most[0]);
 			}
 			if (k == 345) {
@@ -637,7 +571,7 @@ public class LotFiveGameTests {
 				tree.hurtServer(s.level, s.level.damageSources().mobAttack(s.dummy(8.5, 0, 20.5)), 40);
 			}
 			if (k == 560) {
-				helper.assertTrue(was[0] > 45, "Il soignait : " + was[0]);
+				helper.assertTrue(was[0] > 42, "Il soignait : " + was[0]);
 				near(helper, s.caster.getHealth(), was[0], 0, "Abattu : plus aucun soin");
 				quiet(s);
 			}
@@ -645,14 +579,16 @@ public class LotFiveGameTests {
 		});
 	}
 
-	/** Dix-huit sorts de tier 3 dans le tableau, un bâton pour chacun des nouveaux. */
+	/** Chaque sort du lot est à son tier (refonte du 24 décembre 2026), avec un bâton ; les tiers font 13, 22, 11 et 12. */
 	@GameTest
 	public void lotFiveExists(GameTestHelper helper) {
-		for (Spell spell : List.of(Spells.SILENCE_CHAINS, Spells.FALCON_SHELL, Spells.COPPER_SWARM, Spells.SLOW_HOUR, Spells.STORM_REGALIA, Spells.WIND_ROAD, Spells.OATH_BELL, Spells.HEARTWOOD_GROVE)) {
-			helper.assertTrue(SpellTiers.of(spell) == 3, spell.id() + " doit être de tier 3");
+		for (Spell spell : List.of(Spells.SILENCE_CHAINS, Spells.FALCON_SHELL, Spells.COPPER_SWARM, Spells.SLOW_HOUR, Spells.WIND_ROAD, Spells.OATH_BELL, Spells.HEARTWOOD_GROVE)) {
+			int tier = spell == Spells.FALCON_SHELL || spell == Spells.SLOW_HOUR ? 3 : 2;
+			helper.assertTrue(SpellTiers.of(spell) == tier, spell.id() + " doit être de tier " + tier);
 			helper.assertTrue(com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().anyMatch(i -> i.spell() == spell), spell.id() + " n'a pas de bâton");
 		}
 		int[] n = { SpellTiers.spells(1).size(), SpellTiers.spells(2).size(), SpellTiers.spells(3).size(), SpellTiers.spells(4).size() };
+		helper.assertTrue(java.util.Arrays.equals(n, new int[] { 13, 22, 11, 12 }), "Sorts par tier : " + java.util.Arrays.toString(n));
 		Arcanum.LOGGER.info("[lot5] sorts par tier : {} {} {} {}", n[0], n[1], n[2], n[3]);
 		helper.succeed();
 	}

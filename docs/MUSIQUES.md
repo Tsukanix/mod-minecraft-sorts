@@ -35,11 +35,11 @@ mettre un fichier du **même nom** à la place, puis de reconstruire le mod. San
 | `zenith_column_rise.ogg` | 4 s + 1 s de queue | une voix de plus toutes les 0,6 s, une note tenue très aiguë ; 3 s : un souffle |
 | `zenith_column_theme.ogg` | 8 s + 2 s de queue | 0 s : la colonne touche le sol ; une frappe par seconde, calée sur les coups |
 | `zenith_column_end.ogg` | 3,6 s | une seule note qui refroidit, le verre craque |
-| `horizon_cut_rise.ogg` | 3 s | cordes pincées de plus en plus lentes ; 3 s : silence net |
-| `horizon_cut_cut.ogg` | 7,5 s | 0,2 s : une note claire ; 1 s : le tonnerre de pierre |
 | `sealed_court_rise.ogg` | 2,5 s + 1,1 s de queue | orgue de verre ; 2,5 s : la porte |
 | `sealed_court_march.ogg` | 13 s + 1,6 s de queue | une voix de plus toutes les 3,25 s ; 13 s : les lames tombent |
 | `sealed_court_end.ogg` | 3,4 s | accord suspendu, qui ne se résout pas |
+| `star_sigils_rise.ogg` | 3 s + 2,2 s de queue | une note de plus par cercle, toutes les 0,6 s ; 3 s : l'accord est complet |
+| `star_sigils_burst.ogg` | 7,4 s | 0 s : la rafale ; 3,5 s : la dernière étoile, puis tout retombe |
 
 **La queue** : le jeu lance la piste suivante à 6 s, puis relance la marche toutes les 24 s, sans couper la précédente.
 Ce qui dépasse se superpose donc : n'y mettre que la réverbération qui s'éteint, ou couper pile à la durée.
@@ -72,4 +72,6 @@ Sons de l’Aube première : `tools/audio/aube_premiere.py`.
 
 Sons de la Baleine céleste : `tools/audio/baleine_celeste.py`.
 
-Musiques de la Colonne du zénith, de la Tranche-horizon et du Domaine du verdict : `tools/audio/derniers_ultimes.py`.
+Musiques de la Colonne du zénith et du Domaine du verdict : `tools/audio/derniers_ultimes.py`.
+
+Musique des Sceaux stellaires : `tools/audio/sceaux_stellaires.py`.

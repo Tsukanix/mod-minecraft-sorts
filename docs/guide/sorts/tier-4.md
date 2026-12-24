@@ -2,49 +2,9 @@
 
 [← Guide](../README.md) · [Comment lire ces logigrammes](README.md)
 
-3 lancements par bâton. Beaucoup sont donnés par les raids. Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
+3 lancements par bâton. La destruction massive : un seul lancement peut abattre un Warden. Presque tous sont donnés par les raids. Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
 
-[Singularité](#singularity) · [Soleil volé](#stolen-sun) · [Lune volée](#stolen-moon) · [Annihilation](#annihilation) · [Colosse spectral](#spectral-colossus) · [Foreuse titan](#titan-drill) · [But cosmique](#cosmic-goal) · [Orgue des tempêtes](#tempest-organ) · [Cohorte de pierre](#stone-cohort) · [Aube première](#first-dawn) · [Baleine céleste](#sky-whale) · [Colonne du zénith](#zenith-column) · [Tranche-horizon](#horizon-cut) · [Domaine du verdict](#sealed-court)
-
-<a id="singularity"></a>
-
-## Singularité
-
-[`SingularitySpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SingularitySpell.java) · mode **CHANNEL** · mana 80, charge 20 ticks (10 au moins), portée 30, recharge du bâton 15 s
-
-Le grand trou noir. Seul un cycle complet de 300 ticks produit l'onde finale.
-
-```mermaid
-flowchart TD
-    p(["Appui : payé, on vise en tenant"])
-    z(["Fin du sort : le moteur nettoie"])
-    a["Visée à 30 blocs, rien ne se passe encore"]
-    b["onRelease : ouvert ; saut de recul du lanceur si c'est possible (escape)"]
-    c["Le disque grandit, créatures à 52 blocs attirées puis en orbite"]
-    d["devourBlocks : 200 blocs par tick au plus, jusqu'à 32 blocs"]
-    e{"100 ticks passés ?"}
-    f["Le lanceur est aspiré aussi, sans dégât"]
-    g{"300 ticks passés ?"}
-    h{"Cycle complet, non coupé ?"}
-    i["Se referme en silence"]
-    j["Effondrement : orbites projetées, onde à 44 blocs, 12 dégâts au centre"]
-    p --> a
-    a -->|"relâché"| b
-    a -->|"annulé"| z
-    b --> c
-    c --> d
-    d --> e
-    e -->|"oui"| f
-    e -->|"non"| g
-    f --> g
-    g -->|"non"| c
-    g -->|"oui"| h
-    c -->|"coupé"| h
-    h -->|"non"| i
-    h -->|"oui"| j
-    i --> z
-    j --> z
-```
+[Soleil volé](#stolen-sun) · [Lune volée](#stolen-moon) · [Singularité](#singularity) · [Annihilation](#annihilation) · [Colosse spectral](#spectral-colossus) · [Foreuse titan](#titan-drill) · [But cosmique](#cosmic-goal) · [Cohorte de pierre](#stone-cohort) · [Colonne du zénith](#zenith-column) · [Orgue des tempêtes](#tempest-organ) · [Domaine du verdict](#sealed-court) · [Sceaux stellaires](#star-sigils)
 
 <a id="stolen-sun"></a>
 
@@ -53,6 +13,8 @@ flowchart TD
 [`StolenSunSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/StolenSunSpell.java) · mode **CHARGE** · combo · mana 100, charge 30 ticks (30 au moins), portée 160, recharge du bâton 20 s
 
 On arrache le soleil, on le jette, et le monde change sur mille blocs. C'est le sort qui touche le plus de systèmes : voir aussi [la terre brûlée](../06-effets-et-monde.md#le-soleil-volé-du-serveur-au-client).
+
+**Origine** : né d'un cauchemar : Nadir Sol, et le soleil qu'il avait trop regardé.
 
 ```mermaid
 flowchart TD
@@ -88,6 +50,8 @@ flowchart TD
 
 Le pendant du Soleil volé : la glace au lieu du cratère, et un pouvoir pour trois minutes.
 
+**Origine** : né d'un souvenir : Hector Lys, et la lune de son premier deuil.
+
 ```mermaid
 flowchart TD
     p(["Appui : on tient, la charge monte"])
@@ -114,6 +78,48 @@ flowchart TD
     i --> z
 ```
 
+<a id="singularity"></a>
+
+## Singularité
+
+[`SingularitySpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SingularitySpell.java) · mode **CHANNEL** · mana 80, charge 20 ticks (10 au moins), portée 30, recharge du bâton 15 s
+
+Le grand trou noir. Seul un cycle complet de 300 ticks produit l'onde finale.
+
+**Origine** : né d'un souvenir : Ysaure Venn, et le vide laissé par tous les autres.
+
+```mermaid
+flowchart TD
+    p(["Appui : payé, on vise en tenant"])
+    z(["Fin du sort : le moteur nettoie"])
+    a["Visée à 30 blocs, rien ne se passe encore"]
+    b["onRelease : ouvert ; saut de recul du lanceur si c'est possible (escape)"]
+    c["Le disque grandit, créatures à 52 blocs attirées puis en orbite (8 dégâts par coup)"]
+    d["devourBlocks : 200 blocs par tick au plus, jusqu'à 32 blocs"]
+    e{"100 ticks passés ?"}
+    f["Le lanceur est aspiré aussi, sans dégât"]
+    g{"300 ticks passés ?"}
+    h{"Cycle complet, non coupé ?"}
+    i["Se referme en silence"]
+    j["Effondrement : orbites projetées, onde à 44 blocs, 80 dégâts au centre"]
+    p --> a
+    a -->|"relâché"| b
+    a -->|"annulé"| z
+    b --> c
+    c --> d
+    d --> e
+    e -->|"oui"| f
+    e -->|"non"| g
+    f --> g
+    g -->|"non"| c
+    g -->|"oui"| h
+    c -->|"coupé"| h
+    h -->|"non"| i
+    h -->|"oui"| j
+    i --> z
+    j --> z
+```
+
 <a id="annihilation"></a>
 
 ## Annihilation
@@ -121,6 +127,8 @@ flowchart TD
 [`AnnihilationSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/AnnihilationSpell.java) · mode **CHARGE** · mana 30 à 80, charge 60 ticks (10 au moins), portée 100, recharge du bâton 20 s
 
 Deux sphères, une rouge et une bleue, fusionnent puis effacent tout sur cent blocs.
+
+**Origine** : né d'un cauchemar : Ephraïm Quill, et la faute qu'il voudrait effacer, avec tout le reste.
 
 ```mermaid
 flowchart TD
@@ -131,7 +139,7 @@ flowchart TD
     c["Fusion : sphère mauve, qui grossit"]
     d{"Relâché avant la fusion ?"}
     e["tickRush : elles se rejoignent en 6 ticks"]
-    f["launch : rayon 1,5 à 7, dégâts 20 à 80 selon la charge"]
+    f["launch : rayon 1,5 à 7, dégâts 50 à 200 selon la charge"]
     g["tickFlight : 2,5 blocs par tick, efface blocs et créatures sans s'arrêter"]
     h{"100 blocs parcourus ?"}
     p --> a
@@ -155,6 +163,8 @@ flowchart TD
 [`SpectralColossusSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SpectralColossusSpell.java) · mode **TAP** · mana 60, portée 24, recharge du bâton 5 s
 
 Trente secondes dans la poitrine d'un géant. Un sort « à contrôles » : le moteur lui envoie les clics et la touche Q.
+
+**Origine** : né d'un rêve : Brume Oster, qui voulait être grande, une fois.
 
 ```mermaid
 flowchart TD
@@ -194,6 +204,8 @@ flowchart TD
 
 Un robot lance une foreuse aussi large que le cratère du Soleil volé. La foreuse n'avance pas plus vite que le chantier de blocs.
 
+**Origine** : né d'une idée : Ildric Vane, qui voulait percer le monde d'un seul trait droit.
+
 ```mermaid
 flowchart TD
     p(["Appui : vérifié et payé"])
@@ -230,6 +242,8 @@ flowchart TD
 
 Une voiture-fusée tape un ballon ; chaque mesure de la chanson agrandit la zone démolie. Tout est calé sur 8 ticks par temps.
 
+**Origine** : né d'un rêve : Garance Rohl, et une fête que tous les mondes entendraient.
+
 ```mermaid
 flowchart TD
     p(["Appui : on tient, la charge monte"])
@@ -253,13 +267,90 @@ flowchart TD
     h --> z
 ```
 
+<a id="stone-cohort"></a>
+
+## Cohorte de pierre
+
+[`StoneCohortSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/StoneCohortSpell.java) · mode **PRIMED** · combo · mana 70, préparation 50 ticks, portée 28, recharge du bâton 28 s
+
+Cinquante soldats, en cinq rangs de dix, marchent devant le lanceur puis chargent. Les boucliers arrêtent les tirs venus de face (`covers`).
+
+**Origine** : né d'une idée : Odon Brack, et une armée qui ne dort jamais.
+
+```mermaid
+flowchart TD
+    p(["Appui : payé seulement au bout de la préparation"])
+    z(["Fin du sort : le moteur nettoie"])
+    a["Tenu 50 ticks : quadrillage au sol"]
+    b["onRelease : cinquante soldats (Summon, 40 PV) ; ajoutée à STANDING"]
+    c["Tick 90 : ils marchent vers le regard"]
+    d{"Clic gauche ?"}
+    e["Halte, ou reprise de la marche"]
+    f{"Q, ou 410 ticks ?"}
+    g["Lances baissées 10 ticks, puis charge de 30 ticks : 8 dégâts par soldat, une fois chacun, 25 coups au plus par victime"]
+    h["Tous brisés avant : fin de la musique"]
+    i["Poussière, fin 34 ticks plus tard"]
+    p --> a
+    a -->|"préparé"| b
+    b --> c
+    c --> d
+    d -->|"oui"| e
+    e --> f
+    d -->|"non"| f
+    f -->|"non"| c
+    f -->|"oui"| g
+    c -->|"aucun debout"| h
+    g --> i
+    h --> i
+    i --> z
+```
+
+<a id="zenith-column"></a>
+
+## Colonne du zénith
+
+[`ZenithColumnSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/ZenithColumnSpell.java) · mode **PRIMED** · mana 80, préparation 60 ticks, portée 120, recharge du bâton 25 s
+
+Une colonne de lumière suit le regard huit secondes. Sa chaleur porte jusqu'à 250 blocs à ciel ouvert, de moins en moins fort (40 au Colisée). Le lanceur est cloué, et peut être coupé jusqu'à la fin.
+
+**Origine** : né d'un souvenir : Liriane Aube, et la lumière d'un autre monde, qu'elle n'a vue qu'une fois.
+
+```mermaid
+flowchart TD
+    p(["Appui : payé seulement au bout de la préparation"])
+    z(["Fin du sort : le moteur nettoie"])
+    a["Tenu 60 ticks : étoile au zénith, quatre fils"]
+    b["onRelease : point fixé, zone de danger affichée"]
+    c["Tick 80 : land, la colonne touche le sol"]
+    d["follow : elle suit le regard, 0,2 bloc par tick ; sol vitrifié"]
+    e["Toutes les 20 ticks : 25 dégâts à 5 blocs ; plus loin, moins fort et seulement à découvert"]
+    f{"Coupé par des coups ?"}
+    g{"Tick 240 ?"}
+    h["fade, fin au tick 280"]
+    i["onEnd : lanceur libéré"]
+    p --> a
+    a -->|"préparé"| b
+    b --> c
+    c --> d
+    d --> e
+    e --> f
+    f -->|"oui"| i
+    f -->|"non"| g
+    g -->|"non"| d
+    g -->|"oui"| h
+    h --> i
+    i --> z
+```
+
 <a id="tempest-organ"></a>
 
 ## Orgue des tempêtes
 
 [`TempestOrganSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/TempestOrganSpell.java) · mode **SEQUENCE** · mana 80, préparation 40 ticks, portée 48, recharge du bâton 28 s
 
-Un sort de rythme : neuf notes, neuf éclairs. Cliquer juste agrandit le cercle.
+Un sort de rythme : neuf notes, neuf éclairs. Cliquer juste agrandit le cercle ; neuf notes justes déchaînent l'orage.
+
+**Origine** : né d'un souvenir : Sébille Morn, et la chanson de sa mère, jouée par la foudre.
 
 ```mermaid
 flowchart TD
@@ -272,9 +363,9 @@ flowchart TD
     e["play : cercle au point regardé, éclair 16 ticks plus tard"]
     f{"Clic gauche à 3 ticks près ?"}
     g["Cercle de 5 blocs au lieu de 4"]
-    h["strike : 9 dégâts"]
+    h["strike : 22,25 dégâts, et 30 % jusqu'à 10 blocs"]
     i{"Neuf notes justes ?"}
-    j["Accord final : repousse tout à 24 blocs"]
+    j["Accord final : repousse tout à 24 blocs ; l'orage frappe à 48 blocs les ennemis à découvert (20 dégâts, 40 cibles au plus)"]
     k["Le lanceur redescend, à découvert"]
     p --> a
     a --> b
@@ -294,182 +385,6 @@ flowchart TD
     k --> z
 ```
 
-<a id="stone-cohort"></a>
-
-## Cohorte de pierre
-
-[`StoneCohortSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/StoneCohortSpell.java) · mode **PRIMED** · combo · mana 70, préparation 50 ticks, portée 28, recharge du bâton 28 s
-
-Douze soldats marchent devant le lanceur puis chargent. Les boucliers arrêtent les tirs venus de face (`covers`).
-
-```mermaid
-flowchart TD
-    p(["Appui : payé seulement au bout de la préparation"])
-    z(["Fin du sort : le moteur nettoie"])
-    a["Tenu 50 ticks : quadrillage au sol"]
-    b["onRelease : douze soldats (Summon, 40 PV) ; ajoutée à STANDING"]
-    c["Tick 90 : ils marchent vers le regard"]
-    d{"Clic gauche ?"}
-    e["Halte, ou reprise de la marche"]
-    f{"Q, ou 410 ticks ?"}
-    g["Lances baissées 10 ticks, puis charge de 30 ticks : 8 dégâts par soldat, une fois"]
-    h["Tous brisés avant : fin de la musique"]
-    i["Poussière, fin 34 ticks plus tard"]
-    p --> a
-    a -->|"préparé"| b
-    b --> c
-    c --> d
-    d -->|"oui"| e
-    e --> f
-    d -->|"non"| f
-    f -->|"non"| c
-    f -->|"oui"| g
-    c -->|"aucun debout"| h
-    g --> i
-    h --> i
-    i --> z
-```
-
-<a id="first-dawn"></a>
-
-## Aube première
-
-[`FirstDawnSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/FirstDawnSpell.java) · mode **PRIMED** · mana 80, préparation 80 ticks, recharge du bâton 30 s
-
-Quatre secondes de prière immobile, puis une zone qui protège et soigne. Ne blesse personne.
-
-```mermaid
-flowchart TD
-    p(["Appui : payé seulement au bout de la préparation"])
-    z(["Fin du sort : le moteur nettoie"])
-    a["night : la nuit tombe, ligne claire derrière le lanceur"]
-    b{"Lanceur à plus de 1,6 bloc de son point ?"}
-    c["Annulé"]
-    d["onRelease (80 ticks) : le soleil se lève"]
-    e["Alliés : marques retirées, bouclier ; en raid, deux alliés relevés"]
-    f["Dix battements, un par seconde : soin à 24 blocs"]
-    g["Tick 280 : boucliers retirés, crépuscule"]
-    h["Tick 340 : fin"]
-    p --> a
-    a --> b
-    b -->|"oui"| c
-    c --> z
-    b -->|"préparé"| d
-    d --> e
-    e --> f
-    f --> g
-    g --> h
-    h --> z
-```
-
-<a id="sky-whale"></a>
-
-## Baleine céleste
-
-[`SkyWhaleSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SkyWhaleSpell.java) · mode **STEER** · mana 90, préparation 60 ticks, tenu 230 ticks au plus, portée 80, recharge du bâton 30 s
-
-Une baleine emporte le lanceur et ses alliés, puis plonge sur un cercle.
-
-```mermaid
-flowchart TD
-    p(["Appui : payé, puis un coût par tick"])
-    z(["Fin du sort : le moteur nettoie"])
-    a{"Assez de ciel libre ?"}
-    b["Mana rendue, annulé"]
-    c{"Appel tenu 60 ticks ?"}
-    d["Moitié de la mana rendue"]
-    e["rise : la baleine jaillit, les alliés montent"]
-    f["fly : elle nage vers le regard, pluie dessous"]
-    g{"Clic gauche (après 140 ticks) ou 260 ticks ?"}
-    h["dive : cercle au sol, 30 ticks de plongeon"]
-    i["impact : 60 dégâts à 14 blocs (moitié si elle a reçu 80 dégâts)"]
-    j["Vague en anneau jusqu'à 20 blocs : 12 dégâts"]
-    p --> a
-    a -->|"non"| b
-    b --> z
-    a -->|"oui"| c
-    c -->|"non"| d
-    d --> z
-    c -->|"oui"| e
-    e --> f
-    f --> g
-    g -->|"non"| f
-    g -->|"oui"| h
-    h --> i
-    i --> j
-    j --> z
-```
-
-<a id="zenith-column"></a>
-
-## Colonne du zénith
-
-[`ZenithColumnSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/ZenithColumnSpell.java) · mode **PRIMED** · mana 90, préparation 60 ticks, portée 120, recharge du bâton 25 s
-
-Une colonne de lumière suit le regard huit secondes. Le lanceur est cloué, et peut être coupé jusqu'à la fin.
-
-```mermaid
-flowchart TD
-    p(["Appui : payé seulement au bout de la préparation"])
-    z(["Fin du sort : le moteur nettoie"])
-    a["Tenu 60 ticks : étoile au zénith, quatre fils"]
-    b["onRelease : point fixé, zone de danger affichée"]
-    c["Tick 80 : land, la colonne touche le sol"]
-    d["follow : elle suit le regard, 0,2 bloc par tick ; sol vitrifié"]
-    e["Toutes les 20 ticks : 10 dégâts à 5 blocs"]
-    f{"Coupé par des coups ?"}
-    g{"Tick 240 ?"}
-    h["fade, fin au tick 280"]
-    i["onEnd : lanceur libéré"]
-    p --> a
-    a -->|"préparé"| b
-    b --> c
-    c --> d
-    d --> e
-    e --> f
-    f -->|"oui"| i
-    f -->|"non"| g
-    g -->|"non"| d
-    g -->|"oui"| h
-    h --> i
-    i --> z
-```
-
-<a id="horizon-cut"></a>
-
-## Tranche-horizon
-
-[`HorizonCutSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/HorizonCutSpell.java) · mode **SEQUENCE** · mana 85, préparation 60 ticks, portée 96, recharge du bâton 30 s
-
-Une seule coupe sur tout l'horizon, haute ou basse, annoncée une seconde avant.
-
-```mermaid
-flowchart TD
-    p(["Appui : le sort paie lui-même"])
-    z(["Fin du sort : le moteur nettoie"])
-    a["Tenu 40 ticks : lanceur cloué ; clic gauche : haute ou basse"]
-    b{"Lâché avant 40 ticks ?"}
-    c["Annulé, rien n'est payé"]
-    d["LOCK : payé, hauteur fixée, ligne rouge"]
-    e["CUT, tick 60 : la coupe part"]
-    f["sweep : 70 dégâts, 96 blocs en 10 ticks"]
-    g{"Accroupi (haute), en saut (basse) ou derrière une Égide ?"}
-    h["Épargné"]
-    i["crumble : une tranche d'un bloc retirée à ce qui dépasse"]
-    p --> a
-    a --> b
-    b -->|"oui"| c
-    c --> z
-    b -->|"non"| d
-    d --> e
-    e --> f
-    f --> g
-    g -->|"oui"| h
-    g -->|"non"| i
-    h --> i
-    i --> z
-```
-
 <a id="sealed-court"></a>
 
 ## Domaine du verdict
@@ -477,6 +392,8 @@ flowchart TD
 [`SealedCourtSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SealedCourtSpell.java) · mode **PRIMED** · combo · mana 90, préparation 50 ticks, recharge du bâton 30 s
 
 Un domaine fermé avec une règle : chaque sort d'un adversaire suspend une lame au-dessus de lui.
+
+**Origine** : né d'un cauchemar : Ephraïm Quill, et le procès qu'il se fait chaque nuit.
 
 ```mermaid
 flowchart TD
@@ -490,7 +407,7 @@ flowchart TD
     f["Le lanceur n'a plus droit qu'aux tiers 1 et 2 (forbids)"]
     g{"Les trois sceaux brisés ?"}
     h["Ouvert, sans verdict"]
-    i["Tick 310 : les lames tombent, une vague toutes les 3 ticks, 20 dégâts chacune"]
+    i["Tick 310 : les lames tombent, une vague toutes les 3 ticks, 50 dégâts chacune"]
     p --> a
     a -->|"préparé"| b
     b -->|"non"| c
@@ -504,4 +421,37 @@ flowchart TD
     g -->|"non"| e
     g -->|"temps écoulé"| i
     i --> z
+```
+
+<a id="star-sigils"></a>
+
+## Sceaux stellaires
+
+[`StarSigilsSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/StarSigilsSpell.java) · mode **CHARGE** · mana 18 par cercle, 90 au plus, charge 60 ticks (12 au moins), portée 200, recharge du bâton 6 s
+
+Un cercle toutes les 12 ticks, puis vingt étoiles par cercle, qui cherchent leur cible. Sa musique suit : une note par cercle, puis la rafale.
+
+**Origine** : né d'un souvenir : Corvin Hale, et les constellations de tous ses voyages.
+
+```mermaid
+flowchart TD
+    p(["Appui : on tient, la charge monte"])
+    z(["Fin du sort : le moteur nettoie"])
+    a["Tenu : un cercle de plus, 5 au plus"]
+    b["onRelease : findTarget dans un cône de 30 degrés, à 200 blocs"]
+    c["Étoiles réparties sur 70 ticks, tour à tour de chaque cercle"]
+    d{"Pour chaque étoile : la cible vit encore ?"}
+    e["Une autre cible est cherchée, sinon tout droit"]
+    f["Vol 3,5 blocs par tick, 5 dégâts au contact"]
+    g{"Encore des étoiles ?"}
+    p --> a
+    a -->|"relâché"| b
+    b --> c
+    c --> d
+    d -->|"non"| e
+    d -->|"oui"| f
+    e --> f
+    f --> g
+    g -->|"oui"| d
+    g -->|"non"| z
 ```

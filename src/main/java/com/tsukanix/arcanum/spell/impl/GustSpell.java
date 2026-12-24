@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
  * Visé vers le sol (plus de 60°), il propulse le lanceur vers le haut.
  */
 public class GustSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.charge(6, 18, 25, 2, 10, 12);
+	private static final SpellStats STATS = SpellStats.charge(10, 24, 25, 2, 10, 12);
 	static final int NO_FALL_TICKS = 60;
 	/** Vague 12 (demande de Tsukanix) : les créatures touchées sont projetées à 50 blocs (à plat) ; vague 13 : 100 blocs. */
 	static final double LAUNCH_DISTANCE = 100;
@@ -63,6 +63,12 @@ public class GustSpell extends Spell {
 	@Override
 	public SpellStats stats() {
 		return STATS;
+	}
+
+	/** Comme au tier 1, d'où il vient : il continue pendant qu'on lance un autre sort. */
+	@Override
+	public boolean combo() {
+		return true;
 	}
 
 	@Override

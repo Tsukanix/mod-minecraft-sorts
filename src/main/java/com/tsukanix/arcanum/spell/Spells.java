@@ -11,7 +11,6 @@ import com.tsukanix.arcanum.spell.impl.FirstDawnSpell;
 import com.tsukanix.arcanum.spell.impl.FrostMinesSpell;
 import com.tsukanix.arcanum.spell.impl.GoldenStreamSpell;
 import com.tsukanix.arcanum.spell.impl.HeartwoodGroveSpell;
-import com.tsukanix.arcanum.spell.impl.HorizonCutSpell;
 import com.tsukanix.arcanum.spell.impl.InkDoublesSpell;
 import com.tsukanix.arcanum.spell.impl.LifeThreadSpell;
 import com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell;
@@ -28,7 +27,6 @@ import com.tsukanix.arcanum.spell.impl.SnareRuneSpell;
 import com.tsukanix.arcanum.spell.impl.SpectralColossusSpell;
 import com.tsukanix.arcanum.spell.impl.SteelFanSpell;
 import com.tsukanix.arcanum.spell.impl.StoneCohortSpell;
-import com.tsukanix.arcanum.spell.impl.StormRegaliaSpell;
 import com.tsukanix.arcanum.spell.impl.SunpiercerSpell;
 import com.tsukanix.arcanum.spell.impl.TempestOrganSpell;
 import com.tsukanix.arcanum.spell.impl.ThunderDragonSpell;
@@ -141,7 +139,6 @@ public final class Spells {
 
 	// Derniers ultimes (docs/FICHES-SORTS.md, n° 24 à 26)
 	public static final Spell ZENITH_COLUMN = SpellRegistry.register(new ZenithColumnSpell());
-	public static final Spell HORIZON_CUT = SpellRegistry.register(new HorizonCutSpell());
 	public static final Spell SEALED_COURT = SpellRegistry.register(new SealedCourtSpell());
 
 	// Quatrième lot, tier 2 (docs/FICHES-SORTS.md, n° 9, 11, 12, 13)
@@ -155,7 +152,6 @@ public final class Spells {
 	public static final Spell FALCON_SHELL = SpellRegistry.register(new FalconShellSpell());
 	public static final Spell COPPER_SWARM = SpellRegistry.register(new CopperSwarmSpell());
 	public static final Spell SLOW_HOUR = SpellRegistry.register(new SlowHourSpell());
-	public static final Spell STORM_REGALIA = SpellRegistry.register(new StormRegaliaSpell());
 	public static final Spell WIND_ROAD = SpellRegistry.register(new WindRoadSpell());
 	public static final Spell OATH_BELL = SpellRegistry.register(new OathBellSpell());
 	public static final Spell HEARTWOOD_GROVE = SpellRegistry.register(new HeartwoodGroveSpell());

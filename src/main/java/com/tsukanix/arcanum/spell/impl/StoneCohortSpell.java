@@ -13,7 +13,6 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.combat.Control;
 import com.tsukanix.arcanum.combat.Danger;
-import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.fx.SpellMusic;
@@ -45,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Cohorte de pierre (docs/FICHES-SORTS.md, n° 28) — PRIMED, tier 4, invocation.
  *
- * <p>Douze soldats de calcaire sortent d'un quadrillage de lumière, en trois rangs, et marchent vers le regard du lanceur :
+ * <p>Cinquante soldats de calcaire sortent d'un quadrillage de lumière, en cinq rangs de dix, et marchent vers le regard du lanceur :
  * leurs boucliers arrêtent les tirs venus de face. Clic gauche : halte ou marche. Q (ou {@link #AUTO} ticks) : les lances
  * s'abaissent {@link #WARN} ticks, puis tous chargent sur {@code 24} blocs. Chacun ne frappe qu'une fois, puis se brise.
  * On peut lancer d'autres sorts pendant la marche.
@@ -53,8 +52,8 @@ import net.minecraft.world.phys.Vec3;
 public class StoneCohortSpell extends Spell {
 	static final int CAST = 50;
 	private static final SpellStats STATS = SpellStats.primed(70, CAST, 560, 28);
-	static final int RANKS = 3;
-	static final int FILES = 4;
+	static final int RANKS = 5;
+	static final int FILES = 10;
 	/** Fin de la levée ; charge sans ordre ; annonce ; durée de la charge ; fin des dernières poussières. */
 	static final int RISEN = 90;
 	static final int AUTO = 410;
@@ -63,18 +62,20 @@ public class StoneCohortSpell extends Spell {
 	private static final int TAIL = 34;
 	static final float DAMAGE = 8;
 	/** Coups au plus sur une même victime. */
-	static final int MAX_HITS = 8;
+	static final int MAX_HITS = 25;
+	/** Au Colisée, le plafond est atteint dès ce nombre de coups : un ou deux soldats peuvent manquer leur cible. */
+	private static final int FULL_HITS = 20;
 	static final float HEALTH = 40;
 	static final float HEALTH_ARENA = 12;
 	static final double PACE = 0.25;
 	static final double RUN = 0.8;
 	private static final float TURN = 2;
-	private static final double AHEAD = 7;
-	private static final double SIDE_GAP = 2.35;
-	private static final double RANK_GAP = 2.5;
+	private static final double AHEAD = 9;
+	private static final double SIDE_GAP = 2.1;
+	private static final double RANK_GAP = 2.3;
 	private static final double SCALE = 1.35;
 	/** Largeur balayée de part et d'autre de l'axe pendant la charge. */
-	private static final double SWEEP = 4.9;
+	private static final double SWEEP = 11.5;
 	/** Tirs droits de nos sorts (tiers 1 à 3) que les boucliers arrêtent, en plus des flèches et boules de feu. */
 	private static final Set<String> SHOTS = Set.of("ember", "scarlet_shot", "steel_fan", "wind_crescent", "thunder_lance", "sunpiercer");
 	private static final int STONE = 0xCFC7B4;
@@ -135,6 +136,7 @@ public class StoneCohortSpell extends Spell {
 		final Map<LivingEntity, Integer> hits = new HashMap<>();
 		final Set<LivingEntity> struck = new HashSet<>();
 		int crashes;
+		int broken;
 		final SpellMusic.SpellScore music = new SpellMusic.SpellScore(SpellMusic.COHORT_RISE, RISEN, SpellMusic.COHORT_MARCH, 4000, SpellMusic.COHORT_CHARGE);
 	}
 
@@ -146,8 +148,13 @@ public class StoneCohortSpell extends Spell {
 	private static Vec3 slot(Vec3 center, float yaw, int i) {
 		Vec3 f = heading(yaw);
 		double side = (i % FILES - (FILES - 1) / 2.0) * SIDE_GAP;
-		double along = (1 - i / FILES) * RANK_GAP;
+		double along = ((RANKS - 1) / 2.0 - i / FILES) * RANK_GAP;
 		return center.add(f.scale(along)).add(-f.z * side, 0, f.x * side);
+	}
+
+	/** Ticks avant que ce soldat commence à sortir : par rang, puis de gauche à droite. */
+	private static int delay(int i) {
+		return i / FILES * 2 + i % FILES * 2 / 3;
 	}
 
 	// ---------- Levée ----------
@@ -156,6 +163,7 @@ public class StoneCohortSpell extends Spell {
 	public void onPress(SpellContext ctx) {
 		State s = new State();
 		ctx.setState(s);
+		ctx.fx().allowUpTo(128); // cinquante cases, puis les éclats
 		s.music.start(ctx.level(), ctx.caster(), 64);
 		SpellFx.sound(ctx.level(), ctx.caster().position(), "block.deepslate.place", 1.2F, 0.5F);
 	}
@@ -166,7 +174,7 @@ public class StoneCohortSpell extends Spell {
 		s.yaw = ctx.caster().getYRot();
 		s.center = ctx.caster().position().add(heading(s.yaw).scale(AHEAD));
 		for (int i = 0; i < s.cells.length; i++) {
-			int born = 2 + i * 3;
+			int born = 2 + i * (CAST - 8) / s.cells.length;
 			if (t < born || t % 2 != 0 && t != born) {
 				continue;
 			}
@@ -179,8 +187,10 @@ public class StoneCohortSpell extends Spell {
 					continue;
 				}
 				s.cells[i].everyTick().interpolation(2);
-				SpellFx.sound(level, at, "block.stone.break", 0.9F, 0.5F + 0.03F * i);
-				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, STONE, 0.9F), at.x, at.y + 0.1, at.z, 5, 0.7, 0.05, 0.7, 0.02);
+				if (i % 3 == 0) {
+					SpellFx.sound(level, at, "block.stone.break", 0.9F, 0.5F + 0.008F * i);
+				}
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, STONE, 0.9F), at.x, at.y + 0.1, at.z, 3, 0.7, 0.05, 0.7, 0.02);
 			} else {
 				s.cells[i].moveTo(at).pose(pose);
 			}
@@ -203,7 +213,7 @@ public class StoneCohortSpell extends Spell {
 				continue;
 			}
 			// Une bannière au bout de chaque rang extérieur.
-			Summon man = new Summon(Summon.SOLDIER, level).setup(ctx, health, SCALE, i == 0 || i == FILES - 1 ? 1 : 0, color, i / FILES * 5 + i % FILES * 2)
+			Summon man = new Summon(Summon.SOLDIER, level).setup(ctx, health, SCALE, i == 0 || i == FILES - 1 ? 1 : 0, color, delay(i))
 				.shield(0.5F).onStopped(hit -> clang(level, hit)).onBroken(m -> shatter(ctx, s, m, true));
 			man.snapTo(at.x, at.y, at.z, s.yaw, 0);
 			man.face(s.yaw, 0);
@@ -225,13 +235,15 @@ public class StoneCohortSpell extends Spell {
 				continue;
 			}
 			man.walk(Vec3.ZERO);
-			int from = i / FILES * 5 + i % FILES * 2;
+			int from = delay(i);
 			if (u == from + 2) {
 				Vec3 at = man.position();
-				SpellFx.sound(level, at, "block.deepslate.break", 1.6F, 0.55F + 0.02F * i);
-				for (int k = 0; k < 2; k++) {
+				if (i % 4 == 0) {
+					SpellFx.sound(level, at, "block.deepslate.break", 1.6F, 0.55F + 0.005F * i);
+				}
+				if (i % 2 == 0) {
 					double a = level.getRandom().nextDouble() * Math.PI * 2;
-					BlockDebris d = ctx.fx().debrisThrown((k == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.STONE).defaultBlockState(), at.add(0, 0.3, 0),
+					ctx.fx().debrisThrown((i % 4 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.STONE).defaultBlockState(), at.add(0, 0.3, 0),
 						new Vec3(Math.cos(a) * 0.12, 0.28, Math.sin(a) * 0.12), 24, 0.35F);
 				}
 				if (s.cells[i] != null) {
@@ -239,9 +251,9 @@ public class StoneCohortSpell extends Spell {
 					s.cells[i] = null;
 				}
 			}
-			if (u >= from && u <= from + 22 && u % 2 == i % 2) {
-				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, i % 3 == 0 ? MOSS : STONE, 1.3F), true, true, man.getX(), man.getY() + 0.2, man.getZ(), 4, 0.6, 0.15, 0.6, 0.04);
-				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, EYES, 0.7F), man.getX(), man.getY() + 0.3, man.getZ(), 2, 0.5, 0.1, 0.5, 0.05);
+			if (u >= from && u <= from + 22 && u % 4 == i % 4) {
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, i % 3 == 0 ? MOSS : STONE, 1.3F), true, true, man.getX(), man.getY() + 0.2, man.getZ(), 3, 0.6, 0.15, 0.6, 0.04);
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, EYES, 0.7F), man.getX(), man.getY() + 0.3, man.getZ(), 1, 0.5, 0.1, 0.5, 0.05);
 			}
 		}
 	}
@@ -360,13 +372,13 @@ public class StoneCohortSpell extends Spell {
 		}
 	}
 
-	/** Un pas : douze pieds, un seul choc, un peu de poussière. */
+	/** Un pas : cinquante pieds, un seul choc, un peu de poussière. */
 	private static void step(ServerLevel level, State s) {
 		SpellFx.ownSound(level, s.center, "stone_cohort.step", 2.2F, 0.96F + 0.08F * level.getRandom().nextFloat());
 		ScreenFx.shake(level, s.center, 14, 0.12F, 4);
 		for (Summon man : s.men) {
 			if (man != null && !man.isRemoved()) {
-				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, STONE, 0.7F), man.getX(), man.getY() + 0.08, man.getZ(), 2, 0.3, 0.02, 0.3, 0.01);
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, STONE, 0.7F), man.getX(), man.getY() + 0.08, man.getZ(), 1, 0.3, 0.02, 0.3, 0.01);
 			}
 		}
 	}
@@ -488,13 +500,13 @@ public class StoneCohortSpell extends Spell {
 		gesture(s, SummonPose.LANCES, WARN);
 		s.music.finish(level);
 		Vec3 f = heading(s.yaw);
-		Vec3 front = SpellFx.ground(level, s.center.add(f.scale(RANK_GAP)), 3, 6);
+		Vec3 front = SpellFx.ground(level, s.center.add(f.scale(RANK_GAP * (RANKS - 1) / 2)), 3, 6);
 		Danger.lane(level, front, RUN * CHARGE, SWEEP * 2, s.yaw, WARN + 6, ctx.caster());
 		SpellFx.sound(level, s.center, "block.grindstone.use", 1.6F, 0.5F);
 		for (Summon man : s.men) {
 			if (man != null && !man.isRemoved()) {
 				Vec3 tip = man.position().add(f.scale(2)).add(0, 1.9, 0);
-				level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, EYES, 1.1F), true, true, tip.x, tip.y, tip.z, 3, 0.05, 0.05, 0.05, 0.08);
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, EYES, 1.1F), true, true, tip.x, tip.y, tip.z, 1, 0.05, 0.05, 0.05, 0.08);
 			}
 		}
 	}
@@ -504,7 +516,7 @@ public class StoneCohortSpell extends Spell {
 		Vec3 f = heading(s.yaw);
 		Vec3 side = new Vec3(-f.z, 0, f.x);
 		s.center = s.center.add(f.scale(RUN));
-		AABB lane = new AABB(s.center, s.center).inflate(9, 4, 9);
+		AABB lane = new AABB(s.center, s.center).inflate(17, 4, 17);
 		List<LivingEntity> foes = level.getEntitiesOfClass(LivingEntity.class, lane, e -> ctx.canAffect(e) && !(e instanceof Summon m && m.owner() == ctx.caster()));
 		foes.removeIf(e -> Math.abs(e.position().subtract(s.center).dot(side)) > SWEEP + e.getBbWidth() / 2);
 		for (int i = 0; i < s.men.length; i++) {
@@ -533,7 +545,7 @@ public class StoneCohortSpell extends Spell {
 				Ramparts.blast(ctx, man.position().add(f), 1.2); // un mur : il s'y brise
 				man.vanish();
 				shatter(ctx, s, man, true);
-			} else if (c % 2 == i % 2) {
+			} else if (c % 4 == i % 4) {
 				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, STONE, 1.2F), true, true, man.getX(), man.getY() + 0.15, man.getZ(), 3, 0.3, 0.05, 0.3, 0.03);
 			}
 		}
@@ -545,16 +557,16 @@ public class StoneCohortSpell extends Spell {
 	private static void hit(SpellContext ctx, State s, Summon man, LivingEntity e, Vec3 f) {
 		int n = s.hits.merge(e, 1, Integer::sum);
 		SpellFx.again(e, s.struck);
-		ctx.blast(e, DAMAGE, 1F / MAX_HITS, 0, 1);
+		ctx.blast(e, DAMAGE, 1F / FULL_HITS, 0, 1);
 		if (!Control.immune(e)) {
-			SpellFx.push(e, f.scale(n == 1 ? 0.35 : 0.1).add(0, n == 1 ? 0.12 : 0.02, 0));
+			SpellFx.push(e, f.scale(n == 1 ? 0.35 : 0.02).add(0, n == 1 ? 0.12 : 0, 0));
 		}
 		man.vanish();
 		shatter(ctx, s, man, true);
 		ServerLevel level = ctx.level();
 		Vec3 at = e.getBoundingBox().getCenter();
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, EYES, 1.3F), true, true, at.x, at.y, at.z, 8, 0.3, 0.4, 0.3, 0.4);
-		if (s.crashes++ % 4 == 0) {
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, EYES, 1.3F), true, true, at.x, at.y, at.z, 4, 0.3, 0.4, 0.3, 0.4);
+		if (s.crashes++ % 8 == 0) {
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, 0xF4EAD0, 1F), true, true, at.x, e.getY() + 0.12, at.z, 0, 4.5, 0, 0, 1);
 			ScreenFx.shake(level, at, 20, 0.9F, 8);
 			ScreenFx.flash(level, at, 12, 0.12F, 0xF4EAD0);
@@ -565,16 +577,19 @@ public class StoneCohortSpell extends Spell {
 	private static void shatter(SpellContext ctx, State s, Summon man, boolean hard) {
 		ServerLevel level = ctx.level();
 		Vec3 at = man.position();
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, STONE, hard ? 1.8F : 1.5F), true, true, at.x, at.y + 1.3, at.z, hard ? 7 : 9, 0.35, 0.8, 0.35, hard ? 0.09 : 0.02);
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, EYES, 0.9F), true, true, at.x, at.y + 1.6, at.z, 4, 0.3, 0.6, 0.3, 0.12);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, STONE, hard ? 1.8F : 1.5F), true, true, at.x, at.y + 1.3, at.z, hard ? 5 : 3, 0.35, 0.8, 0.35, hard ? 0.09 : 0.02);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLINT, EYES, 0.9F), true, true, at.x, at.y + 1.6, at.z, hard ? 2 : 1, 0.3, 0.6, 0.3, 0.12);
+		boolean heard = s.broken++ % 3 == 0;
 		if (hard) {
-			SpellFx.ownSound(level, at, "stone_cohort.break", 2F, 0.85F + 0.3F * level.getRandom().nextFloat());
+			if (heard) {
+				SpellFx.ownSound(level, at, "stone_cohort.break", 2F, 0.85F + 0.3F * level.getRandom().nextFloat());
+			}
 			for (int k = 0; k < 3; k++) {
 				double a = level.getRandom().nextDouble() * Math.PI * 2;
 				ctx.fx().debrisThrown((k == 0 ? Blocks.MOSSY_COBBLESTONE : k == 1 ? Blocks.STONE : Blocks.DIORITE).defaultBlockState(), at.add(0, 0.8 + 0.6 * k, 0),
 					heading(man.getYRot()).scale(0.2).add(Math.cos(a) * 0.16, 0.22 + 0.06 * k, Math.sin(a) * 0.16), 26, 0.42F);
 			}
-		} else {
+		} else if (heard) {
 			SpellFx.sound(level, at, "block.sand.break", 1.3F, 0.6F);
 		}
 	}
@@ -591,7 +606,7 @@ public class StoneCohortSpell extends Spell {
 		for (Summon man : s.men) {
 			if (man != null && !man.isRemoved()) {
 				man.vanish();
-				ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, STONE, 1.5F), man.getX(), man.getY() + 1.2, man.getZ(), 6, 0.3, 0.7, 0.3, 0.02);
+				ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.PUFF, STONE, 1.5F), man.getX(), man.getY() + 1.2, man.getZ(), 3, 0.3, 0.7, 0.3, 0.02);
 			}
 		}
 		if (s.chargeAt < 0) {

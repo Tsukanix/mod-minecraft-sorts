@@ -13,6 +13,7 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.CombatRules;
 import com.tsukanix.arcanum.combat.Danger;
+import com.tsukanix.arcanum.fx.FxGlow;
 import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.fx.SpellMusic;
@@ -50,7 +51,7 @@ public class SealedCourtSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.primed(90, CAST, 600, 0);
 	static final double RADIUS = 20;
 	private static final double CEILING = 17;
-	private static final float DAMAGE = 20;
+	private static final float DAMAGE = 50;
 	static final int BLADES = 4;
 	private static final int BLADES_ALL = 60;
 	/** Ticks entre deux lames d'une même victime. */
@@ -125,6 +126,8 @@ public class SealedCourtSpell extends Spell {
 		final Set<LivingEntity> struck = new HashSet<>();
 		final Summon[] seals = new Summon[SEALS];
 		final FxModel[] marks = new FxModel[SEALS];
+		/** Une colonne de lumière par sceau : on les voit de tout le domaine. */
+		final FxGlow[] beams = new FxGlow[SEALS];
 		final List<FxModel> hall = new ArrayList<>();
 		final List<Matrix4f> poses = new ArrayList<>();
 		int blades;
@@ -236,7 +239,7 @@ public class SealedCourtSpell extends Spell {
 		return new Vec3(-Math.sin(a), 0, Math.cos(a));
 	}
 
-	/** Murs de nuit, voûte, sol de miroir et colonnes : tout part du sol, monte et redescend ensemble. */
+	/** Murs de nuit, voûte et colonnes : tout part du sol, monte et redescend ensemble. Le vrai sol reste visible. */
 	private static void hall(SpellContext ctx, State s) {
 		double r = RADIUS + 0.9;
 		float w = (float) (2 * r * Math.tan(Math.PI / WALLS) / 3) * 1.01F;
@@ -249,7 +252,6 @@ public class SealedCourtSpell extends Spell {
 			raise(ctx, s, "court_roof", s.center.add(o.scale(r)), new Matrix4f().translate(0, WALL, 0).rotateY(turn).rotateX((float) slope).translate(0, 1.5F * roof, 0).scale(w, roof, 1));
 		}
 		raise(ctx, s, "court_sky", s.center, new Matrix4f().translate(0, (float) CEILING + 1, 0).scale((float) (TOP * 2 / 3 * 1.05)));
-		raise(ctx, s, "court_floor", s.center.add(0, 0.05, 0), new Matrix4f().scale((float) (r * 2 / 3)));
 		for (int i = 0; i < PILLARS; i++) {
 			Vec3 o = out(s, i / (double) PILLARS);
 			Vec3 at = SpellFx.ground(ctx.level(), s.center.add(o.scale(RADIUS + 0.2)), 3, 3);
@@ -275,15 +277,23 @@ public class SealedCourtSpell extends Spell {
 			seal.snapTo(at.x, at.y + 0.3, at.z, 0, 0);
 			ctx.level().addFreshEntity(seal);
 			s.seals[i] = seal;
+			s.beams[i] = ctx.fx().glow(at, 0.9F, (float) CEILING - 1, 0, 0x90000000 | SEAL, 6F);
 			s.marks[i] = ctx.fx().model("court_seal", at.add(0, 1.6, 0), seal(o, 0.05F, 0), 0xFFFFFF, 4F);
 			if (s.marks[i] != null) {
-				s.marks[i].interpolation(10).pose(seal(o, 1, 0));
+				s.marks[i].glow(SEAL).interpolation(10).pose(seal(o, 1, 0)); // contour visible à travers les murs et les reliefs
 			}
 		}
 	}
 
 	private static Matrix4f seal(Vec3 o, float k, float roll) {
-		return new Matrix4f().rotateY((float) Math.atan2(-o.x, -o.z)).rotateZ(roll).scale(0.85F * k);
+		return new Matrix4f().rotateY((float) Math.atan2(-o.x, -o.z)).rotateZ(roll).scale(1.3F * k);
+	}
+
+	private static void unlight(State s, int i) {
+		if (s.beams[i] != null) {
+			s.beams[i].close();
+			s.beams[i] = null;
+		}
 	}
 
 	private static void crack(SpellContext ctx, State s, int i) {
@@ -302,6 +312,7 @@ public class SealedCourtSpell extends Spell {
 			s.marks[i].close(5);
 			s.marks[i] = null;
 		}
+		unlight(s, i);
 		ctx.level().sendParticles(ArcanumParticles.of(ArcanumParticles.ICE_SHARD, SEAL, 1.6F), true, true, at.x, at.y, at.z, 30, 0.6, 0.8, 0.6, 0.25);
 		SpellFx.sound(ctx.level(), at, "block.glass.break", 3F, 0.5F);
 		int left = 0;
@@ -433,9 +444,10 @@ public class SealedCourtSpell extends Spell {
 			Vec3 in = new Vec3(s.center.x - e.getX(), 0, s.center.z - e.getZ()).normalize();
 			if (r > RADIUS + 0.4 || high > CEILING) {
 				double keep = Math.min(r, RADIUS - 1);
-				Vec3 back = s.center.subtract(in.scale(keep));
-				double y = Math.min(e.getY(), s.center.y + CEILING - 2);
-				e.teleportTo(back.x, SpellFx.ground(ctx.level(), new Vec3(back.x, y, back.z), 3, 0).y, back.z);
+				Vec3 back = place(ctx, s, e, in, keep);
+				if (back != null) {
+					e.teleportTo(back.x, back.y, back.z);
+				}
 			}
 			SpellFx.motion(e, in.scale(r > RADIUS - 0.5 ? 0.25 : 0).add(0, high >= CEILING - 2 ? -0.2 : Math.min(0.1, e.getDeltaMovement().y), 0));
 			if (ctx.activeTicks() % 5 == 0) {
@@ -456,6 +468,25 @@ public class SealedCourtSpell extends Spell {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Où ramener celui qui est sorti : à sa hauteur, sinon un peu plus bas ou plus haut, sinon plus près du centre ; toujours là où son corps
+	 * tient, jamais dans un mur ni sur un toit. null si rien ne convient : il est seulement repoussé.
+	 */
+	private static Vec3 place(SpellContext ctx, State s, LivingEntity e, Vec3 in, double keep) {
+		double y = Math.min(e.getY(), s.center.y + CEILING - 2);
+		for (double r = keep; r >= 0; r -= 2) {
+			Vec3 at = s.center.subtract(in.scale(r));
+			for (int i = 0; i <= 8; i++) {
+				double dy = (i + 1) / 2 * (i % 2 == 0 ? 1 : -1); // 0, −1, +1, −2, +2…
+				Vec3 to = new Vec3(at.x, y + dy, at.z);
+				if (ctx.level().noCollision(e, e.getBoundingBox().move(to.subtract(e.position())))) {
+					return to;
+				}
+			}
+		}
+		return null;
 	}
 
 	private static void tend(SpellContext ctx, State s, int t) {
@@ -529,6 +560,7 @@ public class SealedCourtSpell extends Spell {
 			if (s.marks[i] != null) {
 				s.marks[i].close(10);
 			}
+			unlight(s, i);
 			if (s.seals[i] != null) {
 				s.seals[i].vanish();
 				s.seals[i] = null;

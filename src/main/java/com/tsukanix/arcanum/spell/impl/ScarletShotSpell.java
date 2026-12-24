@@ -274,7 +274,7 @@ public class ScarletShotSpell extends Spell {
 		if (target != null) {
 			Vec3 at = target.getBoundingBox().getCenter();
 			ctx.damage(target, DAMAGE);
-			target.setInvulnerableTime(0); // une rafale de 3 éclats doit toucher 3 fois
+			target.damageCooldownTime = 0; // une rafale de 3 éclats doit toucher 3 fois
 			impact(b, at, true);
 			return true;
 		}

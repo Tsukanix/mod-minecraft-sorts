@@ -67,9 +67,9 @@ flowchart TD
 | `terrain` | true | `false` : aucun sort ne modifie les blocs |
 | `titanDrill.terrain`, `singularity.terrain`, `cosmicGoal.terrain`, `stolenMoon.terrain` | true | la même chose pour un seul sort |
 | `stolenSun.wasteland` | true | terre brûlée autour du cratère du Soleil volé |
-| `thunderDragon.damage` | 18 | dégâts de base |
+| `thunderDragon.damage` | 48 | dégâts de base |
 | `spectralColossus.slashDamage`, `.breathDamage` | 20 et 6 | épée, souffle |
-| `titanDrill.damage`, `cosmicGoal.damage` | 40 | dégâts de base |
+| `titanDrill.damage`, `cosmicGoal.damage` | 134 et 86 | dégâts de base |
 | `stolenMoon.damage`, `.pillarDamage` | 40 et 24 | impact, pilier de la touche Q |
 | `spellMusic` | true | `false` coupe toutes les musiques de sorts |
 | `stolenSun.music`, `titanDrill.music`, `singularity.music`, `cosmicGoal.music` | true | une musique à la fois |

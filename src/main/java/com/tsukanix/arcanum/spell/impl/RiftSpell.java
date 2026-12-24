@@ -14,6 +14,7 @@ import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
+import com.tsukanix.arcanum.spell.Ramparts;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
@@ -547,7 +548,12 @@ public class RiftSpell extends Spell {
 			double dy = cut.a.y * c + cut.side.y * sn;
 			double dz = cut.a.z * c + cut.side.z * sn;
 			double limit = REACH; // sans bloc touché, la lame s'arrête à 100 blocs ; dès un bloc, 200 de plus
-			for (double r = MIN_REACH; r <= limit; r += STEP) {
+			Vec3 wall = Ramparts.stop(ctx, o, o.add(dx * (REACH + BEYOND), dy * (REACH + BEYOND), dz * (REACH + BEYOND)));
+			double stop = wall == null ? Double.MAX_VALUE : wall.distanceTo(o); // un mur levé adverse arrête la lame
+			if (wall != null && stop <= REACH) {
+				Ramparts.hit(ctx, wall);
+			}
+			for (double r = MIN_REACH; r <= Math.min(limit, stop); r += STEP) {
 				for (double off = -HALF_THICKNESS; off <= HALF_THICKNESS + 1.0E-6; off += THICKNESS_STEP) {
 					int bx = Mth.floor(o.x + dx * r + n.x * off);
 					int by = Mth.floor(o.y + dy * r + n.y * off);
@@ -618,6 +624,9 @@ public class RiftSpell extends Spell {
 			double tol = size / Math.max(dist, 1.0);
 			if (phi < p0 - tol || phi > p1 + tol) {
 				continue;
+			}
+			if (Ramparts.stop(ctx, o, e.getBoundingBox().getCenter()) != null) {
+				continue; // à l'abri derrière un mur levé
 			}
 			cut.hit.add(e.getId());
 			ctx.damage(e, CUT_DAMAGE);

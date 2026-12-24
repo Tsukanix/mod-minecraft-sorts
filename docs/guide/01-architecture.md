@@ -13,7 +13,7 @@ Un client modifié ne peut donc pas s'inventer des dégâts. Même en solo, Mine
 flowchart TB
     subgraph main["src/main : jeu et serveur"]
         eng["spell : le moteur"]
-        impl["spell/impl : 60 sorts"]
+        impl["spell/impl : un fichier par sort"]
         rules["combat, mana, item, gear"]
         modes["raid, arena, progress, world"]
         show["fx, particle, summon"]

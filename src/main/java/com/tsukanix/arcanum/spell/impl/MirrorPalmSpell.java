@@ -58,8 +58,8 @@ import net.minecraft.world.phys.Vec3;
 public class MirrorPalmSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.tap(12, 60, 3);
 	static final int OPEN = 2;
-	static final int SHUT = 10;
-	static final int PENALTY = 20;
+	static final int SHUT = 18;
+	static final int PENALTY = 28;
 	static final int MAX = 3;
 	static final float REFUND = 6;
 	static final int QUICK = 20;

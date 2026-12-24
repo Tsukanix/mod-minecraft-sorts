@@ -1,6 +1,6 @@
-"""Deuxième passage sur des sorts qui se voyaient mal : Floraison, Bourrasque, Braise, Jet doré, Tir écarlate, Tranche-horizon.
+"""Deuxième passage sur des sorts qui se voyaient mal : Floraison, Bourrasque, Braise, Jet doré, Tir écarlate.
 
-Lancer : python visuels.py [bloom gust ember golden scarlet horizon sceaux rafale trace secteur faille sillage]   (numpy et Pillow). Écrit des textures et des modèles nouveaux, rien d'autre. Dessins à nous.
+Lancer : python visuels.py [bloom gust ember golden scarlet sceaux rafale trace faille sillage]   (numpy et Pillow). Écrit des textures et des modèles nouveaux, rien d'autre. Dessins à nous.
 """
 import math
 import sys
@@ -8,7 +8,6 @@ import numpy as np
 from atelier import Model, fx_texture, grid, image, noise, ramp
 
 FLAT = dict(light=15, shade=False)
-HALF = 70    # demi-angle de Tranche-horizon, en degrés
 
 # ================================================================ Floraison : un pétale de lumière, la pointe en haut
 def bloom():
@@ -100,18 +99,6 @@ def scarlet():
     m.box((2, 8, -16), (14, 8, 32), 'scarlet_bolt_top', faces=('up', 'down'), down=('scarlet_bolt_top', (0, 16, 16, 0)), **FLAT)
     m.save('scarlet_bolt')
 
-# ================================================================ Tranche-horizon : la même lumière, posée à plat pour se voir d'en haut
-def horizon():
-    x, y = grid(16, 64)
-    h = np.abs(y - .5) * 2
-    k = np.exp(-(h / .30) ** 4)
-    fx_texture('horizon_band', image(ramp(k, 0xD8D8D8, 0xFFFFFF, 0xFFFFFF), np.clip(.92 * k + .45 * np.exp(-(h / .55) ** 2) * np.clip((1 - h) * 4, 0, 1), 0, 1)))
-    for name, lo, hi in (('horizon_line', 5, 11), ('horizon_front', 0, 16)):
-        m = Model()
-        m.box((-16, lo, 8), (32, hi, 8), name, faces=('north', 'south'), **FLAT)
-        m.box((-16, 8, 0), (32, 8, 16), 'horizon_band', faces=('up', 'down'), **FLAT)
-        m.save(name)
-
 # ================================================================ Sceaux stellaires : un disque de nuit à étoile d'or, et l'étoile filante
 def star(dx, dy, points, inner, turn=0.):
     """Distance au bord d'une étoile (positive dedans), rayon 1 aux pointes."""
@@ -188,35 +175,6 @@ def trace():
     m.box((4, 8, -16), (12, 8, 32), 'scarlet_trace_top', faces=('up', 'down'), down=('scarlet_trace_top', (0, 16, 16, 0)), **FLAT)
     m.save('scarlet_trace')
 
-# ================================================================ Tranche-horizon : la lame qui pâlit, et le secteur menacé
-def secteur():
-    x, y = grid(8, 32)
-    h = np.abs(y + 1 / 64 - .5) * 2
-    for name, w, force in (('b', .26, .62), ('c', .16, .32)):
-        fx_texture('horizon_fade_' + name, image(np.full((32, 8, 3), 255.), np.exp(-(h / w) ** 2) * force))
-        m = Model()
-        m.box((-16, 5, 8), (32, 11, 8), 'horizon_fade_' + name, faces=('north', 'south'), **FLAT)
-        m.box((-16, 8, 0), (32, 8, 16), 'horizon_fade_' + name, faces=('up', 'down'), **FLAT)
-        m.save('horizon_fade_' + name)
-    # Même repère que horizon_sheet : le lanceur au centre, l'avant en bas, 70 degrés de chaque côté.
-    x, y = grid(256)
-    dx, dy = (x + 1 / 512 - .5) * 2, (y + 1 / 512 - .5) * 2
-    r, a = np.hypot(dx, dy), np.degrees(np.arctan2(dx, dy))                                       # 0 : droit devant
-    inside = np.clip((HALF - np.abs(a)) * r * 1.6, 0, 1) * np.clip((.985 - r) * 90, 0, 1) * np.clip((r - .06) * 14, 0, 1)
-    hatch = np.clip((np.cos((a / 6 + r * 9) * math.pi) - .1) * 3, 0, 1)                           # hachures : un danger, pas une lumière
-    rim = np.clip(np.exp(-((r - .97) / .012) ** 2) + np.exp(-((HALF - np.abs(a)) * r / 1.0) ** 2), 0, 1)
-    fx_texture('horizon_danger', image(ramp(rim, 0xE0142A, 0xFF5A66), inside * np.clip(.26 + .22 * hatch + .5 * rim, 0, 1)))
-    # Le jeu calcule le brouillard aux coins de chaque face : d'un seul tenant (192 blocs), la nappe prenait la couleur du ciel. Donc des carreaux.
-    n = 12
-    for name in ('horizon_danger', 'horizon_sheet_a', 'horizon_sheet_b', 'horizon_sheet_c'):
-        m = Model()
-        for i in range(n):
-            for j in range(n // 2, n):
-                if np.any(inside[j * 256 // n:(j + 1) * 256 // n + 1, i * 256 // n:(i + 1) * 256 // n + 1] > 0):
-                    u, v, w, k = 16 * i / n, 16 * j / n, 16 * (i + 1) / n, 16 * (j + 1) / n
-                    m.box((3 * u - 16, 8, 3 * v - 16), (3 * w - 16, 8, 3 * k - 16), name, faces=('up', 'down'), up=(name, (u, v, w, k)), down=(name, (u, k, w, v)), **FLAT)
-        m.save(name)
-
 # ================================================================ Faille : une entaille chauffée à blanc, bordée de rouge
 def faille():
     x, y = grid(16, 64)
@@ -268,6 +226,6 @@ def sillage():
     for name, force in (('steel_trace', .9), ('steel_trace_fade', .4)):
         streak(name, image(ramp(k, 0x5F8FE8, 0xBFD8FF, 0xFFFFFF), k * force), 3)
 
-ALL = dict(bloom=bloom, gust=gust, ember=ember, golden=golden, scarlet=scarlet, horizon=horizon, sceaux=sceaux, rafale=rafale, trace=trace, secteur=secteur, faille=faille, sillage=sillage)
+ALL = dict(bloom=bloom, gust=gust, ember=ember, golden=golden, scarlet=scarlet, sceaux=sceaux, rafale=rafale, trace=trace, faille=faille, sillage=sillage)
 for name in sys.argv[1:] or ALL:
     ALL[name]()

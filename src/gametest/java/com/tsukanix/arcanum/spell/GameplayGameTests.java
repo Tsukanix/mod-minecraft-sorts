@@ -27,6 +27,17 @@ public class GameplayGameTests {
 		return (SpellStaffItem) BuiltInRegistries.ITEM.getValue(Arcanum.id(spell + "_staff"));
 	}
 
+	/** Sorts fondus dans un autre : leur ancien nom, et le bâton d'un ancien monde, donnent le sort gardé. */
+	@GameTest(maxTicks = 20)
+	public void mergedSpells(GameTestHelper helper) {
+		String[][] pairs = {{"horizon_cut", "rift"}, {"storm_regalia", "thunder_dragon"}};
+		for (String[] pair : pairs) {
+			helper.assertTrue(SpellRegistry.get(Arcanum.id(pair[0])) == SpellRegistry.get(Arcanum.id(pair[1])), pair[0] + " doit donner " + pair[1]);
+			helper.assertTrue(BuiltInRegistries.ITEM.getValue(Arcanum.id(pair[0] + "_staff")) == staff(pair[1]), "Le bâton " + pair[0] + " doit devenir celui de " + pair[1]);
+		}
+		helper.succeed();
+	}
+
 	/** Bâton vide + ingrédients de son tier dans la table : il est rechargé, les ingrédients sont consommés. */
 	@GameTest(maxTicks = 20)
 	public void rechargeTable(GameTestHelper helper) {
@@ -49,6 +60,23 @@ public class GameplayGameTests {
 		int shards = table.getItem(1).getCount() + table.getItem(2).getCount();
 		helper.assertTrue(shards == 2 && table.getItem(3).isEmpty() && table.getItem(4).isEmpty(),
 			"Ingrédients mal consommés (améthyste restante : " + shards + ")");
+		helper.succeed();
+	}
+
+	/** Un bâton d'avant un changement de tier suit le tier d'aujourd'hui et garde ses améliorations. */
+	@GameTest(maxTicks = 20)
+	public void staffFollowsTier(GameTestHelper helper) {
+		ItemStack whale = new ItemStack(staff("sky_whale")); // enregistré au tier 4 : 3 lancements
+		whale.set(StaffCharges.MAX, 3);
+		whale.set(StaffCharges.LEFT, 1);
+		helper.assertTrue(StaffCharges.left(whale) == 1 && StaffCharges.max(whale) == 8, "Tier 4 devenu 3 : " + StaffCharges.left(whale) + " / " + StaffCharges.max(whale));
+		StaffCharges.refill(whale);
+		helper.assertTrue(StaffCharges.left(whale) == 8, "Rechargé : " + StaffCharges.left(whale));
+		ItemStack stars = new ItemStack(staff("star_sigils")); // enregistré au tier 3, avec une réserve : 9 lancements
+		stars.set(StaffCharges.MAX, 9);
+		stars.set(StaffCharges.LEFT, 9);
+		stars.set(StaffCharges.RESERVE, 1);
+		helper.assertTrue(StaffCharges.left(stars) == 4 && StaffCharges.max(stars) == 4, "Tier 3 devenu 4, réserve gardée : " + StaffCharges.left(stars) + " / " + StaffCharges.max(stars));
 		helper.succeed();
 	}
 

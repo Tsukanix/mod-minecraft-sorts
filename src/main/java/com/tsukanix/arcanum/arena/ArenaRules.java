@@ -19,8 +19,8 @@ public final class ArenaRules {
 	public static final int[] STAFFS = { 0, 4, 3, 2, 2 };
 	/** Temps de recharge de chaque sort après son lancement, par tier (index 1 à 4). Remis à zéro à la réapparition, sauf le tier 4. */
 	static final int[] COOLDOWNS = { 0, 20 * 2, 20 * 8, 20 * 20, 20 * 60 };
-	/** Exceptions : l'Égide protège longtemps. */
-	static final java.util.Map<String, Integer> COOLDOWN_OF = java.util.Map.of("ward", 20 * 45);
+	/** Exceptions : l'Égide protège longtemps ; les trois autres décident d'un échange à elles seules. */
+	static final java.util.Map<String, Integer> COOLDOWN_OF = java.util.Map.of("ward", 20 * 45, "oath_bell", 20 * 20, "silence_chains", 20 * 20, "first_dawn", 20 * 20);
 	/** Tir écarlate : temps pour continuer la rafale avant que la recharge démarre, et temps entre deux tirs. */
 	static final int BURST_TICKS = 20;
 	static final int SHOT_GAP_TICKS = 3;

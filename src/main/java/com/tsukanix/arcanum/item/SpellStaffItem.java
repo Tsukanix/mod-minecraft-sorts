@@ -44,6 +44,7 @@ public class SpellStaffItem extends StaffItem {
 			builder.accept(Component.translatable("item.arcanum.tier." + tier).withStyle(TIER_COLORS[tier]));
 		}
 		builder.accept(Component.translatable(key + ".desc").withStyle(ChatFormatting.GRAY));
+		builder.accept(Component.translatable(key + ".origin").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 		// Vague 12 : fiche du sort (dégâts, défense, durée, recharge).
 		builder.accept(Component.translatable("item.arcanum.staff.damage", Component.translatable(key + ".damage")).withStyle(ChatFormatting.RED));
 		builder.accept(Component.translatable("item.arcanum.staff.defense", Component.translatable(key + ".defense")).withStyle(ChatFormatting.BLUE));

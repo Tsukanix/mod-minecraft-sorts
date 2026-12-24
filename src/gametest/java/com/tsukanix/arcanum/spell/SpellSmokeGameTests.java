@@ -56,11 +56,11 @@ public class SpellSmokeGameTests {
 		// Quatrième lot, tier 2 (effets précis : LotFourGameTests)
 		"rune_mill", "ink_doubles", "clear_rain", "twin_gates",
 		// Cinquième lot, tier 3 (effets précis : LotFiveGameTests)
-		"silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "storm_regalia", "wind_road", "oath_bell", "heartwood_grove",
+		"silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "wind_road", "oath_bell", "heartwood_grove",
 		// Ultimes des raids (effets précis : UltimatesGameTests)
 		"stone_cohort", "first_dawn", "sky_whale",
 		// Derniers ultimes (effets précis : LastUltimatesGameTests)
-		"zenith_column", "horizon_cut", "sealed_court");
+		"zenith_column", "sealed_court");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -189,11 +189,6 @@ public class SpellSmokeGameTests {
 		run(helper, "slow_hour", 25, 10);
 	}
 
-	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_15")
-	public void stormRegalia(GameTestHelper helper) {
-		run(helper, "storm_regalia", 2, 10);
-	}
-
 	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_16")
 	public void windRoad(GameTestHelper helper) {
 		run(helper, "wind_road", 85, 0);
@@ -240,14 +235,10 @@ public class SpellSmokeGameTests {
 		scripted(helper, "sky_whale", 63, 10, 420, null);
 	}
 
+	/** Regard vers le haut : la colonne se pose en l'air, sinon elle vitrifierait le sol des essais suivants sur 250 blocs. */
 	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_20")
 	public void zenithColumn(GameTestHelper helper) {
-		run(helper, "zenith_column", -1, 10);
-	}
-
-	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_21")
-	public void horizonCut(GameTestHelper helper) {
-		run(helper, "horizon_cut", -1, 45);
+		run(helper, "zenith_column", -1, -80);
 	}
 
 	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_22")
@@ -1068,7 +1059,7 @@ public class SpellSmokeGameTests {
 				helper.assertFalse(level.getBlockState(beside).isAir(), "Sol détruit avant l'impact");
 			}
 			if (t == hit + 4) {
-				helper.assertTrue(pig.getHealth() < 895 && pig.getHealth() > 835, "Dégâts du but : " + (1000 - pig.getHealth()));
+				helper.assertTrue(pig.getHealth() < 770 && pig.getHealth() > 650, "Dégâts du but : " + (1000 - pig.getHealth()));
 				pig.snapTo(helper.absoluteVec(new Vec3(6.5, 1, 4.5)));
 			}
 			if (t == hit + 20) {

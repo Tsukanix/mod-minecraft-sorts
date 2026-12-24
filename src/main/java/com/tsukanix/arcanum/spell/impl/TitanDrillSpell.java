@@ -611,7 +611,7 @@ public class TitanDrillSpell extends Spell {
 		return Math.min(BORE_RADIUS, (u - BORE_START) * BORE_SLOPE + 1.5);
 	}
 
-	/** Les mobs dans le trou, derrière la pointe : 60 de base une fois chacun, partout dans le trou, et un fort recul vers l'avant. */
+	/** Les mobs dans le trou, derrière la pointe : 201 de base une fois chacun, partout dans le trou, et un fort recul vers l'avant. */
 	private static void strike(SpellContext ctx, State s) {
 		ServerLevel level = ctx.level();
 		float dmg = ArcanumConfig.titanDrillDamage() * POWER;
