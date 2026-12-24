@@ -27,6 +27,22 @@ La Tour de l'Accord est au centre, entourée du Quartier sans nom. Les onze autr
 - **[Proposé]** Là où deux quartiers se touchent, les styles se mélangent sur quelques maisons, comme les familles.
 - **[Proposé]** Les hautes montagnes du Royaume médiéval restent, puisque seule la ville change.
 
+### Hautaccord ne peut pas être détruite
+
+**[Tsukanix]** On ne peut pas détruire la ville. Sinon, les joueurs y prendraient trop de minerais et de blocs importants dès le début de la partie.
+
+**[Proposé]** Dans l'histoire, c'est l'Accord lui-même qui la protège. Les douze sages l'ont signé au pied de la tour, chacun y a mis un souvenir, et depuis, rien de ce qui est bâti entre les murs ne peut tomber. C'est aussi pour cela que la ville a survécu à la seconde crue.
+
+**[Proposé]** En jeu, à l'intérieur des murs :
+
+- on ne peut ni casser ni poser de bloc, et rien ne s'y ramasse ;
+- les sorts s'y lancent et se voient, mais n'abîment aucun bloc, même Annihilation ou Singularity ;
+- les explosions, le feu, les monstres et les pistons n'abîment rien non plus ;
+- les coffres du décor sont vides ou fermés, et les habitants ne peuvent pas être tués ;
+- les portes, les tables et les marchands fonctionnent normalement ;
+- la protection s'arrête aux murs : on bâtit sa maison juste dehors ;
+- le créateur du monde peut la modifier en mode créatif.
+
 ## Les douze mondes
 
 ### Liesse, le monde de Garance
