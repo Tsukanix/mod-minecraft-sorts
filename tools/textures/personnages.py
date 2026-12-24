@@ -262,5 +262,28 @@ def gersende():                                                 # vieille maçon
         s.fill(p + '2', 0x55574F, 0, 4, ('right', 'front', 'left', 'back'), 6)
     s.save('gersende')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende):
+def garance():                                                  # herboriste : tresse brune piquée de feuilles, robe d'écorce, tablier de mousse, mains vertes
+    s = Skin(True)
+    s.look(0x9A6A4C, 0x5E7F3A, 0x3E2A1C, 0x7E4A3C)
+    s.hair(0x4A3120, 2, 7, 7)
+    s.fill('head2', 0x4A3120, 0, 99, ('back',), 6, .15)
+    for x, y in ((0, 0), (2, 1), (5, 0), (7, 1)):                # une couronne de feuilles, pas de fleurs : elle attend
+        s.dot('head2', 'front', x, y, 0x6E9A3E)
+    for x in range(0, 8, 2):
+        s.dot('head2', 'right', x, 1, 0x5B8433); s.dot('head2', 'left', x, 1, 0x7BA648)
+    s.fill('body', 0x5C4630, fold=.08)
+    s.fill('body2', 0x5B7A35, 4, 99, ('front',), 9)              # le tablier de mousse
+    for y in range(4):
+        s.dot('body2', 'front', 1, y, 0x4A3120); s.dot('body2', 'front', 6, y, 0x4A3120)
+    s.dot('body2', 'front', 4, 6, 0xBFE07A); s.dot('body2', 'front', 3, 7, 0xBFE07A)      # la Sève-pierre dans la poche
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0x6B5238, fold=.06)
+        s.fill(p, 0x7C8A4A, 9, 99, ('right', 'front', 'left', 'back', 'bottom'), 5)       # les mains vertes jusqu'au poignet
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x4C3A28, fold=.07)
+        s.fill(p, 0x2E2318, 9, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+        s.fill(p + '2', 0x5C4630, 0, 6, ('right', 'front', 'left', 'back'), 7)
+    s.save('garance')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance):
     f()

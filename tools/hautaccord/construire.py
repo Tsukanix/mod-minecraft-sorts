@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 
 RACINE = Path(__file__).resolve().parents[2]
-LIEU = next((a for a in sys.argv[1:] if a in ('hautaccord', 'fauconniers', 'lames', 'macons')), 'hautaccord')
+LIEU = next((a for a in sys.argv[1:] if a in ('hautaccord', 'fauconniers', 'lames', 'macons', 'puisatiers')), 'hautaccord')
 SORTIE = RACINE / 'src/main/resources/data/arcanum' / LIEU
-SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/liesse.js', 'hautaccord/lames.js', 'hautaccord/murval.js', 'hautaccord/macons.js', 'hautaccord/plan.js']
+SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/liesse.js', 'hautaccord/lames.js', 'hautaccord/murval.js', 'hautaccord/macons.js', 'hautaccord/seve.js', 'hautaccord/puisatiers.js', 'hautaccord/interieurs.js', 'hautaccord/plan.js']
 NAVIGATEURS = [r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/chromium']
 SENS = ['north', 'east', 'south', 'west']
 DX, DZ = [0, 1, 0, -1], [-1, 0, 1, 0]
@@ -93,6 +93,9 @@ def coupe(n):
 def decor(n, forme, d, h):
     """L'état d'un bloc qui ne dépend pas de ses voisins ; None s'il faut les regarder."""
     if n.startswith('='): return n[1:]
+    if '_bed/' in n:
+        lit, bout = n.split('/')
+        return f'{lit}[facing={SENS[d]},part={bout},occupied=false]'
     if forme == 'face':
         return {'anvil': f'anvil[facing={SENS[d]}]', 'barrel': f'barrel[facing={SENS[d]}]', 'ladder': f'ladder[facing={SENS[d]}]', 'grindstone': f'grindstone[face=floor,facing={SENS[d]}]', 'lectern': f'lectern[facing={SENS[d]}]',
                 'chiseled_bookshelf': f'chiseled_bookshelf[facing={SENS[d]},slot_0_occupied=true,slot_1_occupied=true,slot_3_occupied=true,slot_4_occupied=true]', 'stonecutter': f'stonecutter[facing={SENS[d]}]',

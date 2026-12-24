@@ -16,7 +16,9 @@ public enum Ruin {
 	/** Le cercle des Lames jurées, au bout de la rue de Liesse. */
 	LAMES(496, 432, 80, 40),
 	/** Les fossés des Rois-maçons, une ville entière au bout de la rue de Murval. */
-	MACONS(352, -544, 104, 40);
+	MACONS(352, -544, 104, 40),
+	/** Le puits des Puisatiers, au bout de la rue de Haute-Sève : le seul dessin qui descend sous terre. */
+	PUISATIERS(-496, 432, 96, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 
@@ -77,10 +79,15 @@ public enum Ruin {
 		return blocks().spots.get(name).at().offset(x, ground, z);
 	}
 
+	/** Combien de lieux de cette ruine commencent ainsi. */
+	public int count(String prefix) {
+		return (int) blocks().spots.keySet().stream().filter(n -> n.startsWith(prefix)).count();
+	}
+
 	/** Ce point est-il dans la ruine ? */
 	public boolean holds(BlockPos p) {
 		int dx = p.getX() - x;
 		int dz = p.getZ() - z;
-		return exists() && dx * dx + dz * dz <= radius * radius && p.getY() > ground - 12;
+		return exists() && dx * dx + dz * dz <= radius * radius && p.getY() > ground - 14;
 	}
 }

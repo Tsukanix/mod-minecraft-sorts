@@ -60,6 +60,7 @@ public final class Quests {
 		ColdHearth.init();
 		LastRound.init();
 		SmallWall.init();
+		SlowBranch.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY == 0 && Adventure.on(server)) {
 				List.copyOf(server.getPlayerList().getPlayers()).forEach(Quests::check);
@@ -123,6 +124,7 @@ public final class Quests {
 			case ORSANE -> passed(p, QuestStep.TELL) ? ".end" : passed(p, QuestStep.NEST) ? ".nest" : passed(p, QuestStep.HEARTH) ? ".lit" : passed(p, QuestStep.ORSANE) ? ".cold" : ".hello";
 			case BASILE -> passed(p, QuestStep.SCORE) ? ".end" : passed(p, QuestStep.OATH) ? ".oath" : passed(p, QuestStep.LAST_ROUND) ? ".heard" : passed(p, QuestStep.BASILE) ? ".point" : ".hello";
 			case GERSENDE -> passed(p, QuestStep.WHISTLE) ? ".end" : passed(p, QuestStep.ORDER) ? ".order" : passed(p, QuestStep.NICHE) ? ".light" : passed(p, QuestStep.GERSENDE) ? ".knock" : ".hello";
+			case GARANCE -> passed(p, QuestStep.SEED) ? ".end" : passed(p, QuestStep.WELL) ? ".well" : passed(p, QuestStep.BRANCH) ? ".bloom" : passed(p, QuestStep.GARANCE) ? ".wait" : ".hello";
 			default -> passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
 		};
 	}
@@ -144,6 +146,10 @@ public final class Quests {
 			case GERSENDE -> {
 				event(p, QuestStep.GERSENDE);
 				tell(p, QuestStep.WHISTLE, WorldOre.WATCHSTONE);
+			}
+			case GARANCE -> {
+				event(p, QuestStep.GARANCE);
+				tell(p, QuestStep.SEED, WorldOre.SAPSTONE);
 			}
 			case PASSANTE, TAULE -> { }
 		}

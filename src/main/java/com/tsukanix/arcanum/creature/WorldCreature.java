@@ -218,7 +218,7 @@ public abstract class WorldCreature extends Monster {
 	}
 
 	/** Le bruit d'une matière du jeu ; celui d'un bouclier si elle n'a pas le sien. */
-	protected static SoundEvent block(Optional<Holder<SoundEvent>> sound) {
+	public static SoundEvent block(Optional<Holder<SoundEvent>> sound) {
 		return sound.map(Holder::value).orElse(SoundEvents.SHIELD_BLOCK.value());
 	}
 

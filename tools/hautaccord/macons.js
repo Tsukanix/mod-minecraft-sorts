@@ -21,11 +21,11 @@ function macons() {
 	// derrière eux, les toits n'ont pas tenu longtemps : ce qui surplombe la marche est tombé
 	for (let x = -BOURG; x <= BOURG; x++) for (let z = -BOURG; z <= BOURG; z++) { const [i, j] = axe(x, z); if (i > -30 || Math.abs(j) > 15 || Math.hypot(x, z) > 95) continue; const top = G + 9 + Math.round(noise(x + 300, 7, z + 300, 9, 8) * 13); for (let y = top; y < G + 60; y++) w.set(c + x, y, c + z, 0); if (!w.get(c + x, G + 1, c + z) && speck(x, 6, z) < .12) w.set(c + x, G + 1, c + z, slab(speck(x, 7, z) < .5 ? 'stone_bricks' : 'cobblestone')); }
 	// 5. le temps : plus une lampe, l'herbe, la mousse
-	for (let i = 0; i < w.a.length; i++) { const s = STATES[w.a[i]]; if (s && /lantern|torch|froglight/.test(s.name)) w.a[i] = /froglight/.test(s.name) ? B('stone_bricks') : 0; if (s && s.name === 'lit_glass') w.a[i] = 0; }
+	for (let i = 0; i < w.a.length; i++) { const s = STATES[w.a[i]]; if (s && /lantern|torch|froglight|candle|campfire/.test(s.name)) w.a[i] = /froglight/.test(s.name) ? B('stone_bricks') : 0; if (s && s.name === 'lit_glass') w.a[i] = 0; }
 	for (let x = c - BOURG; x <= c + BOURG; x++) for (let z = c - BOURG; z <= c + BOURG; z++) { const s = STATES[w.get(x, G, z)]; if (s && s.name === 'grass_block' && !w.get(x, G + 1, z) && speck(x, 8, z) < .3) w.set(x, G + 1, z, B('short_grass', 'plant')); }
 	tourMacons(p.at(c, G, c));
 	const deg = Math.atan2(C, -S) * 180 / Math.PI; for (const [nom, i] of [['entree', 97], ['seuil', 88], ['porte', 15]]) place(nom, p, ...(([x, z]) => [x, G + 1, z])(sur(i, 0)), deg);
-	console.log('maisons : ' + n); return w;
+	console.log('maisons : ' + n + ' ; pièces ' + JSON.stringify(comptes)); return w;
 }
 /** Le donjon : un cube de pierre épais de trois à sept blocs, avec un puits rond à l'intérieur où tourne l'escalier. */
 function tourMacons(p) {

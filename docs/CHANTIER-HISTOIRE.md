@@ -21,7 +21,7 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - Labo `coffre` (chambre forte), `minerais` (chaque minerai dans son pays), `betes:N` (trois monstres à partir du numéro N de `CreatureSpawns.all()` ; Liesse est 3).
 - Poser un bloc dans la ville, même dans un essai : `Hautaccord.work(...)`, sinon la protection l'annule sans rien dire.
 
-**Pause du 24 décembre, 12:11** : 74 % de l'usage de 5 heures. Tout est enregistré, rien n'est à moitié fait. Reprise à 14:12, à la quête de Haute-Sève.
+**[Tsukanix, 24 décembre]** Usage : 90 % au plus sur 5 heures, 80 % sur la semaine ; une heure avant la remise à zéro, multiplier les agents s'il reste de la marge.
 
 ## Plan
 

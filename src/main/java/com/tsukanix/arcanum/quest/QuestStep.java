@@ -51,11 +51,17 @@ public enum QuestStep {
 	WATCHSTONE(Line.MURVAL, p -> p.getInventory().contains(s -> s.is(WorldOre.WATCHSTONE.gem()))),
 	NICHE(Line.MURVAL),
 	ORDER(Line.MURVAL, p -> false, Ruin.MACONS::exists),
-	WHISTLE(Line.MURVAL, p -> false, Ruin.MACONS::exists);
+	WHISTLE(Line.MURVAL, p -> false, Ruin.MACONS::exists),
+
+	GARANCE(Line.SEVE),
+	SAPSTONE(Line.SEVE, p -> p.getInventory().contains(s -> s.is(WorldOre.SAPSTONE.gem()))),
+	BRANCH(Line.SEVE),
+	WELL(Line.SEVE, p -> false, Ruin.PUISATIERS::exists),
+	SEED(Line.SEVE, p -> false, Ruin.PUISATIERS::exists);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
-		MAIN, BRASEANE, LIESSE, MURVAL;
+		MAIN, BRASEANE, LIESSE, MURVAL, SEVE;
 
 		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
 		public String id() {

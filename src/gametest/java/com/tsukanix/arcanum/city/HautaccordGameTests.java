@@ -3,7 +3,10 @@ package com.tsukanix.arcanum.city;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+
+import com.tsukanix.arcanum.quest.SlowBranch;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -31,7 +34,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -58,11 +61,36 @@ public class HautaccordGameTests {
 		climb(helper, Ruin.MACONS);
 	}
 
+	/** Du hameau des Puisatiers, on descend la racine jusqu'à la porte de la tour, puis on monte ; et l'on n'est jamais loin d'une prise. */
+	@GameTest(maxTicks = 200)
+	public void wellCanBeClimbed(GameTestHelper helper) {
+		helper.assertTrue(Ruin.PUISATIERS.count("racine_") > 12, "Trop peu de racines où se tenir");
+		climb(helper, Ruin.PUISATIERS);
+	}
+
 	/** Le Mur des petits a ses sept niches, encore bouchées. */
 	@GameTest
 	public void smallWallIsReady(GameTestHelper helper) {
 		for (int i = 0; i < 7; i++) {
 			helper.assertTrue(at(CityBlocks.get().spots.get("niche_" + i).at()).is(Blocks.TUFF_BRICKS), "Il manque la niche " + i);
+		}
+		helper.succeed();
+	}
+
+	/** L'arbre de Haute-Sève tient debout, et rien ne le relie encore aux trois maisons : la place des branches est libre jusqu'à leur porte. */
+	@GameTest
+	public void slowTreeIsReady(GameTestHelper helper) {
+		BlockPos tree = CityBlocks.get().spots.get("arbre").at();
+		helper.assertTrue(solid(tree) && solid(tree.above(4)), "Il manque l'arbre");
+		for (int i = 0; i < SlowBranch.BRANCHES; i++) {
+			BlockPos door = CityBlocks.get().spots.get("branche_" + i).at();
+			List<BlockPos> path = SlowBranch.path(tree, door);
+			helper.assertTrue(path.size() >= 5, "La branche " + i + " est trop courte : " + path.size());
+			for (BlockPos p : path) {
+				helper.assertTrue(!solid(p) && !solid(p.above()) && !solid(p.above(2)), "La branche " + i + " bute en " + p + " : " + at(p));
+			}
+			BlockPos below = SlowBranch.under(tree, door);
+			helper.assertTrue(!solid(below) && !solid(below.above()) && solid(below.below()), "On ne tient pas sous la branche " + i);
 		}
 		helper.succeed();
 	}

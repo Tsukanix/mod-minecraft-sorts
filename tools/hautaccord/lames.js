@@ -17,7 +17,7 @@ function lames() {
 	for (let x = -TRAIT; x <= TRAIT; x++) for (let z = -TRAIT; z <= TRAIT; z++) { const d = Math.hypot(x, z); if (d > TRAIT) continue; let haut = 0; for (let y = G + 1; y < G + 45; y++) { const b = w.get(c + x, y, c + z); if (!b) continue; if (y > G + 1) { w.set(c + x, y, c + z, 0); haut++; } else if (STATES[b].shape) w.set(c + x, y, c + z, 0); }
 		if (haut > 7 && speck(x, 4, z) < .16) w.set(c + x, G + (w.get(c + x, G + 1, c + z) ? 2 : 1), c + z, slab(speck(x, 5, z) < .6 ? 'cut_sandstone' : 'orange_terracotta')); }
 	// 4. le temps : plus une lampe, les étoffes du dehors ont tenu, l'herbe revient
-	for (let i = 0; i < w.a.length; i++) { const s = STATES[w.a[i]]; if (s && (/lantern|torch|froglight/.test(s.name) || /lit=true/.test(s.name))) w.a[i] = /froglight/.test(s.name) ? B('sandstone') : 0; if (s && s.name === 'lit_glass') w.a[i] = 0; }
+	for (let i = 0; i < w.a.length; i++) { const s = STATES[w.a[i]]; if (s && (/lantern|torch|froglight|candle|campfire/.test(s.name) || /lit=true/.test(s.name))) w.a[i] = /froglight/.test(s.name) ? B('sandstone') : 0; if (s && s.name === 'lit_glass') w.a[i] = 0; }
 	for (let x = c - CERCLE; x <= c + CERCLE; x++) for (let z = c - CERCLE; z <= c + CERCLE; z++) { const s = STATES[w.get(x, G, z)]; if (s && s.name === 'grass_block' && !w.get(x, G + 1, z) && speck(x, 8, z) < .3) w.set(x, G + 1, z, B('short_grass', 'plant')); }
 	// 5. les lames : la même, vingt-huit fois, plantées par la pointe et penchées vers le centre
 	for (let i = 0; i < 28; i++) { const a = VERS + (i + .5) / 28 * TAU; lame(p, a, TRAIT, 16 + (i % 3 === 1 ? 4 : i % 3)); }
@@ -25,7 +25,7 @@ function lames() {
 	// 6. le râtelier : tout ce que les autres ont laissé avant d'entrer
 	for (const s of [-1, 1]) for (let i = 49; i < 60; i++) { const [x, z] = sur(i, s * 5.6); for (let y = 1; y < 6; y++) p.set(x, G + y, z, 0); p.set(x, G, z, B('oak_planks')); if (i % 2) { p.set(x, G + 1, z, fence('oak_planks')); p.set(x, G + 2, z, MC('lightning_rod')); } else p.set(x, G + 1, z, i % 4 ? slab('oak_planks', 1) : MC('barrel[facing=up]')); }
 	const [ax, az] = sur(74, 0), [bx, bz] = sur(47, 0), deg = Math.atan2(C, -S) * 180 / Math.PI; place('entree', p, ax, G + 1, az, deg); place('seuil', p, bx, G + 1, bz, deg); const [px, pz] = sur(12, 0); place('porte', p, px, G + 1, pz, deg);
-	console.log('maisons : ' + n); return w;
+	console.log('maisons : ' + n + ' ; pièces ' + JSON.stringify(comptes)); return w;
 }
 /** Une épée géante plantée au point (a, r), haute de h, garde et pommeau vers le ciel. */
 function lame(p, a, r, h) {

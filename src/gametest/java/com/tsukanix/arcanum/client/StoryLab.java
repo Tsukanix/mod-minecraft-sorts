@@ -35,6 +35,7 @@ import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.quest.ColdHearth;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
+import com.tsukanix.arcanum.quest.SlowBranch;
 import com.tsukanix.arcanum.quest.SmallWall;
 import com.tsukanix.arcanum.ruin.StoneMarch;
 import com.tsukanix.arcanum.quest.Quests;
@@ -910,6 +911,152 @@ final class StoryLab {
 			Arcanum.LOGGER.info("[labo] bougies {} sur 7 ; elle dirait {} ; fin {}, Veilleuses {} (attendu null et 3)", lit, mood, Quests.current(p, QuestStep.Line.MURVAL), p.getInventory().countItem(WorldOre.WATCHSTONE.gem()));
 			return null;
 		});
+	}
+
+	/** Le puits des Puisatiers : ses vues, l'aspiration sans racine puis contre une racine, la graine, le coffre et la fin de la quête. */
+	static void well() throws Exception {
+		Ruin r = Ruin.PUISATIERS;
+		int g = server(s -> r.spot("entree").getY() - 1);
+		double x = r.x() + 0.5;
+		double z = r.z() + 0.5;
+		double n = Math.hypot(r.x(), r.z());
+		double c = -r.x() / n;
+		double d = -r.z() / n;
+		BlockPos can = server(s -> r.spot("perchoir"));
+		BlockPos root = server(s -> r.spot("racine_6"));
+		List<View> views = new ArrayList<>(List.of(
+			new View("puits_1_loin", x + c * 150 - d * 70, z + d * 150 + c * 70, 60, x + c * 15, z + d * 15, 12), new View("puits_2_haut", x + c * 85, z + d * 85, 60, x + c * 25, z + d * 25, 0), new View("puits_3_entree", x + c * 92, z + d * 92, 3, x, z, 20),
+			new View("puits_4_bord", x + c * 56 - d * 3, z + d * 56 + c * 3, 13, x + c * 10, z + d * 10, 6), new View("puits_5_arrosoir", can.getX() + 0.5 + c * 3 - d * 1.5, can.getZ() + 0.5 + d * 3 + c * 1.5, can.getY() - g, can.getX() + 0.5, can.getZ() + 0.5, can.getY() - g + 0.4),
+			new View("puits_6_racine", root.getX() + 0.5, root.getZ() + 0.5, root.getY() - g, x + c * 27, z + d * 27, 0), new View("puits_7_porte", x + c * 14, z + d * 14, -6, x, z, -5),
+			new View("puits_8_marches", x + 3.5, z, 16, x - 4, z + 3, 13), new View("puits_9_sommet", x + c * 6, z + d * 6, 35, x - c * 6, z - d * 6, 34)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(500);
+			shot(v.name());
+		}
+		if (!only.isBlank() && !only.contains("epreuve")) {
+			return;
+		}
+		for (int k = 0; k < 2; k++) { // contre une racine, puis à mi-chemin entre deux
+			BlockPos a = server(s -> r.spot("racine_6"));
+			BlockPos b = server(s -> r.spot("racine_7"));
+			double px = k == 0 ? a.getX() + 0.5 : (a.getX() + b.getX()) / 2.0 + 0.5;
+			double pz = k == 0 ? a.getZ() + 0.5 : (a.getZ() + b.getZ()) / 2.0 + 0.5;
+			server(s -> {
+				ServerPlayer p = player(s);
+				p.getFoodData().setSaturation(0);
+				p.getFoodData().setFoodLevel(10);
+				p.setHealth(20);
+				p.setGameMode(GameType.SURVIVAL);
+				return null;
+			});
+			BlastLab.look(px, pz, a.getY() + 0.3, x + c * 27, z + d * 27, g);
+			for (int j = 0; j < 10; j++) {
+				Thread.sleep(900);
+				if (j % 2 == 0) {
+					shot("puits_epreuve_" + k + "_" + j);
+				}
+			}
+			Arcanum.LOGGER.info("[labo] {} : vie {}", k == 0 ? "contre une racine (attendu 20)" : "sans racine (attendu 15)", server(s -> player(s).getHealth()));
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			p.getInventory().clearContent();
+			BlockPos m = r.spot("gueule");
+			s.overworld().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(s.overworld(), m.getX() + 0.5, m.getY() - 2, m.getZ() + 0.5, new ItemStack(net.minecraft.world.item.Items.WHEAT_SEEDS)));
+			return null;
+		});
+		Thread.sleep(2500);
+		Arcanum.LOGGER.info("[labo] graine : {}", (Object) server(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(r.spot("gueule")).inflate(40)).stream().map(e -> e.getItem() + " à " + (e.getY() - r.spot("gueule").getY()) + " du bord").toList().toString()));
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			press(p, r.spot("coffre"));
+			press(p, r.spot("coffre"));
+			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} Sève-pierres (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.VOID_MAW).getItem()), p.getInventory().countItem(WorldOre.SAPSTONE.gem()));
+			return null;
+		});
+	}
+
+	/** La branche qui hésite : une course la fait reculer, trois attentes la font aboutir, et tout fleurit. */
+	static void branches() throws Exception {
+		BlockPos g = server(s -> Hautaccord.spot("garance"));
+		BlockPos tree = server(s -> Hautaccord.spot("arbre"));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		BlastLab.look(g.getX() + 0.5, g.getZ() + 3.3, g.getY() + 0.4, g.getX() + 0.5, g.getZ() + 0.5, g.getY() + 1.1);
+		BlastLab.settle();
+		Thread.sleep(1500);
+		shot("branches_1_garance");
+		double vx = (g.getX() - tree.getX()) * 2.9;
+		double vz = (g.getZ() - tree.getZ()) * 2.9;
+		BlastLab.look(tree.getX() + vx, tree.getZ() + vz, tree.getY() + 7, tree.getX(), tree.getZ(), tree.getY() + 5);
+		BlastLab.settle();
+		shot("branches_2_cour");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().clearContent();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.SAPSTONE.gem(), 2));
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.GARANCE);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {} (attendu BRANCH)", Quests.current(p, QuestStep.Line.SEVE));
+			press(p, tree.above());
+			return null;
+		});
+		for (int i = 0; i < SlowBranch.BRANCHES; i++) {
+			int branch = i;
+			BlockPos u = server(s -> SlowBranch.under(tree, Hautaccord.spot("branche_" + branch)));
+			BlockPos door = server(s -> Hautaccord.spot("branche_" + branch));
+			BlastLab.look(u.getX() + 0.5, u.getZ() + 0.5, u.getY(), door.getX(), door.getZ(), u.getY() + 2);
+			if (i == 0) {
+				Thread.sleep(3500);
+				int before = server(s -> SlowBranch.grown(branch));
+				server(s -> {
+					player(s).setSprinting(true);
+					return null;
+				});
+				Thread.sleep(700);
+				Arcanum.LOGGER.info("[labo] avant la course {}, après {} (attendu moins)", before, (Object) server(s -> SlowBranch.grown(branch)));
+				server(s -> {
+					player(s).setSprinting(false);
+					return null;
+				});
+			}
+			long end = System.currentTimeMillis() + 15000;
+			while (System.currentTimeMillis() < end && server(s -> Quests.current(player(s), QuestStep.Line.SEVE) == QuestStep.BRANCH && SlowBranch.grown(branch) < SlowBranch.path(tree, door).size())) {
+				Thread.sleep(200);
+			}
+			shot("branches_3_dessous_" + i);
+		}
+		Thread.sleep(400);
+		server(s -> {
+			player(s).setGameMode(GameType.SPECTATOR);
+			Arcanum.LOGGER.info("[labo] étape {} (attendu null)", (Object) Quests.current(player(s), QuestStep.Line.SEVE));
+			return null;
+		});
+		BlastLab.look(tree.getX() + vx, tree.getZ() + vz, tree.getY() + 9, tree.getX(), tree.getZ(), tree.getY() + 5);
+		BlastLab.settle();
+		shot("branches_4_fleurs");
+		BlockPos door = server(s -> Hautaccord.spot("branche_0"));
+		BlastLab.look(tree.getX() * 0.2 + door.getX() * 0.8, tree.getZ() * 0.2 + door.getZ() * 0.8, door.getY() + 1, door.getX() * 2 - tree.getX(), door.getZ() * 2 - tree.getZ(), door.getY() + 1);
+		BlastLab.settle();
+		shot("branches_5_dessus");
 	}
 
 	/** Images et ticks par seconde là où la ville pèse le plus, dix secondes à chaque endroit. */
