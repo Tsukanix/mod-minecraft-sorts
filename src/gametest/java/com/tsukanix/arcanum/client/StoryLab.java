@@ -12,6 +12,7 @@ import java.util.List;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.city.Ruin;
+import com.tsukanix.arcanum.city.Vault;
 import com.tsukanix.arcanum.spell.Spells;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.Mark;
@@ -400,6 +401,29 @@ final class StoryLab {
 		Thread.sleep(600);
 		if (!cast) {
 			Arcanum.LOGGER.error("[labo] ERROR le sort n'est pas parti");
+		}
+	}
+
+	/** La chambre forte : vide, puis avec quatre reliques, puis toutes ; repasser n'en pose pas deux fois. */
+	static void vault() throws Exception {
+		BlockPos c = server(s -> Hautaccord.spot("coffre"));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.look(c.getX() + 4.5, c.getZ() + 0.5, c.getY() + 2.5, c.getX() - 7, c.getZ() - 9, c.getY() + 1);
+		BlastLab.settle();
+		shot("coffre_1_vide");
+		List<String> raids = List.of("forge", "citadel", "necropolis", "sky_isles", "colosseum", "battlefield", "cathedral", "world_trees", "library", "bridge", "sand_temple");
+		for (int n : new int[] {4, 11, 11}) {
+			server(s -> {
+				raids.subList(0, n).forEach(r -> Progress.won(player(s), r));
+				return null;
+			});
+			Thread.sleep(5000);
+			Arcanum.LOGGER.info("[labo] reliques en vue : {}, attendu {}", server(s -> Vault.shown(s.overworld())), n);
+			shot("coffre_2_" + n);
 		}
 	}
 

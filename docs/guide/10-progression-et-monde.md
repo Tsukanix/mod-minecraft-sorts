@@ -47,6 +47,57 @@ flowchart TD
 
 Pour ajouter une étape : une ligne dans `QuestStep`, et `quest.arcanum.<nom>` avec son `.desc` dans les trois langues. Son lieu doit déjà exister dans le jeu.
 
+## La ville et les ruines
+
+```mermaid
+flowchart TD
+    a["tools/hautaccord : le dessin"] -->|"construire.py"| b["ville.bin et lieux.json"]
+    c(["Nouveau monde en mode aventure"]) --> d["Hautaccord mesure le sol, une seule fois"]
+    d --> e["CityGen pose chaque tronçon avant les arbres"]
+    b --> e
+    e --> f["Hautaccord : rien ne s'y casse"]
+    e --> g["Ruin : on y entre, une épreuve attend"]
+```
+
+Un monde déjà commencé ne reçoit jamais la ville ni les ruines.
+
+| Classe | Rôle |
+|---|---|
+| [`Hautaccord`](../../src/main/java/com/tsukanix/arcanum/city/Hautaccord.java) | où est la ville, ses lieux nommés, ses interdits |
+| [`Ruin`](../../src/main/java/com/tsukanix/arcanum/city/Ruin.java) | la place de chaque ruine |
+| [`FalconNest`](../../src/main/java/com/tsukanix/arcanum/ruin/FalconNest.java) | l'épreuve du nid des Fauconniers |
+| [`Ruins`](../../src/main/java/com/tsukanix/arcanum/ruin/Ruins.java) | le coffre de la tour, une fois par joueur |
+
+Pour ajouter une ruine : un dessin comme `tools/hautaccord/fauconniers.js`, une ligne dans `Ruin`, une classe dans `ruin`.
+
+## L'infusion
+
+```mermaid
+flowchart LR
+    a["Apprendre un sort"] --> b["Memories : gardé pour toujours"]
+    b --> c["Table d'infusion : objet, minerai, niveaux, bibliothèques"]
+    c --> d["Infusion : le sort est dans l'objet"]
+    d -->|"touche G"| e(["Le sort part"])
+    d -->|"objet détruit"| f["Losses : le souvenir redevient libre"]
+    f --> b
+```
+
+## La crue et les monstres des mondes
+
+```mermaid
+flowchart TD
+    a["Un monstre du jeu apparaît"] --> b["Flood.born, en mode aventure"]
+    b --> c{"À quelle hauteur ?"}
+    c -->|"surface"| d["3 % : violet"]
+    c -->|"sous 0"| e["violet : vie +50 %, dégâts +25 %"]
+    c -->|"sous -32"| f["rouge : vie +100 %, dégâts +50 %"]
+    b --> g{"De la lave tout près, sous 0 ?"}
+    g -->|"16 %"| h["Scorion ou Souffleur"]
+    g -->|"un jour sur cinq, une fois par région"| i["Le Haut-Fourneau"]
+```
+
+Une arme fait moitié moins de dégâts à un monstre des mondes. Le premier sort qui touche un petit boss lui enlève au plus 80 % de sa vie ([`MiniBoss`](../../src/main/java/com/tsukanix/arcanum/creature/MiniBoss.java)).
+
 ## Commencer un raid depuis le monde
 
 ```mermaid

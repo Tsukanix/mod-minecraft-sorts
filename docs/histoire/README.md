@@ -29,7 +29,15 @@ Pour bâtir ces lieux, suivre le [master prompt d'architecture](../PROMPT-ARCHIT
 
 ## Ce qui est déjà dans le jeu
 
-Presque rien de ce dossier n'est codé, et rien ne doit l'être sans l'accord de Tsukanix. Seuls les sorts, leurs tiers, leurs phrases d'origine et l'Arbre du monde (PR 73 et 74) y sont déjà. Les boss, les raids et les livres actuels sont dans [`HISTOIRE.md`](../HISTOIRE.md).
+En jeu, dans un nouveau monde en mode aventure :
+
+- Hautaccord, la Tour de l'Accord et leurs habitants ;
+- le journal de quêtes, avec les étapes dont le lieu existe déjà ;
+- le Bassin des souvenirs et la table d'infusion ;
+- la crue sur les monstres du fond ;
+- Braséane en entier : son quartier, le Cœur de forge, sa bibliothèque, ses trois monstres, le nid des Fauconniers, la quête d'Orsane.
+
+Pas encore en jeu : les minerais, les monstres, les ruines et les quêtes des autres mondes, la secte, la fin de l'histoire. Les boss, les raids et les livres actuels sont dans [`HISTOIRE.md`](../HISTOIRE.md).
 
 ## La première ébauche
 

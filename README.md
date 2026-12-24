@@ -153,6 +153,11 @@ src/main/java/com/tsukanix/arcanum/
   raid/  raid/boss/ déroulement des raids ; les 11 raids et leurs boss
   arena/            Colisée, modes PVP, cartes, salle d'entraînement
   quest/            journal et étapes de la quête principale
+  city/             Hautaccord et les ruines, posées à la création du monde
+  ore/              minerais des mondes
+  infusion/         table d'infusion, Bassin des souvenirs, bibliothèques
+  creature/         la crue et les monstres des mondes
+  ruin/             l'épreuve de chaque ruine
   progress/         aventure, succès, reliques, livres, personnages
   world/            lieux de raid, sanctuaires, Royaume médiéval, sauvegarde
   mixin/            crochets dans Minecraft
