@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:forge_heart_block"
+  ],
+  "result": {
+    "id": "arcanum:forge_heart",
+    "count": 9
+  }
+}

@@ -12,7 +12,7 @@ neuf('=crafting_table', '=smithing_table', '=fletching_table', '=cartography_tab
 	'=water_cauldron[level=3]', '=blast_furnace[facing=south,lit=true]', '=blast_furnace[facing=north,lit=true]', '=soul_sand', '=bubble_column[drag=false]', '=bubble_column[drag=true]', '=magma_block', '=water', '=light[level=12]', '=light[level=15]',
 	'=purple_carpet', '=red_carpet', '=orange_carpet', '=gray_carpet', '=white_carpet', '=flower_pot', '=potted_poppy', '=potted_azalea_bush', '=chiseled_bookshelf[facing=north]', '=iron_bars', '=waxed_copper_grate', '=waxed_copper_bulb[lit=true]',
 	'=waxed_exposed_copper_grate', '=chiseled_polished_blackstone', '=gilded_blackstone', '=chiseled_quartz_block', '=quartz_pillar', '=waxed_chiseled_copper', '=waxed_exposed_chiseled_copper', '=arcanum:recharge_table', '=raw_copper_block', '=coal_block', '=scaffolding[distance=0]',
-	'=barrel[facing=up]', '=barrel[facing=north]', '=decorated', '=bookshelf', '=amethyst_cluster[facing=up]', '=budding', '=purple_stained_glass', '=white_stained_glass', '=polished_blackstone_pressure_plate', '=cobweb', '=smoker[facing=south]', '=lodestone',
+	'=barrel[facing=up]', '=barrel[facing=north]', '=decorated', '=bookshelf', '=amethyst_cluster[facing=up]', '=budding', '=purple_stained_glass', '=gray_stained_glass', '=white_stained_glass', '=polished_blackstone_pressure_plate', '=cobweb', '=smoker[facing=south]', '=lodestone',
 	'=campfire[lit=true]', '=campfire[lit=false]', '=cracked_polished_blackstone_bricks', '=lightning_rod', '=target', '=note_block', '=ladder[facing=north]', '=candle[candles=3,lit=true]', '=candle[candles=1,lit=true]', '=heavy_core', '=stripped_oak_log[axis=x]', '=stripped_oak_log[axis=z]');
 const MC = n => B('=' + n);
 /** Un bloc tourné : « facing » suit la rotation du crayon. */
@@ -96,7 +96,7 @@ function hall(p) {
 function salleAccord(p) {
 	const n = 12; anneau(p, 3.6, 5.3, (x, z) => p.set(x, 0, z, B('stripped_birch_wood', 'cube'))); anneau(p, 3.6, 5.3, (x, z) => { p.set(x, 0, z, slab('birch_planks', 1)); });
 	const peuples = ['nom', ...RING]; each(n, i => { const a = -TAU / 4 + i / n * TAU, [x, z] = polar(a, 6.9), k = peuples[i], d = cote(a); p.set(x, 0, z, stair(k === 'nom' ? 'smooth_quartz' : { blancveille: 'deepslate_bricks', murval: 'stone_bricks', braseane: 'polished_blackstone_bricks', midi: 'red_sandstone', liesse: 'sandstone', cendreval: 'tuff_bricks', ondelune: 'prismarine_bricks', seve: 'oak_planks', marge: 'bricks', colossie: 'polished_andesite', brises: 'birch_planks' }[k], d)); if (k !== 'nom') { const [u, v] = polar(a, 4.7); p.set(u, 1, v, i & 1 ? MC('candle[candles=1,lit=true]') : 0); } });
-	place('accord', p, 0, 0, 4); { const [x, z] = polar(TAU / 4, 7.6); p.set(x, 0, z, F('lectern', 0)); }
+	place('accord', p, 0, 0, 6); { const [x, z] = polar(TAU / 4, 7.6); p.set(x, 0, z, F('lectern', 0)); }
 }
 // Les archives d'Anselme : trois murs de livres, son bureau en désordre, des échelles
 function archives(p) {
@@ -113,4 +113,4 @@ function horlogerie(p) {
 	const roue = (y0, z0, R, m, m2) => { for (let a = -R - 1; a <= R + 1; a++) for (let b = -R - 1; b <= R + 1; b++) { const d = Math.hypot(a, b), t = Math.atan2(b, a) * 12 / TAU, dent = Math.abs(t - Math.round(t)) < .24; if (d <= R - .4 && (d > R - 1.6 || d < 1.2 || Math.abs(a) < .6 || Math.abs(b) < .6)) p.set(a, y0 + b, z0, B(d > R - 1.6 ? m : m2)); else if (dent && d <= R + .5 && d > R - .4) p.set(a, y0 + b, z0, B(m)); } };
 	roue(9, 4, 5, 'gold_block', 'stripped_birch_wood'); roue(15, 5, 3, 'cut_copper', 'stripped_birch_wood'); for (const x of [-1, 1]) for (let y = 14; y < 24; y++) p.add(x, y, -3, B('iron_chain', 'chain')); p.add(4, 0, 3, MC('note_block')); p.add(4, 0, 4, MC('barrel[facing=up]')); }
 // Le clocher ouvert : onze demi-arches d'or et la cloche ; Tibalt la regarde plutôt que les gens
-function clocher(p) { place('tibalt', p, 0, 0, 6, 0); }
+function clocher(p) { place('tibalt', p, 0, 1, 6, 0); }

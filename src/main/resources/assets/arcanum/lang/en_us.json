@@ -1358,5 +1358,20 @@
   "quest.arcanum.district.desc": "Cross one of the bridges and take any street you like. Each quarter remembers a world.",
   "quest.arcanum.line.braseane": "Braséane: Other People's Fires",
   "quest.arcanum.orsane": "Speak to Orsane Brisefer",
-  "quest.arcanum.orsane.desc": "She stands on Braséane's square, at the foot of the great chimney."
+  "quest.arcanum.orsane.desc": "She stands on Braséane's square, at the foot of the great chimney.",
+  "item.arcanum.forge_heart": "Forge Heart",
+  "block.arcanum.forge_heart_ore": "Forge Heart Ore",
+  "block.arcanum.forge_heart_block": "Block of Forge Hearts",
+  "quest.arcanum.heart": "Find a Forge Heart",
+  "quest.arcanum.heart.desc": "A black ore, split with red. It sleeps deep down, in the rock that touches lava. Bring an iron pickaxe.",
+  "quest.arcanum.hearth": "Rekindle the cold hearth",
+  "quest.arcanum.hearth.desc": "The house with no fire is on Gutter Street, on the left as you come from the tower. Set the Forge Heart in its hearth.",
+  "npc.arcanum.orsane.cold": "There's an empty house on Gutter Street. Its fire sank last night, and nobody sleeps with that.",
+  "npc.arcanum.orsane.lit": "Did you see the windows? They won't thank you. They lit back up, it's the same thing.",
+  "npc.arcanum.orsane.hearth.ask": "How do I light that house again?",
+  "npc.arcanum.orsane.hearth": "With a Forge Heart. Coal would last a night, a heart lasts a lifetime. There are some down below, against the lava.",
+  "npc.arcanum.taule.again": "You're the one who lit the street! My falcon was gleaming all over. He almost looked like he was flying.",
+  "message.arcanum.hearth.cold": "The hearth is cold. The table is set for three.",
+  "message.arcanum.hearth.needs": "It needs a Forge Heart.",
+  "message.arcanum.hearth.warm": "The fire holds. Nobody lives here, and the street keeps it anyway."
 }

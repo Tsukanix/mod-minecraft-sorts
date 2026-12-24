@@ -26,6 +26,18 @@ public class QuestGameTests {
 		Dialog.DIRECT_CODEC.encodeStart(RegistryOps.create(JsonOps.INSTANCE, helper.getLevel().registryAccess()), Quests.journal(p)).getOrThrow();
 	}
 
+	/** Sans ville, ni quartier à visiter, ni quête de quartier : l'histoire se vit quand même jusqu'au bout. */
+	@GameTest
+	public void noCityNoQuarter(GameTestHelper helper) {
+		for (QuestStep s : QuestStep.values()) {
+			helper.assertTrue(s.here() == (s.line() == QuestStep.Line.MAIN && s != QuestStep.DISTRICT), "Étape mal placée : " + s);
+			for (String key : new String[] {"quest.arcanum." + s.id(), "quest.arcanum." + s.id() + ".desc"}) {
+				helper.assertTrue(Language.getInstance().has(key), "Texte manquant : " + key);
+			}
+		}
+		helper.succeed();
+	}
+
 	/** Tout se passe dans un seul tick : le mode aventure est remis comme avant sans gêner les essais voisins. */
 	@GameTest
 	public void wholeStory(GameTestHelper helper) {
@@ -86,7 +98,7 @@ public class QuestGameTests {
 	public void everyStepHasText(GameTestHelper helper) {
 		Language lang = Language.getInstance();
 		for (QuestStep s : QuestStep.values()) {
-			for (String key : new String[] {"quest.arcanum." + s.id(), "quest.arcanum." + s.id() + ".desc", "quest.arcanum.chapter." + s.chapter(), "quest.arcanum.learned." + s.chapter()}) {
+			for (String key : new String[] {"quest.arcanum." + s.id(), "quest.arcanum." + s.id() + ".desc", s.chapter() == 0 ? "quest.arcanum.line." + s.line().id() : "quest.arcanum.chapter." + s.chapter(), "quest.arcanum.learned." + Math.max(1, s.chapter())}) {
 				helper.assertTrue(lang.has(key), "Texte manquant : " + key);
 			}
 		}

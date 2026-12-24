@@ -16,13 +16,33 @@ import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Progress;
 import com.tsukanix.arcanum.progress.Tomes;
 import com.tsukanix.arcanum.progress.Townsfolk;
+import com.tsukanix.arcanum.ore.WorldOre;
+import com.tsukanix.arcanum.quest.ColdHearth;
+import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.raid.Raids;
+import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellCaster;
+import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** Le laboratoire du mode histoire : le journal, puis les lieux. */
 final class StoryLab {
@@ -114,6 +134,168 @@ final class StoryLab {
 			BlastLab.settle();
 			shot("ville_" + v.name());
 			Arcanum.LOGGER.info("[labo] {} : {}", v.name(), BlastLab.fps(1));
+		}
+	}
+
+	/** Tous les blocs autour de la place de Braséane, sans leurs réglages : une porte ouverte est la même porte. */
+	private static Block[] picture() throws Exception {
+		return server(s -> {
+			BlockPos c = Hautaccord.spot("orsane");
+			List<Block> all = new ArrayList<>();
+			for (BlockPos p : BlockPos.betweenClosed(c.offset(-48, -18, -48), c.offset(48, 60, 48))) {
+				all.add(s.overworld().getBlockState(p).getBlock());
+			}
+			return all.toArray(Block[]::new);
+		});
+	}
+
+	private static void same(Block[] before, String what) throws Exception {
+		Block[] now = picture();
+		int n = 0;
+		String first = "";
+		for (int i = 0; i < now.length; i++) {
+			if (now[i] != before[i]) {
+				first = n++ == 0 ? before[i] + " devenu " + now[i] : first;
+			}
+		}
+		if (n > 0) {
+			Arcanum.LOGGER.error("[labo] ABÎMÉ par {} : {} blocs ({})", what, n, first);
+		} else {
+			Arcanum.LOGGER.info("[labo] intact après {}", what);
+		}
+	}
+
+	/** On essaie de tout casser dans Hautaccord : la main, le seau, la poudre, le feu, le piston, puis chaque sort du mod. */
+	static void guard() throws Exception {
+		BlockPos c = server(s -> Hautaccord.spot("orsane"));
+		BlastLab.look(c.getX() - 6, c.getZ(), c.getY(), c.getX() + 8, c.getZ() - 6, c.getY() + 3);
+		BlastLab.settle();
+		Block[] before = picture();
+		server(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = s.overworld();
+			p.setGameMode(GameType.SURVIVAL);
+			p.getAbilities().invulnerable = true;
+			boolean broke = p.gameMode.destroyBlock(c.below());
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 9));
+			p.gameMode.useItemOn(p, level, p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(c.below()), Direction.UP, c.below(), false));
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LAVA_BUCKET));
+			p.getMainHandItem().use(level, p, InteractionHand.MAIN_HAND);
+			boolean fire = level.setBlock(c, Blocks.FIRE.defaultBlockState(), 3);
+			for (int i = 0; i < 6; i++) {
+				level.explode(null, c.getX() + i * 3, c.getY() + 1, c.getZ() - i * 3, 9, true, Level.ExplosionInteraction.TNT);
+			}
+			boolean monster = SpawnPlacements.checkSpawnRules(EntityTypes.ZOMBIE, level, EntitySpawnReason.NATURAL, c, level.getRandom());
+			boolean pushed = PistonBaseBlock.isPushable(level.getBlockState(c.below()), level, c.below(), Direction.UP, true, Direction.UP);
+			if (broke || fire || monster || pushed) {
+				Arcanum.LOGGER.error("[labo] PERMIS : casser {}, feu {}, monstre {}, piston {}", broke, fire, monster, pushed);
+			}
+			return null;
+		});
+		Thread.sleep(3000);
+		same(before, "la main, le seau, le feu et la poudre");
+		int[] spells = {0};
+		for (int tier = SpellTiers.MIN; tier <= SpellTiers.MAX; tier++) {
+			for (Spell spell : SpellTiers.spells(tier)) {
+				BlastLab.look(c.getX() - 6, c.getZ(), c.getY(), c.getX() + 8, c.getZ() - 6, c.getY() + 1);
+				server(s -> {
+					ServerPlayer p = player(s);
+					p.setHealth(p.getMaxHealth());
+					SpellCaster.clearCooldowns(p);
+					spells[0] += SpellCaster.press(p, spell) ? 1 : 0;
+					return null;
+				});
+				Thread.sleep(tier >= SpellTiers.MAX - 1 ? 2200 : 450);
+				server(s -> {
+					SpellCaster.release(player(s), false);
+					return null;
+				});
+				Thread.sleep(tier >= SpellTiers.MAX - 1 ? 1500 : 100);
+			}
+			same(before, "les sorts de tier " + tier + " (" + spells[0] + " lancés en tout)");
+		}
+		Thread.sleep(8000);
+		same(before, "tous les sorts, après l'attente");
+		shot("garde_fin");
+		server(s -> { // le créateur du monde, lui, peut bâtir
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			if (!p.gameMode.destroyBlock(c.below()) || !s.overworld().getBlockState(c.below()).isAir()) {
+				Arcanum.LOGGER.error("[labo] le créateur ne peut pas modifier la ville");
+			}
+			return null;
+		});
+	}
+
+	/** La quête de Braséane jusqu'au foyer, comme un joueur la vit ; puis combien de Cœurs de forge dorment sous terre, et l'un d'eux. */
+	static void hearth() throws Exception {
+		BlockPos c = server(s -> Hautaccord.spot("foyer"));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SURVIVAL);
+			return null;
+		});
+		BlastLab.command("time set midnight");
+		int ground = c.getY() - 1;
+		double[] street = {88, -62, 9};
+		BlastLab.look(99, -50, ground + 5, 118, -58, ground + 3);
+		BlastLab.settle();
+		server(s -> {
+			Quests.check(player(s));
+			Quests.talked(player(s), Townsfolk.Who.ORSANE);
+			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(WorldOre.FORGE_HEART.gem(), 2));
+			Quests.check(player(s));
+			return null;
+		});
+		shot("foyer_1_froid");
+		page("foyer_2_journal");
+		client(() -> { MC.gui.setScreen(null); return null; });
+		BlastLab.look(c.getX() + 0.5, c.getZ() + 5.5, c.getY(), c.getX() + 0.5, c.getZ() + 0.5, c.getY());
+		Thread.sleep(800);
+		shot("foyer_3_atre");
+		server(s -> {
+			ServerPlayer p = player(s);
+			var r = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, s.overworld(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(c), Direction.UP, c, false));
+			if (!Quests.passed(p, QuestStep.HEARTH) || p.getMainHandItem().getCount() != 1) {
+				Arcanum.LOGGER.error("[labo] ERROR le foyer ne s'est pas rallumé : {}", r);
+			}
+			return null;
+		});
+		Thread.sleep(500);
+		shot("foyer_4_feu");
+		BlastLab.look(99, -50, ground + 5, 118, -58, ground + 3);
+		Thread.sleep(4500);
+		shot("foyer_5_rue");
+		BlastLab.await(() -> !ColdHearth.busy(), 60);
+		BlastLab.command("gamemode spectator " + server(s -> player(s).getScoreboardName()));
+		BlastLab.look(street[0], street[1] + 20, ground + 26, 150, -68, ground + 6);
+		BlastLab.settle();
+		shot("foyer_6_quartier");
+		BlockPos ore = server(s -> {
+			int n = 0;
+			BlockPos best = null;
+			for (int x = -160; x < 160; x++) {
+				for (int z = -160; z < 160; z++) {
+					for (int y = -64; y < 0; y++) {
+						BlockPos p = new BlockPos(x, y, z);
+						if (s.overworld().isLoaded(p) && s.overworld().getBlockState(p).is(WorldOre.FORGE_HEART.ore())) {
+							n++;
+							for (Direction d : Direction.Plane.HORIZONTAL) {
+								best = s.overworld().getBlockState(p.relative(d)).isAir() && s.overworld().getBlockState(p.relative(d, 3)).isAir() ? p.relative(d, 3) : best;
+							}
+						}
+					}
+				}
+			}
+			long chunks = java.util.stream.IntStream.range(0, 400).filter(i -> s.overworld().isLoaded(new BlockPos((i % 20 - 10) * 16, 0, (i / 20 - 10) * 16))).count();
+			Arcanum.LOGGER.info("[labo] {} blocs de minerai dans {} tronçons", n, chunks);
+			return best == null ? null : best;
+		});
+		if (ore != null) {
+			BlockPos target = server(s -> BlockPos.betweenClosedStream(ore.offset(-3, -1, -3), ore.offset(3, 1, 3)).filter(p -> s.overworld().getBlockState(p).is(WorldOre.FORGE_HEART.ore())).map(BlockPos::immutable).findFirst().orElse(ore));
+			BlastLab.look(ore.getX() + 0.5, ore.getZ() + 0.5, ore.getY() - 1, target.getX() + 0.5, target.getZ() + 0.5, target.getY() + 0.5);
+			BlastLab.settle();
+			shot("foyer_7_minerai");
 		}
 	}
 

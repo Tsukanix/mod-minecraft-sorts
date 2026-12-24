@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "arcanum:recharge_table"
+    "arcanum:recharge_table",
+    "arcanum:forge_heart_ore",
+    "arcanum:forge_heart_block"
   ]
 }

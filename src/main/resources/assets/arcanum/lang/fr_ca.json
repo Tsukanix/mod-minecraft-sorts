@@ -1358,5 +1358,20 @@
   "quest.arcanum.district.desc": "Passe l'un des ponts et prends la rue qui te plaît. Chaque quartier se souvient d'un monde.",
   "quest.arcanum.line.braseane": "Braséane : le feu des autres",
   "quest.arcanum.orsane": "Parler à Orsane Brisefer",
-  "quest.arcanum.orsane.desc": "Elle se tient sur la place de Braséane, au pied de la grande cheminée."
+  "quest.arcanum.orsane.desc": "Elle se tient sur la place de Braséane, au pied de la grande cheminée.",
+  "item.arcanum.forge_heart": "Cœur de forge",
+  "block.arcanum.forge_heart_ore": "Minerai de Cœur de forge",
+  "block.arcanum.forge_heart_block": "Bloc de Cœurs de forge",
+  "quest.arcanum.heart": "Trouver un Cœur de forge",
+  "quest.arcanum.heart.desc": "Un minerai noir, fendu de rouge. Il dort en profondeur, dans la roche qui touche la lave. Prends une pioche en fer.",
+  "quest.arcanum.hearth": "Rallumer le foyer froid",
+  "quest.arcanum.hearth.desc": "La maison sans feu est rue des Rigoles, à gauche en venant de la tour. Pose le Cœur de forge dans son âtre.",
+  "npc.arcanum.orsane.cold": "Il y a une maison vide, rue des Rigoles. Son feu a baissé cette nuit, et ça, personne ne dort avec.",
+  "npc.arcanum.orsane.lit": "Tu as vu les fenêtres ? Ils ne te diront pas merci. Ils ont rallumé, c'est pareil.",
+  "npc.arcanum.orsane.hearth.ask": "Comment rallumer cette maison ?",
+  "npc.arcanum.orsane.hearth": "Avec un Cœur de forge. Du charbon tiendrait une nuit, un cœur tient une vie. Il y en a en bas, contre la lave.",
+  "npc.arcanum.taule.again": "C'est toi qui as rallumé la rue ! Mon faucon a eu des reflets partout. Il a presque eu l'air de voler.",
+  "message.arcanum.hearth.cold": "L'âtre est froid. La table est mise pour trois.",
+  "message.arcanum.hearth.needs": "Il lui faut un Cœur de forge.",
+  "message.arcanum.hearth.warm": "Le feu tient bon. Personne n'habite ici, et la rue le garde quand même."
 }

@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.tsukanix.arcanum.city.CityGen;
 import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.ore.OreVeins;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -23,12 +24,13 @@ import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
-/** Hautaccord se pose avant les arbres et les structures du jeu, et garde sa place libre. */
+/** Hautaccord se pose avant les arbres et les structures du jeu, et garde sa place libre ; les minerais des mondes viennent en dernier. */
 @Mixin(ChunkGenerator.class)
 public abstract class ChunkGeneratorMixin {
 	@Inject(method = "applyBiomeDecoration", at = @At("HEAD"), cancellable = true)
 	private void arcanum$city(WorldGenLevel level, ChunkAccess chunk, StructureManager structures, CallbackInfo ci) {
 		if (CityGen.before(level, chunk)) {
+			OreVeins.fill(level, chunk);
 			ci.cancel();
 		}
 	}
@@ -36,6 +38,7 @@ public abstract class ChunkGeneratorMixin {
 	@Inject(method = "applyBiomeDecoration", at = @At("TAIL"))
 	private void arcanum$walls(WorldGenLevel level, ChunkAccess chunk, StructureManager structures, CallbackInfo ci) {
 		CityGen.after(level, chunk);
+		OreVeins.fill(level, chunk);
 	}
 
 	@Inject(method = "createStructuresForSets", at = @At("HEAD"), cancellable = true)

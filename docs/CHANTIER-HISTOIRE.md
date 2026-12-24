@@ -27,17 +27,17 @@
 ### 2. Les bases, testées avec un seul exemple
 
 - [ ] journal de quêtes
-- [ ] zone protégée
-- [ ] base de minerai
+- [x] zone protégée (`city/Hautaccord` ; 47 sorts, poudre, feu, piston : aucun bloc changé)
+- [x] base de minerai (`ore/`)
 - [ ] table d'infusion et Bassin des souvenirs
 - [ ] base de monstre et monstres de la crue
 - [ ] base de ruine
 
 ### 3. La tranche témoin : Braséane
 
-- [ ] Tour de l'Accord et point d'apparition
-- [ ] quartier de Braséane
-- [ ] Cœur de forge
+- [x] Tour de l'Accord et point d'apparition
+- [x] quartier de Braséane
+- [x] Cœur de forge et foyer froid
 - [ ] Scorion, Souffleur, Haut-Fourneau
 - [ ] ruine des Fauconniers (Falcon Shell)
 - [ ] bibliothèque enchantée de Braséane

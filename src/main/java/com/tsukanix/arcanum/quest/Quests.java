@@ -52,6 +52,7 @@ public final class Quests {
 
 	/** Branche la vérification des étapes que l'état du joueur valide. */
 	public static void init() {
+		ColdHearth.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY == 0 && Adventure.on(server)) {
 				List.copyOf(server.getPlayerList().getPlayers()).forEach(Quests::check);
@@ -111,7 +112,10 @@ public final class Quests {
 
 	/** Ce que dit un habitant d'un quartier en ouvrant la bouche : cela change avec la quête de son quartier. */
 	public static String mood(ServerPlayer p, Townsfolk.Who who) {
-		return ".hello";
+		if (who != Townsfolk.Who.ORSANE) {
+			return passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
+		}
+		return passed(p, QuestStep.HEARTH) ? ".lit" : passed(p, QuestStep.ORSANE) ? ".cold" : ".hello";
 	}
 
 	/** Le joueur parle à quelqu'un. */
@@ -135,7 +139,7 @@ public final class Quests {
 	}
 
 	/** Un événement ne compte que si c'est l'étape en cours : on ne saute rien. */
-	private static void event(ServerPlayer p, QuestStep step) {
+	static void event(ServerPlayer p, QuestStep step) {
 		if (Adventure.on(p.level().getServer()) && current(p, step.line()) == step) {
 			finish(p, step);
 			check(p);

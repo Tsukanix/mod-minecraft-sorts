@@ -1,6 +1,6 @@
 'use strict';
 // Braséane, le quartier témoin : une maison basse autour d'une cheminée géante, avec un vrai feu et quelqu'un qui y vit.
-const LAMPES = []; // les lampes de cuivre des façades, éteintes : elles s'allument quand le foyer froid est ranimé
+const LAMPES = []; // les lampes de cuivre et les fenêtres des façades : elles s'éclairent quand le foyer froid est ranimé
 neuf('=waxed_copper_bulb[lit=false]');
 /** métier : 0 forge, 1 chaudronnerie, 2 famille, 3 réserve, 9 la maison vide au foyer froid. */
 function maisonBraseane(p, W, D, f, s, metier = s % 4) {
@@ -15,6 +15,7 @@ function maisonBraseane(p, W, D, f, s, metier = s % 4) {
 	// fenêtres en retrait
 	for (const [a, w] of W > 11 ? [[1, 3], [W - 4, 3]] : [[1, 2], [W - 3, 2]]) { windowAt(p, k, a, 2, 0, w, 2, { glass: B('lit_glass') }); }
 	for (const x of [0, W - 1]) { p.box(x, 2, 3, x, 3, 4, B('lit_glass')); }
+	const nuit = MC('gray_stained_glass'); for (let x = 0; x < W; x++) for (let y = 1; y <= H; y++) for (let z = -1; z < D; z++) if (p.get(x, y, z) === B('lit_glass')) { p.set(x, y, z, nuit); const [a, b] = p.pos(x, z); LAMPES.push([a - c, y, b - c]); }
 	// porte de cuivre, marche, deux lampes
 	p.box(m - 1, 1, -1, m + 1, 4, 0, B('copper_block')); p.box(m, 1, -1, m, 3, 1, 0); p.box(m, 1, 0, m, 2, 0, B('spruce_planks', 'plate', 2)); p.set(m, 3, 0, B('copper_block')); p.set(m, 3, -1, stair('cut_copper', 0, 1)); p.set(m, 0, -2, stair('polished_blackstone_bricks', 2));
 	for (const x of [m - 1, m + 1]) { p.set(x, 3, -1, MC(metier === 9 ? 'waxed_copper_bulb[lit=false]' : 'waxed_copper_bulb[lit=true]')); const [a, b] = p.pos(x, -1); LAMPES.push([a - c, 3, b - c]); }
@@ -47,14 +48,14 @@ function faucon(p, x, y, z, vieux = 0) { const m = vieux ? 'exposed_cut_copper' 
 /** Personne ne marche dans la lave sans l'avoir vue : chaque bassin au ras du sol a sa margelle, sauf devant une grille. */
 function margelles(w) {
 	const lave = B('lava'), grille = MC('waxed_copper_grate'), muret = wall('polished_blackstone_bricks'), a = angle('braseane');
-	for (let x = 90; x < N - 1; x++) for (let z = 1; z < N - 1; z++) { if (RING[secteur(Math.atan2(z - c, x - c))] !== 'braseane') continue; const s = w.get(x, G, z); if (s === lave || s === grille || w.get(x, G + 1, z)) continue; let feu = 0, pont = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const b = w.get(x + i, G, z + j); if (b === lave && !w.get(x + i, G + 1, z + j)) feu = 1; if (b === grille && (!i || !j)) pont = 1; } if (feu && !pont) w.set(x, G + 1, z, muret); }
+	for (let x = 90; x < N - 1; x++) for (let z = 1; z < N - 1; z++) { const s = w.get(x, G, z); if (s === lave || s === grille || w.get(x, G + 1, z)) continue; let feu = 0, pont = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const b = w.get(x + i, G, z + j); if (b === lave && !w.get(x + i, G + 1, z + j)) feu = i && j ? Math.max(feu, 1) : 2; if (b === grille && (!i || !j)) pont = 1; } if (feu === 2 || feu && !pont) w.set(x, G + 1, z, muret); }
 }
 
 /** La rue des forges et la grande place. Le repère : i le long de la rue (loin de la tour), j en travers. */
 function rueBraseane(w, p) {
 	const a = angle('braseane'), C = Math.cos(a), S = Math.sin(a), at = (i, j) => [Math.round(c + C * i - S * j), Math.round(c + S * i + C * j)], K = KIT.braseane;
 	for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) { const dx = x - c, dz = z - c, i = dx * C + dz * S, j = -dx * S + dz * C, e = Math.abs(j), d = Math.hypot(dx, dz); if (i < 0 || d < 89 || d > 256) continue; const rue = d < 147 || d > 207; if (!rue || e > 7.5) continue;
-		const pont = mod(Math.floor(i), 12) < 2; let b = e < 3.5 ? K.ground(x, 3, z) : e < 4.5 ? B(e < 4 ? 'polished_basalt' : 'polished_basalt') : e < 5.6 ? (pont ? MC('waxed_copper_grate') : B('lava')) : e < 6.6 ? B('polished_basalt') : B('polished_blackstone');
+		const pont = mod(Math.floor(i), 12) < 4; let b = e < 3.5 ? K.ground(x, 3, z) : e < 4.5 ? B(e < 4 ? 'polished_basalt' : 'polished_basalt') : e < 5.6 ? (pont ? MC('waxed_copper_grate') : B('lava')) : e < 6.6 ? B('polished_basalt') : B('polished_blackstone');
 		w.set(x, G, z, b); if (e >= 4.5 && e < 5.6) w.set(x, G - 1, z, pont ? B('lava') : B('magma')); for (let y = G + 1; y < G + 4; y++) if (e < 7) w.set(x, y, z, 0);
 	}
 	// lampadaires, étals, guirlandes : la rue travaille

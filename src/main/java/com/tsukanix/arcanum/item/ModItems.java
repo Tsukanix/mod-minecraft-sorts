@@ -9,6 +9,7 @@ import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.block.RechargeTable;
 import com.tsukanix.arcanum.gear.ArchmageArmor;
 import com.tsukanix.arcanum.gear.MageArmor;
+import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
@@ -60,6 +61,7 @@ public final class ModItems {
 		MageArmor.registerItems();
 		ArchmageArmor.registerItems(); // vague 13
 		RechargeTable.init(); // vague 13
+		WorldOre.init(); // chantier de l'histoire
 		Relics.registerItems();
 		Colosseum.registerItems(); // vague 13 : bâtons vierges
 
@@ -75,6 +77,9 @@ public final class ModItems {
 				}
 				ArchmageArmor.items().forEach(output::accept);
 				output.accept(RechargeTable.SMALL_ITEM);
+				for (WorldOre ore : WorldOre.values()) {
+					ore.all().forEach(output::accept);
+				}
 				output.accept(RechargeTable.ITEM);
 				Relics.items().forEach(output::accept);
 				Colosseum.items().forEach(output::accept);

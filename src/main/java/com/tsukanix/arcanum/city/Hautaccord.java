@@ -138,6 +138,11 @@ public final class Hautaccord {
 		return s.at().above(ground);
 	}
 
+	/** Les lampes de cuivre de Braséane, dans ce monde. */
+	public static List<BlockPos> lamps() {
+		return CityBlocks.get().lamps.stream().map(p -> p.above(ground)).toList();
+	}
+
 	/** Vers où l'on se tient à cet endroit, en degrés. */
 	public static float yaw(String name) {
 		return CityBlocks.get().spots.get(name).yaw();

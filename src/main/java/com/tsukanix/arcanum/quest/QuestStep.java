@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.SpellStaffItem;
+import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Progress;
 
 import net.minecraft.network.chat.Component;
@@ -31,7 +32,9 @@ public enum QuestStep {
 	PAGE(6),
 	GENERAL(7, p -> Progress.of(p).raids().contains("battlefield")),
 
-	ORSANE(Line.BRASEANE);
+	ORSANE(Line.BRASEANE),
+	HEART(Line.BRASEANE, p -> p.getInventory().contains(s -> s.is(WorldOre.FORGE_HEART.gem()))),
+	HEARTH(Line.BRASEANE);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
