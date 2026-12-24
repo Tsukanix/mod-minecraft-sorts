@@ -186,7 +186,7 @@ intérieur, neuf ou modifié. Remplir sa liste de contrôle (§10) dans la pull 
 | [`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md) | État du grand chantier, ce qui reste à faire et à essayer |
 | [`docs/COMBAT.md`](docs/COMBAT.md), [`docs/EQUILIBRAGE.md`](docs/EQUILIBRAGE.md) | Règles et chiffres du combat |
 | [`docs/FICHES-SORTS.md`](docs/FICHES-SORTS.md) | Fiches des nouveaux sorts |
-| [`docs/histoire/`](docs/histoire/README.md) | **L'histoire du mod** (référence) : le récit, les mondes, le monde actuel, les règles, l'origine de chaque sort. Première ébauche : [`docs/RECIT.md`](docs/RECIT.md), [`docs/UNIVERS.md`](docs/UNIVERS.md) |
+| [`docs/histoire/`](docs/histoire/README.md) | **L'histoire du mod** (référence) : le récit, les mondes, le monde actuel, les minerais, les monstres, les règles, l'origine de chaque sort. Première ébauche : [`docs/RECIT.md`](docs/RECIT.md), [`docs/UNIVERS.md`](docs/UNIVERS.md) |
 | [`docs/HISTOIRE.md`](docs/HISTOIRE.md), [`docs/MUSIQUES.md`](docs/MUSIQUES.md) | Boss, raids, progression et livres en jeu ; musiques |
 | [`docs/PROMPT-ARCHITECTURE.md`](docs/PROMPT-ARCHITECTURE.md) | **Master prompt d'architecture**, obligatoire pour tout ce qui se construit : style, chiffres, images des douze mondes, liste de contrôle |
 | [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) | **Prompt par sort** : chiffres actuels, intention, spectacle, optimisation, tests |
