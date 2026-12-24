@@ -448,18 +448,21 @@ final class StoryLab {
 			}
 			return null;
 		});
+		if (from == 21) { // l'Orphelin fait dix blocs : on recule
+			BlastLab.look(1.5, 13, floor + 2.5, 1.5, -6, floor + 3.6);
+		}
 		Thread.sleep(1500);
 		shot("betes_0_ensemble");
 		for (int i = 0; i < 3; i++) {
 			int which = i;
-			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? 9 : from == 15 ? 3 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + 1.4);
+			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? from == 21 ? 15 : 9 : from == 15 ? 3 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + (which == 2 && from == 21 ? 4.5 : 1.4));
 			server(s -> {
 				for (Mob m : shown) {
 					if (m != null) {
 						m.discard();
 					}
 				}
-				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, 3, floor, -3);
+				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, from == 21 && which == 1 ? 5 : 3, floor, -3);
 				prey.setNoAi(false); // certains tirent leur proie : elle doit pouvoir glisser
 				prey.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
 				prey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
@@ -470,7 +473,7 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 12 || from == 15 ? 22 : from == 18 ? 30 : 10 : from == 15 ? 14 : from == 18 ? 9 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 12 || from == 15 ? 22 : from == 18 || from == 21 ? 30 : 10 : from == 15 ? 14 : from == 18 ? 9 : from == 21 ? 14 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
@@ -500,6 +503,23 @@ final class StoryLab {
 								shown[0].hurtServer(s.overworld(), s.overworld().damageSources().mobAttack(shown[2]), 40);
 							}
 						}
+						return null;
+					});
+				}
+				if (from == 21 && which == 0 && k == 9) { // la Main perdue : la claque d'une paume-miroir la retourne
+					server(s -> {
+						var palm = new com.tsukanix.arcanum.spell.SpellContext(SpellRegistry.get(Arcanum.id("mirror_palm")), player(s));
+						com.tsukanix.arcanum.combat.Combat.strike(palm, (net.minecraft.world.entity.LivingEntity) shown[0], scale -> shown[0].hurtServer(s.overworld(), s.overworld().damageSources().indirectMagic(player(s), player(s)), 1));
+						return null;
+					});
+				}
+				if (from == 21 && which == 2 && k == 18) { // l'Orphelin : des coups dans les genoux, et il tombe assis
+					server(s -> {
+						shown[2].snapTo(shown[0].position().add(0, 0, 3));
+						shown[2].setXRot(20);
+						shown[2].setYHeadRot(180);
+						shown[2].setYRot(180);
+						shown[0].hurtServer(s.overworld(), s.overworld().damageSources().mobAttack(shown[2]), 60);
 						return null;
 					});
 				}

@@ -1462,9 +1462,303 @@ def cierge():
     m.save()
 
 
+GRANITE = Material("#8b8f8e", "stone", 0.13, 0.35)
+GRANITE_DARK = Material("#5f6466", "stone", 0.15, 0.3)
+GRANITE_LIGHT = Material("#a9aca8", "stone", 0.1, 0.35)
+GIANT_BONE = Material("#ece0c2", "stone", 0.07, 0.25)
+CHAIN_IRON = Material("#4d525c", "metal", 0.14, 0.5)
+CHAIN_LIGHT = Material("#767d89", "metal", 0.12, 0.5)
+SPRUCE = Material("#6b4a2b", "wood", 0.18, 0.3)
+SPRUCE_DARK = Material("#432c1a", "wood", 0.18, 0.25)
+GIANT_SKIN = Material("#c9a88a", "skin", 0.08, 0.06)
+SAILCLOTH = Material("#8a6a48", "cloth", 0.16, 0.12)
+SAIL_BLUE = Material("#55708a", "cloth", 0.16, 0.12)
+THATCH = Material("#c39a45", "hair", 0.2, 0.2)
+THATCH_DARK = Material("#98732f", "hair", 0.2, 0.2)
+IVORY_GLOW = "#ffe9b0"
+
+
+def chiselled(seed, marks=0.5):
+    """Pierre de statue : des coups de ciseau, et quelques veines d'ivoire."""
+    r, cut = random.Random(seed), {}
+
+    def paint(face, x, y, w, h):
+        k = cut.setdefault((face, (x + y) // 5, y // 7), r.random())
+        if (x + y) % 5 == 0 and k < marks:
+            return rgb("#6c7172")
+        return rgb("#b4b7b2") if (x + y) % 5 == 1 and k < marks * 0.6 else None
+    return paint
+
+
+def main_perdue():
+    """La main d'une statue, cassée au poignet. Dos de pierre ; la paume a ses lignes, et elles luisent."""
+    m = Model("main_perdue", "palm", 128, 101)
+    m.under = 0.95
+    p = chiselled(1)
+
+    def palm(face, x, y, w, h):
+        if face != "bottom":
+            return p(face, x, y, w, h)
+        u, v = x / w, y / h                                                      # la ligne de vie, de tête, de cœur
+        for line in (abs(math.hypot(u - 0.05, v - 0.95) - 0.62), abs(v - 0.5 - 0.25 * (u - 0.5) ** 2 * 4 + 0.1), abs(v - 0.25 - 0.2 * u)):
+            if line < 0.035:
+                return rgb(IVORY_GLOW), True
+        return rgb("#cdb9a0")
+    m.bone("root")
+    m.bone("hand", "root", (0, 13, 3))
+    m.box("hand", (-9, -4, -9), (18, 7, 15), GRANITE, 0, palm)
+    m.box("hand", (-8, -5.5, -7), (16, 2, 12), GRANITE_LIGHT, 0, p)
+    m.box("hand", (-6, -4.5, 5), (12, 8, 7), GRANITE, 0, p)                       # le poignet
+    m.box("hand", (-7, -5.5, 11), (14, 10, 4), CHAIN_IRON)                        # un bracelet de fer
+    m.box("hand", (-5, -4, 14), (10, 7, 4), GRANITE_DARK, 0, p)
+    m.box("hand", (-2, -2, 17), (4, 4, 5), GIANT_BONE)                            # l'os
+    m.box("hand", (-1, -1, 21), (2, 2, 2), GIANT_BONE)
+    m.bone("shackle", "hand", (8, 0, 13), (0, 0, -20))
+    m.box("shackle", (-1, 0, -2), (2, 5, 4), CHAIN_IRON)
+    m.box("shackle", (-2, 4, -1), (4, 5, 2), CHAIN_LIGHT)
+    m.box("shackle", (-1, 8, -2), (2, 5, 4), CHAIN_IRON)
+    for i in range(4):
+        long = (11, 13, 12, 9)[i]
+        x = -6.8 + i * 4.5
+        f = m.bone(f"finger_{i}", "hand", (x, -1, -8), (-32, (9, 3, -3, -9)[i], 0))
+        m.box(f, (-2, -2, -long), (4, 5, long + 1), GRANITE, 0, p)
+        m.box(f, (-2.5, -2.6, -long - 1), (5, 5, 3), GRANITE_LIGHT, 0, p)         # la jointure
+        t = m.bone(f"tip_{i}", f, (0, 0, -long), (92, 0, 0))
+        m.box(t, (-1.8, -1.5, -(long + 4)), (4, 4, long + 4), GRANITE, -0.1, p)
+        m.box(t, (-1.5, -2.2, -(long + 5)), (3, 1, 5), GIANT_BONE)                # l'ongle
+    t = m.bone("finger_4", "hand", (-9, 1, 1), (8, 62, 0))
+    m.box(t, (-2.5, -2, -9), (5, 5, 10), GRANITE, 0, p)
+    u = m.bone("tip_4", t, (0, 0, -8), (45, -22, 0))
+    m.box(u, (-2, -1.5, -9), (4, 4, 9), GRANITE, 0, p)
+    m.box(u, (-1.5, -2.2, -10), (3, 1, 5), GIANT_BONE)
+    m.save()
+
+
+def porte_chaines():
+    """Un porteur du grand pont : un corps de chaîne enroulée, et pour tête un maillon où pend un cadenas."""
+    m = Model("porte_chaines", "hauler", 192, 102)
+
+    def coil(face, x, y, w, h):
+        """Des maillons couchés, un rang sur deux."""
+        if face in ("top", "bottom"):
+            return rgb("#2b2f36") if (x // 4 + y // 4) % 2 else None
+        row, k = y // 6, (x + (y // 6) * 5) % 12
+        if y % 6 == 0:
+            return rgb("#22252b")
+        return rgb("#8b93a0") if k < 7 and y % 6 in (1, 5) or k in (0, 6) else rgb("#2b2f36") if k < 7 else rgb("#5b616c") if row % 2 else None
+
+    def lock(face, x, y, w, h):
+        if face != "front":
+            return None
+        cx = abs(x + 0.5 - w / 2)
+        if math.hypot(cx, y - h * 0.36) < w * 0.17 or cx < w * 0.08 + (y - h * 0.4) * 0.12 and h * 0.4 < y < h * 0.8:
+            return rgb(IVORY_GLOW), True
+        return rgb("#8a6a2c") if min(x, y, w - 1 - x, h - 1 - y) < 2 else None
+    brass = Material("#c39a45", "metal", 0.12, 0.4)
+    m.bone("root")
+    for side, s in (("r", -1), ("l", 1)):
+        g = m.bone("leg_" + side, "root", (s * 4, 14, 1))
+        m.box(g, (-2.5, 0, -2.5), (5, 8, 5), GRANITE_DARK, 0, chiselled(3))
+        m.box(g, (-3.5, 7, -5), (7, 3, 8), GRANITE, 0, chiselled(4))
+    m.bone("body", "root", (0, 15, 1), (14, 0, 0))
+    for i, (w, h) in enumerate(((14, 5), (17, 5), (19, 5), (17, 4), (13, 3))):    # des tours de chaîne, posés l'un sur l'autre
+        n = m.bone(f"coil_{i}", "body", (((0, 0.8, -0.6, 0.7, 0)[i]), (0, -4.6, -9.4, -14, -17.6)[i], 0), (0, (0, 9, -7, 12, 0)[i], (0, 3, -3, 2, 0)[i]))
+        m.box(n, (-w / 2, -h, -w / 2 + 1.5), (w, h, w - 3), CHAIN_IRON, 0, coil)
+    m.box("body", (-4, -26, 9), (8, 25, 2), SPRUCE_DARK)                         # la planche où l'on accroche sa charge
+    m.bone("head", "body", (0, -20, -2), (-4, 0, 0))
+    m.box("head", (-9, -21, -2.5), (18, 5, 5), CHAIN_LIGHT, 0)
+    m.box("head", (-9, -4, -2.5), (18, 5, 5), CHAIN_LIGHT, 0)
+    for s in (-1, 1):
+        m.box("head", (s * 7.5 - 2.5, -17, -2.5), (5, 14, 5), CHAIN_LIGHT)
+        m.box("head", (s * 7.5 - 3, -12, -3), (6, 4, 6), CHAIN_IRON)
+    m.bone("lock", "head", (0, -16, 0))
+    m.box("lock", (-2.5, 0, -0.5), (1, 5, 1), CHAIN_IRON)
+    m.box("lock", (1.5, 0, -0.5), (1, 5, 1), CHAIN_IRON)
+    m.box("lock", (-2.5, -1, -0.5), (5, 1, 1), CHAIN_IRON)
+    m.box("lock", (-4, 4, -2), (8, 8, 4), brass, 0, lock)
+    for side, s in (("r", -1), ("l", 1)):
+        a = m.bone("arm_" + side, "body", (s * 10, -15, -1), (0, 0, s * -8))
+        m.box(a, (-3, -3, -3), (6, 6, 6), CHAIN_IRON, 0, coil)
+        m.box(a, (-2, 2, -2), (4, 9, 4), GRANITE_DARK, 0, chiselled(5))
+        f = m.bone("fore_" + side, a, (0, 10, 0), (-24, 0, 0))
+        m.box(f, (-2.5, 0, -2.5), (5, 9, 5), GRANITE, 0, chiselled(6))
+        m.box(f, (-3, 7, -3), (6, 3, 6), CHAIN_IRON)
+        m.box(f, (-3, 10, -3), (6, 5, 6), GRANITE, 0, chiselled(7))
+    m.bone("anchor", "fore_l", (0, 14, 0))                                        # à gauche, trois maillons qui traînent
+    m.box("anchor", (-1, 0, -2.5), (2, 6, 5), CHAIN_LIGHT)
+    m.box("anchor", (-2.5, 5, -1), (5, 6, 2), CHAIN_IRON)
+    m.bone("hook", "fore_r", (0, 14, 0))
+    m.box("hook", (-1, 0, -1), (2, 6, 2), CHAIN_LIGHT)
+    m.box("hook", (-1, 5, -5), (2, 2, 5), CHAIN_LIGHT)
+    m.box("hook", (-1, 1, -6), (2, 5, 2), GIANT_BONE)
+    m.bone("chain", "root", (-6, 5, -9))                                          # la chaîne lancée : un maillon par demi-bloc
+    for i in range(22):
+        n = m.bone(f"link_{i}", "chain", (0, 0, -i * 8))
+        if i % 2:
+            m.box(n, (-2.5, -0.5, -9), (1, 1, 10), CHAIN_LIGHT)
+            m.box(n, (1.5, -0.5, -9), (1, 1, 10), CHAIN_LIGHT)
+            m.box(n, (-1.5, -0.5, -9), (3, 1, 1), CHAIN_IRON)
+            m.box(n, (-1.5, -0.5, 0), (3, 1, 1), CHAIN_IRON)
+        else:
+            m.box(n, (-0.5, -2.5, -9), (1, 1, 10), CHAIN_LIGHT)
+            m.box(n, (-0.5, 1.5, -9), (1, 1, 10), CHAIN_LIGHT)
+            m.box(n, (-0.5, -1.5, -9), (1, 3, 1), CHAIN_IRON)
+            m.box(n, (-0.5, -1.5, 0), (1, 3, 1), CHAIN_IRON)
+    m.save()
+
+
+def orphelin():
+    """Un enfant de géant, dix blocs. Une tunique de voiles recousues, une barque pour soulier, et sa maison au bout d'une chaîne."""
+    m = Model("orphelin", "child", 512, 103)
+    m.under = 0.75
+    r = random.Random(103)
+    tone = {}
+
+    def sewn(face, x, y, w, h):
+        """Des voiles rapiécées, cousues à gros points."""
+        i, j = x // 26, (y + (x // 26) * 9) // 30
+        k = tone.setdefault((face, w, i, j), r.randrange(4))
+        ex, ey = x % 26, (y + i * 9) % 30
+        if ex < 2 or ey < 2:
+            return rgb("#e9dcc0") if (ex < 1 or ey < 1) and (x + y) % 6 < 3 else rgb("#4a3520")
+        return (None, rgb("#9c7d58"), rgb("#6f7f86"), None)[k]
+
+    def visage(face, x, y, w, h):
+        if face != "front":
+            return None
+        u, v = (x + 0.5) / w * 2 - 1, (y + 0.5) / h
+        a = abs(u)
+        if (a - 0.48) ** 2 / 0.036 + (v - 0.47) ** 2 / 0.021 < 1:                 # de grands yeux, et l'ivoire au fond
+            if (u - (0.42 if u > 0 else -0.54)) ** 2 / 0.004 + (v - 0.42) ** 2 / 0.0022 < 1:
+                return rgb("#fff7dc"), True
+            return rgb("#2a2018") if (a - 0.48) ** 2 / 0.026 + (v - 0.48) ** 2 / 0.016 < 1 else rgb("#f3ead6")
+        if 0.4 < a < 0.56 and 0.62 < v < 0.9:
+            return rgb("#a9d8e6")                                                 # deux traces de larmes, jamais essuyées
+        if abs(v - 0.27 - a * 0.1) < 0.02 and 0.28 < a < 0.7:
+            return rgb("#98732f")                                                 # les sourcils, inquiets
+        if (a - 0.72) ** 2 / 0.02 + (v - 0.68) ** 2 / 0.006 < 1:
+            return rgb("#d98c78")
+        if a < 0.2 and abs(v - 0.8 - u * u * 0.9) < 0.018:
+            return rgb("#7a4436")
+        return rgb("#b98f72") if a < 0.08 and 0.56 < v < 0.66 else None
+
+    def knee(face, x, y, w, h):
+        """Le genou écorché : rouge, et l'os qui luit au milieu ; c'est là qu'il faut viser."""
+        d = math.hypot((x + 0.5) / w - 0.5, ((y + 0.5) / h - 0.5) * h / w)
+        if face in ("top", "bottom"):
+            return None
+        if d < 0.16 + (x * 7 + y * 5) % 5 * 0.012:
+            return rgb(IVORY_GLOW), True
+        return rgb("#c8402f") if d < 0.34 + (x * 5 + y * 3) % 7 * 0.012 else None
+
+    def planks(face, x, y, w, h):
+        return rgb("#2f1e11") if y % 10 == 0 or (x + y // 10 * 17) % 34 == 0 and face != "top" else None
+
+    def facade(face, x, y, w, h):
+        """La petite maison : chaux, colombages, fenêtres encore éclairées."""
+        if face in ("top", "bottom"):
+            return rgb("#432c1a")
+        if x < 3 or x > w - 4 or y < 3 or y > h - 4 or abs(y - h * 0.5) < 1.5:
+            return rgb("#5a3a20")
+        q = x % (w // 2)
+        for top in (0.12, 0.6):
+            if h * top < y < h * (top + 0.26) and w * 0.14 < q < w * 0.34:
+                return rgb("#5a3a20") if abs(q - w * 0.24) < 1 else (rgb("#ffcf6b"), True)
+        return rgb("#e6dfcf")
+
+    def tiles(face, x, y, w, h):
+        return rgb("#4a2c18") if y % 6 == 0 or (x + (y // 6) * 4) % 8 == 0 else None
+
+    def straw(face, x, y, w, h):
+        return rgb("#e0bd6c") if (x * 3 + y // 11) % 9 == 0 else rgb("#8a6526") if (x * 5 + y // 9) % 13 == 0 else None
+    m.bone("root")
+    for side, s in (("r", -1), ("l", 1)):
+        g = m.bone("leg_" + side, "root", (s * 11, -30, 0))
+        m.box(g, (-8, 0, -8), (16, 25, 16), GIANT_SKIN)
+        q = m.bone("shin_" + side, g, (0, 24, 0))
+        m.box(q, (-8.5, -5, -9.5), (17, 12, 10), GIANT_SKIN, 0, knee)
+        m.box(q, (-7, 0, -7), (14, 27, 14), GIANT_SKIN)
+        if s < 0:                                                                 # une barque en guise de soulier
+            m.box(q, (-10, 24, -18), (20, 3, 28), SPRUCE_DARK, 0, planks)
+            m.box(q, (-10, 18, -18), (2, 7, 28), SPRUCE, 0, planks)
+            m.box(q, (8, 18, -18), (2, 7, 28), SPRUCE, 0, planks)
+            m.box(q, (-8, 18, 8), (16, 7, 2), SPRUCE, 0, planks)
+            m.box(q, (-8, 18, -20), (16, 7, 3), SPRUCE, 0, planks)
+            m.box(q, (-5, 14, -22), (10, 9, 3), SPRUCE_DARK, 0, planks)
+            m.box(q, (-9, 15, -4), (18, 2, 2), CHAIN_LIGHT)                       # le lacet : une chaîne
+            m.box(q, (-9, 15, 2), (18, 2, 2), CHAIN_LIGHT)
+        else:                                                                     # l'autre pied est nu
+            m.box(q, (-8, 22, -14), (16, 5, 22), GIANT_SKIN)
+            for i in range(5):
+                m.box(q, (-8 + i * 3.3, 23, -17), (3, 4, 4), GIANT_SKIN)
+    m.bone("body", "root", (0, -30, 0))
+    m.box("body", (-21, -9, -13), (42, 14, 26), SAILCLOTH, 0.6, sewn)             # l'ourlet
+    m.box("body", (-19, -50, -12), (38, 48, 24), SAILCLOTH, 0, sewn)
+    m.box("body", (-22, -53, -11), (44, 13, 22), SAIL_BLUE, 0, sewn)
+    for i in range(7):                                                            # une ceinture de maillons
+        m.box("body", (-20 + i * 5.8, -14, -14), (5, 4, 2), CHAIN_LIGHT if i % 2 else CHAIN_IRON)
+    m.box("body", (-5, -34, -13.5), (10, 10, 2), SPRUCE, 0, planks)               # un bouton : une trappe
+    m.box("body", (-1, -30, -14.5), (2, 2, 1), CHAIN_LIGHT)
+    m.bone("head", "body", (0, -52, 0))
+    m.box("head", (-20, -38, -18), (40, 38, 35), GIANT_SKIN, 0, visage)
+    m.box("head", (-3, -14, -21), (6, 5, 4), GIANT_SKIN)
+    for s in (-1, 1):
+        m.box("head", (s * 21 - 2, -22, -4), (4, 9, 7), GIANT_SKIN)
+    m.box("head", (-22, -45, -20), (44, 10, 39), THATCH, 0, straw)
+    m.box("head", (-22, -37, 0), (44, 24, 19), THATCH, 0.2, straw)
+    m.box("head", (-17, -49, -15), (34, 5, 30), THATCH_DARK, 0, straw)
+    for i, (x, y, z, a, b, w, h) in enumerate(((-16, -36, -20, 10, 14, 10, 9), (-5, -36, -21, 14, -6, 12, 7), (8, -36, -20, 8, -16, 11, 10), (-8, -48, 2, -18, -20, 9, 13), (6, -48, 6, -26, 24, 9, 15), (-20, -30, 10, 0, 22, 8, 20), (20, -30, 10, 0, -22, 8, 20))):
+        t = m.bone(f"lock_{i}", "head", (x, y, z), (a, 0, b))                     # des mèches de chaume, jamais peignées
+        up = i in (3, 4)
+        m.box(t, (-w / 2, -h if up else 0, -3), (w, h, 6), THATCH if i % 2 else THATCH_DARK, 0, straw)
+    m.bone("nest", "head", (10, -49, -6))                                         # un nid qu'il n'ose pas déranger
+    m.box("nest", (-5, -3, -5), (10, 3, 10), SPRUCE_DARK, 0, straw)
+    for x, z in ((-2, -1), (1, 1)):
+        m.box("nest", (x, -5, z), (3, 3, 3), GIANT_BONE)
+    for side, s in (("r", -1), ("l", 1)):
+        a = m.bone("arm_" + side, "body", (s * 24, -46, 0), (0, 0, s * -5))
+        m.box(a, (-7, -5, -7), (14, 19, 14), SAIL_BLUE, 0, sewn)
+        m.box(a, (-5.5, 12, -5.5), (11, 10, 11), GIANT_SKIN)
+        f = m.bone("fore_" + side, a, (0, 21, 0), (-10, 0, 0))
+        m.box(f, (-5, 0, -5), (10, 17, 10), GIANT_SKIN)
+        m.box(f, (-6, 16, -6), (12, 9, 12), GIANT_SKIN)
+        for i in range(3):
+            m.box(f, (-6 + i * 4.2, 24, -6), (3, 5, 5), GIANT_SKIN)
+        m.box(f, (-s * 6 - 2, 18, -8), (4, 8, 4), GIANT_SKIN)
+    m.bone("rock", "fore_r", (0, 33, -2))
+    stone = chiselled(9, 0.7)
+    m.box("rock", (-13, -11, -13), (26, 22, 26), GRANITE, 0, stone)
+    m.box("rock", (-10, -14, -10), (20, 28, 20), GRANITE_DARK, 0, stone)
+    m.bone("leash", "fore_l", (0, 27, 0), (0, 0, 0))                              # sa maison à traîner
+    for i in range(3):
+        m.box("leash", (-1 if i % 2 else -2.5, i * 6, -2.5 if i % 2 else -1), (2 if i % 2 else 5, 8, 5 if i % 2 else 2), CHAIN_LIGHT)
+    m.bone("house", "leash", (0, 19, 0), (0, 24, 0))
+    m.box("house", (-10, 9, -8), (20, 18, 16), Material("#e6dfcf", "stone", 0.05, 0.1), 0, facade)
+    m.box("house", (-11, 26, -9), (22, 2, 18), GRANITE_DARK)
+    for i in range(5):
+        m.box("house", (-12, 7 - i * 2.4, -10 + i * 2), (24, 3, 20 - i * 4), SPRUCE, 0, tiles)
+    m.box("house", (4, -6, 1), (4, 9, 4), GRANITE_DARK)
+    for x in (-13, 10):
+        for z in (-6, 2):
+            m.box("house", (x, 24, z), (3, 6, 6), SPRUCE_DARK, 0, planks)
+    m.save()
+
+
+def rocher():
+    """La balle de l'Orphelin."""
+    m = Model("rocher", "ball", 160, 104)
+    p = chiselled(9, 0.7)
+    m.bone("root")
+    m.bone("ball", "root", (0, 10, 0))
+    m.box("ball", (-13, -11, -13), (26, 22, 26), GRANITE, 0, p)
+    m.box("ball", (-10, -14, -10), (20, 28, 20), GRANITE_DARK, 0, p)
+    m.save()
+
+
 ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine,
        meduse_de_clocher, pecheur_de_voix, maree_debout, volevent, coupe_corde, roc_des_iles,
-       lanternier, dort_sous_neige, veuve_de_glace, cierge]
+       lanternier, dort_sous_neige, veuve_de_glace, cierge,
+       main_perdue, porte_chaines, orphelin, rocher]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

@@ -1696,5 +1696,9 @@
   "book.arcanum.horlogers": "The Clockmakers' last ledger",
   "book.arcanum.horlogers.1": "She said: \"See you tomorrow.\"\n\nSo we stopped everything just before.",
   "block.arcanum.stopped_cup": "Stopped cup",
-  "block.arcanum.folded_blanket": "Folded blanket"
+  "block.arcanum.folded_blanket": "Folded blanket",
+  "entity.arcanum.main_perdue": "Lost Hand",
+  "entity.arcanum.porte_chaines": "Chainbearer",
+  "entity.arcanum.orphelin": "The Orphan",
+  "entity.arcanum.rocher": "The Orphan's Ball"
 }

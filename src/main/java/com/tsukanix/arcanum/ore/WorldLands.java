@@ -44,4 +44,9 @@ public final class WorldLands {
 	public static boolean vigil(Holder<Biome> b) {
 		return b.value().getBaseTemperature() < 0.15F && !b.is(BiomeTags.IS_OCEAN);
 	}
+
+	/** Colossie : les collines venteuses. */
+	public static boolean giant(Holder<Biome> b) {
+		return b.is(BiomeTags.IS_HILL) || b.is(Biomes.WINDSWEPT_HILLS);
+	}
 }

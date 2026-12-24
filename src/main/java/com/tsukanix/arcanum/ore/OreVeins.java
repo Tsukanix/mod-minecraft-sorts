@@ -58,7 +58,7 @@ public final class OreVeins {
 		new Bed(WorldOre.PLUMESTONE, WorldLands::wind, 95, 220, 3, 0.9F, true),
 		new Bed(WorldOre.VIGIL_TEAR, WorldLands::vigil, 30, 110, 4, 0.8F, false),
 		new Bed(WorldOre.NOON_GLASS, b -> b.is(Biomes.DESERT) || b.is(BiomeTags.IS_BADLANDS), 30, 66, 4, 0.9F, false),
-		new Bed(WorldOre.GIANT_BONE, b -> b.is(BiomeTags.IS_HILL) || b.is(Biomes.WINDSWEPT_HILLS), 45, 110, 14, 0.3F, false),
+		new Bed(WorldOre.GIANT_BONE, WorldLands::giant, 45, 110, 14, 0.3F, false),
 		new Bed(WorldOre.HARD_INK, b -> b.is(Biomes.DARK_FOREST) || b.is(Biomes.PALE_GARDEN) || b.is(Biomes.SWAMP), 10, 62, 4, 0.9F, false),
 		new Bed(WorldOre.CINDER_IRON, b -> b.is(Biomes.PLAINS) || b.is(Biomes.SUNFLOWER_PLAINS) || b.is(Biomes.MEADOW), 2, 45, 4, 0.8F, false));
 

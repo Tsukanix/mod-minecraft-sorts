@@ -1696,5 +1696,9 @@
   "book.arcanum.horlogers": "Le dernier registre des Horlogers",
   "book.arcanum.horlogers.1": "Elle a dit : « À demain. »\n\nAlors nous avons tout arrêté juste avant.",
   "block.arcanum.stopped_cup": "Tasse arrêtée",
-  "block.arcanum.folded_blanket": "Couverture pliée"
+  "block.arcanum.folded_blanket": "Couverture pliée",
+  "entity.arcanum.main_perdue": "Main perdue",
+  "entity.arcanum.porte_chaines": "Porte-chaînes",
+  "entity.arcanum.orphelin": "L'Orphelin",
+  "entity.arcanum.rocher": "Balle de l'Orphelin"
 }
