@@ -20,7 +20,9 @@ public enum Ruin {
 	/** Le puits des Puisatiers, au bout de la rue de Haute-Sève : le seul dessin qui descend sous terre. */
 	PUISATIERS(-496, 432, 96, 40),
 	/** Le port des Éclusiers, au bout de la rue d'Ondelune, très loin de la mer. */
-	ECLUSIERS(-192, 656, 96, 40);
+	ECLUSIERS(-192, 656, 96, 40),
+	/** Le mur des Vigies, au bout de la rue de Midi : quatre murs percés du même trou. */
+	VIGIES(640, 96, 96, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 

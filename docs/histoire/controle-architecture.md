@@ -49,6 +49,20 @@ La liste du §10 de [`PROMPT-ARCHITECTURE.md`](../PROMPT-ARCHITECTURE.md), rempl
 | Rien ne flotte, graine fixe, temps mesuré | Oui | Oui, sauf les bouts de passerelle, tenus d'un seul côté |
 | Accord de Tsukanix | En attente | En attente |
 
+## Midi
+
+| Point | Porte du Guet | Mur des Vigies |
+| --- | --- | --- |
+| Relief, point dominant, axe d'arrivée | Oui : une porte en travers de la rue, vue des deux bouts | Oui : quatre murs de plus en plus hauts, la tour derrière, des dunes sur les côtés |
+| Silhouette reconnaissable | Oui : le disque de midi entre deux cornes | Oui : un miroir cassé, puis quatre trous alignés |
+| Trois plans, pas de mur nu de plus de 7 x 6 | Oui | Oui |
+| Palette et matériaux du monde | Oui | Oui |
+| Objet de mémoire sans panneau | Oui : la table mise pour des invités | Oui : la longue-vue tournée du mauvais côté |
+| Intérieur au niveau de l'extérieur | Oui : chambre du guet, escalier, coin d'eau | Rez-de-chaussée et tour seulement |
+| Ruine : le sort se devine avant d'entrer | Sans objet | Oui : on voit les quatre trous dès le miroir |
+| Rien ne flotte, graine fixe, temps mesuré | Oui | Oui |
+| Accord de Tsukanix | En attente | En attente |
+
 Les coutures de Colossie et de l'arène de Liesse ne se lisent pas encore depuis la rue. Les autres mondes seront contrôlés avec leur quartier.
 
 ## Ce qui n'a pas été vu en jeu

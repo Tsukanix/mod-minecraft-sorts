@@ -73,6 +73,20 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Deux assiettes, tu dis ? Alors ils l'attendaient pour dîner. »
 - *À la fin* : « J'ai laissé une chaise en bas, ce soir. Au cas où elle voudrait s'asseoir. »
 
+## Midi
+
+![Isarde dans la porte du Guet](../images/histoire/guet.jpg)
+
+**Isarde Long-Regard**, guetteuse de Midi. Elle voit à trois jours de marche, et rien à moins d'un pas.
+
+- *Première rencontre* : « Tu arrives après-demain. Non. Tu es là. J'ai horreur de ça. »
+- *Comment elle t'a vu* : « Tu boitais, puis tu as retiré un caillou de ta chaussure. Tu avais l'air gentil. De près, je ne peux rien dire. »
+- *Son monde* : « Quand un ami partait de chez lui, on mettait l'eau à chauffer. On avait trois jours pour être contents. »
+- *La première nuit* : « J'ai sonné l'alarme jusqu'au matin. C'était la nuit que je signalais. »
+- *Après le guet* : « J'ai posé un coussin sur la cloche. »
+- *Après la ruine* : « Un drapeau blanc. … Même moi, je l'aurais lu, au deuxième jour. »
+- *À la fin* : « J'ai mis de l'eau à chauffer il y a trois jours. Elle est prête. »
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.

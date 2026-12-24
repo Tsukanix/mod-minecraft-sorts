@@ -141,6 +141,8 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ### Le mur des Vigies (Sunpiercer, tier 3, style de Midi)
 
+![Les quatre trous vus par le miroir cassé](../images/histoire/vigies.jpg)
+
 - **Qui.** Des guetteurs de Midi. Ils voyaient l'ennemi trois jours à l'avance, et ces trois jours étaient les pires.
 - **Leur rêve.** L'arrêter dès qu'on le voit.
 - **La chute.** Ils ont tiré sur le premier point à l'horizon. Un mur de miroirs se trouvait derrière.
@@ -153,6 +155,8 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 > Un point à l'horizon. Trois jours, c'est long.
 > Nous avons préféré ne pas attendre de savoir qui venait.
+
+- **Dans le jeu.** La tour vise deux secondes et demie, tire un trait mince (5 de dégâts), puis le miroir rend le coup, deux fois plus large (9). Il brûle, jamais jusqu'à la mort. C'est ce retour qui a tué la ville : les trous sont nets du côté de la tour, éclatés du côté du miroir. Ensuite, six secondes et demie de calme pour passer un mur. À l'écart des trous, on est à l'ombre. Par le plus petit trou du sommet, on voit le drapeau blanc.
 
 ### Le fort des Géomètres (Rift, tier 3, style de Colossie)
 

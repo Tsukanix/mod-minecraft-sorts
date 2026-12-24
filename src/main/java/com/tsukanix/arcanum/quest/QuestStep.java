@@ -63,11 +63,17 @@ public enum QuestStep {
 	TIDE_PEARL(Line.ONDELUNE, p -> p.getInventory().contains(s -> s.is(WorldOre.TIDE_PEARL.gem()))),
 	HIGH_TIDE(Line.ONDELUNE),
 	HARBOUR(Line.ONDELUNE, p -> false, Ruin.ECLUSIERS::exists),
-	TABLE(Line.ONDELUNE, p -> false, Ruin.ECLUSIERS::exists);
+	TABLE(Line.ONDELUNE, p -> false, Ruin.ECLUSIERS::exists),
+
+	ISARDE(Line.MIDI),
+	NOON_GLASS(Line.MIDI, p -> p.getInventory().contains(s -> s.is(WorldOre.NOON_GLASS.gem()))),
+	HORIZON(Line.MIDI),
+	VIGIES(Line.MIDI, p -> false, Ruin.VIGIES::exists),
+	WAGON(Line.MIDI, p -> false, Ruin.VIGIES::exists);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
-		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, ONDELUNE;
+		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, ONDELUNE, MIDI;
 
 		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
 		public String id() {

@@ -62,6 +62,7 @@ public final class Quests {
 		SmallWall.init();
 		SlowBranch.init();
 		HighTide.init();
+		Horizon.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY == 0 && Adventure.on(server)) {
 				List.copyOf(server.getPlayerList().getPlayers()).forEach(Quests::check);
@@ -127,6 +128,7 @@ public final class Quests {
 			case GERSENDE -> passed(p, QuestStep.WHISTLE) ? ".end" : passed(p, QuestStep.ORDER) ? ".order" : passed(p, QuestStep.NICHE) ? ".light" : passed(p, QuestStep.GERSENDE) ? ".knock" : ".hello";
 			case GARANCE -> passed(p, QuestStep.SEED) ? ".end" : passed(p, QuestStep.WELL) ? ".well" : passed(p, QuestStep.BRANCH) ? ".bloom" : passed(p, QuestStep.GARANCE) ? ".wait" : ".hello";
 			case FIRMIN -> passed(p, QuestStep.TABLE) ? ".end" : passed(p, QuestStep.HARBOUR) ? ".harbour" : passed(p, QuestStep.HIGH_TIDE) ? ".answer" : passed(p, QuestStep.FIRMIN) ? ".wait" : ".hello";
+			case ISARDE -> passed(p, QuestStep.WAGON) ? ".end" : passed(p, QuestStep.VIGIES) ? ".vigies" : passed(p, QuestStep.HORIZON) ? ".answer" : passed(p, QuestStep.ISARDE) ? ".wait" : ".hello";
 			default -> passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
 		};
 	}
@@ -156,6 +158,10 @@ public final class Quests {
 			case FIRMIN -> {
 				event(p, QuestStep.FIRMIN);
 				tell(p, QuestStep.TABLE, WorldOre.TIDE_PEARL);
+			}
+			case ISARDE -> {
+				event(p, QuestStep.ISARDE);
+				tell(p, QuestStep.WAGON, WorldOre.NOON_GLASS);
 			}
 			case PASSANTE, TAULE -> { }
 		}

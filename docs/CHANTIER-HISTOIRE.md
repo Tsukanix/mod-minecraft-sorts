@@ -68,7 +68,9 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - [x] Liesse : Basile, la dernière manche, le cercle des Lames jurées
 - [x] Haute-Sève : [x] Grimpe-lierre, Cerf-racine, La Vieille Souche ; [x] Garance et la branche qui hésite ; [x] le puits des Puisatiers
 - [x] Ondelune : [x] Méduse de clocher, Pêcheur de voix, La Marée debout ; [x] Firmin et la mer en retard ; [x] le port des Éclusiers
-- [ ] Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
+- [x] Midi : Isarde, le guet, le mur des Vigies
+- [x] Hautes-Brises et Blancveille
+- [ ] Colossie, Marge, Cendreval, le monde sans nom
 - [ ] la secte
 - [ ] l'histoire entière et les récompenses de raid
 - [ ] finition
@@ -154,3 +156,4 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - L'herboriste de Haute-Sève s'appelait Garance, comme la sage du Colisée. Elle s'appelle maintenant Perrine.
 - 24 décembre, 14:56 : suite complète, 386 essais sur 386, avec Ondelune.
 - 24 décembre, 15:18 : monstres de Midi, 3 essais, regardés attaquer (`betes:15`). Paupière de l'Œil fermée trop souvent : corrigée. Personne ne les a encore croisés dans une vraie partie.
+- 24 décembre, 16:02 : Midi. Dans le vrai jeu (`guet`) : la cloche fait fuir les visiteurs, l'attente fait avancer la quête. Au mur (`vigies`) : à l'ombre on ne prend rien du rayon, dans l'axe on descend à 4 sans mourir, le coffre donne un seul bâton. Défauts corrigés : la porte de la tour était tournée du mauvais côté, le rayon tuait au troisième coup. Reste : au loin, les trois silhouettes sont petites sans la longue-vue.

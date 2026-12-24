@@ -34,7 +34,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "firmin", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "firmin", "isarde", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -95,7 +95,49 @@ public class HautaccordGameTests {
 		helper.succeed();
 	}
 
-	/** Le port des Éclusiers se monte par les galeries et les barques. */
+	/** Le guet d'Isarde se monte à pied, et rien n'arrête ceux qui viennent du bout de la rue. */
+	@GameTest
+	public void watchCanBeKept(GameTestHelper helper) {
+		CityBlocks city = CityBlocks.get();
+		Set<BlockPos> seen = new HashSet<>(Set.of(city.spots.get("seuil_guet").at()));
+		Deque<BlockPos> todo = new ArrayDeque<>(seen);
+		while (!todo.isEmpty() && seen.size() < 6000) {
+			BlockPos p = todo.poll();
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				for (int dy = 1; dy >= -1; dy--) {
+					BlockPos q = p.relative(d).above(dy);
+					if (!solid(q) && !solid(q.above()) && solid(q.below())) {
+						if (seen.add(q)) {
+							todo.add(q);
+						}
+						break;
+					}
+				}
+			}
+		}
+		helper.assertTrue(seen.contains(city.spots.get("isarde").at()), "On ne monte pas jusqu'à Isarde");
+		for (int i = 0; i < com.tsukanix.arcanum.quest.Horizon.GUESTS; i++) {
+			helper.assertTrue(seen.contains(city.spots.get("hote_" + i).at()), "Personne ne peut s'asseoir en " + i);
+		}
+		for (String name : new String[] {"lunette", "gong"}) {
+			helper.assertTrue(!at(city.spots.get(name).at()).isAir(), "Il manque " + name);
+		}
+		BlockPos a = city.spots.get("horizon").at();
+		BlockPos b = city.spots.get("pas").at();
+		for (int i = 0; i <= 100; i++) {
+			BlockPos p = BlockPos.containing(a.getX() + 0.5 + (b.getX() - a.getX()) * i / 100.0, a.getY(), a.getZ() + 0.5 + (b.getZ() - a.getZ()) * i / 100.0);
+			helper.assertTrue(!solid(p.above()) && !solid(p.above(2)), "La rue de Midi est barrée en " + p + " : " + at(p));
+		}
+		helper.succeed();
+	}
+
+	/** Le mur des Vigies se passe trou par trou, puis la tour se monte. */
+	@GameTest(maxTicks = 200)
+	public void watchWallCanBeClimbed(GameTestHelper helper) {
+		climb(helper, Ruin.VIGIES);
+	}
+
+	/** Le port des Éclusiers se passe trou par trou, puis la tour se monte. */
 	@GameTest(maxTicks = 200)
 	public void harbourCanBeClimbed(GameTestHelper helper) {
 		climb(helper, Ruin.ECLUSIERS);

@@ -65,7 +65,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Townsfolk {
 	public enum Who {
-		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, FIRMIN;
+		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, FIRMIN, ISARDE;
 
 		final int x;
 		final int z;
@@ -264,19 +264,33 @@ public final class Townsfolk {
 		return level.getFluidState(p).isEmpty() && level.getBlockState(p).getCollisionShape(level, p).isEmpty();
 	}
 
+	/** Un habitant en visite ailleurs dans la ville : il ne parle pas, il marche où on le mène. */
+	public static @org.jspecify.annotations.Nullable Entity visitor(ServerLevel level, Who who, Vec3 at, String mark) {
+		if (!place(level, who, BlockPos.containing(at), mark)) {
+			return null;
+		}
+		return level.getEntitiesOfClass(Mannequin.class, new AABB(at, at).inflate(2), m -> m.entityTags().contains(mark)).stream().findFirst().orElse(null);
+	}
+
 	private static boolean place(ServerLevel level, Who who, BlockPos at) {
+		return place(level, who, at, TAG);
+	}
+
+	private static boolean place(ServerLevel level, Who who, BlockPos at, String mark) {
 		CompoundTag tag = new CompoundTag();
 		CompoundTag profile = new CompoundTag();
 		profile.putString("texture", Arcanum.id("entity/npc/" + who.id()).toString());
-		profile.putString("model", who == Who.MAUD || who == Who.PASSANTE || who == Who.ORSANE ? "slim" : "wide");
+		profile.putString("model", who == Who.MAUD || who == Who.PASSANTE || who == Who.ORSANE || who == Who.ISARDE ? "slim" : "wide");
 		tag.put("profile", profile);
 		tag.putBoolean("immovable", true);
 		tag.putBoolean("hide_description", true);
 		tag.putBoolean("Invulnerable", true);
 		tag.putBoolean("Silent", true);
 		ListTag tags = new ListTag();
-		tags.add(StringTag.valueOf(TAG));
-		tags.add(StringTag.valueOf(TAG + "." + who.id()));
+		tags.add(StringTag.valueOf(mark));
+		if (mark.equals(TAG)) {
+			tags.add(StringTag.valueOf(TAG + "." + who.id()));
+		}
 		tag.put("Tags", tags);
 		Entity e = EntityType.loadEntityRecursive(EntityTypes.MANNEQUIN, tag, level, EntitySpawnReason.EVENT, x -> {
 			x.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
@@ -285,7 +299,7 @@ public final class Townsfolk {
 		if (e == null) {
 			return false;
 		}
-		if (who != Who.PASSANTE) {
+		if (who != Who.PASSANTE && mark.equals(TAG)) {
 			e.setCustomName(Component.translatable("npc.arcanum." + who.id() + ".tag").withStyle(ChatFormatting.GOLD));
 			e.setCustomNameVisible(true);
 		}
@@ -396,6 +410,14 @@ public final class Townsfolk {
 				}
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "basket", Component.translatable(key + ".basket")));
+			}
+			case ISARDE -> {
+				topics.add(topic(key, "seen", Component.translatable(key + ".seen")));
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "night", Component.translatable(key + ".night")));
+				if (Quests.passed(p, QuestStep.HORIZON) && Ruin.VIGIES.exists()) {
+					topics.add(topic(key, "wall", Component.translatable(key + ".wall")));
+				}
 			}
 			case FIRMIN -> {
 				if (!Quests.passed(p, QuestStep.HIGH_TIDE)) {

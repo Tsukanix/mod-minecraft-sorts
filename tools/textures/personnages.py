@@ -320,5 +320,33 @@ def firmin():                                                   # déménageur d
         s.fill(p + '2', 0x2F3B3A, 8, 12, ('right', 'front', 'left', 'back'), 4)
     s.save('firmin')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, firmin):
+def isarde():                                                   # guetteuse de Midi : peau brune, cheveux blancs tressés, voile ocre, lunettes d'or relevées sur le front
+    s = Skin(True)
+    s.look(0x8A5638, 0xE0A83A, 0xE8E0CE, 0x6E3B2A)
+    s.hair(0xE8E0CE, 1, 5, 8)
+    s.fill('head2', 0xC9772F, 0, 2, ('right', 'left', 'back'), 5)
+    s.fill('head2', 0xC9772F, 0, 99, ('top',), 5)
+    s.fill('head2', 0xB5652A, 2, 99, ('back',), 6)
+    s.dot('head2', 'front', 0, 1, 0x8A5A1E, 8)                   # la monture, puis les deux verres
+    for x in (1, 5):
+        s.dot('head2', 'front', x, 0, 0xD9A441, 2, 3)
+        s.dot('head2', 'front', x, 1, 0xFFF0B0, 2)
+    s.fill('body', 0xE4CFA0, fold=.06)
+    s.fill('body2', 0xC9772F, 0, 4, ('right', 'front', 'left', 'back'), 6)
+    s.dot('body2', 'front', 3, 1, 0xD9A441, 2, 2)
+    s.fill('body', 0x28527A, 8, 10, ('right', 'front', 'left', 'back'), 5)
+    s.dot('body', 'front', 3, 8, 0xD9A441, 2, 2)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0xE4CFA0, 0, 8, noise=4)
+        s.fill(p, 0x8A5638, 8, 99, noise=4)
+        for side in ('right', 'front', 'left', 'back'):
+            s.dot(p, side, 0, 7, 0xC9772F, 3)
+            s.dot(p, side, 0, 9, 0xD9A441, 3)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0xD6BE8C, 0, 9, noise=5, fold=.08)
+        s.fill(p, 0x6B4526, 9, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+        s.fill(p + '2', 0xE4CFA0, 0, 6, ('right', 'front', 'left', 'back'), 5)
+    s.save('isarde')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, firmin, isarde):
     f()

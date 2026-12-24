@@ -142,4 +142,24 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 
 **Récompense** : trois Perles de marée et la recette de la bibliothèque enchantée d'Ondelune.
 
-**Le moment marquant.** La mer arrive juste sous le balcon. Firmin joue cinq notes. De l'autre côté de la ville, un clocher les lui rend.
+**Le moment marquant.** La mer arrive juste sous le balcon. Firmin joue cinq notes. De l'autre côté de la ville, un clocher les lui rend
+
+### Le point à l'horizon (Midi)
+
+**Qui la donne.** Isarde Long-Regard, guetteuse. Elle t'annonce depuis trois jours.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Isarde | en haut de la porte du Guet, rue de Midi | lui parler |
+| Trouver un Verre de Midi | déserts et terres rouges | l'avoir sur soi |
+| Tenir le guet | la longue-vue de la porte | attendre les trois visiteurs |
+| Monter à la tour des Vigies | la ruine, au bout de la rue | arriver au sommet |
+| Raconter la charrette | Isarde | lui parler |
+
+**Le jeu.** Trois silhouettes viennent du bout de la rue, l'une après l'autre, vingt secondes chacune. De loin : une bête à quatre cornes, un géant aux bras immenses, un cerf dressé. La cloche d'alarme est à portée de main, et Isarde s'inquiète de plus en plus. Qui sonne les fait fuir, et ils reviennent. Qui attend voit une chaise, une échelle, un fagot : ce sont des voisins des autres quartiers. La longue-vue montre de plus près.
+
+**Ce que Midi savait.** On voit venir un ami bien avant de le reconnaître. Il faut lui laisser le temps d'arriver.
+
+**Le moment marquant.** Ils sont tous à la table. Isarde dit : « Je vous attendais. » Pour une fois, c'est le bon jour.
+
+**Récompense** : trois Verres de Midi et la recette de la bibliothèque enchantée de Midi..
