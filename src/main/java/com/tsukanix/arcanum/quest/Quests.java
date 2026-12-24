@@ -8,6 +8,7 @@ import java.util.Set;
 import com.mojang.serialization.Codec;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.ArenaMaps;
+import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.GuardianCompass;
 import com.tsukanix.arcanum.progress.Progress;
@@ -43,6 +44,9 @@ public final class Quests {
 	private static final AttachmentType<Set<String>> DONE = AttachmentRegistry.create(Arcanum.id("quests"),
 		b -> b.persistent(Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf)).copyOnDeath());
 
+	/** Dans la même liste que les étapes : les quartiers où l'on est déjà entré. */
+	private static final String VISITED = "visited.";
+
 	private Quests() {
 	}
 
@@ -61,9 +65,14 @@ public final class Quests {
 
 	/** L'étape en cours : la première qui n'est pas franchie. Null quand toute l'histoire est vécue. */
 	public static @Nullable QuestStep current(ServerPlayer p) {
+		return current(p, QuestStep.Line.MAIN);
+	}
+
+	/** L'étape en cours dans cette suite. */
+	public static @Nullable QuestStep current(ServerPlayer p, QuestStep.Line line) {
 		Set<String> done = done(p);
 		for (QuestStep s : QuestStep.values()) {
-			if (!done.contains(s.id())) {
+			if (s.line() == line && s.here() && !done.contains(s.id())) {
 				return s;
 			}
 		}
@@ -75,11 +84,34 @@ public final class Quests {
 		if (ArenaMaps.is(p.level())) {
 			return;
 		}
-		QuestStep now = current(p);
-		while (now != null && now.met(p)) {
-			finish(p, now);
-			now = current(p);
+		String quarter = Hautaccord.quarter(p);
+		for (QuestStep.Line line : QuestStep.Line.values()) {
+			if (line.id().equals(quarter) && !open(p, line)) {
+				Set<String> done = new HashSet<>(done(p));
+				done.add(VISITED + quarter);
+				p.setAttached(DONE, Set.copyOf(done));
+			}
+			QuestStep now = open(p, line) ? current(p, line) : null;
+			while (now != null && now.met(p)) {
+				finish(p, now);
+				now = current(p, line);
+			}
 		}
+	}
+
+	/** Cette suite a-t-elle commencé ? Celle d'un quartier s'ouvre quand on y entre. */
+	private static boolean open(ServerPlayer p, QuestStep.Line line) {
+		return line == QuestStep.Line.MAIN || Hautaccord.exists() && done(p).contains(VISITED + line.id());
+	}
+
+	/** Ce joueur a-t-il franchi cette étape ? */
+	public static boolean passed(ServerPlayer p, QuestStep step) {
+		return done(p).contains(step.id());
+	}
+
+	/** Ce que dit un habitant d'un quartier en ouvrant la bouche : cela change avec la quête de son quartier. */
+	public static String mood(ServerPlayer p, Townsfolk.Who who) {
+		return ".hello";
 	}
 
 	/** Le joueur parle à quelqu'un. */
@@ -88,7 +120,8 @@ public final class Quests {
 			case MAUD -> event(p, QuestStep.MAUD);
 			case ANSELME -> event(p, QuestStep.ANSELME);
 			case TIBALT -> event(p, QuestStep.TIBALT);
-			case PASSANTE -> { }
+			case ORSANE -> event(p, QuestStep.ORSANE);
+			case PASSANTE, TAULE -> { }
 		}
 	}
 
@@ -103,7 +136,7 @@ public final class Quests {
 
 	/** Un événement ne compte que si c'est l'étape en cours : on ne saute rien. */
 	private static void event(ServerPlayer p, QuestStep step) {
-		if (Adventure.on(p.level().getServer()) && current(p) == step) {
+		if (Adventure.on(p.level().getServer()) && current(p, step.line()) == step) {
 			finish(p, step);
 			check(p);
 		}
@@ -112,7 +145,7 @@ public final class Quests {
 	private static void finish(ServerPlayer p, QuestStep step) {
 		List<ServerPlayer> together = new ArrayList<>(List.of(p));
 		for (ServerPlayer q : p.level().players()) {
-			if (q != p && q.distanceTo(p) <= TOGETHER && current(q) == step) {
+			if (q != p && q.distanceTo(p) <= TOGETHER && current(q, step.line()) == step) {
 				together.add(q);
 			}
 		}
@@ -123,7 +156,7 @@ public final class Quests {
 		Set<String> done = new HashSet<>(done(p));
 		done.add(step.id());
 		p.setAttached(DONE, Set.copyOf(done));
-		QuestStep next = current(p);
+		QuestStep next = current(p, step.line());
 		p.sendSystemMessage(Component.translatable("message.arcanum.quest.done", step.title()).withStyle(ChatFormatting.GREEN));
 		if (next != null && !next.met(p)) { // une étape déjà remplie s'annonce avec la suivante
 			p.sendSystemMessage(Component.translatable("message.arcanum.quest.next", next.title().copy().withStyle(ChatFormatting.GOLD)));
@@ -146,6 +179,12 @@ public final class Quests {
 			}
 			if (now.guardians() > 0 || now == QuestStep.GENERAL) {
 				text.append("\n").append(GuardianCompass.next(p.level(), p));
+			}
+		}
+		for (QuestStep.Line line : QuestStep.Line.values()) {
+			QuestStep side = line == QuestStep.Line.MAIN || !open(p, line) ? null : current(p, line);
+			if (side != null) {
+				text.append("\n\n").append(Component.translatable("quest.arcanum.line." + line.id()).withStyle(ChatFormatting.LIGHT_PURPLE)).append("\n").append(side.title().copy().withStyle(ChatFormatting.GOLD)).append("\n").append(side.text());
 			}
 		}
 		List<ActionButton> buttons = new ArrayList<>();

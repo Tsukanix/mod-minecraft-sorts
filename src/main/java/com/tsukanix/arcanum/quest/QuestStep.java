@@ -1,8 +1,10 @@
 package com.tsukanix.arcanum.quest;
 
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
+import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.SpellStaffItem;
 import com.tsukanix.arcanum.progress.Progress;
@@ -19,6 +21,7 @@ public enum QuestStep {
 	MAUD(1),
 	STAFF(1, QuestStep::holdsStaff),
 	ANSELME(1),
+	DISTRICT(1, 0, p -> Hautaccord.quarter(p) != null, Hautaccord::exists),
 	ACCORD(2),
 	TIBALT(3),
 	FIRST_GUARDIAN(3, 1),
@@ -26,7 +29,19 @@ public enum QuestStep {
 	VOICE(5, 7),
 	LAST_THREE(6, 10),
 	PAGE(6),
-	GENERAL(7, p -> Progress.of(p).raids().contains("battlefield"));
+	GENERAL(7, p -> Progress.of(p).raids().contains("battlefield")),
+
+	ORSANE(Line.BRASEANE);
+
+	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
+	public enum Line {
+		MAIN, BRASEANE;
+
+		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
+		public String id() {
+			return name().toLowerCase(Locale.ROOT);
+		}
+	}
 
 	/** Dernier chapitre de l'histoire. */
 	public static final int CHAPTERS = 7;
@@ -34,6 +49,9 @@ public enum QuestStep {
 	private final int chapter;
 	private final int guardians;
 	private final Predicate<ServerPlayer> met;
+	/** Son lieu existe-t-il dans cette partie ? Une étape sans lieu se saute sans bruit. */
+	private final BooleanSupplier here;
+	private final Line line;
 
 	/** Une étape que seul un événement valide : parler, lire. */
 	QuestStep(int chapter) {
@@ -51,12 +69,42 @@ public enum QuestStep {
 	}
 
 	QuestStep(int chapter, int guardians, Predicate<ServerPlayer> met) {
+		this(chapter, guardians, met, () -> true);
+	}
+
+	QuestStep(int chapter, int guardians, Predicate<ServerPlayer> met, BooleanSupplier here) {
 		this.chapter = chapter;
 		this.guardians = guardians;
 		this.met = met;
+		this.here = here;
+		line = Line.MAIN;
 	}
 
-	/** Le chapitre de cette étape, de 1 à {@link #CHAPTERS}. */
+	/** Une étape de quartier, que seul un événement valide. */
+	QuestStep(Line line) {
+		this(line, p -> false);
+	}
+
+	/** Une étape de quartier, que l'état du joueur valide. */
+	QuestStep(Line line, Predicate<ServerPlayer> met) {
+		chapter = 0;
+		guardians = 0;
+		this.met = met;
+		here = Hautaccord::exists;
+		this.line = line;
+	}
+
+	/** La suite dont elle fait partie. */
+	public Line line() {
+		return line;
+	}
+
+	/** Peut-on la vivre dans cette partie ? */
+	public boolean here() {
+		return here.getAsBoolean();
+	}
+
+	/** Le chapitre de cette étape, de 1 à {@link #CHAPTERS} ; 0 pour un quartier. */
 	public int chapter() {
 		return chapter;
 	}

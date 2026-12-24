@@ -163,5 +163,54 @@ def passante():                                                 # longs cheveux 
     s.hands(0xE8C4AC)
     s.save('passante')
 
-for f in (maud, tibalt, anselme, passante):
+def orsane():                                                   # forgeronne : tresse rousse, tablier brûlé, gants épais, braise au cou
+    s = Skin(True)
+    s.look(0x9A5F42, 0xD8722A, 0x3A2018, 0x7A3E30)
+    s.hair(0x8E2F1C, 2, 6, 8)
+    s.fill('head', 0x9A5F42, 1, 6, ('left',), 3)
+    s.fill('head2', 0x8E2F1C, 3, 8, ('back',), 8, .1)
+    s.dot('head', 'front', 6, 5, 0x6E3A2A, 1, 2)                # une vieille brûlure
+    s.fill('body', 0x5A2A22, fold=.06)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0x9A5F42, noise=3)
+        s.fill(p, 0x5A2A22, 0, 4, fold=.05)
+        s.fill(p + '2', 0x33261F, 7, 99, ('right', 'front', 'left', 'back', 'bottom'), 6)
+        for side in ('right', 'front', 'left', 'back'):
+            s.dot(p + '2', side, 0, 7, 0xC46A3A, s.face(p, side)[2])
+    s.fill('body2', 0x3A302B, 2, 99, ('front',), 7)
+    s.clear('body2', 'front', 0, 2, 1, 5); s.clear('body2', 'front', 7, 2, 1, 5)
+    s.dot('body2', 'front', 3, 1, 0xFF8A2A, 2); s.dot('body2', 'front', 2, 8, 0x1E1815, 2, 2); s.dot('body2', 'front', 5, 10, 0x1E1815)
+    s.dot('body', 'back', 0, 8, 0xC46A3A, 8)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x2E2623, fold=.06)
+        s.fill(p, 0x1C1613, 8, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+        s.fill(p + '2', 0x3A302B, 0, 6, ('front',), 7)
+    s.save('orsane')
+
+def taule():                                                    # garçon couvert de suie, lunettes de soudeur, plume de cuivre
+    s = Skin(False)
+    s.look(0xD79A74, 0x3E7A5A, 0x2A211C, 0x9A5A4A, 5)
+    s.hair(0x2A211C, 3, 5, 6)
+    for x in (0, 1, 3, 4, 6):
+        s.dot('head2', 'front', x, 3, 0x2A211C)
+    for side in ('front', 'right', 'left', 'back'):
+        s.dot('head2', side, 0, 1, 0x4A3324, 8)
+    for x in (1, 5):
+        s.dot('head2', 'front', x, 0, 0xC46A3A, 2, 2); s.dot('head2', 'front', x, 1, 0x7FD0C4, 2)
+    s.dot('head2', 'left', 2, 0, 0xE08A4A, 1, 3)
+    s.dot('head', 'front', 0, 6, 0x8A6450, 2); s.dot('head', 'front', 6, 5, 0x8A6450)
+    s.fill('body', 0xC9B48E, fold=.06)
+    s.fill('body2', 0x7E4A2C, 4, 99, ('front',), 6)
+    s.dot('body2', 'front', 1, 0, 0x7E4A2C, 1, 4); s.dot('body2', 'front', 6, 0, 0x7E4A2C, 1, 4)
+    s.dot('body2', 'front', 2, 6, 0x5C3420, 4, 3); s.dot('body2', 'front', 3, 5, 0xE08A4A, 1, 2)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0xC9B48E, 0, 6, fold=.06)
+        s.fill(p, 0xD79A74, 6, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+        s.dot(p, 'front', 1, 9, 0x8A6450, 2)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x5B5348, fold=.06)
+        s.fill(p, 0x2A211C, 9, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+    s.save('taule')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule):
     f()

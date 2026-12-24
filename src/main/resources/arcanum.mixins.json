@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"AbstractArrowAccessor",
+		"ChunkGeneratorMixin",
 		"EntityMixin",
 		"FlowingFluidMixin",
 		"LavaFluidMixin",
@@ -12,15 +13,20 @@
 		"LivingEntityEffectMixin",
 		"LivingEntityMixin",
 		"MinecraftServerMixin",
+		"PistonBaseBlockMixin",
 		"PlayerChunkSenderMixin",
+		"PlayerSpawnFinderMixin",
 		"PlayerDataStorageMixin",
 		"PlayerHurtMixin",
 		"PlayerListMixin",
 		"PlayerPoseMixin",
 		"ProjectileMixin",
 		"PvpStaffDropMixin",
+		"ServerExplosionMixin",
 		"ServerLevelMixin",
+		"ServerPlayerGameModeMixin",
 		"ServerPlayerMixin",
+		"SpawnPlacementsMixin",
 		"TrackedEntityMixin"
 	],
 	"injectors": {

@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.block.RechargeTable;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.quest.Quests;
@@ -62,14 +63,22 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Townsfolk {
 	public enum Who {
-		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17);
+		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE;
 
 		final int x;
 		final int z;
+		/** N'existe qu'à Hautaccord, à la place qui porte son nom. Les autres se posent aussi autour du point d'apparition d'un monde sans ville. */
+		final boolean cityOnly;
+
+		Who() {
+			x = z = 0;
+			cityOnly = true;
+		}
 
 		Who(int x, int z) {
 			this.x = x;
 			this.z = z;
+			cityOnly = false;
 		}
 
 		public String id() {
@@ -120,6 +129,10 @@ public final class Townsfolk {
 
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = server.overworld();
+		if (Hautaccord.exists()) {
+			city(level, server.getTickCount() % 100 == 0);
+			return;
+		}
 		BlockPos home = level.getRespawnData().pos();
 		Vec3 center = Vec3.atBottomCenterOf(home);
 		List<ServerPlayer> near = level.players().stream().filter(p -> p.position().distanceTo(center) < NEAR + 16).toList();
@@ -134,6 +147,24 @@ public final class Townsfolk {
 		}
 	}
 
+	/** À Hautaccord, chacun a sa place : on ne s'occupe que de ceux qui ont un joueur près d'eux. */
+	private static void city(ServerLevel level, boolean settle) {
+		for (Who w : Who.values()) {
+			BlockPos at = Hautaccord.spot(w.id());
+			List<ServerPlayer> near = level.players().stream().filter(p -> p.distanceToSqr(Vec3.atBottomCenterOf(at)) < NEAR * NEAR).toList();
+			if (near.isEmpty() || !level.isLoaded(at)) {
+				continue;
+			}
+			List<Mannequin> here = level.getEntitiesOfClass(Mannequin.class, new AABB(at).inflate(4), m -> who(m) == w);
+			here.stream().skip(1).forEach(Entity::discard);
+			if (!here.isEmpty()) {
+				face(level, here.getFirst(), near);
+			} else if (settle && (w != Who.PASSANTE || near.stream().allMatch(p -> freed(p) || p.distanceToSqr(Vec3.atBottomCenterOf(at)) > 12 * 12))) {
+				place(level, w, at); // la passante ne réapparaît pas sous le nez de celui qui l'a fait fuir
+			}
+		}
+	}
+
 	/** Tous ceux qui sont là. */
 	public static List<Mannequin> all(ServerLevel level, BlockPos home) {
 		return level.getEntitiesOfClass(Mannequin.class, new AABB(home).inflate(NEAR), m -> m.entityTags().contains(TAG));
@@ -145,6 +176,9 @@ public final class Townsfolk {
 		int n = 0;
 		List<BlockPos> street = null; // cherchée seulement s'il manque quelqu'un
 		for (Who w : Who.values()) {
+			if (w.cityOnly) {
+				continue;
+			}
 			List<Mannequin> same = here.stream().filter(m -> who(m) == w).toList();
 			same.stream().skip(1).forEach(Entity::discard);
 			if (!same.isEmpty()) {
@@ -232,7 +266,7 @@ public final class Townsfolk {
 		CompoundTag tag = new CompoundTag();
 		CompoundTag profile = new CompoundTag();
 		profile.putString("texture", Arcanum.id("entity/npc/" + who.id()).toString());
-		profile.putString("model", who == Who.MAUD || who == Who.PASSANTE ? "slim" : "wide");
+		profile.putString("model", who == Who.MAUD || who == Who.PASSANTE || who == Who.ORSANE ? "slim" : "wide");
 		tag.put("profile", profile);
 		tag.putBoolean("immovable", true);
 		tag.putBoolean("hide_description", true);
@@ -321,10 +355,18 @@ public final class Townsfolk {
 				topics.add(topic(key, "page", Component.translatable(key + ".page")));
 				gift(p, "anselme", new ItemStack(Tomes.tome(2)), new ItemStack(Tomes.tome(3)));
 			}
+			case ORSANE -> {
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "fire", Component.translatable(key + ".fire")));
+			}
+			case TAULE -> {
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "falcon", Component.translatable(key + ".falcon")));
+			}
 			case PASSANTE -> topics.add(topic(key, "after", Component.translatable(key + ".after")));
 		}
 		int won = Progress.of(p).raids().size();
-		String mood = who == Who.PASSANTE ? "" : won == 0 ? ".hello" : won < Raids.ids().size() ? ".again" : ".end";
+		String mood = who == Who.PASSANTE ? "" : who.cityOnly ? Quests.mood(p, who) : won == 0 ? ".hello" : won < Raids.ids().size() ? ".again" : ".end";
 		return window(name(who, who == Who.PASSANTE), Component.translatable(who == Who.PASSANTE ? key + ".hello" : key + mood), topics);
 	}
 

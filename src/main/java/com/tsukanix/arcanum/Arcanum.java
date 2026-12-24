@@ -2,6 +2,7 @@ package com.tsukanix.arcanum;
 
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.block.WorldTreeBlocks;
+import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.effect.ArcanumEffects;
 import com.tsukanix.arcanum.fx.Fx;
@@ -102,6 +103,7 @@ public class Arcanum implements ModInitializer {
 		ArcanumNetwork.init();
 		ArchmageArmor.init(); // vague 13 : saut et esquive
 		MageArmor.init();
+		Hautaccord.init(); // la ville de l'histoire, dans les mondes neufs
 		Adventure.init(); // grand chantier : progression
 		Raids.init(); // grand chantier : mode Raid
 		Colosseum.init(); // vague 13 : bâtons vierges, parties

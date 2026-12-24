@@ -172,11 +172,13 @@ public final class BlastLab implements ClientModInitializer {
 			String[] p = job.trim().split(":");
 			boolean blast = p[0].equals("bench") || p[0].equals("calm") || p[0].equals("wave") || p[0].equals("goal");
 			boolean city = p[0].equals("city");
-			if (open == null || blast || city || open.equals("blast")) {
-				SEED = city && p.length > 1 ? Long.parseLong(p[1]) : HOME_SEED;
+			boolean story = p[0].equals("ville"); // Hautaccord n'existe que dans un monde neuf qui la demande
+			if (open == null || blast || city || story || open.equals("blast")) {
+				com.tsukanix.arcanum.city.Hautaccord.wanted = story;
+				SEED = (city || story) && p.length > 1 ? Long.parseLong(p[1]) : HOME_SEED;
 				medieval = city;
 				world(); // une explosion abîme le monde : on repart à neuf
-				open = blast || city ? "blast" : "calm";
+				open = blast || city || story ? "blast" : "calm";
 			}
 			Arcanum.LOGGER.info("[labo] {}", job);
 			switch (p[0]) {
@@ -193,6 +195,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "menu" -> SpellLab.menu();
 				case "armor" -> SpellLab.armor();
 				case "folk" -> SpellLab.folk();
+				case "ville" -> StoryLab.city();
 				case "journal" -> StoryLab.journal();
 				case "city" -> SpellLab.city(String.valueOf(SEED));
 				case "air" -> SpellLab.air(p[1]);
