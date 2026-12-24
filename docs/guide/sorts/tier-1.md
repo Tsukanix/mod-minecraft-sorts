@@ -4,7 +4,7 @@
 
 Bâtons sans limite de lancements. Tous continuent en arrière-plan quand on change de sort (combo). Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
 
-[Braise](#ember) · [Frimas](#rime) · [Bourrasque](#gust) · [Floraison](#bloom) · [Tir écarlate](#scarlet-shot) · [Apogée](#apogee) · [Piqué](#plunge) · [Rempart de mana](#mana-bulwark) · [Grappin runique](#runic-grapple) · [Éventail d'acier](#steel-fan) · [Fouet d'eau](#water-lash) · [Croissant de vent](#wind-crescent) · [Rune-piège](#snare-rune) · [Rémanence](#afterimage) · [Paume-miroir](#mirror-palm) · [Fil de vie](#life-thread)
+[Braise](#ember) · [Frimas](#rime) · [Tir écarlate](#scarlet-shot) · [Rempart de mana](#mana-bulwark) · [Apogée](#apogee) · [Grappin runique](#runic-grapple) · [Éventail d'acier](#steel-fan) · [Fouet d'eau](#water-lash) · [Croissant de vent](#wind-crescent) · [Rune-piège](#snare-rune) · [Rémanence](#afterimage) · [Paume-miroir](#mirror-palm) · [Fil de vie](#life-thread)
 
 <a id="ember"></a>
 
@@ -13,6 +13,8 @@ Bâtons sans limite de lancements. Tous continuent en arrière-plan quand on cha
 [`EmberSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/EmberSpell.java) · mode **CHARGE** · combo · mana 8 à 25, charge 30 ticks (4 au moins), portée 48, recharge du bâton 0,75 s
 
 Une boule de feu, plus grosse avec la charge, éclate à l'impact et enflamme ce qui est sec. Elle n'est pas une entité : le sort la déplace lui-même à chaque tick.
+
+**Origine** : né d'un souvenir : un boulanger, à force d'allumer son four.
 
 ```mermaid
 flowchart TD
@@ -46,6 +48,8 @@ flowchart TD
 
 Un cône de froid de 7 blocs, tant qu'on tient. Trois rythmes différents pour ne pas tout calculer à chaque tick.
 
+**Origine** : né d'un souvenir : des pêcheurs du nord, qui gelaient l'eau pour marcher dessus.
+
 ```mermaid
 flowchart TD
     p(["Appui : payé, puis un coût par tick"])
@@ -68,66 +72,6 @@ flowchart TD
     f -->|"non"| z
 ```
 
-<a id="gust"></a>
-
-## Bourrasque
-
-[`GustSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/GustSpell.java) · mode **CHARGE** · combo · mana 6 à 18, charge 25 ticks (2 au moins), portée 12, recharge du bâton 0,5 s
-
-Un souffle en cône qui repousse les créatures, renvoie les projectiles et arrache les feuilles. Visé vers le sol, il lance le lanceur en l'air.
-
-```mermaid
-flowchart TD
-    p(["Appui : on tient, la charge monte"])
-    z(["Fin du sort : le moteur nettoie"])
-    a["Tenu : le vent s'enroule autour du lanceur"]
-    b["onRelease : portée 6 à 12, ouverture 10 à 30 degrés, force selon la charge"]
-    c{"Regard à plus de 60 degrés vers le bas ?"}
-    d["Lanceur projeté vers le haut, chute lente 60 ticks"]
-    e["Créatures du cône : touch (ravive une brûlure), projetées très loin"]
-    f["Projectiles renvoyés vers le regard, objets poussés"]
-    g["Blocs du cône : plantes et torches arrachées, feu attisé"]
-    p --> a
-    a -->|"relâché"| b
-    b --> c
-    c -->|"oui"| d
-    c -->|"non"| e
-    d --> e
-    e --> f
-    f --> g
-    g --> z
-```
-
-<a id="bloom"></a>
-
-## Floraison
-
-[`BloomSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/BloomSpell.java) · mode **CHANNEL** · combo · mana 2, puis 0,25 par tick, tenu 200 ticks au plus, portée 20, recharge du bâton 1 s
-
-Une zone verte au point visé, qui grandit de 2 à 6 blocs en 3 secondes, soigne et fait repousser.
-
-```mermaid
-flowchart TD
-    p(["Appui : payé, puis un coût par tick"])
-    z(["Fin du sort : le moteur nettoie"])
-    a{"Point visé à portée ?"}
-    b["Rayon de 2 à 6 selon le temps tenu ; pétales"]
-    c{"Une fois par seconde ?"}
-    d["Soin et Régénération pour les alliés, 1,5 dégât aux morts-vivants"]
-    e["Terre en herbe, neige et feu retirés, pousse d'une plante"]
-    f{"Toujours tenu ?"}
-    p --> a
-    a -->|"oui"| b
-    a -->|"non"| f
-    b --> c
-    c -->|"oui"| d
-    d --> e
-    e --> f
-    c -->|"non"| f
-    f -->|"oui"| a
-    f -->|"non"| z
-```
-
 <a id="scarlet-shot"></a>
 
 ## Tir écarlate
@@ -135,6 +79,8 @@ flowchart TD
 [`ScarletShotSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/ScarletShotSpell.java) · mode **TAP** · combo · mana 3, portée 48, recharge du bâton 0,15 s
 
 Un éclat rouge à tête chercheuse par appui, en rafale de trois. L'éclat vit dans une liste à part (`BOLTS`) : le sort se termine tout de suite, sinon le moteur refuserait l'appui suivant.
+
+**Origine** : né d'une idée : une chasseuse pressée, qui ne ratait jamais deux fois.
 
 ```mermaid
 flowchart TD
@@ -160,6 +106,39 @@ flowchart TD
     f --> z
 ```
 
+<a id="mana-bulwark"></a>
+
+## Rempart de mana
+
+[`ManaBulwarkSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/ManaBulwarkSpell.java) · mode **CHANNEL** · combo · mana 2, puis 0,4 par tick, tenu 600 ticks au plus, recharge du bâton 0,5 s
+
+Une carapace tant qu'on tient. Le sort ne fait que marquer le lanceur comme protégé ; c'est `LivingEntityMixin` qui appelle `absorb` au moment du coup.
+
+**Origine** : né d'un cauchemar : une mère qui avait eu très peur.
+
+```mermaid
+flowchart TD
+    p(["Appui : payé, puis un coût par tick"])
+    z(["Fin du sort : le moteur nettoie"])
+    a["Chaque tick : ACTIVE note le temps de jeu ; coque dessinée"]
+    h["Un coup arrive (LivingEntityMixin)"]
+    i{"Rempart noté dans les 2 derniers ticks ?"}
+    j["20 % des dégâts passent"]
+    k{"Mortel, et 20 de mana ?"}
+    l["Il reste un demi-cœur, 20 de mana en moins"]
+    m["Dégâts normaux"]
+    n{"Toujours tenu ?"}
+    p --> a
+    a --> n
+    n -->|"oui"| a
+    n -->|"non"| z
+    h --> i
+    i -->|"non"| m
+    i -->|"oui"| j
+    j --> k
+    k -->|"oui"| l
+```
+
 <a id="apogee"></a>
 
 ## Apogée
@@ -167,6 +146,8 @@ flowchart TD
 [`ApogeeSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/ApogeeSpell.java) · mode **CHARGE** · combo · mana 25 à 40, charge 40 ticks (10 au moins), portée 40, recharge du bâton 10 s
 
 Un soleil soulève le lanceur, puis le projette vers le point visé. Jamais de dégâts de chute.
+
+**Origine** : né d'un rêve : un acrobate qui voulait toucher le soleil, et y est presque arrivé.
 
 ```mermaid
 flowchart TD
@@ -198,68 +179,6 @@ flowchart TD
     i --> z
 ```
 
-<a id="plunge"></a>
-
-## Piqué
-
-[`PlungeSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/PlungeSpell.java) · mode **CHARGE** · combo · mana 30 à 45, charge 60 ticks (30 au moins), portée 96, recharge du bâton 15 s
-
-Le lanceur puise dans l'herbe, monte jusqu'à 40 blocs, puis plonge sur le point visé.
-
-```mermaid
-flowchart TD
-    p(["Appui : on tient, la charge monte"])
-    z(["Fin du sort : le moteur nettoie"])
-    a["Tenu : herbe changée en terre autour, montée vers +40 blocs"]
-    b["onRelease : cible notée, cercle d'impact ; keepAlive"]
-    c["Plongée, 2,5 blocs par tick"]
-    d{"Près de la cible, au sol, ou 80 ticks ?"}
-    e["impact : 21 dégâts à 6 blocs, projection, onde"]
-    f["Cratère de 5 blocs, blocs de surface qui sautent"]
-    g["Annulé en l'air : chute lente"]
-    p --> a
-    a -->|"relâché"| b
-    a -->|"annulé"| g
-    g --> z
-    b --> c
-    c --> d
-    d -->|"non"| c
-    d -->|"oui"| e
-    e --> f
-    f --> z
-```
-
-<a id="mana-bulwark"></a>
-
-## Rempart de mana
-
-[`ManaBulwarkSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/ManaBulwarkSpell.java) · mode **CHANNEL** · combo · mana 2, puis 0,4 par tick, tenu 600 ticks au plus, recharge du bâton 0,5 s
-
-Une carapace tant qu'on tient. Le sort ne fait que marquer le lanceur comme protégé ; c'est `LivingEntityMixin` qui appelle `absorb` au moment du coup.
-
-```mermaid
-flowchart TD
-    p(["Appui : payé, puis un coût par tick"])
-    z(["Fin du sort : le moteur nettoie"])
-    a["Chaque tick : ACTIVE note le temps de jeu ; coque dessinée"]
-    h["Un coup arrive (LivingEntityMixin)"]
-    i{"Rempart noté dans les 2 derniers ticks ?"}
-    j["20 % des dégâts passent"]
-    k{"Mortel, et 20 de mana ?"}
-    l["Il reste un demi-cœur, 20 de mana en moins"]
-    m["Dégâts normaux"]
-    n{"Toujours tenu ?"}
-    p --> a
-    a --> n
-    n -->|"oui"| a
-    n -->|"non"| z
-    h --> i
-    i -->|"non"| m
-    i -->|"oui"| j
-    j --> k
-    k -->|"oui"| l
-```
-
 <a id="runic-grapple"></a>
 
 ## Grappin runique
@@ -267,6 +186,8 @@ flowchart TD
 [`RunicGrappleSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/RunicGrappleSpell.java) · mode **CHANNEL** · combo · mana 8, puis 0,2 par tick, tenu 40 ticks au plus, portée 28, recharge du bâton 2,5 s
 
 Un crochet part tout droit, s'ancre et tire le lanceur. Le regard courbe la trajectoire, comme un balancier.
+
+**Origine** : né d'une idée : des couvreurs de Hautaccord, fatigués des échelles.
 
 ```mermaid
 flowchart TD
@@ -302,6 +223,8 @@ flowchart TD
 
 Sept lames ouvertes en éventail partent ensemble, écartées de 7 degrés. Elles ne portent toutes que de près.
 
+**Origine** : né d'un souvenir : une danseuse de foire et ses sept lames.
+
 ```mermaid
 flowchart TD
     p(["Appui : vérifié et payé"])
@@ -331,6 +254,8 @@ flowchart TD
 
 Deux coups de fouet dans un arc de 110 degrés : l'aller mouille, le retour ramène vers soi.
 
+**Origine** : né d'un souvenir : des bateliers, qui ramenaient tout d'un coup de corde.
+
 ```mermaid
 flowchart TD
     p(["Appui : vérifié et payé"])
@@ -353,6 +278,8 @@ flowchart TD
 [`WindCrescentSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/WindCrescentSpell.java) · mode **CHARGE** · combo · mana 7 à 16, charge 24 ticks (4 au moins), portée 22, recharge du bâton 1,2 s
 
 Une lame d'air qui va, s'arrête, puis revient et frappe une seconde fois.
+
+**Origine** : né d'une idée : un faucheur qui n'aimait pas marcher pour ramasser sa faux.
 
 ```mermaid
 flowchart TD
@@ -387,6 +314,8 @@ flowchart TD
 
 La rune vit seule, dans la liste `RUNES` : le lancement est déjà fini. Deux runes par lanceur.
 
+**Origine** : né d'une idée : une braconnière que personne n'a jamais prise.
+
 ```mermaid
 flowchart TD
     p(["Appui : vérifié et payé"])
@@ -420,6 +349,8 @@ flowchart TD
 [`AfterimageSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/AfterimageSpell.java) · mode **TAP** · combo · mana 10, portée 9, recharge du bâton 2 s
 
 Une ruée droite dont le chemin est mesuré d'avance, avec la boîte du joueur. Intouchable pendant la ruée seulement.
+
+**Origine** : né d'un rêve : une coursière toujours en retard.
 
 ```mermaid
 flowchart TD
@@ -456,6 +387,8 @@ flowchart TD
 
 Une courte fenêtre qui renvoie ce qui arrive de face. Les tirs de nos sorts ne sont pas des entités : `SpellContext.damage` demande à `catches` s'ils sont renvoyés.
 
+**Origine** : né d'un cauchemar : un verrier poursuivi par son propre reflet.
+
 ```mermaid
 flowchart TD
     p(["Appui : vérifié et payé"])
@@ -490,6 +423,8 @@ flowchart TD
 [`LifeThreadSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/LifeThreadSpell.java) · mode **CHANNEL** · combo · mana 4, puis 0,25 par tick, tenu 160 ticks au plus, portée 14, recharge du bâton 2 s
 
 Un fil attache un allié : il le soigne et prend un quart de ses dégâts. Le partage est appelé par `LivingEntityMixin`.
+
+**Origine** : né d'un souvenir : deux sœurs qui se tenaient la main dans le noir.
 
 ```mermaid
 flowchart TD

@@ -29,7 +29,7 @@ Il décrit la version `0.2.0-pvp.19`. Quand le code et le guide se contredisent,
 | [11 Recettes](11-recettes.md) | ajouter quelque chose, pas à pas | **pratique** |
 | [12 Tests et outils](12-tests-et-outils.md) | vérifier son travail, chercher une panne | pratique |
 | [13 Normes et glossaire](13-normes-et-glossaire.md) | règles d'écriture, vocabulaire, points à surveiller | référence |
-| [`sorts/`](sorts/README.md) | un logigramme pour chacun des 60 sorts | un par sort |
+| [`sorts/`](sorts/README.md) | un logigramme pour chacun des sorts | un par sort |
 
 ## Lire les logigrammes
 

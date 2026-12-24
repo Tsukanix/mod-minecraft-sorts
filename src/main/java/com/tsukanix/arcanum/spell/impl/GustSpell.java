@@ -65,6 +65,12 @@ public class GustSpell extends Spell {
 		return STATS;
 	}
 
+	/** Comme au tier 1, d'où il vient : il continue pendant qu'on lance un autre sort. */
+	@Override
+	public boolean combo() {
+		return true;
+	}
+
 	@Override
 	public void onTick(SpellContext ctx) {
 		if (ctx.isHeld() && ctx.heldTicks() % 3 == 0) {

@@ -44,7 +44,7 @@ Il y a toujours une bonne raison pour qu'un sort de plus apparaisse, et le réci
 1. **Né de** : une idée, un rêve, un souvenir ou un cauchemar. Un seul.
 2. **Origine** : qui l'a imaginé, en une phrase. Le peuple pour un tier 1 ou 2 (un métier, un lieu, quelqu'un d'ordinaire), un sage pour un tier 3 ou 4.
 3. **Vérifier** qu'aucun autre sort n'a la même origine ni le même geste. Sinon, on change le nouveau.
-4. **En jeu** : la description du sort peut reprendre l'origine, dans les trois langues.
+4. **En jeu** : écrire l'origine dans la clé `spell.arcanum.<sort>.origin`, dans les trois langues.
 
 **Quand un sort existant change :**
 
@@ -83,7 +83,7 @@ Un nouveau mode ajoute une ligne à ce tableau.
 
 ## 5. Le registre des sorts **[Proposé]**
 
-Une ligne par sort. Le tier n'y est pas : il est dans `SpellTiers.java`, et le sort ultime de chaque raid est dans [`HISTOIRE.md`](HISTOIRE.md#4-les-14-sorts-de-tier-4--qui-donne-quoi).
+Une ligne par sort. Le tier n'y est pas : il est dans `SpellTiers.java`, et le sort ultime de chaque raid est dans [`HISTOIRE.md`](HISTOIRE.md#4-les-grands-rêves--qui-donne-quoi).
 
 ### L'Âge des sages (avant le grand chantier, liste fermée)
 
@@ -138,33 +138,29 @@ Une ligne par sort. Le tier n'y est pas : il est dans `SpellTiers.java`, et le s
 | Clear Rain | `clear_rain` | rêve | Le peuple : une vallée sèche, qui a rêvé la même nuit |
 | Twin Gates | `twin_gates` | rêve | Le peuple : deux amoureux, chacun d'un côté de la montagne |
 | Raised Rampart | `raised_rampart` | souvenir | Odon Brack : le premier mur qui a tenu ; les maçons l'ont appris de lui |
-| Chains of Silence | `silence_chains` | cauchemar | Brume Oster : le jour où on l'a enchaînée |
+| Chains of Silence | `silence_chains` | cauchemar | Brume Oster : le jour où on l'a enchaînée ; les geôliers du pont, honteux, ont appris à le refaire |
 | Falcon Shell | `falcon_shell` | rêve | Ildric Vane : une pièce parfaite, au point de s'envoler |
-| Copper Swarm | `copper_swarm` | idée | Ildric Vane : des apprentis qui ne se fatiguent jamais |
+| Copper Swarm | `copper_swarm` | idée | Ildric Vane : des apprentis qui ne se fatiguent jamais ; les chaudronniers les ont refaits en plus petit |
 | Slow Hour | `slow_hour` | rêve | Nadir Sol : que demain prenne son temps |
-| Storm Regalia | `storm_regalia` | rêve | Sébille Morn : porter l'orage comme une robe |
-| Wind Road | `wind_road` | souvenir | Corvin Hale : le chemin du retour ; les messagers l'empruntent |
-| Oath Bell | `oath_bell` | souvenir | Odon Brack : la cloche qu'on sonnait quand la porte tenait |
+| Wind Road | `wind_road` | souvenir | Corvin Hale : le chemin du retour ; les messagers ont appris à le tracer |
+| Oath Bell | `oath_bell` | souvenir | Odon Brack : la cloche qu'on sonnait quand la porte tenait ; les veilleurs de Hautaccord la sonnent encore |
 | Tidal Bore | `tidal_bore` | souvenir | Sébille Morn : l'eau entrant dans la nef |
-| Heartwood Grove | `heartwood_grove` | rêve | Liriane Aube : un arbre qui soigne pendant qu'elle dort |
-| Zenith Column | `zenith_column` | souvenir | La lumière d'un autre monde, vue une seule fois ; son gardien l'a gardée |
-| Horizon Cut | `horizon_cut` | cauchemar | Brume Oster : le pont, coupé net |
+| Heartwood Grove | `heartwood_grove` | rêve | Liriane Aube : un arbre qui soigne pendant qu'elle dort ; les herboristes en ont gardé des boutures |
+| Zenith Column | `zenith_column` | souvenir | Liriane Aube : la lumière d'un autre monde, qu'elle n'a vue qu'une fois, et que son arbre cherche encore |
 | Sealed Court | `sealed_court` | cauchemar | Ephraïm Quill : le procès qu'il se fait chaque nuit |
 | Sky Whale | `sky_whale` | rêve | Corvin Hale : une amie grande comme une île |
 | Stone Cohort | `stone_cohort` | idée | Odon Brack : une armée qui ne dort jamais |
 | Tempest Organ | `tempest_organ` | souvenir | Sébille Morn : la chanson de sa mère, jouée par la foudre |
-| First Dawn | `first_dawn` | rêve | Liriane Aube : le matin d'après la maladie |
+| First Dawn | `first_dawn` | rêve | Liriane Aube : le matin d'après la maladie ; ceux qu'elle a guéris se le sont appris entre eux |
 
-## 6. Ce que le jeu raconte encore autrement
+## 6. Ce qui est déjà dans le jeu
 
-Rien n'a changé dans le mod. Les livres, les dialogues et [`HISTOIRE.md`](HISTOIRE.md) datent d'avant ces règles :
+Depuis la refonte des sorts (24 décembre 2026) :
 
-| Dans le jeu (`0.2.0-pvp.19`) | Dans l'univers |
-|---|---|
-| un seul monde, une magie sauvage | plusieurs univers en collision |
-| les onze gardiens sont les élèves d'Ysaure | douze sages, chacun d'un univers différent |
-| « quatorze gestes », « quatorze souvenirs » (livres 11 et 12, Anselme, Ysaure) | « les grands rêves », sans nombre |
-| les ultimes sont les souvenirs d'Ysaure seule | les rêves des sages, mêlés à sa mémoire |
-| un bâton est une serrure qui enferme un geste | un bâton porte une rune qui transmet un souvenir. La serrure reste une belle image : quelqu'un dort derrière |
+- **chaque sort a sa phrase d'origine** (clé `spell.arcanum.<sort>.origin`, dans les trois langues). Elle s'affiche sous la description du bâton et dans le choix du bâton vierge. Une ligne changée dans le registre se change aussi là ;
+- les livres 2, 6, 8, 11 et 12, Anselme, Ysaure et le premier souvenir du Général parlent de douze sages et des « grands rêves », sans nombre ;
+- Horizon Cut s'est fondu dans Rift, et Storm Regalia dans Thunder Dragon : leurs lignes sont parties du registre.
+
+Un bâton est toujours décrit comme une serrure (livre 1) : l'image reste vraie, quelqu'un dort derrière.
 
 Pour l'origine du monde et des sorts, ce document passe avant `HISTOIRE.md`. Pour les boss, les raids et la progression, `HISTOIRE.md` reste la référence.

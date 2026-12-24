@@ -9,6 +9,7 @@ import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -56,6 +57,7 @@ public final class BlankStaffScreen extends Screen {
 				.pos(left + (k % cols) * (buttonW + 6), top + (k / cols) * (BUTTON_H + 6))
 				.size(buttonW, BUTTON_H)
 				.tooltip(Tooltip.create(Component.translatable(spell.translationKey() + ".desc")
+					.append("\n\n").append(Component.translatable(spell.translationKey() + ".origin").withStyle(ChatFormatting.ITALIC))
 					.append("\n\n").append(Component.translatable("item.arcanum.staff.damage", Component.translatable(spell.translationKey() + ".damage")))))
 				.build());
 		}

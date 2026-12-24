@@ -64,6 +64,12 @@ public class BloomSpell extends Spell {
 		return STATS;
 	}
 
+	/** Comme au tier 1, d'où il vient : il continue pendant qu'on lance un autre sort. */
+	@Override
+	public boolean combo() {
+		return true;
+	}
+
 	/** Pétales de lumière de la grande fleur. */
 	static final int PETALS = 9;
 

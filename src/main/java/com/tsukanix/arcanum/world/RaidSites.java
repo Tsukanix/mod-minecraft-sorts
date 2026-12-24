@@ -361,7 +361,7 @@ public final class RaidSites {
 			if (h == 1 && r <= 2.6) {
 				return Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
 			}
-			for (int i = 0; i < 13; i++) { // treize gestes ; la place au sud est vide
+			for (int i = 0; i < 13; i++) { // un par grand rêve gardé ; la place au sud est vide
 				double a = Math.PI / 2 + (i + 1) * Math.PI * 2 / 14;
 				int sx = (int) Math.round(Math.cos(a) * 11);
 				int sz = (int) Math.round(Math.sin(a) * 11);
