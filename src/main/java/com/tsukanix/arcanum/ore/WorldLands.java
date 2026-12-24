@@ -30,6 +30,11 @@ public final class WorldLands {
 		return b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER);
 	}
 
+	/** Midi : les déserts et les terres rouges. */
+	public static boolean noon(Holder<Biome> b) {
+		return b.is(Biomes.DESERT) || b.is(BiomeTags.IS_BADLANDS);
+	}
+
 	/** Ondelune à pied sec : ses eaux et leurs plages. */
 	public static boolean shore(Holder<Biome> b) {
 		return tide(b) || b.is(BiomeTags.IS_BEACH);

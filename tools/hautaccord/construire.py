@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 
 RACINE = Path(__file__).resolve().parents[2]
-LIEU = next((a for a in sys.argv[1:] if a in ('hautaccord', 'fauconniers', 'lames', 'macons', 'puisatiers', 'cavaliers', 'horlogers')), 'hautaccord')
+LIEU = next((a for a in sys.argv[1:] if a in ('hautaccord', 'fauconniers', 'lames', 'macons', 'puisatiers', 'cavaliers', 'horlogers', 'eclusiers', 'vigies')), 'hautaccord')
 SORTIE = RACINE / 'src/main/resources/data/arcanum' / LIEU
-SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/liesse.js', 'hautaccord/lames.js', 'hautaccord/murval.js', 'hautaccord/macons.js', 'hautaccord/seve.js', 'hautaccord/puisatiers.js', 'hautaccord/brises.js', 'hautaccord/cavaliers.js', 'hautaccord/interieurs.js', 'hautaccord/blancveille.js', 'hautaccord/horlogers.js', 'hautaccord/plan.js']
+SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/liesse.js', 'hautaccord/lames.js', 'hautaccord/murval.js', 'hautaccord/macons.js', 'hautaccord/seve.js', 'hautaccord/ondelune.js', 'hautaccord/midi.js', 'hautaccord/puisatiers.js', 'hautaccord/eclusiers.js', 'hautaccord/vigies.js', 'hautaccord/brises.js', 'hautaccord/cavaliers.js', 'hautaccord/interieurs.js', 'hautaccord/blancveille.js', 'hautaccord/horlogers.js', 'hautaccord/plan.js']
 NAVIGATEURS = [r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/chromium']
 SENS = ['north', 'east', 'south', 'west']
 DX, DZ = [0, 1, 0, -1], [-1, 0, 1, 0]
@@ -225,7 +225,7 @@ def traduire(plan, a):
         d, nom = s[2], coupe(s[0])
         dessus, dessous = bois[y + 1, z, x], bois[y - 1, z, x]
         derriere = plein[y, z + DZ[d], x + DX[d]] or vitre[y, z + DZ[d], x + DX[d]]
-        if dessus and not dessous and not bois[y + 2, z, x] and plein[y - 1, z, x] and not derriere:
+        if dessus and not dessous and not bois[y + 2, z, x] and plein[y - 1, z, x] and not derriere and s[0].endswith('_planks'):
             for k, moitie in ((0, 'lower'), (1, 'upper')):
                 out[y + k, z, x] = num(f'{nom}_door[facing={SENS[(d + 2) & 3]},half={moitie},hinge=left]')
                 fait[y + k, z, x] = True

@@ -147,7 +147,7 @@ public final class CityGen {
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
 				for (int y = 0; y < city.height; y++, i++) {
-					if (cells[i] != CityBlocks.OUTSIDE && (y >= city.ground - 3 || deep)) { // plus bas, ce sont les fondations
+					if (cells[i] != CityBlocks.OUTSIDE && (y >= city.ground - 3 || deep || !city.states[cells[i]].is(Blocks.AIR))) { // plus bas, ce sont les fondations
 						set(level, p.set(chunk.getPos().getMinBlockX() + x, base + y, chunk.getPos().getMinBlockZ() + z), city.states[cells[i]]);
 					}
 				}

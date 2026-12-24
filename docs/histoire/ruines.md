@@ -92,12 +92,15 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ### Le port des Éclusiers (Tidal Bore, tier 3, style d'Ondelune)
 
+![La rue du port et la vague](../images/histoire/eclusiers.jpg)
+
 - **Qui.** Les gardiens des portes d'eau d'Ondelune. Le soir de la collision, la mer n'est pas revenue.
 - **Leur rêve.** La rappeler, une seule fois, pour lui dire au revoir.
 - **La chute.** Elle est venue. Elle ne savait pas que la ville avait été rebâtie plus bas.
 - **Ce qu'on voit en arrivant.** Un port très loin de la mer, des bateaux posés sur les toits.
-- **Le chemin.** De toit en toit, par les ponts des bateaux.
+- **Le chemin.** Par les galeries, à la hauteur où l'eau montait le soir. Deux barques servent de ponts. Au milieu, il faut traverser la rue.
 - **L'épreuve.** Une cloche sonne, puis une vague traverse la rue. Il faut être monté avant le troisième coup.
+- **Dans le jeu.** Trois coups en quatre secondes, puis la vague descend toute la rue. Elle fait 6 de dégâts, jamais la mort, et ramène vers l'entrée. Entre deux vagues, dix secondes et demie de calme. Derrière la tour, quatre écluses géantes, toutes ouvertes vers la ville.
 - **L'objet de mémoire.** Une table mise pour deux, au rez-de-chaussée, sous une ligne de sel.
 - **Le moment marquant.** En haut, toutes les écluses sont ouvertes dans le même sens : vers eux.
 - **Le livre** :
@@ -146,6 +149,8 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ### Le mur des Vigies (Sunpiercer, tier 3, style de Midi)
 
+![Les quatre trous vus par le miroir cassé](../images/histoire/vigies.jpg)
+
 - **Qui.** Des guetteurs de Midi. Ils voyaient l'ennemi trois jours à l'avance, et ces trois jours étaient les pires.
 - **Leur rêve.** L'arrêter dès qu'on le voit.
 - **La chute.** Ils ont tiré sur le premier point à l'horizon. Un mur de miroirs se trouvait derrière.
@@ -158,6 +163,8 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 > Un point à l'horizon. Trois jours, c'est long.
 > Nous avons préféré ne pas attendre de savoir qui venait.
+
+- **Dans le jeu.** La tour vise deux secondes et demie, tire un trait mince (5 de dégâts), puis le miroir rend le coup, deux fois plus large (9). Il brûle, jamais jusqu'à la mort. C'est ce retour qui a tué la ville : les trous sont nets du côté de la tour, éclatés du côté du miroir. Ensuite, six secondes et demie de calme pour passer un mur. À l'écart des trous, on est à l'ombre. Par le plus petit trou du sommet, on voit le drapeau blanc.
 
 ### Le fort des Géomètres (Rift, tier 3, style de Colossie)
 

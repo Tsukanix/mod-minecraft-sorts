@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -42,12 +43,19 @@ public final class Ruins {
 	private static final AttachmentType<Set<String>> OPENED = AttachmentRegistry.create(Arcanum.id("ruins_opened"),
 		b -> b.persistent(Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf)).copyOnDeath());
 
+	/** Ce que chaque ruine fait d'un clic : la première concernée répond. */
+	private interface Use {
+		InteractionResult use(ServerPlayer player, ServerLevel level, InteractionHand hand, BlockPos pos);
+	}
+
+	private static final List<Use> TRIALS = List.of(FalconNest::use, SwornBlades::use, StoneMarch::use, BreathingWell::use, HarbourWave::use, NoonStorm::use, StoppedHour::use, ReturnedRay::use);
+
 	private Ruins() {
 	}
 
 	/** Déclare les objets de mémoire et branche les épreuves. */
 	public static void init() {
-		for (String id : new String[] {"falconer_perch", "oath_sword", "lookout_whistle", "child_watering_can", "undelivered_mailbag", "stopped_cup", "folded_blanket"}) {
+		for (String id : new String[] {"falconer_perch", "oath_sword", "lookout_whistle", "child_watering_can", "undelivered_mailbag", "stopped_cup", "folded_blanket", "table_for_two", "watch_glass"}) {
 			ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id(id));
 			Registry.register(BuiltInRegistries.BLOCK, key, new Memento(BlockBehaviour.Properties.of().setId(key).strength(1.5F).noOcclusion().noLootTable()));
 		}
@@ -56,15 +64,11 @@ public final class Ruins {
 			if (level.isClientSide() || player.isSpectator() || level.dimension() != Level.OVERWORLD || !(player instanceof ServerPlayer p)) {
 				return InteractionResult.PASS;
 			}
-			InteractionResult nest = FalconNest.use(p, (ServerLevel) level, hand, hit.getBlockPos());
-			InteractionResult blades = nest != InteractionResult.PASS ? nest : SwornBlades.use(p, (ServerLevel) level, hand, hit.getBlockPos());
-			InteractionResult march = blades != InteractionResult.PASS ? blades : StoneMarch.use(p, (ServerLevel) level, hand, hit.getBlockPos());
-			InteractionResult well = march != InteractionResult.PASS ? march : BreathingWell.use(p, (ServerLevel) level, hand, hit.getBlockPos());
-			if (well != InteractionResult.PASS) {
-				return well;
+			InteractionResult done = InteractionResult.PASS;
+			for (int i = 0; i < TRIALS.size() && done == InteractionResult.PASS; i++) {
+				done = TRIALS.get(i).use(p, (ServerLevel) level, hand, hit.getBlockPos());
 			}
-			InteractionResult storm = NoonStorm.use(p, (ServerLevel) level, hand, hit.getBlockPos());
-			return storm != InteractionResult.PASS ? storm : StoppedHour.use(p, (ServerLevel) level, hand, hit.getBlockPos());
+			return done;
 		});
 		FalconNest.init();
 		SwornBlades.init();
@@ -72,6 +76,8 @@ public final class Ruins {
 		BreathingWell.init();
 		NoonStorm.init();
 		StoppedHour.init();
+		HarbourWave.init();
+		ReturnedRay.init();
 	}
 
 	/** Le coffre, le livre et l'objet de mémoire restent pour les suivants. */

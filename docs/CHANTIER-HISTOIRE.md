@@ -8,7 +8,7 @@
 Les six bases existent et Braséane se joue du début à la fin : Orsane, le Cœur de forge, le foyer froid, le nid des Fauconniers, la bibliothèque.
 La chambre forte se remplit. Les onze minerais et les douze bibliothèques existent. Liesse a ses trois monstres.
 Liesse se joue du début à la fin : Basile, l'Ambre de fête, la dernière manche, le cercle des Lames jurées.
-Haute-Sève a ses monstres, sa quête et sa ruine. Suite : Ondelune (monstres, habitant et quête, ruine, textes), puis les Hautes-Brises.
+Ondelune a ses monstres, sa quête et sa ruine. Suite : les Hautes-Brises et Blancveille, faits en même temps chacun dans son dossier.
 Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/StoneMarch` + `macons.js` pour la ruine.
 
 - Ville : `tools/hautaccord` (dessin, `construire.py` en 10 s) puis `city/` (`CityGen` la pose, `Hautaccord` la garde et nomme ses lieux).
@@ -67,8 +67,10 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - [x] Murval : Marche-mur, Bélier de tuf, La Porte qui marche ; Gersende et le mur des petits ; les Rois-maçons
 - [x] Liesse : Basile, la dernière manche, le cercle des Lames jurées
 - [x] Haute-Sève : [x] Grimpe-lierre, Cerf-racine, La Vieille Souche ; [x] Garance et la branche qui hésite ; [x] le puits des Puisatiers
-- [ ] Ondelune : [x] Méduse de clocher, Pêcheur de voix, La Marée debout ; [ ] l'habitante et sa quête ; [ ] le port des Éclusiers
-- [ ] Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
+- [x] Ondelune : [x] Méduse de clocher, Pêcheur de voix, La Marée debout ; [x] Firmin et la mer en retard ; [x] le port des Éclusiers
+- [x] Midi : Isarde, le guet, le mur des Vigies
+- [x] Hautes-Brises et Blancveille
+- [ ] Colossie, Marge, Cendreval, le monde sans nom
 - [ ] la secte
 - [ ] l'histoire entière et les récompenses de raid
 - [ ] finition
@@ -150,3 +152,8 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - 24 décembre, 12:46 : Haute-Sève. Dans le vrai jeu : les trois branches poussent, reculent si l'on court, puis fleurissent (`branches`) ; au puits, 0 dégât contre une racine, 5 sans racine, la graine remonte en azalée, coffre une seule fois (`puits`). Première version : l'aspiration n'attirait pas le joueur, elle est maintenant envoyée à son écran. Pas joué d'un bout à l'autre à pied : la descente est vérifiée par le test `wellCanBeClimbed`.
 - 24 décembre, 12:53 : suite complète, un seul échec, `crater_drops_nothing` : les feuilles de l'essai fanaient toutes seules et lâchaient parfois une pousse. Elles sont maintenant durables. `tidal_bore_carries` a échoué une fois au milieu d'une suite (12:37, « Feu pas éteint »), jamais seul : cause inconnue.
 - 24 décembre, 14:25 : monstres d'Ondelune, 3 tests, regardés attaquer (`betes:12`). Trois reprises de la vague : bonhomme de neige, puis couchée à l'envers, puis glace invisible. Personne ne les a encore croisés en mer dans une vraie partie.
+- 24 décembre, 14:50 : Ondelune. Dans le vrai jeu (`maree`) : deux meubles sauvés, la perle est rendue ; six dans la barque, la quête avance et le clocher répond. Défaut corrigé : après une marée, les marches et les lanternes gardaient l'eau. Au port (`ecluses`) : 0 dégât sur la galerie, 6 dans la rue, et le joueur finit à l'entrée ; coffre une seule fois. Pas joué à pied : la montée est vérifiée par `harbourCanBeClimbed`.
+- L'herboriste de Haute-Sève s'appelait Garance, comme la sage du Colisée. Elle s'appelle maintenant Perrine.
+- 24 décembre, 14:56 : suite complète, 386 essais sur 386, avec Ondelune.
+- 24 décembre, 15:18 : monstres de Midi, 3 essais, regardés attaquer (`betes:15`). Paupière de l'Œil fermée trop souvent : corrigée. Personne ne les a encore croisés dans une vraie partie.
+- 24 décembre, 16:02 : Midi. Dans le vrai jeu (`guet`) : la cloche fait fuir les visiteurs, l'attente fait avancer la quête. Au mur (`vigies`) : à l'ombre on ne prend rien du rayon, dans l'axe on descend à 4 sans mourir, le coffre donne un seul bâton. Défauts corrigés : la porte de la tour était tournée du mauvais côté, le rayon tuait au troisième coup. Reste : au loin, les trois silhouettes sont petites sans la longue-vue.

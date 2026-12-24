@@ -106,15 +106,15 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 
 **Ce qu'elle apprend.** À Haute-Sève, on ne coupait pas un arbre : on lui demandait de pousser autrement, et on attendait. Depuis la collision, plus personne n'attend.
 
-**Qui la donne.** Garance Mille-Nœuds, herboriste. Elle parle bas et finit rarement ses phrases, parce que l'arbre pourrait écouter.
+**Qui la donne.** Perrine Mille-Nœuds, herboriste. Elle parle bas et finit rarement ses phrases, parce que l'arbre pourrait écouter.
 
 | Étape | Où | Ce qui la valide |
 | --- | --- | --- |
-| Parler à Garance | cour de Haute-Sève, sous un arbre qui ne pousse plus | lui parler |
+| Parler à Perrine | cour de Haute-Sève, sous un arbre qui ne pousse plus | lui parler |
 | Trouver une Sève-pierre | sous les grandes forêts | en avoir une |
 | Demander à l'arbre | la cour | poser la pierre au pied de l'arbre, puis rester immobile là où l'on veut une branche |
 | Trouver le puits des Puisatiers | la ruine, hors de la ville | arriver à la racine qui tient la tour |
-| Raconter la graine | Garance | lui parler |
+| Raconter la graine | Perrine | lui parler |
 
 **Le jeu.** Une branche pousse vers le joueur tant qu'il ne bouge pas, bloc après bloc. S'il court ou lance un sort, elle recule. En trois endroits, elle finit par relier deux maisons.
 
@@ -165,3 +165,45 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 **Récompense** : trois Larmes de veille et la recette de la bibliothèque enchantée de Blancveille.
 
 **Le moment marquant.** « Maintenant, tu peux te retourner. » Ils sont là tous les six, assis devant leurs portes, en silhouettes. Puis ils s'en vont l'un après l'autre, et il reste deux mots : « À demain. »
+
+## La quête d'Ondelune : « La mer a du retard » [Proposé, dans le jeu]
+
+![La cour pleine, et la barque au balcon](../images/histoire/maree-pleine.jpg)
+
+**Ce qu'elle apprend.** À Ondelune, personne ne courait devant la mer : elle montait, et elle portait les gens et leurs affaires jusqu'à l'étage. Il suffisait de les poser dans la barque.
+
+**Qui la donne.** Firmin Deux-Étages, déménageur de marée. Il attend ce soir, comme tous les soirs.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Firmin | au bord de la cour creusée, rue d'Ondelune | lui parler |
+| Trouver une Perle de marée | dans la pierre, sous l'eau | en avoir une |
+| Rappeler la mer | la cour | poser la perle dans la coquille, puis sauver les six meubles |
+| Trouver le port des Éclusiers | la ruine, hors de la ville | arriver sous la cloche |
+| Raconter la table | Firmin | lui parler |
+
+**Le jeu.** Après la perle, l'eau met huit secondes à venir et vingt-six à atteindre les meubles. On n'en porte qu'un à la fois, et l'escalier est trop long pour les six. La barque, elle, les prend tous et monte avec l'eau. S'il en manque un, Firmin rend la perle et l'on recommence.
+
+**Récompense** : trois Perles de marée et la recette de la bibliothèque enchantée d'Ondelune.
+
+**Le moment marquant.** La mer arrive juste sous le balcon. Firmin joue cinq notes. De l'autre côté de la ville, un clocher les lui rend
+
+## La quête de Midi : « Le point à l'horizon » [Proposé, dans le jeu]
+
+**Qui la donne.** Isarde Long-Regard, guetteuse. Elle t'annonce depuis trois jours.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Isarde | en haut de la porte du Guet, rue de Midi | lui parler |
+| Trouver un Verre de Midi | déserts et terres rouges | l'avoir sur soi |
+| Tenir le guet | la longue-vue de la porte | attendre les trois visiteurs |
+| Monter à la tour des Vigies | la ruine, au bout de la rue | arriver au sommet |
+| Raconter la charrette | Isarde | lui parler |
+
+**Le jeu.** Trois silhouettes viennent du bout de la rue, l'une après l'autre, vingt secondes chacune. De loin : une bête à quatre cornes, un géant aux bras immenses, un cerf dressé. La cloche d'alarme est à portée de main, et Isarde s'inquiète de plus en plus. Qui sonne les fait fuir, et ils reviennent. Qui attend voit une chaise, une échelle, un fagot : ce sont des voisins des autres quartiers. La longue-vue montre de plus près.
+
+**Ce que Midi savait.** On voit venir un ami bien avant de le reconnaître. Il faut lui laisser le temps d'arriver.
+
+**Le moment marquant.** Ils sont tous à la table. Isarde dit : « Je vous attendais. » Pour une fois, c'est le bon jour.
+
+**Récompense** : trois Verres de Midi et la recette de la bibliothèque enchantée de Midi..

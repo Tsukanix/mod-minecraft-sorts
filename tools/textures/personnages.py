@@ -381,5 +381,68 @@ def veille():                                                   # ceux de la rue
         s.a[..., 3] = np.where(s.a[..., 3] > 0, 205, 0)
         s.save(f'veille_{i}')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille):
+def firmin():                                                   # déménageur de marée : barbe blanche, ciré bleu nuit, bretelles de corde, pantalon mouillé jusqu'aux genoux
+    s = Skin(False)
+    s.look(0xC98F6B, 0x3E8C97, 0xE9E4D6, 0x9A5B48)
+    s.fill('head', 0xE9E4D6, 6, 99, ('right', 'front', 'left'), 7)  # la barbe
+    s.dot('head', 'front', 3, 6, 0x9A5B48, 2)
+    s.fill('head2', 0xEDE8DB, 6, 99, ('front',), 7)
+    s.clear('head2', 'front', 3, 6, 2)
+    s.fill('head2', 0x24505C, 0, 2, ('right', 'front', 'left', 'back'), 5)  # bonnet de laine, un pompon de corail
+    s.fill('head2', 0x24505C, 0, 99, ('top',), 5)
+    s.fill('head2', 0x9FD6CF, 2, 3, ('right', 'front', 'left', 'back'), 4)
+    s.dot('head2', 'top', 3, 3, 0xE58A6B, 2, 2)
+    s.fill('body', 0xE4DCC6, fold=.05)
+    for y in range(1, 12, 3):                                    # marinière
+        for side in ('front', 'back'):
+            s.dot('body', side, 0, y, 0x3A7F8C, 8)
+    for x in (1, 6):
+        for y in range(12):
+            for side in ('front', 'back'):
+                s.dot('body2', side, x, y, 0xA9864F if y % 2 else 0x8A6A3B)
+    s.fill('body2', 0x8A6A3B, 9, 10, ('right', 'front', 'left', 'back'), 6)
+    s.dot('body2', 'front', 3, 9, 0xBFF2EA, 2)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0xE4DCC6, 0, 6, noise=4)
+        s.fill(p, 0xC98F6B, 6, 99, noise=4)
+        for side in ('right', 'front', 'left', 'back'):
+            for y in (1, 4):
+                s.dot(p, side, 0, y, 0x3A7F8C, 4)
+        s.fill(p + '2', 0x7A5A34, 9, 11, ('right', 'front', 'left', 'back'), 6)  # gants de corde
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x35506A, 0, 6, noise=5, fold=.06)
+        s.fill(p, 0x213646, 6, 9, ('right', 'front', 'left', 'back'), 4)  # la ligne de l'eau
+        s.fill(p, 0x2A2A28, 9, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+        s.fill(p + '2', 0x2F3B3A, 8, 12, ('right', 'front', 'left', 'back'), 4)
+    s.save('firmin')
+
+def isarde():                                                   # guetteuse de Midi : peau brune, cheveux blancs tressés, voile ocre, lunettes d'or relevées sur le front
+    s = Skin(True)
+    s.look(0x8A5638, 0xE0A83A, 0xE8E0CE, 0x6E3B2A)
+    s.hair(0xE8E0CE, 1, 5, 8)
+    s.fill('head2', 0xC9772F, 0, 2, ('right', 'left', 'back'), 5)
+    s.fill('head2', 0xC9772F, 0, 99, ('top',), 5)
+    s.fill('head2', 0xB5652A, 2, 99, ('back',), 6)
+    s.dot('head2', 'front', 0, 1, 0x8A5A1E, 8)                   # la monture, puis les deux verres
+    for x in (1, 5):
+        s.dot('head2', 'front', x, 0, 0xD9A441, 2, 3)
+        s.dot('head2', 'front', x, 1, 0xFFF0B0, 2)
+    s.fill('body', 0xE4CFA0, fold=.06)
+    s.fill('body2', 0xC9772F, 0, 4, ('right', 'front', 'left', 'back'), 6)
+    s.dot('body2', 'front', 3, 1, 0xD9A441, 2, 2)
+    s.fill('body', 0x28527A, 8, 10, ('right', 'front', 'left', 'back'), 5)
+    s.dot('body', 'front', 3, 8, 0xD9A441, 2, 2)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0xE4CFA0, 0, 8, noise=4)
+        s.fill(p, 0x8A5638, 8, 99, noise=4)
+        for side in ('right', 'front', 'left', 'back'):
+            s.dot(p, side, 0, 7, 0xC9772F, 3)
+            s.dot(p, side, 0, 9, 0xD9A441, 3)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0xD6BE8C, 0, 9, noise=5, fold=.08)
+        s.fill(p, 0x6B4526, 9, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+        s.fill(p + '2', 0xE4CFA0, 0, 6, ('right', 'front', 'left', 'back'), 5)
+    s.save('isarde')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille, firmin, isarde):
     f()

@@ -120,6 +120,15 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 - **Dort-sous-neige** (26 points de vie). Une bosse de neige avec un coin de pierre tombale. Elle glisse sous sa proie, tremble, puis se dresse : 6 points, et on s'envole. Enfoui, il ne prend que 25 % des dégâts ; debout, tout porte pendant 5 secondes. Oath Bell le tire du lit et le sonne.
 - **La Veuve de glace** (250 points de vie). Loin de toute lumière, elle s'efface dans le blizzard et ne prend que 15 % des dégâts. Elle plante trois cierges, qu'on allume en les touchant. Un cierge à 9 blocs, une torche ou un sort de feu la montre. Les trois allumés ensemble : elle s'arrête et pleure 7 secondes, à 150 % des dégâts, puis les souffle d'un sanglot (16). Souffle : 14 ; chaises de glace : 20 ; étreinte : 18.
 
+### Dans le jeu : Midi
+
+![Le Scarabée-miroir, l'Œil errant et le Sphinx aveugle](../images/histoire/monstres-midi.jpg)
+
+- **Où.** Les déserts et les terres rouges, en surface.
+- **Scarabée-miroir** (22 points de vie). Il pousse un disque d'or. Ce qui le touche de face ne fait que 10 % des dégâts, et un éclat repart vers le lanceur : 4 points, sur un cercle annoncé. Il tourne lentement : on passe derrière. Après sa charge (5 points), son disque reste planté un peu plus de 2 secondes.
+- **Œil errant** (20 points de vie). Il fixe 2 secondes, puis brûle l'endroit où sa proie se trouvait un instant plus tôt : 5 points et 3 secondes de feu. Caché derrière un mur pendant qu'il fixe, on le perd : il tombe, sonné 3 secondes.
+- **Le Sphinx aveugle** (250 points de vie). Il bondit sur le dernier bruit : un pas normal, un saut, ou l'endroit où un sort est tombé. 20 points dans un cercle de 4 blocs. Accroupi, on ne fait pas de bruit. S'il bondit là où il n'y a personne, ses pattes s'enfoncent 6,5 secondes et il prend trois fois plus qu'avant. Un sort qui le touche lui dit d'où il vient. Sans un bruit pendant 5 secondes, il balaie à tâtons autour de lui : 14.
+
 ### Les petits boss [Proposé]
 
 | Monde | Petit boss | Ce qu'il fait | Comment le battre |

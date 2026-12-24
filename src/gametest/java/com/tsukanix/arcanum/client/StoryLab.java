@@ -32,6 +32,7 @@ import com.tsukanix.arcanum.progress.Progress;
 import com.tsukanix.arcanum.progress.Tomes;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.ore.WorldOre;
+import com.tsukanix.arcanum.quest.HighTide;
 import com.tsukanix.arcanum.quest.ColdHearth;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
@@ -470,11 +471,18 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 12 || from == 15 ? 22 : from == 18 ? 30 : 10 : from == 15 ? 14 : from == 18 ? 9 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 18 ? 30 : from >= 12 ? 22 : 10 : from == 15 ? 14 : from == 18 ? 9 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
 						shown[1].snapTo(shown[0].position().add(5, 0, 1));
+						return null;
+					});
+				}
+				if (from == 21 && which == 2 && k >= 10) { // le Sphinx : un sort tombe loin de tout le monde
+					server(s -> {
+						((com.tsukanix.arcanum.creature.WorldCreature) shown[0]).setTarget(shown[1]);
+						com.tsukanix.arcanum.creature.CreatureLab.noise(shown[0], new net.minecraft.world.phys.Vec3(4, floor, 6));
 						return null;
 					});
 				}
@@ -1583,5 +1591,314 @@ final class StoryLab {
 		Thread.sleep(800);
 		shot("veillee_9_apres");
 		Arcanum.LOGGER.info("[labo] silhouettes {} (attendu 0)", (Object) server(s -> LastVigil.shown()));
+	}
+
+	/** Le guet d'Isarde : ses vues, une fausse alerte, puis les trois visiteurs jusqu'à la table. */
+	static void watch() throws Exception {
+		BlockPos w = server(s -> Hautaccord.spot("lunette"));
+		BlockPos i = server(s -> Hautaccord.spot("isarde"));
+		BlockPos far = server(s -> Hautaccord.spot("horizon"));
+		BlockPos step = server(s -> Hautaccord.spot("pas"));
+		BlockPos door = server(s -> Hautaccord.spot("seuil_guet"));
+		double n = Math.hypot(far.getX() - step.getX(), far.getZ() - step.getZ());
+		double c = (far.getX() - step.getX()) / n;
+		double d = (far.getZ() - step.getZ()) / n;
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		double x0 = step.getX() - c * 8 + 0.5;
+		double z0 = step.getZ() - d * 8 + 0.5;
+		int y0 = door.getY();
+		List<View> views = List.of(new View("guet_1_rue", x0 + c * 34, z0 + d * 34, y0 + 4, x0, z0, y0 + 13), new View("guet_2_dedans", x0 - c * 30 - d * 6, z0 - d * 30 + c * 6, y0 + 5, x0, z0, y0 + 11),
+			new View("guet_3_chambre", x0 - c * 3.5 + d * 5, z0 - d * 3.5 - c * 5, y0 + 10, x0 + c * 5, z0 + d * 5, y0 + 9.6), new View("guet_4_porte", x0 - c * 5, z0 - d * 5, y0 + 1, x0 + d * 6 + c, z0 - c * 6 + d, y0 + 1),
+			new View("guet_5_lit", x0 - c * 3 + d * 5, z0 - d * 3 - c * 5, y0 + 10, x0 - d * 12, z0 + c * 12, y0 + 10), new View("guet_5_eau", x0 + c * 2 + d * 3, z0 + d * 2 - c * 3, y0 + 1, x0 - d * 9, z0 + c * 9, y0 + 1), new View("guet_5_tour", x0 + c * 3, z0 + d * 3, y0 + 10, x0 - c * 50, z0 - d * 50, y0 + 22));
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), v.y(), v.tx(), v.tz(), v.ty());
+			BlastLab.settle();
+			Thread.sleep(1500);
+			shot(v.name());
+		}
+		BlastLab.look(x0 + c * 3.6 + d * 0.5, z0 + d * 3.6 - c * 0.5, y0 + 9.4, x0 + c * 24, z0 + d * 24, y0 + 1);
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			p.getInventory().clearContent();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.NOON_GLASS.gem()));
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.ISARDE);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {} (attendu HORIZON)", Quests.current(p, QuestStep.Line.MIDI));
+			press(p, Hautaccord.spot("lunette"));
+			return null;
+		});
+		boolean rung = false;
+		int last = -1;
+		for (int k = 0; k < 70; k++) {
+			Thread.sleep(1500);
+			int[] st = server(s -> com.tsukanix.arcanum.quest.Horizon.state());
+			if (!rung && k == 6) {
+				rung = true;
+				server(s -> {
+					press(player(s), Hautaccord.spot("gong"));
+					return null;
+				});
+				Thread.sleep(700);
+				shot("guet_5_fuite");
+				server(s -> {
+					Arcanum.LOGGER.info("[labo] après la cloche : " + com.tsukanix.arcanum.quest.Horizon.state()[1] + " (attendu 2)");
+					return null;
+				});
+			}
+			net.minecraft.world.phys.Vec3 at = server(s -> com.tsukanix.arcanum.quest.Horizon.walker());
+			if (rung && at != null && st[1] == 1 && k % 6 == 0) {
+				server(s -> {
+					press(player(s), Hautaccord.spot("lunette"));
+					return null;
+				});
+				Thread.sleep(500);
+				shot("guet_8_lunette_" + st[0] + "_" + k);
+			}
+			if (rung && at != null && st[1] == 1) {
+				double left = Math.hypot(at.x - step.getX(), at.z - step.getZ());
+				if (left > 12 && left < 34 && k % 3 == 0) {
+					shot("guet_6_" + st[0] + "_" + (int) left);
+				}
+			}
+			if (st[0] != last) {
+				last = st[0];
+			}
+			if (st[1] == 3) {
+				break;
+			}
+		}
+		BlastLab.look(x0 + c * 3 + d * 5, z0 + d * 3 - c * 5, y0 + 10, x0 - c * 3 - d * 2, z0 - d * 3 + c * 2, y0 + 9.6);
+		Thread.sleep(1500);
+		shot("guet_7_table");
+		server(s -> {
+			Arcanum.LOGGER.info("[labo] fin : état " + com.tsukanix.arcanum.quest.Horizon.state()[1] + " (attendu 3), étape " + Quests.current(player(s), QuestStep.Line.MIDI));
+			return null;
+		});
+	}
+
+	/** La cour de Firmin : un essai par l'escalier, qui échoue, puis un essai par la barque. */
+	static void tide() throws Exception {
+		BlockPos f = server(s -> Hautaccord.spot("firmin"));
+		BlockPos b = server(s -> Hautaccord.spot("barque"));
+		BlockPos up = server(s -> Hautaccord.spot("balcon"));
+		double dx = Integer.signum(Integer.compare(up.getX(), b.getX())) * (Math.abs(up.getX() - b.getX()) > 1 ? 1 : 0);
+		double dz = Integer.signum(Integer.compare(up.getZ(), b.getZ())) * (Math.abs(up.getZ() - b.getZ()) > 1 ? 1 : 0);
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		List<View> views = List.of(new View("maree_1_firmin", f.getX() + 0.5 - dx * 3, f.getZ() + 0.5 - dz * 3, f.getY() + 0.4, f.getX() + 0.5, f.getZ() + 0.5, f.getY() + 1),
+			new View("maree_2_rue", b.getX() + 0.5 - dx * 20 + dz * 6, b.getZ() + 0.5 - dz * 20 + dx * 6, up.getY() + 6, up.getX(), up.getZ(), up.getY() + 1),
+			new View("maree_3_fond", b.getX() + 0.5 - dx * 5 + dz * 5, b.getZ() + 0.5 - dz * 5 + dx * 5, b.getY() + 1, up.getX() + dx * 4, up.getZ() + dz * 4, b.getY() + 2),
+			new View("maree_4_dessus", b.getX() + 0.5 - dx * 7, b.getZ() + 0.5 - dz * 7, up.getY() + 9, b.getX() + dx * 3, b.getZ() + dz * 3, b.getY() + 2));
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), v.y(), v.tx(), v.tz(), v.ty());
+			BlastLab.settle();
+			Thread.sleep(1500);
+			shot(v.name());
+		}
+		for (int round = 0; round < 2; round++) {
+			int kept = round == 0 ? 2 : HighTide.GOODS;
+			BlastLab.look(b.getX() + 0.5 - dx * 3, b.getZ() + 0.5 - dz * 3, b.getY(), b.getX() + dx * 5, b.getZ() + dz * 5, b.getY() + 1);
+			server(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.CREATIVE);
+				p.getInventory().clearContent();
+				p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.TIDE_PEARL.gem()));
+				Quests.check(p);
+				Quests.talked(p, Townsfolk.Who.FIRMIN);
+				Quests.check(p);
+				Arcanum.LOGGER.info("[labo] quête : {} (attendu HIGH_TIDE)", Quests.current(p, QuestStep.Line.ONDELUNE));
+				press(p, Hautaccord.spot("perle"));
+				return null;
+			});
+			for (int i = 0; i < kept; i++) {
+				int good = i;
+				server(s -> {
+					press(player(s), Hautaccord.spot("meuble_" + good));
+					return null;
+				});
+				Thread.sleep(400);
+				if (i == 1) {
+					shot("maree_5_porte_" + round);
+				}
+				server(s -> {
+					ServerPlayer p = player(s);
+					var boat = s.overworld().getEntities(p, p.getBoundingBox().inflate(12), e -> e instanceof net.minecraft.world.entity.vehicle.boat.Boat).getFirst();
+					net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(p, s.overworld(), net.minecraft.world.InteractionHand.MAIN_HAND, boat, null);
+					return null;
+				});
+			}
+			server(s -> {
+				player(s).setGameMode(GameType.SPECTATOR);
+				return null;
+			});
+			BlastLab.look(b.getX() + 0.5 - dx * 7 + dz * 3, b.getZ() + 0.5 - dz * 7 + dx * 3, up.getY() + 2.5, b.getX() + dx * 2, b.getZ() + dz * 2, b.getY() + 3);
+			for (int k = 0; k < 12; k++) {
+				Thread.sleep(4500);
+				int[] st = server(s -> HighTide.state());
+				if (k % 2 == 0 || st[0] == 6) {
+					shot("maree_6_" + round + "_" + (k < 10 ? "0" : "") + k);
+				}
+				if (st[1] == HighTide.GOODS || st[3] > 0 && st[0] == 0) {
+					break;
+				}
+			}
+			if (round == 0) {
+				BlastLab.look(views.get(2).x(), views.get(2).z(), views.get(2).y(), views.get(2).tx(), views.get(2).tz(), views.get(2).ty());
+				Thread.sleep(4000);
+				shot("maree_6_seche");
+			}
+			int[] st = server(s -> HighTide.state());
+			Arcanum.LOGGER.info("[labo] tour {} : eau {}, au balcon {}, perdus {}, étape {}", round, st[0], st[1], st[3], server(s -> String.valueOf(Quests.current(player(s), QuestStep.Line.ONDELUNE))));
+			if (round == 0) {
+				Thread.sleep(8000);
+			}
+		}
+		Thread.sleep(11000);
+		shot("maree_7_chant");
+		BlastLab.look(views.get(1).x(), views.get(1).z(), views.get(1).y(), views.get(1).tx(), views.get(1).tz(), views.get(1).ty());
+		Thread.sleep(600);
+		shot("maree_8_pleine");
+	}
+
+	/** Le mur des Vigies : ses vues, un tour de rayon dans l'axe puis à l'ombre, le coffre. */
+	static void watchers() throws Exception {
+		Ruin r = Ruin.VIGIES;
+		int g = server(s -> r.spot("entree").getY() - 1);
+		double x = r.x() + 0.5;
+		double z = r.z() + 0.5;
+		double n = Math.hypot(r.x(), r.z());
+		double c = -r.x() / n;
+		double d = -r.z() / n;
+		List<View> views = new ArrayList<>(List.of(
+			new View("vigies_1_loin", x + c * 125 - d * 80, z + d * 125 + c * 80, 52, x, z, 14), new View("vigies_2_entree", x + c * 95, z + d * 95, 4, x, z, 10), new View("vigies_3_cote", x + c * 91 - d * 14, z + d * 91 + c * 14, 3, x + c * 40, z + d * 40, 10),
+			new View("vigies_4_mur", x + c * 63, z + d * 63, 2, x, z, 9), new View("vigies_5_ombre", x + c * 48 - d * 3, z + d * 48 + c * 3, 2.5, x + c * 44 - d * 12, z + d * 44 + c * 12, 2), new View("vigies_6_pied", x + c * 17 - d * 5, z + d * 17 + c * 5, 3, x, z, 14),
+			new View("vigies_7_chambre", x + c * 5, z + d * 5, 2.5, x - c * 5, z - d * 5, 5), new View("vigies_8_derriere", x - c * 95 + d * 30, z - d * 95 - c * 30, 34, x, z, 12), new View("vigies_9_sommet", x - c * 3 + d * 3, z - d * 3 - c * 3, 47, x + c * 9, z + d * 9, 46),
+			new View("vigies_a_point", x + c * 5.5, z + d * 5.5, 46.7, x + c * 78, z + d * 78, 8), new View("vigies_b_coffre", x + c * 4, z + d * 4, 47, x - c * 8, z - d * 8, 45), new View("vigies_c_escalier", x + 3, z - 2, 24, x - 4, z + 3, 20)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(500);
+			shot(v.name());
+		}
+		if (!only.isBlank() && !only.contains("epreuve")) {
+			return;
+		}
+		for (int k = 0; k < 2; k++) { // dans un trou, puis à l'ombre du mur
+			boolean lane = k == 1;
+			server(s -> {
+				ServerPlayer p = player(s);
+				p.getFoodData().setSaturation(0);
+				p.getFoodData().setFoodLevel(10);
+				p.setHealth(20);
+				p.setGameMode(GameType.SURVIVAL);
+				return null;
+			});
+			BlastLab.look(x + c * 45 - (lane ? 0 : d * 7), z + d * 45 + (lane ? 0 : c * 7), g + 1, x + c * (lane ? 0 : 60) + (lane ? 0 : d * 6), z + d * (lane ? 0 : 60) - (lane ? 0 : c * 6), g + 7);
+			server(s -> {
+				player(s).getAbilities().flying = false;
+				player(s).onUpdateAbilities();
+				return null;
+			});
+			for (int j = 0; j < 40; j++) {
+				Thread.sleep(300);
+				shot("vigies_epreuve_" + k + "_" + (j < 10 ? "0" : "") + j);
+			}
+			Arcanum.LOGGER.info("[labo] {} : vie {}", lane ? "dans l'axe (attendu 4 à 7)" : "à l'ombre (attendu 20)", server(s -> player(s).getHealth()));
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			p.getInventory().clearContent();
+			press(p, r.spot("coffre"));
+			press(p, r.spot("coffre"));
+			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} verres (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.SUNPIERCER).getItem()), p.getInventory().countItem(WorldOre.NOON_GLASS.gem()));
+			return null;
+		});
+	}
+
+	/** Le port des Éclusiers : ses vues, la vague dans la rue puis sur la galerie, le coffre et la fin de la quête. */
+	static void harbour() throws Exception {
+		Ruin r = Ruin.ECLUSIERS;
+		int g = server(s -> r.spot("entree").getY() - 1);
+		double x = r.x() + 0.5;
+		double z = r.z() + 0.5;
+		double n = Math.hypot(r.x(), r.z());
+		double c = -r.x() / n;
+		double d = -r.z() / n;
+		BlockPos table = server(s -> r.spot("perchoir"));
+		List<View> views = new ArrayList<>(List.of(
+			new View("ecluses_1_loin", x + c * 130 - d * 80, z + d * 130 + c * 80, 55, x, z, 14), new View("ecluses_2_entree", x + c * 94, z + d * 94, 3, x, z, 18),
+			new View("ecluses_3_rue", x + c * 52, z + d * 52, 8, x, z, 14), new View("ecluses_4_galerie", x + c * 82 - d * 11, z + d * 82 + c * 11, 7.4, x + c * 40 - d * 10, z + d * 40 + c * 10, 6),
+			new View("ecluses_5_table", table.getX() + 0.5 + d * -2 + c * 2, table.getZ() + 0.5 + c * 2 + d * 2, table.getY() - g + 1.2, table.getX() + 0.5, table.getZ() + 0.5, table.getY() - g + 0.5),
+			new View("ecluses_6_barque", x + c * 30 + d * 11, z + d * 30 - c * 11, 8, x, z - 6, 8), new View("ecluses_7_derriere", x - c * 95 + d * 30, z - d * 95 - c * 30, 34, x, z, 10),
+			new View("ecluses_8_canal", x - c * 84, z - d * 84, 12, x, z, 14), new View("ecluses_9_sommet", x + c * 5, z + d * 5, 41, x - c * 60, z - d * 60, 18), new View("ecluses_a_marches", x + 3, z, 20, x - 4, z + 3, 17)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(500);
+			shot(v.name());
+		}
+		if (!only.isBlank() && !only.contains("epreuve")) {
+			return;
+		}
+		for (int k = 0; k < 2; k++) { // sur la galerie, puis dans la rue
+			boolean street = k == 1;
+			server(s -> {
+				ServerPlayer p = player(s);
+				p.getFoodData().setSaturation(0);
+				p.getFoodData().setFoodLevel(10);
+				p.setHealth(20);
+				p.setGameMode(GameType.SURVIVAL);
+				return null;
+			});
+			double side = street ? 0 : 11;
+			BlastLab.look(x + c * 45 + d * side, z + d * 45 - c * side, g + (street ? 1 : 6), x, z, g + 8);
+			server(s -> {
+				player(s).getAbilities().flying = false;
+				player(s).onUpdateAbilities();
+				return null;
+			});
+			for (int j = 0; j < 22; j++) {
+				Thread.sleep(700);
+				shot("ecluses_epreuve_" + k + "_" + (j < 10 ? "0" : "") + j);
+			}
+			Arcanum.LOGGER.info("[labo] {} : vie {}, à {} blocs du centre", street ? "dans la rue (attendu 14)" : "sur la galerie (attendu 20)", server(s -> player(s).getHealth()), (Object) server(s -> Math.hypot(player(s).getX() - x, player(s).getZ() - z)));
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			p.getInventory().clearContent();
+			press(p, r.spot("coffre"));
+			press(p, r.spot("coffre"));
+			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} perles (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.TIDAL_BORE).getItem()), p.getInventory().countItem(WorldOre.TIDE_PEARL.gem()));
+			return null;
+		});
 	}
 }

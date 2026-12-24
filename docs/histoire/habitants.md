@@ -51,9 +51,11 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Donne. C'est un sifflet de guetteur, ça ne porte pas à cent pas. »
 - *À la fin* : « Le soir, je les allume toutes. Personne ne rentre. Je les allume quand même. »
 
-![Garance dans sa cour](../images/histoire/garance.jpg)
+## Haute-Sève
 
-**Garance Mille-Nœuds**, herboriste de Haute-Sève. Elle parle bas et finit rarement ses phrases, parce que l'arbre pourrait écouter.
+![Perrine dans sa cour](../images/histoire/garance.jpg)
+
+**Perrine Mille-Nœuds**, herboriste de Haute-Sève. Elle parle bas et finit rarement ses phrases, parce que l'arbre pourrait écouter.
 
 - *Première rencontre* : « Moins fort. Il écoute, et il se vexe pour… »
 - *Son monde* : « On ne coupait rien. On disait à l'arbre où l'on aurait besoin d'une marche, et le petit-fils montait dessus. »
@@ -61,6 +63,8 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après les branches* : « Il a fleuri. Tu n'as rien fait, et il a fleuri. Personne ne va me… »
 - *Après la ruine* : « Il respire encore ? Alors il a encore soif. Pauvre petit. »
 - *À la fin* : « J'ai planté la tienne ici. Je ne la regarde pas trop. Ça les… »
+
+## Hautes-Brises
 
 ![Isaut sur son perchoir](../images/histoire/isaut.jpg)
 
@@ -73,6 +77,8 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « C'est toi qui sens le verre chaud ? Alors tu les as trouvés. Il restait du courrier ? »
 - *À la fin* : « J'ai posé un pied par terre, hier. Un seul. C'est dur. C'est drôlement dur. J'y retourne demain. »
 
+## Blancveille
+
 ![Ambroise à l'entrée de sa ruelle](../images/histoire/ambroise.jpg)
 
 **Ambroise Demi-Paupière**, veilleur de Blancveille. Il s'endort à chaque veillée et jure que non. Il parle comme quelqu'un qu'on vient de réveiller.
@@ -83,6 +89,33 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la veillée* : « Ils sont venus ? Tous ? Et moi qui… Elle avait son châle ? »
 - *Après la ruine* : « Encore pliée, la couverture ? Alors elle n'a pas eu froid. »
 - *À la fin* : « Cette nuit, bon, j'ai dormi. Et ce matin j'avais ma couverture jusqu'au menton. Non. Ne m'explique pas. »
+
+## Ondelune
+
+![Firmin au bord de sa cour](../images/histoire/firmin.jpg)
+
+**Firmin Deux-Étages**, déménageur de marée d'Ondelune. Chaque soir il monte ses six meubles, chaque matin il les redescend. La mer ne vient plus depuis longtemps.
+
+- *Première rencontre* : « Ne reste pas en bas ! Enfin… si, reste. Elle a encore du retard. »
+- *Ses meubles* : « Six meubles, douze voyages. Je refuse qu'on dise que c'est inutile. »
+- *Son monde* : « D'un clocher à l'autre, on se chantait ce qu'on avait mangé. »
+- *Après la marée* : « Quelqu'un a répondu. De l'autre côté, quelqu'un a répondu. »
+- *Après la ruine* : « Deux assiettes, tu dis ? Alors ils l'attendaient pour dîner. »
+- *À la fin* : « J'ai laissé une chaise en bas, ce soir. Au cas où elle voudrait s'asseoir. »
+
+## Midi
+
+![Isarde dans la porte du Guet](../images/histoire/guet.jpg)
+
+**Isarde Long-Regard**, guetteuse de Midi. Elle voit à trois jours de marche, et rien à moins d'un pas.
+
+- *Première rencontre* : « Tu arrives après-demain. Non. Tu es là. J'ai horreur de ça. »
+- *Comment elle t'a vu* : « Tu boitais, puis tu as retiré un caillou de ta chaussure. Tu avais l'air gentil. De près, je ne peux rien dire. »
+- *Son monde* : « Quand un ami partait de chez lui, on mettait l'eau à chauffer. On avait trois jours pour être contents. »
+- *La première nuit* : « J'ai sonné l'alarme jusqu'au matin. C'était la nuit que je signalais. »
+- *Après le guet* : « J'ai posé un coussin sur la cloche. »
+- *Après la ruine* : « Un drapeau blanc. … Même moi, je l'aurais lu, au deuxième jour. »
+- *À la fin* : « J'ai mis de l'eau à chauffer il y a trois jours. Elle est prête. »
 
 ## Les autres quartiers
 

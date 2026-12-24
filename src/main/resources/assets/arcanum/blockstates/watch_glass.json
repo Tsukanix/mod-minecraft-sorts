@@ -1,0 +1,8 @@
+{
+ "variants": {
+  "": {
+   "model": "arcanum:block/watch_glass",
+   "y": 90
+  }
+ }
+}

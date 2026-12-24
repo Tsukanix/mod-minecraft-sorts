@@ -22,7 +22,11 @@ public enum Ruin {
 	/** Le relais des Cavaliers d’orage, au bout de la rue des Hautes-Brises. */
 	CAVALIERS(-352, -544, 92, 40),
 	/** Le bourg des Horlogers, au bout de la rue de Blancveille. */
-	HORLOGERS(0, -656, 92, 40);
+	HORLOGERS(0, -656, 92, 40),
+	/** Le port des Éclusiers, au bout de la rue d'Ondelune, très loin de la mer. */
+	ECLUSIERS(-192, 656, 96, 40),
+	/** Le mur des Vigies, au bout de la rue de Midi : quatre murs percés du même trou. */
+	VIGIES(640, 96, 96, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 
