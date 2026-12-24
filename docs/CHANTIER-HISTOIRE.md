@@ -5,7 +5,7 @@
 
 ## Point de reprise
 
-Étape 0 en cours : premier lancement du laboratoire, puis suite complète de tests sur l'état de départ. Ensuite : étape 1, la bible, en commençant par ce que demande Braséane.
+Étape 0 : la suite complète de tests tourne sur l'état de départ (`tests-depart.log`). Étape 1 commencée : brouillons de `quetes.md`, `ruines.md` (Fauconniers) et `habitants.md` à relire. Ensuite, étape 2.
 
 ## Plan
 
@@ -14,7 +14,7 @@
 - [x] Dépôt copié, étiquette et branche locales créées
 - [x] Demandes 78 et 79 fusionnées en local (les deux lignes de `COORDINATION.md` gardées)
 - [x] Python, Java et Gradle prêts
-- [ ] Le jeu de développement s'ouvre et prend ses captures
+- [x] Le jeu de développement s'ouvre et prend ses captures
 - [ ] Suite de tests verte avant tout changement
 
 ### 1. La bible (textes, dans `docs/histoire/`)
@@ -55,6 +55,7 @@
 
 | Décision | Pourquoi |
 | --- | --- |
+| Plugin « minecraft-modding » chargé et utilisé | Il s'arrête à la 26.3 : en cas de désaccord, le code du dépôt (26.4.1) gagne |
 | Aucun push ni message sur l'issue 51 | Tsukanix veut tout en local ; cela passe avant le master prompt |
 
 ## À trancher par Tsukanix
@@ -81,3 +82,4 @@ Rien pour l'instant.
 ## Journal
 
 - 24 décembre, 09:25 : préparation, fusion locale des demandes 78 et 79.
+- 24 décembre, 09:30 : session reprise à neuf, plugin chargé, autorisations revérifiées, premiers brouillons de la bible enregistrés.

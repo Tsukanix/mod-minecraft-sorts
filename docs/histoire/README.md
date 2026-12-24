@@ -10,6 +10,9 @@ Cette version est la **référence** depuis le 24 décembre 2026. Toute nouvelle
 | [`recit.md`](recit.md) | l'histoire complète, racontée |
 | [`mondes.md`](mondes.md) | les douze mondes, leur architecture, le plan et les quartiers de Hautaccord |
 | [`monde-actuel.md`](monde-actuel.md) | les factions effondrées et leurs ruines, la secte, la tour de départ, les récompenses de raid |
+| [`quetes.md`](quetes.md) | les sept chapitres, la quête de chaque quartier |
+| [`ruines.md`](ruines.md) | une fiche par ruine : la faction, l'épreuve, le moment marquant |
+| [`habitants.md`](habitants.md) | les gens de Hautaccord et leurs répliques |
 | [`minerais.md`](minerais.md) | un minerai par monde, la table d'infusion, les bibliothèques enchantées, le Bassin des souvenirs |
 | [`monstres.md`](monstres.md) | les monstres touchés par la crue, trois monstres par monde, les petits boss |
 | [`regles.md`](regles.md) | ce qui ne change jamais, comment ajouter un sort, l'histoire selon les modes |

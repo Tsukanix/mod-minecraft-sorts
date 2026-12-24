@@ -1,0 +1,63 @@
+# Les quêtes
+
+[← L'histoire d'Arcanum](README.md)
+
+Tout ce fichier est **[Proposé]**. Il suit [`recit.md`](recit.md), [`mondes.md`](mondes.md) et [`monde-actuel.md`](monde-actuel.md), qui gagnent en cas de désaccord.
+
+## Les règles
+
+- Le journal montre **une seule quête principale** à la fois, et une quête par quartier au plus.
+- Chaque étape dit **où aller** et **quoi faire**, en une phrase.
+- Une étape se valide en faisant la chose, jamais en cliquant « terminé ».
+- Une quête n'apparaît que si son lieu existe dans le jeu. Tant qu'un monde n'est pas bâti, personne n'en parle comme d'un endroit à visiter.
+- À plusieurs, chacun a sa progression. Quand une étape est réussie, tous les joueurs à moins de 48 blocs qui en étaient à la même étape avancent aussi.
+- Une réplique a trois phrases au plus, un livre 60 mots au plus.
+
+## La quête principale
+
+| Chapitre | Étape | Ce qui la valide | Qui en parle |
+| --- | --- | --- | --- |
+| 1. Le bâton qui s'éveille | Parler à Maud, en bas de la tour | lui parler | elle appelle le joueur |
+|  | Fabriquer un premier bâton | avoir un bâton | Maud |
+|  | Monter voir Anselme aux archives | lui parler | Maud |
+|  | Visiter la place d'un quartier | entrer dans un quartier | Anselme |
+| 2. L'Accord | Fabriquer le Bassin des souvenirs | en poser un, ou toucher celui de la tour | Anselme |
+|  | Faire une première infusion | infuser un objet | Maud |
+|  | Trouver le livre « L'Accord » | le lire | Anselme |
+| 3. Les premiers gardiens | Écouter la cloche de Tibalt | lui parler | Anselme |
+|  | Apaiser un premier gardien, puis trois autres | gagner ces raids | Tibalt |
+| 4. Les tours mortes | Entrer dans une ruine et atteindre sa tour | ouvrir le coffre de la tour | Anselme |
+| 5. La voix | Apaiser trois autres gardiens | gagner ces raids | Tibalt |
+|  | Fouiller un quartier général | battre son chef | Anselme |
+| 6. La page arrachée | Apaiser les trois derniers gardiens | gagner ces raids | Tibalt |
+|  | Lire la page d'Ephraïm | la lire | Anselme |
+| 7. Le dernier geste | Entrer dans la plaine noire | gagner le raid du Général | Tibalt |
+|  | Planter la graine | l'arbre pousse | Ysaure |
+
+Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine, tant que ces lieux ne sont pas dans le jeu.
+
+### Ce que le joueur comprend, et quand
+
+1. Un bâton garde un souvenir. *Maud : « Il ne t'obéit pas. Il te fait confiance. »*
+2. Douze étrangers ont bâti cette ville, et l'un des quartiers est resté blanc.
+3. Les gardiens ne gardent pas un trésor. Ils sont restés coincés dans leur promesse.
+4. Une ruine montre ce qui arrive quand on veut un grand rêve sans rien donner.
+5. Chaque grand rêve a la même voix derrière lui.
+6. La secte veut mettre tous les rêves dans une seule personne. Quelqu'un l'a déjà fait.
+7. Ce qui débordait n'était pas la crue. C'était l'oubli.
+
+## La quête de Braséane : « Le feu des autres »
+
+**Ce qu'elle apprend.** À Braséane, une forge éteinte était une famille morte de froid. On n'y entretenait donc pas seulement son feu, mais aussi celui du voisin.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Orsane Brisefer | la place du quartier, au pied de la grande cheminée | lui parler |
+| Trouver un Cœur de forge | en profondeur, près de la lave | en avoir un |
+| Rallumer le foyer froid | la maison vide de la rue des Rigoles | y poser le Cœur de forge |
+| Trouver le nid des Fauconniers | la ruine, hors de la ville | atteindre sa tour |
+| Raconter ce qu'on a vu | Orsane | lui parler |
+
+**Récompense** : trois Cœurs de forge et la recette de la bibliothèque enchantée de Braséane.
+
+**Le moment marquant.** Quand le foyer se rallume, les fenêtres de toute la rue s'éclairent une par une. Personne n'habite cette maison depuis longtemps : la rue garde son feu quand même.
