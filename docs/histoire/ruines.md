@@ -24,6 +24,23 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 > Jour 3 : il revient vite. Très vite.
 > Jour 4 : nous lui avons appris à rentrer à la maison. Personne ne lui a appris à se poser.
 
-## Les onze autres
+## Le cercle des Lames jurées (Blade Dome, style de Liesse)
+
+- **Qui.** Des duellistes de Liesse. Ils avaient juré de ne jamais lever une lame sur un ami.
+- **Leur rêve.** Une arène où les armes choisiraient seules leur adversaire, pour que personne n'ait plus à le faire.
+- **La chute.** Le premier soir, ils sont tous entrés dans le cercle, l'épée à la main, pour prêter serment. Les lames ont regardé qui était armé.
+- **Ce qu'on voit en arrivant.** Un cercle parfait de lames géantes plantées, penchées vers le centre. Dehors, le bourg est debout, coupé net sur la ligne. Dedans, plus rien ne dépasse le genou, sauf la tour.
+- **Le chemin.** Une rue de sable passe entre deux lames. Juste avant, un long râtelier : toutes les armes de ceux qui ont compris y sont encore.
+- **L'épreuve.** Dans le cercle, une lame part vers quiconque tient quelque chose dans la main. Les mains vides, on traverse sans que rien ne bouge.
+- **L'objet de mémoire.** Une petite épée d'enfant, en bois, plantée en haut de la tour, un ruban rouge au manche.
+- **Le moment marquant.** On avance les mains vides au milieu des lames, et elles se tournent sur notre passage sans partir.
+- **Au sommet.** Le coffre de la tour garde la rune de Blade Dome.
+- **Le livre, « Le serment »** (moins de 60 mots) :
+
+> Je jure de ne jamais lever ma lame sur un ami.
+> Je jure de la garder toujours à la main, pour lui.
+> Nous avons lu ces deux lignes cent fois. Personne n'a vu qu'elles ne tenaient pas ensemble.
+
+## Les dix autres
 
 À écrire avec leur monde, dans l'ordre du chantier. Aucune n'est dans le jeu avant sa fiche.

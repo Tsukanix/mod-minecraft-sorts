@@ -28,6 +28,16 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Son monde* : « Grand-mère dit que la première fois qu'ils ont vu le jour, ils ont cru que le ciel brûlait. Ils ont applaudi. »
 - *Ses faucons* : « Il ne vole pas. C'est fait exprès. »
 
+## Liesse
+
+**Basile Quatre-Cloches**, arbitre. Il compte les points d'une finale dont les joueurs sont morts depuis des siècles, et refuse d'écrire « match nul ».
+
+- *Son monde* : « Deux royaumes se fâchaient ? On sortait un ballon. Cent mille personnes, pas un mort. Tu connais mieux ? »
+- *Première rencontre* : « Tu arrives à égalité. Ne me demande pas de quoi, c'est tout le problème. »
+- *La dernière manche* : « Il manque un point. Un seul. Le sable est prêt, les cloches aussi, et moi je n'ai plus l'âge. »
+- *Après la manche* : « Tu les as entendus ? Moi oui. Ne me dis pas le contraire. »
+- *Après la ruine* : « Des lames qui choisissent à ta place… Un jeu sans arbitre, quoi. Voilà ce que ça donne. »
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.

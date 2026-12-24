@@ -59,7 +59,7 @@ Suite, dans l'ordre : quête, habitant et ruine de Liesse (Blade Dome, les Lames
 
 - [x] les onze minerais, leurs pays et leurs cadeaux ; les douze bibliothèques
 - [x] Liesse : Cabotin, Porte-fanfare, Taureau de la Finale
-- [ ] Liesse : quête, habitant, ruine
+- [ ] Liesse : quête, habitant, ruine. Fiches écrites (`quetes.md`, `ruines.md`, `habitants.md`). Ruine prévue en 496, 432, rayon 80, tout droit après la porte de Liesse ; étapes BASILE, AMBER, LAST_ROUND, OATH, SCORE
 - [ ] Murval, Haute-Sève, Ondelune, Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
 - [ ] la secte
 - [ ] l'histoire entière et les récompenses de raid

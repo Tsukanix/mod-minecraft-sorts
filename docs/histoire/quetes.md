@@ -61,3 +61,21 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 **Récompense** : trois Cœurs de forge et la recette de la bibliothèque enchantée de Braséane.
 
 **Le moment marquant.** Quand le foyer se rallume, les fenêtres de toute la rue s'éclairent une par une. Personne n'habite cette maison depuis longtemps : la rue garde son feu quand même.
+
+## La quête de Liesse : « La dernière manche »
+
+**Ce qu'elle apprend.** À Liesse, on réglait les disputes par un jeu. La collision est arrivée pendant la plus grande finale, à égalité. Personne n'a jamais joué le dernier point.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Basile Quatre-Cloches | devant l'arène du quartier | lui parler |
+| Trouver un Ambre de fête | sous les plaines et les savanes | en avoir un |
+| Jouer la dernière manche | le sable de l'arène | poser l'ambre au centre, puis répéter l'air des quatre cloches |
+| Trouver le cercle des Lames jurées | la ruine, hors de la ville | atteindre le haut de sa tour |
+| Raconter ce qu'on a vu | Basile | lui parler |
+
+**Le jeu.** Quatre cloches, quatre couleurs. L'arène joue un air de trois notes, puis quatre, puis cinq. On le répète en touchant les cloches. Une erreur : l'air recommence, sans rien perdre.
+
+**Récompense** : trois Ambres de fête et la recette de la bibliothèque enchantée de Liesse.
+
+**Le moment marquant.** Au dernier coup de cloche, les gradins vides s'éclairent rang par rang, et une foule qui n'est plus là se met à applaudir.
