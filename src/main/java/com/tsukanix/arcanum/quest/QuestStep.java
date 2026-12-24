@@ -69,11 +69,17 @@ public enum QuestStep {
 	VIGIL_TEAR(Line.BLANCVEILLE, p -> p.getInventory().contains(s -> s.is(WorldOre.VIGIL_TEAR.gem()))),
 	VIGIL(Line.BLANCVEILLE),
 	SLOW_TOWN(Line.BLANCVEILLE, p -> false, Ruin.HORLOGERS::exists),
-	TOMORROW(Line.BLANCVEILLE, p -> false, Ruin.HORLOGERS::exists);
+	TOMORROW(Line.BLANCVEILLE, p -> false, Ruin.HORLOGERS::exists),
+
+	FIRMIN(Line.COLOSSIE),
+	GIANT_BONE(Line.COLOSSIE, p -> p.getInventory().contains(s -> s.is(WorldOre.GIANT_BONE.gem()))),
+	SEESAW(Line.COLOSSIE),
+	SLICED_FORT(Line.COLOSSIE, p -> false, () -> false),
+	HALF_RULER(Line.COLOSSIE, p -> false, () -> false);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
-		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BRISES, BLANCVEILLE;
+		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BRISES, BLANCVEILLE, COLOSSIE;
 
 		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
 		public String id() {

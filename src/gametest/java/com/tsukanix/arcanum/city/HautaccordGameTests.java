@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.city;
 
+import com.tsukanix.arcanum.quest.GiantSeesaw;
 import com.tsukanix.arcanum.quest.LastVigil;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -37,7 +38,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "isaut", "ambroise", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "isaut", "ambroise", "firmin", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -82,6 +83,33 @@ public class HautaccordGameTests {
 			helper.assertTrue(Math.abs(p.getX() * 544.0 - p.getZ() * 352.0) / Math.hypot(352, 544) > 4.5, "Le refuge " + i + " est sur la ligne");
 		}
 		climb(helper, Ruin.CAVALIERS);
+	}
+
+	/** La cour de la Bascule : le plongeoir donne sur le bout de la règle, rien ne gêne la bille jusqu'à la cloche, et les lampes attendent. */
+	@GameTest
+	public void seesawIsReady(GameTestHelper helper) {
+		BlockPos pivot = CityBlocks.get().spots.get("bascule").at();
+		for (GiantSeesaw.Board b : GiantSeesaw.Board.values()) {
+			for (int u = -GiantSeesaw.HALF; u < GiantSeesaw.HALF; u++) {
+				helper.assertTrue(Math.abs(GiantSeesaw.height(b, u) - GiantSeesaw.height(b, u + 1)) <= 1, "La règle a une marche trop haute : " + b + " en " + u);
+			}
+		}
+		for (int u = -GiantSeesaw.HALF; u <= GiantSeesaw.HALF; u++) {
+			for (int v = -1; v <= 1; v++) {
+				for (int y = 0; y < 5; y++) {
+					helper.assertTrue(at(pivot.offset(u, y, v)).isAir(), "Quelque chose gêne la règle en " + u + ", " + y + ", " + v);
+				}
+				helper.assertTrue(solid(pivot.offset(u, -1, v)), "Il n'y a pas de sol sous la règle");
+			}
+		}
+		for (int y = 0; y < 18; y++) {
+			helper.assertTrue(!solid(pivot.offset(6, y, 0)) && !solid(pivot.offset(-6, y, 0)), "La bille ou le sauteur se cogne à la hauteur " + y);
+		}
+		helper.assertTrue(solid(pivot.offset(-6, 7, -2)) && !solid(pivot.offset(-6, 8, -2)), "Il manque le plongeoir");
+		for (int i = 0; i < GiantSeesaw.LEVELS; i++) {
+			helper.assertTrue(at(CityBlocks.get().spots.get("bascule_lampe_" + i).at()).getBlock() instanceof net.minecraft.world.level.block.CopperBulbBlock, "Il manque la lampe " + i);
+		}
+		helper.succeed();
 	}
 
 	/** Le Mur des petits a ses sept niches, encore bouchées. */

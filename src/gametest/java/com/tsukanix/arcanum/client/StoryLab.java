@@ -33,6 +33,7 @@ import com.tsukanix.arcanum.progress.Tomes;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.quest.ColdHearth;
+import com.tsukanix.arcanum.quest.GiantSeesaw;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.LastVigil;
@@ -1310,6 +1311,103 @@ final class StoryLab {
 			Arcanum.LOGGER.info("[labo] en haut du relais : {} (attendu LETTER) ; après Isaut : {} (attendu null), {} Pierres-plume (attendu 3)", now, Quests.current(p, QuestStep.Line.BRISES), p.getInventory().countItem(WorldOre.PLUMESTONE.gem()));
 			return null;
 		});
+	}
+
+	/** La bascule, jouée pour de vrai avec les touches : l'escalier des livres, le plongeon, un saut manqué, puis les quatre crans. */
+	static void seesaw() throws Exception {
+		BlockPos b = server(s -> Hautaccord.spot("bascule"));
+		BlockPos f = server(s -> Hautaccord.spot("firmin"));
+		int g = b.getY();
+		double x = b.getX() + 0.5;
+		double z = b.getZ() + 0.5;
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		BlastLab.look(f.getX() - 0.8, f.getZ() + 2.8, g + 0.1, f.getX() + 0.5, f.getZ() + 0.5, g + 1.2);
+		BlastLab.settle();
+		Thread.sleep(1500);
+		shot("bascule_1_firmin");
+		BlastLab.look(x + 1, z + 17, g + 1, x, z, g + 9);
+		BlastLab.settle();
+		shot("bascule_2_rue");
+		BlastLab.look(x - 16, z + 15, g + 14, x, z, g + 5);
+		BlastLab.settle();
+		shot("bascule_3_cour");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().clearContent();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.GIANT_BONE.gem(), 2));
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.FIRMIN);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {} (attendu SEESAW), règle {} (attendu FLAT)", Quests.current(p, QuestStep.Line.COLOSSIE), GiantSeesaw.board());
+			press(p, b);
+			Arcanum.LOGGER.info("[labo] règle {} (attendu READY)", GiantSeesaw.board());
+			return null;
+		});
+		BlastLab.look(x - 11, z + 5, g, x - 11, z - 4, g + 1.6); // au pied de l'escalier des livres
+		land();
+		Thread.sleep(600);
+		keys(true, true);
+		BlastLab.await(() -> server(s -> player(s).getY() > g + 7.5), 15);
+		keys(false, false);
+		Arcanum.LOGGER.info("[labo] livres : à {} (attendu 8)", (Object) server(s -> player(s).getY() - g));
+		BlastLab.look(x - 6, z - 3.5, g + 8, x - 6, z, g + 5);
+		land();
+		Thread.sleep(700);
+		shot("bascule_4_plongeoir");
+		BlastLab.look(x - 6, z - 1.6, g + 8, x - 6, z + 3, g + 9.6);
+		land();
+		keys(true, false);
+		BlastLab.await(() -> server(s -> player(s).getZ() > z - 0.9), 5);
+		keys(false, false);
+		BlastLab.await(() -> server(s -> GiantSeesaw.falling() > 0), 5);
+		Arcanum.LOGGER.info("[labo] règle {}, cran {} (attendu DOWN, 1)", server(s -> GiantSeesaw.board()), server(s -> GiantSeesaw.level()));
+		for (int k = 0; k < 6; k++) {
+			boolean jump = k != 0; // le premier renvoi est manqué exprès
+			BlastLab.await(() -> server(s -> GiantSeesaw.falling() > 0 && GiantSeesaw.falling() <= 6), 8);
+			keys(false, jump);
+			Thread.sleep(150);
+			keys(false, false);
+			BlastLab.await(() -> server(s -> GiantSeesaw.falling() < 0), 4);
+			double top = 0;
+			for (int i = 0; i < 9; i++) {
+				Thread.sleep(80);
+				top = Math.max(top, server(s -> player(s).getY() - g));
+			}
+			if (k == 4) {
+				shot("bascule_5_en_lair");
+			}
+			BlastLab.await(() -> server(s -> GiantSeesaw.falling() > 0), 5);
+			Arcanum.LOGGER.info("[labo] renvoi {} : jusqu'à {}, cran {} (attendu {}), vie {}", k, Math.round(top), server(s -> GiantSeesaw.level()), Math.min(4, k + 1), server(s -> player(s).getHealth()));
+			if (k == 3) {
+				break;
+			}
+		}
+		server(s -> {
+			player(s).setGameMode(GameType.CREATIVE); // un spectateur ne compte pas parmi ceux qui sont là
+			return null;
+		});
+		BlastLab.look(x - 5, z + 14, g + 9, x + 5, z, g + 13);
+		Thread.sleep(500);
+		shot("bascule_6_cloche");
+		Arcanum.LOGGER.info("[labo] bascule : {} ms par tick", (Object) server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0));
+		Thread.sleep(11500);
+		Arcanum.LOGGER.info("[labo] étape {} (attendu null)", (Object) server(s -> Quests.current(player(s), QuestStep.Line.COLOSSIE)));
+		// un autre essai, vu de la rue
+		BlastLab.look(x, z + 13, g + 4, x, z, g + 5);
+		server(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			return null;
+		});
+		BlastLab.look(x - 6, z, g + 7.5, x + 6, z, g + 9);
+		land();
+		Thread.sleep(1150);
+		shot("bascule_7_bille");
 	}
 
 	/** Images et ticks par seconde là où la ville pèse le plus, dix secondes à chaque endroit. */

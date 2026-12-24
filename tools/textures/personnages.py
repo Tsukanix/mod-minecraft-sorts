@@ -381,5 +381,34 @@ def veille():                                                   # ceux de la rue
         s.a[..., 3] = np.where(s.a[..., 3] > 0, 205, 0)
         s.save(f'veille_{i}')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille):
+def firmin():                                                   # charpentier : un chapeau trop haut, des favoris roux, un mètre autour du cou
+    s = Skin(False)
+    s.look(0xD9A583, 0x4B6B4A, 0xA5572B, 0x9A5A48)
+    s.hair(0xA5572B, 1, 5, 6)
+    for x in (0, 7):
+        s.dot('head', 'front', x, 4, 0xA5572B, 1, 3)
+    s.dot('head', 'front', 2, 7, 0xA5572B, 4)
+    s.fill('head2', 0x5B4630, 0, 99, ('top',), 5)                # le chapeau, avec son ruban gradué
+    s.fill('head2', 0x5B4630, 0, 1, ('right', 'front', 'left', 'back'), 5)
+    s.fill('head2', 0x8B8F92, 1, 2, ('right', 'front', 'left', 'back'), 4)
+    s.fill('head2', 0x4A3826, 2, 3, ('right', 'front', 'left', 'back'), 4)
+    s.dot('head2', 'left', 2, 0, 0xDCD7BF, 4)                    # un crayon d'os derrière l'oreille
+    s.fill('body', 0xCFC8B6, fold=.06)
+    s.fill('body2', 0x6E4E30, 4, 99, ('front',), 5, .05)         # le tablier de cuir et sa poche
+    s.dot('body2', 'front', 2, 7, 0x4A3420, 4); s.dot('body2', 'front', 3, 6, 0xDCD7BF); s.dot('body2', 'front', 5, 5, 0x8B8F92, 1, 2)
+    for x in (1, 6):                                             # le mètre, gradué
+        for y in range(0, 7):
+            s.dot('body2', 'front', x, y, 0xE8D9A0 if y % 2 else 0x3A3128)
+    s.fill('body2', 0xE8D9A0, 0, 1, ('right', 'left', 'back'), 3)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0xCFC8B6, fold=.06)
+        s.fill(p, 0xD9A583, 7, 99, ('right', 'front', 'left', 'back', 'bottom'), 3)
+        s.fill(p + '2', 0xE4DECF, 5, 7, ('right', 'front', 'left', 'back'), 4)   # les manches roulées
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x59605F, fold=.07)
+        s.fill(p, 0x3F2F20, 8, 99, ('right', 'front', 'left', 'back', 'bottom'), 5)
+        s.dot(p, 'front', 0, 11, 0x8B8F92, 4)                    # des semelles un peu épaisses
+    s.save('firmin')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille, firmin):
     f()

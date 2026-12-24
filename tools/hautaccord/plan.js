@@ -16,7 +16,7 @@ function hautaccord() {
 	RING.forEach((k, i) => { const a = -TAU / 4 + i / 11 * TAU, r = 176, x = Math.round(c + Math.cos(a) * r), z = Math.round(c + Math.sin(a) * r), C = Math.cos(a), S = Math.sin(a), rot = Math.abs(C) > Math.abs(S) ? (C > 0 ? 3 : 1) : (S > 0 ? 0 : 2); MONUMENT[k](p.at(x, G, z, rot).at(0, 0, k === 'ondelune' ? -20 : 0)); mark(x, z, k === 'braseane' ? 36 : k === 'cendreval' ? 32 : k === 'ondelune' ? 27 : 25); place('quartier_' + k, p, c + Math.cos(a) * 145, G + 1, c + Math.sin(a) * 145); });
 	// la maison au foyer froid, rue des Rigoles
 	{ const a = angle('braseane'), i = 116, j = -15, x = Math.round(c + Math.cos(a) * i - Math.sin(a) * j), z = Math.round(c + Math.sin(a) * i + Math.cos(a) * j), W = 11, D = 12, q = p.at(x, G, z, 2).at(-(W >> 1), 0, -(D >> 1)); maisonBraseane(q, W, D, 1, 7, 9); for (let u = -2; u <= W + 1; u++) for (let v = -4; v <= D + 1; v++) { const [g, h] = q.pos(u, v); used[h * N + g] = 1; } }
-	murDesPetits(w, p, used); courDeSeve(w, p, used); courDesLettres(w, p, used); ruelleDesChaises(w, p, used);
+	murDesPetits(w, p, used); courDeSeve(w, p, used); courDesLettres(w, p, used); ruelleDesChaises(w, p, used); courDeLaBascule(w, p, used);
 	let n = 0; for (let r = 57; r < 248; r += 3) for (let a = 0; a < TAU; a += 2.5 / r) { const x = Math.round(c + Math.cos(a) * r), z = Math.round(c + Math.sin(a) * r), feu = r > 84 && RING[secteur(a)] === 'braseane', W = (feu ? 11 : 9) + (hash(x, 2, z) % 2) * 2, D = (feu ? 11 : 9) + (hash(x, 3, z) % 2), C = Math.cos(a), S = Math.sin(a), rot = Math.abs(C) > Math.abs(S) ? (C > 0 ? 3 : 1) : (S > 0 ? 0 : 2), q = p.at(x, G, z, rot).at(-(W >> 1), 0, -(D >> 1)); let ok = 1;
 		for (let i = -2; i <= W + 1 && ok; i++) for (let j = -3; j <= D; j++) { const [u, v] = q.pos(i, j); if (used[v * N + u]) { ok = 0; break; } } if (!ok) continue; for (let i = -1; i <= W; i++) for (let j = -4; j <= D; j++) { const [u, v] = q.pos(i, j); used[v * N + u] = 1; }
 		const k = r < 82 ? 'nom' : feu ? 'braseane' : RING[secteur(a + (speck(x, 8, z) - .5) * .13)]; HOUSE[k](q, W, D, 1 + hash(x, 9, z) % 3, hash(x, 4, z) % 60); n++; }
@@ -31,7 +31,7 @@ function enceinte(w, p) {
 }
 /** Envoie les blocs à construire.py : la table des états, puis tous les numéros, compressés. */
 async function envoyer(lieu) {
-	const [dessin, rayon] = { hautaccord: [hautaccord, 270.5], fauconniers: [fauconniers, RUINE + .5], lames: [lames, CERCLE + .5], macons: [macons, BOURG + .5], puisatiers: [puisatiers, HAMEAU + .5], cavaliers: [cavaliers, RELAIS + .5], horlogers: [horlogers, HEURES + .5] }[lieu], w = dessin(), etats = STATES.map(s => s && [s.name, s.shape, s.d, s.h]);
+	const [dessin, rayon] = { hautaccord: [hautaccord, 270.5], fauconniers: [fauconniers, RUINE + .5], lames: [lames, CERCLE + .5], macons: [macons, BOURG + .5], puisatiers: [puisatiers, HAMEAU + .5], cavaliers: [cavaliers, RELAIS + .5], horlogers: [horlogers, HEURES + .5], geometres: [geometres, TRACE + .5] }[lieu], w = dessin(), etats = STATES.map(s => s && [s.name, s.shape, s.d, s.h]);
 	await fetch('/plan', { method: 'POST', body: JSON.stringify({ rayon, N, G, Y: YMAX, etats, lieux: LIEUX, lampes: LAMPES }) });
 	const flux = new Blob([w.a]).stream().pipeThrough(new CompressionStream('gzip')); await fetch('/blocs', { method: 'POST', body: await new Response(flux).blob() }); document.title = 'fini';
 }
