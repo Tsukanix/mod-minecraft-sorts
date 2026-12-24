@@ -5,6 +5,9 @@
 > Tommy's side owns **content around it** (design doc, textures, translations, README, particles, spell wave 1).
 > Claim work with GitHub issues + labels, work on your own branch, merge via PR. Read this file and the open issues before starting anything.
 
+> **Lore / histoire (2026-12-24)**: before adding or changing a spell, a mode, a map or any in-game text, read [`docs/UNIVERS.md`](docs/UNIVERS.md).
+> Avant d'ajouter ou de changer un sort, un mode, une carte ou un texte du jeu, lire [`docs/UNIVERS.md`](docs/UNIVERS.md) : le socle de l'histoire et la règle pour ajouter un sort en une ligne.
+
 > **État au 21 décembre 2026 (vague 15).** L'équipe J (Thom) ne travaille pas sur le projet en ce moment ; elle cherche
 > une carte de Colisée. L'équipe T teste en local et pousse directement sur `main` quand les 95 tests passent.
 > Le fil de coordination est l'issue #51. Les tableaux ci-dessous décrivent le partage d'origine.
@@ -87,3 +90,4 @@ Ce qui ne dépend pas du moteur, ou qui s'y branche par l'API des sorts.
 | 2026-12-16 | Fabric, Minecraft 26.4, mod id `arcanum` (temporaire), package `com.tsukanix.arcanum` | Tsukanix |
 | 2026-12-17 | Partage du travail ci-dessus (proposé par Tommy-Jean) | Tommy-Jean |
 | 2026-12-17 | Partage du travail **validé** (PR #1 fusionnée) ; labels créés | Tsukanix |
+| 2026-12-24 | L'univers du mod se construit sur [`docs/RECIT.md`](docs/RECIT.md), avec les règles de [`docs/UNIVERS.md`](docs/UNIVERS.md). Les 30 sorts d'avant le grand chantier passent en premier, animation comprise | Tsukanix |
