@@ -466,7 +466,12 @@ public class CreatureGameTests {
 			.thenExecute(sea::discard).thenSucceed();
 	}
 
+	/** Un grand sol. Les tronçons voisins restent actifs : une bête qui vole en sort, et s'y figerait. */
 	private static void wide(GameTestHelper helper) {
+		BlockPos here = helper.absolutePos(new BlockPos(4, 0, 4));
+		for (int i = 0; i < 9; i++) {
+			helper.getLevel().setChunkForced((here.getX() >> 4) + i % 3 - 1, (here.getZ() >> 4) + i / 3 - 1, true);
+		}
 		for (BlockPos b : BlockPos.betweenClosed(-3, 0, -3, 10, 0, 10)) {
 			helper.setBlock(b, Blocks.STONE);
 		}
