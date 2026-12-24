@@ -58,8 +58,7 @@ public final class WorldTreeBlocks {
 
 	private static BlockBehaviour.Properties leafy(String name) {
 		return BlockBehaviour.Properties.of().setId(key(name)).mapColor(MapColor.PLANT).strength(0.2F).noLootTable().noOcclusion()
-			.isValidSpawn((state, level, pos, type) -> false).isSuffocating((state, level, pos) -> false)
-			.isViewBlocking((state, level, pos) -> false);
+			.isValidSpawn((state, level, pos, type) -> false).isSuffocating((state, level, pos) -> false);
 	}
 
 	/** Le bloc d'une place du dessin ({@link WorldTreeShape#kind}). */

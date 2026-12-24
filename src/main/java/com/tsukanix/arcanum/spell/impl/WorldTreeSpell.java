@@ -42,6 +42,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -383,9 +384,9 @@ public class WorldTreeSpell extends Spell {
 				continue;
 			}
 			BlockState state = level.getBlockState(p);
-			if (planted(state) && !Wards.protects(level, p) && state.getBlock() instanceof BonemealableBlock plant && plant.isValidBonemealTarget(level, p, state)) {
-				if (plant.isBonemealSuccess(level, random, p, state)) {
-					plant.performBonemeal(level, random, p, state);
+			if (planted(state) && !Wards.protects(level, p) && state.getBlock() instanceof BonemealableBlock plant && plant.isValidBonemealTarget(level, p, state, BonemealSource.INTERACTION)) {
+				if (plant.isBonemealSuccess(level, random, p, state, BonemealSource.INTERACTION)) {
+					plant.performBonemeal(level, random, p, state, BonemealSource.INTERACTION);
 				}
 				if (n < 8) {
 					level.sendParticles(SoftParticles.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 5, 0.3, 0.3, 0.3, 0);
