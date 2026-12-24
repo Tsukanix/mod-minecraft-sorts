@@ -47,7 +47,7 @@ public final class Ruins {
 
 	/** Déclare les objets de mémoire et branche les épreuves. */
 	public static void init() {
-		for (String id : new String[] {"falconer_perch", "oath_sword", "lookout_whistle", "child_watering_can", "undelivered_mailbag"}) {
+		for (String id : new String[] {"falconer_perch", "oath_sword", "lookout_whistle", "child_watering_can", "undelivered_mailbag", "stopped_cup", "folded_blanket"}) {
 			ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id(id));
 			Registry.register(BuiltInRegistries.BLOCK, key, new Memento(BlockBehaviour.Properties.of().setId(key).strength(1.5F).noOcclusion().noLootTable()));
 		}
@@ -60,13 +60,18 @@ public final class Ruins {
 			InteractionResult blades = nest != InteractionResult.PASS ? nest : SwornBlades.use(p, (ServerLevel) level, hand, hit.getBlockPos());
 			InteractionResult march = blades != InteractionResult.PASS ? blades : StoneMarch.use(p, (ServerLevel) level, hand, hit.getBlockPos());
 			InteractionResult well = march != InteractionResult.PASS ? march : BreathingWell.use(p, (ServerLevel) level, hand, hit.getBlockPos());
-			return well != InteractionResult.PASS ? well : NoonStorm.use(p, (ServerLevel) level, hand, hit.getBlockPos());
+			if (well != InteractionResult.PASS) {
+				return well;
+			}
+			InteractionResult storm = NoonStorm.use(p, (ServerLevel) level, hand, hit.getBlockPos());
+			return storm != InteractionResult.PASS ? storm : StoppedHour.use(p, (ServerLevel) level, hand, hit.getBlockPos());
 		});
 		FalconNest.init();
 		SwornBlades.init();
 		StoneMarch.init();
 		BreathingWell.init();
 		NoonStorm.init();
+		StoppedHour.init();
 	}
 
 	/** Le coffre, le livre et l'objet de mémoire restent pour les suivants. */

@@ -35,10 +35,12 @@ import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.quest.ColdHearth;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
+import com.tsukanix.arcanum.quest.LastVigil;
 import com.tsukanix.arcanum.quest.SlowBranch;
 import com.tsukanix.arcanum.quest.WindMail;
 import com.tsukanix.arcanum.quest.SmallWall;
 import com.tsukanix.arcanum.ruin.StoneMarch;
+import com.tsukanix.arcanum.ruin.StoppedHour;
 import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.raid.Raids;
 import com.tsukanix.arcanum.spell.Spell;
@@ -450,7 +452,7 @@ final class StoryLab {
 		shot("betes_0_ensemble");
 		for (int i = 0; i < 3; i++) {
 			int which = i;
-			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? 9 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + 1.4);
+			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? 9 : from == 15 ? 3 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + 1.4);
 			server(s -> {
 				for (Mob m : shown) {
 					if (m != null) {
@@ -468,7 +470,7 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 12 || from == 15 ? 22 : 10 : from == 15 ? 14 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 12 || from == 15 ? 22 : from == 18 ? 30 : 10 : from == 15 ? 14 : from == 18 ? 9 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
@@ -498,6 +500,13 @@ final class StoryLab {
 								shown[0].hurtServer(s.overworld(), s.overworld().damageSources().mobAttack(shown[2]), 40);
 							}
 						}
+						return null;
+					});
+				}
+				if (from == 18 && which == 2 && (k == 9 || k == 15)) { // la Veuve : un cierge allumé la montre, les trois la font pleurer
+					int lit = k == 9 ? 1 : 3;
+					server(s -> {
+						s.overworld().getEntities(CreatureSpawns.CIERGE, c -> true).stream().limit(lit).forEach(c -> c.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1));
 						return null;
 					});
 				}
@@ -1409,5 +1418,170 @@ final class StoryLab {
 		});
 		Thread.sleep(900);
 		shot(name);
+	}
+
+	/** Le bourg des Horlogers : ses vues, la seconde passée immobile puis en marchant, le coffre, et la fin de la quête. */
+	static void stopped() throws Exception {
+		Ruin r = Ruin.HORLOGERS;
+		int g = server(s -> r.spot("entree").getY() - 1);
+		double x = r.x() + 0.5;
+		double z = r.z() + 0.5;
+		BlockPos rest = server(s -> r.spot("palier_3"));
+		List<View> views = new ArrayList<>(List.of(
+			new View("bourg_1_loin", x + 60, z + 140, 66, x, z + 10, 20), new View("bourg_2_haut", x + 6, z + 74, 96, x, z + 4, 0), new View("bourg_3_entree", x, z + 88, 2, x, z, 22),
+			new View("bourg_4_place", x - 12, z + 34, 1, x, z, 17), new View("bourg_5_onze", x - 6, z + 22, 1, x + 26, z + 38, 9), new View("bourg_6_une", x + 6, z + 22, 1, x - 26, z + 38, 9),
+			new View("bourg_7_escalier", rest.getX() + 0.5, rest.getZ() + 0.5, rest.getY() - g, x - (rest.getZ() - z) * 0.6, z + (rest.getX() - x) * 0.6, rest.getY() - g + 5), new View("bourg_8_cote", x - 40, z + 14, 30, x, z, 22),
+			new View("bourg_9_chambre", x + 4.5, z - 5, 35, x - 4, z + 0.5, 35.6), new View("bourg_a_tasse", x - 1.6, z - 0.4, 34.4, x - 3.4, z - 2, 35.2), new View("bourg_b_atelier", x, z + 5, 1, x, z - 5, 2),
+			new View("bourg_c_neuf", x + 2, z - 18, 1, x + 44, z + 6, 9)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(500);
+			shot(v.name());
+		}
+		if (!only.isBlank() && !only.contains("epreuve")) {
+			return;
+		}
+		Arcanum.LOGGER.info("[labo] pierres en l'air : {}", (Object) server(s -> StoppedHour.hanging()));
+		for (int k = 0; k < 2; k++) { // immobile, puis en marchant
+			int walk = k;
+			server(s -> {
+				ServerPlayer p = player(s);
+				p.getFoodData().setSaturation(0);
+				p.getFoodData().setFoodLevel(10);
+				p.setHealth(20);
+				p.setGameMode(GameType.SURVIVAL);
+				return null;
+			});
+			BlastLab.look(rest.getX() + 0.5, rest.getZ() + 0.5, rest.getY() + 0.1, x, z, rest.getY() + 2);
+			server(s -> {
+				player(s).getAbilities().flying = false;
+				player(s).onUpdateAbilities();
+				return null;
+			});
+			while (server(s -> StoppedHour.clock()) != 140) {
+				Thread.sleep(5);
+			}
+			shot("bourg_epreuve_" + k + "_avant");
+			for (int j = 0; j < 24; j++) {
+				int step = j;
+				server(s -> {
+					if (walk == 1) {
+						ServerPlayer p = player(s);
+						p.teleportTo(p.getX(), p.getY() + (step == 0 ? 0.01 : 0), p.getZ() + 0.09);
+					}
+					return null;
+				});
+				Thread.sleep(50);
+			}
+			shot("bourg_epreuve_" + k + "_apres");
+			Thread.sleep(1500);
+			Arcanum.LOGGER.info("[labo] {} : vie {}, à {} du palier", k == 0 ? "immobile (attendu 20)" : "en marchant (attendu 16)", server(s -> player(s).getHealth()), server(s -> Math.round(player(s).position().distanceTo(Vec3.atBottomCenterOf(rest)) * 10) / 10.0));
+		}
+		Arcanum.LOGGER.info("[labo] bourg : {} ms par tick", (Object) server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0));
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			for (QuestStep q : new QuestStep[] {QuestStep.AMBROISE, QuestStep.VIGIL_TEAR, QuestStep.VIGIL, QuestStep.SLOW_TOWN}) {
+				Quests.reached(p, q);
+			}
+			String mood = Quests.mood(p, Townsfolk.Who.AMBROISE);
+			p.getInventory().clearContent();
+			press(p, r.spot("coffre"));
+			press(p, r.spot("coffre"));
+			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} Larmes (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.SLOW_HOUR).getItem()), p.getInventory().countItem(WorldOre.VIGIL_TEAR.gem()));
+			p.getInventory().clearContent();
+			Quests.talked(p, Townsfolk.Who.AMBROISE);
+			Quests.talked(p, Townsfolk.Who.AMBROISE);
+			Arcanum.LOGGER.info("[labo] il dirait {}, puis {} ; fin {}, Larmes {} (attendu null et 3)", mood, Quests.mood(p, Townsfolk.Who.AMBROISE), Quests.current(p, QuestStep.Line.BLANCVEILLE), p.getInventory().countItem(WorldOre.VIGIL_TEAR.gem()));
+			return null;
+		});
+	}
+
+	/** La dernière veillée : la ruelle éteinte, un regard trop tôt, les six chaises, et ceux qu'on voit enfin. */
+	static void vigil() throws Exception {
+		BlockPos a = server(s -> Hautaccord.spot("ambroise"));
+		BlockPos table = server(s -> Hautaccord.spot("veille_table"));
+		int g = a.getY();
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set 18000");
+		BlastLab.look(a.getX() - 2.6, a.getZ() + 0.9, g + 0.3, a.getX() + 0.5, a.getZ() + 0.3, g + 1.2);
+		BlastLab.settle();
+		Thread.sleep(1500);
+		shot("veillee_1_ambroise");
+		BlastLab.look(a.getX() - 5, table.getZ() + 0.5, g + 2, table.getX() + 14, table.getZ() + 0.5, g + 3);
+		BlastLab.settle();
+		shot("veillee_2_ruelle");
+		BlastLab.look(table.getX() + 5, table.getZ() + 2.5, g, table.getX() + 14, table.getZ() - 5, g + 1);
+		Thread.sleep(800);
+		shot("veillee_3_chaise");
+		BlastLab.command("time set noon");
+		BlastLab.look(a.getX() - 16, table.getZ() + 22, g + 18, table.getX() + 10, table.getZ() + 0.5, g + 4);
+		BlastLab.settle();
+		shot("veillee_4_jour");
+		BlastLab.command("time set 18000");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().clearContent();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.VIGIL_TEAR.gem(), 2));
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.AMBROISE);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {} (attendu VIGIL)", Quests.current(p, QuestStep.Line.BLANCVEILLE));
+			press(p, table);
+			return null;
+		});
+		for (int i = 0; i < LastVigil.CHAIRS; i++) {
+			int n = i;
+			BlockPos chair = server(s -> Hautaccord.spot("veille_chaise_" + n));
+			double yaw = Math.toRadians(server(s -> Hautaccord.yaw("veille_chaise_" + n)));
+			double x = chair.getX() + 0.5 - Math.sin(yaw) * (i == 5 ? -2.3 : 2.3);
+			double z = chair.getZ() + 0.5 + Math.cos(yaw) * (i == 5 ? -2.3 : 2.3);
+			if (i == 0) { // il regarde trop tôt
+				BlastLab.look(x, z, g, 2 * x - chair.getX() - 0.5, 2 * z - chair.getZ() - 0.5, g + 1.6);
+				Thread.sleep(2000);
+				BlastLab.look(x, z, g, chair.getX() + 0.5, chair.getZ() + 0.5, g + 0.6);
+				Thread.sleep(600);
+				shot("veillee_5_trop_tot");
+				Arcanum.LOGGER.info("[labo] regard trop tôt : {} assis (attendu 0)", (Object) server(s -> LastVigil.seated()));
+			}
+			BlastLab.look(x, z, g, 2 * x - chair.getX() - 0.5, 2 * z - chair.getZ() - 0.5, g + 1.6);
+			Thread.sleep(2600);
+			if (i == 3) {
+				shot("veillee_6_attente");
+			}
+			Thread.sleep(2400);
+			Arcanum.LOGGER.info("[labo] chaise {} : {} assis (attendu {})", i, server(s -> LastVigil.seated()), i + 1);
+		}
+		server(s -> {
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.look(table.getX() - 3.5, table.getZ() + 0.9, g + 0.6, table.getX() + 14, table.getZ() + 0.5, g + 1.5);
+		Thread.sleep(1500);
+		shot("veillee_7_tous");
+		BlastLab.look(table.getX() + 5.5, table.getZ() + 0.5, g + 0.4, table.getX() + 16, table.getZ() - 2.5, g + 1);
+		Thread.sleep(700);
+		shot("veillee_8_assis");
+		Arcanum.LOGGER.info("[labo] veillée : {} ms par tick", (Object) server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0));
+		Arcanum.LOGGER.info("[labo] silhouettes {}, étape {} (attendu 6 et null)", server(s -> LastVigil.shown()), server(s -> Quests.current(player(s), QuestStep.Line.BLANCVEILLE)));
+		Thread.sleep(16000);
+		BlastLab.look(a.getX() - 5, table.getZ() + 0.5, g + 2, table.getX() + 14, table.getZ() + 0.5, g + 3);
+		Thread.sleep(800);
+		shot("veillee_9_apres");
+		Arcanum.LOGGER.info("[labo] silhouettes {} (attendu 0)", (Object) server(s -> LastVigil.shown()));
 	}
 }

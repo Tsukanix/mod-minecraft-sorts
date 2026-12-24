@@ -1184,8 +1184,287 @@ def roc_des_iles():
     m.save()
 
 
+SLATE = Material("#3b4048", "stone", 0.14, 0.4)
+SLATE_DARK = Material("#262a31", "stone", 0.14, 0.35)
+SHROUD = Material("#3d4a68", "cloth", 0.16, 0.15)
+SHROUD_LIGHT = Material("#5f7098", "cloth", 0.16, 0.2)
+SNOWY = Material("#eef5fb", "cloth", 0.06, 0.1)
+BLACK_IRON = Material("#343942", "metal", 0.12, 0.45)
+FROST_FUR = Material("#b9c6d3", "hair", 0.12, 0.15)
+FROST_FUR_DARK = Material("#8496aa", "hair", 0.14, 0.15)
+LACE = Material("#1d2131", "cloth", 0.2, 0.3)
+WAX = Material("#efe3c4", "stone", 0.06, 0.2)
+SOUL = "#7fe9f5"
+
+
+def snowed(seed, down=0.18, under=None):
+    """De la neige posée dessus, qui coule un peu sur les côtés ; ``under`` peint le reste."""
+    r, deep = random.Random(seed), {}
+
+    def paint(face, x, y, w, h):
+        k = deep.setdefault((face, x // 2), r.random())
+        if face == "top" or face != "bottom" and y < 1 + h * down * k * 2:
+            return rgb("#f4f9fd") if (x + y) % 5 else rgb("#d5e6f2")
+        return under(face, x, y, w, h) if under else None
+    return paint
+
+
+def lanternier():
+    """L'allumeur de lanternes : un réverbère drapé, sans tête. Sa seule figure est dans la flamme."""
+    m = Model("lanternier", "lamp", 128, 91)
+
+    def folds(face, x, y, w, h):
+        if face in ("top", "bottom"):
+            return None
+        return rgb("#2a3450") if (x + y // 9) % 6 == 0 else rgb("#7486b4") if (x + y // 9) % 6 == 3 and y % 7 < 4 else None
+
+    def face_in_flame(face, x, y, w, h):
+        if face in ("top", "bottom"):
+            return rgb("#e9ffff"), True
+        if face == "front" and h * 0.36 < y < h * 0.62 and (w * 0.14 < x < w * 0.38 or w * 0.6 < x < w * 0.86):
+            return rgb("#0d3a4c")
+        return (rgb("#e9ffff") if abs(x - w / 2) < w * 0.3 and y > h * 0.25 else rgb(SOUL)), True
+    m.bone("root")
+    m.bone("robe", "root", (0, 24, 1))
+    m.box("robe", (-3, -20, -2.5), (6, 16, 5), SHROUD, 0, folds)
+    m.box("robe", (-4.5, -23, -3), (9, 9, 7), SHROUD, 0, folds)
+    m.box("robe", (-6, -26, -3.5), (12, 5, 8), SHROUD_LIGHT, 0, snowed(3, 0.3, folds))
+    m.box("robe", (-4, -28, -2.5), (8, 2, 6), SHROUD_LIGHT, 0, snowed(4))
+    for i in range(8):                                                            # l'ourlet en lambeaux : il ne touche pas toujours terre
+        t = i * 45
+        a = math.radians(t)
+        n = m.bone(f"hem_{i}", "robe", (round(math.sin(a) * 2.2, 2), -13, round(-math.cos(a) * 2, 2)), (-14, -t, 0))
+        m.box(n, (-2, 0, -1), (4, (11, 8, 12, 9, 12, 8, 10, 9)[i], 1), SHROUD if i % 2 else SHROUD_LIGHT, 0, folds)
+    m.bone("neck", "robe", (0, -26, 1), (20, 0, 0))
+    m.box("neck", (-1, -13, -1), (2, 14, 2), BLACK_IRON)
+    m.box("neck", (-1.5, -4, -1.5), (3, 2, 3), BLACK_IRON)
+    m.box("neck", (-1.5, -13, -1.5), (3, 2, 3), BLACK_IRON)
+    m.bone("crook", "neck", (0, -12, 0), (-20, 0, 0))
+    m.box("crook", (-1, -3, -4), (2, 2, 5), BLACK_IRON, 0, snowed(5))
+    m.box("crook", (-1, -4, -10), (2, 2, 7), BLACK_IRON, 0, snowed(6))
+    m.box("crook", (-1, -3, -12), (2, 3, 2), BLACK_IRON)
+    m.box("crook", (-0.5, -1, -5), (1, 4, 1), BLACK_IRON)                        # une volute
+    m.box("crook", (-0.5, 2, -4), (1, 1, 3), BLACK_IRON)
+    m.bone("lamp", "crook", (0, 0, -11))
+    m.box("lamp", (-0.5, -1, -0.5), (1, 3, 1), BLACK_IRON)
+    m.box("lamp", (-2, 1, -2), (4, 2, 4), BLACK_IRON, 0, snowed(7))
+    m.box("lamp", (-4, 3, -4), (8, 2, 8), BLACK_IRON, 0, snowed(8))
+    m.box("lamp", (-4, 13, -4), (8, 2, 8), BLACK_IRON)
+    m.box("lamp", (-2, 15, -2), (4, 1, 4), BLACK_IRON)
+    for x in (-4, 3):
+        for z in (-4, 3):
+            m.box("lamp", (x, 5, z), (1, 8, 1), BLACK_IRON)
+    m.box("lamp", (-3.2, 5, -3.2), (6, 8, 6), Material("#10212c", "stone", 0.08, 0.1), -0.6)
+    m.bone("form_1_flame", "lamp", (0, 13, 0))
+    m.box("form_1_flame", (-3, -8, -3), (6, 8, 6), PEARL, 0.1, face_in_flame)
+    for side, s in (("r", -1), ("l", 1)):
+        a = m.bone("arm_" + side, "robe", (s * 5.4, -24, -1), (-62, 0, 0))
+        m.box(a, (-1.5, -1, -1.5), (3, 9, 3), SHROUD, 0, folds)
+        f = m.bone("fore_" + side, a, (0, 7, 0), (-22, 0, 0))
+        m.box(f, (-1, 0, -1), (2, 8, 2), SLATE)
+        m.box(f, (-2, 7, -1.5), (4, 3, 3), SLATE)
+        for i in range(3):
+            m.box(f, (-2 + i * 1.5, 10, -1), (1, 4, 1), SLATE)
+    m.save()
+
+
+def dort_sous_neige():
+    """Un dormeur que la neige a bordé. Sa pierre lui sert de tête de lit, et il a gardé son oreiller."""
+    m = Model("dort_sous_neige", "sleeper", 192, 92)
+    r = random.Random(92)
+
+    def carved(face, x, y, w, h):
+        """La pierre : un croissant de lune, et un nom que la fonte a emporté."""
+        if face not in ("front", "back"):
+            return snowed(2, 0.05)(face, x, y, w, h)
+        cx, cy = x - w / 2, y - h * 0.2
+        if math.hypot(cx, cy) < 7 and math.hypot(cx - 3.4, cy + 1.5) > 6:
+            return rgb("#9fd8ea"), True
+        if y in (int(h * 0.5), int(h * 0.58)) and w * 0.2 < x < w * (0.52 if y > h * 0.55 else 0.72) and x % 7:
+            return rgb("#23272e")
+        return rgb("#5c6470") if (x * 7 + y * 13) % 97 == 0 else None
+
+    def patch(face, x, y, w, h):
+        """La courtepointe : des carreaux de neige et de laine passée."""
+        i, j = x // 8, y // 8
+        if x % 8 == 0 or y % 8 == 0:
+            return rgb("#c3d3e2")
+        return rgb(("#eef5fb", "#8fa6c4", "#dfeaf4", "#a9b9cf")[(i + j * 3) % 4])
+
+    def lids(face, x, y, w, h):
+        if face != "front":
+            return None
+        for cx in (w * 0.26, w * 0.74):
+            if abs(x - cx) < 4 and abs(y - h * 0.4 - abs(x - cx) * -0.25) < 1:
+                return rgb(SOUL), True
+            if abs(x - cx) < 5 and h * 0.2 < y < h * 0.38:
+                return rgb("#94a4b6")
+        return rgb("#4b5566") if abs(x - w / 2) < 3 and h * 0.55 < y < h * 0.72 else None
+    m.bone("root")
+    f = m.bone("form_0_mound", "root", (0, 24, 0))
+    m.box(f, (-13, -3, -12), (26, 3, 24), SNOWY, 0, snowed(20, 0.5))
+    for i, (turn, w, y, h, d) in enumerate(((24, 25, -3, 3, 20), (-14, 22, -6, 4, 19), (33, 17, -8, 3, 18), (8, 15, -10, 3, 12), (-28, 9, -11, 2, 8))):   # un tas, pas un escalier
+        k = m.bone(f"heap_{i}", f, ((i % 2) - 0.5, 0, 0), (0, turn, 0))
+        m.box(k, (-w / 2, y, -d / 2), (w, h, d), SNOWY, 0, snowed(20 + i, 0.6))
+    m.box(f, (-6, -13, 6), (12, 8, 3), SLATE, 0, snowed(23, 0.1))                 # un coin de pierre qui dépasse
+    m.box(f, (-4, -15, 6), (8, 2, 3), SLATE, 0, snowed(24, 0.3))
+    m.box(f, (-10, -4, -14), (6, 3, 4), FROST_FUR_DARK)                           # et le bout de ses doigts
+    m.box(f, (4, -4, -14), (6, 3, 4), FROST_FUR_DARK)
+    u = m.bone("form_1_up", "root", (0, 0, 0))
+    m.bone("body", u, (0, 18, 1), (8, 0, 0))
+    m.box("body", (-9, -14, -6), (18, 16, 12), FROST_FUR)
+    m.box("body", (-10, -20, -5), (20, 10, 12), FROST_FUR_DARK)
+    m.box("body", (-11, -31, 7), (22, 32, 4), SLATE, 0, carved)
+    m.box("body", (-8, -34, 7), (16, 3, 4), SLATE, 0, snowed(25, 0.4))
+    m.box("body", (-13, -2, 6.5), (26, 5, 5), SLATE_DARK, 0, snowed(26, 0.2))
+    m.box("body", (-9, -29, 0), (18, 7, 8), SNOWY, 0, lambda fa, x, y, w, h: rgb("#a9bfd6") if min(x, y, w - 1 - x, h - 1 - y) < 1 else None)   # l'oreiller
+    m.box("body", (-12, -22, -7), (24, 4, 15), SNOWY, 0, snowed(27, 0.6))
+    for i, (x, w, h) in enumerate(((-12, 8, 15), (-4, 8, 11), (4, 8, 16))):       # la courtepointe, encore sur les épaules
+        q = m.bone(f"quilt_{i}", "body", (0, -19, -6.5), (-6, 0, 0))
+        m.box(q, (x, 0, -1), (w, h, 1), SNOWY, 0.05, patch)
+    m.bone("head", "body", (0, -19, -6), (-6, 0, 0))
+    m.box("head", (-7, -9, -8), (14, 10, 10), FROST_FUR, 0, lids)
+    m.box("head", (-8, -10, -6), (16, 4, 8), SNOWY, 0, snowed(28, 0.6))
+    m.box("head", (-3, -3, -10), (6, 4, 3), FROST_FUR_DARK)
+    for s in (-1, 1):
+        m.box("head", (s * 8 - 1.5, -8, -3), (3, 5, 3), FROST_FUR_DARK)
+    for i in range(4):
+        m.box("head", (-6 + i * 3.4, 1, -7.4), (2, 2 + i % 2, 1), ICE)
+    m.bone("jaw", "head", (0, 1, 0))
+    m.box("jaw", (-6, 0, -7), (12, 4, 8), FROST_FUR_DARK, 0, lambda fa, x, y, w, h: rgb("#30445c") if fa == "top" else None)
+    m.box("jaw", (-4, 4, -6), (8, 3, 4), SNOWY)                                  # une barbe de givre
+    m.box("jaw", (-1, 7, -5), (2, 3, 2), ICE)
+    for side, s in (("r", -1), ("l", 1)):
+        a = m.bone("arm_" + side, "body", (s * 11.5, -17, -1))
+        m.box(a, (-3.5, -2, -3.5), (7, 13, 7), FROST_FUR, 0, snowed(30 + s, 0.2))
+        m.box(a, (-4, 10, -4.5), (8, 9, 8), FROST_FUR_DARK)
+        for i in range(3):
+            m.box(a, (-3.5 + i * 2.6, 18, -6), (2, 4, 3), ICE, 0, frost(i))
+        g = m.bone("leg_" + side, u, (s * 5, 18, 1))
+        m.box(g, (-3.5, 0, -4), (7, 6, 8), FROST_FUR_DARK)
+        m.box(g, (-3.5, 3, -6), (7, 3, 3), FROST_FUR)
+    r.random()
+    m.save()
+
+
+def curtain(seed):
+    """De la glace qui a coulé en rideau : des plis verticaux, plus sombres vers le haut."""
+    r, tone = random.Random(seed), {}
+
+    def paint(face, x, y, w, h):
+        if face in ("top", "bottom"):
+            return rgb("#dff2fb") if face == "top" else None
+        k = tone.setdefault((face, x // 3), r.random())
+        if x % 3 == 0 and k < 0.6:
+            return rgb("#e9f8ff")
+        if y < h * 0.35 * k:
+            return rgb("#4c7fa8")
+        return rgb("#76b4d6") if k > 0.72 else rgb("#2f6391") if k < 0.1 else None
+    return paint
+
+
+def veuve_de_glace():
+    """Une robe de deuil que l'hiver a continuée : une cloche de glace, une taille de femme, et une chaise vide au bout du bras."""
+    m = Model("veuve_de_glace", "widow", 384, 93)
+
+    def lace(face, x, y, w, h):
+        return rgb("#6d7fa6") if (x + y) % 6 == 0 and (x - y) % 6 == 0 else rgb("#0f121c") if x % 8 == 0 else rgb("#9fc6dd") if y > h - 3 and x % 4 < 2 else None
+
+    def tears(face, x, y, w, h):
+        if face == "front":
+            for cx in (w * 0.28, w * 0.72):
+                if abs(x + 0.5 - cx) < 1.6 and h * 0.42 < y < h * 0.52 or abs(x + 0.5 - cx) < 0.9 and y >= h * 0.52:
+                    return rgb("#bff3ff"), True
+        return lace(face, x, y, w, h)
+    m.bone("root")
+    m.bone("skirt", "root", (0, 24, 0))
+    for j, (half, y, h) in enumerate(((11, -9, 9), (9, -20, 11), (6, -30, 10), (4, -39, 9))):   # le dedans, sombre
+        m.box("skirt", (-half, y, -half), (half * 2, h, half * 2), SLATE_DARK)
+    for i in range(8):                                                            # huit pans qui s'évasent, comme une cloche
+        t = i * 45
+        a = math.radians(t)
+        n = m.bone(f"gore_{i}", "skirt", (round(math.sin(a) * 4, 2), -40, round(-math.cos(a) * 4, 2)), (0, -t, 0))
+        u = m.bone(f"pan_{i}", n, (0, 0, 0), (-14, 0, 0))
+        m.box(u, (-3, 0, -1), (6, 9, 2), ICE, 0, curtain(i))
+        m.box(u, (-5, 8, -1), (10, 11, 2), ICE, 0, curtain(i + 8))
+        v = m.bone(f"flare_{i}", u, (0, 18, 0), (-12, 0, 0))
+        m.box(v, (-7, 0, -1), (14, 13, 2), ICE, 0, curtain(i + 16))
+        m.box(v, (-8, 12, -1.5), (16, 5, 3), ICE, 0, curtain(i + 24))
+        m.box(v, (-8, 11, -2), (16, 2, 3), SNOWY, 0, snowed(i, 0.5))
+    for i in range(8):                                                            # l'ourlet : des stalactites qui raclent la neige
+        t = i * 45 + 22.5
+        a = math.radians(t)
+        n = m.bone(f"fringe_{i}", "skirt", (round(math.sin(a) * 15.6, 2), -12, round(-math.cos(a) * 15.6, 2)), (0, -t, 0))
+        m.box(n, (-3, 3, -2), (2, 8, 2), ICE, 0, frost(i))
+        m.box(n, (0, 1, -2.4), (3, 11, 3), ICE, 0, frost(i + 9))
+    m.bone("torso", "root", (0, -14, 0))
+    m.box("torso", (-4, -13, -3), (8, 14, 6), LACE, 0, lace)
+    m.box("torso", (-5, -1, -4), (10, 3, 8), LACE, 0, lace)
+    m.box("torso", (-7, -15, -3.5), (14, 5, 7), LACE, 0, snowed(40, 0.25, lace))
+    m.box("torso", (-2, -17, -2), (4, 3, 4), SLATE_DARK)
+    m.box("torso", (-1, -10, -3.6), (2, 3, 1), PEARL, 0, lambda f, x, y, w, h: (rgb(SOUL), True))   # une larme en broche
+    m.bone("head", "torso", (0, -16, 0))
+    m.box("head", (-4, -9, -4), (8, 9, 8), LACE, 0, tears)
+    m.box("head", (-5, -10, -2), (10, 8, 7), LACE, 0, lace)
+    m.box("head", (-5, -11, -4), (10, 2, 8), LACE, 0, snowed(41, 0.3))
+    for i in range(7):                                                            # le peigne de glace
+        c = m.bone(f"comb_{i}", "head", ((i - 3) * 1.6, -9, 3), (-12, 0, (i - 3) * 15))
+        m.box(c, (-1, -(16 - abs(i - 3) * 2), -1), (2, 16 - abs(i - 3) * 2, 2), ICE, 0, frost(i + 20))
+    last = "head"
+    for i, (w, h) in enumerate(((14, 14), (18, 15), (22, 15), (26, 14))):         # le voile, jusqu'à terre
+        last = m.bone(f"veil_{i}", last, (0, -8, 4) if i == 0 else (0, (14, 15, 15)[i - 1] - 0.5, 0), ((30, -8, 2, 6)[i], 0, 0))
+        m.box(last, (-w / 2, 0, 0), (w, h, 1), LACE, 0.02 * i, lace)
+    for side, s in (("r", -1), ("l", 1)):
+        a = m.bone("arm_" + side, "torso", (s * 7.6, -13, 0))
+        m.box(a, (-1.5, -1.5, -1.5), (3, 12, 3), LACE, 0, lace)
+        f = m.bone("fore_" + side, a, (0, 10, 0))
+        m.box(f, (-1.5, 0, -1.5), (3, 9, 3), LACE, -0.2, lace)
+        m.box(f, (-2.5, 6, -2.5), (5, 3, 5), LACE, 0, lace)
+        m.box(f, (-1.5, 9, -1.5), (3, 3, 3), ICE)
+        for i in range(3):
+            m.box(f, (-1.5 + i, 12, -1), (1, 4, 1), ICE)
+    m.bone("chair", "fore_r", (0, 13, 0))                                         # tenue par le haut du dossier
+    WOODEN = Material("#4a3a34", "wood", 0.16, 0.3)
+    for x in (-6, 4):
+        m.box("chair", (x, -2, -1), (2, 18, 2), WOODEN, 0, snowed(50 + x, 0.05))
+        m.box("chair", (x, 18, -1), (2, 10, 2), WOODEN)
+        m.box("chair", (x, 18, -12), (2, 10, 2), WOODEN)
+    m.box("chair", (-6, -1, -0.5), (12, 3, 1), WOODEN, 0, snowed(52, 0.3))
+    m.box("chair", (-4, 5, -0.5), (8, 2, 1), WOODEN)
+    m.box("chair", (-4, 10, -0.5), (8, 2, 1), WOODEN)
+    m.box("chair", (-6, 16, -12), (12, 2, 13), WOODEN, 0, snowed(53, 0.4))
+    m.box("chair", (-1, 18, -8), (2, 5, 2), ICE)
+    m.box("chair", (3, 18, -4), (2, 3, 2), ICE)
+    m.save()
+
+
+def cierge():
+    """Un cierge de veille, gros comme un enfant, dans son bougeoir d'ardoise."""
+    m = Model("cierge", "taper", 96, 94)
+
+    def drip(face, x, y, w, h):
+        return rgb("#fff7de") if (x * 7) % 5 == 0 and y < h * (0.3 + (x * 13 % 7) / 9) else rgb("#cdbb93") if (x * 7) % 5 == 1 and y > h * 0.5 else None
+    m.bone("root")
+    m.box("root", (-7, 22, -7), (14, 2, 14), SLATE_DARK, 0, snowed(1))
+    m.box("root", (-5.5, 19, -5.5), (11, 3, 11), SLATE, 0, snowed(2, 0.3))
+    m.box("root", (-3.5, 3, -3.5), (7, 16, 7), WAX, 0, drip)
+    m.box("root", (-4, 1, -2), (4, 7, 6), WAX, 0, drip)
+    m.box("root", (1, 2, -4), (3, 11, 4), WAX, 0, drip)
+    m.box("root", (-2, 13, -5), (4, 6, 3), WAX, 0, drip)
+    m.box("root", (-0.5, -1, -0.5), (1, 4, 1), Material("#1e1a18", "stone"))
+    f = m.bone("form_1_flame", "root", (0, 1, 0))
+    hot = lambda c: Material(c, "stone", 0.05, 0, glow=True)
+    m.box(f, (-2.5, -5, -2.5), (5, 5, 5), hot("#ff9a2e"))
+    m.box(f, (-1.5, -8, -1.5), (3, 7, 3), hot("#ffd76a"))
+    m.box(f, (-0.5, -11, -0.5), (1, 4, 1), hot("#fff2c0"))
+    o = m.bone("form_0_wick", "root", (0, -1, 0))
+    m.box(o, (-0.5, -1, -0.5), (1, 1, 1), hot("#ff5a14"), 0.1)
+    m.save()
+
+
 ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine,
-       meduse_de_clocher, pecheur_de_voix, maree_debout, volevent, coupe_corde, roc_des_iles]
+       meduse_de_clocher, pecheur_de_voix, maree_debout, volevent, coupe_corde, roc_des_iles,
+       lanternier, dort_sous_neige, veuve_de_glace, cierge]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

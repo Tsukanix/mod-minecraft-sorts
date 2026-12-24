@@ -314,5 +314,72 @@ def isaut():                                                    # factrice du ci
         s.fill(p, 0xF4F2EC, 8, 99, ('right', 'front', 'left', 'back', 'bottom'), 3)       # des chaussettes blanches : elle n'a jamais marché par terre
     s.save('isaut')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut):
+def ambroise():                                                 # veilleur : bonnet de nuit, moustache blanche, paupières lourdes, une couverture sur les épaules
+    s = Skin(False)
+    s.look(0xD9B9A2, 0x6E8296, 0xD8DADC, 0x9A6B5E)
+    s.dot('head', 'front', 1, 4, 0xB08D78, 2); s.dot('head', 'front', 5, 4, 0xC9A68F, 2)  # un œil fermé, l'autre presque
+    s.dot('head', 'front', 5, 4, 0x3E4C5A)
+    s.dot('head', 'front', 2, 6, 0xECEEEF, 4); s.dot('head', 'front', 1, 7, 0xDADDE0, 6); s.dot('head', 'front', 3, 7, 0x9A6B5E, 2)
+    s.hair(0xC9CDD1, 1, 5, 7)
+    s.fill('head2', 0x3A4A5E, 0, 99, ('top',), 5)                # le bonnet
+    s.fill('head2', 0x3A4A5E, 0, 2, ('right', 'front', 'left', 'back'), 5, .08)
+    s.fill('head2', 0xC4CCD4, 2, 3, ('right', 'front', 'left', 'back'), 5)
+    s.fill('head2', 0x3A4A5E, 3, 6, ('back',), 5, .08)
+    s.dot('head2', 'back', 3, 6, 0xDCE2E8, 2, 2)                 # son pompon, qui pend
+    s.fill('body', 0x39404A, fold=.07)
+    for y in range(3, 12, 3):
+        s.dot('body', 'front', 4, y, 0x9FC3E8)                   # des boutons de Larme
+    s.fill('body2', 0x7F93A8, 0, 7, ('right', 'front', 'left', 'back', 'top'), 6, .06)    # la couverture, nouée devant
+    for side in ('right', 'front', 'left', 'back'):
+        w = s.face('body2', side)[2]
+        for x in range(w):
+            s.dot('body2', side, x, 2, 0xD5DCE3); s.dot('body2', side, x, 5, 0xD5DCE3)
+            if x % 2: s.clear('body2', side, x, 6)
+    for y in range(7):
+        s.clear('body2', 'front', 3 + (y > 1), y, 1 + (y > 2))
+    s.dot('body2', 'front', 3, 0, 0x5F7389, 2)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0x39404A, fold=.07)
+        s.fill(p + '2', 0x7F93A8, 0, 5, ('right', 'front', 'left', 'back', 'top'), 6, .06)
+        for side in ('right', 'front', 'left', 'back'):
+            for x in range(s.face(p, side)[2]):
+                s.dot(p + '2', side, x, 2, 0xD5DCE3)
+    s.hands(0xD9B9A2)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x2C3038, fold=.07)
+        s.fill(p, 0x5E4A3A, 9, 99, ('right', 'front', 'left', 'back', 'bottom'), 5)       # des pantoufles
+        s.fill(p, 0xCFC7B8, 8, 9, ('right', 'front', 'left', 'back'), 5)
+    s.save('ambroise')
+
+def veille():                                                   # ceux de la ruelle des Chaises : pâles, à demi transparents, chacun avec un seul détail à lui
+    for i in range(6):
+        s = Skin(False)
+        s.look(0xBFD8EA, 0x4F6F8C, 0x8FB0C8, 0x8FB0C8)
+        for x in (1, 5):
+            s.dot('head', 'front', x, 4, 0x6D8CA6, 2)            # les yeux fermés
+        s.hair((0xE2ECF4, 0x7F9DB6, 0x9DB8CC, 0xE2ECF4, 0x7F9DB6, 0xD3E2EE)[i], 1 + (i in (1, 5)), 5 + (i in (1, 3, 5)), 8)
+        s.fill('body', (0x7D9CB5, 0x8FB0C8, 0x6D8CA6, 0x9DB8CC, 0xA9C6DA, 0x86A6BE)[i], fold=.08)
+        for p in ('rarm', 'larm'):
+            s.fill(p, (0x7D9CB5, 0x8FB0C8, 0x6D8CA6, 0x9DB8CC, 0xA9C6DA, 0x86A6BE)[i], fold=.07)
+        s.hands(0xBFD8EA)
+        for p in ('rleg', 'lleg'):
+            s.fill(p, 0x5E7D98, fold=.07)
+        if i == 0:                                               # le chapeau du vieux à la canne
+            s.fill('head2', 0x557391, 0, 2); s.fill('head2', 0x557391, 0, 99, ('top',))
+        if i == 1:                                               # le tablier de la soupe
+            s.fill('body2', 0xDCE9F3, 4, 99, ('front',))
+        if i == 2:                                               # la moustache du rieur
+            s.dot('head', 'front', 2, 5, 0xE8F1F8, 4); s.dot('head', 'front', 3, 6, 0x5E7D98, 2)
+        if i == 3:                                               # le chignon et le tricot
+            s.fill('head2', 0xE2ECF4, 1, 5, ('back',)); s.fill('body2', 0xDCE9F3, 6, 9, ('front',), fold=.15)
+        if i == 4:                                               # le bonnet de l'enfant
+            s.fill('head2', 0xE2ECF4, 0, 3); s.fill('head2', 0xE2ECF4, 0, 99, ('top',))
+        if i == 5:                                               # le châle d'Ida
+            s.fill('body2', 0xE8F1F8, 0, 6, ('right', 'front', 'left', 'back', 'top'), fold=.1)
+            for p in ('rarm2', 'larm2'):
+                s.fill(p, 0xE8F1F8, 0, 5, ('right', 'front', 'left', 'back', 'top'), fold=.1)
+        s.a[..., 3] = np.where(s.a[..., 3] > 0, 205, 0)
+        s.save(f'veille_{i}')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille):
     f()

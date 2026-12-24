@@ -65,7 +65,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Townsfolk {
 	public enum Who {
-		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, ISAUT;
+		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, ISAUT, AMBROISE;
 
 		final int x;
 		final int z;
@@ -405,6 +405,15 @@ public final class Townsfolk {
 				}
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "ground", Component.translatable(key + ".ground")));
+			}
+			case AMBROISE -> {
+				if (!Quests.passed(p, QuestStep.VIGIL)) {
+					topics.add(topic(key, "chairs", Component.translatable(key + ".chairs")));
+				} else if (Ruin.HORLOGERS.exists()) {
+					topics.add(topic(key, "clocks", Component.translatable(key + ".clocks")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "sleep", Component.translatable(key + ".sleep")));
 			}
 			case PASSANTE -> topics.add(topic(key, "after", Component.translatable(key + ".after")));
 		}

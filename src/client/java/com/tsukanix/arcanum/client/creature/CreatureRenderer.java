@@ -25,7 +25,7 @@ public final class CreatureRenderer<T extends WorldCreature> extends LivingEntit
 			@Override
 			public void submit(PoseStack pose, SubmitNodeCollector out, int light, RaidRenderState state, float yRot, float xRot) {
 				Identifier glow = getParentModel().glow;
-				if (glow != null) {
+				if (glow != null && !state.isInvisible) { // à peine visible : rien ne brille
 					out.order(1).submitModel(getParentModel(), state, pose, RenderTypes.eyes(glow), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 				}
 			}
@@ -53,6 +53,10 @@ public final class CreatureRenderer<T extends WorldCreature> extends LivingEntit
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.VOLEVENT, c -> new CreatureRenderer<>(c, "volevent", 0.5F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.COUPE_CORDE, c -> new CreatureRenderer<>(c, "coupe_corde", 0.7F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.ROC_DES_ILES, c -> new CreatureRenderer<>(c, "roc_des_iles", 2.2F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.LANTERNIER, c -> new CreatureRenderer<>(c, "lanternier", 0.4F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.DORT_SOUS_NEIGE, c -> new CreatureRenderer<>(c, "dort_sous_neige", 0.8F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.VEUVE_DE_GLACE, c -> new CreatureRenderer<>(c, "veuve_de_glace", 1.3F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.CIERGE, c -> new CreatureRenderer<>(c, "cierge", 0.4F));
 		FloodLayer.init();
 	}
 
@@ -69,6 +73,10 @@ public final class CreatureRenderer<T extends WorldCreature> extends LivingEntit
 		s.gesture = e.gesture();
 		s.gestureTime = e.tickCount - e.poseStart + partial;
 		s.gestureLength = e.gestureLength();
+		if (e.faint()) { // comme un joueur invisible vu par ses alliés : un voile
+			s.isInvisible = true;
+			s.isInvisibleToPlayer = false;
+		}
 	}
 
 	@Override

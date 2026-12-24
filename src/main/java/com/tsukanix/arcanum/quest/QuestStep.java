@@ -63,11 +63,17 @@ public enum QuestStep {
 	PLUMESTONE(Line.BRISES, p -> p.getInventory().contains(s -> s.is(WorldOre.PLUMESTONE.gem()))),
 	MAIL(Line.BRISES),
 	RELAY(Line.BRISES, p -> false, Ruin.CAVALIERS::exists),
-	LETTER(Line.BRISES, p -> false, Ruin.CAVALIERS::exists);
+	LETTER(Line.BRISES, p -> false, Ruin.CAVALIERS::exists),
+
+	AMBROISE(Line.BLANCVEILLE),
+	VIGIL_TEAR(Line.BLANCVEILLE, p -> p.getInventory().contains(s -> s.is(WorldOre.VIGIL_TEAR.gem()))),
+	VIGIL(Line.BLANCVEILLE),
+	SLOW_TOWN(Line.BLANCVEILLE, p -> false, Ruin.HORLOGERS::exists),
+	TOMORROW(Line.BLANCVEILLE, p -> false, Ruin.HORLOGERS::exists);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
-		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BRISES;
+		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BRISES, BLANCVEILLE;
 
 		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
 		public String id() {

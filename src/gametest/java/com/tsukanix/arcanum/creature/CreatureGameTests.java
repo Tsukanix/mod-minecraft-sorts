@@ -554,4 +554,73 @@ public class CreatureGameTests {
 			.thenExecute(() -> helper.assertTrue(r.onGround() || r.gesture() == RaidPose.SLAM, "Mais il ne vole plus"))
 			.thenExecute(r::discard).thenSucceed();
 	}
+
+	/** Dans le noir, les coups le traversent ; il s'allume pour aveugler ; le feu le montre et le surprend. */
+	@GameTest(maxTicks = 500)
+	public void lampHidesUntilLit(GameTestHelper helper) {
+		floor(helper);
+		Lanternier lamp = helper.spawn(CreatureSpawns.LANTERNIER, 2, 1, 2);
+		LivingEntity p = prey(helper, 5, 5);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = lamp.damageSources().mobAttack(p);
+		helper.assertTrue(lamp.faint() && Math.abs(lamp.taken(source, 10, cast("rime", caster)) - 4) < 0.01, "Dans le noir, un sort le traverse");
+		lamp.setTarget(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(p.hasEffect(MobEffects.BLINDNESS) && p.getHealth() < 900, "Sa lumière devrait aveugler"))
+			.thenExecute(() -> helper.assertTrue(!lamp.faint() && lamp.taken(source, 10, cast("rime", caster)) == 10, "Allumé, on le touche"))
+			.thenWaitUntil(() -> helper.assertTrue(lamp.faint(), "Il devrait refermer sa lanterne"))
+			.thenExecute(() -> helper.assertTrue(lamp.taken(source, 10, cast("ember", caster)) == 20 && lamp.stunned() && !lamp.faint(), "Le feu le montre et le surprend"))
+			.thenSucceed();
+	}
+
+	/** Enfoui, la neige le protège ; il se dresse sous sa proie et la lance en l'air ; la cloche le tire de là. */
+	@GameTest(maxTicks = 700)
+	public void sleeperRises(GameTestHelper helper) {
+		floor(helper);
+		DortSousNeige bed = helper.spawn(CreatureSpawns.DORT_SOUS_NEIGE, 1, 1, 1);
+		LivingEntity p = prey(helper, 5, 5);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = bed.damageSources().mobAttack(p);
+		helper.assertTrue(bed.getBbHeight() < 1 && bed.taken(source, 8, cast("rime", caster)) == 2, "Enfoui, il est bas et la neige le protège");
+		bed.setTarget(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(bed.form() == DortSousNeige.UP && p.getHealth() < 900, "Il devrait se dresser sous sa proie"))
+			.thenExecute(() -> helper.assertTrue(bed.getBbHeight() > 2 && bed.taken(source, 8, cast("rime", caster)) == 8, "Debout, tout porte"))
+			.thenWaitUntil(() -> helper.assertTrue(bed.form() == DortSousNeige.BURIED, "Il devrait se rendormir"))
+			.thenExecute(() -> helper.assertTrue(bed.taken(source, 8, cast("oath_bell", caster)) == 16 && bed.stunned() && bed.form() == DortSousNeige.UP, "La cloche devrait le réveiller"))
+			.thenSucceed();
+	}
+
+	/** Loin du feu elle s'efface ; un cierge la montre ; les trois la font pleurer, puis elle les souffle. */
+	@GameTest(maxTicks = 1200)
+	public void widowNeedsFire(GameTestHelper helper) {
+		for (BlockPos b : BlockPos.betweenClosed(-5, 0, -5, 12, 0, 12)) {
+			helper.setBlock(b, Blocks.STONE);
+		}
+		VeuveDeGlace widow = helper.spawn(CreatureSpawns.VEUVE_DE_GLACE, 3, 1, 3);
+		LivingEntity p = prey(helper, 7, 3);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(9000);
+		p.setHealth(9000);
+		widow.setTarget(p);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = widow.damageSources().mobAttack(p);
+		var touch = widow.damageSources().playerAttack(caster);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(widow.candles().size() == 3, "Elle devrait planter trois cierges"))
+			.thenExecute(() -> helper.assertTrue(widow.faint() && Math.abs(widow.taken(source, 100, cast("rime", caster)) - 15) < 0.01, "Sans feu, les coups la traversent"))
+			.thenExecute(() -> widow.candles().get(0).hurtServer(helper.getLevel(), touch, 1))
+			.thenWaitUntil(() -> helper.assertTrue(!widow.faint() && widow.taken(source, 100, cast("rime", caster)) == 100, "Un cierge allumé la montre"))
+			.thenWaitUntil(() -> helper.assertTrue(widow.candles().stream().noneMatch(Cierge::lit), "Elle devrait le souffler"))
+			.thenExecute(() -> widow.candles().forEach(c -> c.hurtServer(helper.getLevel(), touch, 1)))
+			.thenWaitUntil(() -> helper.assertTrue(widow.stunned() && widow.taken(source, 100, cast("rime", caster)) == 150, "Les trois la font pleurer"))
+			.thenWaitUntil(() -> helper.assertTrue(!widow.stunned() && widow.candles().stream().noneMatch(Cierge::lit), "Puis elle les souffle tous"))
+			.thenExecute(widow::discard).thenSucceed();
+	}
 }

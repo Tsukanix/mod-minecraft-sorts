@@ -35,6 +35,21 @@ La liste du §10 de [`PROMPT-ARCHITECTURE.md`](../PROMPT-ARCHITECTURE.md), rempl
 | Rien ne flotte, graine fixe, temps mesuré | Oui | Oui | Oui | Oui ; le monde se crée en 2,1 s avec les quatre ruines |
 | Accord de Tsukanix | En attente | En attente | En attente | En attente |
 
+## Blancveille
+
+| Point | Ruelle des Chaises | Bourg des Horlogers |
+| --- | --- | --- |
+| Relief, point dominant, axe d'arrivée | Oui : la table d'Ambroise à l'entrée, la cinquième maison au fond | Oui : le beffroi et son cadran, au bout de l'avenue |
+| Silhouette reconnaissable | Oui : des toits deux fois plus hauts que les murs | Oui : un bourg entier à gauche, en morceaux à droite |
+| Trois plans, pas de mur nu de plus de 7 x 6 | Oui | Oui : huit nervures, des corniches et des fenêtres sur le beffroi |
+| Palette et matériaux du monde | Oui : ardoise, épicéa, glace, lanternes des âmes | Oui |
+| Trois âges, une couture | Sans objet : la couture est sur le mausolée | Sans objet |
+| Objet de mémoire sans panneau | Oui : une chaise vide à table | Oui : la tasse, la couverture pliée |
+| Intérieur au niveau de l'extérieur | Oui au rez-de-chaussée ; les étages sont vides | Oui pour l'atelier et la chambre ; les étages du beffroi sont fermés |
+| Ruine : le sort se devine avant d'entrer | Sans objet | Oui : les pierres sont arrêtées au-dessus de l'avenue |
+| Rien ne flotte, graine fixe, temps mesuré | Oui | Les pierres flottent exprès ; le monde se crée en 2,1 s avec les cinq ruines |
+| Accord de Tsukanix | En attente | En attente |
+
 Les coutures de Colossie et de l'arène de Liesse ne se lisent pas encore depuis la rue. Les autres mondes seront contrôlés avec leur quartier.
 
 ## Hautes-Brises

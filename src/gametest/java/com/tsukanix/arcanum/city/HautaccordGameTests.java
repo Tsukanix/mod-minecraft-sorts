@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.city;
 
+import com.tsukanix.arcanum.quest.LastVigil;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
@@ -36,7 +37,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "isaut", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "isaut", "ambroise", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -219,5 +220,39 @@ public class HautaccordGameTests {
 		}
 		helper.assertTrue(bad == 0, bad + " bords de lave sans margelle, dont " + last);
 		helper.succeed();
+	}
+
+	/** La ruelle des Chaises : devant chaque chaise vide, on tient debout, le dos tourné ; et les lanternes attendent, éteintes. */
+	@GameTest
+	public void emptyChairsAreReady(GameTestHelper helper) {
+		for (int i = 0; i < LastVigil.CHAIRS; i++) {
+			CityBlocks.Spot chair = CityBlocks.get().spots.get("veille_chaise_" + i);
+			helper.assertTrue(at(chair.at()).getBlock() instanceof net.minecraft.world.level.block.StairBlock, "Il manque la chaise " + i);
+			helper.assertTrue(!solid(chair.at().above()) && !solid(chair.at().above(2)), "On ne peut pas s'asseoir sur la chaise " + i);
+			BlockPos front = chair.at().relative(Direction.fromYRot(chair.yaw()), i == 5 ? -2 : 2);
+			helper.assertTrue(!solid(front) && !solid(front.above()) && solid(front.below()), "On ne tient pas devant la chaise " + i + " : " + at(front));
+			if (i < LastVigil.CHAIRS - 1) {
+				String house = "veille_lampe_" + i + "_";
+				var lamps = CityBlocks.get().spots.entrySet().stream().filter(e -> e.getKey().startsWith(house)).toList();
+				helper.assertTrue(lamps.size() >= 3 && lamps.stream().allMatch(e -> at(e.getValue().at()).isAir()), "Les lanternes de la maison " + i + " ne sont pas éteintes");
+			}
+		}
+		net.minecraft.world.phys.Vec3 south = new net.minecraft.world.phys.Vec3(0, -0.4, 1);
+		helper.assertTrue(LastVigil.facing(net.minecraft.world.phys.Vec3.ZERO, south, new net.minecraft.world.phys.Vec3(0, 0, 3)) > 0.9, "Il la regarde");
+		helper.assertTrue(LastVigil.facing(net.minecraft.world.phys.Vec3.ZERO, south, new net.minecraft.world.phys.Vec3(0, 0, -3)) < -0.9, "Il lui tourne le dos");
+		helper.succeed();
+	}
+
+	/** De l'avenue du bourg des Horlogers, on monte de pierre en pierre jusqu'à la chambre, sans jamais être loin d'un palier. */
+	@GameTest
+	public void stoppedStairsCanBeClimbed(GameTestHelper helper) {
+		helper.assertTrue(Ruin.HORLOGERS.count("palier_") >= 6, "Trop peu de paliers");
+		helper.assertTrue(Ruin.HORLOGERS.count("pierre_") >= 25, "Trop peu de pierres en l'air");
+		CityBlocks town = Ruin.HORLOGERS.blocks();
+		for (int i = 0; i < Ruin.HORLOGERS.count("palier_"); i++) {
+			BlockPos p = town.spots.get("palier_" + i).at();
+			helper.assertTrue(free(town, p) && free(town, p.above()) && !free(town, p.below()), "On ne tient pas sur le palier " + i + " : " + at(town, p) + " sur " + at(town, p.below()));
+		}
+		climb(helper, Ruin.HORLOGERS);
 	}
 }

@@ -111,6 +111,15 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 - **Coupe-corde** (26 points de vie). Il vise 2,3 secondes, immobile, à 4 blocs et demi du sol : le temps qu'une étoile tombe. Puis il pince (3 points), soulève et lâche. Il ne monte jamais plus haut que ce que sa proie peut supporter. S'accroupir, ou lui lancer un sort, le fait lâcher. Il se pose ensuite 3 secondes.
 - **Le Roc des îles** (250 points de vie). En l'air, il ne prend que 45 % des dégâts. Ses plumes tombent en foudre, 16 points chacune. Puis il fixe un cercle et s'y laisse tomber : 22 points. S'il n'attrape personne, ses serres restent prises 6 secondes, ailes étalées. De côté, on frappe une aile (160 %) ; de face, le corps (60 %). Une aile qui a perdu 55 points perd ses plumes de foudre. Les deux ailes nues, il ne s'envole plus : bourrasque (9) et bond (18).
 
+### Dans le jeu : Blancveille
+
+![Le Lanternier, le Dort-sous-neige et la Veuve de glace](../images/histoire/monstres-blancveille.jpg)
+
+- **Où.** Les terres de neige et de glace, en surface.
+- **Lanternier** (22 points de vie). Il serre sa lanterne entre ses mains : on le devine à peine, et il ne prend que 40 % des dégâts. Il doit l'ouvrir pour frapper : cercle de 4,5 blocs, 5 points, 2,5 secondes d'aveuglement. Il reste ensuite allumé 4 secondes et recule. Un sort de feu l'allume de force et le surprend ; Ember fait double.
+- **Dort-sous-neige** (26 points de vie). Une bosse de neige avec un coin de pierre tombale. Elle glisse sous sa proie, tremble, puis se dresse : 6 points, et on s'envole. Enfoui, il ne prend que 25 % des dégâts ; debout, tout porte pendant 5 secondes. Oath Bell le tire du lit et le sonne.
+- **La Veuve de glace** (250 points de vie). Loin de toute lumière, elle s'efface dans le blizzard et ne prend que 15 % des dégâts. Elle plante trois cierges, qu'on allume en les touchant. Un cierge à 9 blocs, une torche ou un sort de feu la montre. Les trois allumés ensemble : elle s'arrête et pleure 7 secondes, à 150 % des dégâts, puis les souffle d'un sanglot (16). Souffle : 14 ; chaises de glace : 20 ; étreinte : 18.
+
 ### Les petits boss [Proposé]
 
 | Monde | Petit boss | Ce qu'il fait | Comment le battre |

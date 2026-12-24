@@ -128,14 +128,17 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ### Le bourg des Horlogers (Slow Hour, tier 3, style de Blancveille)
 
+![Le bourg arrêté en pleine chute](../images/histoire/horlogers.jpg)
+
 - **Qui.** Des horlogers de Blancveille, qui voyaient mourir leurs voisins trop vite.
 - **Leur rêve.** Que demain prenne son temps.
 - **La chute.** Demain n'est jamais arrivé.
 - **Ce qu'on voit en arrivant.** Un bourg figé en pleine chute : les pierres, la neige et une tasse sont encore en l'air.
 - **Le chemin.** Un escalier de pierres arrêtées dans leur chute.
 - **L'épreuve.** Le temps repart une seconde, puis s'arrête. On bouge pendant l'arrêt ; pendant la seconde, tout tombe un peu.
+- **Dans le jeu.** Le bourg est un cadran : onze maisons autour d'une place ronde, et un vide à midi, par où l'on entre. La maison d'une heure est entière, celle de onze heures est en l'air : faire le tour, c'est voir la même chute image par image. On marche cinq secondes et demie, trois tic-tac préviennent, puis le temps repart une seconde. Qui ne bouge pas ne risque rien. Qui marche perd 4 de vie et se retrouve au dernier des sept paliers. Tomber de l'escalier est sans danger, comme dans le sort.
 - **L'objet de mémoire.** La tasse, à un doigt du sol.
-- **Le moment marquant.** Au sommet, une bougie brûle sans raccourcir. À côté, une chaise vide, et une couverture encore pliée pour quelqu'un.
+- **Le moment marquant.** Au sommet, une bougie brûle sans raccourcir. À côté, une chaise vide, et une couverture encore pliée pour quelqu'un. Quand la seconde passe et que l'on se tient près de la bougie, on entend : « À demain. »
 - **Le livre** :
 
 > Elle a dit : « À demain. »

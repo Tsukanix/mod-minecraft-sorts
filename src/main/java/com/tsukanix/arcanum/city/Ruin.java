@@ -20,7 +20,9 @@ public enum Ruin {
 	/** Le puits des Puisatiers, au bout de la rue de Haute-Sève : le seul dessin qui descend sous terre. */
 	PUISATIERS(-496, 432, 96, 40),
 	/** Le relais des Cavaliers d’orage, au bout de la rue des Hautes-Brises. */
-	CAVALIERS(-352, -544, 92, 40);
+	CAVALIERS(-352, -544, 92, 40),
+	/** Le bourg des Horlogers, au bout de la rue de Blancveille. */
+	HORLOGERS(0, -656, 92, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 

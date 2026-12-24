@@ -67,6 +67,12 @@ public final class CreatureSpawns {
 	public static final EntityType<CoupeCorde> COUPE_CORDE = type("coupe_corde", EntityType.Builder.<CoupeCorde>of(CoupeCorde::new, MobCategory.MONSTER).sized(1.1F, 1.5F));
 	public static final EntityType<RocDesIles> ROC_DES_ILES = type("roc_des_iles", EntityType.Builder.<RocDesIles>of(RocDesIles::new, MobCategory.MONSTER).sized(3, 3.2F));
 
+	public static final EntityType<Lanternier> LANTERNIER = type("lanternier", EntityType.Builder.<Lanternier>of(Lanternier::new, MobCategory.MONSTER).sized(0.9F, 2.3F));
+	public static final EntityType<DortSousNeige> DORT_SOUS_NEIGE = type("dort_sous_neige", EntityType.Builder.<DortSousNeige>of(DortSousNeige::new, MobCategory.MONSTER).sized(1.5F, 2.2F));
+	public static final EntityType<VeuveDeGlace> VEUVE_DE_GLACE = type("veuve_de_glace", EntityType.Builder.<VeuveDeGlace>of(VeuveDeGlace::new, MobCategory.MONSTER).sized(2.2F, 4.4F));
+	/** Il ne vient jamais seul : sa veuve le plante. */
+	public static final EntityType<Cierge> CIERGE = type("cierge", EntityType.Builder.<Cierge>of(Cierge::new, MobCategory.MONSTER).sized(0.9F, 1.7F));
+
 	/** Le pays d'un monde : où ses monstres viennent, les deux communs, le grand, et ce qu'on entend quand le grand arrive. */
 	private record Land(BiPredicate<ServerLevel, BlockPos> where, EntityType<? extends WorldCreature> first, EntityType<? extends WorldCreature> second,
 			EntityType<? extends MiniBoss> great, SoundEvent call, float pitch) {
@@ -78,7 +84,8 @@ public final class CreatureSpawns {
 		new Land((l, p) -> p.getY() > 60 && l.canSeeSky(p) && WorldLands.wall(l.getBiome(p)), MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.4F),
 		new Land((l, p) -> p.getY() > 55 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.sap(l.getBiome(p)), GRIMPE_LIERRE, CERF_RACINE, VIEILLE_SOUCHE, SoundEvents.CREAKING_ACTIVATE, 0.4F),
 		new Land((l, p) -> p.getY() > 45 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.shore(l.getBiome(p)), MEDUSE_DE_CLOCHER, PECHEUR_DE_VOIX, MAREE_DEBOUT, SoundEvents.ELDER_GUARDIAN_CURSE, 0.5F),
-		new Land((l, p) -> p.getY() > 75 && l.canSeeSky(p) && WorldLands.wind(l.getBiome(p)), VOLEVENT, COUPE_CORDE, ROC_DES_ILES, SoundEvents.PHANTOM_AMBIENT, 0.3F));
+		new Land((l, p) -> p.getY() > 75 && l.canSeeSky(p) && WorldLands.wind(l.getBiome(p)), VOLEVENT, COUPE_CORDE, ROC_DES_ILES, SoundEvents.PHANTOM_AMBIENT, 0.3F),
+		new Land((l, p) -> p.getY() > 50 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.vigil(l.getBiome(p)), LANTERNIER, DORT_SOUS_NEIGE, VEUVE_DE_GLACE, SoundEvents.PLAYER_HURT_FREEZE, 0.4F));
 
 	/** Régions qui ont déjà eu leur petit boss aujourd'hui. */
 	private static final Set<Region> SEEN = new HashSet<>();
@@ -116,6 +123,10 @@ public final class CreatureSpawns {
 		FabricDefaultAttributeRegistry.register(VOLEVENT, Volevent.attributes());
 		FabricDefaultAttributeRegistry.register(COUPE_CORDE, CoupeCorde.attributes());
 		FabricDefaultAttributeRegistry.register(ROC_DES_ILES, RocDesIles.attributes());
+		FabricDefaultAttributeRegistry.register(LANTERNIER, Lanternier.attributes());
+		FabricDefaultAttributeRegistry.register(DORT_SOUS_NEIGE, DortSousNeige.attributes());
+		FabricDefaultAttributeRegistry.register(VEUVE_DE_GLACE, VeuveDeGlace.attributes());
+		FabricDefaultAttributeRegistry.register(CIERGE, Cierge.attributes());
 		Flood.init();
 	}
 
@@ -123,7 +134,8 @@ public final class CreatureSpawns {
 	public static List<EntityType<? extends WorldCreature>> all() {
 		return List.of(SCORION, SOUFFLEUR, HAUT_FOURNEAU, CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE, GRIMPE_LIERRE, CERF_RACINE, VIEILLE_SOUCHE,
 			MEDUSE_DE_CLOCHER, PECHEUR_DE_VOIX, MAREE_DEBOUT,
-			VOLEVENT, COUPE_CORDE, ROC_DES_ILES);
+			VOLEVENT, COUPE_CORDE, ROC_DES_ILES,
+			LANTERNIER, DORT_SOUS_NEIGE, VEUVE_DE_GLACE);
 	}
 
 	/** Un monstre du jeu vient d'apparaître ici : un monstre d'un monde vient-il avec lui ? */

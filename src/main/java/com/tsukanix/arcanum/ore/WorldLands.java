@@ -39,4 +39,9 @@ public final class WorldLands {
 	public static boolean wind(Holder<Biome> b) {
 		return b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL);
 	}
+
+	/** Blancveille : la neige et la glace. */
+	public static boolean vigil(Holder<Biome> b) {
+		return b.value().getBaseTemperature() < 0.15F && !b.is(BiomeTags.IS_OCEAN);
+	}
 }
