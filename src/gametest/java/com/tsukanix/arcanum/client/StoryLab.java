@@ -33,6 +33,7 @@ import com.tsukanix.arcanum.progress.Tomes;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.quest.ColdHearth;
+import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.raid.Raids;
@@ -645,6 +646,151 @@ final class StoryLab {
 			Arcanum.LOGGER.info("[labo] raconté : {}, cœurs reçus {}, attendu null et 3", Quests.current(p, QuestStep.Line.BRASEANE), p.getInventory().countItem(WorldOre.FORGE_HEART.gem()) - hearts);
 			return null;
 		});
+	}
+
+	/** Le cercle des Lames jurées : les vues, puis l'épreuve les mains pleines et les mains vides, puis la fin de la quête. */
+	static void blades() throws Exception {
+		Ruin r = Ruin.LAMES;
+		int g = server(s -> r.spot("entree").getY() - 1);
+		double x = r.x() + 0.5;
+		double z = r.z() + 0.5;
+		double c = -0.754; // vers Hautaccord
+		double d = -0.657;
+		List<View> views = new ArrayList<>(List.of(
+			new View("lames_1_loin", x + c * 135 - d * 50, z + d * 135 + c * 50, 60, x, z, 14), new View("lames_2_haut", x + c * 20 - d * 62, z + d * 20 + c * 62, 58, x, z, 6), new View("lames_3_entree", x + c * 78, z + d * 78, 3, x, z, 16),
+			new View("lames_4_seuil", x + c * 56, z + d * 56, 3, x, z, 16), new View("lames_5_dedans", x + c * 24, z + d * 24 + 6, 4, x, z, 14), new View("lames_6_bord", x + 20, z - 20, 8, x + 50, z - 14, 8),
+			new View("lames_7_montee", x + 5, z + 4, 12, x - 5, z - 4, 9), new View("lames_8_sommet", x + c * 7, z + d * 7, 31, x - c * 6, z - d * 6, 28), new View("lames_9_vue", x - c * 6, z - d * 6, 31, x + c * 60, z + d * 60, 4)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			shot(v.name());
+		}
+		if (!only.isBlank() && !only.equals("epreuve")) {
+			return;
+		}
+		BlastLab.look(x + c * 28, z + d * 28, g + 1, x + c * 45, z + d * 45, g + 5);
+		BlastLab.settle();
+		for (boolean full : new boolean[] {false, true}) {
+			float before = server(s -> {
+				ServerPlayer p = player(s);
+				p.getInventory().clearContent();
+				p.getFoodData().setSaturation(0);
+				p.getFoodData().setFoodLevel(10);
+				if (full) {
+					p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(net.minecraft.world.item.Items.POPPY));
+				}
+				p.setGameMode(GameType.SURVIVAL);
+				return p.getHealth();
+			});
+			for (int i = 0; i < 8; i++) {
+				Thread.sleep(700);
+				shot("lames_epreuve_" + (full ? "pleine_" : "vide_") + i);
+			}
+			Arcanum.LOGGER.info("[labo] mains {} : vie {} puis {}", full ? "pleines" : "vides", before, server(s -> player(s).getHealth()));
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			p.setHealth(p.getMaxHealth());
+			BlockPos b = Hautaccord.spot("basile");
+			BlockPos top = r.spot("sommet");
+			p.getInventory().add(new ItemStack(WorldOre.FEAST_AMBER.gem()));
+			p.teleportTo(b.getX() + 0.5, b.getY(), b.getZ() + 2.5);
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.BASILE);
+			Quests.check(p);
+			Quests.reached(p, QuestStep.LAST_ROUND);
+			Arcanum.LOGGER.info("[labo] quête : {}", Quests.current(p, QuestStep.Line.LIESSE));
+			p.teleportTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+			for (int i = 0; i < 2; i++) {
+				BlockPos at = r.spot("coffre");
+				var done = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, s.overworld(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+				Arcanum.LOGGER.info("[labo] coffre {} : {}, {} bâton(s) ; {}", i, done, p.getInventory().countItem(ModItems.staff(Spells.BLADE_DOME).getItem()), s.overworld().getBlockState(at));
+			}
+			return null;
+		});
+		Thread.sleep(2500);
+		server(s -> {
+			ServerPlayer p = player(s);
+			Arcanum.LOGGER.info("[labo] au sommet : {}, Basile dirait {}", Quests.current(p, QuestStep.Line.LIESSE), Quests.mood(p, Townsfolk.Who.BASILE));
+			int ambers = p.getInventory().countItem(WorldOre.FEAST_AMBER.gem());
+			Quests.talked(p, Townsfolk.Who.BASILE);
+			Quests.talked(p, Townsfolk.Who.BASILE);
+			Arcanum.LOGGER.info("[labo] raconté : {}, ambres reçus {}, attendu null et 3", Quests.current(p, QuestStep.Line.LIESSE), p.getInventory().countItem(WorldOre.FEAST_AMBER.gem()) - ambers);
+			return null;
+		});
+	}
+
+	/** La dernière manche : Basile, l'arène, une erreur, puis l'air juste jusqu'au bout et les gradins qui s'éclairent. */
+	static void round() throws Exception {
+		BlockPos c = server(s -> Hautaccord.spot("centre"));
+		BlockPos b = server(s -> Hautaccord.spot("basile"));
+		double n = Math.hypot(c.getX(), c.getZ());
+		double ux = c.getX() / n;
+		double uz = c.getZ() / n;
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set 13500");
+		BlastLab.look(b.getX() + 0.5 - ux * 4, b.getZ() + 0.5 - uz * 4, b.getY() + 0.3, b.getX() + 0.5, b.getZ() + 0.5, b.getY() + 1.2);
+		BlastLab.settle();
+		Thread.sleep(1500);
+		shot("manche_1_basile");
+		BlastLab.look(c.getX() + 0.5 - ux * 8.5, c.getZ() + 0.5 - uz * 8.5, c.getY() + 4, c.getX() + ux * 6, c.getZ() + uz * 6, c.getY() + 2);
+		BlastLab.settle();
+		shot("manche_2_arene");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			p.getAbilities().flying = true;
+			p.onUpdateAbilities();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.FEAST_AMBER.gem(), 2));
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.BASILE);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {}", Quests.current(p, QuestStep.Line.LIESSE));
+			press(p, c);
+			return null;
+		});
+		int touched = 0;
+		boolean missed = false;
+		for (int i = 0; i < 300 && server(s -> LastRound.on()); i++) {
+			boolean miss = !missed && touched == 1;
+			int hit = server(s -> {
+				int e = LastRound.expected();
+				if (e >= 0) {
+					press(player(s), Hautaccord.spot("cloche_" + (miss ? (e + 1) % 4 : e)));
+				}
+				return e;
+			});
+			if (hit >= 0) {
+				missed |= miss;
+				touched++;
+			} else if (i == 6) {
+				shot("manche_3_air");
+			}
+			Thread.sleep(150);
+		}
+		Arcanum.LOGGER.info("[labo] manche : {} cloches touchées (attendu 14 : 3 + 4 + 5, et 2 avant l'erreur), étape {}", touched, server(s -> Quests.current(player(s), QuestStep.Line.LIESSE)));
+		for (int i = 0; i < 4; i++) {
+			Thread.sleep(1700);
+			shot("manche_4_gradins_" + i);
+		}
+		Arcanum.LOGGER.info("[labo] gradins allumés : {} sur {}", server(s -> Hautaccord.spots("gradin_").stream().filter(l -> s.overworld().getBlockState(l).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)).count()), server(s -> Hautaccord.spots("gradin_").size()));
+	}
+
+	private static void press(ServerPlayer p, BlockPos at) {
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, p.level(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
 	}
 
 	/** Une galerie de pierre sombre, loin sous terre : les monstres du jeu touchés par la crue, puis ceux de Braséane et leurs gestes. */

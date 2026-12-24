@@ -212,5 +212,31 @@ def taule():                                                    # garçon couver
         s.fill(p, 0x2A211C, 9, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
     s.save('taule')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule):
+def basile():                                                   # vieil arbitre : moustache blanche, casquette rouge, écharpe rouge et or, sifflet
+    s = Skin(False)
+    s.look(0xB07A55, 0x4A3A22, 0xEDE8DE, 0x8A4A3A)
+    s.hair(0xEDE8DE, 1, 5, 6)
+    s.dot('head', 'front', 2, 6, 0xEDE8DE, 4); s.dot('head', 'front', 1, 7, 0xEDE8DE); s.dot('head', 'front', 6, 7, 0xEDE8DE)
+    s.fill('head2', 0xA32A22, 0, 99, ('top',), 5)
+    s.fill('head2', 0xA32A22, 0, 2, ('front', 'right', 'left', 'back'), 5)
+    s.dot('head2', 'front', 0, 2, 0x7A1C17, 8); s.dot('head2', 'front', 3, 0, 0xE8B83A, 2)
+    s.fill('body', 0xE9DFC6, fold=.06)
+    for x in (1, 4, 7):
+        s.dot('body', 'front', x, 0, 0x2A2522, 1, 12); s.dot('body', 'back', x, 0, 0x2A2522, 1, 12)
+    for y in range(12):
+        s.dot('body2', 'front', 5 if y > 2 else 2 + y, y, 0xE8B83A if y // 2 % 2 else 0xA32A22, 2)
+    for side in ('front', 'back', 'right', 'left'):
+        s.dot('body2', side, 0, 0, 0xA32A22, s.face('body2', side)[2])
+    s.dot('body2', 'front', 3, 4, 0xF2D67A)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0xE9DFC6, fold=.05)
+        for side in ('right', 'front', 'left', 'back'):
+            s.dot(p, side, 0, 8, 0xA32A22, 4)
+    s.hands(0xB07A55)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x3B3029, fold=.06)
+        s.fill(p, 0x1D1815, 10, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+    s.save('basile')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile):
     f()

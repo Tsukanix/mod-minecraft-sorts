@@ -39,11 +39,17 @@ public enum QuestStep {
 	HEART(Line.BRASEANE, p -> p.getInventory().contains(s -> s.is(WorldOre.FORGE_HEART.gem()))),
 	HEARTH(Line.BRASEANE),
 	NEST(Line.BRASEANE, p -> false, Ruin.FAUCONNIERS::exists),
-	TELL(Line.BRASEANE, p -> false, Ruin.FAUCONNIERS::exists);
+	TELL(Line.BRASEANE, p -> false, Ruin.FAUCONNIERS::exists),
+
+	BASILE(Line.LIESSE),
+	AMBER(Line.LIESSE, p -> p.getInventory().contains(s -> s.is(WorldOre.FEAST_AMBER.gem()))),
+	LAST_ROUND(Line.LIESSE),
+	OATH(Line.LIESSE, p -> false, Ruin.LAMES::exists),
+	SCORE(Line.LIESSE, p -> false, Ruin.LAMES::exists);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
-		MAIN, BRASEANE;
+		MAIN, BRASEANE, LIESSE;
 
 		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
 		public String id() {

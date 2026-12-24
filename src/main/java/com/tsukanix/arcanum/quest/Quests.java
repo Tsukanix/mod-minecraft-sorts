@@ -58,6 +58,7 @@ public final class Quests {
 	/** Branche la vérification des étapes que l'état du joueur valide. */
 	public static void init() {
 		ColdHearth.init();
+		LastRound.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY == 0 && Adventure.on(server)) {
 				List.copyOf(server.getPlayerList().getPlayers()).forEach(Quests::check);
@@ -117,10 +118,11 @@ public final class Quests {
 
 	/** Ce que dit un habitant d'un quartier en ouvrant la bouche : cela change avec la quête de son quartier. */
 	public static String mood(ServerPlayer p, Townsfolk.Who who) {
-		if (who != Townsfolk.Who.ORSANE) {
-			return passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
-		}
-		return passed(p, QuestStep.TELL) ? ".end" : passed(p, QuestStep.NEST) ? ".nest" : passed(p, QuestStep.HEARTH) ? ".lit" : passed(p, QuestStep.ORSANE) ? ".cold" : ".hello";
+		return switch (who) {
+			case ORSANE -> passed(p, QuestStep.TELL) ? ".end" : passed(p, QuestStep.NEST) ? ".nest" : passed(p, QuestStep.HEARTH) ? ".lit" : passed(p, QuestStep.ORSANE) ? ".cold" : ".hello";
+			case BASILE -> passed(p, QuestStep.SCORE) ? ".end" : passed(p, QuestStep.OATH) ? ".oath" : passed(p, QuestStep.LAST_ROUND) ? ".heard" : passed(p, QuestStep.BASILE) ? ".point" : ".hello";
+			default -> passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
+		};
 	}
 
 	/** Le joueur parle à quelqu'un. */
@@ -131,18 +133,22 @@ public final class Quests {
 			case TIBALT -> event(p, QuestStep.TIBALT);
 			case ORSANE -> {
 				event(p, QuestStep.ORSANE);
-				tell(p);
+				tell(p, QuestStep.TELL, WorldOre.FORGE_HEART);
+			}
+			case BASILE -> {
+				event(p, QuestStep.BASILE);
+				tell(p, QuestStep.SCORE, WorldOre.FEAST_AMBER);
 			}
 			case PASSANTE, TAULE -> { }
 		}
 	}
 
-	/** Il raconte le nid à Orsane : elle lui apprend à bâtir la bibliothèque de son monde. */
-	private static void tell(ServerPlayer p) {
-		if (Adventure.on(p.level().getServer()) && current(p, QuestStep.Line.BRASEANE) == QuestStep.TELL) {
-			mark(p, QuestStep.TELL); // chacun raconte pour soi : la récompense aussi
-			p.getInventory().placeItemBackInInventory(new ItemStack(WorldOre.FORGE_HEART.gem(), 3), Prediction.SERVER_ONLY);
-			p.level().getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Arcanum.id("library_braseane"))).ifPresent(r -> p.awardRecipes(List.of(r)));
+	/** Il raconte la ruine à celui du quartier, qui lui apprend à bâtir la bibliothèque de son monde. */
+	private static void tell(ServerPlayer p, QuestStep step, WorldOre ore) {
+		if (Adventure.on(p.level().getServer()) && current(p, step.line()) == step) {
+			mark(p, step); // chacun raconte pour soi : la récompense aussi
+			p.getInventory().placeItemBackInInventory(new ItemStack(ore.gem(), 3), Prediction.SERVER_ONLY);
+			p.level().getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Arcanum.id("library_" + step.line().id()))).ifPresent(r -> p.awardRecipes(List.of(r)));
 		}
 	}
 

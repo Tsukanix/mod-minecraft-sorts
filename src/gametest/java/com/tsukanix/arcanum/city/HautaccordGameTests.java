@@ -31,7 +31,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -43,7 +43,29 @@ public class HautaccordGameTests {
 	/** On monte à pied, sans rien casser, de l'entrée du nid jusqu'au coffre ; et il reste assez d'abris en chemin. */
 	@GameTest
 	public void nestCanBeClimbed(GameTestHelper helper) {
-		CityBlocks nest = Ruin.FAUCONNIERS.blocks();
+		climb(helper, Ruin.FAUCONNIERS);
+	}
+
+	/** La même montée au cercle des Lames jurées. */
+	@GameTest
+	public void bladesCanBeClimbed(GameTestHelper helper) {
+		climb(helper, Ruin.LAMES);
+	}
+
+	/** L'arène de Liesse a ses quatre cloches, son socle et assez de lampes dans ses gradins. */
+	@GameTest
+	public void arenaIsReady(GameTestHelper helper) {
+		for (int i = 0; i < 4; i++) {
+			helper.assertTrue(at(CityBlocks.get().spots.get("cloche_" + i).at()).is(Blocks.BELL), "Il manque la cloche " + i);
+		}
+		helper.assertTrue(at(CityBlocks.get().spots.get("centre").at()).is(Blocks.CHISELED_SANDSTONE), "Il manque le socle");
+		long lamps = CityBlocks.get().spots.entrySet().stream().filter(e -> e.getKey().startsWith("gradin_") && at(e.getValue().at()).hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)).count();
+		helper.assertTrue(lamps >= 40, "Trop peu de lampes dans les gradins : " + lamps);
+		helper.succeed();
+	}
+
+	private static void climb(GameTestHelper helper, Ruin ruin) {
+		CityBlocks nest = ruin.blocks();
 		BlockPos start = nest.spots.get("entree").at();
 		BlockPos goal = nest.spots.get("sommet").at();
 		Set<BlockPos> seen = new HashSet<>(Set.of(start));
@@ -55,7 +77,7 @@ public class HautaccordGameTests {
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				for (int dy = 1; dy >= -3; dy--) {
 					BlockPos q = p.relative(d).above(dy);
-					if (Math.hypot(q.getX(), q.getZ()) < 86 && free(nest, q) && free(nest, q.above()) && (dy < 1 || free(nest, p.above(2))) && !free(nest, q.below())) {
+					if (Math.hypot(q.getX(), q.getZ()) < ruin.radius() - 2 && free(nest, q) && free(nest, q.above()) && (dy < 1 || free(nest, p.above(2))) && !free(nest, q.below())) {
 						if (seen.add(q)) {
 							todo.add(q);
 						}

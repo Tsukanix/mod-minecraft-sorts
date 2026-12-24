@@ -19,7 +19,7 @@ function hautaccord() {
 	let n = 0; for (let r = 57; r < 248; r += 3) for (let a = 0; a < TAU; a += 2.5 / r) { const x = Math.round(c + Math.cos(a) * r), z = Math.round(c + Math.sin(a) * r), feu = r > 84 && RING[secteur(a)] === 'braseane', W = (feu ? 11 : 9) + (hash(x, 2, z) % 2) * 2, D = (feu ? 11 : 9) + (hash(x, 3, z) % 2), C = Math.cos(a), S = Math.sin(a), rot = Math.abs(C) > Math.abs(S) ? (C > 0 ? 3 : 1) : (S > 0 ? 0 : 2), q = p.at(x, G, z, rot).at(-(W >> 1), 0, -(D >> 1)); let ok = 1;
 		for (let i = -2; i <= W + 1 && ok; i++) for (let j = -3; j <= D; j++) { const [u, v] = q.pos(i, j); if (used[v * N + u]) { ok = 0; break; } } if (!ok) continue; for (let i = -1; i <= W; i++) for (let j = -4; j <= D; j++) { const [u, v] = q.pos(i, j); used[v * N + u] = 1; }
 		const k = r < 82 ? 'nom' : feu ? 'braseane' : RING[secteur(a + (speck(x, 8, z) - .5) * .13)]; HOUSE[k](q, W, D, 1 + hash(x, 9, z) % 3, hash(x, 4, z) % 60); n++; }
-	enceinte(w, p); rueBraseane(w, p); margelles(w);
+	enceinte(w, p); rueBraseane(w, p); areneLiesse(w, p); margelles(w);
 	console.log('maisons : ' + n); return w;
 }
 /** Trois portes de plus dans le socle de la tour, vers Braséane, Haute-Sève et Colossie ; l'escalier passe au-dessus d'elles. */
@@ -30,7 +30,7 @@ function enceinte(w, p) {
 }
 /** Envoie les blocs à construire.py : la table des états, puis tous les numéros, compressés. */
 async function envoyer(lieu) {
-	const w = lieu === 'fauconniers' ? fauconniers() : hautaccord(), etats = STATES.map(s => s && [s.name, s.shape, s.d, s.h]);
-	await fetch('/plan', { method: 'POST', body: JSON.stringify({ rayon: lieu === 'fauconniers' ? RUINE + .5 : 270.5, N, G, Y: YMAX, etats, lieux: LIEUX, lampes: LAMPES }) });
+	const [dessin, rayon] = { hautaccord: [hautaccord, 270.5], fauconniers: [fauconniers, RUINE + .5], lames: [lames, CERCLE + .5] }[lieu], w = dessin(), etats = STATES.map(s => s && [s.name, s.shape, s.d, s.h]);
+	await fetch('/plan', { method: 'POST', body: JSON.stringify({ rayon, N, G, Y: YMAX, etats, lieux: LIEUX, lampes: LAMPES }) });
 	const flux = new Blob([w.a]).stream().pipeThrough(new CompressionStream('gzip')); await fetch('/blocs', { method: 'POST', body: await new Response(flux).blob() }); document.title = 'fini';
 }

@@ -7,7 +7,8 @@
 
 Les six bases existent et Braséane se joue du début à la fin : Orsane, le Cœur de forge, le foyer froid, le nid des Fauconniers, la bibliothèque.
 La chambre forte se remplit. Les onze minerais et les douze bibliothèques existent. Liesse a ses trois monstres.
-Suite, dans l'ordre : quête, habitant et ruine de Liesse (Blade Dome, les Lames jurées) ; liste de contrôle d'architecture de Braséane ; puis Murval.
+Liesse se joue du début à la fin : Basile, l'Ambre de fête, la dernière manche, le cercle des Lames jurées.
+Suite, dans l'ordre : Murval (fiches prêtes dans `monstres.md` et `ruines.md`).
 
 - Ville : `tools/hautaccord` (dessin, `construire.py` en 10 s) puis `city/` (`CityGen` la pose, `Hautaccord` la garde et nomme ses lieux).
 - Laboratoire : `ARCANUM_LAB=ville` (captures, `ARCANUM_LAB_VUES` choisit), `garde` (tout essayer de casser), `foyer` (la quête de Braséane).
@@ -15,6 +16,7 @@ Suite, dans l'ordre : quête, habitant et ruine de Liesse (Blade Dome, les Lames
 - Une étape de quartier : `QuestStep` avec sa `Line`.
 - Un monstre : voir `creature/package-info.java`. Son modèle dans `tools/creatures/modeles.py`. Labo `monstres`.
 - Une ruine : son dessin comme `tools/hautaccord/fauconniers.js` (`construire.py fauconniers`), une ligne dans `city/Ruin`, son épreuve dans `ruin/`. Labo `ruine`.
+- Labo `manche` (la dernière manche) et `lames` (le cercle ; `ARCANUM_LAB_VUES=epreuve` pour l'épreuve seule).
 - Labo `coffre` (chambre forte), `minerais` (chaque minerai dans son pays), `betes:N` (trois monstres à partir du numéro N de `CreatureSpawns.all()` ; Liesse est 3).
 - Poser un bloc dans la ville, même dans un essai : `Hautaccord.work(...)`, sinon la protection l'annule sans rien dire.
 
@@ -31,8 +33,8 @@ Suite, dans l'ordre : quête, habitant et ruine de Liesse (Blade Dome, les Lames
 ### 1. La bible (textes, dans `docs/histoire/`)
 
 - [ ] `quetes.md` : les sept chapitres, avec la partie jouable de Braséane en détail
-- [ ] fiche de la ruine des Fauconniers, puis les onze autres
-- [ ] la secte
+- [x] les douze fiches de ruine
+- [x] la secte (`secte.md`)
 - [ ] les habitants de Braséane et de la tour, puis les autres quartiers
 
 ### 2. Les bases, testées avec un seul exemple
@@ -52,14 +54,14 @@ Suite, dans l'ordre : quête, habitant et ruine de Liesse (Blade Dome, les Lames
 - [x] Scorion, Souffleur, Haut-Fourneau
 - [x] ruine des Fauconniers (Falcon Shell)
 - [x] bibliothèque enchantée de Braséane
-- [ ] quêtes et textes dans les trois langues
-- [ ] captures regardées et liste de contrôle d'architecture remplie
+- [x] quêtes et textes dans les trois langues
+- [x] captures regardées et liste de contrôle d'architecture remplie (`docs/histoire/controle-architecture.md`)
 
 ### 4 à 8. Ensuite
 
 - [x] les onze minerais, leurs pays et leurs cadeaux ; les douze bibliothèques
 - [x] Liesse : Cabotin, Porte-fanfare, Taureau de la Finale
-- [ ] Liesse : quête, habitant, ruine. Fiches écrites (`quetes.md`, `ruines.md`, `habitants.md`). Ruine prévue en 496, 432, rayon 80, tout droit après la porte de Liesse ; étapes BASILE, AMBER, LAST_ROUND, OATH, SCORE
+- [x] Liesse : Basile, la dernière manche, le cercle des Lames jurées
 - [ ] Murval, Haute-Sève, Ondelune, Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
 - [ ] la secte
 - [ ] l'histoire entière et les récompenses de raid
@@ -83,6 +85,9 @@ Suite, dans l'ordre : quête, habitant et ruine de Liesse (Blade Dome, les Lames
 | Pierre-plume : seuls les sorts que l'on vise portent plus loin | Les autres ont une longueur fixe dans leur dessin |
 | Os de géant : 2 points aux monstres tout proches, jamais aux joueurs ni aux bêtes | Agrandir chaque sort demanderait de tous les réécrire |
 | Les reliques de la chambre forte sont des images | Personne ne perd la sienne |
+| Les Lames jurées attaquent celui qui tient quelque chose, même une fleur | Le livre et le râtelier le font comprendre ; ouvrir la main arrête la lame |
+| Perdre à la dernière manche ne coûte rien ; l'ambre part avec le dernier point | Un jeu, pas une punition |
+| Le cercle des Lames jurées est toujours en 496, 432 | Tout droit après la porte de Liesse |
 
 ## À trancher par Tsukanix
 
@@ -95,10 +100,12 @@ Suite, dans l'ordre : quête, habitant et ruine de Liesse (Blade Dome, les Lames
 
 ## En attente de Tsukanix
 
+- Lire `docs/histoire/secte.md` et les dix nouvelles fiches de `ruines.md` : tout y est proposé, rien n'est décidé.
 - Prévenir Thom sur l'issue 51 : rien n'a été envoyé.
 
 ## À améliorer
 
+- Les applaudissements de l'arène sont faits de petits clics du jeu : le son n'a pas été écouté.
 - L'intérieur des maisons des dix autres quartiers est presque vide.
 - `lateParryCountsAt100ms` a échoué une fois dans la suite complète (10 h 45), puis réussi trois fois seul. Cause inconnue.
 - Fréquence réelle des monstres de Braséane et du Haut-Fourneau : réglée par calcul, jamais comptée dans une vraie partie.
@@ -123,3 +130,4 @@ Suite, dans l'ordre : quête, habitant et ruine de Liesse (Blade Dome, les Lames
 - 24 décembre, 11:00 : la chambre forte. Vide, 4 puis 11 reliques dans le vrai jeu (`coffre`), jamais deux fois la même.
 - 24 décembre, 11:03 : dix minerais et dix bibliothèques. Chacun trouvé dans 25 tronçons neufs de son pays (`minerais`). Un test par cadeau.
 - 24 décembre, 11:13 : monstres de Liesse, 3 tests, regardés attaquer (`betes:3`). Un défaut trouvé par le test : le tambour, trop près de sa cible, ne roulait plus jamais.
+- 24 décembre, 11:26 : Liesse. Dans le vrai jeu : la manche gagnée après une erreur, 60 lampes sur 60 ; dans le cercle, 0 dégât les mains vides, 12 avec une fleur ; coffre et récompense une seule fois. Première version des lames reprise : trop fines, et invisibles quand elles visaient.

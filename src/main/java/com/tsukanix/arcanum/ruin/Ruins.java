@@ -47,16 +47,20 @@ public final class Ruins {
 
 	/** Déclare les objets de mémoire et branche les épreuves. */
 	public static void init() {
-		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id("falconer_perch"));
-		Registry.register(BuiltInRegistries.BLOCK, key, new Memento(BlockBehaviour.Properties.of().setId(key).strength(1.5F).noOcclusion().noLootTable()));
+		for (String id : new String[] {"falconer_perch", "oath_sword"}) {
+			ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id(id));
+			Registry.register(BuiltInRegistries.BLOCK, key, new Memento(BlockBehaviour.Properties.of().setId(key).strength(1.5F).noOcclusion().noLootTable()));
+		}
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> player.isCreative() || level.isClientSide() || !keeps(level, pos));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || player.isSpectator() || level.dimension() != Level.OVERWORLD || !(player instanceof ServerPlayer p)) {
 				return InteractionResult.PASS;
 			}
-			return FalconNest.use(p, (ServerLevel) level, hand, hit.getBlockPos());
+			InteractionResult nest = FalconNest.use(p, (ServerLevel) level, hand, hit.getBlockPos());
+			return nest != InteractionResult.PASS ? nest : SwornBlades.use(p, (ServerLevel) level, hand, hit.getBlockPos());
 		});
 		FalconNest.init();
+		SwornBlades.init();
 	}
 
 	/** Le coffre, le livre et l'objet de mémoire restent pour les suivants. */

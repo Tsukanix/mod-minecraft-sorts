@@ -186,6 +186,11 @@ public final class Hautaccord {
 		return s.at().above(ground);
 	}
 
+	/** Tous les lieux dont le nom commence ainsi, dans ce monde. */
+	public static List<BlockPos> spots(String prefix) {
+		return CityBlocks.get().spots.keySet().stream().filter(n -> n.startsWith(prefix)).map(Hautaccord::spot).toList();
+	}
+
 	/** Les lampes de cuivre de Braséane, dans ce monde. */
 	public static List<BlockPos> lamps() {
 		return CityBlocks.get().lamps.stream().map(p -> p.above(ground)).toList();

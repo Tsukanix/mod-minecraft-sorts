@@ -11,6 +11,8 @@ Cette version est la **référence** depuis le 24 décembre 2026. Toute nouvelle
 | [`mondes.md`](mondes.md) | les douze mondes, leur architecture, le plan et les quartiers de Hautaccord |
 | [`monde-actuel.md`](monde-actuel.md) | les factions effondrées et leurs ruines, la secte, la tour de départ, les récompenses de raid |
 | [`quetes.md`](quetes.md) | les sept chapitres, la quête de chaque quartier |
+| [`secte.md`](secte.md) | les Héritiers : ce qu'ils croient, leurs lieux, leur chef |
+| [`controle-architecture.md`](controle-architecture.md) | les lieux construits, comparés aux règles d'architecture |
 | [`ruines.md`](ruines.md) | une fiche par ruine : la faction, l'épreuve, le moment marquant |
 | [`habitants.md`](habitants.md) | les gens de Hautaccord et leurs répliques |
 | [`minerais.md`](minerais.md) | un minerai par monde, la table d'infusion, les bibliothèques enchantées, le Bassin des souvenirs |
@@ -35,9 +37,12 @@ En jeu, dans un nouveau monde en mode aventure :
 - le journal de quêtes, avec les étapes dont le lieu existe déjà ;
 - le Bassin des souvenirs et la table d'infusion ;
 - la crue sur les monstres du fond ;
+- la chambre forte, qui se remplit avec les gardiens apaisés ;
+- les onze minerais des mondes et les douze bibliothèques enchantées ;
+- Liesse en entier : son quartier, l'Ambre de fête, ses trois monstres, le cercle des Lames jurées, la quête de Basile ;
 - Braséane en entier : son quartier, le Cœur de forge, sa bibliothèque, ses trois monstres, le nid des Fauconniers, la quête d'Orsane.
 
-Pas encore en jeu : les minerais, les monstres, les ruines et les quêtes des autres mondes, la secte, la fin de l'histoire. Les boss, les raids et les livres actuels sont dans [`HISTOIRE.md`](../HISTOIRE.md).
+Pas encore en jeu : les monstres, les ruines et les quêtes des autres mondes, la secte, la fin de l'histoire. Les boss, les raids et les livres actuels sont dans [`HISTOIRE.md`](../HISTOIRE.md).
 
 ## La première ébauche
 

@@ -66,6 +66,8 @@ Un monde déjà commencé ne reçoit jamais la ville ni les ruines.
 | [`Hautaccord`](../../src/main/java/com/tsukanix/arcanum/city/Hautaccord.java) | où est la ville, ses lieux nommés, ses interdits |
 | [`Ruin`](../../src/main/java/com/tsukanix/arcanum/city/Ruin.java) | la place de chaque ruine |
 | [`FalconNest`](../../src/main/java/com/tsukanix/arcanum/ruin/FalconNest.java) | l'épreuve du nid des Fauconniers |
+| [`SwornBlades`](../../src/main/java/com/tsukanix/arcanum/ruin/SwornBlades.java) | l'épreuve du cercle des Lames jurées |
+| [`LastRound`](../../src/main/java/com/tsukanix/arcanum/quest/LastRound.java) | la dernière manche, dans l'arène de Liesse |
 | [`Ruins`](../../src/main/java/com/tsukanix/arcanum/ruin/Ruins.java) | le coffre de la tour, une fois par joueur |
 
 Pour ajouter une ruine : un dessin comme `tools/hautaccord/fauconniers.js`, une ligne dans `Ruin`, une classe dans `ruin`.

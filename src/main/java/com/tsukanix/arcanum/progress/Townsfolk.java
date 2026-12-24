@@ -65,7 +65,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Townsfolk {
 	public enum Who {
-		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE;
+		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE;
 
 		final int x;
 		final int z;
@@ -369,6 +369,15 @@ public final class Townsfolk {
 			case TAULE -> {
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "falcon", Component.translatable(key + ".falcon")));
+			}
+			case BASILE -> {
+				if (!Quests.passed(p, QuestStep.LAST_ROUND)) {
+					topics.add(topic(key, "round", Component.translatable(key + ".round")));
+				} else if (Ruin.LAMES.exists()) {
+					topics.add(topic(key, "blades", Component.translatable(key + ".blades")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "score", Component.translatable(key + ".score")));
 			}
 			case PASSANTE -> topics.add(topic(key, "after", Component.translatable(key + ".after")));
 		}

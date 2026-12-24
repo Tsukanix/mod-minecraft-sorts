@@ -43,4 +43,161 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ## Les dix autres
 
-À écrire avec leur monde, dans l'ordre du chantier. Aucune n'est dans le jeu avant sa fiche.
+Écrites, mais pas encore dans le jeu. Chacune sort avec son monde, dans l'ordre du chantier. En haut de chaque tour, le coffre garde la rune du sort.
+
+### Les fossés des Rois-maçons (Stone Cohort, tier 4, style de Murval)
+
+- **Qui.** Des maçons de Murval, fatigués d'enterrer leurs guetteurs.
+- **Leur rêve.** Une armée qui monte la garde sans jamais dormir.
+- **La chute.** L'armée a reçu un seul ordre : avancer. Personne n'avait pensé au deuxième.
+- **Ce qu'on voit en arrivant.** Des rangs de soldats de pierre, figés dans la dernière rue. Derrière eux, tout droit, chaque mur porte leur silhouette en creux.
+- **Le chemin.** Les couloirs qu'ils ont percés, d'une maison à l'autre, jusqu'au donjon.
+- **L'épreuve.** Un tambour bat. Quand il bat, les soldats font un pas. Quand il se tait, on passe entre eux.
+- **L'objet de mémoire.** Un sifflet de guetteur, accroché à un clou, bien trop petit pour une armée.
+- **Le moment marquant.** Du haut de la tour, on voit que les rangs dessinent une flèche. Elle vise Hautaccord. Il leur manquait trois pas.
+- **Le livre** :
+
+> Premier ordre : avancer. Ils avancent !
+> Deuxième ordre : halte.
+> Deuxième ordre : halte.
+> Deuxième ordre :
+
+### Le puits des Puisatiers (Void Maw, tier 3, style de Haute-Sève)
+
+- **Qui.** Des sourciers de Haute-Sève. Leur forêt n'avait plus de racines, ils cherchaient où elles étaient parties.
+- **Leur rêve.** Un puits assez profond pour trouver l'eau d'avant.
+- **La chute.** Le puits a eu soif aussi.
+- **Ce qu'on voit en arrivant.** Des maisons-troncs toutes penchées du même côté, vers un immense trou rond. La tour tient au bord, par une seule racine.
+- **Le chemin.** Une racine géante descend en spirale autour du trou.
+- **L'épreuve.** Le puits respire. Quand il aspire, il faut se tenir contre une racine ; quand il souffle, on avance.
+- **L'objet de mémoire.** Un arrosoir d'enfant, posé au bord, encore plein.
+- **Le moment marquant.** Une graine lâchée dans le trou ne tombe pas : elle remonte, et elle a germé.
+- **Le livre** :
+
+> Dix mètres : sec.
+> Cent mètres : sec.
+> Mille mètres : nous avons entendu boire. Nous avons cru que c'était bon signe.
+
+### Le port des Éclusiers (Tidal Bore, tier 3, style d'Ondelune)
+
+- **Qui.** Les gardiens des portes d'eau d'Ondelune. Le soir de la collision, la mer n'est pas revenue.
+- **Leur rêve.** La rappeler, une seule fois, pour lui dire au revoir.
+- **La chute.** Elle est venue. Elle ne savait pas que la ville avait été rebâtie plus bas.
+- **Ce qu'on voit en arrivant.** Un port très loin de la mer, des bateaux posés sur les toits.
+- **Le chemin.** De toit en toit, par les ponts des bateaux.
+- **L'épreuve.** Une cloche sonne, puis une vague traverse la rue. Il faut être monté avant le troisième coup.
+- **L'objet de mémoire.** Une table mise pour deux, au rez-de-chaussée, sous une ligne de sel.
+- **Le moment marquant.** En haut, toutes les écluses sont ouvertes dans le même sens : vers eux.
+- **Le livre** :
+
+> Ce soir, elle revient. Les enfants ont mis leurs beaux habits.
+> On a ouvert toutes les portes, pour qu'elle n'ait pas à frapper.
+
+### Le relais des Cavaliers d'orage (Thunder Dragon, tier 3, style des Hautes-Brises)
+
+- **Qui.** Des messagers des Hautes-Brises, qui livraient plus vite que le vent.
+- **Leur rêve.** Une monture qui arrive avant qu'on parte.
+- **La chute.** Elle est arrivée. Elle n'a pas ralenti.
+- **Ce qu'on voit en arrivant.** Une seule ligne brûlée, vitrifiée, qui traverse le bourg et la tour de part en part.
+- **Le chemin.** La ligne elle-même : on marche sur le verre.
+- **L'épreuve.** L'orage repasse toujours au même endroit. Le verre se met à chanter avant : il faut quitter la ligne, puis y revenir, car les côtés n'ont plus de sol.
+- **L'objet de mémoire.** Un sac de lettres, jamais livrées.
+- **Le moment marquant.** La plus vieille lettre est adressée à celui qui tenait les rênes.
+- **Le livre** :
+
+> Départ : midi.
+> Arrivée : midi.
+> Nous avons gagné tout le temps du voyage. Il ne nous reste qu'à trouver comment descendre.
+
+### Le bourg des Horlogers (Slow Hour, tier 3, style de Blancveille)
+
+- **Qui.** Des horlogers de Blancveille, qui voyaient mourir leurs voisins trop vite.
+- **Leur rêve.** Que demain prenne son temps.
+- **La chute.** Demain n'est jamais arrivé.
+- **Ce qu'on voit en arrivant.** Un bourg figé en pleine chute : les pierres, la neige et une tasse sont encore en l'air.
+- **Le chemin.** Un escalier de pierres arrêtées dans leur chute.
+- **L'épreuve.** Le temps repart une seconde, puis s'arrête. On bouge pendant l'arrêt ; pendant la seconde, tout tombe un peu.
+- **L'objet de mémoire.** La tasse, à un doigt du sol.
+- **Le moment marquant.** Au sommet, une bougie brûle sans raccourcir. À côté, une chaise vide, et une couverture encore pliée pour quelqu'un.
+- **Le livre** :
+
+> Elle a dit : « À demain. »
+> Alors nous avons tout arrêté juste avant.
+
+### Le mur des Vigies (Sunpiercer, tier 3, style de Midi)
+
+- **Qui.** Des guetteurs de Midi. Ils voyaient l'ennemi trois jours à l'avance, et ces trois jours étaient les pires.
+- **Leur rêve.** L'arrêter dès qu'on le voit.
+- **La chute.** Ils ont tiré sur le premier point à l'horizon. Un mur de miroirs se trouvait derrière.
+- **Ce qu'on voit en arrivant.** Le même trou rond dans chaque mur, parfaitement aligné, jusqu'à la tour.
+- **Le chemin.** On suit les trous. Par chacun, on voit déjà le dernier.
+- **L'épreuve.** Un rayon passe dans les trous à intervalle fixe. On traverse chaque mur juste après lui, à l'ombre.
+- **L'objet de mémoire.** Une longue-vue tournée du mauvais côté.
+- **Le moment marquant.** Au sommet, le dernier trou encadre l'horizon. Le point y est encore : c'est une charrette, avec un drapeau blanc.
+- **Le livre** :
+
+> Un point à l'horizon. Trois jours, c'est long.
+> Nous avons préféré ne pas attendre de savoir qui venait.
+
+### Le fort des Géomètres (Rift, tier 3, style de Colossie)
+
+- **Qui.** Des tailleurs de pierre de Colossie, héritiers d'outils dix fois trop grands.
+- **Leur rêve.** Une coupe parfaite, d'un seul trait, comme celles des géants.
+- **La chute.** Le trait était parfait. Il ne s'est pas arrêté au bord de la pierre.
+- **Ce qu'on voit en arrivant.** Un fort tranché en trois morceaux décalés, la tour coupée en biais.
+- **Le chemin.** On monte dans un morceau, on saute dans l'autre : les escaliers ne tombent plus en face.
+- **L'épreuve.** La coupe glisse encore. Les trois morceaux s'écartent et se rejoignent ; on passe quand les marches s'alignent.
+- **L'objet de mémoire.** Une règle d'écolier, coupée en deux dans la longueur.
+- **Le moment marquant.** Au sommet, la coupe continue dans le ciel : un nuage est tranché.
+- **Le livre** :
+
+> Tracer. Vérifier. Couper.
+> Tracer. Vérifier. Couper.
+> Tracer. Couper.
+
+### Le tribunal des Juges (Sealed Court, tier 4, style de la Marge)
+
+- **Qui.** Des copistes de la Marge, qui avaient écrit toutes les lois.
+- **Leur rêve.** Un tribunal qui ne se trompe jamais.
+- **La chute.** Il a relu toutes les lois. Tout le monde en avait oublié une.
+- **Ce qu'on voit en arrivant.** Un cercle net : dehors, la ville est intacte ; dedans, elle est hachée en bandes.
+- **Le chemin.** Une allée de bancs, chacun coupé un peu plus court que le précédent.
+- **L'épreuve.** Des lignes s'écrivent au sol, puis tombent en lames. Les mots « sauf » restent toujours sûrs.
+- **L'objet de mémoire.** Une gomme usée jusqu'au bout, sur le banc de l'accusé.
+- **Le moment marquant.** Le siège du juge est haché aussi. Son nom est le dernier de la liste.
+- **Le livre** :
+
+> Article premier : nul n'est au-dessus de la loi.
+> Nous en étions très fiers.
+
+### L'opéra des Maîtres de chœur (Tempest Organ, tier 4, style de Cendreval)
+
+- **Qui.** Des soldats de Cendreval qui chantaient pour couvrir le bruit des canons.
+- **Leur rêve.** Un air si fort que la guerre s'arrêterait pour l'écouter.
+- **La chute.** Elle s'est arrêtée. L'air, non.
+- **Ce qu'on voit en arrivant.** Neuf cercles noircis par la foudre, et toutes les cloches de la ville fondues, comme de la cire.
+- **Le chemin.** Neuf places, dans l'ordre de la mélodie.
+- **L'épreuve.** La foudre joue l'air ancien, place après place. Celui qui a écouté la première fois sait où ne pas être la seconde.
+- **L'objet de mémoire.** Une partition d'enfant, avec une seule note, très appliquée.
+- **Le moment marquant.** Au centre, les sièges des deux armées, mélangés. Ils étaient venus écouter ensemble.
+- **Le livre** :
+
+> Ce soir, les deux camps sont dans la salle.
+> Ils ont posé leurs armes au vestiaire. Il n'en manque pas une.
+> Nous jouons.
+
+### La ville des Porte-lumière (Zenith Column, tier 4, style du monde sans nom)
+
+- **Qui.** Des gens qui ne savaient plus de quel monde ils venaient. Ils se souvenaient seulement de sa lumière.
+- **Leur rêve.** La revoir.
+- **La chute.** Elle est venue de plus près que dans leur souvenir.
+- **Ce qu'on voit en arrivant.** Une ville blanche à moitié fondue. Les ombres de ses habitants sont restées sur le sol, toutes tournées vers le centre.
+- **Le chemin.** On suit les ombres, qui raccourcissent à mesure qu'on approche.
+- **L'épreuve.** La lumière revient par vagues. On ne peut avancer que dans l'ombre de quelque chose, et les ombres tournent.
+- **L'objet de mémoire.** Une paire de lunettes noircies à la bougie, pour une seule personne.
+- **Le moment marquant.** Au pied de la tour, les ombres n'ont plus de longueur. L'une d'elles tient la main d'une autre.
+- **Le livre** :
+
+> Quelqu'un a dit : je m'en souviens, c'était chaud.
+> Quelqu'un a dit : c'était tout près.
+> Nous avons tous dit oui.
