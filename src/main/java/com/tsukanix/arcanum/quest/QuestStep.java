@@ -81,11 +81,17 @@ public enum QuestStep {
 	NOON_GLASS(Line.MIDI, p -> p.getInventory().contains(s -> s.is(WorldOre.NOON_GLASS.gem()))),
 	HORIZON(Line.MIDI),
 	VIGIES(Line.MIDI, p -> false, Ruin.VIGIES::exists),
-	WAGON(Line.MIDI, p -> false, Ruin.VIGIES::exists);
+	WAGON(Line.MIDI, p -> false, Ruin.VIGIES::exists),
+
+	COLOMBE(Line.MARGE),
+	HARD_INK(Line.MARGE, p -> p.getInventory().contains(s -> s.is(WorldOre.HARD_INK.gem()))),
+	FORGOTTEN(Line.MARGE),
+	COURT(Line.MARGE, p -> false, Ruin.JUGES::exists),
+	ERASER(Line.MARGE, p -> false, Ruin.JUGES::exists);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
-		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BRISES, BLANCVEILLE, ONDELUNE, MIDI;
+		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BRISES, BLANCVEILLE, ONDELUNE, MIDI, MARGE;
 
 		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
 		public String id() {

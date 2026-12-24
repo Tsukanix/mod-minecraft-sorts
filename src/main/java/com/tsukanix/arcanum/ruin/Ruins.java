@@ -48,14 +48,14 @@ public final class Ruins {
 		InteractionResult use(ServerPlayer player, ServerLevel level, InteractionHand hand, BlockPos pos);
 	}
 
-	private static final List<Use> TRIALS = List.of(FalconNest::use, SwornBlades::use, StoneMarch::use, BreathingWell::use, HarbourWave::use, NoonStorm::use, StoppedHour::use, ReturnedRay::use);
+	private static final List<Use> TRIALS = List.of(FalconNest::use, SwornBlades::use, StoneMarch::use, BreathingWell::use, HarbourWave::use, NoonStorm::use, StoppedHour::use, ReturnedRay::use, WrittenLaw::use);
 
 	private Ruins() {
 	}
 
 	/** Déclare les objets de mémoire et branche les épreuves. */
 	public static void init() {
-		for (String id : new String[] {"falconer_perch", "oath_sword", "lookout_whistle", "child_watering_can", "undelivered_mailbag", "stopped_cup", "folded_blanket", "table_for_two", "watch_glass"}) {
+		for (String id : new String[] {"falconer_perch", "oath_sword", "lookout_whistle", "child_watering_can", "undelivered_mailbag", "stopped_cup", "folded_blanket", "table_for_two", "watch_glass", "worn_eraser"}) {
 			ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id(id));
 			Registry.register(BuiltInRegistries.BLOCK, key, new Memento(BlockBehaviour.Properties.of().setId(key).strength(1.5F).noOcclusion().noLootTable()));
 		}
@@ -78,6 +78,7 @@ public final class Ruins {
 		StoppedHour.init();
 		HarbourWave.init();
 		ReturnedRay.init();
+		WrittenLaw.init();
 	}
 
 	/** Le coffre, le livre et l'objet de mémoire restent pour les suivants. */

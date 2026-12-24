@@ -133,7 +133,7 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 
 ![La Feuille folle, le Correcteur et le Chapitre manquant](../images/histoire/monstres-marge.jpg)
 
-- **Où.** Sur la terre où l'on trouve l'Encre dure : les forêts sombres, en surface.
+- **Où.** Sur la terre où l'on trouve l'Encre dure : les forêts sombres, les jardins pâles et les marais, en surface.
 - **Feuille folle** (20 points de vie). Une nuée de pages : les coups passent au travers, 45 % des dégâts. Pour trancher, elle se plie en oiseau de papier et fonce sur une ligne annoncée : 5 points. Elle reste pliée 2 secondes et demie : c'est là qu'on la frappe. Un sort de vent la disperse.
 - **Correcteur** (24 points de vie). Il tire un trait rouge, long de 9 blocs : 4 points, et le dernier sort lancé est raturé, inutilisable 8 secondes. Sa gomme mange les 8 premiers points de chaque coup, puis elle sèche 2 secondes. Copper Swarm, qui frappe beaucoup et vite, passe à travers.
 - **Le Chapitre manquant** (250 points de vie). Il recopie le sort qu'il reçoit : son nom s'écrit dans sa barre de vie et ses pages prennent sa couleur. Le même sort une deuxième fois ne fait plus que 15 %, et il le rend en cinq cercles. Un autre sort fait tous ses dégâts. Trois sorts différents de suite et il déborde : sonné 7 secondes, il prend moitié plus.

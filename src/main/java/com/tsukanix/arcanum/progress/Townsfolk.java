@@ -65,7 +65,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Townsfolk {
 	public enum Who {
-		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, ISAUT, AMBROISE, FIRMIN, ISARDE;
+		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, ISAUT, AMBROISE, FIRMIN, ISARDE, COLOMBE;
 
 		final int x;
 		final int z;
@@ -108,7 +108,7 @@ public final class Townsfolk {
 			if (!(entity instanceof Mannequin m) || !m.entityTags().contains(TAG)) {
 				return InteractionResult.PASS;
 			}
-			if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer p) {
+			if (hand == InteractionHand.MAIN_HAND && !m.isInvisible() && player instanceof ServerPlayer p) {
 				Who who = who(m);
 				if (who != null) {
 					talk(p, who, m);
@@ -272,6 +272,14 @@ public final class Townsfolk {
 		return level.getEntitiesOfClass(Mannequin.class, new AABB(at, at).inflate(2), m -> m.entityTags().contains(mark)).stream().findFirst().orElse(null);
 	}
 
+	/** Efface un habitant de la vue, son nom avec, ou le rend. Il reste à sa place. */
+	public static void hide(ServerLevel level, Who who, Vec3 at, boolean hidden) {
+		for (Mannequin m : level.getEntitiesOfClass(Mannequin.class, new AABB(at, at).inflate(4), m -> who(m) == who)) {
+			m.setInvisible(hidden);
+			m.setCustomNameVisible(!hidden);
+		}
+	}
+
 	private static boolean place(ServerLevel level, Who who, BlockPos at) {
 		return place(level, who, at, TAG);
 	}
@@ -280,7 +288,7 @@ public final class Townsfolk {
 		CompoundTag tag = new CompoundTag();
 		CompoundTag profile = new CompoundTag();
 		profile.putString("texture", Arcanum.id("entity/npc/" + who.id()).toString());
-		profile.putString("model", who == Who.MAUD || who == Who.PASSANTE || who == Who.ORSANE || who == Who.ISAUT || who == Who.ISARDE ? "slim" : "wide");
+		profile.putString("model", who == Who.MAUD || who == Who.PASSANTE || who == Who.ORSANE || who == Who.ISAUT || who == Who.ISARDE || who == Who.COLOMBE ? "slim" : "wide");
 		tag.put("profile", profile);
 		tag.putBoolean("immovable", true);
 		tag.putBoolean("hide_description", true);
@@ -445,6 +453,15 @@ public final class Townsfolk {
 				}
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "late", Component.translatable(key + ".late")));
+			}
+			case COLOMBE -> {
+				topics.add(topic(key, "note", Component.translatable(key + ".note")));
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				if (!Quests.passed(p, QuestStep.FORGOTTEN)) {
+					topics.add(topic(key, "you", Component.translatable(key + ".you")));
+				} else if (Ruin.JUGES.exists()) {
+					topics.add(topic(key, "judges", Component.translatable(key + ".judges")));
+				}
 			}
 			case PASSANTE -> topics.add(topic(key, "after", Component.translatable(key + ".after")));
 		}

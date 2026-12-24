@@ -37,7 +37,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "firmin", "isarde", "isaut", "ambroise", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "firmin", "isarde", "colombe", "isaut", "ambroise", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -290,6 +290,47 @@ public class HautaccordGameTests {
 			helper.assertTrue(!solid(p.above()) && !solid(p.above(2)), "La rue de Midi est barrée en " + p + " : " + at(p));
 		}
 		helper.succeed();
+	}
+
+	/** La cour de la Grande Presse : on marche jusqu'au registre, à chaque pupitre et à chaque caractère, et tout est à sa place. */
+	@GameTest
+	public void pageCanBeRead(GameTestHelper helper) {
+		CityBlocks city = CityBlocks.get();
+		Set<BlockPos> seen = new HashSet<>(Set.of(city.spots.get("marge").at()));
+		Deque<BlockPos> todo = new ArrayDeque<>(seen);
+		while (!todo.isEmpty() && seen.size() < 6000) {
+			BlockPos p = todo.poll();
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				for (int dy = 1; dy >= -1; dy--) {
+					BlockPos q = p.relative(d).above(dy);
+					if (!solid(q) && !solid(q.above()) && solid(q.below())) {
+						if (seen.add(q)) {
+							todo.add(q);
+						}
+						break;
+					}
+				}
+			}
+		}
+		helper.assertTrue(seen.contains(city.spots.get("eleve").at()), "On n'atteint pas le registre");
+		for (int i = 0; i <= com.tsukanix.arcanum.quest.FadingPage.THINGS; i++) {
+			BlockPos letter = city.spots.get("lettre_" + i).at();
+			helper.assertTrue(at(letter).is(com.tsukanix.arcanum.quest.FadingPage.thing(i).getBlock()), "Le caractère " + i + " n'est pas le bon : " + at(letter));
+			helper.assertTrue(Direction.Plane.HORIZONTAL.stream().anyMatch(d -> seen.contains(letter.below().relative(d))), "On n'atteint pas le caractère " + i);
+		}
+		for (int i = 0; i < com.tsukanix.arcanum.quest.FadingPage.DESKS; i++) {
+			BlockPos desk = city.spots.get("oubli_" + i).at();
+			helper.assertTrue(at(desk).is(com.tsukanix.arcanum.quest.FadingPage.thing(i).getBlock()), "Le pupitre " + i + " n'a pas sa chose : " + at(desk));
+		}
+		BlockPos press = city.spots.get("presse").at();
+		helper.assertTrue(at(press.offset(1, 0, 1)).is(net.minecraft.world.level.block.Blocks.IRON_BLOCK) && at(press.offset(1, -1, 1)).isAir() && at(press.offset(1, -2, 1)).isAir(), "Le plateau de la presse ne peut pas tomber");
+		helper.succeed();
+	}
+
+	/** Le tribunal des Juges : l'allée, puis l'escalier jusqu'à la salle d'audience. */
+	@GameTest(maxTicks = 200)
+	public void courtCanBeClimbed(GameTestHelper helper) {
+		climb(helper, Ruin.JUGES);
 	}
 
 	/** Le mur des Vigies se passe trou par trou, puis la tour se monte. */
