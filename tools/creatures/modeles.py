@@ -719,7 +719,229 @@ def racine():
     m.save()
 
 
-ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine]
+VERDIGRIS = Material("#4f9a86", "metal", 0.16, 0.3)
+VERDIGRIS_DARK = Material("#2f6b61", "metal", 0.16, 0.25)
+BRONZE = Material("#8f6a3c", "metal", 0.14, 0.35)
+TIDE_GREEN = "#7ff5df"
+PEARL = Material(TIDE_GREEN, "stone", 0.1, 0.1, glow=True)
+SEA = Material("#1f6f86", "cloth", 0.12, 0.1)
+SEA_LIGHT = Material("#3aa0ad", "cloth", 0.12, 0.1)
+SEA_DEEP = Material("#134a62", "cloth", 0.12, 0.1)
+FOAM = Material("#e6f7f3", "cloth", 0.1, 0.1)
+OILSKIN = Material("#35505a", "leather", 0.14, 0.25)
+OILSKIN_DARK = Material("#22363f", "leather", 0.14, 0.2)
+SILVER = Material("#c9d3d8", "metal", 0.1, 0.4)
+SHELL = Material("#d9c9ae", "stone", 0.12, 0.25)
+
+
+def patina(seed, runes=False):
+    """Bronze mangé de vert-de-gris : il coule vers le bas ; ``runes`` : la bande gravée luit encore."""
+    r, drip = random.Random(seed), {}
+
+    def paint(face, x, y, w, h):
+        k = drip.setdefault((face, x // 2), r.random())
+        if runes and face not in ("top", "bottom") and h // 2 - 2 <= y < h // 2 + 2:
+            if (x * 5 + seed) % 7 in (0, 2) and (x + y) % 3:
+                return rgb(TIDE_GREEN), True
+            return rgb("#24564e")
+        return rgb("#8f6a3c") if y > h * (0.35 + k * 0.9) else rgb("#7cc4ad") if k > 0.86 else None
+    return paint
+
+
+def water(seed, dense=0.5):
+    """De l'eau debout : de longues veines claires qui montent, et quelques lueurs de marée au fond."""
+    r = random.Random(seed)
+    a, b, c = r.uniform(0, 6), r.uniform(0, 6), r.uniform(0.7, 1.3)
+
+    def paint(face, x, y, w, h):
+        if face in ("top", "bottom"):
+            return None
+        v = math.sin(x * 0.42 * c + a + math.sin(y * 0.16 + b) * 1.7) + 0.5 * math.sin(x * 0.17 - y * 0.11 + b)
+        if v > 1.32:
+            return rgb("#c4f2ea")
+        if v > 1.32 - dense * 0.45:
+            return rgb("#4fb6bd")
+        if v < -1.36:
+            return rgb("#35d0c4"), True
+        return rgb("#0f3c52") if v < -1.05 else None
+    return paint
+
+
+def froth(seed):
+    r, k = random.Random(seed), {}
+
+    def paint(face, x, y, w, h):
+        v = k.setdefault((face, x // 2, y // 2), r.random())
+        return rgb("#a9dfdc") if v < 0.22 + 0.4 * y / max(1, h) * (face not in ("top", "bottom")) else None
+    return paint
+
+
+def meduse_de_clocher():
+    """Une cloche d'église devenue méduse : les cordes des sonneurs lui font des bras, et sa voix pend encore au milieu."""
+    m = Model("meduse_de_clocher", "bell", 128, 81)
+    m.under = 0.8
+    m.bone("root")
+    m.bone("bell", "root", (0, -8, 0))
+    m.box("bell", (-2, -4, -1), (4, 2, 2), BRONZE)                              # l'anse
+    m.box("bell", (-2, -3, -1), (1, 3, 2), BRONZE)
+    m.box("bell", (1, -3, -1), (1, 3, 2), BRONZE)
+    m.box("bell", (-3, 0, -3), (6, 2, 6), VERDIGRIS, 0, patina(1))
+    m.box("bell", (-5, 2, -5), (10, 5, 10), VERDIGRIS, 0, patina(2))
+    m.box("bell", (-6, 6, -6), (12, 5, 12), VERDIGRIS, 0, patina(3, True))
+    m.box("bell", (-7, 11, -7), (14, 2, 14), VERDIGRIS_DARK, 0, patina(4))
+    m.box("bell", (-8, 13, -8), (16, 2, 16), VERDIGRIS, 0, patina(5))
+    m.box("bell", (-6, 14.4, -6), (12, 1, 12), Material("#123c40", "stone", 0.1, 0.1))
+    for x, y, z, k in ((5.4, 3, -4, 2), (-6.4, 4, 1, 2), (-3, 3, 4.6, 2), (3, 8, 5.4, 3)):   # des coquillages
+        m.box("bell", (x, y, z), (k, k, k), SHELL)
+    m.bone("clapper", "bell", (0, 13, 0))
+    m.box("clapper", (-0.5, 0, -0.5), (1, 6, 1), BRONZE)
+    m.box("clapper", (-2, 5, -2), (4, 4, 4), PEARL)
+    for i in range(8):
+        t = i * 45 + 22.5
+        a = math.radians(t)
+        rope = i % 2 == 0
+        n = m.bone(f"arm_{i}", "bell", (round(math.sin(a) * 6.6, 2), 14, round(-math.cos(a) * 6.6, 2)), (0, -t, 0))
+        m.box(n, (-1, 0, -0.5), (2, 8 if rope else 6, 1), SHELL if rope else SEA_LIGHT, 0, None if rope else water(i, 1))
+        k = m.bone(f"tip_{i}", n, (0, 8 if rope else 6, 0))
+        m.box(k, (-0.5, 0, -0.5), (1, 6 if rope else 8, 1), SHELL if rope else SEA)
+        m.box(k, (-1, 5 if rope else 7, -1), (2, 3 if rope else 2, 2), BRONZE if rope else PEARL)
+    m.save()
+
+
+def pecheur_de_voix():
+    """Un pêcheur en ciré, sans bouche : une conque lui sert de tête. À sa ceinture, trois bocaux où chantent des voix."""
+    m = Model("pecheur_de_voix", "fisher", 128, 82)
+
+    def seams(face, x, y, w, h):
+        return rgb("#1b2b33") if y % 14 == 0 or (face == "front" and abs(x - w // 2) < 1) else rgb("#8fb0b0") if y > h - 5 and (x * 3) % 5 < 2 else None
+
+    def spiral(face, x, y, w, h):
+        d = math.hypot(x - w / 2, y - h / 2)
+        return rgb("#a58462") if int(d + math.atan2(y - h / 2, x - w / 2) * 0.8) % 4 == 0 else None
+    m.bone("root")
+    m.bone("body", "root", (0, 13, 0), (14, 0, 0))
+    m.box("body", (-4, -12, -2.5), (8, 12, 5), OILSKIN, 0, seams)
+    m.box("body", (-5, -13, -3), (10, 4, 6), OILSKIN_DARK, 0, seams)
+    m.box("body", (-4.5, -2, -3), (9, 2, 6), Material("#6b4a2e", "leather"))
+    for side, s in (("r", -1), ("l", 1)):
+        m.bone("tail_" + side, "body", (s * 2.2, 0, 1.5))
+        m.box("tail_" + side, (-2.3, 0, -1), (5, 7, 2), OILSKIN, 0, seams)
+        m.bone("leg_" + side, "root", (s * 2.2, 13, 0))
+        m.box("leg_" + side, (-1.5, 0, -1.5), (3, 6, 3), OILSKIN_DARK)
+        m.box("leg_" + side, (-2, 5, -2), (4, 6, 4), Material("#2a2320", "leather"), 0, lambda f, x, y, w, h: rgb("#c4d8d4") if h * 0.35 < y < h * 0.45 else None)   # la ligne de sel
+        m.box("leg_" + side, (-2, 9, -3), (4, 2, 2), Material("#2a2320", "leather"))
+    m.bone("head", "body", (0, -13, -1), (-14, 0, 0))
+    m.box("head", (-4, -7, -3), (8, 7, 7), SHELL, 0, spiral)
+    m.box("head", (-3, -9, -1), (6, 2, 5), SHELL, 0, spiral)
+    m.box("head", (-2, -11, 1), (4, 2, 4), SHELL, 0, spiral)
+    m.box("head", (-1, -12, 3), (2, 2, 3), SHELL)
+    m.box("head", (-3, -5, -4), (6, 5, 1), Material("#3c2530", "stone", 0.1, 0.1), 0, lambda f, x, y, w, h: (rgb(TIDE_GREEN), True) if f == "front" and 2 <= y < 5 and x in (2, 3, w - 4, w - 3) else None)
+    m.box("head", (-3.5, -6, -4.6), (7, 1, 2), SHELL)
+    m.box("head", (-4.6, -6, -2), (1, 6, 5), OILSKIN_DARK)                      # le capuchon rabattu
+    m.box("head", (3.6, -6, -2), (1, 6, 5), OILSKIN_DARK)
+    m.bone("arm_r", "body", (-5.5, -11, 0))
+    m.box("arm_r", (-1.5, -1, -1.5), (3, 11, 3), OILSKIN, 0, seams)
+    m.box("arm_r", (-1, 9, -1), (2, 2, 2), SHELL)
+    m.bone("rod_0", "arm_r", (0, 10, 0), (52, 0, 0))
+    m.box("rod_0", (-0.5, -13, -0.5), (1, 17, 1), WOOD)
+    m.box("rod_0", (-1.5, 0, -1.5), (3, 2, 3), SILVER)                          # le moulinet
+    m.bone("rod_1", "rod_0", (0, -13, 0), (-12, 0, 0))
+    m.box("rod_1", (-0.5, -11, -0.5), (1, 11, 1), HEARTWOOD)
+    m.bone("rod_2", "rod_1", (0, -11, 0), (-16, 0, 0))
+    m.box("rod_2", (-0.5, -8, -0.5), (1, 8, 1), SHELL)
+    m.bone("line", "rod_2", (0, -8, 0), (-24, 0, 0))
+    m.box("line", (0, 0, 0), (1, 10, 1), PEARL, -0.3)
+    m.box("line", (-1, 9, -1), (3, 2, 3), SILVER)                               # l'hameçon : une petite bouche d'argent
+    m.box("line", (-1, 12, -1), (3, 1, 3), SILVER)
+    m.box("line", (0, 10.6, -0.4), (1, 2, 2), PEARL)
+    m.bone("arm_l", "body", (5.5, -11, 0))
+    m.box("arm_l", (-1.5, -1, -1.5), (3, 10, 3), OILSKIN, 0, seams)
+    m.box("arm_l", (-1, 8, -1), (2, 2, 2), SHELL)
+    for i, (x, z, r) in enumerate(((-4.4, -3, 0), (3.6, -3.2, 0), (5, 1, 0))):
+        m.bone(f"jar_{i}", "body", (x, -1, z))
+        m.box(f"jar_{i}", (-1, 1, -1), (2, 1, 2), WOOD)
+        m.box(f"jar_{i}", (-1.5, 2, -1.5), (3, 4, 3), PEARL, 0, lambda f, x, y, w, h: rgb("#2c7d80") if min(x, y, w - 1 - x, h - 1 - y) < 1 else None)
+    m.save()
+
+
+def maree_debout():
+    """La mer d'Ondelune, debout. Dedans tournent encore une fenêtre allumée, une cloche et une barque."""
+    m = Model("maree_debout", "tide", 320, 83)
+    m.bone("root")
+    for i in range(6):                                                           # le pied : l'écume qui tourne autour d'elle
+        t = i * 60
+        f = m.bone(f"surf_{i}", "root", (round(math.sin(math.radians(t)) * 15, 2), 24, round(math.cos(math.radians(t)) * 13, 2)), (0, t, 0))
+        m.box(f, (-10, -5, -5), (20, 5, 11), SEA_LIGHT, 0, water(40 + i, 1))
+        m.box(f, (-8, -7, -2), (15, 3, 6), FOAM, 0, froth(i))
+    m.bone("swell_0", "root", (0, 24, 5))
+    m.box("swell_0", (-20, -16, -11), (40, 16, 20), SEA_DEEP, 0, water(1))
+    m.box("swell_0", (-17, -10, -15), (34, 10, 6), SEA, 0, water(7))
+    m.bone("swell_1", "swell_0", (0, -15, 2))
+    m.box("swell_1", (-19, -16, -9), (38, 17, 14), SEA, 0, water(2))
+    m.bone("lost", "swell_1", (0, -4, -8))                                       # ce qu'elle a gardé
+    m.box("lost", (-13, -7, -3), (7, 10, 3), Material("#5d6f66", "stone"), 0, lambda f, x, y, w, h: (rgb("#ffd98a"), True) if f == "front" and 3 < x < w - 4 and 3 < y < h - 4 and x % 5 and (y - 3) % 6 else None)
+    m.box("lost", (6, -4, -4), (6, 5, 5), BRONZE, 0, patina(6))
+    m.box("lost", (5, 1, -4.5), (8, 1, 6), BRONZE)
+    m.box("lost", (8, -6, -2), (2, 2, 2), BRONZE)
+    m.bone("swell_2", "swell_1", (0, -15, 2), (6, 0, 0))
+    m.box("swell_2", (-18, -15, -7), (36, 16, 10), SEA, 0, water(4, 0.8))
+    for x in (-10, 4):                                                           # deux creux où luit la marée
+        m.box("swell_2", (x, -7, -8), (6, 3, 2), Material("#06222e", "stone", 0.05, 0.05), 0, lambda f, x, y, w, h: (rgb(TIDE_GREEN), True) if f == "front" and 1 < y < h - 1 and 2 < x < w - 2 else None)
+    m.bone("swell_3", "swell_2", (0, -14, 0), (30, 0, 0))
+    m.box("swell_3", (-17, -10, -9), (34, 11, 11), SEA_LIGHT, 0, water(5, 1))
+    m.box("swell_3", (-18, -11, -18), (36, 5, 13), SEA_LIGHT, 0, water(6, 1))
+    for i in range(5):                                                           # la crête, en griffes d'écume
+        f = m.bone(f"foam_{i}", "swell_3", (-14.4 + i * 7.2, -9 - (2 - abs(i - 2)) * 0.7, -17), (34, (2 - i) * 5, 0))
+        m.box(f, (-4, -3, -6), (8, 6, 8), FOAM, 0, froth(20 + i))
+        m.box(f, (-3, 0, -9), (6, 6, 5), FOAM, 0, froth(30 + i))
+        m.box(f, (-2, 5, -10), (2, 5, 3), FOAM, 0, froth(35 + i))
+        m.box(f, (1, 4, -9), (2, 3, 2), SEA_LIGHT)
+    m.box("swell_3", (-3, -15, -9), (15, 4, 6), WOOD, 0, lambda f, x, y, w, h: rgb("#8fb0a0") if y % 5 == 0 else None)   # la barque, tout en haut
+    m.box("swell_3", (-6, -16, -8), (4, 3, 4), WOOD)
+    m.box("swell_3", (4, -29, -6), (1, 14, 1), HEARTWOOD)
+    m.box("swell_3", (5, -28, -6), (6, 8, 1), Material("#b8c9bd", "cloth", 0.15, 0.1))
+    for side, s in (("r", -1), ("l", 1)):                                        # les bords de la vague, qui se referment
+        def at(a, w):
+            return -a - w if s < 0 else a
+        a = m.bone("arm_" + side, "swell_1", (s * 18, -2, 0), (0, s * 28, 0))
+        m.box(a, (at(-2, 11), -13, -8), (11, 27, 10), SEA_DEEP, 0, water(8, 0.8))
+        m.box(a, (at(-1, 9), -18, -9), (9, 6, 9), FOAM, 0, froth(60))
+        h = m.bone("hand_" + side, a, (s * 7, 2, -4), (0, s * 34, 0))
+        m.box(h, (at(-2, 8), -9, -9), (8, 21, 9), SEA_LIGHT, 0, water(9, 1))
+        m.box(h, (at(-3, 9), -12, -10), (9, 4, 9), FOAM, 0, froth(61))
+    for bone, spikes in (("swell_0", ((-20, -14, -13, 6, 14, 6), (13, -17, -14, 7, 17, 7), (-6, -9, -15, 9, 9, 5), (-20, -10, 6, 7, 10, 7), (12, -12, 7, 8, 12, 7))),
+                         ("swell_1", ((-19, -14, -8, 6, 15, 7), (14, -12, -9, 5, 13, 7), (-4, -5, -12, 8, 6, 4), (-10, -15, 8, 9, 14, 5))),
+                         ("swell_2", ((-16, -11, -7, 4, 12, 7), (12, -13, -6, 5, 13, 6), (-3, -13, -11, 6, 4, 4))),
+                         ("swell_3", ((-10, 3, -12, 3, 10, 3), (-4, 3, -13, 3, 14, 3), (2, 3, -12, 3, 9, 3), (8, 3, -12, 3, 12, 3)))):
+        ice = m.bone("form_2_" + bone, bone)                                     # gelée : la glace la prend
+        at, size = {"swell_0": ((-20, -16, -11), (40, 15, 20)), "swell_1": ((-19, -16, -9), (38, 17, 14)), "swell_2": ((-18, -15, -7), (36, 16, 10)), "swell_3": ((-18, -11, -18), (36, 5, 20))}[bone]
+        m.box(ice, at, size, ICE, 0.35, frost(len(spikes)))
+        for x, y, z, w, h, d in spikes:
+            m.box(ice, (x, y, z), (w, h, d), ICE, 0.05, frost(x + y))
+    m.save()
+
+
+ICE = Material("#a9dcf2", "stone", 0.08, 0.5)
+
+
+def frost(seed):
+    """De la glace claire, fendue en grands éclats, où l'on devine encore l'eau."""
+    r = random.Random(seed * 13 + 5)
+    lines = [(r.uniform(0, 80), r.uniform(-1.6, 1.6)) for _ in range(9)]
+
+    def paint(face, x, y, w, h):
+        for u, k in lines:
+            d = abs(x - u % (w + 1) - (y - h / 2) * k) / math.hypot(1, k)
+            if d < 0.6:
+                return rgb("#f4fdff")
+            if d < 1.5:
+                return rgb("#5fa6d2")
+        return rgb("#7dc3e2") if (x // 3 + y // 5 + seed) % 7 == 0 else None
+    return paint
+
+
+ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine,
+       meduse_de_clocher, pecheur_de_voix, maree_debout]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

@@ -1596,5 +1596,10 @@
   "message.arcanum.well.spit": "The well did not want you.",
   "block.arcanum.child_watering_can": "Child's watering can",
   "book.arcanum.puisatiers": "The digging notebook",
-  "book.arcanum.puisatiers.1": "Ten metres: dry.\n\nA hundred metres: dry.\n\nA thousand metres: we heard drinking. We thought it was a good sign."
+  "book.arcanum.puisatiers.1": "Ten metres: dry.\n\nA hundred metres: dry.\n\nA thousand metres: we heard drinking. We thought it was a good sign.",
+  "entity.arcanum.meduse_de_clocher": "Steeple Jellyfish",
+  "entity.arcanum.pecheur_de_voix": "Voice Fisher",
+  "entity.arcanum.maree_debout": "The Standing Tide",
+  "message.arcanum.voice_fisher.silent": "Your voice is on its line: no spells",
+  "message.arcanum.voice_fisher.caught": "It caught your voice! Hit it, or get away"
 }

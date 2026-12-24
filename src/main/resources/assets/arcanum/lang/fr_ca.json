@@ -1596,5 +1596,10 @@
   "message.arcanum.well.spit": "Le puits n'a pas voulu de toi.",
   "block.arcanum.child_watering_can": "Arrosoir d'enfant",
   "book.arcanum.puisatiers": "Le carnet de creusement",
-  "book.arcanum.puisatiers.1": "Dix mètres : sec.\n\nCent mètres : sec.\n\nMille mètres : nous avons entendu boire. Nous avons cru que c'était bon signe."
+  "book.arcanum.puisatiers.1": "Dix mètres : sec.\n\nCent mètres : sec.\n\nMille mètres : nous avons entendu boire. Nous avons cru que c'était bon signe.",
+  "entity.arcanum.meduse_de_clocher": "Méduse de clocher",
+  "entity.arcanum.pecheur_de_voix": "Pêcheur de voix",
+  "entity.arcanum.maree_debout": "La Marée debout",
+  "message.arcanum.voice_fisher.silent": "Votre voix est au bout de sa ligne : aucun sort",
+  "message.arcanum.voice_fisher.caught": "Il a pris votre voix ! Frappez-le, ou éloignez-vous"
 }

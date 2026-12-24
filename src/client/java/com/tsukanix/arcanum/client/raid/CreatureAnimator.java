@@ -28,6 +28,9 @@ final class CreatureAnimator {
 			case "stag" -> stag(m, s);
 			case "stump" -> stump(m, s);
 			case "root" -> root(m, s);
+			case "bell" -> bell(m, s);
+			case "fisher" -> fisher(m, s);
+			case "tide" -> tide(m, s);
 			default -> {
 				return false;
 			}
@@ -239,6 +242,88 @@ final class CreatureAnimator {
 		turn(m, "sprout", 0.05F * breath + 1.1F * down, 0, 0.12F * breath);
 		for (int i = 0; i < 6; i++) {
 			turn(m, "foot_" + i, Mth.sin(walk + i * TAU / 3) * 0.25F * amount, 0, 0);
+		}
+	}
+
+	/** Méduse de clocher : elle respire comme une méduse et se balance comme une cloche ; avant de sonner, de plus en plus fort. */
+	private static void bell(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float wind = ready(s, RaidPose.SLAM_READY);
+		float ring = s.gesture == RaidPose.SLAM ? 1 - RaidAnimator.ease(s.gestureTime / 14) : 0;
+		float down = down(s);
+		float swing = Mth.sin(t * (0.08F + 0.3F * (wind > 0 ? 1 : 0))) * (0.08F + 0.42F * wind) + Mth.sin(s.gestureTime * 2.2F) * 0.3F * ring;
+		ModelPart bell = m.bone("bell");
+		bell.zRot += swing + 1.2F * down;
+		bell.y += 9 * down;
+		float pulse = Mth.sin(t * 0.13F) * 0.05F + 0.12F * ring;
+		bell.xScale = 1 + pulse;
+		bell.zScale = 1 + pulse;
+		bell.yScale = 1 - pulse;
+		turn(m, "clapper", 0, 0, -swing * 2.4F);
+		for (int i = 0; i < 8; i++) {
+			float drift = Mth.sin(t * 0.13F - 0.9F + i * 0.7F) * 0.14F;
+			turn(m, "arm_" + i, 0.12F + drift + 0.9F * ring - 0.1F * wind, 0, 0);
+			turn(m, "tip_" + i, drift * 1.6F + 0.7F * ring + 0.5F * down, 0, 0);
+		}
+	}
+
+	/** Pêcheur de voix : voûté, le pas traînant ; il lance de tout son long, puis il mouline. */
+	private static void fisher(RaidModel m, RaidRenderState s) {
+		float walk = s.walkAnimationPos * 0.8F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 1.8F);
+		float back = ready(s, RaidPose.THRUST_READY);
+		float cast = s.gesture == RaidPose.THRUST ? RaidAnimator.ease(s.gestureTime / 4) * (1 - RaidAnimator.ease((s.gestureTime - 9) / 7)) : 0;
+		float idle = Mth.sin(s.ageInTicks * 0.07F);
+		ModelPart body = m.bone("body");
+		body.y += -Math.abs(Mth.sin(walk)) * 0.8F * amount;
+		body.xRot += -0.25F * back + 0.3F * cast + idle * 0.02F;
+		body.yRot += 0.4F * back - 0.2F * cast;
+		turn(m, "head", s.xRot * Mth.DEG_TO_RAD * 0.6F + idle * 0.05F, s.yRot * Mth.DEG_TO_RAD * 0.7F, 0);
+		turn(m, "arm_r", -0.35F - 1.9F * back - 1.0F * cast + idle * 0.04F, 0, 0.1F);
+		turn(m, "rod_1", -0.5F * back + 0.35F * cast + idle * 0.05F, 0, 0);
+		turn(m, "rod_2", -0.7F * back + 0.5F * cast + idle * 0.08F, 0, 0);
+		turn(m, "line", 0.35F - 1.4F * back - 0.9F * cast + Mth.sin(s.ageInTicks * 0.1F) * 0.12F, 0, Mth.sin(s.ageInTicks * 0.083F) * 0.12F);
+		turn(m, "arm_l", -0.5F + Mth.sin(walk) * 0.3F * amount - 0.5F * cast, 0, -0.08F);
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			turn(m, "leg_" + n, side * Mth.sin(walk) * 0.55F * amount, 0, 0);
+			turn(m, "tail_" + n, 0.15F + 0.3F * amount + Mth.sin(s.ageInTicks * 0.09F + side) * 0.05F, 0, 0);
+		}
+		for (int i = 0; i < 3; i++) {
+			turn(m, "jar_" + i, Mth.sin(s.ageInTicks * 0.11F + i * 1.9F) * 0.12F + 0.3F * amount * Mth.sin(walk + i), 0, 0);
+		}
+	}
+
+	/** La Marée debout : une vague qui ne se couche pas. Dressée, sa crête s'enroule ; gelée, plus rien ne bouge. */
+	private static void tide(RaidModel m, RaidRenderState s) {
+		boolean ice = s.form == 2;
+		float t = ice ? 0 : s.ageInTicks;
+		float rise = ice ? 1 : ready(s, RaidPose.SLAM_READY);
+		float fall = s.gesture == RaidPose.SLAM ? RaidAnimator.ease(s.gestureTime / 5) * (1 - RaidAnimator.ease((s.gestureTime - 72) / 18)) : 0;
+		float draw = ready(s, RaidPose.AIM) + (s.gesture == RaidPose.SHOOT ? 0.5F + 0.5F * Mth.cos(s.gestureTime * TAU / 14) : 0);
+		float amount = Math.min(1, s.walkAnimationSpeed * 2);
+		for (int i = 0; i < 4; i++) {
+			ModelPart p = m.bone("swell_" + i);
+			p.xRot += -0.13F * rise * (i < 3 ? 1 : -4) + fall * (i == 0 ? 0.95F : 0.14F) - 0.12F * draw + 0.1F * amount + Mth.sin(t * 0.08F - i * 0.7F) * 0.045F;
+			p.zRot += Mth.sin(t * 0.065F - i * 0.9F) * 0.05F;
+			p.yScale = 1 + 0.16F * rise + 0.12F * fall;
+			p.xScale = 1 + 0.1F * fall + Mth.sin(t * 0.1F - i) * 0.025F;
+		}
+		for (int i = 0; i < 5; i++) {
+			turn(m, "foam_" + i, 0.5F * rise + 0.35F * fall + Mth.sin(t * 0.15F + i * 1.3F) * 0.16F, 0, 0);
+		}
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			turn(m, "arm_" + n, 0, side * (0.3F * rise - 0.5F * fall + 0.35F * draw + Mth.sin(t * 0.09F + side) * 0.08F), 0);
+			turn(m, "hand_" + n, 0, side * (0.4F * rise - 0.5F * fall + Mth.sin(t * 0.09F - 0.8F + side) * 0.1F), 0);
+			m.bone("arm_" + n).yScale = 1 + 0.25F * rise - 0.3F * fall;
+		}
+		turn(m, "lost", Mth.sin(t * 0.05F) * 0.2F, Mth.sin(t * 0.03F) * 0.4F, Mth.sin(t * 0.04F) * 0.15F);
+		for (int i = 0; i < 6; i++) {
+			float beat = 1 + Mth.sin(t * 0.12F + i * TAU / 3) * 0.1F + 0.3F * fall;
+			ModelPart p = m.bone("surf_" + i);
+			p.xScale = beat;
+			p.zScale = beat;
 		}
 	}
 

@@ -393,4 +393,76 @@ public class CreatureGameTests {
 			.thenExecute(() -> helper.assertTrue(stump.taken(source, 10, cast("ember", caster)) == 15, "Affaissée, chaque coup compte"))
 			.thenExecute(stump::discard).thenSucceed();
 	}
+
+	/** Elle flotte, sonne sur sa proie et l'étourdit ; un sort pendant son élan la fait tomber. */
+	@GameTest(maxTicks = 400)
+	public void bellDazes(GameTestHelper helper) {
+		floor(helper);
+		MeduseDeClocher bell = helper.spawn(CreatureSpawns.MEDUSE_DE_CLOCHER, 2, 2, 2);
+		LivingEntity p = prey(helper, 5, 5);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		bell.setTarget(p);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(p.hasEffect(MobEffects.SLOWNESS) && p.getHealth() < 900, "Sa cloche devrait étourdir"))
+			.thenExecute(() -> helper.assertTrue(bell.getY() > helper.absolutePos(BlockPos.ZERO).getY() + 1.8, "Elle devrait flotter"))
+			.thenWaitUntil(() -> helper.assertTrue(bell.preparing(), "Elle devrait reprendre son élan"))
+			.thenExecute(() -> {
+				bell.taken(bell.damageSources().mobAttack(p), 1, cast("ember", caster));
+				helper.assertTrue(bell.stunned(), "Un sort devrait la faire taire");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(bell.onGround(), "Sonnée, elle tombe"))
+			.thenSucceed();
+	}
+
+	/** Sa ligne prend une voix ; un coup la casse. */
+	@GameTest(maxTicks = 400)
+	public void fisherTakesVoices(GameTestHelper helper) {
+		floor(helper);
+		PecheurDeVoix f = helper.spawn(CreatureSpawns.PECHEUR_DE_VOIX, 1, 1, 4);
+		LivingEntity p = prey(helper, 6, 4);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		f.setTarget(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(PecheurDeVoix.holds(p), "Sa ligne devrait prendre la voix"))
+			.thenExecute(() -> {
+				f.hurtServer(helper.getLevel(), f.damageSources().mobAttack(p), 1);
+				helper.assertFalse(PecheurDeVoix.holds(p), "Un coup devrait casser la ligne");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(PecheurDeVoix.holds(p), "Il devrait recommencer"))
+			.thenWaitUntil(() -> helper.assertFalse(PecheurDeVoix.holds(p), "La voix finit toujours par revenir"))
+			.thenSucceed();
+	}
+
+	/** Les coups passent au travers ; gelée pendant qu'elle se dresse, elle reste prise et casse ; sinon elle retombe et s'étale. */
+	@GameTest(maxTicks = 900)
+	public void tideFreezes(GameTestHelper helper) {
+		for (BlockPos b : BlockPos.betweenClosed(-3, 0, -3, 10, 0, 10)) {
+			helper.setBlock(b, Blocks.STONE);
+		}
+		MareeDebout sea = helper.spawn(CreatureSpawns.MAREE_DEBOUT, 2, 1, 4);
+		LivingEntity p = prey(helper, 7, 4);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		sea.setTarget(p);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = sea.damageSources().mobAttack(p);
+		helper.assertTrue(Math.abs(sea.taken(source, 100, cast("frost_mines", caster)) - 45) < 0.01 && !sea.stunned(), "Au repos, le froid passe au travers comme le reste");
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(sea.form() == MareeDebout.LOW && p.getHealth() < 885, "Elle devrait retomber sur sa proie"))
+			.thenExecute(() -> helper.assertTrue(Math.abs(sea.taken(source, 100, cast("ember", caster)) - 100) < 0.01, "Étalée, les coups portent"))
+			.thenWaitUntil(() -> helper.assertTrue(sea.risen(), "Elle devrait se redresser"))
+			.thenExecute(() -> {
+				sea.taken(source, 1, cast("ember", caster));
+				helper.assertFalse(sea.stunned(), "Le feu ne la gèle pas");
+				sea.taken(source, 1, cast("frost_mines", caster));
+				helper.assertTrue(sea.stunned() && sea.form() == MareeDebout.ICE && Math.abs(sea.taken(source, 10, cast("ember", caster)) - 17) < 0.01, "Gelée, chaque coup la casse");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(sea.form() == MareeDebout.SEA, "Elle finit par fondre"))
+			.thenExecute(sea::discard).thenSucceed();
+	}
 }

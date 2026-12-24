@@ -25,6 +25,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -58,6 +59,10 @@ public final class CreatureSpawns {
 	/** Elle ne vient jamais seule : sa souche la plante. */
 	public static final EntityType<Racine> RACINE = type("racine", EntityType.Builder.<Racine>of(Racine::new, MobCategory.MONSTER).sized(0.9F, 1.6F));
 
+	public static final EntityType<MeduseDeClocher> MEDUSE_DE_CLOCHER = type("meduse_de_clocher", EntityType.Builder.<MeduseDeClocher>of(MeduseDeClocher::new, MobCategory.MONSTER).sized(1.1F, 1.7F));
+	public static final EntityType<PecheurDeVoix> PECHEUR_DE_VOIX = type("pecheur_de_voix", EntityType.Builder.<PecheurDeVoix>of(PecheurDeVoix::new, MobCategory.MONSTER).sized(0.8F, 1.95F));
+	public static final EntityType<MareeDebout> MAREE_DEBOUT = type("maree_debout", EntityType.Builder.<MareeDebout>of(MareeDebout::new, MobCategory.MONSTER).sized(2.6F, 4));
+
 	/** Le pays d'un monde : où ses monstres viennent, les deux communs, le grand, et ce qu'on entend quand le grand arrive. */
 	private record Land(BiPredicate<ServerLevel, BlockPos> where, EntityType<? extends WorldCreature> first, EntityType<? extends WorldCreature> second,
 			EntityType<? extends MiniBoss> great, SoundEvent call, float pitch) {
@@ -67,7 +72,8 @@ public final class CreatureSpawns {
 		new Land((l, p) -> p.getY() < 0 && lavaNear(l, p), SCORION, SOUFFLEUR, HAUT_FOURNEAU, SoundEvents.ANVIL_LAND, 0.4F),
 		new Land((l, p) -> p.getY() > 50 && l.canSeeSky(p) && WorldLands.feast(l.getBiome(p)), CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, SoundEvents.RAVAGER_ROAR, 0.6F),
 		new Land((l, p) -> p.getY() > 60 && l.canSeeSky(p) && WorldLands.wall(l.getBiome(p)), MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.4F),
-		new Land((l, p) -> p.getY() > 55 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.sap(l.getBiome(p)), GRIMPE_LIERRE, CERF_RACINE, VIEILLE_SOUCHE, SoundEvents.CREAKING_ACTIVATE, 0.4F));
+		new Land((l, p) -> p.getY() > 55 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.sap(l.getBiome(p)), GRIMPE_LIERRE, CERF_RACINE, VIEILLE_SOUCHE, SoundEvents.CREAKING_ACTIVATE, 0.4F),
+		new Land((l, p) -> p.getY() > 45 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.shore(l.getBiome(p)), MEDUSE_DE_CLOCHER, PECHEUR_DE_VOIX, MAREE_DEBOUT, SoundEvents.ELDER_GUARDIAN_CURSE, 0.5F));
 
 	/** Régions qui ont déjà eu leur petit boss aujourd'hui. */
 	private static final Set<Region> SEEN = new HashSet<>();
@@ -99,12 +105,16 @@ public final class CreatureSpawns {
 		FabricDefaultAttributeRegistry.register(CERF_RACINE, CerfRacine.attributes());
 		FabricDefaultAttributeRegistry.register(VIEILLE_SOUCHE, VieilleSouche.attributes());
 		FabricDefaultAttributeRegistry.register(RACINE, Racine.attributes());
+		FabricDefaultAttributeRegistry.register(MEDUSE_DE_CLOCHER, MeduseDeClocher.attributes());
+		FabricDefaultAttributeRegistry.register(PECHEUR_DE_VOIX, PecheurDeVoix.attributes());
+		FabricDefaultAttributeRegistry.register(MAREE_DEBOUT, MareeDebout.attributes());
 		Flood.init();
 	}
 
 	/** Tous les monstres des mondes, trois par monde ; la racine n'y est pas, elle fait partie de sa souche. */
 	public static List<EntityType<? extends WorldCreature>> all() {
-		return List.of(SCORION, SOUFFLEUR, HAUT_FOURNEAU, CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE, GRIMPE_LIERRE, CERF_RACINE, VIEILLE_SOUCHE);
+		return List.of(SCORION, SOUFFLEUR, HAUT_FOURNEAU, CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE, GRIMPE_LIERRE, CERF_RACINE, VIEILLE_SOUCHE,
+			MEDUSE_DE_CLOCHER, PECHEUR_DE_VOIX, MAREE_DEBOUT);
 	}
 
 	/** Un monstre du jeu vient d'apparaître ici : un monstre d'un monde vient-il avec lui ? */
@@ -160,6 +170,11 @@ public final class CreatureSpawns {
 
 	/** Pose cette créature à quelques blocs, s'il y a la place. */
 	private static boolean place(EntityType<? extends WorldCreature> type, Mob mob, ServerLevel level) {
+		if (mob.isInWater()) { // en mer, seule la Méduse vient : elle flotte juste au-dessus des vagues
+			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, mob.blockPosition());
+			return (type == MEDUSE_DE_CLOCHER || type == PECHEUR_DE_VOIX) && level.noCollision(type.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(top.above())))
+				&& MEDUSE_DE_CLOCHER.spawn(level, top.above(), EntitySpawnReason.NATURAL) != null;
+		}
 		for (int i = 0; i < 12; i++) {
 			BlockPos p = mob.blockPosition().offset(mob.getRandom().nextInt(9) - 4, mob.getRandom().nextInt(3) - 1, mob.getRandom().nextInt(9) - 4);
 			AABB box = type.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(p));

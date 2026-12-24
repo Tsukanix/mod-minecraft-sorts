@@ -67,7 +67,8 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - [x] Murval : Marche-mur, Bélier de tuf, La Porte qui marche ; Gersende et le mur des petits ; les Rois-maçons
 - [x] Liesse : Basile, la dernière manche, le cercle des Lames jurées
 - [x] Haute-Sève : [x] Grimpe-lierre, Cerf-racine, La Vieille Souche ; [x] Garance et la branche qui hésite ; [x] le puits des Puisatiers
-- [ ] Ondelune, Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
+- [ ] Ondelune : [x] Méduse de clocher, Pêcheur de voix, La Marée debout ; [ ] l'habitante et sa quête ; [ ] le port des Éclusiers
+- [ ] Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
 - [ ] la secte
 - [ ] l'histoire entière et les récompenses de raid
 - [ ] finition
@@ -148,3 +149,4 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - 24 décembre, 12:46 : architecture reprise. 466 rez-de-chaussée meublés, 83 coutures de minerai. Restent faibles : celles de Liesse, Colossie et des Hautes-Brises ; les étages sont vides.
 - 24 décembre, 12:46 : Haute-Sève. Dans le vrai jeu : les trois branches poussent, reculent si l'on court, puis fleurissent (`branches`) ; au puits, 0 dégât contre une racine, 5 sans racine, la graine remonte en azalée, coffre une seule fois (`puits`). Première version : l'aspiration n'attirait pas le joueur, elle est maintenant envoyée à son écran. Pas joué d'un bout à l'autre à pied : la descente est vérifiée par le test `wellCanBeClimbed`.
 - 24 décembre, 12:53 : suite complète, un seul échec, `crater_drops_nothing` : les feuilles de l'essai fanaient toutes seules et lâchaient parfois une pousse. Elles sont maintenant durables. `tidal_bore_carries` a échoué une fois au milieu d'une suite (12:37, « Feu pas éteint »), jamais seul : cause inconnue.
+- 24 décembre, 14:25 : monstres d'Ondelune, 3 tests, regardés attaquer (`betes:12`). Trois reprises de la vague : bonhomme de neige, puis couchée à l'envers, puis glace invisible. Personne ne les a encore croisés en mer dans une vraie partie.

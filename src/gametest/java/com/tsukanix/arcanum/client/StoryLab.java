@@ -443,7 +443,7 @@ final class StoryLab {
 		shot("betes_0_ensemble");
 		for (int i = 0; i < 3; i++) {
 			int which = i;
-			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? 12 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + 1.4);
+			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? 9 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + 1.4);
 			server(s -> {
 				for (Mob m : shown) {
 					if (m != null) {
@@ -461,8 +461,23 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? 10 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 12 ? 22 : 10 : 6); k++) {
 				Thread.sleep(450);
+				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
+					server(s -> {
+						shown[1].snapTo(shown[0].position().add(5, 0, 1));
+						return null;
+					});
+				}
+				if (from == 12 && which == 2 && k >= 14) { // la Marée : quatre boules de neige pendant qu'elle est dressée la gèlent
+					server(s -> {
+						var ball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(EntityTypes.SNOWBALL, s.overworld());
+						for (int n = 0; n < 4; n++) {
+							shown[0].hurtServer(s.overworld(), s.overworld().damageSources().thrown(ball, null), 0);
+						}
+						return null;
+					});
+				}
 				shot("betes_" + (1 + which) + "_" + k);
 			}
 			Arcanum.LOGGER.info("[labo] {} : proie à {}", server(s -> ((WorldCreature) shown[0]).model()), server(s -> shown[1].getHealth()));

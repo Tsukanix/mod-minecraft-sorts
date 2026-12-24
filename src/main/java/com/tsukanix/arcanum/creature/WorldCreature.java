@@ -241,6 +241,17 @@ public abstract class WorldCreature extends Monster {
 		return true;
 	}
 
+	/** Ce qu'il a le droit de blesser : les joueurs en jeu, et sa cible. */
+	protected final boolean prey(LivingEntity e) {
+		return e != this && e.isAlive() && (e instanceof Player p ? !p.isSpectator() && !p.isCreative() : e == getTarget());
+	}
+
+	/** Ses proies dans ce disque, à moins de {@code high} blocs de haut ou de bas. */
+	protected final java.util.List<LivingEntity> caught(Vec3 at, double radius, double high) {
+		return level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(radius + 1, high + 1, radius + 1),
+			e -> prey(e) && e.position().subtract(at).horizontalDistance() < radius + 0.3 && Math.abs(e.getY() - at.y) < high);
+	}
+
 	// ------------------------------------------------------------------ dégâts reçus
 
 	/** Ce que ce coup lui fait vraiment, avant les règles du jeu. */

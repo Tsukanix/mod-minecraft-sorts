@@ -11,6 +11,7 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.ArenaLevel;
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.creature.PecheurDeVoix;
 import com.tsukanix.arcanum.combat.Defense;
 import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.network.CooldownPayload;
@@ -236,7 +237,7 @@ public final class SpellCaster {
 		if (Combat.staggered(player)) {
 			return false; // interrompu ou garde brisée : un instant sans sort
 		}
-		if (SealedCourtSpell.forbids(player, spell) || SilenceChainsSpell.forbids(player) || SlowHourSpell.forbids(player, spell)) {
+		if (SealedCourtSpell.forbids(player, spell) || SilenceChainsSpell.forbids(player) || PecheurDeVoix.forbids(player) || SlowHourSpell.forbids(player, spell)) {
 			return false;
 		}
 		if (ArenaLevel.ownSkyBusy(player, spell)) {

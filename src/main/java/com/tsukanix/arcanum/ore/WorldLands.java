@@ -24,4 +24,14 @@ public final class WorldLands {
 	public static boolean sap(Holder<Biome> b) {
 		return b.is(BiomeTags.IS_FOREST) && !b.is(Biomes.DARK_FOREST) || b.is(BiomeTags.IS_JUNGLE);
 	}
+
+	/** Ondelune : la mer et les rivières. */
+	public static boolean tide(Holder<Biome> b) {
+		return b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER);
+	}
+
+	/** Ondelune à pied sec : ses eaux et leurs plages. */
+	public static boolean shore(Holder<Biome> b) {
+		return tide(b) || b.is(BiomeTags.IS_BEACH);
+	}
 }

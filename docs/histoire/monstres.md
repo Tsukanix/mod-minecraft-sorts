@@ -93,6 +93,15 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 - **Cerf-racine** (26 points de vie). Il charge : 5 points. Quand un monstre proche est blessé, il s'arrête et le soigne ; un sort l'interrompt et le sonne 2 secondes.
 - **La Vieille Souche** (250 points de vie). Quatre racines la nourrissent. Tant qu'il en reste une, elle ne prend que 30 % des dégâts et se soigne. Coupées toutes les quatre, elle s'affaisse 8 secondes et prend moitié plus. Pointes : 20 ; balayage : 24.
 
+### Dans le jeu : Ondelune
+
+![La Méduse de clocher, le Pêcheur de voix et la Marée debout](../images/histoire/monstres-ondelune.jpg)
+
+- **Où.** Les mers, les plages et les rivières, en surface. La méduse flotte au-dessus de l'eau.
+- **Méduse de clocher** (20 points de vie). Elle sonne : un cercle de 4 blocs s'éclaire, puis le coup de cloche fait 4 points et ralentit 2 secondes. Un sort lancé pendant qu'elle prend son élan la sonne et la fait tomber.
+- **Pêcheur de voix** (24 points de vie). Sa ligne file sur 11 blocs : 3 points, et il tient la voix de sa prise 2,5 secondes. Pas de sort pendant ce temps. Un coup, ou 14 blocs de distance, casse la ligne.
+- **La Marée debout** (250 points de vie). Dressée, elle est faite d'eau : elle ne prend que 45 % des dégâts, et retombe pour 20 points sur ce qu'elle surplombe. Une fois étalée, elle prend tout. Un sort de givre, ou quatre boules de neige, la gèle pendant qu'elle se dresse : 7,5 secondes à 170 % des dégâts. Ses rouleaux : 16.
+
 ### Les petits boss [Proposé]
 
 | Monde | Petit boss | Ce qu'il fait | Comment le battre |
