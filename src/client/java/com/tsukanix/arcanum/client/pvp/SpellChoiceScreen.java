@@ -69,7 +69,7 @@ public final class SpellChoiceScreen extends Screen {
 				Button button = Button.builder(Component.empty(), b -> toggle(spell))
 					.pos(left + k % perLine * cellW + 1, y + line * (cellH + 2))
 					.size(cellW - 2, cellH)
-					.tooltip(Tooltip.create(Component.translatable(spell.translationKey()).append("\n")
+					.tooltip(Tooltip.create(spell.displayName().append("\n")
 						.append(Component.translatable(spell.translationKey() + ".desc")).append("\n")
 						.append(Component.translatable("item.arcanum.staff.recharge", ArenaRules.cooldown(spell) / 20))))
 					.build();
@@ -155,7 +155,7 @@ public final class SpellChoiceScreen extends Screen {
 			boolean on = chosen.contains(id);
 			int icon = Math.min(28, Math.min(b.getWidth() - 4, b.getHeight() - 14));
 			PvpClient.icon(g, id, b.getX() + (b.getWidth() - icon) / 2, b.getY() + 3, icon);
-			Component name = Component.translatable(cell.spell().translationKey());
+			Component name = cell.spell().displayName();
 			float scale = Math.min(0.75F, (b.getWidth() - 4F) / font.width(name));
 			g.pose().pushMatrix();
 			g.pose().translate(b.getX() + b.getWidth() / 2F, b.getY() + b.getHeight() - 9);

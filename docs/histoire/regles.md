@@ -61,7 +61,7 @@ Il y a toujours une bonne raison pour qu'un sort de plus apparaisse, et le réci
    - sort de l'histoire principale : le sage et le raid qui le donnent.
 3. **La façon de l'obtenir** : elle suit son lieu. Un sort de l'histoire principale n'est jamais dans une ruine ni chez la secte.
 4. **Ses textes en jeu** : l'origine et la description, dans les trois langues.
-5. **Le terme « bêta » retiré** partout où il est écrit, en dernier.
+5. **Le terme « bêta » retiré**, en dernier : dans le jeu, on enlève le sort de la liste `SpellTiers.BETA`.
 
 ### Quand un sort existant change
 

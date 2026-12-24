@@ -148,7 +148,7 @@ public final class ArcanumCommands {
 			return 0;
 		}
 		if (!SpellCaster.castInstant(player, spell)) {
-			source.sendFailure(Component.translatable("commands.arcanum.cast_failed", Component.translatable(spell.translationKey())));
+			source.sendFailure(Component.translatable("commands.arcanum.cast_failed", spell.displayName()));
 			return 0;
 		}
 		return 1;

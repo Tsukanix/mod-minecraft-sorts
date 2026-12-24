@@ -3,6 +3,7 @@ package com.tsukanix.arcanum.spell;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Vague 13 : le tier de chaque sort, à <b>un seul endroit</b> (docs/PROMPT-EQUILIBRAGE.md §5). Les lancements par bâton,
@@ -42,6 +43,12 @@ public final class SpellTiers {
 		Map.entry("titan_drill", 4), Map.entry("cosmic_goal", 4), Map.entry("stone_cohort", 4), Map.entry("zenith_column", 4), Map.entry("tempest_organ", 4),
 		Map.entry("sealed_court", 4), Map.entry("star_sigils", 4), Map.entry("world_tree", 4));
 
+	/**
+	 * Sorts « bêta » (règle de Tsukanix, docs/histoire/regles.md) : leur histoire ou leurs structures ne sont pas encore
+	 * dans le mod. Pour rendre un sort officiel, retirer son nom d'ici : le terme disparaît partout dans le jeu.
+	 */
+	public static final Set<String> BETA = Set.of("world_tree");
+
 	/** Lancements d'un bâton neuf, par tier (1 à 4). */
 	private static final int[] CHARGES = { 0, 20, 14, 8, 3 };
 
@@ -51,6 +58,11 @@ public final class SpellTiers {
 	/** Tier du sort (1 à 4), ou 0 s'il n'est pas classé (sort de test). */
 	public static int of(Spell spell) {
 		return TIERS.getOrDefault(spell.id().getPath(), 0);
+	}
+
+	/** Ce sort est-il encore « bêta » ? */
+	public static boolean beta(Spell spell) {
+		return BETA.contains(spell.id().getPath());
 	}
 
 	/** Vague 14 (demande de Tsukanix) : les bâtons de tier 1 se lancent sans limite (pas de lancements, pas de recharge). */

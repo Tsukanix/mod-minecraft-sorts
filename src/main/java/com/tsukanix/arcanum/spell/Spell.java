@@ -2,6 +2,8 @@ package com.tsukanix.arcanum.spell;
 
 import com.tsukanix.arcanum.combat.Element;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +20,9 @@ import net.minecraft.world.entity.LivingEntity;
  * <p>Compatibilité v0 : un sort qui ne redéfinit que {@link #cast} est un sort {@link CastMode#TAP}.
  */
 public abstract class Spell {
+	/** Texte qui ajoute « bêta » à un nom (sort ou bâton). */
+	public static final String BETA_KEY = "item.arcanum.staff.beta";
+
 	private final Identifier id;
 
 	protected Spell(Identifier id) {
@@ -42,6 +47,12 @@ public abstract class Spell {
 	/** Clé de traduction du nom du sort : spell.arcanum.&lt;nom&gt; */
 	public String translationKey() {
 		return "spell." + id.getNamespace() + "." + id.getPath();
+	}
+
+	/** Nom affiché au joueur : celui du sort, suivi de « bêta » tant qu'il n'est pas officiel ({@link SpellTiers#beta}). */
+	public MutableComponent displayName() {
+		MutableComponent name = Component.translatable(translationKey());
+		return SpellTiers.beta(this) ? Component.translatable(BETA_KEY, name) : name;
 	}
 
 	/** Appui reçu ; cooldown et mana déjà vérifiés. Par défaut, un sort TAP appelle {@link #cast}. */
