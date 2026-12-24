@@ -29,8 +29,8 @@ function enceinte(w, p) {
 	for (let i = 0; i < 44; i++) { const a = -TAU / 4 + (i + .5) / 44 * TAU, s = secteur(a), K = KIT[RING[s]], q = p.at(Math.round(c + Math.cos(a) * 263), G, Math.round(c + Math.sin(a) * 263)); q.disc(0, 0, 6, -3, 27, (x, y, z) => typeof K.wall === 'function' ? K.wall(x, y + 4, z) : B('white_concrete')); q.tube(0, 0, 5, 7, 28, 29, B(K.post)); q.tube(0, 0, 6, 7, 30, 30, (x, y, z) => (x + z) & 1 ? B(K.post) : 0); q.cone(0, 0, 6.2, 30, 11, B(K.roof)); q.set(0, 43, 0, B(K.lamp)); }
 }
 /** Envoie les blocs à construire.py : la table des états, puis tous les numéros, compressés. */
-async function envoyer() {
-	const w = hautaccord(), etats = STATES.map(s => s && [s.name, s.shape, s.d, s.h]);
-	await fetch('/plan', { method: 'POST', body: JSON.stringify({ N, G, Y: YMAX, etats, lieux: LIEUX, lampes: LAMPES }) });
+async function envoyer(lieu) {
+	const w = lieu === 'fauconniers' ? fauconniers() : hautaccord(), etats = STATES.map(s => s && [s.name, s.shape, s.d, s.h]);
+	await fetch('/plan', { method: 'POST', body: JSON.stringify({ rayon: lieu === 'fauconniers' ? RUINE + .5 : 270.5, N, G, Y: YMAX, etats, lieux: LIEUX, lampes: LAMPES }) });
 	const flux = new Blob([w.a]).stream().pipeThrough(new CompressionStream('gzip')); await fetch('/blocs', { method: 'POST', body: await new Response(flux).blob() }); document.title = 'fini';
 }

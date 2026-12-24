@@ -1419,5 +1419,18 @@
   "quest.arcanum.infuse.desc": "Go to Maud's Infusion Table with an item, an amethyst shard and a small spell. The item keeps its use, and gains the spell.",
   "entity.arcanum.scorion": "Scorion",
   "entity.arcanum.souffleur": "Bellower",
-  "entity.arcanum.haut_fourneau": "The Blast Furnace"
+  "entity.arcanum.haut_fourneau": "The Blast Furnace",
+  "block.arcanum.falconer_perch": "Falconer's Perch",
+  "message.arcanum.ruin.empty": "You have already taken what this tower kept.",
+  "message.arcanum.ruin.rune": "The tower gives you its spell: %s",
+  "quest.arcanum.nest": "Find the Falconers' nest",
+  "quest.arcanum.nest.desc": "Leave by the Braséane gate and keep going straight, eastward. A roofless tower rises over a black town. Reach its top. When a shadow settles on you, run under a copper roof.",
+  "quest.arcanum.tell": "Tell Orsane about the nest",
+  "quest.arcanum.tell.desc": "Orsane is waiting on the Braséane square. She knew those people.",
+  "npc.arcanum.orsane.nest": "They wanted a bird that always comes back. Me, I would have started by building it a nest.",
+  "npc.arcanum.orsane.end": "The hearth on Gutter Street is still going. I stop by every evening, for nothing.",
+  "npc.arcanum.orsane.falcons.ask": "Who were the Falconers?",
+  "npc.arcanum.orsane.falcons": "Smiths of ours who left to look for daylight with copper falcons. Their town is to the east, straight on past our gate. Nobody came back to tell.",
+  "book.arcanum.fauconniers": "Aviary notebook",
+  "book.arcanum.fauconniers.1": "Day 1: it hit the target. First try!\n\nDay 2: it always comes back. Good bird.\n\nDay 3: it comes back fast. Very fast.\n\nDay 4: we taught it to come home. Nobody taught it to land."
 }

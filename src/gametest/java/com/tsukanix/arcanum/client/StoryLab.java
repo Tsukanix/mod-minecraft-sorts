@@ -11,6 +11,8 @@ import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.city.Ruin;
+import com.tsukanix.arcanum.spell.Spells;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.Mark;
 import com.tsukanix.arcanum.creature.CreatureSpawns;
@@ -55,6 +57,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
@@ -398,6 +401,93 @@ final class StoryLab {
 		if (!cast) {
 			Arcanum.LOGGER.error("[labo] ERROR le sort n'est pas parti");
 		}
+	}
+
+	/** Le nid des Fauconniers : de loin, dans la rue, dans la tour, au sommet ; un faucon, puis le coffre, une seule fois. */
+	static void nest() throws Exception {
+		Ruin r = Ruin.FAUCONNIERS;
+		int g = server(s -> r.spot("entree").getY() - 1);
+		double x = r.x() + 0.5;
+		double z = r.z() + 0.5;
+		List<View> views = new ArrayList<>(List.of(
+			new View("nid_1_loin", x - 135, z + 60, 62, x, z, 22), new View("nid_2_haut", x - 70, z + 62, 74, x - 8, z, 8), new View("nid_3_entree", x - 92, z + 1, 3, x - 20, z, 16),
+			new View("nid_4_rue", x - 56, z + 3, 9, x - 13, z, 20), new View("nid_5_pied", x - 30, z + 14, 22, x - 6, z, 34), new View("nid_6_dedans", x - 8, z, 11, x + 4, z + 2, 20),
+			new View("nid_7_montee", x - 5, z - 5, 32, x + 5, z + 5, 26), new View("nid_8_sommet", x - 8, z + 6, 50, x + 6, z - 1, 46), new View("nid_9_fenetre", x - 9, z, 47.7, x - 50, z, 6),
+			new View("nid_perchoir", x + 2, z - 3, 47, x + 5, z - 3, 46)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			shot(v.name());
+		}
+		if (!only.isBlank()) {
+			return;
+		}
+		// l'épreuve : à découvert dans la rue, puis sous un toit
+		server(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			return null;
+		});
+		BlockPos open = server(s -> s.overworld().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(r.x() - 66, 0, r.z() + 1)));
+		BlastLab.look(open.getX() + 0.5, open.getZ() + 0.5, open.getY(), open.getX() + 6, open.getZ() + 0.5, open.getY() - 1);
+		float before = server(s -> player(s).getHealth());
+		for (int i = 0; i < 6; i++) {
+			Thread.sleep(700);
+			shot("nid_epreuve_" + i);
+		}
+		float after = server(s -> player(s).getHealth());
+		Arcanum.LOGGER.info("[labo] épreuve : vie {} puis {}", before, after);
+		int roof = server(s -> {
+			ServerPlayer p = player(s);
+			p.setHealth(p.getMaxHealth());
+			p.getFoodData().setSaturation(0);
+			p.getFoodData().setFoodLevel(10); // il ne se soigne pas tout seul pendant l'essai
+			BlockPos c = new BlockPos(r.x() - 54, r.spot("entree").getY() + 12, r.z() - 4);
+			while (s.overworld().getBlockState(c).isAir()) {
+				c = c.below(); // le toit de l'abri
+			}
+			p.teleportTo(c.getX() + 0.5, c.getY() - 5, c.getZ() + 0.5);
+			return c.getY();
+		});
+		Thread.sleep(8000); // deux faucons au moins
+		Arcanum.LOGGER.info("[labo] abri (toit en {}) : vie {}, attendu 20", roof, server(s -> player(s).getHealth()));
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			BlockPos top = r.spot("sommet");
+			p.getInventory().add(new ItemStack(WorldOre.FORGE_HEART.gem()));
+			p.teleportTo(Hautaccord.spot("orsane").getX() + 0.5, Hautaccord.spot("orsane").getY(), Hautaccord.spot("orsane").getZ() + 2.5);
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.ORSANE);
+			Quests.check(p);
+			Quests.reached(p, QuestStep.HEARTH);
+			Arcanum.LOGGER.info("[labo] quête : {}", Quests.current(p, QuestStep.Line.BRASEANE));
+			p.teleportTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+			for (int i = 0; i < 2; i++) {
+				BlockPos c = r.spot("coffre");
+				var done = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, s.overworld(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(c), Direction.UP, c, false));
+				int staffs = p.getInventory().countItem(ModItems.staff(Spells.FALCON_SHELL).getItem());
+				Arcanum.LOGGER.info("[labo] coffre {} : {}, {} bâton(s) ; {}", i, done, staffs, s.overworld().getBlockState(c));
+			}
+			return null;
+		});
+		Thread.sleep(2500);
+		server(s -> {
+			ServerPlayer p = player(s);
+			Arcanum.LOGGER.info("[labo] au sommet : {}, Orsane dirait {}", Quests.current(p, QuestStep.Line.BRASEANE), Quests.mood(p, Townsfolk.Who.ORSANE));
+			int hearts = p.getInventory().countItem(WorldOre.FORGE_HEART.gem());
+			Quests.talked(p, Townsfolk.Who.ORSANE);
+			Quests.talked(p, Townsfolk.Who.ORSANE);
+			Arcanum.LOGGER.info("[labo] raconté : {}, cœurs reçus {}, attendu null et 3", Quests.current(p, QuestStep.Line.BRASEANE), p.getInventory().countItem(WorldOre.FORGE_HEART.gem()) - hearts);
+			return null;
+		});
 	}
 
 	/** Une galerie de pierre sombre, loin sous terre : les monstres du jeu touchés par la crue, puis ceux de Braséane et leurs gestes. */

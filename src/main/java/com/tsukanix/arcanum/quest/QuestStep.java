@@ -5,6 +5,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.SpellStaffItem;
 import com.tsukanix.arcanum.ore.WorldOre;
@@ -36,7 +37,9 @@ public enum QuestStep {
 
 	ORSANE(Line.BRASEANE),
 	HEART(Line.BRASEANE, p -> p.getInventory().contains(s -> s.is(WorldOre.FORGE_HEART.gem()))),
-	HEARTH(Line.BRASEANE);
+	HEARTH(Line.BRASEANE),
+	NEST(Line.BRASEANE, p -> false, Ruin.FAUCONNIERS::exists),
+	TELL(Line.BRASEANE, p -> false, Ruin.FAUCONNIERS::exists);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
@@ -92,10 +95,15 @@ public enum QuestStep {
 
 	/** Une étape de quartier, que l'état du joueur valide. */
 	QuestStep(Line line, Predicate<ServerPlayer> met) {
+		this(line, met, Hautaccord::exists);
+	}
+
+	/** Une étape de quartier dont le lieu n'est pas dans tous les mondes. */
+	QuestStep(Line line, Predicate<ServerPlayer> met, BooleanSupplier here) {
 		chapter = 0;
 		guardians = 0;
 		this.met = met;
-		here = Hautaccord::exists;
+		this.here = here;
 		this.line = line;
 	}
 

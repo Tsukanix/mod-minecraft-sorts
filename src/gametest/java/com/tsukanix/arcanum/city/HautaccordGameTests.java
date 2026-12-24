@@ -1,7 +1,13 @@
 package com.tsukanix.arcanum.city;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
+
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
@@ -10,7 +16,10 @@ import net.minecraft.world.level.block.state.BlockState;
 /** La ville livrée avec le mod se lit en entier, et chaque habitant a une place où tenir debout. Les interdits se testent dans le vrai jeu : ARCANUM_LAB=garde. */
 public class HautaccordGameTests {
 	private static BlockState at(BlockPos p) {
-		CityBlocks city = CityBlocks.get();
+		return at(CityBlocks.get(), p);
+	}
+
+	private static BlockState at(CityBlocks city, BlockPos p) {
 		int[] cells = city.chunk(p.getX() >> 4, p.getZ() >> 4);
 		return city.states[cells[((p.getX() & 15) * 16 + (p.getZ() & 15)) * city.height + p.getY() + city.ground]];
 	}
@@ -29,6 +38,41 @@ public class HautaccordGameTests {
 		helper.assertTrue(CityBlocks.get().lamps.size() > 40, "Les lampes de Braséane manquent");
 		helper.assertFalse(Hautaccord.exists(), "Un monde de test n'a pas la ville"); // sinon tous les essais voisins seraient protégés
 		helper.succeed();
+	}
+
+	/** On monte à pied, sans rien casser, de l'entrée du nid jusqu'au coffre ; et il reste assez d'abris en chemin. */
+	@GameTest
+	public void nestCanBeClimbed(GameTestHelper helper) {
+		CityBlocks nest = Ruin.FAUCONNIERS.blocks();
+		BlockPos start = nest.spots.get("entree").at();
+		BlockPos goal = nest.spots.get("sommet").at();
+		Set<BlockPos> seen = new HashSet<>(Set.of(start));
+		Deque<BlockPos> todo = new ArrayDeque<>(seen);
+		BlockPos highest = start;
+		while (!todo.isEmpty() && !seen.contains(goal)) {
+			BlockPos p = todo.poll();
+			highest = p.getY() > highest.getY() ? p : highest;
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				for (int dy = 1; dy >= -3; dy--) {
+					BlockPos q = p.relative(d).above(dy);
+					if (Math.hypot(q.getX(), q.getZ()) < 86 && free(nest, q) && free(nest, q.above()) && (dy < 1 || free(nest, p.above(2))) && !free(nest, q.below())) {
+						if (seen.add(q)) {
+							todo.add(q);
+						}
+						break;
+					}
+				}
+			}
+		}
+		helper.assertTrue(seen.contains(goal), "On n'atteint pas le sommet : on s'arrête en " + highest + ", but " + goal);
+		for (String name : new String[] {"coffre", "carnet", "perchoir"}) {
+			helper.assertTrue(!at(nest, nest.spots.get(name).at()).isAir(), "Il manque " + name);
+		}
+		helper.succeed();
+	}
+
+	private static boolean free(CityBlocks city, BlockPos p) {
+		return at(city, p).getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).max(Direction.Axis.Y) <= 0.5; // une dalle se monte sans sauter
 	}
 
 	/** Personne ne marche dans la lave sans l'avoir vue : au ras de la rue, elle a une margelle ou une grille. */

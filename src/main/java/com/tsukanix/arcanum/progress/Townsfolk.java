@@ -11,6 +11,7 @@ import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.block.RechargeTable;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.quest.QuestStep;
@@ -359,6 +360,8 @@ public final class Townsfolk {
 			case ORSANE -> {
 				if (!Quests.passed(p, QuestStep.HEARTH)) {
 					topics.add(topic(key, "hearth", Component.translatable(key + ".hearth")));
+				} else if (Ruin.FAUCONNIERS.exists()) {
+					topics.add(topic(key, "falcons", Component.translatable(key + ".falcons")));
 				}
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "fire", Component.translatable(key + ".fire")));

@@ -9,6 +9,7 @@ import com.mojang.serialization.Codec;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.ArenaMaps;
 import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.GuardianCompass;
 import com.tsukanix.arcanum.progress.Progress;
@@ -22,14 +23,18 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * La quête principale, en mode aventure. Chacun a sa progression, gardée avec lui ; quand quelqu'un franchit une étape, ceux qui en
@@ -115,7 +120,7 @@ public final class Quests {
 		if (who != Townsfolk.Who.ORSANE) {
 			return passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
 		}
-		return passed(p, QuestStep.HEARTH) ? ".lit" : passed(p, QuestStep.ORSANE) ? ".cold" : ".hello";
+		return passed(p, QuestStep.TELL) ? ".end" : passed(p, QuestStep.NEST) ? ".nest" : passed(p, QuestStep.HEARTH) ? ".lit" : passed(p, QuestStep.ORSANE) ? ".cold" : ".hello";
 	}
 
 	/** Le joueur parle à quelqu'un. */
@@ -124,9 +129,26 @@ public final class Quests {
 			case MAUD -> event(p, QuestStep.MAUD);
 			case ANSELME -> event(p, QuestStep.ANSELME);
 			case TIBALT -> event(p, QuestStep.TIBALT);
-			case ORSANE -> event(p, QuestStep.ORSANE);
+			case ORSANE -> {
+				event(p, QuestStep.ORSANE);
+				tell(p);
+			}
 			case PASSANTE, TAULE -> { }
 		}
+	}
+
+	/** Il raconte le nid à Orsane : elle lui apprend à bâtir la bibliothèque de son monde. */
+	private static void tell(ServerPlayer p) {
+		if (Adventure.on(p.level().getServer()) && current(p, QuestStep.Line.BRASEANE) == QuestStep.TELL) {
+			mark(p, QuestStep.TELL); // chacun raconte pour soi : la récompense aussi
+			p.getInventory().placeItemBackInInventory(new ItemStack(WorldOre.FORGE_HEART.gem(), 3), Prediction.SERVER_ONLY);
+			p.level().getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Arcanum.id("library_braseane"))).ifPresent(r -> p.awardRecipes(List.of(r)));
+		}
+	}
+
+	/** Le joueur est arrivé au lieu que cette étape demande. */
+	public static void reached(ServerPlayer p, QuestStep step) {
+		event(p, step);
 	}
 
 	/** Le joueur ouvre un livre de l'histoire. */

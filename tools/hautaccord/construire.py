@@ -1,4 +1,4 @@
-"""Construit Hautaccord : python tools/hautaccord/construire.py [--navigateur chemin]
+"""Construit Hautaccord ou une ruine : python tools/hautaccord/construire.py [hautaccord|fauconniers] [--navigateur chemin]
 
 Les blocs viennent du générateur en JavaScript (tools/architecture + ville.js, braseane.js, plan.js), exécuté sans fenêtre par
 Edge ou Chrome. Ici, on les traduit en états de Minecraft (formes d'escalier, barrières, portes) et on écrit
@@ -11,8 +11,9 @@ from pathlib import Path
 import numpy as np
 
 RACINE = Path(__file__).resolve().parents[2]
-SORTIE = RACINE / 'src/main/resources/data/arcanum/hautaccord'
-SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/plan.js']
+LIEU = next((a for a in sys.argv[1:] if a in ('hautaccord', 'fauconniers')), 'hautaccord')
+SORTIE = RACINE / 'src/main/resources/data/arcanum' / LIEU
+SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/plan.js']
 NAVIGATEURS = [r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/chromium']
 SENS = ['north', 'east', 'south', 'west']
 DX, DZ = [0, 1, 0, -1], [-1, 0, 1, 0]
@@ -27,7 +28,7 @@ def dessiner(navigateur):
         def do_GET(self):
             if self.path == '/':
                 corps = ('<meta charset=utf-8><script>onerror=(m,f,l)=>{fetch("/erreur",{method:"POST",body:m+" "+f+":"+l})};console.log=m=>fetch("/dit",{method:"POST",body:""+m})</script>'
-                         + ''.join(f'<script src="/{s}"></script>' for s in SCRIPTS) + '<script>envoyer().catch(e=>fetch("/erreur",{method:"POST",body:e.stack}))</script>').encode()
+                         + ''.join(f'<script src="/{s}"></script>' for s in SCRIPTS) + '<script>envoyer("' + LIEU + '").catch(e=>fetch("/erreur",{method:"POST",body:e.stack}))</script>').encode()
             else:
                 f = RACINE / 'tools' / self.path.lstrip('/')
                 corps = f.read_bytes() if self.path.lstrip('/') in SCRIPTS else b''
@@ -238,7 +239,7 @@ def traduire(plan, a):
         long = F[q - 1, w, e] == 'flag' or F[q + 1, w, e] == 'flag'
         out[q, w, e] = num(s[0] if long else s[0].replace('_wool', '_carpet'))
     assert out.min() >= 0, sorted({tuple(etats[i]) for i in np.unique(a[out < 0])})
-    out[:, rayon > 270.5] = 0
+    out[:, rayon > plan['rayon']] = 0
     # ne garder que ce qui sert : « hors » reste le numéro 0
     sert, serre = np.unique(np.append(out.ravel(), 0), return_inverse=True)
     return [palette[i] for i in sert], serre[:-1].reshape(out.shape)
@@ -289,7 +290,7 @@ def main():
     print(f'  dessiné en {time.time() - debut:.0f} s')
     palette, t = traduire(plan, a)
     ecrire(plan, palette, t)
-    print(f'Hautaccord en {time.time() - debut:.0f} s')
+    print(f'{LIEU} en {time.time() - debut:.0f} s')
 
 
 if __name__ == '__main__':

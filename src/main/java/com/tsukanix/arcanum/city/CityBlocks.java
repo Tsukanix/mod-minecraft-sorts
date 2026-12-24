@@ -30,11 +30,10 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Les blocs de Hautaccord, tels que tools/hautaccord/construire.py les a écrits : une liste d'états, puis chaque tronçon compressé.
+ * Les blocs de Hautaccord ou d'une ruine, tels que tools/hautaccord/construire.py les a écrits : une liste d'états, puis chaque tronçon compressé.
  * Lus une seule fois, gardés compressés (moins d'un Mo) et ouverts tronçon par tronçon : plusieurs fils peuvent lire en même temps.
  */
 final class CityBlocks {
-	private static final String FOLDER = "/data/arcanum/hautaccord/";
 	/** Hors de la ville : le terrain ne change pas. Tous les autres numéros sont de vrais états, l'air compris. */
 	static final int OUTSIDE = 0;
 
@@ -53,14 +52,18 @@ final class CityBlocks {
 	}
 
 	private static final class Holder {
-		static final CityBlocks CITY = new CityBlocks();
+		static final CityBlocks CITY = new CityBlocks("hautaccord");
 	}
 
 	static CityBlocks get() {
 		return Holder.CITY;
 	}
 
-	private CityBlocks() {
+	private final String folder;
+
+	/** Lit le dossier {@code data/arcanum/<folder>}. */
+	CityBlocks(String folder) {
+		this.folder = "/data/arcanum/" + folder + "/";
 		List<String> unknown = new ArrayList<>();
 		try (DataInputStream in = new DataInputStream(new BufferedInputStream(open("ville.bin")))) {
 			ground = in.readInt();
@@ -77,7 +80,7 @@ final class CityBlocks {
 				}
 			}
 			if (!unknown.isEmpty()) {
-				throw new IllegalStateException("Hautaccord : blocs inconnus : " + unknown);
+				throw new IllegalStateException(folder + " : blocs inconnus : " + unknown);
 			}
 			for (int n = in.readInt(); n > 0; n--) {
 				long key = ChunkPos.pack(in.readByte(), in.readByte());
@@ -101,10 +104,10 @@ final class CityBlocks {
 		return new BlockPos(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt());
 	}
 
-	private static InputStream open(String file) throws IOException {
-		InputStream in = CityBlocks.class.getResourceAsStream(FOLDER + file);
+	private InputStream open(String file) throws IOException {
+		InputStream in = CityBlocks.class.getResourceAsStream(folder + file);
 		if (in == null) {
-			throw new IOException("Hautaccord : " + file + " manque dans le mod");
+			throw new IOException(folder + file + " manque dans le mod");
 		}
 		return in;
 	}

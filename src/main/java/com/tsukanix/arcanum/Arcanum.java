@@ -24,6 +24,7 @@ import com.tsukanix.arcanum.spell.Ramparts;
 import com.tsukanix.arcanum.spell.SpellBudget;
 import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellControls;
+import com.tsukanix.arcanum.ruin.Ruins;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.Spells;
 import com.tsukanix.arcanum.spell.TempBlocks;
@@ -107,6 +108,7 @@ public class Arcanum implements ModInitializer {
 		Hautaccord.init(); // la ville de l'histoire, dans les mondes neufs
 		Adventure.init(); // grand chantier : progression
 		CreatureSpawns.init(); // monstres des mondes, et la crue
+		Ruins.init(); // ruines des factions
 		Raids.init(); // grand chantier : mode Raid
 		Colosseum.init(); // vague 13 : bâtons vierges, parties
 		Sanctuary.init(); // vague 13 : sanctuaires de sorts

@@ -1,6 +1,10 @@
 package com.tsukanix.arcanum.city;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.ToIntFunction;
 
 import com.mojang.serialization.Codec;
 import com.tsukanix.arcanum.Arcanum;
@@ -55,6 +59,9 @@ public final class Hautaccord {
 
 	private static final AttachmentType<Integer> GROUND = AttachmentRegistry.create(Arcanum.id("hautaccord"), b -> b.persistent(Codec.INT));
 
+	private static final AttachmentType<Map<String, Integer>> RUINS = AttachmentRegistry.create(Arcanum.id("ruins"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
+	private static volatile List<CityGen.Site> sites = List.of();
+
 	/** Pour le laboratoire et les tests : force la ville (vrai) dans les mondes neufs même en mode test. */
 	public static boolean wanted;
 	/** Sol des rues dans la partie en cours. Lu par les fils qui créent le terrain. */
@@ -73,7 +80,10 @@ public final class Hautaccord {
 			}
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(Hautaccord::spawn);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ground = NONE);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			ground = NONE;
+			sites = List.of();
+		});
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> player.isCreative() || !guards(level, pos));
 		UseItemCallback.EVENT.register((player, level, hand) -> player.getItemInHand(hand).getItem() instanceof BucketItem && !player.isCreative() && guards(level, player.blockPosition())
 			? InteractionResult.FAIL : InteractionResult.PASS); // sinon la lave et l'eau du décor se ramasseraient sans fin
@@ -88,6 +98,43 @@ public final class Hautaccord {
 			Arcanum.LOGGER.info("Hautaccord : la ville est posée en 0, {}, 0", known);
 		}
 		ground = known == null ? NONE : known;
+		sites = known == null ? List.of() : sites(level, known, r -> measure(level, r));
+	}
+
+	/** La ville, puis chaque ruine que ce monde a reçue le jour de sa création. */
+	private static List<CityGen.Site> sites(ServerLevel level, int city, ToIntFunction<Ruin> measure) {
+		List<CityGen.Site> out = new ArrayList<>(List.of(new CityGen.Site(CityBlocks.get(), 0, 0, RADIUS, SLOPE, city, true)));
+		Map<String, Integer> known = level.getAttachedOrElse(RUINS, Map.of());
+		if (known.isEmpty() && !level.getServer().getWorldData().overworldData().isInitialized()) {
+			known = new HashMap<>();
+			for (Ruin r : Ruin.values()) {
+				known.put(r.id(), measure.applyAsInt(r));
+			}
+			level.setAttached(RUINS, Map.copyOf(known));
+		}
+		for (Ruin r : Ruin.values()) {
+			r.ground(known.get(r.id()));
+			if (r.exists()) {
+				out.add(r.site());
+			}
+		}
+		return List.copyOf(out);
+	}
+
+	/** Le sol d'une ruine : la hauteur moyenne autour d'elle, jamais dans l'eau. */
+	private static int measure(ServerLevel level, Ruin r) {
+		ChunkGenerator generator = level.getChunkSource().getGenerator();
+		int sum = 0;
+		for (int i = 0; i < 12; i++) {
+			double a = i * Math.PI / 6;
+			sum += generator.getFirstOccupiedHeight(r.x() + (int) (Math.cos(a) * r.radius()), r.z() + (int) (Math.sin(a) * r.radius()), Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
+		}
+		return Math.clamp(sum / 12, 65, 120);
+	}
+
+	/** Les lieux dessinés de ce monde. Lu par les fils qui créent le terrain. */
+	static List<CityGen.Site> sites() {
+		return sites;
 	}
 
 	/** La hauteur moyenne du terrain sous la ville, bornée. */
@@ -174,7 +221,9 @@ public final class Hautaccord {
 
 	/** Une structure du jeu a-t-elle le droit de commencer dans ce tronçon ? */
 	public static boolean reserved(int chunkX, int chunkZ) {
-		return inside(chunkX * 16 + 8, chunkZ * 16 + 8, CLEAR - RADIUS);
+		int x = chunkX * 16 + 8;
+		int z = chunkZ * 16 + 8;
+		return inside(x, z, CLEAR - RADIUS) || sites.stream().anyMatch(s -> Mth.length(x - s.x(), z - s.z()) < s.radius() + s.slope() + 60);
 	}
 
 	// ------------------------------------------------------------------ ce qu'on ne peut pas y faire

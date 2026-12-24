@@ -1419,5 +1419,18 @@
   "quest.arcanum.infuse.desc": "Va à la table d'infusion de Maud, avec un objet, un éclat d'améthyste et un petit sort. L'objet garde son usage, et gagne le sort.",
   "entity.arcanum.scorion": "Scorion",
   "entity.arcanum.souffleur": "Souffleur",
-  "entity.arcanum.haut_fourneau": "Le Haut-Fourneau"
+  "entity.arcanum.haut_fourneau": "Le Haut-Fourneau",
+  "block.arcanum.falconer_perch": "Perchoir du fauconnier",
+  "message.arcanum.ruin.empty": "Tu as déjà pris ce que cette tour gardait.",
+  "message.arcanum.ruin.rune": "La tour te laisse son sort : %s",
+  "quest.arcanum.nest": "Trouver le nid des Fauconniers",
+  "quest.arcanum.nest.desc": "Sors par la porte de Braséane et continue tout droit, vers l'est. Une tour sans toit dépasse d'un bourg noir. Atteins son sommet. Quand une ombre se pose sur toi, cours sous un toit de cuivre.",
+  "quest.arcanum.tell": "Raconter le nid à Orsane",
+  "quest.arcanum.tell.desc": "Orsane attend sur la place de Braséane. Elle connaissait ces gens-là.",
+  "npc.arcanum.orsane.nest": "Ils voulaient un oiseau qui revient toujours. Moi, j'aurais commencé par lui bâtir un nid.",
+  "npc.arcanum.orsane.end": "Le foyer de la rue des Rigoles tient toujours. J'y passe chaque soir, pour rien.",
+  "npc.arcanum.orsane.falcons.ask": "Qui étaient les Fauconniers ?",
+  "npc.arcanum.orsane.falcons": "Des forgerons de chez nous, partis chercher le jour avec des faucons de cuivre. Leur bourg est à l'est, tout droit après notre porte. Personne n'en est revenu pour raconter.",
+  "book.arcanum.fauconniers": "Carnet de volière",
+  "book.arcanum.fauconniers.1": "Jour 1 : il a touché la cible. Du premier coup !\n\nJour 2 : il revient toujours. Bon oiseau.\n\nJour 3 : il revient vite. Très vite.\n\nJour 4 : nous lui avons appris à rentrer à la maison. Personne ne lui a appris à se poser."
 }
