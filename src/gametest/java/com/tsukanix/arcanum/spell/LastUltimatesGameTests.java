@@ -72,6 +72,7 @@ public class LastUltimatesGameTests {
 			if (k >= 0 && k <= 245) {
 				s.put(z[0], 0.5, 0, 16.5);
 				s.put(z[1], 4.5, 0, 16.5);
+				s.put(z[2], 0.5, 0, 23.5); // chaque coup la repousse un peu
 				s.look(s.at(0.5, 0, 16.5));
 			}
 			if (k >= 1 && k <= 282) {

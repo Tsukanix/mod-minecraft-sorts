@@ -63,6 +63,8 @@ public class StoneCohortSpell extends Spell {
 	static final float DAMAGE = 8;
 	/** Coups au plus sur une même victime. */
 	static final int MAX_HITS = 25;
+	/** Au Colisée, le plafond est atteint dès ce nombre de coups : un ou deux soldats peuvent manquer leur cible. */
+	private static final int FULL_HITS = 20;
 	static final float HEALTH = 40;
 	static final float HEALTH_ARENA = 12;
 	static final double PACE = 0.25;
@@ -555,7 +557,7 @@ public class StoneCohortSpell extends Spell {
 	private static void hit(SpellContext ctx, State s, Summon man, LivingEntity e, Vec3 f) {
 		int n = s.hits.merge(e, 1, Integer::sum);
 		SpellFx.again(e, s.struck);
-		ctx.blast(e, DAMAGE, 1F / MAX_HITS, 0, 1);
+		ctx.blast(e, DAMAGE, 1F / FULL_HITS, 0, 1);
 		if (!Control.immune(e)) {
 			SpellFx.push(e, f.scale(n == 1 ? 0.35 : 0.02).add(0, n == 1 ? 0.12 : 0, 0));
 		}
