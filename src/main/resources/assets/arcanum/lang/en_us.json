@@ -1034,6 +1034,7 @@
   "message.arcanum.sealed_court.open": "All seals are broken: the court opens.",
   "entity.arcanum.court_seal": "Verdict Seal",
   "subtitles.arcanum.music.sealed_court": "Sealed Court · March of the Blades",
+  "subtitles.arcanum.music.star_sigils": "Star Sigils · A Hundred Falling Lights",
   "spell.arcanum.rune_mill": "Rune Mill",
   "spell.arcanum.rune_mill.desc": "Hold the click: six rune barrels spin faster and faster for one second, then spit ten bolts per second for 3 seconds, less and less accurate. You walk slowly. On the eighth bolt taken, the target catches fire. A wall stops everything.",
   "spell.arcanum.rune_mill.damage": "60 (30 bolts of 2)",

@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Musiques de sorts à partition ({@link SpellScore}) : pistes livrées, un seul propriétaire, arrêt à l'annulation. */
 public class SpellMusicGameTests {
-	private static final List<String> TRACKS = List.of("annihilation.rise", "annihilation.shock",
+	private static final List<String> TRACKS = List.of("annihilation.rise", "annihilation.shock", "star_sigils.rise", "star_sigils.burst",
 		"spectral_colossus.rise", "spectral_colossus.march", "spectral_colossus.end",
 		"tempest_organ.rise", "tempest_organ.storm",
 		"stone_cohort.rise", "stone_cohort.march", "stone_cohort.charge",

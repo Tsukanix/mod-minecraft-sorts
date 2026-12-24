@@ -183,6 +183,10 @@ public final class SpellMusic {
 	public static final Holder<SoundEvent> COURT_MARCH = register("music.sealed_court.march");
 	public static final Holder<SoundEvent> COURT_END = register("music.sealed_court.end");
 
+	/** Sceaux stellaires (tools/audio/sceaux_stellaires.py) : une note par cercle (toutes les 12 ticks), puis la rafale (70 ticks) et sa retombée. */
+	public static final Holder<SoundEvent> SIGILS_RISE = register("music.star_sigils.rise");
+	public static final Holder<SoundEvent> SIGILS_BURST = register("music.star_sigils.burst");
+
 	/**
 	 * Musique d'un sort en trois parties, réutilisable : début, boucle (facultative), fin (facultative). Une instance par
 	 * lancer, gardée dans l'état du sort :

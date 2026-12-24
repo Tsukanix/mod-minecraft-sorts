@@ -145,6 +145,5 @@ def court_end():
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else OUT
     for name, fn in (('zenith_column_rise', zenith_rise), ('zenith_column_theme', zenith_theme), ('zenith_column_end', zenith_end),
-                     
                      ('sealed_court_rise', court_rise), ('sealed_court_march', court_march), ('sealed_court_end', court_end)):
         save(name, fn(), out)

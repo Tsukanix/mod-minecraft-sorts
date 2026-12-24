@@ -1034,6 +1034,7 @@
   "message.arcanum.sealed_court.open": "Tous les sceaux sont brisés : le domaine s'ouvre.",
   "entity.arcanum.court_seal": "Sceau du verdict",
   "subtitles.arcanum.music.sealed_court": "Sealed Court · March of the Blades",
+  "subtitles.arcanum.music.star_sigils": "Star Sigils · A Hundred Falling Lights",
   "spell.arcanum.rune_mill": "Rune Mill",
   "spell.arcanum.rune_mill.desc": "Gardez le clic : six tubes de runes tournent de plus en plus vite pendant une seconde, puis crachent dix traits par seconde pendant 3 secondes, de moins en moins précis. Vous marchez au ralenti. Au huitième trait reçu, la cible prend feu. Un mur arrête tout.",
   "spell.arcanum.rune_mill.damage": "60 (30 traits de 2)",

@@ -239,6 +239,14 @@
     "subtitle": "subtitles.arcanum.music.annihilation",
     "sounds": [{ "name": "arcanum:music/annihilation_shock", "stream": true }]
   },
+  "music.star_sigils.rise": {
+    "subtitle": "subtitles.arcanum.music.star_sigils",
+    "sounds": [{ "name": "arcanum:music/star_sigils_rise", "stream": true }]
+  },
+  "music.star_sigils.burst": {
+    "subtitle": "subtitles.arcanum.music.star_sigils",
+    "sounds": [{ "name": "arcanum:music/star_sigils_burst", "stream": true }]
+  },
   "music.spectral_colossus.rise": {
     "subtitle": "subtitles.arcanum.music.spectral_colossus",
     "sounds": [{ "name": "arcanum:music/spectral_colossus_rise", "stream": true }]

@@ -7,6 +7,7 @@ import java.util.List;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.MagicCircle;
+import com.tsukanix.arcanum.fx.SpellMusic;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
@@ -59,6 +60,7 @@ public class StarSigilsSpell extends Spell {
 	static final int MAX_FLIGHT_TICKS = (int) (RANGE / SPEED) + 20;
 	/** Écart maximal avec le réticule pour choisir une cible (degrés). */
 	static final double AIM_CONE_DEG = 30;
+	private static final double MUSIC_RADIUS = 96;
 
 	public StarSigilsSpell() {
 		super(Arcanum.id("star_sigils"));
@@ -90,6 +92,7 @@ public class StarSigilsSpell extends Spell {
 	}
 
 	private static final class State {
+		final SpellMusic.SpellScore music = new SpellMusic.SpellScore(SpellMusic.SIGILS_RISE, SpellMusic.SIGILS_BURST);
 		final List<MagicCircle> sigils = new ArrayList<>();
 		/** Un disque de nuit à étoile d'or dans chaque cercle : le ciel et le sol le laissent lire. */
 		final List<FxModel> seals = new ArrayList<>();
@@ -141,7 +144,17 @@ public class StarSigilsSpell extends Spell {
 	@Override
 	public void onPress(SpellContext ctx) {
 		ctx.fx().allowUpTo(96); // cinq sceaux et leurs cercles, et les étoiles en vol
-		ctx.setState(new State());
+		State s = new State();
+		ctx.setState(s);
+		s.music.start(ctx.level(), ctx.caster(), MUSIC_RADIUS);
+	}
+
+	@Override
+	public void onEnd(SpellContext ctx, EndReason reason) {
+		State s = ctx.state();
+		if (s != null && reason != EndReason.RELEASED) {
+			s.music.stop(ctx.level()); // annulé ou lanceur mort ; sinon la retombée s'éteint d'elle-même
+		}
 	}
 
 	@Override
@@ -233,6 +246,7 @@ public class StarSigilsSpell extends Spell {
 			return; // aucun cercle (ne devrait pas arriver : minChargeTicks = 1 cercle)
 		}
 		ctx.keepAlive();
+		s.music.finish(level); // la rafale part avec la première étoile
 		SpellFx.sound(level, caster.position(), "entity.illusioner.cast_spell", 0.9F, 1.5F);
 		if (s.target != null) {
 			// La cible est marquée : petit cercle au sol sous elle.
