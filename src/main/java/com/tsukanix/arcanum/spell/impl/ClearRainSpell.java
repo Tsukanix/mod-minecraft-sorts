@@ -214,7 +214,9 @@ public class ClearRainSpell extends Spell {
 					Combat.mark(e, Mark.WET, WET);
 					if (heals && t > 0 && e.is(EntityTypeTags.UNDEAD)) { // l'eau claire les ronge
 						e.damageCooldownTime = 0;
+						Vec3 still = e.getDeltaMovement();
 						ctx.damage(e, BURN);
+						e.setDeltaMovement(still); // une pluie ne pousse personne : sinon elle les chasse hors du nuage
 						Vec3 c = e.getBoundingBox().getCenter();
 						level.sendParticles(ParticleTypes.CLOUD, c.x, c.y, c.z, 3, 0.25, 0.4, 0.25, 0.02);
 					}

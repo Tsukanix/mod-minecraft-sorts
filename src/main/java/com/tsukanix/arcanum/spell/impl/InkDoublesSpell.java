@@ -326,10 +326,15 @@ public class InkDoublesSpell extends Spell {
 
 	/** Tourne vers cet angle, de {@code most} degrés au plus. */
 	private static void face(Double d, float yaw, float pitch, float most) {
-		float turned = Mth.approachDegrees(d.body.getYRot(), yaw, most);
+		float turned = approach(d.body.getYRot(), yaw, most);
 		d.body.setYRot(turned);
 		d.body.setYHeadRot(turned);
-		d.body.setXRot(Mth.approachDegrees(d.body.getXRot(), pitch, most));
+		d.body.setXRot(approach(d.body.getXRot(), pitch, most));
+	}
+
+	/** Pas Mth.approachDegrees : il lève une erreur quand il ne reste que 0 et -0 entre les deux angles. */
+	private static float approach(float from, float to, float most) {
+		return from + Math.clamp(Mth.wrapDegrees(to - from), -most, most);
 	}
 
 	private static void blow(SpellContext ctx, State s, Double d, LivingEntity e, int t) {
