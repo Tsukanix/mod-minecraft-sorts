@@ -1646,5 +1646,14 @@
   "npc.arcanum.ambroise.clocks.ask": "Who were the Clockmakers?",
   "npc.arcanum.ambroise.clocks": "Folk from the town up north. They mended clocks. One evening, they tried to mend the evening. If you hear ticking out there, do as I do: don't move at all. Nobody notices a man asleep. Keeping watch, I mean.",
   "npc.arcanum.ambroise.cup": "Still folded, the blanket? Then she wasn't cold. They held her back for nothing, and she wasn't cold. I'll take that.",
-  "npc.arcanum.ambroise.end": "Last night, all right, I slept. And this morning my blanket was up to my chin. No. Don't explain it to me."
+  "npc.arcanum.ambroise.end": "Last night, all right, I slept. And this morning my blanket was up to my chin. No. Don't explain it to me.",
+  "message.arcanum.hour.tick": "Tick.",
+  "message.arcanum.hour.tock": "Tock.",
+  "message.arcanum.hour.still": "Don't move.",
+  "message.arcanum.hour.slip": "You fell along with the second.",
+  "message.arcanum.hour.tomorrow": "\"See you tomorrow.\"",
+  "book.arcanum.horlogers": "The Clockmakers' last ledger",
+  "book.arcanum.horlogers.1": "She said: \"See you tomorrow.\"\n\nSo we stopped everything just before.",
+  "block.arcanum.stopped_cup": "Stopped cup",
+  "block.arcanum.folded_blanket": "Folded blanket"
 }

@@ -1646,5 +1646,14 @@
   "npc.arcanum.ambroise.clocks.ask": "Qui étaient les Horlogers ?",
   "npc.arcanum.ambroise.clocks": "Des gens du bourg, au nord. Ils réparaient les pendules. Un soir, ils ont voulu réparer le soir. Là-bas, si tu entends un tic-tac, fais comme moi : ne bouge plus du tout. On ne remarque pas un homme qui dort. Enfin, qui veille.",
   "npc.arcanum.ambroise.cup": "Encore pliée, la couverture ? Alors elle n'a pas eu froid. Ils l'ont retenue pour rien, et elle n'a pas eu froid. Je prends.",
-  "npc.arcanum.ambroise.end": "Cette nuit, bon, j'ai dormi. Et ce matin j'avais ma couverture jusqu'au menton. Non. Ne m'explique pas."
+  "npc.arcanum.ambroise.end": "Cette nuit, bon, j'ai dormi. Et ce matin j'avais ma couverture jusqu'au menton. Non. Ne m'explique pas.",
+  "message.arcanum.hour.tick": "Tic.",
+  "message.arcanum.hour.tock": "Tac.",
+  "message.arcanum.hour.still": "Ne bouge plus.",
+  "message.arcanum.hour.slip": "Tu es tombé avec la seconde.",
+  "message.arcanum.hour.tomorrow": "« À demain. »",
+  "book.arcanum.horlogers": "Le dernier registre des Horlogers",
+  "book.arcanum.horlogers.1": "Elle a dit : « À demain. »\n\nAlors nous avons tout arrêté juste avant.",
+  "block.arcanum.stopped_cup": "Tasse arrêtée",
+  "block.arcanum.folded_blanket": "Couverture pliée"
 }

@@ -90,6 +90,19 @@ public class HautaccordGameTests {
 		helper.succeed();
 	}
 
+	/** De l'avenue du bourg des Horlogers, on monte de pierre en pierre jusqu'à la chambre, sans jamais être loin d'un palier. */
+	@GameTest
+	public void stoppedStairsCanBeClimbed(GameTestHelper helper) {
+		helper.assertTrue(Ruin.HORLOGERS.count("palier_") >= 6, "Trop peu de paliers");
+		helper.assertTrue(Ruin.HORLOGERS.count("pierre_") >= 25, "Trop peu de pierres en l'air");
+		CityBlocks town = Ruin.HORLOGERS.blocks();
+		for (int i = 0; i < Ruin.HORLOGERS.count("palier_"); i++) {
+			BlockPos p = town.spots.get("palier_" + i).at();
+			helper.assertTrue(free(town, p) && free(town, p.above()) && !free(town, p.below()), "On ne tient pas sur le palier " + i + " : " + at(town, p) + " sur " + at(town, p.below()));
+		}
+		climb(helper, Ruin.HORLOGERS);
+	}
+
 	/** Le Mur des petits a ses sept niches, encore bouchées. */
 	@GameTest
 	public void smallWallIsReady(GameTestHelper helper) {

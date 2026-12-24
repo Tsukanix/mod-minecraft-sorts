@@ -400,6 +400,8 @@ public final class Townsfolk {
 			case AMBROISE -> {
 				if (!Quests.passed(p, QuestStep.VIGIL)) {
 					topics.add(topic(key, "chairs", Component.translatable(key + ".chairs")));
+				} else if (Ruin.HORLOGERS.exists()) {
+					topics.add(topic(key, "clocks", Component.translatable(key + ".clocks")));
 				}
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "sleep", Component.translatable(key + ".sleep")));

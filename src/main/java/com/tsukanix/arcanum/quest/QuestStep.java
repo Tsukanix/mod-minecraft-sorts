@@ -62,8 +62,8 @@ public enum QuestStep {
 	AMBROISE(Line.BLANCVEILLE),
 	VIGIL_TEAR(Line.BLANCVEILLE, p -> p.getInventory().contains(s -> s.is(WorldOre.VIGIL_TEAR.gem()))),
 	VIGIL(Line.BLANCVEILLE),
-	SLOW_TOWN(Line.BLANCVEILLE, p -> false, () -> false),
-	TOMORROW(Line.BLANCVEILLE, p -> false, () -> false);
+	SLOW_TOWN(Line.BLANCVEILLE, p -> false, Ruin.HORLOGERS::exists),
+	TOMORROW(Line.BLANCVEILLE, p -> false, Ruin.HORLOGERS::exists);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
