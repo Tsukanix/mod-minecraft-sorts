@@ -238,5 +238,29 @@ def basile():                                                   # vieil arbitre 
         s.fill(p, 0x1D1815, 10, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
     s.save('basile')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile):
+def gersende():                                                 # vieille maçonne : chignon gris, foulard de lin, manteau de tuf, toise en bandoulière, poussière aux mains
+    s = Skin(True)
+    s.look(0xC59478, 0x5F7A8C, 0xB9B6AE, 0x9A5E50)
+    s.hair(0xB9B6AE, 2, 4, 6)
+    s.fill('head2', 0xD8CFB8, 0, 99, ('top',), 5)
+    s.fill('head2', 0xD8CFB8, 0, 2, ('front', 'right', 'left', 'back'), 5)
+    s.fill('head2', 0xB9B6AE, 3, 6, ('back',), 6, .1)
+    s.dot('head', 'front', 1, 5, 0xA87860); s.dot('head', 'front', 6, 5, 0xA87860)      # des rides de soleil
+    s.fill('body', 0x6D6F66, fold=.07)
+    s.fill('body2', 0x55574F, 7, 99, ('front', 'back', 'right', 'left'), 6)
+    for y in range(12):                                         # la toise, marquée tous les pouces
+        s.dot('body2', 'front', min(7, y * 7 // 11), y, 0x8A6238 if y % 2 else 0xE4D9B4)
+        s.dot('body2', 'back', max(0, 7 - y * 7 // 11), y, 0x8A6238 if y % 2 else 0xE4D9B4)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0x6D6F66, fold=.06)
+        for side in ('right', 'front', 'left', 'back'):
+            s.dot(p, side, 0, 7, 0xD8CFB8, s.face(p, side)[2])
+    s.hands(0xD6C8B8)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x3F3A34, fold=.06)
+        s.fill(p, 0x2A2521, 9, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+        s.fill(p + '2', 0x55574F, 0, 4, ('right', 'front', 'left', 'back'), 6)
+    s.save('gersende')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende):
     f()

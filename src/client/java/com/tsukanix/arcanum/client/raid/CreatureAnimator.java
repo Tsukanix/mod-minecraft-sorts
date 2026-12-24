@@ -21,6 +21,9 @@ final class CreatureAnimator {
 			case "mask" -> mask(m, s);
 			case "drum" -> drum(m, s);
 			case "bull" -> bull(m, s);
+			case "clinger" -> clinger(m, s);
+			case "ram" -> ram(m, s);
+			case "gate" -> gate(m, s);
 			default -> {
 				return false;
 			}
@@ -123,6 +126,70 @@ final class CreatureAnimator {
 			turn(m, "cloth_" + n, 0, 0, side * (-0.06F - 0.05F * wind - (run ? 0.35F : 0)));
 		}
 		turn(m, "tail", 0.2F * wind + (run ? 0.9F : 0), 0, 0.3F * Mth.sin(s.ageInTicks * 0.11F));
+	}
+
+	/** Marche-mur : trois pattes tiennent pendant que les trois autres cherchent ; quand il lâche, elles se rentrent d'un coup. */
+	private static void clinger(RaidModel m, RaidRenderState s) {
+		float walk = s.walkAnimationPos * 1.5F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 1.6F);
+		float let = ready(s, RaidPose.SLAM_READY) + (s.gesture == RaidPose.SLAM ? 1 : 0);
+		float bite = ready(s, RaidPose.SLASH_READY);
+		float down = down(s);
+		for (int i = 0; i < 3; i++) {
+			for (int side = -1; side <= 1; side += 2) {
+				float phase = walk + ((i + (side > 0 ? 1 : 0)) % 2) * TAU / 2;
+				turn(m, "leg_" + (side < 0 ? "r" : "l") + i, 0, Mth.sin(phase) * 0.4F * amount, side * (-Math.max(0, Mth.cos(phase)) * 0.45F * amount - 0.8F * let + 0.5F * down));
+			}
+		}
+		ModelPart body = m.bone("body");
+		body.y += 1.5F * down * 2 + (s.gesture == RaidPose.SLAM_READY ? Mth.sin(s.ageInTicks * 2.2F) * 0.4F : 0);
+		turn(m, "head", s.xRot * Mth.DEG_TO_RAD * 0.5F - 0.4F * bite + 0.3F * down, s.yRot * Mth.DEG_TO_RAD * 0.5F, 0);
+		turn(m, "jaw", 0.7F * bite + 0.5F * let + Math.max(0, Mth.sin(s.ageInTicks * 0.1F)) * 0.1F, 0, 0);
+	}
+
+	/** Bélier de tuf : il baisse son mur, et il part. Après sa course, il se secoue. */
+	private static void ram(RaidModel m, RaidRenderState s) {
+		boolean run = s.gesture == RaidPose.THRUST && s.gestureTime < 16;
+		float walk = run ? s.gestureTime * 1.2F : s.walkAnimationPos;
+		float amount = run ? 1.2F : Math.min(1, s.walkAnimationSpeed * 1.8F);
+		float aim = ready(s, RaidPose.THRUST_READY) + (run ? 1 : 0);
+		float down = down(s);
+		ModelPart body = m.bone("body");
+		body.y += -Math.abs(Mth.sin(walk)) * amount + 2 * down;
+		body.xRot += 0.12F * aim;
+		body.zRot += s.gesture == RaidPose.THRUST && !run ? Mth.sin(s.gestureTime * 1.6F) * 0.12F : 0;
+		turn(m, "head", 0.45F * aim + 0.4F * down + s.xRot * Mth.DEG_TO_RAD * 0.4F, s.yRot * Mth.DEG_TO_RAD * 0.5F * (1 - Math.min(1, aim)), down * Mth.sin(s.ageInTicks * 0.6F) * 0.2F);
+		float scrape = s.gesture == RaidPose.THRUST_READY ? Math.max(0, Mth.sin(s.gestureTime * 0.8F)) : 0;
+		turn(m, "leg_fr", Mth.sin(walk) * 0.7F * amount + 0.8F * scrape, 0, 0);
+		turn(m, "leg_fl", -Mth.sin(walk) * 0.7F * amount, 0, 0);
+		turn(m, "leg_br", -Mth.sin(walk) * 0.7F * amount, 0, 0);
+		turn(m, "leg_bl", Mth.sin(walk) * 0.7F * amount, 0, 0);
+		turn(m, "tail", 0, 0, Mth.sin(s.ageInTicks * 0.3F) * 0.2F);
+	}
+
+	/** La Porte qui marche : une tour avance, puis l'autre. Les battants ne s'ouvrent que pour avaler. */
+	private static void gate(RaidModel m, RaidRenderState s) {
+		float walk = s.walkAnimationPos * 0.55F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2.4F);
+		float rear = ready(s, RaidPose.SLAM_READY);
+		float fall = s.gesture == RaidPose.SLAM ? RaidAnimator.ease(s.gestureTime / 3) * (1 - RaidAnimator.ease((s.gestureTime - 20) / 14)) : 0;
+		float warn = ready(s, RaidPose.AIM);
+		float open = s.gesture == RaidPose.SHOOT ? RaidAnimator.ease(s.gestureTime / 5) * (1 - RaidAnimator.ease((s.gestureTime - 57) / 3)) : 0.12F * warn * Math.abs(Mth.sin(s.ageInTicks * 0.9F));
+		ModelPart root = m.bone("root");
+		root.xRot += -0.22F * rear + 1.35F * fall;
+		root.y += 14 * fall;
+		ModelPart body = m.bone("body");
+		body.zRot += Mth.sin(walk) * 0.07F * amount;
+		body.yRot += Mth.cos(walk) * 0.1F * amount;
+		body.x += open > 0.5F ? Mth.sin(s.ageInTicks * 1.7F) * 0.5F : 0;
+		turn(m, "leaf_r", 0, 1.75F * open, 0);
+		turn(m, "leaf_l", 0, -1.75F * open, 0);
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			ModelPart leg = m.bone("leg_" + n);
+			leg.z += side * Mth.cos(walk) * 5 * amount;
+			leg.y -= Math.max(0, side * Mth.sin(walk)) * 4 * amount;
+		}
 	}
 
 	/** Scorion : les pattes par trois, comme un vrai crabe ; les pinces s'ouvrent grand, puis claquent. */

@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.creature;
 
+import java.util.Optional;
 import java.util.function.IntConsumer;
 
 import com.tsukanix.arcanum.combat.Combat;
@@ -9,10 +10,13 @@ import com.tsukanix.arcanum.spell.SpellContext;
 
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
@@ -211,6 +215,11 @@ public abstract class WorldCreature extends Monster {
 	/** Mouillé : par un sort d'eau, la pluie ou un bassin. */
 	protected final boolean wet() {
 		return Combat.has(this, Mark.WET) || isInWaterOrRain();
+	}
+
+	/** Le bruit d'une matière du jeu ; celui d'un bouclier si elle n'a pas le sien. */
+	protected static SoundEvent block(Optional<Holder<SoundEvent>> sound) {
+		return sound.map(Holder::value).orElse(SoundEvents.SHIELD_BLOCK.value());
 	}
 
 	/** Se tourne tout entier vers ce point, sans attendre. */

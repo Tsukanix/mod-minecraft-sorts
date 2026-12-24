@@ -8,7 +8,7 @@
 Les six bases existent et Braséane se joue du début à la fin : Orsane, le Cœur de forge, le foyer froid, le nid des Fauconniers, la bibliothèque.
 La chambre forte se remplit. Les onze minerais et les douze bibliothèques existent. Liesse a ses trois monstres.
 Liesse se joue du début à la fin : Basile, l'Ambre de fête, la dernière manche, le cercle des Lames jurées.
-Suite, dans l'ordre : Murval (fiches prêtes dans `monstres.md` et `ruines.md`).
+Suite, dans l'ordre : Haute-Sève (fiches prêtes dans `monstres.md` et `ruines.md`).
 
 - Ville : `tools/hautaccord` (dessin, `construire.py` en 10 s) puis `city/` (`CityGen` la pose, `Hautaccord` la garde et nomme ses lieux).
 - Laboratoire : `ARCANUM_LAB=ville` (captures, `ARCANUM_LAB_VUES` choisit), `garde` (tout essayer de casser), `foyer` (la quête de Braséane).
@@ -61,8 +61,9 @@ Suite, dans l'ordre : Murval (fiches prêtes dans `monstres.md` et `ruines.md`).
 
 - [x] les onze minerais, leurs pays et leurs cadeaux ; les douze bibliothèques
 - [x] Liesse : Cabotin, Porte-fanfare, Taureau de la Finale
+- [x] Murval : Marche-mur, Bélier de tuf, La Porte qui marche ; Gersende et le mur des petits ; les Rois-maçons
 - [x] Liesse : Basile, la dernière manche, le cercle des Lames jurées
-- [ ] Murval, Haute-Sève, Ondelune, Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
+- [ ] Haute-Sève, Ondelune, Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
 - [ ] la secte
 - [ ] l'histoire entière et les récompenses de raid
 - [ ] finition
@@ -117,6 +118,8 @@ Suite, dans l'ordre : Murval (fiches prêtes dans `monstres.md` et `ruines.md`).
 | 24 décembre, 09:33 | Suite complète, état de départ | 337 tests, 5 min 2 s |
 | 24 décembre, 10:59 | Suite complète avec monstres et ruine | 363 tests, 5 min 7 s |
 | 24 décembre, 11:09 | Suite complète avec minerais et chambre forte | 364 tests, 4 min 59 s |
+| 24 décembre, 11:31 | Suite complète avec Liesse | 369 tests, 5 min 26 s |
+| 24 décembre, 11:55 | Suite complète avec Murval | 375 tests, 5 min 31 s |
 | 24 décembre, 10:54 | Création d'un monde avec la ville et la ruine | 2,03 s |
 
 ## Journal
@@ -131,3 +134,6 @@ Suite, dans l'ordre : Murval (fiches prêtes dans `monstres.md` et `ruines.md`).
 - 24 décembre, 11:03 : dix minerais et dix bibliothèques. Chacun trouvé dans 25 tronçons neufs de son pays (`minerais`). Un test par cadeau.
 - 24 décembre, 11:13 : monstres de Liesse, 3 tests, regardés attaquer (`betes:3`). Un défaut trouvé par le test : le tambour, trop près de sa cible, ne roulait plus jamais.
 - 24 décembre, 11:26 : Liesse. Dans le vrai jeu : la manche gagnée après une erreur, 60 lampes sur 60 ; dans le cercle, 0 dégât les mains vides, 12 avec une fleur ; coffre et récompense une seule fois. Première version des lames reprise : trop fines, et invisibles quand elles visaient.
+- 24 décembre, 11:38 : monstres de Murval, 4 tests, regardés attaquer (`betes:6`). La Porte aspirait sa proie à travers elle sans la toucher : elle la retient maintenant au seuil. Le Bélier ressemblait à un bonhomme de face : museau et cornes refaits.
+- 24 décembre, 11:48 : Murval. Dans le vrai jeu : la niche creuse trouvée, 7 bougies sur 7 (`niches`) ; 0 dégât entre deux rangs, 14 devant un bouclier, coffre une seule fois (`macons`).
+- `late_parry_counts_at100ms` a échoué deux fois au milieu d'une suite complète (10:47, 11:40), jamais seul. Il n'a pas de rapport avec l'histoire. Son message dit maintenant l'état des deux joueurs, pour comprendre la prochaine fois.

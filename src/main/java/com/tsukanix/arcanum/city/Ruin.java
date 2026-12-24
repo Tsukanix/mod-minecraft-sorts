@@ -14,7 +14,9 @@ public enum Ruin {
 	/** Le nid des Fauconniers, au bout de la rue de Braséane. */
 	FAUCONNIERS(592, -272, 88, 40),
 	/** Le cercle des Lames jurées, au bout de la rue de Liesse. */
-	LAMES(496, 432, 80, 40);
+	LAMES(496, 432, 80, 40),
+	/** Les fossés des Rois-maçons, une ville entière au bout de la rue de Murval. */
+	MACONS(352, -544, 104, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 

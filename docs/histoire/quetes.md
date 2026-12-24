@@ -79,3 +79,23 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 **Récompense** : trois Ambres de fête et la recette de la bibliothèque enchantée de Liesse.
 
 **Le moment marquant.** Au dernier coup de cloche, les gradins vides s'éclairent rang par rang, et une foule qui n'est plus là se met à applaudir.
+
+## La quête de Murval : « Le mur des petits »
+
+![Les sept niches allumées](../images/histoire/mur-des-petits.jpg)
+
+**Ce qu'elle apprend.** À Murval, on creusait dans le mur une niche par enfant, à sa hauteur, et on y laissait une lumière tant qu'il n'était pas rentré. Tous les murs ont tenu. C'est le sol qui est parti.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Gersende Dix-Coudées | rue de Murval, devant son mur | lui parler |
+| Trouver une Veilleuse | la pierre des montagnes | en avoir une |
+| Trouver la niche creuse | le mur, à hauteur d'enfant | frapper, écouter, poser la pierre là où ça sonne creux |
+| Trouver la ville des Rois-maçons | la ruine, hors de la ville | atteindre le haut du donjon |
+| Raconter l'armée | Gersende | lui parler |
+
+**Le jeu.** Sept niches bouchées, une seule sonne creux, et jamais la même. Plus le son est grave, plus on est près.
+
+**Récompense** : trois Veilleuses et la recette de la bibliothèque enchantée de Murval.
+
+**Le moment marquant.** Une bougie s'allume dans la niche. Puis les six autres s'ouvrent, l'une après l'autre.

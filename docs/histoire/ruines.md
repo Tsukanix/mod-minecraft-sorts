@@ -41,7 +41,16 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 > Je jure de la garder toujours à la main, pour lui.
 > Nous avons lu ces deux lignes cent fois. Personne n'a vu qu'elles ne tenaient pas ensemble.
 
-## Les dix autres
+## Les fossés des Rois-maçons, dans le jeu
+
+![La ville vue du ciel : les rangs dessinent une flèche](../images/histoire/rois-macons.jpg)
+
+- **Où.** À 650 blocs de Hautaccord, tout droit après la porte de Murval, vers le nord-est. 90 maisons, un rempart, un donjon de 36 blocs.
+- **L'épreuve.** 29 soldats en cinq rangs : 3, 5, 7, 7, 7. Près de 4 secondes de silence, 1,5 seconde d'annonce (tambour, lances baissées, sol rouge), puis trois pas. Un bouclier fait 7 points de dégâts et pousse en arrière. Entre deux rangs, on ne risque rien.
+- **La récompense.** La rune de Stone Cohort et 4 Veilleuses, une fois par joueur.
+- **Ce qui manque encore.** Les trous laissés dans les murs se lisent comme des brèches, pas encore comme des soldats.
+
+## Les autres
 
 Écrites, mais pas encore dans le jeu. Chacune sort avec son monde, dans l'ordre du chantier. En haut de chaque tour, le coffre garde la rune du sort.
 

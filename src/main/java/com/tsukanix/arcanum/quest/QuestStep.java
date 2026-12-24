@@ -45,11 +45,17 @@ public enum QuestStep {
 	AMBER(Line.LIESSE, p -> p.getInventory().contains(s -> s.is(WorldOre.FEAST_AMBER.gem()))),
 	LAST_ROUND(Line.LIESSE),
 	OATH(Line.LIESSE, p -> false, Ruin.LAMES::exists),
-	SCORE(Line.LIESSE, p -> false, Ruin.LAMES::exists);
+	SCORE(Line.LIESSE, p -> false, Ruin.LAMES::exists),
+
+	GERSENDE(Line.MURVAL),
+	WATCHSTONE(Line.MURVAL, p -> p.getInventory().contains(s -> s.is(WorldOre.WATCHSTONE.gem()))),
+	NICHE(Line.MURVAL),
+	ORDER(Line.MURVAL, p -> false, Ruin.MACONS::exists),
+	WHISTLE(Line.MURVAL, p -> false, Ruin.MACONS::exists);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
-		MAIN, BRASEANE, LIESSE;
+		MAIN, BRASEANE, LIESSE, MURVAL;
 
 		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
 		public String id() {

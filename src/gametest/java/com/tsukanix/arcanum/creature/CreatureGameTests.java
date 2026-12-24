@@ -245,4 +245,78 @@ public class CreatureGameTests {
 		helper.assertTrue(bull.taken(source, 10, cast("ember", caster)) == 7, "Le cuir amortit");
 		helper.succeedWhen(() -> helper.assertTrue(bull.stunned() && bull.taken(source, 10, cast("ember", caster)) == 16, "Il devrait rester planté"));
 	}
+
+	/** Au-dessus de sa cible, il lâche prise ; après sa chute, il reste sonné. */
+	@GameTest(maxTicks = 200)
+	public void wallwalkerDrops(GameTestHelper helper) {
+		floor(helper);
+		for (BlockPos b : BlockPos.betweenClosed(5, 5, 5, 6, 5, 6)) {
+			helper.setBlock(b, Blocks.STONE);
+		}
+		LivingEntity p = prey(helper, 4, 5);
+		MarcheMur m = helper.spawn(CreatureSpawns.MARCHE_MUR, 5, 6, 5);
+		m.setTarget(p);
+		helper.succeedWhen(() -> helper.assertTrue(p.getHealth() < p.getMaxHealth() && m.stunned() && !m.isNoGravity(), "Il devrait tomber sur sa cible et rester sonné"));
+	}
+
+	/** De face, presque rien ne passe ; de dos, tout ; Amass passe partout. */
+	@GameTest
+	public void ramHasABack(GameTestHelper helper) {
+		floor(helper);
+		BelierDeTuf ram = helper.spawn(CreatureSpawns.BELIER_DE_TUF, 4, 1, 4);
+		ram.setNoAi(true);
+		ram.setYRot(0);
+		ram.setYBodyRot(0);
+		helper.assertTrue(ram.shielded(ram.position().add(0, 0, 3)) && !ram.shielded(ram.position().add(0, 0, -3)) && !ram.shielded(ram.position().add(3, 0, 0)), "Son mur n'est que devant");
+		Zombie z = helper.spawn(EntityTypes.ZOMBIE, 4, 1, 7);
+		z.setNoAi(true);
+		var front = ram.damageSources().mobAttack(z);
+		ServerPlayer caster = player(helper, 1, 1);
+		helper.assertTrue(Math.abs(ram.taken(front, 10, cast("ember", caster)) - 2) < 0.01 && ram.taken(front, 10, cast("amass", caster)) == 20, "Le front amortit, sauf Amass");
+		z.snapTo(ram.position().add(0, 0, -3));
+		helper.assertTrue(ram.taken(front, 10, cast("ember", caster)) == 10, "Son dos ne protège rien");
+		helper.succeed();
+	}
+
+	/** Fermée, elle encaisse ; ouverte, chaque coup compte. Elle finit toujours par s'ouvrir, et par se refermer. */
+	@GameTest(maxTicks = 700)
+	public void gateOpens(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		PorteQuiMarche gate = helper.spawn(CreatureSpawns.PORTE_QUI_MARCHE, 2, 1, 4);
+		LivingEntity p = prey(helper, 6, 4);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		gate.setTarget(p);
+		Zombie drawn = helper.spawn(EntityTypes.ZOMBIE, 7, 1, 4); // seule la cible est tirée, pas le reste du monde
+		drawn.setNoAi(true);
+		var source = gate.damageSources().mobAttack(gate);
+		helper.assertTrue(gate.taken(source, 100, cast("ember", caster)) < 13, "Fermée, le bois tient");
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(gate.form() == PorteQuiMarche.OPEN && gate.taken(source, 10, cast("ember", caster)) == 18, "Elle devrait s'ouvrir"))
+			.thenWaitUntil(() -> helper.assertTrue(gate.form() == PorteQuiMarche.SHUT, "Elle devrait se refermer"))
+			.thenExecute(() -> helper.assertTrue(p.getDeltaMovement().horizontalDistance() > 0.2 && p.getDeltaMovement().horizontalDistance() < 1.6 && drawn.getDeltaMovement().horizontalDistance() < 0.01, "Le souffle tire sa proie, sans s'emballer"))
+			.thenSucceed();
+	}
+
+	/** Une proie qui ne lutte pas glisse jusqu'au seuil, ne traverse pas la Porte, et se fait claquer dessus. */
+	@GameTest(maxTicks = 700)
+	public void gateSwallows(GameTestHelper helper) {
+		floor(helper);
+		PorteQuiMarche gate = helper.spawn(CreatureSpawns.PORTE_QUI_MARCHE, 1, 1, 4);
+		Mob pig = helper.spawn(EntityTypes.PIG, 7, 1, 4);
+		pig.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+		pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		pig.setHealth(900);
+		gate.setTarget(pig);
+		boolean[] open = {false};
+		helper.onEachTick(() -> {
+			if (gate.form() == PorteQuiMarche.OPEN) {
+				open[0] = true;
+				pig.setHealth(900); // on ne compte que le claquement
+			}
+		});
+		helper.succeedWhen(() -> helper.assertTrue(open[0] && gate.form() == PorteQuiMarche.SHUT && pig.getHealth() < 890, "Elle devrait claquer sur sa proie"));
+	}
 }

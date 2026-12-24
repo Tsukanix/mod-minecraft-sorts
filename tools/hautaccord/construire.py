@@ -1,4 +1,4 @@
-"""Construit Hautaccord ou une ruine : python tools/hautaccord/construire.py [hautaccord|fauconniers|lames] [--navigateur chemin]
+"""Construit Hautaccord ou une ruine : python tools/hautaccord/construire.py [hautaccord|fauconniers|lames|macons] [--navigateur chemin]
 
 Les blocs viennent du générateur en JavaScript (tools/architecture + ville.js, braseane.js, plan.js), exécuté sans fenêtre par
 Edge ou Chrome. Ici, on les traduit en états de Minecraft (formes d'escalier, barrières, portes) et on écrit
@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 
 RACINE = Path(__file__).resolve().parents[2]
-LIEU = next((a for a in sys.argv[1:] if a in ('hautaccord', 'fauconniers', 'lames')), 'hautaccord')
+LIEU = next((a for a in sys.argv[1:] if a in ('hautaccord', 'fauconniers', 'lames', 'macons')), 'hautaccord')
 SORTIE = RACINE / 'src/main/resources/data/arcanum' / LIEU
-SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/liesse.js', 'hautaccord/lames.js', 'hautaccord/plan.js']
+SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/liesse.js', 'hautaccord/lames.js', 'hautaccord/murval.js', 'hautaccord/macons.js', 'hautaccord/plan.js']
 NAVIGATEURS = [r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/chromium']
 SENS = ['north', 'east', 'south', 'west']
 DX, DZ = [0, 1, 0, -1], [-1, 0, 1, 0]

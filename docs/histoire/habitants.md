@@ -38,6 +38,19 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la manche* : « Tu les as entendus ? Moi oui. Ne me dis pas le contraire. »
 - *Après la ruine* : « Des lames qui choisissent à ta place… Un jeu sans arbitre, quoi. Voilà ce que ça donne. »
 
+## Murval
+
+![Gersende devant son mur](../images/histoire/gersende.jpg)
+
+**Gersende Dix-Coudées**, maçonne. Elle a rebâti de mémoire un mur qui ne protège aucune maison, et s'y appuie en parlant.
+
+- *Première rencontre* : « Ne t'appuie pas là. Enfin si. Appuie-toi, justement. Il est fait pour ça. »
+- *Sa toise* : « Mon père avait fait dix coudées devant mon lit. On se moquait de lui. Moi je dormais. »
+- *Son monde* : « Le jour où tout est tombé, nos murs ont tenu. Tous. C'est le sol qui est parti. »
+- *Après les niches* : « Sept. J'avais oublié qu'il y en avait sept. »
+- *Après la ruine* : « Donne. C'est un sifflet de guetteur, ça ne porte pas à cent pas. »
+- *À la fin* : « Le soir, je les allume toutes. Personne ne rentre. Je les allume quand même. »
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.

@@ -156,7 +156,8 @@ public class CombatGameTests {
 				Combat.reset(b);
 				b.setHealth(b.getMaxHealth());
 				latency(b, c[0]);
-				near(helper, hit(a, b, Spells.EMBER, 4), 10, "le coup porte d'abord");
+				near(helper, hit(a, b, Spells.EMBER, 4), 10, "le coup porte d'abord (cas " + c[0] + " ms ; vie " + b.getHealth() + " ; a " + a.isAlive() + " en " + a.position() + ", b " + b.isAlive() + " en " + b.position()
+					+ " ; pvp " + a.canHarmPlayer(b) + " ; intouchable " + b.isInvulnerable() + ")"); // échoue une fois sur trois ou quatre suites : garder de quoi comprendre
 			});
 			helper.runAfterDelay(1 + i * 50 + c[1], () -> {
 				Defense.raise(b);

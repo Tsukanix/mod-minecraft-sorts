@@ -361,6 +361,154 @@ def taureau_finale():
     m.save()
 
 
+TUFF = Material("#6d6f66", "stone", 0.18, 0.3)
+TUFF_DARK = Material("#4c4e49", "stone", 0.18, 0.25)
+STONE = Material("#85868a", "stone", 0.16, 0.35)
+OAK = Material("#3f2a1a", "wood", 0.18, 0.3)
+MOSS = Material("#5d6f3a", "cloth", 0.25, 0.1)
+SLIT = "#bfe0ff"
+
+
+def masonry(seed, line="#3b3c3a", size=6):
+    """Des pierres taillées, en quinconce."""
+    r, shade = random.Random(seed), {}
+
+    def paint(face, x, y, w, h):
+        row = y // size
+        u = x + (row % 2) * size
+        if y % size == 0 or u % (size * 2) == 0:
+            return rgb(line)
+        k = shade.setdefault((face, row, u // (size * 2)), r.random())
+        return rgb("#7c7e74") if k > 0.82 else rgb("#5a5c55") if k < 0.14 else None
+    return paint
+
+
+def slit(face, x, y, w, h):
+    """Une meurtrière, et une lueur de veilleur derrière."""
+    if face != "front":
+        return None
+    u = abs(x + 0.5 - w / 2)
+    if u < 1 and h * 0.25 < y < h * 0.75:
+        return rgb(SLIT), True
+    if u < 2.2 and h * 0.18 < y < h * 0.82:
+        return rgb("#17181a")
+    return masonry(3)(face, x, y, w, h)
+
+
+def marche_mur():
+    """Un morceau de rempart plat, avec six pattes de crampons. Il tient encore, c'est tout ce qu'on lui a demandé."""
+    m = Model("marche_mur", "clinger", 128, 61)
+    m.bone("root")
+    m.bone("body", "root", (0, 17, 0))
+    m.box("body", (-7, -4, -7), (14, 5, 14), TUFF, 0, masonry(1))
+    m.box("body", (-5, -6, -5), (10, 2, 10), STONE, 0, masonry(2))
+    for x in (-6, -1, 4):                                                # des créneaux sur le dos
+        for z in (-6, 4):
+            m.box("body", (x, -8, z), (3, 4, 3), TUFF_DARK)
+    m.box("body", (-7.5, -4.5, -2), (4, 1, 6), MOSS)
+    m.bone("head", "body", (0, -1, -7))
+    m.box("head", (-4, -3, -4), (8, 6, 5), STONE, 0, slit)
+    m.bone("jaw", "head", (0, 2, -1))
+    m.box("jaw", (-3.5, 0, -3.5), (7, 2, 4), IRON)
+    for x in (-3, 0, 2):
+        m.box("jaw", (x, -1, -3.5), (1, 1, 1), IRON)
+    for i, z in enumerate((-5, 0, 5)):
+        for side, s in (("r", -1), ("l", 1)):
+            n = f"leg_{side}{i}"
+            m.bone(n, "body", (s * 6.5, -1, z), (0, (i - 1) * -22 * s, 0))
+            m.box(n, (-7 if s < 0 else 0, -1, -1), (7, 2, 2), TUFF_DARK)
+            m.box(n, (-8 if s < 0 else 6, -2, -1.5), (2, 7, 3), STONE)
+            m.box(n, (-8 if s < 0 else 7, 5, -0.5), (1, 3, 1), IRON)
+    m.save()
+
+
+def belier_de_tuf():
+    """Un bélier de siège qui a pris pattes. Tout son front est un mur ; derrière, il n'y a que de la laine de mousse."""
+    m = Model("belier_de_tuf", "ram", 128, 62)
+
+    def wool(face, x, y, w, h):
+        return rgb("#6f8344") if (x * 7 + y * 13) % 11 < 2 else None
+    m.bone("root")
+    m.bone("body", "root", (0, 11, 2))
+    m.box("body", (-6, -6, -7), (12, 11, 15), MOSS, 0, wool)
+    m.box("body", (-5, -8, -5), (10, 2, 11), MOSS, 0, wool)
+    m.box("body", (-7, -4, -5), (14, 7, 11), MOSS, 0, wool)
+    m.box("body", (-6.5, -5, -9), (13, 11, 3), TUFF, 0, masonry(4))
+    m.bone("head", "body", (0, -2, -8))
+    def eyes(face, x, y, w, h):
+        if face == "front" and h * 0.62 < y < h * 0.8 and w * 0.12 < min(x, w - 1 - x) < w * 0.3:
+            return rgb(SLIT), True
+        return masonry(5)(face, x, y, w, h)
+    m.box("head", (-6, -7, -5), (12, 8, 5), TUFF, 0, eyes)               # le front : un mur
+    m.box("head", (-6.5, -8, -5.5), (13, 2, 6), TUFF_DARK)
+    m.bone("snout", "head", (0, 1, -4), (12, 0, 0))
+    m.box("snout", (-3.5, -1, -6), (7, 6, 8), STONE)                      # un vrai museau, long et baissé
+    m.box("snout", (-2.5, 0, -6.5), (2, 1, 1), TUFF_DARK)
+    m.box("snout", (0.5, 0, -6.5), (2, 1, 1), TUFF_DARK)
+    m.box("snout", (-1.5, 5, -4), (3, 3, 2), MOSS)
+    for side, s in (("r", -1), ("l", 1)):
+        h = m.bone("horn_" + side, "head", (s * 6, -5, -2))
+        for (a, b, c), (u, v, w), thin in (((0, -3, -2), (3, 4, 5), 0), ((1, -3, 2), (3, 4, 5), 0), ((1, 0, 5), (3, 6, 3), -0.1),
+                                           ((1, 5, 0), (3, 3, 6), -0.15), ((2, 3, -4), (3, 3, 5), -0.25), ((2, 0, -5), (2, 4, 2), -0.1)):
+            m.box(h, (-a - u if s < 0 else a, b, c), (u, v, w), IRON, thin)   # enroulée sur le côté, comme un vrai bélier
+    for n, x, z in (("fr", -4, -4), ("fl", 4, -4), ("br", -4, 7), ("bl", 4, 7)):
+        m.bone("leg_" + n, "root", (x, 14, z))
+        m.box("leg_" + n, (-2, 0, -2), (4, 6, 4), TUFF_DARK)
+        m.box("leg_" + n, (-2.5, 6, -2.5), (5, 4, 5), STONE)
+    m.bone("tail", "body", (0, -3, 8), (25, 0, 0))
+    m.box("tail", (-1.5, 0, -1), (3, 5, 2), MOSS, 0, wool)
+    m.save()
+
+
+def porte_qui_marche():
+    """Une porte de forteresse avec ses deux tours, debout sur ses chaînes. Forme 0 : fermée ; forme 1 : ouverte, et on voit qu'il n'y a rien derrière."""
+    m = Model("porte_qui_marche", "gate", 256, 63)
+
+    def planks(face, x, y, w, h):
+        if face in ("front", "back"):
+            if y % 22 in (4, 5, 6):
+                return rgb("#7f828a") if x % 8 == 3 and y % 22 == 5 else rgb("#4b4d55")
+            if x % 8 == 0:
+                return rgb("#241509")
+        return None
+
+    def void(face, x, y, w, h):
+        if face != "front":
+            return rgb("#101216")
+        d = math.hypot((x + 0.5 - w / 2) / w * 1.6, (y + 0.5 - h * 0.5) / h * 1.3)
+        if d < 0.2:
+            return rgb("#eaf6ff"), True
+        if d < 0.34:
+            return rgb("#7fb4e6"), True
+        return rgb("#1c2a3c") if d < 0.52 else rgb("#101216")
+    m.bone("root")
+    m.bone("body", "root", (0, 12, 0))
+    for side, s in (("r", -1), ("l", 1)):
+        t = m.bone("tower_" + side, "body", (s * 21, 0, 0))
+        m.box(t, (-7, -46, -7), (14, 50, 14), STONE, 0, masonry(6 if s < 0 else 7, "#54565a", 8))
+        m.box(t, (-8, -50, -8), (16, 5, 16), TUFF, 0, masonry(8))
+        m.box(t, (-8, -2, -8), (16, 6, 16), TUFF_DARK, 0, masonry(9))
+        for x in (-8, -2, 4):
+            for z in (-8, 4):
+                m.box(t, (x, -55, z), (4, 5, 4), TUFF)
+        m.box(t, (-1, -32, -7.5), (2, 9, 1), Material(SLIT, "stone", 0.05, 0, glow=True))
+        m.box(t, (-1.5, -18, -7.5), (3, 1, 1), IRON)
+    m.box("body", (-15, -46, -5), (30, 12, 10), STONE, 0, masonry(10, "#54565a", 8))
+    m.box("body", (-16, -49, -6), (32, 3, 12), TUFF)
+    m.box("body", (-14, -34, 3), (28, 38, 1), Material("#101216", "stone", 0.05, 0), 0, void)
+    m.bone("leaf_r", "body", (-14, -15, -3))
+    m.box("leaf_r", (0, -19, -1), (14, 38, 3), OAK, 0, planks)
+    m.box("leaf_r", (11, 0, -3), (2, 4, 2), IRON)
+    m.bone("leaf_l", "body", (14, -15, -3))
+    m.box("leaf_l", (-14, -19, -1), (14, 38, 3), OAK, 0, planks)
+    m.box("leaf_l", (-13, 0, -3), (2, 4, 2), IRON)
+    for side, s in (("r", -1), ("l", 1)):
+        g = m.bone("leg_" + side, "root", (s * 21, 15, 0))
+        m.box(g, (-4, 0, -4), (8, 5, 8), IRON)
+        m.box(g, (-6, 4, -8), (12, 5, 15), TUFF_DARK, 0, masonry(11))
+    m.save()
+
+
 def crue():
     """Les fissures de la crue : une peau transparente qui va sur n'importe quel monstre du jeu, en violet et en rouge."""
     from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -391,7 +539,7 @@ def crue():
     print("crue")
 
 
-ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale]
+ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

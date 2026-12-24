@@ -47,6 +47,10 @@ public final class CreatureSpawns {
 	public static final EntityType<PorteFanfare> PORTE_FANFARE = type("porte_fanfare", EntityType.Builder.<PorteFanfare>of(PorteFanfare::new, MobCategory.MONSTER).sized(1, 1.9F));
 	public static final EntityType<TaureauFinale> TAUREAU_FINALE = type("taureau_finale", EntityType.Builder.<TaureauFinale>of(TaureauFinale::new, MobCategory.MONSTER).sized(2.4F, 2.7F));
 
+	public static final EntityType<MarcheMur> MARCHE_MUR = type("marche_mur", EntityType.Builder.<MarcheMur>of(MarcheMur::new, MobCategory.MONSTER).sized(1.1F, 0.9F));
+	public static final EntityType<BelierDeTuf> BELIER_DE_TUF = type("belier_de_tuf", EntityType.Builder.<BelierDeTuf>of(BelierDeTuf::new, MobCategory.MONSTER).sized(1.1F, 1.4F));
+	public static final EntityType<PorteQuiMarche> PORTE_QUI_MARCHE = type("porte_qui_marche", EntityType.Builder.<PorteQuiMarche>of(PorteQuiMarche::new, MobCategory.MONSTER).sized(2.8F, 4));
+
 	/** Le pays d'un monde : où ses monstres viennent, les deux communs, le grand, et ce qu'on entend quand le grand arrive. */
 	private record Land(BiPredicate<ServerLevel, BlockPos> where, EntityType<? extends WorldCreature> first, EntityType<? extends WorldCreature> second,
 			EntityType<? extends MiniBoss> great, SoundEvent call, float pitch) {
@@ -54,7 +58,8 @@ public final class CreatureSpawns {
 
 	private static final List<Land> LANDS = List.of(
 		new Land((l, p) -> p.getY() < 0 && lavaNear(l, p), SCORION, SOUFFLEUR, HAUT_FOURNEAU, SoundEvents.ANVIL_LAND, 0.4F),
-		new Land((l, p) -> p.getY() > 50 && l.canSeeSky(p) && WorldLands.feast(l.getBiome(p)), CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, SoundEvents.RAVAGER_ROAR, 0.6F));
+		new Land((l, p) -> p.getY() > 50 && l.canSeeSky(p) && WorldLands.feast(l.getBiome(p)), CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, SoundEvents.RAVAGER_ROAR, 0.6F),
+		new Land((l, p) -> p.getY() > 60 && l.canSeeSky(p) && WorldLands.wall(l.getBiome(p)), MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.4F));
 
 	/** Régions qui ont déjà eu leur petit boss aujourd'hui. */
 	private static final Set<Region> SEEN = new HashSet<>();
@@ -79,12 +84,15 @@ public final class CreatureSpawns {
 		FabricDefaultAttributeRegistry.register(CABOTIN, Cabotin.attributes());
 		FabricDefaultAttributeRegistry.register(PORTE_FANFARE, PorteFanfare.attributes());
 		FabricDefaultAttributeRegistry.register(TAUREAU_FINALE, TaureauFinale.attributes());
+		FabricDefaultAttributeRegistry.register(MARCHE_MUR, MarcheMur.attributes());
+		FabricDefaultAttributeRegistry.register(BELIER_DE_TUF, BelierDeTuf.attributes());
+		FabricDefaultAttributeRegistry.register(PORTE_QUI_MARCHE, PorteQuiMarche.attributes());
 		Flood.init();
 	}
 
 	/** Tous les monstres des mondes. */
 	public static List<EntityType<? extends WorldCreature>> all() {
-		return List.of(SCORION, SOUFFLEUR, HAUT_FOURNEAU, CABOTIN, PORTE_FANFARE, TAUREAU_FINALE);
+		return List.of(SCORION, SOUFFLEUR, HAUT_FOURNEAU, CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE);
 	}
 
 	/** Un monstre du jeu vient d'apparaître ici : un monstre d'un monde vient-il avec lui ? */

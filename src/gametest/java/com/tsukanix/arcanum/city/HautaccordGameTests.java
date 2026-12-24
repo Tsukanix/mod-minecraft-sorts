@@ -31,7 +31,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -50,6 +50,21 @@ public class HautaccordGameTests {
 	@GameTest
 	public void bladesCanBeClimbed(GameTestHelper helper) {
 		climb(helper, Ruin.LAMES);
+	}
+
+	/** Le donjon des Rois-maçons se monte à pied, depuis la porte de la ville. */
+	@GameTest(maxTicks = 200)
+	public void masonsKeepCanBeClimbed(GameTestHelper helper) {
+		climb(helper, Ruin.MACONS);
+	}
+
+	/** Le Mur des petits a ses sept niches, encore bouchées. */
+	@GameTest
+	public void smallWallIsReady(GameTestHelper helper) {
+		for (int i = 0; i < 7; i++) {
+			helper.assertTrue(at(CityBlocks.get().spots.get("niche_" + i).at()).is(Blocks.TUFF_BRICKS), "Il manque la niche " + i);
+		}
+		helper.succeed();
 	}
 
 	/** L'arène de Liesse a ses quatre cloches, son socle et assez de lampes dans ses gradins. */

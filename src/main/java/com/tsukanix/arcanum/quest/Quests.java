@@ -59,6 +59,7 @@ public final class Quests {
 	public static void init() {
 		ColdHearth.init();
 		LastRound.init();
+		SmallWall.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY == 0 && Adventure.on(server)) {
 				List.copyOf(server.getPlayerList().getPlayers()).forEach(Quests::check);
@@ -121,6 +122,7 @@ public final class Quests {
 		return switch (who) {
 			case ORSANE -> passed(p, QuestStep.TELL) ? ".end" : passed(p, QuestStep.NEST) ? ".nest" : passed(p, QuestStep.HEARTH) ? ".lit" : passed(p, QuestStep.ORSANE) ? ".cold" : ".hello";
 			case BASILE -> passed(p, QuestStep.SCORE) ? ".end" : passed(p, QuestStep.OATH) ? ".oath" : passed(p, QuestStep.LAST_ROUND) ? ".heard" : passed(p, QuestStep.BASILE) ? ".point" : ".hello";
+			case GERSENDE -> passed(p, QuestStep.WHISTLE) ? ".end" : passed(p, QuestStep.ORDER) ? ".order" : passed(p, QuestStep.NICHE) ? ".light" : passed(p, QuestStep.GERSENDE) ? ".knock" : ".hello";
 			default -> passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
 		};
 	}
@@ -138,6 +140,10 @@ public final class Quests {
 			case BASILE -> {
 				event(p, QuestStep.BASILE);
 				tell(p, QuestStep.SCORE, WorldOre.FEAST_AMBER);
+			}
+			case GERSENDE -> {
+				event(p, QuestStep.GERSENDE);
+				tell(p, QuestStep.WHISTLE, WorldOre.WATCHSTONE);
 			}
 			case PASSANTE, TAULE -> { }
 		}

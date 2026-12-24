@@ -35,6 +35,8 @@ import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.quest.ColdHearth;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
+import com.tsukanix.arcanum.quest.SmallWall;
+import com.tsukanix.arcanum.ruin.StoneMarch;
 import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.raid.Raids;
 import com.tsukanix.arcanum.spell.Spell;
@@ -447,7 +449,9 @@ final class StoryLab {
 						m.discard();
 					}
 				}
-				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, which == 2 ? 10 : 3, floor, -3);
+				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, 3, floor, -3);
+				prey.setNoAi(which != 2); // la Porte aspire : celle-là doit pouvoir glisser
+				prey.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
 				prey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
 				prey.setHealth(900);
 				shown[1] = prey;
@@ -787,6 +791,125 @@ final class StoryLab {
 			shot("manche_4_gradins_" + i);
 		}
 		Arcanum.LOGGER.info("[labo] gradins allumés : {} sur {}", server(s -> Hautaccord.spots("gradin_").stream().filter(l -> s.overworld().getBlockState(l).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)).count()), server(s -> Hautaccord.spots("gradin_").size()));
+	}
+
+	/** La ville des Rois-maçons : ses vues, puis l'armée, vue d'en haut et subie. */
+	static void masons() throws Exception {
+		Ruin r = Ruin.MACONS;
+		int g = server(s -> r.spot("entree").getY() - 1);
+		double x = r.x() + 0.5;
+		double z = r.z() + 0.5;
+		double n = Math.hypot(r.x(), r.z());
+		double c = -r.x() / n; // vers Hautaccord
+		double d = -r.z() / n;
+		List<View> views = new ArrayList<>(List.of(
+			new View("macons_1_loin", x + c * 165 - d * 60, z + d * 165 + c * 60, 75, x, z, 12), new View("macons_2_haut", x + c * 100, z + d * 100, 70, x + c * 30, z + d * 30, 0), new View("macons_3_entree", x + c * 96, z + d * 96, 3, x, z, 12),
+			new View("macons_4_rangs", x + c * 60 - d * 9, z + d * 60 + c * 9, 5, x + c * 35, z + d * 35, 2), new View("macons_5_derriere", x - c * 50, z - d * 50, 4, x - c * 20, z - d * 20, 4), new View("macons_6_murs", x - c * 20 - d * 5, z - d * 20 + c * 5, 5, x - c * 60, z - d * 60, 5),
+			new View("macons_7_marches", x + 5, z + 4, 14, x - 5, z - 4, 11), new View("macons_8_sommet", x + c * 9, z + d * 9, 40, x - c * 9, z - d * 9, 37), new View("macons_9_fleche", x + c * 9, z + d * 9, 44, x + c * 70, z + d * 70, 0)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(600);
+			shot(v.name());
+		}
+		Arcanum.LOGGER.info("[labo] soldats debout : {}, attendu 29", (Object) server(s -> StoneMarch.standing()));
+		if (!only.isBlank() && !only.equals("epreuve")) {
+			return;
+		}
+		double[] spots = {73, 80 - 13 + 1.5}; // entre deux rangs, puis juste devant le deuxième
+		for (int k = 0; k < 2; k++) {
+			double i = spots[k];
+			BlastLab.look(x + c * i, z + d * i, g + 1, x, z, g + 3);
+			server(s -> {
+				ServerPlayer p = player(s);
+				p.getFoodData().setSaturation(0);
+				p.getFoodData().setFoodLevel(10);
+				p.setHealth(20);
+				p.setGameMode(GameType.SURVIVAL);
+				return null;
+			});
+			for (int j = 0; j < 9; j++) {
+				Thread.sleep(850);
+				shot("macons_epreuve_" + k + "_" + j);
+			}
+			Arcanum.LOGGER.info("[labo] {} : vie {}", k == 0 ? "entre les rangs (attendu 20)" : "devant un rang (attendu moins)", server(s -> player(s).getHealth()));
+			server(s -> {
+				player(s).setGameMode(GameType.SPECTATOR);
+				return null;
+			});
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			p.getInventory().clearContent();
+			press(p, r.spot("coffre"));
+			press(p, r.spot("coffre"));
+			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} Veilleuses (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.STONE_COHORT).getItem()), p.getInventory().countItem(WorldOre.WATCHSTONE.gem()));
+			return null;
+		});
+	}
+
+	/** Le Mur des petits : on frappe de gauche à droite jusqu'au creux, puis tout s'allume. Et la fin de la quête. */
+	static void niches() throws Exception {
+		BlockPos m = server(s -> Hautaccord.spot("niche_3"));
+		BlockPos b = server(s -> Hautaccord.spot("gersende"));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set 13000");
+		BlastLab.look(b.getX() - 3, b.getZ() - 1.5, b.getY() + 0.4, b.getX() + 0.5, b.getZ() + 0.5, b.getY() + 1.1);
+		BlastLab.settle();
+		Thread.sleep(1500);
+		shot("niches_1_gersende");
+		BlastLab.look(m.getX() - 10, m.getZ() - 6, m.getY() + 3, m.getX() + 1, m.getZ(), m.getY() + 2);
+		BlastLab.settle();
+		shot("niches_2_mur");
+		int knocks = server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			p.getAbilities().flying = true;
+			p.onUpdateAbilities();
+			p.getInventory().clearContent();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.WATCHSTONE.gem(), 2));
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.GERSENDE);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {} (attendu NICHE)", Quests.current(p, QuestStep.Line.MURVAL));
+			int k = 0;
+			while (k < 7 && Quests.current(p, QuestStep.Line.MURVAL) == QuestStep.NICHE) {
+				press(p, Hautaccord.spot("niche_" + k++));
+			}
+			return k;
+		});
+		Arcanum.LOGGER.info("[labo] creux à la frappe {}, niche {}, étape {}", knocks, (Object) server(s -> SmallWall.hollow()), server(s -> Quests.current(player(s), QuestStep.Line.MURVAL)));
+		for (int i = 0; i < 6; i++) {
+			Thread.sleep(900);
+			shot("niches_3_lumieres_" + i);
+		}
+		BlastLab.look(m.getX() - 4, m.getZ() + 0.5, m.getY() - 0.4, m.getX() + 0.5, m.getZ() + 0.5, m.getY() + 0.4);
+		BlastLab.settle();
+		shot("niches_4_pres");
+		server(s -> {
+			ServerPlayer p = player(s);
+			long lit = java.util.stream.IntStream.range(0, 7).filter(i -> s.overworld().getBlockState(Hautaccord.spot("niche_" + i)).is(Blocks.CANDLE)).count();
+			Quests.reached(p, QuestStep.ORDER);
+			String mood = Quests.mood(p, Townsfolk.Who.GERSENDE);
+			p.getInventory().clearContent();
+			Quests.talked(p, Townsfolk.Who.GERSENDE);
+			Quests.talked(p, Townsfolk.Who.GERSENDE);
+			Arcanum.LOGGER.info("[labo] bougies {} sur 7 ; elle dirait {} ; fin {}, Veilleuses {} (attendu null et 3)", lit, mood, Quests.current(p, QuestStep.Line.MURVAL), p.getInventory().countItem(WorldOre.WATCHSTONE.gem()));
+			return null;
+		});
 	}
 
 	private static void press(ServerPlayer p, BlockPos at) {
