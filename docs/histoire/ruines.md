@@ -105,7 +105,11 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 > Ce soir, elle revient. Les enfants ont mis leurs beaux habits.
 > On a ouvert toutes les portes, pour qu'elle n'ait pas à frapper.
 
-### Le relais des Cavaliers d'orage (Thunder Dragon, tier 3, style des Hautes-Brises)
+### Le relais des Cavaliers d'orage (Thunder Dragon, tier 3, style des Hautes-Brises) [Proposé, dans le jeu]
+
+![La ligne de verre et le relais percé](../images/histoire/cavaliers.jpg)
+
+![Sur le verre](../images/histoire/cavaliers-ligne.jpg)
 
 - **Qui.** Des messagers des Hautes-Brises, qui livraient plus vite que le vent.
 - **Leur rêve.** Une monture qui arrive avant qu'on parte.
@@ -113,7 +117,8 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 - **Ce qu'on voit en arrivant.** Une seule ligne brûlée, vitrifiée, qui traverse le bourg et la tour de part en part.
 - **Le chemin.** La ligne elle-même : on marche sur le verre.
 - **L'épreuve.** L'orage repasse toujours au même endroit. Le verre se met à chanter avant : il faut quitter la ligne, puis y revenir, car les côtés n'ont plus de sol.
-- **L'objet de mémoire.** Un sac de lettres, jamais livrées.
+- **Dans le jeu.** Cinq secondes et demie de silence, presque trois secondes de chant, une seconde et demie de passage, face à celui qui arrive. Trois refuges, et des restes de maisons coupées, bordent la ligne ; dans la tour, l'escalier est à l'abri dans une tourelle. Être touché coûte 6 de dégâts, jamais la mort, et jette dans le pré, neuf blocs plus bas : on y retombe sans se blesser, et l'on revient par l'entrée.
+- **L'objet de mémoire.** Un sac de lettres, jamais livrées. On peut lire la plus vieille : « Tu passes tous les jours au-dessus de la maison. Un jour, passe devant. »
 - **Le moment marquant.** La plus vieille lettre est adressée à celui qui tenait les rênes.
 - **Le livre** :
 

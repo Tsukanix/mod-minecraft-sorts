@@ -37,6 +37,21 @@ La liste du §10 de [`PROMPT-ARCHITECTURE.md`](../PROMPT-ARCHITECTURE.md), rempl
 
 Les coutures de Colossie et de l'arène de Liesse ne se lisent pas encore depuis la rue. Les autres mondes seront contrôlés avec leur quartier.
 
+## Hautes-Brises
+
+| Point | Quartier des Hautes-Brises | Relais des Cavaliers d'orage |
+| --- | --- | --- |
+| Relief, point dominant, axe d'arrivée | Oui : le grand moulin au bout de la rue | Oui : la ligne monte tout droit vers la tour |
+| Silhouette reconnaissable | Oui : quatre perchoirs et leurs voiles relevées | Oui : une tour percée d'un trou rond |
+| Trois plans, pas de mur nu de plus de 7 x 6 | Oui | Oui : montants tous les quatre à cinq blocs, une ceinture de cuivre tous les sept |
+| Palette et matériaux du monde | Oui : bouleau, toile, cordes, cuivre verdi | Oui, plus le verre et le bois brûlé de la ligne |
+| Trois âges, une couture | Oui : elle court sur le mât de la cour | Sans objet |
+| Objet de mémoire sans panneau | Oui : l'échelle d'Isaut, à laquelle il manque un barreau | Oui : le sac de lettres |
+| Intérieur au niveau de l'extérieur | Oui au rez-de-chaussée | Oui pour la tour et la tourelle ; les maisons sont vides |
+| Ruine : le sort se devine avant d'entrer | Sans objet | Oui : une seule ligne, tout droit, à travers tout |
+| Rien ne flotte, graine fixe, temps mesuré | Oui | Oui ; temps de création du monde avec les cinq ruines à remesurer |
+| Accord de Tsukanix | En attente | En attente |
+
 ## Ce qui n'a pas été vu en jeu
 
 - Les quatre lieux par un vrai joueur, à pied, sans script.
