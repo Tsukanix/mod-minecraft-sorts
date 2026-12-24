@@ -430,7 +430,7 @@ public class ZenithColumnSpell extends Spell {
 		private int dz = -1;
 
 		GlassSheet(ServerPlayer caster, BlockPos center) {
-			this.writer = new BulkEdits.Writer(caster);
+			this.writer = new BulkEdits.Writer(caster).journal();
 			this.level = caster.level();
 			this.center = center;
 			this.start = level.getGameTime();

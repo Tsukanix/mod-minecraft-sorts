@@ -4,7 +4,7 @@
 
 3 lancements par bâton. La destruction massive : un seul lancement peut abattre un Warden. Presque tous sont donnés par les raids. Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
 
-[Soleil volé](#stolen-sun) · [Lune volée](#stolen-moon) · [Singularité](#singularity) · [Annihilation](#annihilation) · [Colosse spectral](#spectral-colossus) · [Foreuse titan](#titan-drill) · [But cosmique](#cosmic-goal) · [Cohorte de pierre](#stone-cohort) · [Colonne du zénith](#zenith-column) · [Orgue des tempêtes](#tempest-organ) · [Domaine du verdict](#sealed-court) · [Sceaux stellaires](#star-sigils)
+[Soleil volé](#stolen-sun) · [Lune volée](#stolen-moon) · [Singularité](#singularity) · [Annihilation](#annihilation) · [Colosse spectral](#spectral-colossus) · [Foreuse titan](#titan-drill) · [But cosmique](#cosmic-goal) · [Cohorte de pierre](#stone-cohort) · [Colonne du zénith](#zenith-column) · [Orgue des tempêtes](#tempest-organ) · [Domaine du verdict](#sealed-court) · [Sceaux stellaires](#star-sigils) · [Arbre du monde](#world-tree)
 
 <a id="stolen-sun"></a>
 
@@ -454,4 +454,58 @@ flowchart TD
     f --> g
     g -->|"oui"| d
     g -->|"non"| z
+```
+
+<a id="world-tree"></a>
+
+## Arbre du monde
+
+[`WorldTreeSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/WorldTreeSpell.java) · mode **PRIMED** · mana 100, incantation 60 ticks, portée 48, recharge du bâton 60 s · combo
+
+Un arbre de 200 blocs de haut pousse en dix secondes et reste pour toujours. Pendant 15 s, dans 100 blocs, il brûle les monstres, soigne et protège les joueurs, répare ce que des sorts ont cassé et fait grandir ce qui est planté.
+
+- [`WorldTreeShape`](../../../src/main/java/com/tsukanix/arcanum/spell/WorldTreeShape.java) : le dessin, sans aucune classe du jeu. Même graine, même arbre.
+- [`WorldTree`](../../../src/main/java/com/tsukanix/arcanum/spell/WorldTree.java) : les arbres plantés, gardés avec le monde ; la pousse et le retrait.
+- [`BulkJournal`](../../../src/main/java/com/tsukanix/arcanum/spell/BulkJournal.java) : ce que les très grands sorts ont changé depuis cinq minutes.
+- [`WorldTreeBlocks`](../../../src/main/java/com/tsukanix/arcanum/block/WorldTreeBlocks.java) : bois, sève, feuilles et fleur ; ils ne brûlent pas et ne laissent rien.
+
+**Origine** : à raconter.
+
+```mermaid
+flowchart TD
+    p(["Appui : payé seulement au bout de l'incantation"])
+    z(["Fin du sort : le moteur nettoie, l'arbre reste"])
+    a{"Relâché, 60 ticks tenus"}
+    m{"Carte de combat (ArenaMaps.is) ?"}
+    t["Petit arbre de 40 blocs, en blocs provisoires ; soin et protection réduits"]
+    n{"Un arbre à moins de 100 blocs ?"}
+    o{"Sol ferme, ciel ouvert, 60 blocs de haut ?"}
+    x["Annulé, mana rendue"]
+    g["WorldTree.plant : gardé avec le monde"]
+    r["WorldTree.grow : une étape du dessin par tick, 200 étapes, seulement dans les places vides"]
+    w["Onde de 2,5 blocs par tick, jusqu'à 100 blocs"]
+    b["Joueurs : vie, mana, faim, effets négatifs retirés ; Wards.bless tant qu'ils restent"]
+    c["Monstres : 10 brûlures de 20 (base), une par seconde"]
+    d["Blocs : SpellWorldEdits.rewind et BulkJournal.repair ; feux éteints, givre fondu"]
+    e["Cultures et pousses : poudre d'os tous les 40 ticks"]
+    p --> a
+    a --> m
+    m -->|"oui"| t
+    t --> w
+    m -->|"non"| n
+    n -->|"oui : le même arbre est complété"| r
+    n -->|"non"| o
+    o -->|"non"| x
+    x --> z
+    o -->|"oui"| g
+    g --> r
+    r --> w
+    w --> b
+    w --> c
+    w --> d
+    w --> e
+    b --> z
+    c --> z
+    d --> z
+    e --> z
 ```

@@ -7,7 +7,7 @@
 > a training room and an optional "Medieval Realm" world with one huge city. Mechanics are inspired by the web game *Small Magic*;
 > names, visuals and sounds are our own. Quick start: Java 25, clone, `./gradlew runClient`.
 
-Arcanum ajoute **58 sorts** qu'on **charge en maintenant**, qu'on **lance en relâchant**, qu'on **canalise** ou qu'on
+Arcanum ajoute **59 sorts** qu'on **charge en maintenant**, qu'on **lance en relâchant**, qu'on **canalise** ou qu'on
 **dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
 Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
@@ -57,7 +57,7 @@ Les images viennent du jeu, prises par le laboratoire du projet.
 | **1 : de base** (illimité) | Braise, Frimas, Tir écarlate, Rempart de mana, Apogée, Grappin runique, Éventail d'acier, Fouet d'eau, Croissant de vent, Rune-piège, Rémanence, Paume-miroir, Fil de vie |
 | **2 : avancé** (14) | Chute d'étoile, Lance-tonnerre, Veilleurs, Amas, Égide, Orbe abyssal, Mur levé, Mines de givre, Moulin à runes, Doubles d'encre, Pluie claire, Deux-Portes, Bourrasque, Floraison, Piqué, Route des vents, Cloche du serment, Bosquet-cœur, Essaim de cuivre, Chaînes du silence, La piss à Mick, Aube première |
 | **3 : majeur** (8) | Faille, Perce-soleil, Stase, Heure lente, Cyclone, Gueule du vide, Dragon-Tonnerre, Mascaret, Obus-faucon, Dôme des lames, Baleine céleste |
-| **4 : ultime** (3) | Soleil volé, Lune volée, Singularité, Annihilation, Colosse spectral, Foreuse titan, But cosmique, Cohorte de pierre, Colonne du zénith, Orgue des tempêtes, Domaine du verdict, Sceaux stellaires |
+| **4 : ultime** (3) | Soleil volé, Lune volée, Singularité, Annihilation, Colosse spectral, Foreuse titan, But cosmique, Cohorte de pierre, Colonne du zénith, Orgue des tempêtes, Domaine du verdict, Sceaux stellaires, Arbre du monde |
 
 Chaque bâton affiche dans son info-bulle : description, dégâts, défense, durée, recharge, lancements restants et
 ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md).
@@ -79,6 +79,7 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 | `/arcanum staffs` | Donne le bâton maître et tous les bâtons de sort |
 | `/arcanum recharge` | Remet le bâton en main à plein |
 | `/arcanum mana set <n>` · `full` · `half` · `empty` · `infinite` | Règle la mana |
+| `/arcanum worldtree remove` | Retire l'arbre du monde le plus proche (100 blocs) |
 | `/arcanum colisee …` | Comme `/arcanum pvp` ; `kit` donne l'équipement, à garder (opérateurs) |
 | `/arcanum pvp start [éliminations]` · `stop` | Grand Colisée, dans sa propre dimension (l'hôte du monde, même sans triche) |
 | `/arcanum raid start <lieu> [variante] [difficulté]` · `stop` · `skip` | Lance, arrête, ou passe une étape d'un raid (l'hôte du monde) |

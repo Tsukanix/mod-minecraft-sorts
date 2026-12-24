@@ -32,7 +32,7 @@ public class SpellSmokeGameTests {
 		// Vague 3 (équipe T)
 		"stasis", "rift", "blade_dome", "plunge", "amass",
 		// Vague 3 (équipe J)
-		"scarlet_shot", "star_sigils", "thunder_lance", "apogee", "watchers",
+		"scarlet_shot", "star_sigils", "world_tree", "thunder_lance", "apogee", "watchers",
 		// Ultime (équipe J)
 		"stolen_sun",
 		// Idées de Tommy-Jean (équipe J)
@@ -597,6 +597,12 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX)
 	public void starSigils(GameTestHelper helper) {
 		run(helper, "star_sigils", -1, 30);
+	}
+
+	/** Vers le ciel : rien où planter, donc pas d'arbre géant sur les tests voisins. Le reste est dans WorldTreeGameTests. */
+	@GameTest(maxTicks = MAX)
+	public void worldTree(GameTestHelper helper) {
+		run(helper, "world_tree", -1, -80);
 	}
 
 	@GameTest(maxTicks = 200)

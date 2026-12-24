@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Équilibrage du Colisée ({@link ArenaDamage}) : le tableau, les plafonds avec les vrais sorts, le centre des sorts ultimes, les limites. */
 public class ArenaDamageGameTests {
-	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread", "first_dawn", "clear_rain", "twin_gates", "slow_hour", "wind_road", "heartwood_grove");
+	private static final Set<String> HARMLESS = Set.of("gust", "bloom", "mana_bulwark", "ward", "stasis", "runic_grapple", "afterimage", "mirror_palm", "life_thread", "first_dawn", "clear_rain", "twin_gates", "slow_hour", "wind_road", "heartwood_grove", "world_tree");
 	/** Sorts qui se posent là où l'on regarde : viser les pieds. Au niveau du torse, le regard finit au sol bien derrière la cible. */
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
 		"tempest_organ", "snare_rune", "frost_mines", "sky_whale", "zenith_column");
@@ -141,6 +141,54 @@ public class ArenaDamageGameTests {
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot5_3")
 	public void pvpCaps15(GameTestHelper helper) {
 		caps(helper, new Shot("oath_bell", 9, 20));
+	}
+
+	/** Au Colisée, l'Arbre du monde : 20 points de vie à un allié, trois secondes sans dégâts, rien pour l'adversaire, aucun arbre gardé. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:world_tree_3")
+	public void pvpWorldTree(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		java.util.List<ServerPlayer> all = java.util.List.of(ArenaGameTests.player(helper), ArenaGameTests.player(helper), ArenaGameTests.player(helper), ArenaGameTests.player(helper));
+		ServerPlayer a = all.getFirst();
+		ServerPlayer[] who = new ServerPlayer[2];
+		ServerLevel arena = server.getLevel(ArenaLevel.KEY);
+		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, PvpOptions.teams(5, false)), "La partie doit se préparer");
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> all.stream().allMatch(Colosseum::fights)))
+			.thenExecute(() -> ArenaGameTests.pick(a, "world_tree"))
+			.thenExecuteAfter(ArenaRules.PREP_TICKS + ArenaRules.SHIELD_TICKS + 5, () -> {
+				who[0] = all.stream().filter(p -> Colosseum.allies(a, p)).findFirst().orElseThrow();
+				who[1] = all.stream().filter(p -> p != a && !Colosseum.allies(a, p)).findFirst().orElseThrow();
+				Mana.setInfinite(a, true);
+				a.teleportTo(arena, 0.5, ColosseumPlan.FLOOR, 30.5, Set.of(), 180F, 0F, true);
+				who[0].teleportTo(arena, 8.5, ColosseumPlan.FLOOR, 30.5, Set.of(), 0F, 0F, true);
+				who[1].teleportTo(arena, -8.5, ColosseumPlan.FLOOR, 30.5, Set.of(), 0F, 0F, true);
+				vulnerable(who[0]);
+				vulnerable(who[1]);
+				vulnerable(a);
+			})
+			.thenExecuteAfter(2, () -> {
+				aim(a, new net.minecraft.world.phys.Vec3(0.5, ColosseumPlan.FLOOR, 16.5));
+				helper.assertTrue(SpellCaster.press(a, ArenaGameTests.spell("world_tree")), "Arbre du monde ne part pas");
+			})
+			.thenExecuteAfter(62, () -> {
+				who[0].setHealth(20);
+				who[1].setHealth(20);
+				SpellCaster.release(a, false);
+			})
+			.thenExecuteAfter(20, () -> {
+				helper.assertTrue(Math.abs(who[0].getHealth() - 40) <= 0.1, "Vie de l'allié : " + who[0].getHealth());
+				helper.assertTrue(Math.abs(who[1].getHealth() - 20) <= 0.1, "Vie de l'adversaire : " + who[1].getHealth());
+				helper.assertTrue(com.tsukanix.arcanum.spell.Wards.blessed(who[0]) && !com.tsukanix.arcanum.spell.Wards.blessed(who[1]), "Seul l'allié est protégé");
+			})
+			.thenExecuteAfter(60, () -> {
+				helper.assertFalse(com.tsukanix.arcanum.spell.Wards.blessed(who[0]), "Trois secondes, pas plus");
+				helper.assertTrue(com.tsukanix.arcanum.spell.WorldTree.near(arena, 0.5, 16.5, 200) == null, "Aucun arbre gardé sur une carte de combat");
+			})
+			.thenExecute(() -> {
+				Colosseum.stop(server);
+				all.forEach(p -> server.getPlayerList().remove(p));
+			})
+			.thenSucceed();
 	}
 
 	/** Au Colisée : Fil de vie rend 12 points en 160 ticks à un allié ; une Paume-miroir réussie n'attend plus que 20 ticks. */

@@ -28,6 +28,7 @@ push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
 | `src/gametest/java/.../spell/LotOneGameTests.java` | Premier lot des nouveaux sorts (Grappin runique, Mur levé, Mascaret, Orgue des tempêtes) : chiffres des fiches, terrain rendu, allié épargné, puis les trois derniers à la suite avec particules et ms par tick (`[lot 1]` dans le journal). Sa classe `Stage` (terrain à part, lanceur, cibles, tout rendu à la fin) sert de modèle aux lots suivants. |
 | `src/gametest/java/.../spell/UltimatesGameTests.java` | Ultimes des raids (Cohorte de pierre, Aube première, Baleine céleste) : chiffres des fiches, nettoyage, alliés épargnés, coupure pendant le lancement ; le raid qui les promet les donne. Mesures : `[ultimes]` dans le journal. |
 | `src/gametest/java/.../spell/LastUltimatesGameTests.java` | Colonne du zénith, Domaine du verdict : chiffres des fiches, parades (courir, s'abriter sous un toit, Égide, sceaux), coupure, nettoyage |
+| `src/gametest/java/.../spell/WorldTreeGameTests.java` | Arbre du monde : dessin, soins, protection et sa fin, réparations, cultures, constructions épargnées, un seul arbre par endroit, retrait, ciel ouvert, petit arbre provisoire, temps par tick |
 
 - **Effets** (#37) : chaque test fumée vérifie que le sort affiche son cercle de lancement et qu'aucune entité d'effet (`arcanum.fx`) ne reste 60 ticks après sa fin. `fxScopeCleansUp` vérifie les plafonds et la fermeture ; `orphanFxEntityIsRemoved` vérifie le nettoyage après un arrêt brutal.
 

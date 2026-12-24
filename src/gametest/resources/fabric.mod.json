@@ -28,6 +28,7 @@
 			"com.tsukanix.arcanum.spell.LotFiveGameTests",
 			"com.tsukanix.arcanum.spell.UltimatesGameTests",
 			"com.tsukanix.arcanum.spell.LastUltimatesGameTests",
+			"com.tsukanix.arcanum.spell.WorldTreeGameTests",
 			"com.tsukanix.arcanum.raid.RaidRaiseGameTests",
 			"com.tsukanix.arcanum.spell.StolenSunBlastGameTests",
 			"com.tsukanix.arcanum.spell.WastelandGameTests",
