@@ -42,7 +42,6 @@ public final class ArenaDamage {
 		Map.entry("silence_chains", new Rule(36, 24)), // 6 chaînes
 		Map.entry("falcon_shell", new Rule(48, 26)),
 		Map.entry("copper_swarm", new Rule(44, 32)), // 8 insectes
-		Map.entry("storm_regalia", new Rule(42, 30)), // 5 bonds
 		Map.entry("oath_bell", new Rule(45, 30)),
 		Map.entry("rune_mill", new Rule(30, 24)), // 30 traits
 		Map.entry("ink_doubles", new Rule(22, 20)), // 2 coups par double
@@ -74,7 +73,6 @@ public final class ArenaDamage {
 		Map.entry("stone_cohort", new Rule(75, 200)), // 25 soldats au plus par victime
 		Map.entry("sky_whale", new Rule(82, 72)), // le plongeon, puis la vague
 		Map.entry("zenith_column", new Rule(85, 200)), // 8 coups dans la colonne
-		Map.entry("horizon_cut", new Rule(88, 70)), // un seul coup, plein effet jusqu'à 24 blocs
 		Map.entry("sealed_court", new Rule(80, 80)), // 4 lames au plus par victime
 		Map.entry("spectral_colossus", new Rule(75, 60)));
 

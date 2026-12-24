@@ -27,6 +27,17 @@ public class GameplayGameTests {
 		return (SpellStaffItem) BuiltInRegistries.ITEM.getValue(Arcanum.id(spell + "_staff"));
 	}
 
+	/** Sorts fondus dans un autre : leur ancien nom, et le bâton d'un ancien monde, donnent le sort gardé. */
+	@GameTest(maxTicks = 20)
+	public void mergedSpells(GameTestHelper helper) {
+		String[][] pairs = {{"horizon_cut", "rift"}, {"storm_regalia", "thunder_dragon"}};
+		for (String[] pair : pairs) {
+			helper.assertTrue(SpellRegistry.get(Arcanum.id(pair[0])) == SpellRegistry.get(Arcanum.id(pair[1])), pair[0] + " doit donner " + pair[1]);
+			helper.assertTrue(BuiltInRegistries.ITEM.getValue(Arcanum.id(pair[0] + "_staff")) == staff(pair[1]), "Le bâton " + pair[0] + " doit devenir celui de " + pair[1]);
+		}
+		helper.succeed();
+	}
+
 	/** Bâton vide + ingrédients de son tier dans la table : il est rechargé, les ingrédients sont consommés. */
 	@GameTest(maxTicks = 20)
 	public void rechargeTable(GameTestHelper helper) {

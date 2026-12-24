@@ -28,7 +28,7 @@ public class ArenaDamageGameTests {
 	private static final Set<String> GROUND = Set.of("starfall", "watchers", "amass", "cyclone", "void_maw", "stolen_sun", "stolen_moon", "cosmic_goal",
 		"tempest_organ", "snare_rune", "frost_mines", "sky_whale", "zenith_column");
 	private static final Set<String> LOT_ONE = Set.of("raised_rampart", "tidal_bore", "tempest_organ",
-		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "rune_mill", "ink_doubles", "silence_chains", "falcon_shell", "copper_swarm", "storm_regalia", "oath_bell", "stone_cohort", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune", "frost_mines", "rune_mill", "ink_doubles", "silence_chains", "falcon_shell", "copper_swarm", "oath_bell", "stone_cohort", "sky_whale", "zenith_column", "sealed_court");
 	/** Ticks où l'adversaire est cloué par la Rune-piège. */
 	private static int rooted;
 	private static final float[][] RANGES = { {}, { 10, 22 }, { 20, 36 }, { 35, 67 }, { 75, 90 } };
@@ -112,10 +112,10 @@ public class ArenaDamageGameTests {
 		caps(helper, new Shot("sky_whale", 16, 63));
 	}
 
-	/** Derniers ultimes : la colonne reste sur sa cible, la coupe part à 20 blocs, l'accusé lance quatre sorts dans le domaine. */
+	/** Derniers ultimes : la colonne reste sur sa cible, l'accusé lance quatre sorts dans le domaine. */
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_4")
 	public void pvpCaps10(GameTestHelper helper) {
-		caps(helper, new Shot("zenith_column", 16, 62), new Shot("horizon_cut", 20, 45));
+		caps(helper, new Shot("zenith_column", 16, 62));
 	}
 
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_ultimes_5")
@@ -136,7 +136,7 @@ public class ArenaDamageGameTests {
 	/** Deux sorts de tier 3 au plus par partie : trois parties pour ce lot. */
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot5_2")
 	public void pvpCaps14(GameTestHelper helper) {
-		caps(helper, new Shot("copper_swarm", 8, 1), new Shot("storm_regalia", 3, 1));
+		caps(helper, new Shot("copper_swarm", 8, 1));
 	}
 
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot5_3")
@@ -353,7 +353,6 @@ public class ArenaDamageGameTests {
 			case "sunpiercer" -> true;
 			case "spectral_colossus" -> t % 20 == 0;
 			case "blade_dome" -> t == 10;
-			case "storm_regalia" -> t % 13 == 0; // un joueur de test reste sur place : la cible est à portée du coup
 			case "raised_rampart" -> t == 20;
 			default -> false;
 		}) {

@@ -1,6 +1,6 @@
-"""Trois derniers ultimes (docs/FICHES-SORTS.md, n° 24 à 26) : Colonne du zénith, Tranche-horizon, Domaine du verdict.
+"""Derniers ultimes (docs/FICHES-SORTS.md, n° 24 et 26) : Colonne du zénith, Domaine du verdict.
 
-Lancer : python derniers_ultimes.py [zenith horizon court]   (numpy et Pillow). Écrit textures, modèles, cercles, icônes et bâtons. Designs à nous.
+Lancer : python derniers_ultimes.py [zenith court]   (numpy et Pillow). Écrit textures, modèles, cercles, icônes et bâtons. Designs à nous.
 """
 import math
 import sys
@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from atelier import (Model, circle_textures, fx_texture, grid, icon, image, noise, ramp, rgb, shaded, staff)
 from lot3 import drawn, fill, soft
 
-ZENITH, HORIZON, COURT = 0xFF9A3D, 0xFF2D3F, 0xB9A8FF
+ZENITH, COURT = 0xFF9A3D, 0xB9A8FF
 FLAT = dict(light=15, shade=False)
 
 def flat(name, faces=('up',)):
@@ -104,76 +104,6 @@ def zenith():
             d.arc(P(-w, y - w * .24) + P(w, y + w * .24), -12, 192, fill=fill(0xFFE9C4), width=max(1, int(n * u * .055)))
     icon('zenith_column', ZENITH, art)
     staff('zenith_column', 'ember', lambda img, k: art(img, 64 * k, .68, .30, .28, False))
-
-# ================================================================ Tranche-horizon
-def horizon():
-    x, y = grid(32, 32)
-    h = np.abs(y - .5) * 2
-    k = np.exp(-(h / .16) ** 2)
-    fx_texture('horizon_line', image(ramp(k, 0xD8D8D8, 0xFFFFFF, 0xFFFFFF), np.clip(k + .42 * np.exp(-(h / .5) ** 2), 0, 1)))
-    Model().box((-16, 5, 8), (32, 11, 8), 'horizon_line', faces=('north', 'south'), **FLAT).save('horizon_line')
-    x, y = grid(128, 64)
-    h = np.abs(y - .5) * 2
-    grain = noise(251, 128, 64, (6, 14), 3)
-    k = np.exp(-(h / .07) ** 2)
-    fx_texture('horizon_front', image(ramp(np.clip(k + .3 * grain * (1 - h), 0, 1), 0x8E9BB8, 0xC8D3E6, 0xFFFFFF), np.clip(k + .55 * np.exp(-(h / .3) ** 2) * (.4 + grain), 0, 1)))
-    Model().box((-16, 0, 8), (32, 16, 8), 'horizon_front', faces=('north', 'south'), **FLAT).save('horizon_front')
-
-    # Nappe de la coupe, vue d'en haut : secteur de 140 degrés, l'avant (z haut) vers le bas de l'image ; trois états, de moins en moins de lumière.
-    x, y = grid(512)
-    dx, dz = (x - .5) * 2, (y - .5) * 2
-    r, off = np.hypot(dx, dz), np.degrees(np.abs(np.arctan2(dx, dz)))
-    inside = np.clip((70 - off) * r * 4, 0, 1) * np.clip((1 - r) * 60, 0, 1)
-    ang = (np.arctan2(dx, dz) + math.pi) / math.tau
-    rays = noise(252, 512, 512, (64, 1), 2)[(np.clip(r * 60, 0, 511)).astype(int), np.clip(ang * 512, 0, 511).astype(int)]
-    rim = np.exp(-((1 - r) / .05) ** 2) + .8 * np.exp(-((70 - off) / 1.2) ** 2)
-    for name, full, k in (('a', .50, 1.), ('b', .24, .7), ('c', .07, .45)):
-        a = inside * np.clip(full * r ** .8 + k * .55 * np.clip(rays * 2.2 - .9, 0, 1) * r + k * rim, 0, 1)
-        fx_texture('horizon_sheet_' + name, image(ramp(np.clip(rays + rim, 0, 1), 0xB9C6DE, 0xE6EDF8, 0xFFFFFF), a))
-        flat('horizon_sheet_' + name, ('up', 'down'))
-
-    def sword(d, n):                                                                              # la pointe à droite
-        m = n * .5
-        d.polygon([(n * .10, m - n * .030), (n * .84, m - n * .022), (n * .99, m), (n * .84, m + n * .022), (n * .10, m + n * .030)], fill=255)
-    a = drawn(256, sword)
-    x, y = grid(256)
-    glow = np.clip(soft(a, 4) * .9 + soft(a, 12) * .8, 0, 1)
-    edge = np.clip(np.abs(y - .5) / .030, 0, 1)
-    c = ramp(np.clip(1 - .55 * edge, 0, 1), 0xFF2D3F, 0xFFC4CC, 0xFFFFFF)
-    c = c * a[..., None] + rgb(0xFF2D3F) * (1 - a[..., None])
-    fx_texture('horizon_blade', image(c, np.clip(a + glow * .75, 0, 1))
-               .crop((0, 64, 256, 192)))
-    m = Model()
-    m.box((-16, -4, 8), (32, 20, 8), 'horizon_blade', faces=('north', 'south'), south=('horizon_blade', (0, 0, 16, 16)), north=('horizon_blade', (16, 0, 0, 16)), **FLAT)
-    m.box((-16, 8, -4), (32, 8, 20), 'horizon_blade', faces=('up', 'down'), **FLAT)
-    m.save('horizon_blade')
-
-    def core(d, c, r, w, polar):
-        d.line([(c - r * .92, c), (c + r * .92, c)], fill=255, width=w * 2)
-        d.arc((c - r * .62, c - r * .62, c + r * .62, c + r * .62), 195, 345, fill=255, width=w)
-        d.arc((c - r * .62, c - r * .50, c + r * .62, c + r * .74), 15, 165, fill=150, width=w)
-        d.polygon([(c + r * .18, c - r * .10), (c + r * .86, c), (c + r * .18, c + r * .10)], fill=255)
-    circle_textures('horizon_cut', HORIZON, 7, 2, core, 25, runes=14, ticks=28)
-
-    def art(img, n, cx=.5, cy=.5, u=.42, full=True):
-        d = ImageDraw.Draw(img)
-        P = lambda a, b: ((cx + a * u) * n, (cy + b * u) * n)
-        if full:
-            d.pieslice(P(-.72, -.88) + P(.72, .56), 180, 360, fill=fill(0xC8D3E6))                   # la moitié du haut a glissé
-            d.pieslice(P(-.52, -.68) + P(.52, .36), 180, 360, fill=fill(0x8E9BB8))
-            d.pieslice(P(-.94, -.50) + P(.50, .94), 0, 180, fill=fill(0x6B7690))
-            d.pieslice(P(-.74, -.30) + P(.30, .74), 0, 180, fill=fill(0x424B62))
-        y = .03 if full else 0
-        s = 1.06
-        d.polygon([P(-s, y), P(-.2, y - .13), P(s, y), P(-.2, y + .13)], fill=fill(HORIZON))
-        d.polygon([P(-s, y), P(-.1, y - .055), P(s, y), P(-.1, y + .055)], fill=fill(0xFFFFFF))
-        for a, b, q in ((.62, -.42, .10), (.80, .34, .07), (-.70, -.44, .07)) if full else ((.45, -.45, .16), (-.4, .42, .13)):   # pétales de métal
-            d.polygon([P(a - q, b + q * .5), P(a, b - q), P(a + q, b - q * .3), P(a + q * .1, b + q)], fill=fill(0xE6EDF8))
-    icon('horizon_cut', HORIZON, art)
-    def head(img, k):
-        art(img, 64 * k, .68, .32, .30, False)
-        img.paste(img.rotate(45, center=(.68 * 64 * k, .32 * 64 * k), resample=Image.BICUBIC))
-    staff('horizon_cut', 'steel_fan', head)
 
 # ================================================================ Domaine du verdict
 def night(S, H, seed):
@@ -378,6 +308,6 @@ def court():
     staff('sealed_court', 'void_maw', head)
 
 if __name__ == '__main__':
-    every = dict(zenith=zenith, horizon=horizon, court=court)
+    every = dict(zenith=zenith, court=court)
     for name in sys.argv[1:] or every:
         every[name]()

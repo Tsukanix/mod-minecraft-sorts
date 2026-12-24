@@ -11,7 +11,7 @@ TIER_2 = dict(starfall=('ember', 'glowstone'), thunder_lance=('afterimage', 'lig
 TIER_3 = dict(blade_dome=('ward', 'diamond_sword'), rift=('ink_doubles', 'echo_shard'), stasis=('starfall', 'clock'), cyclone=('abyss_orb', 'wind_charge'),
     void_maw=('ink_doubles', 'ender_eye'), golden_stream=('clear_rain', 'gold_block'), thunder_dragon=('thunder_lance', 'dragon_breath'), star_sigils=('starfall', 'amethyst_block'),
     sunpiercer=('rune_mill', 'spyglass'), tidal_bore=('abyss_orb', 'prismarine_crystals'), silence_chains=('watchers', 'iron_chain'), falcon_shell=('rune_mill', 'firework_rocket'),
-    copper_swarm=('amass', 'honeycomb'), slow_hour=('twin_gates', 'clock'), storm_regalia=('thunder_lance', 'lightning_rod'), wind_road=('twin_gates', 'breeze_rod'),
+    copper_swarm=('amass', 'honeycomb'), slow_hour=('twin_gates', 'clock'), wind_road=('twin_gates', 'breeze_rod'),
     oath_bell=('ward', 'bell'), heartwood_grove=('clear_rain', 'cherry_sapling'))
 
 def save(spell, pattern, key):

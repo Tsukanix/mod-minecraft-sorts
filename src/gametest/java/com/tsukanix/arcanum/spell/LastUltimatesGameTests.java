@@ -5,7 +5,6 @@ import static com.tsukanix.arcanum.spell.LotOneGameTests.lost;
 import static com.tsukanix.arcanum.spell.LotOneGameTests.near;
 import static com.tsukanix.arcanum.spell.LotOneGameTests.particles;
 import static com.tsukanix.arcanum.spell.LotOneGameTests.timer;
-import static com.tsukanix.arcanum.spell.UltimatesGameTests.aim;
 import static com.tsukanix.arcanum.spell.UltimatesGameTests.foe;
 
 import com.tsukanix.arcanum.Arcanum;
@@ -19,14 +18,12 @@ import com.tsukanix.arcanum.summon.Summon;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
-/** Derniers ultimes (docs/FICHES-SORTS.md, n° 24 à 26) : Colonne du zénith, Tranche-horizon, Domaine du verdict. */
+/** Derniers ultimes (docs/FICHES-SORTS.md, n° 24 et 26) : Colonne du zénith, Domaine du verdict. */
 public class LastUltimatesGameTests {
 	private static void quiet(Stage s) {
 		s.helper.assertTrue(Fx.entityCount(s.caster.getUUID()) == 0, "Il reste des effets : " + Fx.entityCount(s.caster.getUUID()));
@@ -171,117 +168,6 @@ public class LastUltimatesGameTests {
 				quiet(s);
 			}
 			return k == 90 + 180;
-		});
-	}
-
-	// ------------------------------------------------------------------ Tranche-horizon
-
-	/** Haute : debout 175, accroupi 0, à 60 blocs 65 % ; une Égide abrite ce qui est derrière ; un tronc perd un bloc. Puis basse : on saute. */
-	@GameTest(maxTicks = 1600, environment = "arcanum:ultimes_16")
-	public void horizonHeights(GameTestHelper helper) {
-		Stage s = new Stage(helper, 66);
-		LivingEntity[] z = new LivingEntity[5];
-		ServerPlayer[] p = { null, null };
-		int[] most = { 0 };
-		s.run(t -> {
-			int k = t - 5;
-			if (k == 0) {
-				z[0] = s.dummy(0.5, 0, 20.5);
-				z[1] = s.dummy(2.5, 0, 60.4);
-				z[2] = s.dummy(-10.4, 0, 28.4); // derrière la bulle
-				z[3] = s.dummy(0.5, 0, -8.5); // dans le dos
-				p[0] = foe(s, 3.5, 10.5);
-				p[1] = foe(s, -5.9, 16);
-				Wards.raise(p[1], 0x5CE6F0);
-				for (int y = 0; y < 5; y++) {
-					s.block(7, y, 14, Blocks.OAK_LOG);
-				}
-				particles(s.caster);
-				timer();
-				s.look(s.at(0.5, 1.6, 30));
-				s.press(Spells.HORIZON_CUT);
-			}
-			if (k >= 0 && k <= 75) {
-				p[0].setPose(Pose.CROUCHING);
-				p[0].refreshDimensions();
-			}
-			if (k >= 1 && k <= 100) {
-				most[0] = Math.max(most[0], particles(s.caster));
-			}
-			if (k == 58) {
-				near(helper, lost(z[0]), 0, 0, "Rien pendant l'annonce");
-			}
-			if (k == 76) {
-				log("tranche haute", lost(z[0]), most[0]);
-				near(helper, lost(z[0]), 175, 0.5, "Debout");
-				near(helper, lost(z[1]), 175 * 0.65, 1, "À soixante blocs");
-				near(helper, lost(z[2]), 0, 0, "Derrière une Égide");
-				near(helper, lost(z[3]), 0, 0, "Dans le dos");
-				near(helper, lost(p[0]), 0, 0, "Accroupi");
-			}
-			if (k == 90) {
-				for (int y = 0; y < 5; y++) {
-					helper.assertTrue(s.level.getBlockState(s.o.offset(7, y, 14)).isAir() == (y == 1), "Tronc, hauteur " + y);
-				}
-			}
-			if (k == 125) {
-				helper.assertTrue(most[0] <= 240, "Particules par tick : " + most[0]);
-				quiet(s);
-				Wards.drop(p[1]);
-				SpellCaster.clearCooldowns(s.caster);
-				s.press(Spells.HORIZON_CUT);
-				SpellCaster.secondary(s.caster);
-				z[1].setNoGravity(true);
-			}
-			if (k >= 125 && k <= 200) {
-				s.put(z[1], 2.5, 1.2, 60.4);
-			}
-			if (k == 201) {
-				near(helper, lost(z[0]), 350, 0.5, "Basse : debout");
-				near(helper, lost(z[1]), 175 * 0.65, 1, "Basse : on saute");
-				helper.assertTrue(lost(z[2]) > 100, "L'Égide n'est plus là");
-			}
-			if (k == 215) {
-				helper.assertTrue(s.level.getBlockState(s.o.offset(7, 0, 14)).isAir(), "Le pied du tronc est coupé");
-				helper.assertTrue(s.pristine(), "Le sol ne doit pas changer");
-			}
-			if (k == 250) {
-				quiet(s);
-				GameTestSupport.remove(helper, p[0]);
-				GameTestSupport.remove(helper, p[1]);
-			}
-			return k == 250;
-		});
-	}
-
-	/** Relâchée avant deux secondes : rien n'est payé ni coupé. Coupée pendant l'annonce : aucun dégât. */
-	@GameTest(maxTicks = 900, environment = "arcanum:ultimes_17")
-	public void horizonStopped(GameTestHelper helper) {
-		Stage s = new Stage(helper, 30);
-		Zombie[] z = { null };
-		s.run(t -> {
-			int k = t - 5;
-			if (k == 0) {
-				z[0] = s.dummy(0.5, 0, 12.5);
-				s.press(Spells.HORIZON_CUT);
-			}
-			if (k == 25) {
-				SpellCaster.release(s.caster, false);
-				helper.assertFalse(SpellCaster.isActive(s.caster), "Relâchée trop tôt : finie");
-				helper.assertTrue(SpellCaster.cooldownLeft(s.caster, Spells.HORIZON_CUT) == 0, "Pas de recharge");
-			}
-			if (k == 50) {
-				quiet(s);
-				s.press(Spells.HORIZON_CUT);
-			}
-			if (k == 50 + 52) {
-				helper.assertTrue(Combat.interrupt(s.caster), "On doit pouvoir couper l'annonce");
-			}
-			if (k == 150) {
-				near(helper, lost(z[0]), 0, 0, "Aucun dégât");
-				quiet(s);
-			}
-			return k == 150;
 		});
 	}
 
@@ -436,14 +322,14 @@ public class LastUltimatesGameTests {
 		});
 	}
 
-	/** Trois ultimes de plus : tier 4, un bâton chacun. */
+	/** Deux ultimes de plus : tier 4, un bâton chacun. */
 	@GameTest
 	public void lastUltimatesExist(GameTestHelper helper) {
-		for (Spell spell : new Spell[] { Spells.ZENITH_COLUMN, Spells.HORIZON_CUT, Spells.SEALED_COURT }) {
+		for (Spell spell : new Spell[] { Spells.ZENITH_COLUMN, Spells.SEALED_COURT }) {
 			helper.assertTrue(SpellTiers.of(spell) == 4, spell.id() + " doit être de tier 4");
 			helper.assertTrue(com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().anyMatch(i -> i.spell() == spell), spell.id() + " n'a pas de bâton");
 		}
-		helper.assertTrue(SpellTiers.spells(4).size() == 14, "Quatorze ultimes : " + SpellTiers.spells(4).size());
+		helper.assertTrue(SpellTiers.spells(4).size() == 12, "Douze ultimes : " + SpellTiers.spells(4).size());
 		helper.succeed();
 	}
 }

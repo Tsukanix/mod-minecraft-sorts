@@ -193,35 +193,6 @@ def thunder(rng, pitch=1., d=.8):
     put(x, drum(rng, 140 * pitch, 60 * pitch, 13, .7, .5), .005, 1.2)
     return x
 
-def regalia_dress(rng):
-    d = .95
-    t = times(d)
-    x = crackle(rng, d, 90) * (t / d) + .5 * glide(d, 120, 480, 1.5, ((1, 1), (2, .5), (3, .4), (5, .2))) * (t / d) ** 1.5 * np.minimum(1, (d - t) / .2)
-    put(x, thunder(rng, 1.3, .4), .52, .8)
-    return x
-
-def regalia_hum(rng):
-    d = 1.3
-    t = times(d)
-    x = crackle(rng, d, 28) * .5 + .25 * (np.sin(2 * np.pi * 100 * t) + .6 * np.sin(2 * np.pi * 200 * t) + .4 * np.sin(2 * np.pi * 300 * t))
-    return x * np.minimum(1, np.minimum(t / .2, (d - t) / .2))
-
-def regalia_leap(rng):
-    x = np.zeros(n_of(.6))
-    put(x, thunder(rng, 1.7, .4), 0, .8)
-    put(x, sweep(rng, .4, 700, 4200, lambda q: (1 - q) ** .8 * q ** .3), 0, .9)
-    return x
-
-def regalia_land(rng):
-    x = thunder(rng, 1., 1.1)
-    put(x, crackle(rng, .5, 80), .08, .6)
-    return x
-
-def regalia_end(rng):
-    d = 1.
-    t = times(d)
-    return crackle(rng, d, 60) * (1 - t / d) ** 1.6 + .5 * glide(d, 380, 60, .6, ((1, 1), (2, .5), (3, .4))) * (1 - t / d) ** 1.5
-
 # ---------------------------------------------------------------- Route des vents
 def road_blow(rng):
     x = np.zeros(n_of(1.7))
@@ -335,8 +306,8 @@ def grove_break(rng):
 
 SOUNDS = dict(silence_chains=(chains_whisper, chains_hit, chains_lock, chains_break), falcon_shell=(falcon_unfold, falcon_launch, falcon_wing, falcon_whistle, falcon_cry, falcon_blast),
     copper_swarm=(swarm_hive, swarm_hum, swarm_go, swarm_sting, swarm_block, swarm_end), slow_hour=(hour_tick, hour_stop, hour_spring),
-    storm_regalia=(regalia_dress, regalia_hum, regalia_leap, regalia_land, regalia_end), wind_road=(road_blow, road_flute, road_cloth, road_snap),
+    wind_road=(road_blow, road_flute, road_cloth, road_snap),
     oath_bell=(oath_shadow, oath_fall, oath_note, oath_chord), heartwood_grove=(grove_seed, grove_grow, grove_heart, grove_fruit, grove_pick, grove_petals, grove_break))
 
 if __name__ == '__main__':
-    save(SOUNDS, 5300, (swarm_hum, regalia_hum, falcon_wing, hour_tick))
+    save(SOUNDS, 5300, (swarm_hum, falcon_wing, hour_tick))

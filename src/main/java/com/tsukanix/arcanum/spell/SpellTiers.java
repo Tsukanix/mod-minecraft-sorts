@@ -31,7 +31,7 @@ public final class SpellTiers {
 		// Tier 2 : avancé
 		Map.entry("frost_mines", 2), Map.entry("rune_mill", 2), Map.entry("ink_doubles", 2), Map.entry("clear_rain", 2), Map.entry("twin_gates", 2),
 		// (tier 3 : cinquième lot)
-		Map.entry("silence_chains", 3), Map.entry("falcon_shell", 3), Map.entry("copper_swarm", 3), Map.entry("slow_hour", 3), Map.entry("storm_regalia", 3), Map.entry("wind_road", 3), Map.entry("oath_bell", 3), Map.entry("heartwood_grove", 3),
+		Map.entry("silence_chains", 3), Map.entry("falcon_shell", 3), Map.entry("copper_swarm", 3), Map.entry("slow_hour", 3), Map.entry("wind_road", 3), Map.entry("oath_bell", 3), Map.entry("heartwood_grove", 3),
 		// (tier 2, suite)
 		Map.entry("starfall", 2), Map.entry("thunder_lance", 2), Map.entry("watchers", 2),
 		Map.entry("amass", 2), Map.entry("abyss_orb", 2), Map.entry("ward", 2),
@@ -46,7 +46,7 @@ public final class SpellTiers {
 		Map.entry("spectral_colossus", 4), Map.entry("titan_drill", 4),
 		Map.entry("cosmic_goal", 4), Map.entry("tempest_organ", 4),
 		Map.entry("stone_cohort", 4), Map.entry("first_dawn", 4), Map.entry("sky_whale", 4),
-		Map.entry("zenith_column", 4), Map.entry("horizon_cut", 4), Map.entry("sealed_court", 4));
+		Map.entry("zenith_column", 4), Map.entry("sealed_court", 4));
 
 	/** Lancements d'un bâton neuf, par tier (1 à 4). */
 	private static final int[] CHARGES = { 0, 20, 14, 8, 3 };

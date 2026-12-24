@@ -22,7 +22,6 @@ import com.tsukanix.arcanum.spell.impl.HeartwoodGroveSpell;
 import com.tsukanix.arcanum.spell.impl.OathBellSpell;
 import com.tsukanix.arcanum.spell.impl.SilenceChainsSpell;
 import com.tsukanix.arcanum.spell.impl.SlowHourSpell;
-import com.tsukanix.arcanum.spell.impl.StormRegaliaSpell;
 import com.tsukanix.arcanum.spell.impl.WindRoadSpell;
 import com.tsukanix.arcanum.summon.Summon;
 
@@ -79,12 +78,6 @@ public class LotFiveGameTests {
 		s.level.addFreshEntity(a);
 		s.spawned.add(a);
 		return a;
-	}
-
-	/** Un joueur de test n'a pas de client : on fait ici ce que ferait le sien. */
-	private static void walk(ServerPlayer p) {
-		Vec3 v = p.getDeltaMovement();
-		p.setPos(p.position().add(v));
 	}
 
 	private static void again(Stage s, LivingEntity e) {
@@ -361,75 +354,6 @@ public class LotFiveGameTests {
 		});
 	}
 
-	// ------------------------------------------------------------------ Parure d'orage
-
-	/** Un bond de 14 blocs en 6 ticks, puis cinq bonds sur une cible : 75, le sixième refusé ; −20 % reçus, pas de chute. */
-	@GameTest(maxTicks = 1200, environment = "arcanum:lot5_5")
-	public void stormRegalia(GameTestHelper helper) {
-		Stage s = new Stage(helper, 40);
-		Zombie[] z = { null };
-		int[] most = { 0 };
-		SpellContext[] ctx = { null };
-		s.run(t -> {
-			int k = t - 5;
-			if (k == 0) {
-				z[0] = s.dummy(6.5, 0, 25.5);
-				mortal(s.caster);
-				s.caster.getFoodData().setFoodLevel(10);
-				particles(s.caster);
-				timer();
-			}
-			if (k == 0 || k == 320) {
-				s.put(s.caster, 0.5, 0, 0.5);
-				s.caster.setDeltaMovement(Vec3.ZERO);
-				s.press(Spells.STORM_REGALIA);
-				ctx[0] = cast(s);
-			}
-			if (k > 0) {
-				walk(s.caster);
-				most[0] = Math.max(most[0], particles(s.caster));
-			}
-			if (k == 20) {
-				near(helper, hurt(s.caster, z[0], 10), 8, 0.05, "Un cinquième de moins");
-				s.look(s.at(0.5, 1.62, 40));
-				SpellCaster.secondary(s.caster);
-				SpellCaster.secondary(s.caster);
-				helper.assertTrue(StormRegaliaSpell.leaps(ctx[0]) == 1, "Un bond à la fois");
-			}
-			if (k == 27) {
-				near(helper, s.caster.getZ() - s.o.getZ() - 0.5, 14, 0.6, "Bond de 14 blocs en 6 ticks");
-				s.caster.fallDistance = 20;
-			}
-			if (k == 29) {
-				near(helper, s.caster.fallDistance, 0, 0.5, "La chute est oubliée");
-			}
-			if (k == 215) {
-				near(helper, s.caster.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.07, 0.002, "Ralenti à la fin");
-			}
-			if (k == 260) {
-				quiet(s);
-				again(s, z[0]);
-				s.put(z[0], 0.5, 0, 9.5);
-			}
-			if (k > 320) {
-				s.put(z[0], 0.5, 0, 9.5);
-			}
-			if (k > 334 && k < 440 && k % 14 == 0) {
-				s.look(z[0].getBoundingBox().getCenter());
-				SpellCaster.secondary(s.caster);
-			}
-			if (k == 440) {
-				log("parure", lost(z[0]), most[0]);
-				near(helper, lost(z[0]), 75, 0.5, "Cinq bonds, cinq coups");
-				helper.assertTrue(most[0] <= 110, "Particules par tick : " + most[0]);
-			}
-			if (k == 470) {
-				quiet(s);
-			}
-			return k == 470;
-		});
-	}
-
 	// ------------------------------------------------------------------ Route des vents
 
 	/** Regarder un peu vers le bas ne l'enterre pas : elle se pose et court sur le sol. */
@@ -658,7 +582,7 @@ public class LotFiveGameTests {
 	/** Dix-huit sorts de tier 3 dans le tableau, un bâton pour chacun des nouveaux. */
 	@GameTest
 	public void lotFiveExists(GameTestHelper helper) {
-		for (Spell spell : List.of(Spells.SILENCE_CHAINS, Spells.FALCON_SHELL, Spells.COPPER_SWARM, Spells.SLOW_HOUR, Spells.STORM_REGALIA, Spells.WIND_ROAD, Spells.OATH_BELL, Spells.HEARTWOOD_GROVE)) {
+		for (Spell spell : List.of(Spells.SILENCE_CHAINS, Spells.FALCON_SHELL, Spells.COPPER_SWARM, Spells.SLOW_HOUR, Spells.WIND_ROAD, Spells.OATH_BELL, Spells.HEARTWOOD_GROVE)) {
 			helper.assertTrue(SpellTiers.of(spell) == 3, spell.id() + " doit être de tier 3");
 			helper.assertTrue(com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().anyMatch(i -> i.spell() == spell), spell.id() + " n'a pas de bâton");
 		}

@@ -1,10 +1,8 @@
-"""Musiques des trois derniers ultimes, compositions originales entièrement synthétisées (docs/FICHES-SORTS.md, n° 24 à 26).
+"""Musiques des derniers ultimes, compositions originales entièrement synthétisées (docs/FICHES-SORTS.md, n° 24 à 26).
 
 Temps forts lus dans le code (20 ticks = 1 s) :
   zenith_column : montée 4 s (nappe qui grimpe, sans percussion), la colonne tombe à 4 s ; brasier 8 s, une frappe par seconde ; fin 2 s,
                   une seule note qui refroidit.
-  horizon_cut   : dégainé 3 s (cordes pincées de plus en plus lentes, un cœur) ; coupe : 0,2 s de silence, une note claire, puis à 1 s
-                  l'orchestre grave ; résonance et vent.
   sealed_court  : porte 2,5 s (orgue de verre) ; marche 13 s à quatre temps, une voix de plus toutes les 3 s, les lames tombent à 13 s ;
                   accord suspendu, puis rien.
 
@@ -95,49 +93,6 @@ def zenith_end():
     add(buf, edges(filt(rng.normal(size=n_of(2.4)), 'bandpass', [1500, 7000]) * np.exp(-2.2 * times(2.4)), .01, .4), 0, .20)
     return tail(master(reverb(rng, buf, 3.0, .4), .56), 1.2)
 
-# ================================================================ Tranche-horizon
-def heart(rng):
-    x = drum(rng, 44, 40, 12, .2, .5)
-    y = np.zeros(n_of(.75))
-    y[:len(x)] += x
-    k = n_of(.22)
-    y[k:k + len(x)] += .7 * x[:len(y) - k]
-    return y
-
-def horizon_rise():
-    rng = np.random.default_rng(2501)
-    buf = np.zeros((2, n_of(3.4)))
-    for at, m, g in ((0, 64, .8), (.22, 71, .7), (.48, 69, .7), (.80, 66, .7), (1.20, 64, .75), (1.72, 59, .8), (2.4, 57, .85)):
-        add(buf, pluck(m, 1.8, .6), at, g * .5, .15 * (-1) ** int(at * 10))
-    for at in (.4, 1.1, 1.7):
-        add(buf, heart(rng), at, .55)
-    add(buf, edges(filt(rng.normal(size=n_of(1.2)), 'bandpass', [5000, 11000]) * np.linspace(0, 1, n_of(1.2)) ** 3, .1, .02), 1.8, .12)
-    x = master(reverb(rng, buf, 1.8, .22), .60)
-    cut = n_of(3.0)                                                        # plus rien : la coupe part
-    x[:, cut - n_of(.12):cut] *= np.linspace(1, 0, n_of(.12))
-    x[:, cut:] = 0
-    return x[:, :n_of(3.05)]
-
-def horizon_cut():
-    rng = np.random.default_rng(2502)
-    buf = np.zeros((2, n_of(7.5)))
-    for r, g in ((1, .5), (2.0, .3), (2.99, .16)):                         # 0,2 s de silence, puis une note claire
-        add(buf, metal(1318.5 * r, 3.0, 1.6, (1, 1.002, 2.01)), .2, g * .55)
-    low = 1.0
-    add(buf, drum(rng, 30, 140, 1.8, 1, 3.0), low, 1.4)
-    for i in range(9):                                                     # tonnerre de pierre
-        add(buf, drum(rng, 34 + 4 * (i % 3), 70, 5, 1, .9), low + .1 + .13 * i, .7 - .06 * i, .7 * (-1) ** i)
-    for ch, at, d in (((28, 40, 47, 52, 55), low, 1.6), ((24, 36, 48, 52, 55), low + 1.5, 1.2), ((23, 35, 47, 51, 54), low + 2.6, 2.6)):
-        for m in ch:
-            add(buf, brass(m, d, 1.1, .03, .7), at, .30, (m - 40) / 28)
-        for m in ch[2:]:
-            mix(buf, choir(rng, m, d, 'o', 'o', .08, .7, 3), at, .22)
-    for at, m in ((2.6, 71), (3.3, 69), (4.2, 64)):
-        add(buf, pluck(m, 2.4, .6), at, .4)
-    wind = filt(rng.normal(size=n_of(5.5)), 'bandpass', [260, 1300]) * np.sin(np.pi * np.linspace(0, 1, n_of(5.5))) ** 1.2
-    add(buf, wind, 1.8, .42, -.2)
-    return tail(master(reverb(rng, buf, 3.4, .34), .58), 2.0)
-
 # ================================================================ Domaine du verdict
 def court_rise():
     rng = np.random.default_rng(2601)
@@ -190,6 +145,6 @@ def court_end():
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else OUT
     for name, fn in (('zenith_column_rise', zenith_rise), ('zenith_column_theme', zenith_theme), ('zenith_column_end', zenith_end),
-                     ('horizon_cut_rise', horizon_rise), ('horizon_cut_cut', horizon_cut),
+                     
                      ('sealed_court_rise', court_rise), ('sealed_court_march', court_march), ('sealed_court_end', court_end)):
         save(name, fn(), out)

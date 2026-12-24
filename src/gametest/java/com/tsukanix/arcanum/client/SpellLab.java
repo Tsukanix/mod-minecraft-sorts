@@ -54,7 +54,7 @@ final class SpellLab {
 	/** Le lanceur, et sa cible 10 blocs devant. */
 	private static final double CASTER_Z = 36.5;
 	/** Sorts de courte portée : le lanceur est plus près. */
-	private static final java.util.Map<String, Double> CLOSE = java.util.Map.ofEntries(java.util.Map.entry("zenith_column", 20.0), java.util.Map.entry("horizon_cut", 14.0), java.util.Map.entry("sealed_court", 9.0), java.util.Map.entry("clear_rain", 9.0), java.util.Map.entry("silence_chains", 9.0), java.util.Map.entry("copper_swarm", 9.0), java.util.Map.entry("storm_regalia", 10.0),
+	private static final java.util.Map<String, Double> CLOSE = java.util.Map.ofEntries(java.util.Map.entry("zenith_column", 20.0), java.util.Map.entry("sealed_court", 9.0), java.util.Map.entry("clear_rain", 9.0), java.util.Map.entry("silence_chains", 9.0), java.util.Map.entry("copper_swarm", 9.0),
 		java.util.Map.entry("oath_bell", 9.0), java.util.Map.entry("falcon_shell", 19.0), java.util.Map.entry("heartwood_grove", 9.0), java.util.Map.entry("slow_hour", 8.0), java.util.Map.entry("ink_doubles", 9.0), java.util.Map.entry("water_lash", 5.0), 
 		java.util.Map.entry("steel_fan", 6.0), java.util.Map.entry("mirror_palm", 7.0), java.util.Map.entry("life_thread", 9.0), java.util.Map.entry("stone_cohort", 24.0), java.util.Map.entry("first_dawn", 14.0), java.util.Map.entry("sky_whale", 12.0));
 	/** Sorts brefs : leurs propres instants. */
@@ -64,7 +64,6 @@ final class SpellLab {
 	/** La suite (une table ne prend que dix entrées). */
 	private static final java.util.Map<String, int[]> MORE = java.util.Map.ofEntries(
 		java.util.Map.entry("zenith_column", new int[] {12, 21, 24, 60, 120, 176, 196, 214}),
-		java.util.Map.entry("horizon_cut", new int[] {10, 13, 16, 19, 23, 30}),
 		java.util.Map.entry("scarlet_shot", new int[] {1, 2, 3, 5, 10}), java.util.Map.entry("ember", new int[] {2, 4, 6, 10, 22}), java.util.Map.entry("gust", new int[] {1, 3, 6, 10, 22}),
 		java.util.Map.entry("rift", new int[] {3, 6, 10, 16, 24, 34, 48}), java.util.Map.entry("star_sigils", new int[] {2, 6, 20, 45, 72, 80}),
 		java.util.Map.entry("ink_doubles", new int[] {6, 11, 16, 26, 40, 60}),
@@ -75,7 +74,6 @@ final class SpellLab {
 		java.util.Map.entry("falcon_shell", new int[] {4, 8, 12, 16, 20, 24, 28, 34}),
 		java.util.Map.entry("copper_swarm", new int[] {10, 24, 40, 44, 50, 60}),
 		java.util.Map.entry("slow_hour", new int[] {10, 22, 40, 80, 138, 146}),
-		java.util.Map.entry("storm_regalia", new int[] {8, 15, 19, 23, 47, 90}),
 		java.util.Map.entry("wind_road", new int[] {10, 30, 60, 100, 160, 300}),
 		java.util.Map.entry("oath_bell", new int[] {9, 14, 30, 60, 98, 108}),
 		java.util.Map.entry("heartwood_grove", new int[] {15, 34, 44, 60, 130, 294}));
@@ -842,7 +840,7 @@ final class SpellLab {
 	}
 
 	private static int hold(Spell spell) {
-		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : spell.id().getPath().equals("rune_mill") ? 60 : List.of("ink_doubles", "twin_gates", "copper_swarm", "storm_regalia", "falcon_shell").contains(spell.id().getPath()) ? 2 : spell.id().getPath().equals("sky_whale") ? 66 : spell.id().getPath().equals("wind_road") ? 82 : 40;
+		return spell.mode() == CastMode.CHARGE ? spell.stats().chargeTicks() + 2 : spell.mode() == CastMode.PRIMED ? spell.stats().castTicks() + 1 : spell.id().getPath().equals("rune_mill") ? 60 : List.of("ink_doubles", "twin_gates", "copper_swarm", "falcon_shell").contains(spell.id().getPath()) ? 2 : spell.id().getPath().equals("sky_whale") ? 66 : spell.id().getPath().equals("wind_road") ? 82 : 40;
 	}
 
 	// ------------------------------------------------------------------ les sorts
@@ -962,14 +960,6 @@ final class SpellLab {
 						SpellCaster.ability(p);
 					}
 				}
-				case "storm_regalia" -> {
-					if (t >= 16 && t % 14 == 2) {
-						SpellCaster.secondary(p);
-					}
-					if (p.getGameProfile().name().equals("Mage")) {
-						p.setPos(p.position().add(p.getDeltaMovement())); // il n'a pas de client pour bouger
-					}
-				}
 				case "wind_road" -> {
 					if (t > 90 && p.getGameProfile().name().equals("Mage")) {
 						p.setPos(p.position().add(p.getDeltaMovement()));
@@ -1052,7 +1042,7 @@ final class SpellLab {
 		String name = String.format(Locale.ROOT, "sort_%s_%s_%s_", id, hour, view);
 		if (spell.mode() != CastMode.TAP) {
 			int hold = hold(spell);
-			int first = id.equals("runic_grapple") ? 5 : id.equals("horizon_cut") ? 50 : hold / 2; // la chaîne en plein vol
+			int first = id.equals("runic_grapple") ? 5 : hold / 2; // la chaîne en plein vol
 			if (id.equals("sunpiercer")) { // sans clic gauche, la lunette ne tire pas
 				ticks(first - 2);
 				server(s -> {

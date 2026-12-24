@@ -54,6 +54,8 @@ public final class ModItems {
 				.component(StaffCharges.MAX, max);
 			SPELL_STAFFS.add(Registry.register(BuiltInRegistries.ITEM, key, new SpellStaffItem(spell, properties)));
 		}
+		// Sorts fondus dans un autre : les bâtons des anciens mondes deviennent celui du sort gardé.
+		SpellRegistry.renamed().forEach((old, kept) -> BuiltInRegistries.ITEM.addAlias(old.withSuffix("_staff"), kept.withSuffix("_staff")));
 
 		MageArmor.registerItems();
 		ArchmageArmor.registerItems(); // vague 13
