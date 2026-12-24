@@ -36,6 +36,7 @@ import com.tsukanix.arcanum.quest.ColdHearth;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.SlowBranch;
+import com.tsukanix.arcanum.quest.WindMail;
 import com.tsukanix.arcanum.quest.SmallWall;
 import com.tsukanix.arcanum.ruin.StoneMarch;
 import com.tsukanix.arcanum.quest.Quests;
@@ -1099,6 +1100,187 @@ final class StoryLab {
 		BlastLab.look(tree.getX() * 0.2 + door.getX() * 0.8, tree.getZ() * 0.2 + door.getZ() * 0.8, door.getY() + 1, door.getX() * 2 - tree.getX(), door.getZ() * 2 - tree.getZ(), door.getY() + 1);
 		BlastLab.settle();
 		shot("branches_5_dessus");
+	}
+
+	/** Le relais des Cavaliers d'orage : ses vues, le passage reçu sur la ligne puis attendu au refuge, le coffre et la fin de la quête. */
+	static void relay() throws Exception {
+		Ruin r = Ruin.CAVALIERS;
+		int g = server(s -> r.spot("entree").getY() - 1);
+		double x = r.x() + 0.5;
+		double z = r.z() + 0.5;
+		double n = Math.hypot(r.x(), r.z());
+		double c = -r.x() / n;
+		double d = -r.z() / n;
+		BlockPos bag = server(s -> r.spot("perchoir"));
+		BlockPos safe = server(s -> r.spot("refuge_1"));
+		List<View> views = new ArrayList<>(List.of(
+			new View("relais_1_loin", x + c * 150 - d * 60, z + d * 150 + c * 60, 50, x, z, 18), new View("relais_2_cote", x - d * 120, z + c * 120, 45, x, z, 15), new View("relais_3_entree", x + c * 90, z + d * 90, 2, x, z, 20),
+			new View("relais_4_ligne", x + c * 66, z + d * 66, 10, x, z, 15), new View("relais_5_refuge", x + c * 53, z + d * 53, 10, safe.getX() + 0.5, safe.getZ() + 0.5, 11), new View("relais_6_porte", x + c * 17, z + d * 17, 10, x - c * 4, z - d * 4, 13),
+			new View("relais_7_tourelle", x - d * 7, z + c * 7, 10, x - d * 20, z + c * 20, 12), new View("relais_8_marches", x - d * 20 + 3.5, z + c * 20, 17, x - d * 20 - 4, z + c * 20 + 3, 14), new View("relais_9_sommet", x + c * 6, z + d * 6, 39, x - c * 7, z - d * 7, 39.5),
+			new View("relais_a_sac", bag.getX() + 0.5 + c * 2.2, bag.getZ() + 0.5 + d * 2.2, 39.4, bag.getX() + 0.5, bag.getZ() + 0.5, 40.5), new View("relais_b_dessous", x + c * 50 - d * 9, z + d * 50 + c * 9, 1, x + c * 20, z + d * 20, 8), new View("relais_c_retour", x + c * 9, z + d * 9, 39, x + c * 80, z + d * 80, 9),
+			new View("relais_d_haut", x + c * 60 - d * 20, z + d * 60 + c * 20, 75, x, z, 5)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, false); // d'abord le lieu seul, sans l'orage
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(500);
+			shot(v.name());
+		}
+		if (!only.isBlank() && !only.contains("epreuve")) {
+			return;
+		}
+		server(s -> {
+			Adventure.set(s, true);
+			return null;
+		});
+		for (int k = 0; k < 2; k++) { // au milieu de la ligne, puis au refuge juste à côté
+			double px = k == 0 ? x + c * 46 : safe.getX() + 0.5;
+			double pz = k == 0 ? z + d * 46 : safe.getZ() + 0.5;
+			BlastLab.look(px, pz, g + 10, x, z, g + 14);
+			server(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				p.getAbilities().flying = false;
+				p.onUpdateAbilities();
+				p.getFoodData().setSaturation(0);
+				p.getFoodData().setFoodLevel(10);
+				p.setHealth(20);
+				return null;
+			});
+			for (int j = 0; j < 48; j++) {
+				Thread.sleep(220);
+				if (j % 2 == 0) {
+					shot("relais_epreuve_" + k + "_" + (j < 10 ? "0" : "") + j);
+				}
+			}
+			Arcanum.LOGGER.info("[labo] {} : vie {}, à {} du verre, {} ms par tick", k == 0 ? "sur la ligne (attendu 14)" : "au refuge (attendu 20)", server(s -> player(s).getHealth()), server(s -> player(s).getY() - g - 10), server(s -> s.getAverageTickTimeNanos() / 1.0E6));
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			press(p, r.spot("coffre"));
+			press(p, r.spot("coffre"));
+			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} Pierres-plume (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.THUNDER_DRAGON).getItem()), p.getInventory().countItem(WorldOre.PLUMESTONE.gem()));
+			return null;
+		});
+	}
+
+	/** « look » fait voler : ici, le joueur retombe sur ses pieds. */
+	private static void land() {
+		server(s -> {
+			player(s).getAbilities().flying = false;
+			player(s).onUpdateAbilities();
+			return null;
+		});
+	}
+
+	private static void keys(boolean up, boolean jump) {
+		BlastLab.client(() -> {
+			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+			mc.options.keyUp.setDown(up);
+			mc.options.keyJump.setDown(jump);
+			return null;
+		});
+	}
+
+	/** Le courrier d'Isaut, joué pour de vrai : l'échelle, un saut trop tôt, puis les trois vents, avec les touches du joueur. */
+	static void letters() throws Exception {
+		BlockPos i = server(s -> Hautaccord.spot("isaut"));
+		BlockPos[] perch = new BlockPos[4];
+		for (int k = 0; k < 4; k++) {
+			int n = k;
+			perch[k] = server(s -> Hautaccord.spot("perchoir_" + n));
+		}
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		BlastLab.look(i.getX() - 1.7, i.getZ() + 0.9, i.getY() + 0.1, i.getX() + 0.5, i.getZ() + 0.5, i.getY() + 1.2);
+		BlastLab.settle();
+		Thread.sleep(1500);
+		shot("lettres_1_isaut");
+		int foot = server(s -> (int) Hautaccord.ground()) + 1;
+		BlastLab.look(perch[0].getX() - 11, perch[0].getZ() + 5, foot, perch[0].getX() + 3, perch[0].getZ() - 5, foot + 9);
+		BlastLab.settle();
+		shot("lettres_2_dessous");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getAbilities().flying = false;
+			p.onUpdateAbilities();
+			p.getInventory().clearContent();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.PLUMESTONE.gem()));
+			return null;
+		});
+		BlastLab.look(perch[0].getX() - 4.2, perch[0].getZ() + 0.5, foot, perch[0].getX(), perch[0].getZ() + 0.5, foot + 1.62);
+		land();
+		Thread.sleep(500);
+		keys(true, true);
+		BlastLab.await(() -> server(s -> player(s).getY() >= perch[0].getY() && player(s).getX() > perch[0].getX() - 3), 12);
+		keys(false, false);
+		Thread.sleep(500);
+		Arcanum.LOGGER.info("[labo] échelle : à {} du plancher (attendu 0)", (Object) server(s -> player(s).getY() - perch[0].getY()));
+		server(s -> {
+			ServerPlayer p = player(s);
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.ISAUT);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {} (attendu MAIL)", Quests.current(p, QuestStep.Line.BRISES));
+			press(p, Hautaccord.spot("rose"));
+			return null;
+		});
+		for (int k = -1; k < 3; k++) {
+			int wind = Math.max(k, 0);
+			int wanted = k < 0 ? WindMail.CALM : WindMail.BLOW;
+			BlockPos a = perch[wind];
+			BlockPos b = perch[wind + 1];
+			int dx = Integer.signum(b.getX() - a.getX());
+			int dz = Integer.signum(b.getZ() - a.getZ());
+			BlastLab.look(a.getX() + 0.5 + dx, a.getZ() + 0.5 + dz, a.getY(), b.getX() + 0.5, b.getZ() + 0.5, b.getY() + 1);
+			land();
+			Thread.sleep(700);
+			shot("lettres_3_attente_" + (k + 1));
+			BlastLab.await(() -> server(s -> WindMail.shown(wind)) != wanted, 12);
+			BlastLab.await(() -> server(s -> WindMail.shown(wind)) == wanted, 12);
+			Thread.sleep(250); // le temps que la manche se voie
+			shot("lettres_4_manche_" + (k + 1));
+			keys(true, true);
+			Thread.sleep(700);
+			keys(false, false);
+			shot("lettres_5_vol_" + (k + 1));
+			Thread.sleep(700);
+			if (k == 2) {
+				BlastLab.await(() -> server(s -> Quests.current(player(s), QuestStep.Line.BRISES)) != QuestStep.MAIL, 10);
+				for (int j = 0; j < 4; j++) {
+					Thread.sleep(250);
+					shot("lettres_6_envol_" + j);
+				}
+				Arcanum.LOGGER.info("[labo] {} ms par tick dans la cour", (Object) server(s -> s.getAverageTickTimeNanos() / 1.0E6));
+			} else {
+				Thread.sleep(1100);
+			}
+			Arcanum.LOGGER.info("[labo] vent {} : à {} du perchoir suivant (attendu {}), vie {}, étape {}", k, server(s -> Math.round(player(s).position().distanceTo(Vec3.atBottomCenterOf(b)))), k < 0 ? "loin, sur le pré" : "moins de 4", server(s -> player(s).getHealth()), server(s -> Quests.current(player(s), QuestStep.Line.BRISES)));
+		}
+		BlockPos top = server(s -> Ruin.CAVALIERS.spot("sommet"));
+		BlastLab.look(top.getX() + 0.5, top.getZ() + 0.5, top.getY(), Ruin.CAVALIERS.x(), Ruin.CAVALIERS.z(), top.getY());
+		Thread.sleep(5000);
+		server(s -> {
+			ServerPlayer p = player(s);
+			QuestStep now = Quests.current(p, QuestStep.Line.BRISES);
+			p.getInventory().clearContent();
+			Quests.talked(p, Townsfolk.Who.ISAUT);
+			Arcanum.LOGGER.info("[labo] en haut du relais : {} (attendu LETTER) ; après Isaut : {} (attendu null), {} Pierres-plume (attendu 3)", now, Quests.current(p, QuestStep.Line.BRISES), p.getInventory().countItem(WorldOre.PLUMESTONE.gem()));
+			return null;
+		});
 	}
 
 	/** Images et ticks par seconde là où la ville pèse le plus, dix secondes à chaque endroit. */

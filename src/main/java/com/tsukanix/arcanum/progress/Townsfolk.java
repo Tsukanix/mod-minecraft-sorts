@@ -65,7 +65,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Townsfolk {
 	public enum Who {
-		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE;
+		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, ISAUT;
 
 		final int x;
 		final int z;
@@ -268,7 +268,7 @@ public final class Townsfolk {
 		CompoundTag tag = new CompoundTag();
 		CompoundTag profile = new CompoundTag();
 		profile.putString("texture", Arcanum.id("entity/npc/" + who.id()).toString());
-		profile.putString("model", who == Who.MAUD || who == Who.PASSANTE || who == Who.ORSANE ? "slim" : "wide");
+		profile.putString("model", who == Who.MAUD || who == Who.PASSANTE || who == Who.ORSANE || who == Who.ISAUT ? "slim" : "wide");
 		tag.put("profile", profile);
 		tag.putBoolean("immovable", true);
 		tag.putBoolean("hide_description", true);
@@ -396,6 +396,15 @@ public final class Townsfolk {
 				}
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "basket", Component.translatable(key + ".basket")));
+			}
+			case ISAUT -> {
+				if (!Quests.passed(p, QuestStep.MAIL)) {
+					topics.add(topic(key, "mail", Component.translatable(key + ".mail_round")));
+				} else if (Ruin.CAVALIERS.exists()) {
+					topics.add(topic(key, "riders", Component.translatable(key + ".riders")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "ground", Component.translatable(key + ".ground")));
 			}
 			case PASSANTE -> topics.add(topic(key, "after", Component.translatable(key + ".after")));
 		}

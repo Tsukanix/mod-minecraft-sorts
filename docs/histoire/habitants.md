@@ -62,6 +62,17 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Il respire encore ? Alors il a encore soif. Pauvre petit. »
 - *À la fin* : « J'ai planté la tienne ici. Je ne la regarde pas trop. Ça les… »
 
+![Isaut sur son perchoir](../images/histoire/isaut.jpg)
+
+**Isaut Brin-d'Air**, factrice des Hautes-Brises. Elle n'a jamais posé le pied par terre et pose des questions sur le sol, comme sur un pays dont on lui aurait parlé. Ses chaussettes sont blanches.
+
+- *Première rencontre* : « Tu arrives d'en bas ? À pied ? Attends, ne dis rien. C'est comment, le sol ? »
+- *Son monde* : « Des îles, et rien dessous. On apprenait à tomber avant d'apprendre à marcher. Ma mère disait que marcher, c'était pour les gens pressés. »
+- *Son échelle* : « Le dernier barreau, je le poserai quand je serai prête. Il est là, sous mon lit. Je le regarde souvent. »
+- *Après les lettres* : « Tu as sauté. Trois fois ! La première fois, moi, j'ai mis un an. »
+- *Après la ruine* : « C'est toi qui sens le verre chaud ? Alors tu les as trouvés. Il restait du courrier ? »
+- *À la fin* : « J'ai posé un pied par terre, hier. Un seul. C'est dur. C'est drôlement dur. J'y retourne demain. »
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.

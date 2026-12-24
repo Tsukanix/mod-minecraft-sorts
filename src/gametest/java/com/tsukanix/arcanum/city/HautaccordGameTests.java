@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.tsukanix.arcanum.quest.SlowBranch;
+import com.tsukanix.arcanum.quest.WindMail;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -14,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** La ville livrée avec le mod se lit en entier, et chaque habitant a une place où tenir debout. Les interdits se testent dans le vrai jeu : ARCANUM_LAB=garde. */
@@ -34,7 +36,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "isaut", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -66,6 +68,19 @@ public class HautaccordGameTests {
 	public void wellCanBeClimbed(GameTestHelper helper) {
 		helper.assertTrue(Ruin.PUISATIERS.count("racine_") > 12, "Trop peu de racines où se tenir");
 		climb(helper, Ruin.PUISATIERS);
+	}
+
+	/** Au relais des Cavaliers d'orage, la ligne de verre mène au mât, et la tourelle à son sommet ; et l'on quitte la ligne à pied sur chaque refuge. */
+	@GameTest(maxTicks = 200)
+	public void ridersRelayCanBeClimbed(GameTestHelper helper) {
+		CityBlocks relay = Ruin.CAVALIERS.blocks();
+		helper.assertTrue(Ruin.CAVALIERS.count("refuge_") == 3, "Il manque un refuge");
+		for (int i = 0; i < 3; i++) {
+			BlockPos p = relay.spots.get("refuge_" + i).at();
+			helper.assertTrue(free(relay, p) && free(relay, p.above()) && !free(relay, p.below()), "On ne tient pas au refuge " + i);
+			helper.assertTrue(Math.abs(p.getX() * 544.0 - p.getZ() * 352.0) / Math.hypot(352, 544) > 4.5, "Le refuge " + i + " est sur la ligne");
+		}
+		climb(helper, Ruin.CAVALIERS);
 	}
 
 	/** Le Mur des petits a ses sept niches, encore bouchées. */
@@ -104,6 +119,49 @@ public class HautaccordGameTests {
 		helper.assertTrue(at(CityBlocks.get().spots.get("centre").at()).is(Blocks.CHISELED_SANDSTONE), "Il manque le socle");
 		long lamps = CityBlocks.get().spots.entrySet().stream().filter(e -> e.getKey().startsWith("gradin_") && at(e.getValue().at()).hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)).count();
 		helper.assertTrue(lamps >= 40, "Trop peu de lampes dans les gradins : " + lamps);
+		helper.succeed();
+	}
+
+	/** La cour des Lettres : l'échelle se prend en sautant, chaque couloir de vent est libre, et chaque manche a la place de se lever. */
+	@GameTest
+	public void windMailIsReady(GameTestHelper helper) {
+		BlockPos first = CityBlocks.get().spots.get("perchoir_0").at();
+		int rung = 0;
+		while (rung < 20 && !at(first.offset(-4, -1 - rung, 0)).isAir()) {
+			rung++;
+		}
+		BlockPos foot = first.offset(-4, -1 - rung, 0);
+		helper.assertTrue(!solid(foot) && solid(foot.below()), "Le dernier barreau doit manquer, un seul : " + at(foot) + " sur " + at(foot.below()));
+		helper.assertTrue(solid(CityBlocks.get().spots.get("rose").at()), "Il manque la rose des vents");
+		for (int i = 0; i < WindMail.WINDS; i++) {
+			BlockPos a = CityBlocks.get().spots.get("perchoir_" + i).at();
+			BlockPos b = CityBlocks.get().spots.get("perchoir_" + (i + 1)).at();
+			int far = Math.max(Math.abs(b.getX() - a.getX()), Math.abs(b.getZ() - a.getZ()));
+			int dx = Integer.signum(b.getX() - a.getX());
+			int dz = Integer.signum(b.getZ() - a.getZ());
+			for (int k = 0; k <= far; k++) {
+				for (int side = -1; side <= 1; side++) {
+					for (int y = 0; y < 3; y++) {
+						BlockPos p = new BlockPos(a.getX() + dx * k + dz * side, a.getY() + Math.round((float) (b.getY() - a.getY()) * k / far) + y, a.getZ() + dz * k + dx * side);
+						helper.assertTrue(!solid(p) || k <= 3 || k >= far - 3, "Le vent " + i + " bute en " + p + " : " + at(p));
+					}
+				}
+			}
+			BlockPos top = CityBlocks.get().spots.get("manche_" + i).at();
+			for (int state : new int[] {WindMail.CALM, WindMail.BLOW, WindMail.FEINT, WindMail.BACK}) {
+				for (int n = 0; n < 4; n++) {
+					BlockPos p = WindMail.cloth(top, new Vec3(dx, 0, dz), state, n);
+					boolean wool = at(p).is(Blocks.WOOL.red()) || at(p).is(Blocks.WOOL.white());
+					helper.assertTrue(at(p).isAir() || state == WindMail.CALM && wool || wool, "La manche " + i + " bute en " + p + " : " + at(p));
+				}
+			}
+			int longest = 0;
+			for (int t = 0, run = 0; t < 400; t++) {
+				run = WindMail.state(i, t) == WindMail.BLOW ? run + 1 : 0;
+				longest = Math.max(longest, run);
+			}
+			helper.assertTrue(longest >= 50, "Le vent " + i + " ne laisse pas le temps de sauter : " + longest);
+		}
 		helper.succeed();
 	}
 

@@ -121,3 +121,25 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 **Récompense** : trois Sève-pierres et la recette de la bibliothèque enchantée de Haute-Sève.
 
 **Le moment marquant.** La dernière branche fleurit au-dessus du joueur, qui n'a rien fait d'autre que rester.
+
+## La quête des Hautes-Brises : « Le courrier du dessous » [Proposé, dans le jeu]
+
+![La cour des Lettres](../images/histoire/cour-des-lettres.jpg)
+
+**Ce qu'elle apprend.** Aux Hautes-Brises, le vent portait tout : les lettres, les gens, les nouvelles. Depuis la collision, il y a un sol, et presque personne n'ose y poser le pied.
+
+**Qui la donne.** Isaut Brin-d'Air, factrice. Elle vit sur un perchoir et parle du sol comme d'un pays lointain.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Isaut | cour des Lettres, sur le premier perchoir ; il manque un barreau à l'échelle | lui parler |
+| Trouver une Pierre-plume | au sommet des montagnes et des collines | en avoir une |
+| Porter les lettres | la cour | montrer la pierre à la rose des vents, puis passer de perchoir en perchoir jusqu'au quatrième |
+| Trouver le relais des Cavaliers d'orage | la ruine, hors de la ville | arriver en haut de la tour |
+| Parler de la lettre | Isaut | lui parler |
+
+**Le jeu.** Trois vents soufflent entre quatre perchoirs, et une manche à air dit ce que fait chacun. Pendante : rien. Tendue vers le perchoir suivant : saute, il te porte. Le deuxième vent fait semblant avant de souffler pour de bon. Le troisième souffle d'abord à l'envers. Qui saute trop tôt tombe dans l'herbe sans se blesser, et remonte. La pierre n'est jamais prise, et chacun porte ses propres lettres : rien ne peut se bloquer à plusieurs.
+
+**Récompense** : trois Pierres-plume et la recette de la bibliothèque enchantée des Hautes-Brises.
+
+**Le moment marquant.** Au dernier perchoir, tout le courrier en retard s'envole d'un coup.

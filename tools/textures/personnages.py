@@ -285,5 +285,34 @@ def garance():                                                  # herboriste : t
         s.fill(p + '2', 0x5C4630, 0, 6, ('right', 'front', 'left', 'back'), 7)
     s.save('garance')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance):
+def isaut():                                                    # factrice du ciel : casquette bleue à visière, lunettes de vol, écharpe blanche, sacoche, et des chaussettes sans une tache
+    s = Skin(True)
+    s.look(0xD9A583, 0x3F7FA8, 0xB5622E, 0xA85A4C)
+    s.hair(0xB5622E, 1, 6, 8)
+    s.fill('head2', 0x3E6E9A, 0, 99, ('top',), 5)
+    s.fill('head2', 0x3E6E9A, 0, 2, ('front', 'right', 'left', 'back'), 5)
+    s.dot('head2', 'front', 0, 2, 0x24435F, 8)                   # la visière
+    s.dot('head2', 'front', 1, 0, 0x8A6238, 6)                   # les lunettes, relevées
+    s.dot('head2', 'front', 1, 1, 0xBFE4F2, 2); s.dot('head2', 'front', 5, 1, 0xBFE4F2, 2)
+    s.dot('head', 'front', 1, 5, 0xC98A6A); s.dot('head', 'front', 6, 5, 0xC98A6A)      # des joues de grand vent
+    s.fill('head2', 0xB5622E, 3, 8, ('back',), 6, .1)
+    s.fill('body', 0x4C7FAE, fold=.06)
+    for side in ('front', 'back', 'right', 'left'):              # l'écharpe, qui part de côté
+        s.dot('body2', side, 0, 0, 0xF2F4F2, s.face('body2', side)[2], 2)
+    s.dot('body2', 'back', 5, 2, 0xE3E8EA, 2, 6)
+    for y in range(3, 12):                                       # la bandoulière et la sacoche
+        s.dot('body2', 'front', min(7, y * 7 // 11), y, 0x7A4E2C); s.dot('body2', 'back', max(0, 7 - y * 7 // 11), y, 0x7A4E2C)
+    s.fill('body2', 0x8A5A34, 7, 12, ('left',), 5); s.dot('body2', 'left', 0, 7, 0xF2F4F2, 4)
+    s.dot('body', 'front', 2, 4, 0xE8C25A); s.dot('body', 'front', 2, 7, 0xE8C25A)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0x4C7FAE, fold=.05)
+        for side in ('right', 'front', 'left', 'back'):
+            s.dot(p, side, 0, 8, 0xE8C25A, s.face(p, side)[2])
+    s.hands(0xD9A583)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x35506B, fold=.06)
+        s.fill(p, 0xF4F2EC, 8, 99, ('right', 'front', 'left', 'back', 'bottom'), 3)       # des chaussettes blanches : elle n'a jamais marché par terre
+    s.save('isaut')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut):
     f()
