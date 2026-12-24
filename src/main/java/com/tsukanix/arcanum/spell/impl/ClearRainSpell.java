@@ -21,6 +21,7 @@ import com.tsukanix.arcanum.spell.SpellStats;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -49,6 +50,8 @@ public class ClearRainSpell extends Spell {
 	static final int WET = 80;
 	static final float HEAL = 2;
 	static final float HEAL_ARENA = 1;
+	/** Par seconde, aux morts-vivants. */
+	static final float BURN = 2;
 	private static final int DROP = 0xA9E1FF;
 
 	private static final List<SpellContext> OPEN = new ArrayList<>();
@@ -207,6 +210,12 @@ public class ClearRainSpell extends Spell {
 				} else if (ctx.canAffect(e)) {
 					Combat.unmark(e, Mark.BURNING);
 					Combat.mark(e, Mark.WET, WET);
+					if (heals && t > 0 && e.is(EntityTypeTags.UNDEAD)) { // l'eau claire les ronge
+						e.damageCooldownTime = 0;
+						ctx.damage(e, BURN);
+						Vec3 c = e.getBoundingBox().getCenter();
+						level.sendParticles(ParticleTypes.CLOUD, c.x, c.y, c.z, 3, 0.25, 0.4, 0.25, 0.02);
+					}
 				}
 			}
 		}

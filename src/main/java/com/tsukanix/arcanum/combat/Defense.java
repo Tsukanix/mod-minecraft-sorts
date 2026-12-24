@@ -13,6 +13,7 @@ import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellTiers;
 import com.tsukanix.arcanum.spell.impl.BladeDomeSpell;
+import com.tsukanix.arcanum.spell.impl.SlowHourSpell;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -127,7 +128,7 @@ public final class Defense {
 	public static boolean dodge(ServerPlayer p) {
 		CombatState s = CombatState.of(p);
 		CombatRules rules = CombatRules.of(p);
-		if (!able(p, s) || s.now() < s.dodgeReadyAt || s.heldBy != null || BladeDomeSpell.pinned(p) || p.isPassenger()
+		if (!able(p, s) || s.now() < s.dodgeReadyAt || s.heldBy != null || BladeDomeSpell.pinned(p) || SlowHourSpell.drags(p) || p.isPassenger()
 				|| !p.onGround() && s.airDodged) {
 			return false;
 		}

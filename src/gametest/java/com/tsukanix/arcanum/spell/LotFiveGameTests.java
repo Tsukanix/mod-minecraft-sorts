@@ -12,6 +12,7 @@ import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.combat.Defense;
 import com.tsukanix.arcanum.combat.Mark;
 import com.tsukanix.arcanum.fx.Fx;
 import com.tsukanix.arcanum.mana.Mana;
@@ -294,7 +295,7 @@ public class LotFiveGameTests {
 
 	// ------------------------------------------------------------------ Heure lente
 
-	/** Flèche à 2 blocs par tick : un quart dedans, tout à la sortie. Marche et charge ralenties ; tout est rendu. */
+	/** Flèche à 2 blocs par tick : un quart dedans, tout à la sortie. Ralentis de 40 % à l'entrée, arrêtés après 4 s, sans saut ni ruée ; tout est rendu. */
 	@GameTest(maxTicks = 900, environment = "arcanum:lot5_4")
 	public void slowHour(GameTestHelper helper) {
 		Stage s = new Stage(helper, 40);
@@ -319,11 +320,11 @@ public class LotFiveGameTests {
 			}
 			if (k == 30) {
 				helper.assertTrue(SlowHourSpell.open() == 1, "Ouverte");
-				near(helper, z[0].getAttributeValue(Attributes.MOVEMENT_SPEED) / was[1], 0.4, 0.03, "Monstre");
-				near(helper, p[0].getAttributeValue(Attributes.MOVEMENT_SPEED), 0.06, 0.003, "Joueur ennemi");
+				near(helper, z[0].getAttributeValue(Attributes.MOVEMENT_SPEED) / was[1], 0.56, 0.05, "Monstre à l'entrée");
+				near(helper, p[0].getAttributeValue(Attributes.MOVEMENT_SPEED), 0.056, 0.005, "Joueur ennemi à l'entrée");
 				near(helper, s.caster.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.1, 0.001, "Le lanceur garde sa vitesse");
 				helper.assertTrue(SlowHourSpell.drags(p[0]) && !SlowHourSpell.drags(s.caster), "Seules les charges ennemies traînent");
-				a[0] = arrow(s, z[0], 2.5, 1.5, 9.5, -2);
+				a[0] = arrow(s, z[0], 2.5, 1.5, 38.5, -2);
 				a[1] = arrow(s, s.caster, -2.5, 1.5, -5.5, 2);
 			}
 			if (k == 34) {
@@ -333,6 +334,14 @@ public class LotFiveGameTests {
 			if (k == 44) {
 				near(helper, (was[0] - a[0].getZ()) / 10, 0.5, 0.06, "Flèche ennemie dans la zone");
 			}
+			if (k == 112) {
+				near(helper, z[0].getAttributeValue(Attributes.MOVEMENT_SPEED), 0, 0.001, "Monstre arrêté");
+				near(helper, p[0].getAttributeValue(Attributes.MOVEMENT_SPEED), 0, 0.001, "Joueur ennemi arrêté");
+				near(helper, p[0].getAttributeValue(Attributes.JUMP_STRENGTH), 0, 0.001, "Aucun saut");
+				Mana.setInfinite(p[0], true);
+				helper.assertFalse(SpellCaster.press(p[0], Spells.AFTERIMAGE), "Aucune ruée");
+				helper.assertFalse(Defense.dodge(p[0]), "Aucune esquive");
+			}
 			if (k == 145) {
 				Arcanum.LOGGER.info("[lot5] flèche à la fin : {} {}", a[0].isAlive(), a[0].getDeltaMovement());
 				near(helper, a[0].getDeltaMovement().length(), 2, 0.35, "Elle reprend toute sa vitesse");
@@ -340,6 +349,7 @@ public class LotFiveGameTests {
 			if (k == 160) {
 				near(helper, z[0].getAttributeValue(Attributes.MOVEMENT_SPEED), was[1], 0.001, "Monstre rendu");
 				near(helper, p[0].getAttributeValue(Attributes.MOVEMENT_SPEED), 0.1, 0.001, "Joueur rendu");
+				helper.assertTrue(p[0].getAttributeValue(Attributes.JUMP_STRENGTH) > 0.4, "Le saut est rendu");
 				log("heure lente", 0, most[0]);
 				helper.assertTrue(most[0] <= 120, "Particules par tick : " + most[0]);
 			}

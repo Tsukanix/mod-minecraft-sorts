@@ -236,7 +236,7 @@ public final class SpellCaster {
 		if (Combat.staggered(player)) {
 			return false; // interrompu ou garde brisée : un instant sans sort
 		}
-		if (SealedCourtSpell.forbids(player, spell) || SilenceChainsSpell.forbids(player)) {
+		if (SealedCourtSpell.forbids(player, spell) || SilenceChainsSpell.forbids(player) || SlowHourSpell.forbids(player, spell)) {
 			return false;
 		}
 		if (ArenaLevel.ownSkyBusy(player, spell)) {

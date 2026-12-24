@@ -413,6 +413,73 @@ public class LotOneGameTests {
 		});
 	}
 
+	/** Perce-soleil et Faille s'arrêtent sur un mur adverse : devant, on est touché ; derrière, jamais ; un tier 3 ne brise pas un mur neuf. */
+	@GameTest(maxTicks = 2300, environment = "arcanum:lot1_12")
+	public void rampartShelters(GameTestHelper helper) {
+		Stage s = new Stage(helper, 30);
+		Zombie[] z = { null, null };
+		ServerPlayer[] owner = { null };
+		float[] before = { 0 };
+		s.run(t -> {
+			int k = t - 5;
+			if (k == 0) {
+				z[0] = s.dummy(0.5, 0, 3.5);
+				z[1] = s.dummy(0.5, 0, 9.5);
+				owner[0] = UltimatesGameTests.foe(s, 0.5, 12.5);
+				s.spawned.add(owner[0]);
+				Mana.setInfinite(owner[0], true);
+			}
+			if (k == 1 || k == 100) {
+				SpellCaster.clearCooldowns(owner[0]);
+				UltimatesGameTests.aim(owner[0], s.at(0.5, 0, 6.5));
+				helper.assertTrue(SpellCaster.press(owner[0], Spells.RAISED_RAMPART), "Mur refusé");
+				SpellCaster.release(owner[0], false);
+			}
+			if (k >= 1) {
+				s.put(z[0], 0.5, 0, 3.5); // le recul la pousserait
+			}
+			if (k == 15 || k == 115) {
+				helper.assertTrue(s.count(Blocks.BARRIER) == 28, "Mur debout : " + s.count(Blocks.BARRIER));
+				before[0] = lost(z[0]);
+				s.look(s.at(0.5, 1.6, 9.5));
+				s.press(k == 15 ? Spells.SUNPIERCER : Spells.RIFT);
+			}
+			if (k > 20 && k <= 60) {
+				SpellCaster.secondary(s.caster); // ses trois balles
+			}
+			if (k >= 120 && k < 150 && (k - 120) % 5 == 0) { // trois traits, de gauche à droite puis retour
+				int i = (k - 120) / 5;
+				s.look(s.at(i % 4 == 0 || i % 4 == 3 ? -2.5 : 3.5, 1.6, 8.5));
+				SpellCaster.secondary(s.caster);
+			}
+			if (k == 152) {
+				SpellCaster.release(s.caster, false);
+			}
+			if (k == 70 || k == 230) {
+				String what = k == 70 ? "Perce-soleil" : "Faille";
+				helper.assertTrue(lost(z[0]) - before[0] >= 35, what + " doit toucher devant le mur : " + (lost(z[0]) - before[0]));
+				near(helper, lost(z[1]), 0, 0, what + " derrière le mur");
+				near(helper, lost(owner[0]), 0, 0, what + " : le maître du mur");
+				helper.assertTrue(s.count(Blocks.BARRIER) == 28, what + " ne brise pas un mur neuf : " + s.count(Blocks.BARRIER));
+				Ramparts.Wall w = Ramparts.at(s.level, s.o.offset(0, 1, 6));
+				helper.assertTrue(w != null && w.part() < 0.6F, what + " doit entamer le mur");
+				if (k == 70) {
+					helper.assertTrue(s.pristine(), "Aucun tunnel derrière le mur");
+				}
+				for (SpellContext c : List.copyOf(SpellCaster.background(owner[0]))) {
+					c.cancel();
+				}
+				if (SpellCaster.active(owner[0]) != null) {
+					SpellCaster.active(owner[0]).cancel();
+				}
+			}
+			if (k == 300) {
+				GameTestSupport.remove(helper, owner[0]);
+			}
+			return k == 300;
+		});
+	}
+
 	// ------------------------------------------------------------------ Mascaret
 
 	/** Pleine charge, cible à 15 blocs : 3 coups (52,5), portée de 15 à 26 blocs, mouillée ; le feu s'éteint, pas d'eau. */

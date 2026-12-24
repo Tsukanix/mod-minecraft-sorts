@@ -11,6 +11,7 @@ import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.combat.Defense;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.spell.impl.BladeDomeSpell;
+import com.tsukanix.arcanum.spell.impl.SlowHourSpell;
 import com.tsukanix.arcanum.spell.impl.CycloneSpell;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -117,7 +118,7 @@ public final class ArchmageArmor {
 		if (move < 0 || move > 4 || !player.isAlive() || player.isSpectator() || !wearsFullSet(player)) {
 			return;
 		}
-		if (BladeDomeSpell.pinned(player)) {
+		if (BladeDomeSpell.pinned(player) || SlowHourSpell.drags(player)) {
 			player.sendSystemMessage(Component.translatable("message.arcanum.archmage.pinned").withStyle(ChatFormatting.RED), true);
 			return;
 		}

@@ -22,6 +22,7 @@ import com.tsukanix.arcanum.summon.InkDouble;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -34,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
  * Doubles d'encre (docs/FICHES-SORTS.md, n° 11) — SEQUENCE, tier 2, invocation.
  *
  * <p>Le lanceur disparaît {@link #HIDE} ticks, puis deux copies de lui sortent des flaques, courent vers la cible et la frappent
- * {@link #HITS} fois chacune. Clic gauche : échange de place avec le double visé, {@link #SWAPS} fois. Un double détruit éclate et
+ * {@link #HITS} fois chacune, puis cherchent l'ennemi suivant ; sans ennemi, elles se conduisent comme des joueurs ({@link #idle}). Clic gauche : échange de place avec le double visé, {@link #SWAPS} fois. Un double détruit éclate et
  * aveugle autour de lui.
  */
 public class InkDoublesSpell extends Spell {
@@ -48,6 +49,13 @@ public class InkDoublesSpell extends Spell {
 	static final float HEALTH = 8;
 	static final double RUN = 0.36;
 	static final double REACH = 1.9;
+	static final double WALK = 0.2;
+	/** Au repos, ils restent à cette distance du lanceur ; au-delà, ils le rejoignent. */
+	private static final double NEAR = 5;
+	/** Ils cherchent un nouvel ennemi à cette distance du lanceur. */
+	private static final double HUNT = 12;
+	/** Ils tournent la tête et le corps de tant de degrés par tick, au plus. */
+	private static final float TURN = 18;
 	private static final int INK = 0x15121F;
 
 	public InkDoublesSpell() {
@@ -73,8 +81,13 @@ public class InkDoublesSpell extends Spell {
 		InkDouble body;
 		int hits;
 		int ready;
-		/** Sens de sa ronde. */
+		/** Son côté du lanceur : 1 ou -1. */
 		int side;
+		/** Au repos : où il va, ou reste, et jusqu'à quand ; vers où il regarde. */
+		Vec3 stroll;
+		int until;
+		float glance;
+		boolean following;
 	}
 
 	private static final class State {
@@ -86,6 +99,8 @@ public class InkDoublesSpell extends Spell {
 		Vec3 toward;
 		int hits;
 		int swaps;
+		/** Déjà frappés : ils passent au suivant. */
+		final Set<LivingEntity> done = new HashSet<>();
 	}
 
 	/** Doubles encore vivants de ce lancement. */
@@ -169,7 +184,10 @@ public class InkDoublesSpell extends Spell {
 			return;
 		}
 		if (s.target != null && !ctx.canAffect(s.target)) {
-			s.target = target(ctx, s.toward);
+			s.target = null;
+		}
+		if (t % 5 == 0 && (s.target == null || Arrays.stream(s.doubles).allMatch(d -> !d.body.isAlive() || d.hits >= HITS))) {
+			next(ctx, s);
 		}
 		boolean any = false;
 		for (Double d : s.doubles) {
@@ -227,20 +245,91 @@ public class InkDoublesSpell extends Spell {
 					goal = me;
 				}
 			}
-		} else { // il tourne autour, prêt pour un échange
-			Vec3 c = e != null ? e.position() : t < HIDE + 50 ? s.toward : ctx.caster().position();
-			Vec3 out = me.subtract(c).multiply(1, 0, 1);
-			out = out.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : out.normalize();
-			goal = c.add(out.yRot(0.6F * d.side).scale(3.5));
-			eyes = c.add(0, 1.5, 0);
+		} else {
+			idle(ctx, d, t);
+			return;
 		}
 		Vec3 way = goal.subtract(me).multiply(1, 0, 1);
 		d.body.step(way.length() > 0.2 ? way.normalize().scale(Math.min(RUN, way.length())) : Vec3.ZERO);
 		Vec3 look = eyes.subtract(d.body.getEyePosition());
-		float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
-		d.body.setYRot(yaw);
-		d.body.setYHeadRot(yaw);
-		d.body.setXRot((float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
+		face(d, (float) Math.toDegrees(Math.atan2(-look.x, look.z)), (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())), 60);
+	}
+
+	/** Le prochain ennemi, près du lanceur, que les doubles n'ont pas encore frappé. */
+	private static void next(SpellContext ctx, State s) {
+		if (s.target != null) {
+			s.done.add(s.target);
+		}
+		ServerPlayer p = ctx.caster();
+		LivingEntity best = null;
+		for (LivingEntity e : ctx.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(HUNT), e -> SpellFx.hostile(ctx, e) && !s.done.contains(e) && p.hasLineOfSight(e))) {
+			if (best == null || e.distanceToSqr(p) < best.distanceToSqr(p)) {
+				best = e;
+			}
+		}
+		s.target = best;
+		if (best != null) {
+			s.hits = 0;
+			for (Double d : s.doubles) {
+				d.hits = 0;
+			}
+		}
+	}
+
+	/** Sans ennemi, il se comporte comme un joueur : il marche à côté du lanceur, court et saute avec lui, s'arrête, regarde autour. */
+	private static void idle(SpellContext ctx, Double d, int t) {
+		ServerPlayer p = ctx.caster();
+		var random = ctx.level().getRandom();
+		Vec3 me = d.body.position();
+		Vec3 gap = p.position().subtract(me).multiply(1, 0, 1);
+		Vec3 moved = p.getKnownMovement().multiply(1, 0, 1);
+		boolean walking = moved.lengthSqr() > 0.003;
+		if (gap.length() > NEAR || walking) {
+			d.following = true;
+		} else if (d.following && gap.length() < NEAR - 1.5) {
+			d.following = false;
+			d.stroll = null;
+			d.until = t + 10 + random.nextInt(25); // il s'arrête un instant, comme on le ferait
+			d.glance = d.body.getYRot() + (random.nextFloat() - 0.5F) * 80;
+		}
+		Vec3 way = Vec3.ZERO;
+		double speed = WALK;
+		if (d.following) {
+			Vec3 front = walking ? moved.normalize() : Vec3.directionFromRotation(0, p.getYRot());
+			Vec3 right = new Vec3(-front.z, 0, front.x);
+			way = p.position().add(right.scale(2.3 * d.side)).subtract(front.scale(d.side > 0 ? 0.4 : 1.4)).subtract(me).multiply(1, 0, 1);
+			speed = p.isSprinting() || way.length() > NEAR ? RUN : Math.max(WALK, Math.min(RUN, moved.length() * 1.1));
+		} else {
+			if (t >= d.until) {
+				d.until = t + 25 + random.nextInt(35);
+				if (d.stroll == null && random.nextInt(3) > 0) { // quelques pas, de son côté
+					double a = Math.toRadians(p.getYRot()) + (d.side > 0 ? Math.PI : 0) + (random.nextDouble() - 0.5) * 2;
+					d.stroll = p.position().add(Math.cos(a) * (2 + random.nextDouble() * 2), 0, Math.sin(a) * (2 + random.nextDouble() * 2));
+				} else {
+					d.stroll = null;
+					d.glance = p.getYRot() + (random.nextFloat() - 0.5F) * 200;
+				}
+			}
+			if (d.stroll != null) {
+				way = d.stroll.subtract(me).multiply(1, 0, 1);
+				speed = WALK * 0.7;
+			}
+		}
+		boolean goes = way.length() > 0.3;
+		if (p.getKnownMovement().y > 0.2 && !p.onGround() && d.body.onGround() && gap.length() < NEAR && random.nextInt(4) == 0) {
+			d.body.jump(); // un peu après le lanceur, jamais pile en même temps
+		}
+		d.body.step(goes ? way.normalize().scale(Math.min(speed, way.length())) : Vec3.ZERO);
+		float yaw = goes ? (float) Math.toDegrees(Math.atan2(-way.x, way.z)) : d.glance;
+		face(d, yaw, goes ? 4 : 10 * (float) Math.sin(t * 0.07 + d.side), TURN);
+	}
+
+	/** Tourne vers cet angle, de {@code most} degrés au plus. */
+	private static void face(Double d, float yaw, float pitch, float most) {
+		float turned = Mth.approachDegrees(d.body.getYRot(), yaw, most);
+		d.body.setYRot(turned);
+		d.body.setYHeadRot(turned);
+		d.body.setXRot(Mth.approachDegrees(d.body.getXRot(), pitch, most));
 	}
 
 	private static void blow(SpellContext ctx, State s, Double d, LivingEntity e, int t) {
