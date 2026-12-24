@@ -9,68 +9,68 @@ Calculé à partir des règles de chaque sort (`SpellDamage`, `ArenaDamage`), et
 armure, avec toute sa charge et toute la mana qu'il peut boire. « Dégâts par seconde » suppose qu'on n'a que la mana qui
 revient. La dernière colonne est la part de vie enlevée en PVP, plafonds compris. « — » : sort de soin, de défense ou de déplacement.
 
+Mesuré le 24 décembre 2026, après la refonte des tiers. Un Warden a 500 points de vie : la plupart des tiers 4 l'enlèvent en un lancer complet.
+
 | Tier | Sort | Dégâts | Mana | Dégâts par mana | Dégâts par seconde | PVP |
 |---|---|---|---|---|---|---|
 | 1 | Rémanence | — | 10 | — | — | — |
 | 1 | Apogée | 38 | 40 | 0.94 | 3.0 | 20 % |
-| 1 | Floraison | — | 52 | — | — | — |
 | 1 | Braise | 38 | 25 | 1.50 | 4.8 | 21 % |
-| 1 | Bourrasque | — | 18 | — | — | — |
 | 1 | Fil de vie | — | 44 | — | — | — |
 | 1 | Rempart de mana | — | 242 | — | — | — |
 | 1 | Paume-miroir | — | 12 | — | — | — |
-| 1 | Piqué | 53 | 45 | 1.17 | 3.7 | 22 % |
 | 1 | Frimas | 23 | 64 | 0.35 | 1.1 | 15 % |
-| 1 | Grappin runique | — | 16 | — | — | — |
+| 1 | Grappin runique | — | 35 | — | — | — |
 | 1 | Tir écarlate | 34 | 3 | 11.25 | 36.0 | 15 % |
 | 1 | Rune-piège | 15 | 14 | 1.07 | 3.4 | 15 % |
 | 1 | Éventail d'acier | 35 | 9 | 3.89 | 12.4 | 18 % |
 | 1 | Fouet d'eau | 25 | 5 | 5.00 | 16.0 | 15 % |
-| 1 | Croissant de vent | 25 | 16 | 1.56 | 5.0 | 16 % |
+| 1 | Croissant de vent | 25 | 9 | 2.78 | 8.9 | 16 % |
 | 2 | Orbe abyssal | 60 | 115 | 0.52 | 1.7 | 27 % |
 | 2 | Amas | 53 | 45 | 1.17 | 3.7 | 25 % |
+| 2 | Floraison | — | 52 | — | — | — |
 | 2 | Pluie claire | — | 34 | — | — | — |
+| 2 | Essaim de cuivre | 80 | 42 | 1.90 | 6.1 | 36 % |
+| 2 | Aube première | — | 45 | — | — | — |
 | 2 | Mines de givre | 50 | 38 | 1.32 | 4.2 | 24 % |
+| 2 | La piss à Mick | 23 | 30 | 0.75 | 2.4 | 36 % |
+| 2 | Bourrasque | — | 24 | — | — | — |
+| 2 | Bosquet-cœur | — | 40 | — | — | — |
 | 2 | Doubles d'encre | 50 | 28 | 1.79 | 5.7 | 22 % |
+| 2 | Cloche du serment | 75 | 45 | 1.67 | 5.3 | 36 % |
+| 2 | Piqué | 53 | 45 | 1.17 | 3.7 | 22 % |
 | 2 | Mur levé | 35 | 26 | 1.35 | 4.3 | 20 % |
 | 2 | Moulin à runes | 60 | 42 | 1.43 | 4.6 | 30 % |
+| 2 | Chaînes du silence | 60 | 45 | 1.33 | 4.3 | 36 % |
 | 2 | Chute d'étoile | 40 | 35 | 1.14 | 3.7 | 26 % |
 | 2 | Lance-tonnerre | 28 | 40 | 0.69 | 2.2 | 28 % |
 | 2 | Deux-Portes | — | 30 | — | — | — |
 | 2 | Égide | — | 40 | — | — | — |
 | 2 | Veilleurs | 90 | 8 | 11.25 | 36.0 | 36 % |
-| 3 | Dôme des lames | 60 | 50 | 1.20 | 3.8 | 45 % |
-| 3 | Essaim de cuivre | 80 | 42 | 1.90 | 6.1 | 44 % |
-| 3 | Cyclone | 20 | 12 | 1.67 | 5.3 | 38 % |
-| 3 | Obus-faucon | 65 | 76 | 0.86 | 2.7 | 48 % |
-| 3 | La piss à Mick | 23 | 30 | 0.75 | 2.4 | 52 % |
-| 3 | Bosquet-cœur | — | 50 | — | — | — |
-| 3 | Cloche du serment | 75 | 46 | 1.63 | 5.2 | 45 % |
+| 2 | Route des vents | — | 45 | — | — | — |
+| 3 | Dôme des lames | 120 | 50 | 2.40 | 7.7 | 45 % |
+| 3 | Cyclone | 60 | 12 | 5.00 | 16.0 | 38 % |
+| 3 | Obus-faucon | 120 | 76 | 1.58 | 5.1 | 48 % |
 | 3 | Faille | 158 | 40 | 3.94 | 12.6 | 67 % |
-| 3 | Chaînes du silence | 60 | 45 | 1.33 | 4.3 | 36 % |
+| 3 | Baleine céleste | 180 | 60 | 3.00 | 9.6 | 60 % |
 | 3 | Heure lente | — | 48 | — | — | — |
-| 3 | Sceaux stellaires | 750 | 30 | 25.00 | 80.0 | 42 % |
 | 3 | Stase | — | 30 | — | — | — |
-| 3 | Parure d'orage | 75 | 50 | 1.50 | 4.8 | 42 % |
 | 3 | Perce-soleil | 120 | 40 | 3.00 | 9.6 | 48 % |
-| 3 | Dragon-Tonnerre | 45 | 45 | 1.00 | 3.2 | 46 % |
-| 3 | Mascaret | 53 | 52 | 1.01 | 3.2 | 38 % |
-| 3 | Gueule du vide | 45 | 30 | 1.50 | 4.8 | 38 % |
-| 3 | Route des vents | — | 55 | — | — | — |
-| 4 | Annihilation | 200 | 80 | 2.50 | 8.0 | 85 % |
-| 4 | But cosmique | 330 | 60 | 5.50 | 17.6 | 90 % |
-| 4 | Aube première | — | 80 | — | — | — |
-| 4 | Tranche-horizon | 175 | 85 | 2.06 | 6.6 | 88 % |
-| 4 | Domaine du verdict | 200 | 90 | 2.22 | 7.1 | 80 % |
-| 4 | Singularité | 105 | 80 | 1.31 | 4.2 | 80 % |
-| 4 | Baleine céleste | 180 | 90 | 2.00 | 6.4 | 82 % |
+| 3 | Dragon-Tonnerre | 120 | 45 | 2.67 | 8.5 | 46 % |
+| 3 | Mascaret | 105 | 52 | 2.02 | 6.5 | 38 % |
+| 3 | Gueule du vide | 100 | 30 | 3.33 | 10.7 | 38 % |
+| 4 | Annihilation | 500 | 80 | 6.25 | 20.0 | 85 % |
+| 4 | But cosmique | 503 | 60 | 8.38 | 26.8 | 90 % |
+| 4 | Domaine du verdict | 500 | 90 | 5.56 | 17.8 | 80 % |
+| 4 | Singularité | 500 | 80 | 6.25 | 20.0 | 80 % |
 | 4 | Colosse spectral | 150 | 60 | 2.50 | 8.0 | 75 % |
+| 4 | Sceaux stellaires | 750 | 90 | 8.33 | 26.7 | 80 % |
 | 4 | Lune volée | 100 | 100 | 1.00 | 3.2 | 80 % |
 | 4 | Soleil volé | 1000 | 100 | 10.00 | 32.0 | 90 % |
-| 4 | Cohorte de pierre | 160 | 70 | 2.29 | 7.3 | 75 % |
-| 4 | Orgue des tempêtes | 203 | 80 | 2.53 | 8.1 | 78 % |
-| 4 | Foreuse titan | 150 | 60 | 2.50 | 8.0 | 90 % |
-| 4 | Colonne du zénith | 200 | 90 | 2.22 | 7.1 | 85 % |
+| 4 | Cohorte de pierre | 500 | 70 | 7.14 | 22.9 | 75 % |
+| 4 | Orgue des tempêtes | 501 | 80 | 6.26 | 20.0 | 78 % |
+| 4 | Foreuse titan | 503 | 60 | 8.38 | 26.8 | 90 % |
+| 4 | Colonne du zénith | 500 | 80 | 6.25 | 20.0 | 85 % |
 
 - Les nouveaux sorts donnent 1 à 2,5 dégâts par mana. C'est la mesure visée.
 - Quelques anciens sorts dépassent de loin (tir écarlate, veilleurs, sceaux d'étoiles, soleil volé). Ils gardent leurs effets : les changer
@@ -106,6 +106,7 @@ Temps total jusqu'à la victoire, et entre parenthèses les essais perdus avant 
 
 - Quand il y a des essais perdus, le boss vaincu était affaibli : 10 % de vie et de force en moins par essai, donc moitié moins après cinq.
   Le Chantre, le Titan, le Général, et le Léviathan à deux et à quatre, demandent souvent quatre ou cinq essais sur six : à surveiller en premier.
+- **Ces temps datent d'avant la refonte des sorts du 24 décembre 2026** : les tiers 3 et 4 frappent plus fort depuis, ils sont à refaire.
 - C'est un seul combat par case, et le hasard compte.
 - Les cases ne datent pas toutes du même jour : le Léviathan, et le Roi à six, sept et huit, ont été refaits après leurs dernières corrections.
 - **Héroïque, à quatre faux joueurs** : Champion, Maître des engins, Forgeron et Cœur-racine sont battus ; les sept suivants sont perdus. Cela ne

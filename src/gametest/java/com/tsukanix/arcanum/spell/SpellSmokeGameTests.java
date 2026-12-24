@@ -1059,7 +1059,7 @@ public class SpellSmokeGameTests {
 				helper.assertFalse(level.getBlockState(beside).isAir(), "Sol détruit avant l'impact");
 			}
 			if (t == hit + 4) {
-				helper.assertTrue(pig.getHealth() < 895 && pig.getHealth() > 835, "Dégâts du but : " + (1000 - pig.getHealth()));
+				helper.assertTrue(pig.getHealth() < 770 && pig.getHealth() > 650, "Dégâts du but : " + (1000 - pig.getHealth()));
 				pig.snapTo(helper.absoluteVec(new Vec3(6.5, 1, 4.5)));
 			}
 			if (t == hit + 20) {
