@@ -92,3 +92,4 @@ Ce qui ne dépend pas du moteur, ou qui s'y branche par l'API des sorts.
 | 2026-12-17 | Partage du travail **validé** (PR #1 fusionnée) ; labels créés | Tsukanix |
 | 2026-12-24 | L'univers du mod se construit sur [`docs/RECIT.md`](docs/RECIT.md), avec les règles de [`docs/UNIVERS.md`](docs/UNIVERS.md). Les 30 sorts d'avant le grand chantier passent en premier, animation comprise | Tsukanix |
 | 2026-12-24 | L'histoire de référence est maintenant dans [`docs/histoire/`](docs/histoire/README.md). `RECIT.md` et `UNIVERS.md` restent comme première ébauche. Rien de cette histoire ne se code sans l'accord de Tsukanix | Tsukanix |
+| 2026-12-24 | Un nouveau sort est « bêta ». Il devient officiel, et perd ce terme, quand ses structures et son histoire sont dans le mod : [`docs/histoire/regles.md`](docs/histoire/regles.md) | Tsukanix |

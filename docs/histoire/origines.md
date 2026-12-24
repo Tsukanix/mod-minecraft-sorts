@@ -73,4 +73,4 @@ La liste suit la dernière version : les 58 sorts de la refonte, plus World Tree
 | Stone Cohort | idée | Les Rois-maçons : une armée qui ne dort jamais, et à qui personne n'a dit d'arrêter |
 | Tempest Organ | souvenir | Les Maîtres de chœur : un air ancien, joué par la foudre devant toute la ville |
 | First Dawn | rêve | Liriane Aube : le matin d'après la maladie ; ceux qu'elle a guéris se le sont appris entre eux |
-| World Tree (nouveau) | rêve | Liriane Aube : un arbre assez grand pour soigner un monde, resté en graine jusqu'au dernier jour |
+| World Tree (bêta) | rêve | Liriane Aube : un arbre assez grand pour soigner un monde, resté en graine jusqu'au dernier jour |

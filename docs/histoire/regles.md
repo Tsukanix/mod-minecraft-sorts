@@ -48,7 +48,22 @@ Il y a toujours une bonne raison pour qu'un sort de plus apparaisse, et le réci
 3. **Vérifier** qu'aucun autre sort n'a la même origine ni le même geste. Sinon, on change le nouveau.
 4. **En jeu** : écrire l'origine dans la clé `spell.arcanum.<sort>.origin`, dans les trois langues.
 
-**Quand un sort existant change :**
+### Du sort bêta au sort officiel
+
+**[Tsukanix]** Quand un sort est ajouté officiellement au mod, on retire le terme « bêta ». On ajoute aussi les structures et l'histoire autour de lui, pour qu'il soit cohérent avec tout le mod.
+
+**[Proposé]** Un nouveau sort est donc « bêta » tant qu'il manque un de ces points, et c'est Tsukanix qui le déclare officiel :
+
+1. **Son histoire** : sa ligne d'origine, sans contradiction avec le récit, les mondes et le monde actuel.
+2. **Son lieu** :
+   - tier 1 ou 2 : le métier ou le quartier de Hautaccord d'où il vient ;
+   - tier 3 ou 4 : la faction, la ville en ruine et la tour, dans le style de son monde, détruites selon le sort ;
+   - sort de l'histoire principale : le sage et le raid qui le donnent.
+3. **La façon de l'obtenir** : elle suit son lieu. Un sort de l'histoire principale n'est jamais dans une ruine ni chez la secte.
+4. **Ses textes en jeu** : l'origine et la description, dans les trois langues.
+5. **Le terme « bêta » retiré** partout où il est écrit, en dernier.
+
+### Quand un sort existant change
 
 | Ce qui arrive | Ce qu'on écrit |
 | --- | --- |
