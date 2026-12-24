@@ -5,10 +5,13 @@ import static com.tsukanix.arcanum.client.BlastLab.player;
 import static com.tsukanix.arcanum.client.BlastLab.server;
 import static com.tsukanix.arcanum.client.BlastLab.shot;
 
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import com.tsukanix.arcanum.infusion.WorldShelf;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.city.Ruin;
@@ -39,6 +42,9 @@ import com.tsukanix.arcanum.spell.SpellTiers;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -402,6 +408,72 @@ final class StoryLab {
 		if (!cast) {
 			Arcanum.LOGGER.error("[labo] ERROR le sort n'est pas parti");
 		}
+	}
+
+	/** Chaque minerai dans son pays : combien de blocs dans 25 tronçons neufs, puis tous les blocs côte à côte. */
+	static void ores() throws Exception {
+		Map<WorldOre, ResourceKey<Biome>> lands = new LinkedHashMap<>();
+		lands.put(WorldOre.FEAST_AMBER, Biomes.SAVANNA);
+		lands.put(WorldOre.CINDER_IRON, Biomes.PLAINS);
+		lands.put(WorldOre.WATCHSTONE, Biomes.STONY_PEAKS);
+		lands.put(WorldOre.PLUMESTONE, Biomes.STONY_PEAKS);
+		lands.put(WorldOre.SAPSTONE, Biomes.FOREST);
+		lands.put(WorldOre.TIDE_PEARL, Biomes.OCEAN);
+		lands.put(WorldOre.VIGIL_TEAR, Biomes.SNOWY_PLAINS);
+		lands.put(WorldOre.NOON_GLASS, Biomes.DESERT);
+		lands.put(WorldOre.GIANT_BONE, Biomes.WINDSWEPT_HILLS);
+		lands.put(WorldOre.HARD_INK, Biomes.DARK_FOREST);
+		for (Map.Entry<WorldOre, ResourceKey<Biome>> land : lands.entrySet()) {
+			server(s -> {
+				ServerLevel level = s.overworld();
+				var found = level.findClosestBiome3d(b -> b.is(land.getValue()), new BlockPos(0, 80, 0), 6400, 64, 64);
+				if (found == null) {
+					Arcanum.LOGGER.info("[labo] {} : pays introuvable", land.getKey().id());
+					return null;
+				}
+				BlockPos at = found.getFirst();
+				int n = 0;
+				int chunks = 0;
+				int wrong = 0;
+				int lowest = 999;
+				int highest = -999;
+				long start = System.nanoTime();
+				for (int cx = -2; cx <= 2; cx++) {
+					for (int cz = -2; cz <= 2; cz++) {
+						var chunk = level.getChunk((at.getX() >> 4) + cx, (at.getZ() >> 4) + cz);
+						int here = 0;
+						for (BlockPos p : BlockPos.betweenClosed(chunk.getPos().getMinBlockX(), -10, chunk.getPos().getMinBlockZ(), chunk.getPos().getMaxBlockX(), 230, chunk.getPos().getMaxBlockZ())) {
+							if (chunk.getBlockState(p).is(land.getKey().ore())) {
+								here++;
+								lowest = Math.min(lowest, p.getY());
+								highest = Math.max(highest, p.getY());
+							}
+						}
+						n += here;
+						chunks += here > 0 ? 1 : 0;
+					}
+				}
+				Arcanum.LOGGER.info("[labo] {} en {} : {} blocs, {} tronçons sur 25, hauteurs {} à {}, {} ms", land.getKey().id(), at.toShortString(), n, chunks, lowest, highest, (System.nanoTime() - start) / 1_000_000);
+				return null;
+			});
+		}
+		server(s -> {
+			player(s).setGameMode(GameType.SPECTATOR);
+			int i = 0;
+			for (WorldOre o : WorldOre.values()) {
+				s.overworld().setBlockAndUpdate(new BlockPos(i, 200, 0), o.ore().defaultBlockState());
+				s.overworld().setBlockAndUpdate(new BlockPos(i, 202, 0), o.block().defaultBlockState());
+				i++;
+			}
+			i = 0;
+			for (WorldShelf shelf : WorldShelf.values()) {
+				s.overworld().setBlockAndUpdate(new BlockPos(i++, 204, 0), shelf.block().defaultBlockState());
+			}
+			return null;
+		});
+		BlastLab.look(5.5, 9, 202, 5.5, 0, 202.5);
+		BlastLab.settle();
+		shot("minerais");
 	}
 
 	/** La chambre forte : vide, puis avec quatre reliques, puis toutes ; repasser n'en pose pas deux fois. */

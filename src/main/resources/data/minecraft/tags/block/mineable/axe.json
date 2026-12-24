@@ -3,6 +3,8 @@
   "values": [
     "arcanum:world_tree_wood",
     "arcanum:world_tree_sap",
-    "arcanum:library_nom"
+    "arcanum:library_nom",
+    "arcanum:library_brises",
+    "arcanum:library_marge"
   ]
 }

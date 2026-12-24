@@ -80,8 +80,8 @@ public record Infusion(Identifier spell, String ore, UUID owner, long serial) im
 		Losses.init();
 		Combat.listen(hit -> {
 			WorldOre ore = hit.attacker() == null || hit.spell() == null ? null : GIFTS.getOrDefault(hit.attacker().getUUID(), Map.of()).get(hit.spell().id());
-			if (ore != null && hit.target().isAlive()) {
-				ore.gift(hit.target());
+			if (ore != null) {
+				ore.gift(hit.attacker(), hit.target());
 			}
 		});
 	}
@@ -169,8 +169,14 @@ public record Infusion(Identifier spell, String ore, UUID owner, long serial) im
 		return true;
 	}
 
-	/** Le sort vient de partir de cet objet ou d'un bâton : note son minerai, et change le numéro d'un grand souvenir. */
-	public static void launched(ServerPlayer p, ItemStack stack, Spell spell) {
+	/** De combien le minerai de ce sort allonge sa portée ; 1 sans infusion. */
+	public static double reach(ServerPlayer p, Spell spell) {
+		WorldOre ore = GIFTS.getOrDefault(p.getUUID(), Map.of()).get(spell.id());
+		return ore == null ? 1 : ore.reach();
+	}
+
+	/** Le sort va partir de cet objet ou d'un bâton : note son minerai, avant que le premier coup touche. */
+	public static void casting(ServerPlayer p, ItemStack stack, Spell spell) {
 		Infusion i = of(stack);
 		WorldOre ore = i == null ? null : WorldOre.byId(i.ore);
 		Map<Identifier, WorldOre> gifts = GIFTS.computeIfAbsent(p.getUUID(), u -> new HashMap<>());
@@ -178,6 +184,15 @@ public record Infusion(Identifier spell, String ore, UUID owner, long serial) im
 			gifts.remove(spell.id());
 		} else {
 			gifts.put(spell.id(), ore);
+		}
+	}
+
+	/** Le sort est parti : le cadeau du minerai au lanceur, et un nouveau numéro pour un grand souvenir. */
+	public static void launched(ServerPlayer p, ItemStack stack, Spell spell) {
+		Infusion i = of(stack);
+		WorldOre ore = i == null ? null : WorldOre.byId(i.ore);
+		if (ore != null) {
+			ore.launched(p);
 		}
 		if (i != null && i.serial != 0) {
 			stack.set(TYPE, new Infusion(i.spell, i.ore, i.owner, Memories.bind(p.level().getServer(), i.owner, i.spell)));

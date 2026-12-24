@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:plumestone_block"
+  ],
+  "result": {
+    "id": "arcanum:plumestone",
+    "count": 9
+  }
+}

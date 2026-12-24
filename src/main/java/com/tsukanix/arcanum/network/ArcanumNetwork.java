@@ -92,6 +92,9 @@ public final class ArcanumNetwork {
 						return;
 					}
 					Item held = stack.getItem();
+					if (dedicated != null) {
+						Infusion.casting(player, stack, dedicated);
+					}
 					if (SpellCaster.press(player, spell, p -> p.getMainHandItem().is(held)) && dedicated != null) {
 						StaffCharges.consume(stack);
 						Infusion.launched(player, stack, dedicated);

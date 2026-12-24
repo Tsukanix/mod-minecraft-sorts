@@ -1,5 +1,9 @@
 package com.tsukanix.arcanum.infusion;
 
+import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.combat.Mark;
+import com.tsukanix.arcanum.combat.CombatRules;
+import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.StaffCharges;
 import com.tsukanix.arcanum.item.StaffItem;
@@ -9,6 +13,9 @@ import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -236,6 +243,54 @@ public class InfusionGameTests {
 		helper.assertTrue(WorldShelf.around(helper.getLevel(), table) == 1, "Deux fois la même n'en font qu'une");
 		helper.setBlock(5, 1, 3, WorldShelf.NOM.block());
 		helper.assertTrue(WorldShelf.around(helper.getLevel(), table) == 2, "Deux bibliothèques différentes");
+		helper.succeed();
+	}
+
+	/** Le cadeau de chaque minerai, une fois : au lanceur, à la cible, aux voisins. */
+	@GameTest
+	public void everyOreGivesItsGift(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		Zombie z = helper.spawn(EntityTypes.ZOMBIE, 3, 2, 3);
+		Zombie near = helper.spawn(EntityTypes.ZOMBIE, 4, 2, 3);
+		z.setNoAi(true);
+		near.setNoAi(true);
+		WorldOre.FORGE_HEART.gift(p, z);
+		helper.assertTrue(z.isOnFire(), "Cœur de forge : rien ne brûle");
+		WorldOre.TIDE_PEARL.gift(p, z);
+		helper.assertTrue(z.hasEffect(MobEffects.SLOWNESS) && Combat.has(z, Mark.WET), "Perle de marée : ni mouillé ni ralenti");
+		WorldOre.VIGIL_TEAR.gift(p, z);
+		helper.assertTrue(Combat.has(z, Mark.CHILLED), "Larme de veille : pas refroidi");
+		WorldOre.NOON_GLASS.gift(p, z);
+		helper.assertTrue(z.hasEffect(MobEffects.GLOWING), "Verre de Midi : invisible à travers les murs");
+		p.setHealth(10);
+		WorldOre.SAPSTONE.gift(p, z);
+		helper.assertTrue(p.getHealth() == 11, "Sève-pierre : pas de vie rendue");
+		WorldOre.WATCHSTONE.launched(p);
+		helper.assertTrue(p.hasEffect(MobEffects.ABSORPTION), "Veilleuse : pas de bouclier");
+		Mana.set(p, 10);
+		WorldOre.HARD_INK.launched(p);
+		helper.assertTrue(Mana.get(p).current() == 13, "Encre dure : mana " + Mana.get(p).current());
+		float before = near.getHealth();
+		WorldOre.GIANT_BONE.gift(p, z);
+		helper.assertTrue(near.getHealth() < before, "Os de géant : le voisin n'a rien senti");
+		before = z.getHealth();
+		WorldOre.CINDER_IRON.gift(p, z);
+		helper.assertTrue(z.getHealth() == before, "Fer de cendre : un monstre ordinaire ne doit rien sentir de plus");
+		z.addTag(CombatRules.RAID_TAG);
+		WorldOre.CINDER_IRON.gift(p, z);
+		helper.assertTrue(z.getHealth() < before, "Fer de cendre : rien contre un gardien");
+		WorldOre.FEAST_AMBER.gift(p, z);
+		helper.assertTrue(Mana.get(p).current() == 13, "Ambre de fête : la cible est encore debout");
+		z.setHealth(0);
+		WorldOre.FEAST_AMBER.gift(p, z);
+		helper.assertTrue(Mana.get(p).current() == 19, "Ambre de fête : mana " + Mana.get(p).current());
+		ItemStack sword = new ItemStack(Items.IRON_SWORD);
+		Infusion.infuse(p, sword, big(), WorldOre.PLUMESTONE, ItemStack.EMPTY);
+		helper.assertTrue(Infusion.reach(p, big()) == 1, "Pierre-plume : avant le lancement");
+		Infusion.casting(p, sword, big());
+		helper.assertTrue(Infusion.reach(p, big()) > 1, "Pierre-plume : pas plus loin");
+		Infusion.casting(p, ItemStack.EMPTY, big());
+		helper.assertTrue(Infusion.reach(p, big()) == 1, "Pierre-plume : un bâton n'en profite pas");
 		helper.succeed();
 	}
 }

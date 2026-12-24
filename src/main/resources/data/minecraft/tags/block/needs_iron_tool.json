@@ -2,6 +2,26 @@
   "replace": false,
   "values": [
     "arcanum:forge_heart_ore",
-    "arcanum:forge_heart_block"
+    "arcanum:forge_heart_block",
+    "arcanum:feast_amber_ore",
+    "arcanum:feast_amber_block",
+    "arcanum:watchstone_ore",
+    "arcanum:watchstone_block",
+    "arcanum:sapstone_ore",
+    "arcanum:sapstone_block",
+    "arcanum:tide_pearl_ore",
+    "arcanum:tide_pearl_block",
+    "arcanum:plumestone_ore",
+    "arcanum:plumestone_block",
+    "arcanum:vigil_tear_ore",
+    "arcanum:vigil_tear_block",
+    "arcanum:noon_glass_ore",
+    "arcanum:noon_glass_block",
+    "arcanum:giant_bone_ore",
+    "arcanum:giant_bone_block",
+    "arcanum:hard_ink_ore",
+    "arcanum:hard_ink_block",
+    "arcanum:cinder_iron_ore",
+    "arcanum:cinder_iron_block"
   ]
 }

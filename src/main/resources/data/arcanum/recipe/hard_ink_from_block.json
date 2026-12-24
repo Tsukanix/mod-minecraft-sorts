@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:hard_ink_block"
+  ],
+  "result": {
+    "id": "arcanum:hard_ink",
+    "count": 9
+  }
+}

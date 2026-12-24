@@ -27,7 +27,17 @@ import net.minecraft.world.level.material.MapColor;
  */
 public enum WorldShelf {
 	BRASEANE(MapColor.COLOR_BLACK, 9),
-	NOM(MapColor.QUARTZ, 5);
+	NOM(MapColor.QUARTZ, 5),
+	LIESSE(MapColor.SAND, 6),
+	MURVAL(MapColor.STONE, 4),
+	SEVE(MapColor.GRASS, 5),
+	ONDELUNE(MapColor.DIAMOND, 7),
+	BRISES(MapColor.SNOW, 5),
+	BLANCVEILLE(MapColor.ICE, 7),
+	MIDI(MapColor.GOLD, 9),
+	COLOSSIE(MapColor.STONE, 3),
+	MARGE(MapColor.WOOD, 5),
+	CENDREVAL(MapColor.METAL, 4);
 
 	/** Bibliothèques différentes qu'il faut, par tier de sort (1 à 4). */
 	private static final int[] NEEDED = {0, 0, 1, 5, 8};

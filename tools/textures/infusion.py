@@ -140,11 +140,25 @@ if __name__ == '__main__':
     noir = lambda rng: coeur(rng, 30)[0]
     bibliotheque('braseane', 21, 0x2B2527, 0xB4633E, (0x7A2A18, 0x3A3032, 0xB0562E, 0x55403A, 0x8C3A1C), 0xFF9A3C, noir)
     bibliotheque('nom', 22, 0xE4DEE6, 0xF6F2F4, (0xF2EDF2, 0xC9BED8, 0xDCD2E4, 0xB49AD8, 0xE8E2EA), 0x9A6BE0)
-    for b in ('infusion_table', 'memory_basin', 'library_braseane', 'library_nom'): bloc(b)
+    # monde : bois, ferrure, cinq dos de livres, lueur, puis la fabrication (coins, haut, minerai, relique)
+    MONDES = {
+        'liesse': (0xD8C48C, 0xF0C040, (0xB82820, 0xE8A828, 0xF4E6C0, 0x8C1C18, 0xD46A20), 0xFFC83C, 'sandstone', 'red_banner', 'feast_amber', 'garance_ribbon'),
+        'murval': (0x6E7074, 0x3C2E22, (0x4A4E56, 0x7C838C, 0x3A2C20, 0x949CA6, 0x5A4632), 0xDDE8F4, 'stone_bricks', 'dark_oak_log', 'watchstone', 'vault_nail'),
+        'seve': (0x4A6A2C, 0x7A5A34, (0x3C8A3C, 0x86B848, 0xD8709C, 0x2C5A24, 0xC8B060), 0x9ADF8C, 'moss_block', 'flowering_azalea', 'sapstone', 'patient_seed'),
+        'ondelune': (0x3E8A84, 0x9ADCD0, (0x1C5A78, 0x48B0B0, 0xD4FFF2, 0x2C7898, 0x86D0C8), 0x8AE0D2, 'prismarine', 'blue_stained_glass', 'tide_pearl', 'silver_mouth'),
+        'brises': (0xD8CCA8, 0xF6FAFF, (0xF0F4FA, 0xA8C4E4, 0xE4D8B4, 0xC4D8F0, 0x8CA8D0), 0xC8E0FF, 'birch_planks', 'white_wool', 'plumestone', 'anchor_feather'),
+        'blancveille': (0x7CB0E0, 0xE8F6FF, (0x4878A8, 0xC8E8FC, 0x305880, 0x98CAEE, 0xE4F4FF), 0xBFF0FF, 'blue_ice', 'soul_lantern', 'vigil_tear', 'pit_key'),
+        'midi': (0xA85C38, 0xF0C040, (0xD8A838, 0xF4E2A8, 0x8C3C20, 0xE88C34, 0xFFE68C), 0xFFE68C, 'terracotta', 'gold_block', 'noon_glass', 'golden_lid'),
+        'colossie': (0x8E8E8A, 0x44464A, (0xCDBE96, 0x7A7468, 0xE6DBB8, 0x5C5A54, 0xA8966E), 0xF6F0DA, 'chiseled_stone_bricks', 'iron_chain', 'giant_bone', 'broken_link'),
+        'marge': (0x4A3420, 0xC8A860, (0x1A1628, 0x5C4C88, 0xE8DCC0, 0x2C2440, 0x8C7848), 0x9A8CF0, 'book', 'candle', 'hard_ink', 'torn_page'),
+        'cendreval': (0x5C5E58, 0x8A8E94, (0x3A3B40, 0x7E3A1C, 0x9A9C9E, 0x5A2A18, 0x54565C), 0xE07038, 'tuff', 'iron_block', 'cinder_iron', 'cracked_helm')}
+    for i, (nom, (bois, clair, dos, brille, *_)) in enumerate(MONDES.items()): bibliotheque(nom, 31 + i, bois, clair, dos, brille)
+    for b in ('infusion_table', 'memory_basin', 'library_braseane', 'library_nom', *('library_' + n for n in MONDES)): bloc(b)
     m = 'minecraft:'
+    for nom, (*_, coin, haut, gemme, relique) in MONDES.items(): recette('library_' + nom, ['PCP', 'HBH', 'PTP'], P=m + coin, C=m + haut, H='arcanum:' + gemme, B=m + 'bookshelf', T='arcanum:' + relique)
     recette('memory_basin', ['A A', 'ACA', ' D '], A=m + 'amethyst_block', C=m + 'cauldron', D=m + 'diamond')
     recette('infusion_table', [' D ', 'AQA', 'OOO'], D=m + 'diamond', A=m + 'amethyst_block', Q=m + 'book', O=m + 'obsidian')
     recette('library_braseane', ['PCP', 'HBH', 'PTP'], P=m + 'polished_blackstone', C=m + 'copper_block', H='arcanum:forge_heart', B=m + 'bookshelf', T='arcanum:ildric_tongs')
     recette('library_nom', ['QAQ', 'ABA', 'QTQ'], Q=m + 'quartz_block', A=m + 'amethyst_shard', B=m + 'bookshelf', T='arcanum:tome_2')
-    for tag, noms in (('mineable/pickaxe', ('infusion_table', 'memory_basin', 'library_braseane')), ('mineable/axe', ('library_nom',))):
+    for tag, noms in (('mineable/pickaxe', ('infusion_table', 'memory_basin', 'library_braseane', *(f'library_{n}' for n in MONDES if n not in ('brises', 'marge')))), ('mineable/axe', ('library_nom', 'library_brises', 'library_marge'))):
         p = f'{RES}/data/minecraft/tags/block/{tag}.json'; o = json.load(open(p, encoding='utf-8')); o['values'] += [f'arcanum:{n}' for n in noms if f'arcanum:{n}' not in o['values']]; j(p, o)

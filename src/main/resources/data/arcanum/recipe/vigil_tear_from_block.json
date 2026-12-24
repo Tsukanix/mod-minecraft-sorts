@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:vigil_tear_block"
+  ],
+  "result": {
+    "id": "arcanum:vigil_tear",
+    "count": 9
+  }
+}
