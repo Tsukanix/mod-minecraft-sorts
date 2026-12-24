@@ -1601,5 +1601,9 @@
   "entity.arcanum.pecheur_de_voix": "Pêcheur de voix",
   "entity.arcanum.maree_debout": "La Marée debout",
   "message.arcanum.voice_fisher.silent": "Votre voix est au bout de sa ligne : aucun sort",
-  "message.arcanum.voice_fisher.caught": "Il a pris votre voix ! Frappez-le, ou éloignez-vous"
+  "message.arcanum.voice_fisher.caught": "Il a pris votre voix ! Frappez-le, ou éloignez-vous",
+  "entity.arcanum.lanternier": "Lanternier",
+  "entity.arcanum.dort_sous_neige": "Dort-sous-neige",
+  "entity.arcanum.veuve_de_glace": "La Veuve de glace",
+  "entity.arcanum.cierge": "Cierge de veille"
 }

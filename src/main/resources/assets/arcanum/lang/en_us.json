@@ -1601,5 +1601,9 @@
   "entity.arcanum.pecheur_de_voix": "Voice Fisher",
   "entity.arcanum.maree_debout": "The Standing Tide",
   "message.arcanum.voice_fisher.silent": "Your voice is on its line: no spells",
-  "message.arcanum.voice_fisher.caught": "It caught your voice! Hit it, or get away"
+  "message.arcanum.voice_fisher.caught": "It caught your voice! Hit it, or get away",
+  "entity.arcanum.lanternier": "Lantern-Keeper",
+  "entity.arcanum.dort_sous_neige": "Snow Sleeper",
+  "entity.arcanum.veuve_de_glace": "The Ice Widow",
+  "entity.arcanum.cierge": "Vigil Taper"
 }

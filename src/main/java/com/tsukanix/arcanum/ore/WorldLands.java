@@ -34,4 +34,9 @@ public final class WorldLands {
 	public static boolean shore(Holder<Biome> b) {
 		return tide(b) || b.is(BiomeTags.IS_BEACH);
 	}
+
+	/** Blancveille : la neige et la glace. */
+	public static boolean vigil(Holder<Biome> b) {
+		return b.value().getBaseTemperature() < 0.15F && !b.is(BiomeTags.IS_OCEAN);
+	}
 }

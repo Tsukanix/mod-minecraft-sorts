@@ -31,6 +31,10 @@ final class CreatureAnimator {
 			case "bell" -> bell(m, s);
 			case "fisher" -> fisher(m, s);
 			case "tide" -> tide(m, s);
+			case "lamp" -> lamp(m, s);
+			case "sleeper" -> sleeper(m, s);
+			case "widow" -> widow(m, s);
+			case "taper" -> taper(m, s);
 			default -> {
 				return false;
 			}
@@ -325,6 +329,116 @@ final class CreatureAnimator {
 			p.xScale = beat;
 			p.zScale = beat;
 		}
+	}
+
+	/** Lanternier : il marche plié sur sa flamme, les mains refermées dessus ; pour frapper, il les ouvre et lève la tête. */
+	private static void lamp(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float amount = Math.min(1, s.walkAnimationSpeed * 1.8F);
+		float walk = s.walkAnimationPos * 0.7F;
+		boolean dark = s.form == 0;
+		float wind = ready(s, RaidPose.SLAM_READY);
+		float flash = s.gesture == RaidPose.SLAM ? 1 - RaidAnimator.ease((s.gestureTime - 5) / 9) : 0;
+		float down = down(s);
+		float open = Math.max(wind, flash);
+		turn(m, "robe", 0.12F * amount - 0.12F * wind + 0.18F * flash + 0.35F * down, 0, Mth.sin(walk) * 0.07F * amount);
+		turn(m, "neck", -0.42F * wind + 0.3F * flash + 0.5F * down + Mth.sin(t * 0.06F) * 0.03F, s.yRot * Mth.DEG_TO_RAD * 0.4F, 0);
+		turn(m, "crook", -0.2F * wind + 0.25F * flash + 0.25F * down, 0, 0);
+		turn(m, "lamp", 0.42F * wind - 0.4F * flash - 0.8F * down + Mth.sin(t * 0.11F) * 0.07F + 0.2F * amount * Mth.sin(walk * 2), 0, Mth.sin(t * 0.09F) * 0.08F);
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			float shut = dark ? 1 : 0.35F;
+			turn(m, "arm_" + n, -0.25F * open + 0.7F * down, side * (0.42F * shut - 1.15F * open), side * -0.35F * open);
+			turn(m, "fore_" + n, -0.45F * open, side * (0.85F * shut - 0.9F * open), 0);
+		}
+		for (int i = 0; i < 8; i++) {
+			turn(m, "hem_" + i, 0.1F + 0.3F * amount * Math.max(0, Mth.sin(walk * 2 + i)) + Mth.sin(t * 0.08F + i * 1.7F) * 0.06F, 0, 0);
+		}
+		ModelPart flame = m.bone("form_1_flame");
+		float beat = 1 + Mth.sin(t * 0.7F) * 0.06F + 0.25F * open;
+		flame.yScale = beat;
+		flame.xScale = 1 + 0.2F * flash;
+		flame.zScale = flame.xScale;
+	}
+
+	/** Dort-sous-neige : une bosse qui ronfle ; elle tremble, puis se dresse en bâillant. */
+	private static void sleeper(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float shake = ready(s, RaidPose.SLAM_READY);
+		ModelPart mound = m.bone("form_0_mound");
+		float snore = Mth.sin(t * 0.07F);
+		mound.yScale = 1 + snore * 0.07F + 0.35F * shake;
+		mound.xScale = 1 - snore * 0.02F;
+		mound.zRot += Mth.sin(t * 1.9F) * 0.07F * shake;
+		mound.xRot += Mth.cos(t * 2.3F) * 0.05F * shake;
+		float up = s.gesture == RaidPose.SLAM ? RaidAnimator.ease(s.gestureTime / 5) : 1;
+		float roar = s.gesture == RaidPose.SLAM ? 1 - RaidAnimator.ease((s.gestureTime - 6) / 10) : 0;
+		float back = ready(s, RaidPose.SLASH_READY);
+		float hit = hit(s, RaidPose.SLASH);
+		float down = down(s);
+		float walk = s.walkAnimationPos * 0.8F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2);
+		ModelPart body = m.bone("body");
+		body.y += 22 * (1 - up) + Mth.abs(Mth.sin(walk)) * -1.2F * amount + 3 * down;
+		body.xRot += -0.35F * roar + 0.25F * down + 0.25F * hit + snore * 0.02F;
+		body.yRot += 0.45F * back - 0.7F * hit;
+		body.zRot += Mth.sin(walk) * 0.08F * amount + Mth.sin(t * 0.25F) * 0.12F * down;
+		turn(m, "head", 0.12F + snore * 0.06F - 0.3F * roar + 0.3F * down, s.yRot * Mth.DEG_TO_RAD * 0.5F, 0.08F * snore + Mth.sin(t * 0.25F) * 0.25F * down);
+		turn(m, "jaw", 0.08F + 0.75F * roar + 0.3F * hit + 0.12F * Math.max(0, snore), 0, 0);
+		turn(m, "arm_r", -0.2F - 1.6F * back - 0.9F * hit - 2.2F * roar + Mth.sin(walk) * 0.4F * amount, 0, 0.12F + 0.9F * back - 0.4F * hit + 0.4F * roar);
+		turn(m, "arm_l", -0.2F - 2.2F * roar - Mth.sin(walk) * 0.4F * amount - 0.3F * hit, 0, -0.12F - 0.4F * roar);
+		turn(m, "leg_r", -Mth.sin(walk) * 0.5F * amount, 0, 0);
+		turn(m, "leg_l", Mth.sin(walk) * 0.5F * amount, 0, 0);
+		for (int i = 0; i < 3; i++) {
+			turn(m, "quilt_" + i, 0.08F + Mth.sin(t * 0.07F + i) * 0.04F + 0.3F * roar + 0.15F * amount, 0, 0);
+		}
+	}
+
+	/** Veuve de glace : elle glisse, sa chaise racle derrière elle. Elle pleure pliée en deux, les mains sur le visage. */
+	private static void widow(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2.5F);
+		float breath = ready(s, RaidPose.AIM);
+		float blow = s.gesture == RaidPose.SHOOT ? 1 - RaidAnimator.ease((s.gestureTime - 9) / 9) : 0;
+		float lift = ready(s, RaidPose.THRUST_READY) + (s.gesture == RaidPose.THRUST ? 0.55F + 0.45F * Mth.cos(s.gestureTime * TAU / 15) : 0);
+		float open = ready(s, RaidPose.SLASH_READY);
+		float close = hit(s, RaidPose.SLASH);
+		float swell = ready(s, RaidPose.SLAM_READY);
+		float cry = s.gesture == RaidPose.SLAM ? 1 - RaidAnimator.ease((s.gestureTime - 8) / 12) : 0;
+		float call = s.gesture == RaidPose.CALL ? RaidAnimator.ease(s.gestureTime / 10) : 0;
+		float weep = Math.max(down(s), s.gesture == RaidPose.SLAM_READY ? 1 - RaidAnimator.ease(s.gestureTime / 12) : 0);
+		float sob = weep * Mth.sin(t * 0.55F) * 0.05F;
+		float sway = Mth.sin(t * 0.05F);
+		ModelPart skirt = m.bone("skirt");
+		skirt.xScale = 1 + 0.06F * swell + 0.14F * cry + sway * 0.012F;
+		skirt.zScale = skirt.xScale;
+		skirt.zRot += sway * 0.02F;
+		ModelPart torso = m.bone("torso");
+		torso.xRot += 0.12F * amount - 0.35F * breath + 0.55F * blow + 0.6F * weep + sob - 0.35F * swell - 0.2F * cry + 0.35F * close - 0.2F * open;
+		torso.zRot += sway * 0.04F;
+		turn(m, "head", 0.1F - 0.35F * breath + 0.3F * blow + 0.55F * weep + sob * 2 - 0.5F * cry + s.xRot * Mth.DEG_TO_RAD * 0.4F, s.yRot * Mth.DEG_TO_RAD * 0.6F * (1 - weep), Mth.sin(t * 0.04F) * 0.08F);
+		turn(m, "arm_r", 0.15F - 2.3F * lift - 0.6F * open - 1.2F * close - 1.6F * weep - 0.9F * swell - 1.2F * cry, 0, 0.15F + 1.1F * open - 0.5F * close - 0.25F * weep + 0.9F * cry);
+		turn(m, "fore_r", -0.25F - 0.3F * lift - 1.35F * weep - 0.4F * close, 0, 0);
+		turn(m, "arm_l", -0.3F - 1.3F * breath - 0.8F * blow - 0.6F * open - 1.2F * close - 1.6F * weep - 1.9F * call - 0.9F * swell - 1.2F * cry, 0, -0.15F - 1.1F * open + 0.5F * close + 0.25F * weep - 0.9F * cry);
+		turn(m, "fore_l", -0.7F - 0.5F * breath + 0.6F * blow - 0.9F * weep - 0.4F * close + 0.4F * call, 0, 0);
+		ModelPart chair = m.bone("chair");
+		chair.visible = weep < 0.5F;
+		turn(m, "chair", 0.55F * (1 - Math.min(1, lift)) + 0.1F * amount * Mth.sin(t * 0.9F) - 0.6F * lift, 0, 0);
+		turn(m, "veil_0", -(torso.xRot + m.bone("head").xRot) * 0.9F, 0, 0); // le voile pend, même quand elle se plie
+		for (int i = 0; i < 4; i++) {
+			turn(m, "veil_" + i, 0.01F + 0.07F * amount + 0.05F * blow + 0.2F * cry + Mth.sin(t * 0.07F - i * 0.8F) * 0.06F, 0, Mth.sin(t * 0.05F - i * 0.7F) * 0.04F);
+		}
+		for (int i = 0; i < 8; i++) {
+			turn(m, "fringe_" + i, Mth.sin(t * 0.06F + i * 0.8F) * 0.03F + 0.12F * amount + 0.3F * cry, 0, 0);
+		}
+	}
+
+	/** Cierge : seule la flamme vit. */
+	private static void taper(RaidModel m, RaidRenderState s) {
+		ModelPart flame = m.bone("form_1_flame");
+		flame.yScale = 1 + Mth.sin(s.ageInTicks * 0.5F) * 0.1F + Mth.sin(s.ageInTicks * 0.83F) * 0.07F;
+		flame.zRot += Mth.sin(s.ageInTicks * 0.21F) * 0.12F;
+		flame.yRot += s.ageInTicks * 0.05F;
 	}
 
 	/** Une racine : elle boit, par à-coups. */

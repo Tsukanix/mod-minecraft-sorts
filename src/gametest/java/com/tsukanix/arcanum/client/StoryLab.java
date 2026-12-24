@@ -443,7 +443,7 @@ final class StoryLab {
 		shot("betes_0_ensemble");
 		for (int i = 0; i < 3; i++) {
 			int which = i;
-			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? 9 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + 1.4);
+			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? 9 : from == 15 ? 3 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + 1.4);
 			server(s -> {
 				for (Mob m : shown) {
 					if (m != null) {
@@ -461,7 +461,7 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 12 ? 22 : 10 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 12 ? 22 : from == 15 ? 30 : 10 : from == 15 ? 9 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
@@ -475,6 +475,13 @@ final class StoryLab {
 						for (int n = 0; n < 4; n++) {
 							shown[0].hurtServer(s.overworld(), s.overworld().damageSources().thrown(ball, null), 0);
 						}
+						return null;
+					});
+				}
+				if (from == 15 && which == 2 && (k == 9 || k == 15)) { // la Veuve : un cierge allumé la montre, les trois la font pleurer
+					int lit = k == 9 ? 1 : 3;
+					server(s -> {
+						s.overworld().getEntities(CreatureSpawns.CIERGE, c -> true).stream().limit(lit).forEach(c -> c.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1));
 						return null;
 					});
 				}

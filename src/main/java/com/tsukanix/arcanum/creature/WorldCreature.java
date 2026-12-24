@@ -65,6 +65,11 @@ public abstract class WorldCreature extends Monster {
 	/** Nom de son modèle, connu du client. */
 	public abstract String model();
 
+	/** Se devine-t-il à peine ? */
+	public boolean faint() {
+		return false;
+	}
+
 	/** Nom du sort qui aide contre lui. */
 	protected abstract String weakness();
 
