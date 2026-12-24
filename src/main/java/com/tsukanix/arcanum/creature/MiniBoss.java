@@ -33,6 +33,11 @@ public abstract class MiniBoss extends WorldCreature {
 		xpReward = 60;
 	}
 
+	/** Ce qui est écrit au-dessus de sa vie. */
+	protected final void title(net.minecraft.network.chat.Component name) {
+		bar.setName(name);
+	}
+
 	@Override
 	protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
 		if (getHealth() >= getMaxHealth()) {

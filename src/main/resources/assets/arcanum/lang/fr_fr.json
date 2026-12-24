@@ -1816,5 +1816,10 @@
   "message.arcanum.vigies.returns": "Le miroir renvoie le coup !",
   "message.arcanum.vigies.glass": "Par ce bout-là, tout a l'air plus loin.",
   "book.arcanum.vigies": "Le registre du guet",
-  "book.arcanum.vigies.1": "Un point à l'horizon. Trois jours, c'est long.\n\nNous avons préféré ne pas attendre de savoir qui venait."
+  "book.arcanum.vigies.1": "Un point à l'horizon. Trois jours, c'est long.\n\nNous avons préféré ne pas attendre de savoir qui venait.",
+  "entity.arcanum.feuille_folle": "Feuille folle",
+  "entity.arcanum.correcteur": "Correcteur",
+  "entity.arcanum.chapitre_manquant": "Le Chapitre manquant",
+  "entity.arcanum.chapitre_manquant.copy": "%s : « %s »",
+  "message.arcanum.correcteur": "Raturé : %s"
 }

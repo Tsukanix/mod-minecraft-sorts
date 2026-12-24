@@ -49,4 +49,9 @@ public final class WorldLands {
 	public static boolean vigil(Holder<Biome> b) {
 		return b.value().getBaseTemperature() < 0.15F && !b.is(BiomeTags.IS_OCEAN);
 	}
+
+	/** Marge : les bois sombres, les jardins pâles et leurs marais. */
+	public static boolean ink(Holder<Biome> b) {
+		return b.is(Biomes.DARK_FOREST) || b.is(Biomes.PALE_GARDEN) || b.is(Biomes.SWAMP);
+	}
 }

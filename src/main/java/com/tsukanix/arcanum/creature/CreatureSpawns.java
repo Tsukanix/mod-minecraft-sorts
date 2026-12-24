@@ -77,6 +77,10 @@ public final class CreatureSpawns {
 	public static final EntityType<OeilErrant> OEIL_ERRANT = type("oeil_errant", EntityType.Builder.<OeilErrant>of(OeilErrant::new, MobCategory.MONSTER).sized(1.1F, 1.2F).eyeHeight(0.6F));
 	public static final EntityType<SphinxAveugle> SPHINX_AVEUGLE = type("sphinx_aveugle", EntityType.Builder.<SphinxAveugle>of(SphinxAveugle::new, MobCategory.MONSTER).sized(2.6F, 3.4F));
 
+	public static final EntityType<FeuilleFolle> FEUILLE_FOLLE = type("feuille_folle", EntityType.Builder.<FeuilleFolle>of(FeuilleFolle::new, MobCategory.MONSTER).sized(1.1F, 1.8F));
+	public static final EntityType<Correcteur> CORRECTEUR = type("correcteur", EntityType.Builder.<Correcteur>of(Correcteur::new, MobCategory.MONSTER).sized(0.9F, 1.9F));
+	public static final EntityType<ChapitreManquant> CHAPITRE_MANQUANT = type("chapitre_manquant", EntityType.Builder.<ChapitreManquant>of(ChapitreManquant::new, MobCategory.MONSTER).sized(2.4F, 3.8F));
+
 	/** Le pays d'un monde : où ses monstres viennent, les deux communs, le grand, et ce qu'on entend quand le grand arrive. */
 	private record Land(BiPredicate<ServerLevel, BlockPos> where, EntityType<? extends WorldCreature> first, EntityType<? extends WorldCreature> second,
 			EntityType<? extends MiniBoss> great, SoundEvent call, float pitch) {
@@ -90,7 +94,8 @@ public final class CreatureSpawns {
 		new Land((l, p) -> p.getY() > 45 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.shore(l.getBiome(p)), MEDUSE_DE_CLOCHER, PECHEUR_DE_VOIX, MAREE_DEBOUT, SoundEvents.ELDER_GUARDIAN_CURSE, 0.5F),
 		new Land((l, p) -> p.getY() > 75 && l.canSeeSky(p) && WorldLands.wind(l.getBiome(p)), VOLEVENT, COUPE_CORDE, ROC_DES_ILES, SoundEvents.PHANTOM_AMBIENT, 0.3F),
 		new Land((l, p) -> p.getY() > 50 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.vigil(l.getBiome(p)), LANTERNIER, DORT_SOUS_NEIGE, VEUVE_DE_GLACE, SoundEvents.PLAYER_HURT_FREEZE, 0.4F),
-		new Land((l, p) -> p.getY() > 50 && l.canSeeSky(p) && WorldLands.noon(l.getBiome(p)), SCARABEE_MIROIR, OEIL_ERRANT, SPHINX_AVEUGLE, SoundEvents.CAMEL_AMBIENT, 0.4F));
+		new Land((l, p) -> p.getY() > 50 && l.canSeeSky(p) && WorldLands.noon(l.getBiome(p)), SCARABEE_MIROIR, OEIL_ERRANT, SPHINX_AVEUGLE, SoundEvents.CAMEL_AMBIENT, 0.4F),
+		new Land((l, p) -> p.getY() > 50 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.ink(l.getBiome(p)), FEUILLE_FOLLE, CORRECTEUR, CHAPITRE_MANQUANT, SoundEvents.WARDEN_AMBIENT, 0.6F));
 
 	/** Régions qui ont déjà eu leur petit boss aujourd'hui. */
 	private static final Set<Region> SEEN = new HashSet<>();
@@ -135,6 +140,9 @@ public final class CreatureSpawns {
 		FabricDefaultAttributeRegistry.register(SCARABEE_MIROIR, ScarabeeMiroir.attributes());
 		FabricDefaultAttributeRegistry.register(OEIL_ERRANT, OeilErrant.attributes());
 		FabricDefaultAttributeRegistry.register(SPHINX_AVEUGLE, SphinxAveugle.attributes());
+		FabricDefaultAttributeRegistry.register(FEUILLE_FOLLE, FeuilleFolle.attributes());
+		FabricDefaultAttributeRegistry.register(CORRECTEUR, Correcteur.attributes());
+		FabricDefaultAttributeRegistry.register(CHAPITRE_MANQUANT, ChapitreManquant.attributes());
 		Flood.init();
 	}
 
@@ -144,7 +152,8 @@ public final class CreatureSpawns {
 			MEDUSE_DE_CLOCHER, PECHEUR_DE_VOIX, MAREE_DEBOUT,
 			VOLEVENT, COUPE_CORDE, ROC_DES_ILES,
 			LANTERNIER, DORT_SOUS_NEIGE, VEUVE_DE_GLACE,
-			SCARABEE_MIROIR, OEIL_ERRANT, SPHINX_AVEUGLE);
+			SCARABEE_MIROIR, OEIL_ERRANT, SPHINX_AVEUGLE,
+			FEUILLE_FOLLE, CORRECTEUR, CHAPITRE_MANQUANT);
 	}
 
 	/** Un monstre du jeu vient d'apparaître ici : un monstre d'un monde vient-il avec lui ? */

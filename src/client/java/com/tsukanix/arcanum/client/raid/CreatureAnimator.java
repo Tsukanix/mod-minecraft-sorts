@@ -41,6 +41,9 @@ final class CreatureAnimator {
 			case "scarab" -> scarab(m, s);
 			case "eye" -> eye(m, s);
 			case "sphinx" -> sphinx(m, s);
+			case "pages" -> pages(m, s);
+			case "corrector" -> corrector(m, s);
+			case "chapter" -> chapter(m, s);
 			default -> {
 				return false;
 			}
@@ -436,6 +439,125 @@ final class CreatureAnimator {
 		}
 		for (int i = 0; i < 8; i++) {
 			turn(m, "fringe_" + i, Mth.sin(t * 0.06F + i * 0.8F) * 0.03F + 0.12F * amount + 0.3F * cry, 0, 0);
+		}
+	}
+
+	/** Feuille folle : une vis de pages ; pliée, un oiseau qui recule avant de filer ; soufflée, un tas par terre. */
+	private static void pages(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float down = down(s);
+		ModelPart swirl = m.bone("form_0_swirl");
+		swirl.y -= 1.5F * (1 - down);
+		swirl.yScale = 1 - 0.82F * down;
+		swirl.xScale = 1 + 0.7F * down;
+		swirl.zScale = swirl.xScale;
+		for (int i = 0; i < 18; i++) {
+			float fast = (0.16F - i * 0.004F) * (1 - down);
+			ModelPart n = m.bone("leaf_" + i);
+			n.yRot += t * fast;
+			n.y += Mth.sin(t * 0.11F + i * 1.3F) * 0.9F * (1 - down);
+			turn(m, "sheet_" + i, Mth.sin(t * 0.23F + i * 2.1F) * 0.35F * (1 - down) + 1.2F * down, Mth.cos(t * 0.17F + i) * 0.3F, Mth.sin(t * 0.19F + i * 0.7F) * 0.25F);
+		}
+		ModelPart face = m.bone("face");
+		face.yRot += s.yRot * Mth.DEG_TO_RAD * 0.4F;
+		face.zRot += Mth.sin(t * 0.09F) * 0.14F + 0.5F * down;
+		face.xRot += 0.9F * down;
+		ModelPart bird = m.bone("form_1_bird");
+		float wind = ready(s, RaidPose.AIM);
+		float dart = s.gesture == RaidPose.SHOOT ? 1 : 0;
+		float born = s.gesture == RaidPose.AIM ? RaidAnimator.ease(s.gestureTime / 6) : 1;
+		bird.xScale = 0.3F + 0.7F * born;
+		bird.yScale = bird.xScale;
+		bird.zScale = bird.xScale;
+		bird.z += 5 * wind;
+		bird.xRot += -0.3F * wind + 0.1F * dart + Mth.sin(t * 0.13F) * 0.06F;
+		bird.zRot += dart * s.gestureTime * 0.63F;
+		for (int side = -1; side <= 1; side += 2) {
+			float beat = dart > 0 ? 0.1F : wind > 0 ? 0.75F * wind + Mth.sin(t * 1.4F) * 0.12F : 0.15F + Mth.sin(t * 0.45F) * 0.45F;
+			turn(m, "wing_" + (side < 0 ? "r" : "l"), 0, side * -0.35F * dart, side * -beat);
+		}
+		turn(m, "tail", Mth.sin(t * 0.2F) * 0.1F + 0.4F * dart, 0, 0);
+		turn(m, "beak", Mth.sin(t * 0.3F) * 0.05F, s.yRot * Mth.DEG_TO_RAD * 0.3F * (1 - wind), 0);
+	}
+
+	/** Correcteur : il trottine sur trois plumes, lève la sienne, puis tire un trait. Sonné, son binocle pend. */
+	private static void corrector(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float walk = s.walkAnimationPos * 1.1F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2);
+		float wind = ready(s, RaidPose.SLASH_READY);
+		float cut = hit(s, RaidPose.SLASH);
+		float down = down(s);
+		ModelPart body = m.bone("body");
+		body.y += -Mth.abs(Mth.sin(walk)) * 1.2F * amount + 4 * down;
+		body.zRot += Mth.sin(walk) * 0.1F * amount + Mth.sin(t * 0.3F) * 0.1F * down;
+		body.xRot += -0.14F * wind + 0.3F * cut + 0.12F * amount;
+		body.yRot += 0.35F * wind - 0.55F * cut;
+		for (int i = 0; i < 3; i++) {
+			turn(m, "leg_" + i, Mth.sin(walk + i * 2.1F) * 0.5F * amount + 0.5F * down, 0, 0);
+		}
+		turn(m, "head", 0.08F * Mth.sin(t * 0.07F), s.yRot * Mth.DEG_TO_RAD * 0.6F, 0);
+		ModelPart specs = m.bone("specs");
+		specs.y += 5 * down - 0.6F * wind;
+		specs.z -= 1.4F * wind;
+		specs.zRot += 0.6F * down;
+		turn(m, "brow_r", 0, 0, -0.35F * wind);
+		turn(m, "brow_l", 0, 0, 0.35F * wind);
+		turn(m, "arm_r", -0.35F - 2.1F * wind - 0.9F * cut + 0.15F * Mth.sin(walk) * amount, 0, 0.2F + 0.5F * wind - 0.7F * cut);
+		turn(m, "fore_r", -0.6F + 0.3F * wind + 0.4F * cut, 0, 0);
+		turn(m, "quill", -0.75F + 0.35F * wind + 0.5F * cut + 0.04F * Mth.sin(t * 0.1F), 0, 0);
+		turn(m, "arm_l", -0.5F - 0.5F * wind + 0.4F * down + 0.12F * Mth.sin(t * 0.4F), 0, -0.25F - 0.3F * cut);
+		turn(m, "fore_l", -0.7F * (1 - down), 0, 0);
+		for (int i = 0; i < 7; i++) {
+			float bend = 0.05F * Mth.sin(t * 0.16F - i * 0.5F) + 0.15F * cut;
+			turn(m, "vane_" + i + "_r", bend, 0, 0);
+			turn(m, "vane_" + i + "_l", bend, 0, 0);
+		}
+	}
+
+	/** Chapitre manquant : ses plats respirent ; il s'ouvre grand pour lire, se referme pour mordre, et bâille quand il déborde. */
+	private static void chapter(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2.5F);
+		float open = ready(s, RaidPose.SLAM_READY);
+		float shut = s.gesture == RaidPose.SLAM ? RaidAnimator.ease(s.gestureTime / 2) * (1 - RaidAnimator.ease((s.gestureTime - 9) / 11)) : 0;
+		float read = Math.max(ready(s, RaidPose.AIM), s.gesture == RaidPose.SHOOT ? 1 - RaidAnimator.ease((s.gestureTime - s.gestureLength + 8) / 8) : 0);
+		float tear = ready(s, RaidPose.THRUST_READY);
+		float fling = hit(s, RaidPose.THRUST);
+		float down = down(s);
+		float breath = Mth.sin(t * 0.055F);
+		ModelPart body = m.bone("body");
+		body.y += breath * 0.8F - 3 * read + 5 * down;
+		body.zRot += Mth.sin(t * 0.04F) * 0.035F + Mth.sin(t * 0.13F) * 0.1F * down + Mth.sin(t * 0.3F) * 0.05F * amount;
+		body.xRot += 0.08F * amount - 0.16F * open + 0.3F * shut - 0.12F * read + 0.25F * fling - 0.5F * down;
+		float spread = 0.07F * breath - 0.35F * open + 1.15F * shut - 0.3F * read - 0.2F * tear + 0.25F * fling - 0.45F * down;
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			turn(m, "cover_" + n, 0, side * -spread, 0);
+			for (int i = 0; i < 4; i++) {
+				float flutter = Mth.sin(t * (0.09F + 0.5F * read + 0.3F * down) + i * 1.4F + side) * (0.05F + 0.12F * read + 0.2F * down);
+				turn(m, "page_" + n + i, 0, side * -(spread * (0.95F - i * 0.13F) + flutter), 0);
+			}
+			for (int i = 0; i < 9; i++) {
+				turn(m, "stub_" + n + i, 0, side * (-0.45F * shut + 0.3F * open + 0.2F * read) + Mth.sin(t * 0.12F + i * 1.9F) * 0.08F, 0);
+			}
+			turn(m, "clasp_" + n, Mth.sin(t * 0.08F + side) * 0.1F, side * (Mth.sin(t * 0.07F) * 0.2F - 0.5F * open), 0);
+		}
+		for (int i = 0; i < 7; i++) {
+			turn(m, "hem_" + i, Mth.sin(t * 0.08F + i * 1.7F) * 0.12F - 0.25F * amount, 0, 0);
+		}
+		for (int i = 0; i < 6; i++) {
+			turn(m, "ribbon_" + i, Mth.sin(t * 0.09F - i * 0.7F) * 0.1F - 0.12F * read, 0, Mth.sin(t * 0.06F - i * 0.9F) * 0.09F);
+		}
+		ModelPart ink = m.bone("ink");
+		ink.xScale = 1 + 0.05F * Mth.sin(t * 0.1F);
+		ink.zScale = 1 - 0.05F * Mth.sin(t * 0.1F);
+		for (int i = 0; i < 5; i++) {
+			ModelPart mark = m.bone("form_" + (i + 1) + "_mark");
+			mark.z -= 2 * read - 6 * shut;
+			mark.xScale = 1 + 0.07F * Mth.sin(t * 0.15F) + 0.45F * read - 0.6F * shut;
+			mark.yScale = mark.xScale;
+			turn(m, "glyph_" + i, 0, 0, Mth.sin(t * 0.05F) * 0.1F + read * t * 0.12F);
 		}
 	}
 

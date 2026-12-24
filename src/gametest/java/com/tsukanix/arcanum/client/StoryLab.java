@@ -471,7 +471,7 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 18 ? 30 : from >= 12 ? 22 : 10 : from == 15 ? 14 : from == 18 ? 9 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 18 ? 30 : from == 24 ? 28 : from >= 12 ? 22 : 10 : from == 15 ? 14 : from == 18 ? 9 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
@@ -508,6 +508,13 @@ final class StoryLab {
 								shown[0].hurtServer(s.overworld(), s.overworld().damageSources().mobAttack(shown[2]), 40);
 							}
 						}
+						return null;
+					});
+				}
+				if (from == 24 && which == 2 && (k == 5 || k == 9 || k == 18 || k == 20 || k == 22)) { // le Chapitre : un sort, le même encore, puis trois différents
+					String spell = k < 10 ? "ember" : k == 18 ? "rime" : k == 20 ? "gust" : "starfall";
+					server(s -> {
+						com.tsukanix.arcanum.creature.CreatureLab.read(shown[0], player(s), spell);
 						return null;
 					});
 				}

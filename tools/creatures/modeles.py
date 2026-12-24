@@ -1658,9 +1658,221 @@ def sphinx_aveugle():
     m.save()
 
 
+PAPER = Material("#ece0c2", "cloth", 0.05, 0.12)
+PAPER_OLD = Material("#d3c094", "cloth", 0.08, 0.15)
+INKY = Material("#17141f", "stone", 0.12, 0.35)
+BINDING = Material("#5a2632", "leather", 0.14, 0.25)
+BRASS = Material("#c49a45", "metal", 0.1, 0.4)
+MAGE_INK = "#a678ff"
+RED_INK = "#d8263a"
+
+
+def written(seed, torn=0.2, margin=True):
+    """Une page manuscrite : des lignes de mots, une marge rouge, un bord déchiré, et parfois une lettre qui luit."""
+    r, words, cuts = random.Random(seed), {}, {}
+
+    def paint(face, x, y, w, h):
+        if face not in ("front", "back") or min(w, h) < 6:
+            return rgb("#c9b78c") if (x + y) % 3 == 0 else None
+        if y >= h - 1 - cuts.setdefault(x // 2, r.random() * h * torn):
+            return rgb("#a98f5e")
+        if margin and x == max(2, w // 7):
+            return rgb("#c0705e")
+        if y % 4 == 2 and w // 6 < x < w - 2 and 2 < y < h - 3:
+            k = words.setdefault((face, y, x // 3), r.random())
+            if k < 0.05:
+                return rgb(MAGE_INK), True
+            return rgb("#3a3142") if k < 0.74 else None
+        return None
+    return paint
+
+
+def feuille_folle():
+    """Une nuée de pages arrachées. Forme 0 : éparses, elles tournent autour de rien ; 1 : pliées ensemble en un oiseau de papier, le bec en avant."""
+    m = Model("feuille_folle", "pages", 128, 101)
+    m.under = 0.75
+    r = random.Random(101)
+
+    def stare(face, x, y, w, h):
+        """La seule page qui regarde : deux pâtés d'encre qui ont coulé."""
+        if face == "front":
+            for cx, k in ((w * 0.3, 1), (w * 0.7, 1.15)):
+                if math.hypot(x - cx, (y - h * 0.34) / 1.2) < w * 0.115 * k:
+                    return (rgb(MAGE_INK), True) if math.hypot(x - cx, y - h * 0.34) < w * 0.045 else rgb("#120e18")
+                if abs(x - cx) < 1 and h * 0.34 < y < h * (0.62 if k > 1 else 0.54):
+                    return rgb("#120e18")
+        return written(5, 0.12)(face, x, y, w, h)
+    m.bone("root")
+    s = m.bone("form_0_swirl", "root", (0, 24, 0))
+    f = m.bone("face", s, (0, -21, -3), (-6, 0, 5))
+    m.box(f, (-5, -7, 0), (10, 13, 1), PAPER, -0.3, stare)
+    for i in range(18):                                                           # une vis qui s'ouvre vers le haut
+        y = -3 - i * 1.65
+        out = 2.5 + (i / 17) * 6.5
+        n = m.bone(f"leaf_{i}", s, (0, round(y, 2), 0), (0, i * 67 % 360, 0))
+        k = m.bone(f"sheet_{i}", n, (0, 0, round(-out, 2)), (r.randint(-28, 28), r.randint(-24, 24), r.randint(-35, 35)))
+        w, h = (r.choice((3, 4)), r.choice((4, 5))) if i < 6 else (r.choice((5, 6, 7)), r.choice((7, 8, 9)))
+        m.box(k, (-w / 2, -h / 2, 0), (w, h, 1), PAPER if i % 3 else PAPER_OLD, -0.32, written(20 + i, 0.3, i % 2 == 0))
+    b = m.bone("form_1_bird", "root", (0, 12, 0))
+    crease = lambda seed: written(seed, 0.05, False)
+    m.box(b, (-1, -2, -9), (2, 4, 18), PAPER_OLD, -0.2, crease(60))               # la quille
+    k = m.bone("beak", b, (0, -1, -8), (14, 0, 0))
+    m.box(k, (-1.5, -2, -5), (3, 3, 6), PAPER, 0, None)
+    m.box(k, (-0.5, -1.5, -10), (1, 2, 6), INKY)                                  # le bec trempé dans l'encre
+    for q in (-1, 1):
+        m.box(k, (q * 1.6 - 0.5, -1.6, -3), (1, 1, 1), Material(MAGE_INK, glow=True), 0.15)
+    t = m.bone("tail", b, (0, -1, 8), (-32, 0, 0))
+    m.box(t, (-3, -0.5, 0), (6, 1, 9), PAPER, -0.25, None)
+    m.box(t, (-0.5, -5, 1), (1, 5, 7), PAPER_OLD, -0.25, crease(61))
+    for side, q in (("r", -1), ("l", 1)):                                         # chaque aile : trois feuilles qui se recouvrent
+        a = m.bone("wing_" + side, b, (q * 0.8, -1, -4), (0, q * -10, 0))
+        for i, (length, deep) in enumerate(((8, 11), (7, 9), (6, 6))):
+            m.box(a, ((-length - i * 6 if q < 0 else i * 6), -0.5 - i * 0.12, -1 + i * 2.2), (length, 1, deep), PAPER if i % 2 == 0 else PAPER_OLD, -0.28,
+                  lambda fa, x, y, w, h, i=i: rgb("#4a4052") if fa in ("top", "bottom") and y % 5 == 3 and x % 7 and 2 < x < w - 2 else rgb("#b79c68") if fa in ("top", "bottom") and y == h - 1 else None)
+    m.save()
+
+
+def correcteur():
+    """Un encrier à pattes de plume, un binocle, et une plume rouge plus haute que lui. Il ne lit que les fautes."""
+    m = Model("correcteur", "corrector", 160, 102)
+    GLASS = Material("#2a3342", "metal", 0.08, 0.55)
+    STEEL = Material("#8f95a3", "metal", 0.1, 0.5)
+    QUILL = Material("#b01f33", "hair", 0.14, 0.2)
+
+    def level(face, x, y, w, h):
+        """Le verre : l'encre rouge jusqu'aux deux tiers, et l'étiquette raturée."""
+        if face in ("top", "bottom"):
+            return None
+        if face == "front" and w * 0.2 < x < w * 0.8 and h * 0.42 < y < h * 0.84:
+            u, v = x / w, y / h
+            if abs((u - 0.2) / 0.6 - (0.84 - v) / 0.42) < 0.07:
+                return rgb(RED_INK), True
+            return rgb("#40364a") if y % 4 == 1 and w * 0.28 < x < w * 0.72 else rgb("#e6d8b4")
+        if x in (2, 3) and y > 3:
+            return rgb("#93a8c2")
+        if y > h * 0.34 + math.sin(x * 0.6) * 0.8:
+            return rgb("#8d1526") if (x * 3 + y * 5) % 11 else rgb("#c02138")
+        return None
+    m.bone("root")
+    m.bone("body", "root", (0, 13, 0))
+    m.box("body", (-6, -8, -5), (12, 13, 10), GLASS, 0, level)
+    m.box("body", (-7, 3, -6), (14, 2, 12), BRASS)
+    m.box("body", (-5, -10, -4), (10, 2, 8), GLASS)
+    m.bone("head", "body", (0, -10, 0))
+    m.box("head", (-3, -4, -3), (6, 4, 6), GLASS)
+    m.box("head", (-4, -6, -4), (8, 2, 8), BRASS)
+    m.box("head", (-3, -7, -3), (6, 1, 6), INKY, 0, lambda f, x, y, w, h: (rgb(RED_INK), True) if f == "top" else None)
+    lens = lambda f, x, y, w, h: ((rgb("#fff6dc"), True) if math.hypot(x - w / 2 + 0.5, y - h / 2 + 0.5) < w * 0.33 and not (abs(x - w * 0.5) < 1.2 and abs(y - h * 0.55) < 1.6)
+                                  else rgb("#2a1210") if math.hypot(x - w / 2 + 0.5, y - h / 2 + 0.5) < w * 0.33 else None) if f == "front" else None
+    m.bone("specs", "head", (0, -2, -5))
+    for q in (-1, 1):                                                             # le binocle, trop grand
+        m.box("specs", (q * 3.4 - 2.5, -3, -1), (5, 5, 1), BRASS, 0.2, lens)
+        e = m.bone("brow_" + ("r" if q < 0 else "l"), "specs", (q * 3.4, -4, -1.2), (0, 0, q * -18))
+        m.box(e, (-3, -1, -0.5), (6, 1, 1), INKY)
+        m.box("specs", (q * 6 - 0.5, -1.5, -0.5), (1, 1, 5), BRASS)
+    m.box("specs", (-1, -2, -1), (2, 1, 1), BRASS)
+    for i, (x, z, yaw) in enumerate(((-4, -3, 40), (4, -3, -40), (0, 4, 180))):   # trois pattes, trois plumes d'acier
+        l = m.bone(f"leg_{i}", "root", (x, 17, z), (16, yaw, 0))
+        m.box(l, (-1, -1, -1), (2, 3, 2), BRASS)
+        m.box(l, (-1.5, 2, -0.5), (3, 3, 1), STEEL)
+        m.box(l, (-1, 5, -0.5), (2, 1, 1), STEEL)
+        m.box(l, (-0.5, 5, -0.5), (1, 3, 1), INKY)
+    for side, q in (("r", -1), ("l", 1)):
+        a = m.bone("arm_" + side, "body", (q * 6.6, -6, -1))
+        m.box(a, (-1, -1, -1), (2, 9, 2), INKY)
+        m.box(a, (-1.5, -1.5, -1.5), (3, 3, 3), BRASS)
+        f = m.bone("fore_" + side, a, (0, 8, 0))
+        m.box(f, (-1, 0, -1), (2, 8, 2), INKY)
+        m.box(f, (-1.5, 6, -1.5), (3, 2, 3), Material("#e6d8b4", "cloth"))        # la manchette de lustrine
+        m.box(f, (-1.5, 8, -1.5), (3, 3, 3), INKY)
+    m.bone("quill", "fore_r", (0, 9.5, 0), (90, 0, 0))                            # tenue comme une lance, la pointe en bas
+    m.box("quill", (-0.5, -26, -0.5), (1, 36, 1), Material("#eadfc4", "wood", 0.1, 0.2))
+    m.box("quill", (-1, 10, -0.5), (2, 4, 1), STEEL)
+    m.box("quill", (-0.5, 13, -0.5), (1, 4, 1), Material(RED_INK, glow=True))
+    for i, (w, y) in enumerate(((2, -8), (4, -12), (5, -16), (5, -20), (4, -24), (3, -28), (1, -31))):
+        for q in (-1, 1):
+            b = m.bone(f"vane_{i}_{'r' if q < 0 else 'l'}", "quill", (0, y + 4, 0), (0, 0, q * 14))
+            m.box(b, (-w if q < 0 else 0, -4, -0.5), (w, 5, 1), QUILL, -0.12, lambda f, x, y, w, h: rgb("#e2566a") if (x + y) % 5 == 0 else None)
+    m.box("fore_l", (-0.5, 9, -14), (1, 3, 16), Material("#c9a468", "wood", 0.1, 0.3), 0, lambda f, x, y, w, h: rgb("#3a2a1c") if f in ("left", "right") and x % 4 == 0 and y < 3 else None)   # la règle
+    m.save()
+
+
+def chapitre_manquant():
+    """Un livre debout, ouvert, plus haut qu'une porte. Au milieu, les talons des pages arrachées font une bouche. Ce qu'il a copié s'y écrit."""
+    m = Model("chapitre_manquant", "chapter", 384, 103)
+
+    def tooled(face, x, y, w, h):
+        """Le cuir : un filet doré, un losange, des griffures."""
+        d = min(x, y, w - 1 - x, h - 1 - y)
+        if face in ("front", "back") and w > 20:
+            if d in (4, 5) or d == 8:
+                return rgb("#c49a45")
+            if abs(abs(x - w / 2) / 14 + abs(y - h / 2) / 26 - 1) < 0.07:
+                return rgb("#c49a45")
+            if (x * 5 + y * 3) % 71 == 0:
+                return rgb("#35141c")
+        return None
+
+    def edge(face, x, y, w, h):
+        """La tranche : le trait fin de chaque page."""
+        return rgb("#b9a472") if (x if face in ("top", "bottom") else y) % 2 == 0 and face not in ("front", "back") else None
+    m.bone("root")
+    m.bone("body", "root", (0, -9, 4))
+    m.box("body", (-3, -23, 0), (6, 46, 4), BINDING, 0, lambda f, x, y, w, h: rgb("#c49a45") if y % 18 in (0, 1, 2) else None)   # le dos et ses nerfs
+    m.box("body", (-2, -21, -2), (4, 42, 2), Material("#2a1244", "stone", 0.1, 0), 0, lambda f, x, y, w, h: (rgb(MAGE_INK), True) if (x * 3 + y) % 9 < 2 and f == "front" else None)
+    for side, q in (("r", -1), ("l", 1)):
+        def at(a, w):
+            return -a - w if q < 0 else a
+        c = m.bone("cover_" + side, "body", (q * 3, 0, 2), (0, q * -20, 0))       # les plats s'ouvrent vers l'avant, comme deux ailes
+        m.box(c, (at(0, 25), -24, -1), (25, 48, 3), BINDING, 0, tooled)
+        for y in (-25, 19):
+            m.box(c, (at(20, 6), y, -2), (6, 6, 5), BRASS)
+        m.box(c, (at(24, 2), -4, -2), (2, 8, 5), BRASS)
+        for i in range(4):                                                       # le bloc de pages, qui bâille
+            p = m.bone(f"page_{side}{i}", "body", (q * 2.4, 0, 0.5 - i * 0.7), (0, q * (-26 - i * 11), 0))
+            tall = 44 - i * 2
+            m.box(p, (at(0, 22 - i), -tall / 2, -1), (22 - i, tall, 1 + (i == 0)), PAPER if i % 2 == 0 else PAPER_OLD, -0.15 * (i > 0), written(70 + i + 10 * q, 0.08 + 0.05 * i) if i else edge)
+        for i in range(9):                                                       # les talons : des dents
+            t = m.bone(f"stub_{side}{i}", "body", (q * 1.6, -19 + i * 4.7, -1.5), (0, q * (18 + i * 37 % 25), q * (i * 53 % 30 - 15)))
+            m.box(t, (-1.5, -2, -(5 + i * 7 % 4)), (3, 4, 5 + i * 7 % 4), PAPER, -0.3, lambda f, x, y, w, h: rgb("#8f7a4c") if (x + y) % 4 == 0 else None)
+        k = m.bone("clasp_" + side, "cover_" + side, (q * 25, 0, -1), (0, q * 30, 0))   # les fermoirs pendent : ils servent de mains
+        m.box(k, (at(0, 8), -2, -1), (8, 4, 1), BINDING)
+        m.box(k, (at(7, 4), -3, -2), (4, 6, 2), BRASS)
+        m.box(k, (at(10, 3), -1, -2), (3, 2, 2), BRASS)
+    m.box("body", (-10, 22, -5), (20, 3, 9), BINDING, 0, None)
+    m.bone("ink", "root", (0, 13, 1))                                            # il tient debout sur ce qui a coulé de lui
+    m.box("ink", (-5, 0, -4), (10, 7, 8), INKY)
+    m.box("ink", (-3, 5, -3), (6, 5, 6), INKY)
+    m.box("ink", (-7, 9, -6), (14, 2, 12), INKY)
+    m.box("ink", (-10, 10, -8), (20, 1, 16), INKY, 0, lambda f, x, y, w, h: (rgb(MAGE_INK), True) if f == "top" and (x * 7 + y * 11) % 67 == 0 else None)
+    for i in range(7):                                                            # des pages encore pendues par un fil
+        a = math.radians(i * 360 / 7)
+        h = m.bone(f"hem_{i}", "body", (round(math.sin(a) * 8, 2), 24, round(-math.cos(a) * 4, 2)), (-12, -i * 360 / 7, 0))
+        m.box(h, (-4, 0, 0), (8, 8 + i * 5 % 4, 1), PAPER if i % 2 else PAPER_OLD, -0.3, written(90 + i, 0.4))
+    last = "body"
+    for i in range(6):                                                            # le signet : une langue rouge, trop longue
+        last = m.bone(f"ribbon_{i}", last, (0, -18, -3) if i == 0 else (0, 8, 0), ((-34, 12, 10, 8, 6, 4)[i], 0, 0))
+        m.box(last, (-2, 0, -0.5), (4, 9, 1), Material("#c0202f", "cloth", 0.12, 0.2), -0.1 - 0.02 * i)
+    for i, c in enumerate(("#ff8a2e", "#6fd0ff", "#7df0a0", "#ffe066", "#c07cff")):   # la lettrine : la couleur du dernier sort copié
+        k = m.bone(f"form_{i + 1}_mark", "body", (0, -2, -13))
+        g = m.bone(f"glyph_{i}", k)
+
+        def letter(f, x, y, w, h, c=c, i=i):
+            u, v = abs(x - w / 2 + 0.5) / w * 2, (y + 0.5) / h * 2 - 1
+            d = math.hypot(u, v)
+            on = 0.8 < d < 1 or (abs(u - (1 - v) * 0.3) < 0.13 and abs(v) < 0.6, abs(d - 0.45) < 0.13, abs(abs(v) - u * 0.8) < 0.13 and d < 0.7, abs(u - abs(v)) < 0.13 and d < 0.7 or u < 0.1 and abs(v) < 0.65, u < 0.12 and abs(v) < 0.7 or abs(v) < 0.12 and u < 0.6)[i]
+            return (rgb(c), True) if on else rgb("#1c1526")
+        m.box(g, (-6, -6, -0.5), (12, 12, 1), INKY, 0, letter)
+        for q in (0, 90, 180, 270):
+            z = m.bone(f"spike_{i}_{q}", g, (0, 0, 0), (0, 0, q + 45))
+            m.box(z, (-1, -10, -0.5), (2, 3, 1), Material(c, glow=True))
+    m.save()
+
+
 ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine,
        meduse_de_clocher, pecheur_de_voix, maree_debout, volevent, coupe_corde, roc_des_iles,
-       lanternier, dort_sous_neige, veuve_de_glace, cierge, scarabee_miroir, oeil_errant, sphinx_aveugle]
+       lanternier, dort_sous_neige, veuve_de_glace, cierge, scarabee_miroir, oeil_errant, sphinx_aveugle,
+       feuille_folle, correcteur, chapitre_manquant]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

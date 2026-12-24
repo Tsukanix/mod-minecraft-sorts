@@ -1816,5 +1816,10 @@
   "message.arcanum.vigies.returns": "The mirror sends it back!",
   "message.arcanum.vigies.glass": "From this end, everything looks farther away.",
   "book.arcanum.vigies": "The watch log",
-  "book.arcanum.vigies.1": "A dot on the horizon. Three days is a long time.\n\nWe chose not to wait and see who was coming."
+  "book.arcanum.vigies.1": "A dot on the horizon. Three days is a long time.\n\nWe chose not to wait and see who was coming.",
+  "entity.arcanum.feuille_folle": "Mad Leaf",
+  "entity.arcanum.correcteur": "Corrector",
+  "entity.arcanum.chapitre_manquant": "The Missing Chapter",
+  "entity.arcanum.chapitre_manquant.copy": "%s: “%s”",
+  "message.arcanum.correcteur": "Struck out: %s"
 }

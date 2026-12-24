@@ -695,4 +695,76 @@ public class CreatureGameTests {
 			.thenExecute(() -> helper.assertTrue(Math.abs(x.taken(source, 100, cast("ember", caster)) - 150) < 0.01, "Enfoncé, chaque coup compte"))
 			.thenExecute(x::discard).thenSucceed();
 	}
+
+	/** Éparses, un coup en touche peu ; pliées, elles coupent et tout porte ; le vent les couche toutes. */
+	@GameTest(maxTicks = 500)
+	public void pagesFoldAndScatter(GameTestHelper helper) {
+		floor(helper);
+		FeuilleFolle pages = helper.spawn(CreatureSpawns.FEUILLE_FOLLE, 1, 1, 1);
+		LivingEntity p = prey(helper, 5, 5);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = pages.damageSources().mobAttack(p);
+		helper.assertTrue(Math.abs(pages.taken(source, 10, cast("rime", caster)) - 4.5) < 0.01, "Éparses, un sort en touche peu");
+		pages.setTarget(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(pages.form() == FeuilleFolle.FOLDED && p.getHealth() < 900, "Pliées, elles devraient couper"))
+			.thenExecute(() -> helper.assertTrue(pages.taken(source, 10, cast("rime", caster)) == 10, "Pliées, tout porte"))
+			.thenWaitUntil(() -> helper.assertTrue(pages.form() == FeuilleFolle.LOOSE, "Elles devraient se déplier"))
+			.thenExecute(() -> helper.assertTrue(pages.taken(source, 10, cast("wind_crescent", caster)) == 20 && pages.stunned(), "Le vent les emporte toutes"))
+			.thenSucceed();
+	}
+
+	/** Il rature le premier coup, pas les suivants ; son trait raye le dernier sort du joueur. */
+	@GameTest(maxTicks = 300)
+	public void correctorStrikesOut(GameTestHelper helper) {
+		floor(helper);
+		Correcteur c = helper.spawn(CreatureSpawns.CORRECTEUR, 1, 1, 1);
+		LivingEntity p = prey(helper, 5, 5);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = c.damageSources().mobAttack(p);
+		var swarm = cast("copper_swarm", caster);
+		helper.assertTrue(c.taken(source, 10, swarm) == 12 && c.taken(source, 10, swarm) == 20, "Il ne rature que la première piqûre");
+		Spell ember = SpellRegistry.get(Arcanum.id("ember"));
+		Correcteur.noted(caster, ember);
+		Correcteur.strikeOut(caster);
+		helper.assertTrue(com.tsukanix.arcanum.spell.SpellCaster.cooldownLeft(caster, ember) > 100, "Le dernier sort devrait être rayé");
+		com.tsukanix.arcanum.spell.SpellCaster.clearCooldowns(caster);
+		c.setTarget(p);
+		helper.succeedWhen(() -> helper.assertTrue(p.getHealth() < 900, "Son trait devrait toucher"));
+	}
+
+	/** Le même sort deux fois ne lui fait presque rien et il le rend ; trois sorts différents le font déborder. */
+	@GameTest(maxTicks = 400)
+	public void chapterCopies(GameTestHelper helper) {
+		for (BlockPos b : BlockPos.betweenClosed(-5, 0, -5, 12, 0, 12)) {
+			helper.setBlock(b, Blocks.STONE);
+		}
+		ChapitreManquant book = helper.spawn(CreatureSpawns.CHAPITRE_MANQUANT, 2, 1, 2);
+		LivingEntity p = prey(helper, 9, 9);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(9000);
+		p.setHealth(9000);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = book.damageSources().mobAttack(p);
+		var first = cast("ember", caster);
+		helper.assertTrue(book.taken(source, 100, first) == 100 && book.taken(source, 100, first) == 100 && book.form() == 1, "Un sort nouveau porte, tous ses coups avec");
+		helper.assertTrue(Math.abs(book.taken(source, 100, cast("ember", caster)) - 15) < 0.01, "Le même, relancé, ne fait presque rien");
+		book.setTarget(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(p.isOnFire() && p.getHealth() < 9000, "Il devrait rendre le feu"))
+			.thenExecute(() -> {
+				book.taken(source, 1, cast("rime", caster));
+				book.taken(source, 1, cast("gust", caster));
+				helper.assertTrue(book.form() == 3 && !book.stunned(), "Deux sorts ne suffisent pas");
+				book.taken(source, 1, cast("rime", caster));
+				helper.assertTrue(book.stunned() && book.form() == 0 && book.taken(source, 100, cast("rime", caster)) == 150, "Au troisième, il déborde");
+			})
+			.thenExecute(book::discard).thenSucceed();
+	}
 }
