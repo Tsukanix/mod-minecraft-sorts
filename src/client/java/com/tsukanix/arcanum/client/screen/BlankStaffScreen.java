@@ -40,9 +40,10 @@ public final class BlankStaffScreen extends Screen {
 	@Override
 	protected void init() {
 		List<Spell> spells = SpellTiers.spells(tier);
-		int cols = 2;
+		int cols = columns();
+		int buttonW = Math.min(BUTTON_W, (width - 12) / cols - 6);
 		int rows = (spells.size() + cols - 1) / cols;
-		int left = (width - cols * (BUTTON_W + 6)) / 2;
+		int left = (width - cols * (buttonW + 6)) / 2;
 		int top = (height - rows * (BUTTON_H + 6)) / 2 + 8;
 		for (int k = 0; k < spells.size(); k++) {
 			Spell spell = spells.get(k);
@@ -52,18 +53,24 @@ public final class BlankStaffScreen extends Screen {
 					ClientPlayNetworking.send(new ChooseBlankSpellPayload(spell.id()));
 					onClose();
 				})
-				.pos(left + (k % cols) * (BUTTON_W + 6), top + (k / cols) * (BUTTON_H + 6))
-				.size(BUTTON_W, BUTTON_H)
+				.pos(left + (k % cols) * (buttonW + 6), top + (k / cols) * (BUTTON_H + 6))
+				.size(buttonW, BUTTON_H)
 				.tooltip(Tooltip.create(Component.translatable(spell.translationKey() + ".desc")
 					.append("\n\n").append(Component.translatable("item.arcanum.staff.damage", Component.translatable(spell.translationKey() + ".damage")))))
 				.build());
 		}
 	}
 
+	/** Quatre colonnes quand le tier est grand, sinon la liste sort de l'écran. */
+	private int columns() {
+		return SpellTiers.spells(tier).size() > 14 ? 4 : 2;
+	}
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g) {
 		super.extractRenderState(g);
-		int rows = (SpellTiers.spells(tier).size() + 1) / 2;
+		int cols = columns();
+		int rows = (SpellTiers.spells(tier).size() + cols - 1) / cols;
 		int top = (height - rows * (BUTTON_H + 6)) / 2 + 8;
 		g.centeredText(font, title, width / 2, top - 28, 0xFFFFFFFF);
 		g.centeredText(font, Component.translatable("screen.arcanum.blank_staff.warning"), width / 2, top - 16, 0xFFFFC060);

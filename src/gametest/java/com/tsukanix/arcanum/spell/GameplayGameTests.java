@@ -63,6 +63,23 @@ public class GameplayGameTests {
 		helper.succeed();
 	}
 
+	/** Un bâton d'avant un changement de tier suit le tier d'aujourd'hui et garde ses améliorations. */
+	@GameTest(maxTicks = 20)
+	public void staffFollowsTier(GameTestHelper helper) {
+		ItemStack whale = new ItemStack(staff("sky_whale")); // enregistré au tier 4 : 3 lancements
+		whale.set(StaffCharges.MAX, 3);
+		whale.set(StaffCharges.LEFT, 1);
+		helper.assertTrue(StaffCharges.left(whale) == 1 && StaffCharges.max(whale) == 8, "Tier 4 devenu 3 : " + StaffCharges.left(whale) + " / " + StaffCharges.max(whale));
+		StaffCharges.refill(whale);
+		helper.assertTrue(StaffCharges.left(whale) == 8, "Rechargé : " + StaffCharges.left(whale));
+		ItemStack stars = new ItemStack(staff("star_sigils")); // enregistré au tier 3, avec une réserve : 9 lancements
+		stars.set(StaffCharges.MAX, 9);
+		stars.set(StaffCharges.LEFT, 9);
+		stars.set(StaffCharges.RESERVE, 1);
+		helper.assertTrue(StaffCharges.left(stars) == 4 && StaffCharges.max(stars) == 4, "Tier 3 devenu 4, réserve gardée : " + StaffCharges.left(stars) + " / " + StaffCharges.max(stars));
+		helper.succeed();
+	}
+
 	/** La petite table recharge un tier 2, jamais un tier 3. */
 	@GameTest(maxTicks = 20)
 	public void smallRechargeTable(GameTestHelper helper) {

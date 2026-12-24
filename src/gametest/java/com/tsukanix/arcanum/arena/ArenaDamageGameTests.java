@@ -70,7 +70,7 @@ public class ArenaDamageGameTests {
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_9")
 	public void pvpCaps2(GameTestHelper helper) {
 		caps(helper, new Shot("plunge", 5, 62), new Shot("amass", 10, 65), new Shot("abyss_orb", 8, 60),
-			new Shot("thunder_dragon", 7, 32), new Shot("star_sigils", 15, 62), new Shot("titan_drill", 40, 1), new Shot("spectral_colossus", 5, 1));
+			new Shot("thunder_dragon", 7, 32), new Shot("titan_drill", 40, 1), new Shot("spectral_colossus", 5, 1));
 	}
 
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_10")
@@ -98,7 +98,7 @@ public class ArenaDamageGameTests {
 
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_21")
 	public void pvpCaps7(GameTestHelper helper) {
-		caps(helper, new Shot("frost_mines", 10, 42));
+		caps(helper, new Shot("frost_mines", 10, 42), new Shot("star_sigils", 15, 62));
 	}
 
 	/** Ultimes des raids : la cohorte charge dès qu'elle est debout. */
@@ -133,7 +133,6 @@ public class ArenaDamageGameTests {
 		caps(helper, new Shot("silence_chains", 8, 30), new Shot("falcon_shell", 15, 90));
 	}
 
-	/** Deux sorts de tier 3 au plus par partie : trois parties pour ce lot. */
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_lot5_2")
 	public void pvpCaps14(GameTestHelper helper) {
 		caps(helper, new Shot("copper_swarm", 8, 1));

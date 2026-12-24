@@ -40,7 +40,7 @@ import org.joml.Matrix4f;
  * l'une après l'autre pendant {@link #BURST_TICKS} ticks (3,5 s) ; portée de visée et de vol : <b>200 blocs</b>. Si la cible
  * meurt, les étoiles suivantes en cherchent une autre.
  *
- * <p>Mana : 6 par cercle, modélisé en CHARGE de 0 à 30 sur 60 ticks (charge 0,2 = 1 cercle = 6 mana).
+ * <p>Mana : {@link #MANA_PER_SIGIL} par cercle, modélisé en CHARGE de 0 à 90 sur 60 ticks (charge 0,2 = 1 cercle).
  * Les étoiles sont simulées par le sort (keepAlive + onTick), sans entité.
  */
 public class StarSigilsSpell extends Spell {
@@ -49,7 +49,8 @@ public class StarSigilsSpell extends Spell {
 	static final int STARS_PER_SIGIL = 20;
 	static final int BURST_TICKS = 70;
 	static final double RANGE = 200;
-	private static final SpellStats STATS = SpellStats.charge(0, 6 * MAX_SIGILS, TICKS_PER_SIGIL * MAX_SIGILS, TICKS_PER_SIGIL, 120, RANGE);
+	private static final int MANA_PER_SIGIL = 18;
+	private static final SpellStats STATS = SpellStats.charge(0, MANA_PER_SIGIL * MAX_SIGILS, TICKS_PER_SIGIL * MAX_SIGILS, TICKS_PER_SIGIL, 120, RANGE);
 	static final float DAMAGE = 5F;
 	/** Vitesse en blocs par tick : 200 blocs en moins de 3 s. */
 	static final double SPEED = 3.5;

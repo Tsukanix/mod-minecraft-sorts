@@ -33,16 +33,16 @@ public final class ArenaDamage {
 		Map.entry("rime", new Rule(15, 9)), // 6 s dans le souffle
 		Map.entry("scarlet_shot", new Rule(15, 13.5F)), // rafale de 3
 		Map.entry("apogee", new Rule(20, 15)),
-		Map.entry("plunge", new Rule(22, 21)),
 		Map.entry("steel_fan", new Rule(18, 14)), // 7 lames
 		Map.entry("water_lash", new Rule(15, 10)), // aller et retour
 		Map.entry("wind_crescent", new Rule(16, 10)), // aller et retour
 		Map.entry("snare_rune", new Rule(15, 6)),
 		// Tier 2 : 20 à 36 %
+		Map.entry("plunge", new Rule(22, 21)),
+		Map.entry("golden_stream", new Rule(36, 9)),
 		Map.entry("silence_chains", new Rule(36, 24)), // 6 chaînes
-		Map.entry("falcon_shell", new Rule(48, 26)),
-		Map.entry("copper_swarm", new Rule(44, 32)), // 8 insectes
-		Map.entry("oath_bell", new Rule(45, 30)),
+		Map.entry("copper_swarm", new Rule(36, 32)), // 8 insectes
+		Map.entry("oath_bell", new Rule(36, 30)),
 		Map.entry("rune_mill", new Rule(30, 24)), // 30 traits
 		Map.entry("ink_doubles", new Rule(22, 20)), // 2 coups par double
 		Map.entry("frost_mines", new Rule(24, 20)), // deux mines au plus par victime
@@ -53,16 +53,17 @@ public final class ArenaDamage {
 		Map.entry("abyss_orb", new Rule(27, 24)),
 		Map.entry("raised_rampart", new Rule(20, 14)), // seulement si on pousse le mur
 		// Tier 3 : 35 à 67 %
+		Map.entry("falcon_shell", new Rule(48, 26)),
+		Map.entry("sky_whale", new Rule(60, 72)), // le plongeon, puis la vague
 		Map.entry("blade_dome", new Rule(45, 24)), // 8 coupes
 		Map.entry("rift", new Rule(67, 63)), // 3 traits
 		Map.entry("thunder_dragon", new Rule(46, 18)),
-		Map.entry("star_sigils", new Rule(42, 300)), // 60 étoiles sur 100
 		Map.entry("cyclone", new Rule(38, 8)),
 		Map.entry("void_maw", new Rule(38, 18)),
-		Map.entry("golden_stream", new Rule(52, 9)),
 		Map.entry("sunpiercer", new Rule(48, 48)), // 16 % par balle
 		Map.entry("tidal_bore", new Rule(38, 21)), // 3 coups
 		// Tier 4 : 75 à 90 % en plein centre
+		Map.entry("star_sigils", new Rule(80, 300)), // 60 étoiles sur 100
 		Map.entry("stolen_sun", new Rule(90, 400)),
 		Map.entry("annihilation", new Rule(85, 80)),
 		Map.entry("singularity", new Rule(80, 42)),
@@ -71,7 +72,6 @@ public final class ArenaDamage {
 		Map.entry("cosmic_goal", new Rule(90, 132)), // le but, puis 8 ondes
 		Map.entry("tempest_organ", new Rule(78, 81)), // 9 notes
 		Map.entry("stone_cohort", new Rule(75, 200)), // 25 soldats au plus par victime
-		Map.entry("sky_whale", new Rule(82, 72)), // le plongeon, puis la vague
 		Map.entry("zenith_column", new Rule(85, 200)), // 8 coups dans la colonne
 		Map.entry("sealed_court", new Rule(80, 80)), // 4 lames au plus par victime
 		Map.entry("spectral_colossus", new Rule(75, 60)));

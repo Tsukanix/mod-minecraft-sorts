@@ -53,7 +53,7 @@ public class ZenithColumnSpell extends Spell {
 	static final int FADE = 240;
 	static final int END = 280;
 	private static final double RANGE = 120;
-	private static final SpellStats STATS = SpellStats.primed(90, CAST, 500, RANGE);
+	private static final SpellStats STATS = SpellStats.primed(80, CAST, 500, RANGE);
 	static final double RADIUS = 5;
 	/** Portée de la chaleur et du sol vitrifié (demande d'Edward : 250 blocs de rayon). */
 	static final int HEAT = 250;

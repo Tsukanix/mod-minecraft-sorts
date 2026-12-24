@@ -495,7 +495,7 @@ public class LotFourGameTests {
 		});
 	}
 
-	/** Quatorze sorts de tier 2 dans le tableau, un bâton pour chacun des nouveaux. */
+	/** Quatre sorts de tier 2 de plus dans le tableau, un bâton pour chacun des nouveaux. */
 	@GameTest
 	public void lotFourExists(GameTestHelper helper) {
 		for (Spell spell : List.of(Spells.RUNE_MILL, Spells.INK_DOUBLES, Spells.CLEAR_RAIN, Spells.TWIN_GATES)) {

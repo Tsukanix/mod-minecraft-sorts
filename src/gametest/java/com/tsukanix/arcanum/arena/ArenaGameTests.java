@@ -338,38 +338,38 @@ public class ArenaGameTests {
 		ServerPlayer b = player(helper);
 		ServerPlayer[] late = new ServerPlayer[1];
 		Spell shot = spell("scarlet_shot");
-		Spell sigils = spell("star_sigils");
+		Spell maw = spell("void_maw");
 		Spell ultimate = spell("spectral_colossus");
 		helper.assertTrue(ArenaGameTests.fresh(server) && Colosseum.start(server, 10), "La partie doit se préparer");
 		helper.startSequence()
 			.thenWaitUntil(() -> built(helper, () -> Colosseum.fights(a) && Colosseum.fights(b)))
 			.thenExecute(() -> {
-				pick(a, "scarlet_shot", "bloom", "star_sigils", "spectral_colossus");
+				pick(a, "scarlet_shot", "mana_bulwark", "void_maw", "spectral_colossus");
 				pick(b);
 			})
 			.thenExecuteAfter(ArenaRules.PREP_TICKS + 5, () -> {
 				Mana.setInfinite(a, true);
 				helper.assertTrue(Colosseum.isProtected(a), "Protégé en arrivant");
-				helper.assertTrue(SpellCaster.press(a, spell("bloom")) && Colosseum.isProtected(a), "Se soigner garde la protection");
+				helper.assertTrue(SpellCaster.press(a, spell("mana_bulwark")) && Colosseum.isProtected(a), "Se protéger garde la protection");
 				SpellCaster.release(a, true);
-				helper.assertTrue(Colosseum.cooldownLeft(a, spell("bloom")) == 40, "Un sort interrompu mais déjà lancé se recharge : " + Colosseum.cooldownLeft(a, spell("bloom")));
+				helper.assertTrue(Colosseum.cooldownLeft(a, spell("mana_bulwark")) == 40, "Un sort interrompu mais déjà lancé se recharge : " + Colosseum.cooldownLeft(a, spell("mana_bulwark")));
 				helper.assertTrue(SpellCaster.press(a, shot) && !Colosseum.isProtected(a), "Attaquer lève la protection");
 				helper.assertFalse(SpellCaster.press(a, shot), "Pas deux tirs dans le même tick");
 				a.getInventory().setSelectedSlot(4);
-				helper.assertFalse(SpellCaster.press(a, sigils), "Rien sans le bâton du Colisée");
+				helper.assertFalse(SpellCaster.press(a, maw), "Rien sans le bâton du Colisée");
 				a.getInventory().setSelectedSlot(0);
 			})
 			.thenExecuteAfter(ArenaRules.SHOT_GAP_TICKS, () -> helper.assertTrue(SpellCaster.press(a, shot), "Deuxième tir de la rafale"))
 			.thenExecuteAfter(ArenaRules.SHOT_GAP_TICKS, () -> {
 				helper.assertTrue(SpellCaster.press(a, shot), "Troisième tir de la rafale");
 				helper.assertTrue(Colosseum.cooldownLeft(a, shot) == 40 && !SpellCaster.press(a, shot), "Rafale finie : 2 s, " + Colosseum.cooldownLeft(a, shot));
-				helper.assertTrue(SpellCaster.press(a, sigils), "Les autres sorts restent prêts");
+				helper.assertTrue(SpellCaster.press(a, maw), "Les autres sorts restent prêts");
 				SpellCaster.release(a, true);
-				helper.assertTrue(Colosseum.cooldownLeft(a, sigils) == 0, "Annulé avant de partir : pas de recharge");
+				helper.assertTrue(Colosseum.cooldownLeft(a, maw) == 0, "Annulé avant de partir : pas de recharge");
 				helper.assertTrue(SpellCaster.press(a, ultimate), "Le sort ultime part");
 			})
 			.thenExecuteAfter(41, () -> {
-				helper.assertTrue(Colosseum.cooldownLeft(a, shot) == 0 && Colosseum.cooldownLeft(a, spell("bloom")) == 0, "Tier 1 prêt après 2 s");
+				helper.assertTrue(Colosseum.cooldownLeft(a, shot) == 0 && Colosseum.cooldownLeft(a, spell("mana_bulwark")) == 0, "Tier 1 prêt après 2 s");
 				// Il part en plein sort ultime, puis revient.
 				helper.assertTrue(SpellCaster.isActive(a) && Colosseum.leave(a), "Départ pendant le sort ultime");
 			})

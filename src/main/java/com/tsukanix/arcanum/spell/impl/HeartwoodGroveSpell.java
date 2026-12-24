@@ -24,13 +24,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Bosquet-cœur (docs/FICHES-SORTS.md, n° 23) — PRIMED, tier 3, soutien.
+ * Bosquet-cœur (docs/FICHES-SORTS.md, n° 23) — PRIMED, tier 2, soutien.
  *
  * <p>Un arbre de sept blocs pousse au point visé et soigne le camp du lanceur dans {@link #RADIUS} blocs, une fois par seconde. Des
  * fruits de mana mûrissent : le premier qui passe les prend, ennemi compris. L'arbre a de la vie ; abattu, il ne soigne plus. Aucun bloc.
  */
 public class HeartwoodGroveSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.primed(50, 30, 500, 16);
+	private static final SpellStats STATS = SpellStats.primed(40, 30, 500, 16);
 	static final double RADIUS = 8;
 	static final int GROW = 20;
 	static final int LAST = 240;

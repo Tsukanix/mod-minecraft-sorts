@@ -2,15 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "DTD",
+    "ATA",
     " B ",
-    " O "
+    " G "
   ],
   "key": {
-    "D": "minecraft:diamond",
+    "A": "minecraft:amethyst_shard",
     "T": "minecraft:gold_block",
-    "B": "arcanum:clear_rain_staff",
-    "O": "arcanum:oath_shard"
+    "B": "arcanum:water_lash_staff",
+    "G": "minecraft:gold_ingot"
   },
   "result": {
     "id": "arcanum:golden_stream_staff",

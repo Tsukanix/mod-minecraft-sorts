@@ -35,14 +35,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Cloche du serment (docs/FICHES-SORTS.md, n° 21) — PRIMED, tier 3, défense.
+ * Cloche du serment (docs/FICHES-SORTS.md, n° 21) — PRIMED, tier 2, défense.
  *
  * <p>Une cloche tombe : le lanceur et ses alliés à {@link #RADIUS} blocs sont à l'abri de tout ce qui vient du dehors, et rien n'en
  * sort. Elle retient {@link #ROOM} points ({@link #ROOM_ARENA} au Colisée). Pleine, ou après {@link #LAST} ticks, elle se lève et rend une onde selon
  * ce qu'elle a reçu ; on peut la sauter.
  */
 public class OathBellSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.primed(46, 14, 420, 0);
+	private static final SpellStats STATS = SpellStats.primed(45, 14, 420, 0);
 	static final float DAMAGE = 30;
 	static final double RADIUS = 5;
 	static final double WAVE = 12;

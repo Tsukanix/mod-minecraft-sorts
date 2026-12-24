@@ -579,14 +579,16 @@ public class LotFiveGameTests {
 		});
 	}
 
-	/** Dix-huit sorts de tier 3 dans le tableau, un bâton pour chacun des nouveaux. */
+	/** Chaque sort du lot est à son tier (refonte du 24 décembre 2026), avec un bâton ; les tiers font 13, 22, 11 et 12. */
 	@GameTest
 	public void lotFiveExists(GameTestHelper helper) {
 		for (Spell spell : List.of(Spells.SILENCE_CHAINS, Spells.FALCON_SHELL, Spells.COPPER_SWARM, Spells.SLOW_HOUR, Spells.WIND_ROAD, Spells.OATH_BELL, Spells.HEARTWOOD_GROVE)) {
-			helper.assertTrue(SpellTiers.of(spell) == 3, spell.id() + " doit être de tier 3");
+			int tier = spell == Spells.FALCON_SHELL || spell == Spells.SLOW_HOUR ? 3 : 2;
+			helper.assertTrue(SpellTiers.of(spell) == tier, spell.id() + " doit être de tier " + tier);
 			helper.assertTrue(com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().anyMatch(i -> i.spell() == spell), spell.id() + " n'a pas de bâton");
 		}
 		int[] n = { SpellTiers.spells(1).size(), SpellTiers.spells(2).size(), SpellTiers.spells(3).size(), SpellTiers.spells(4).size() };
+		helper.assertTrue(java.util.Arrays.equals(n, new int[] { 13, 22, 11, 12 }), "Sorts par tier : " + java.util.Arrays.toString(n));
 		Arcanum.LOGGER.info("[lot5] sorts par tier : {} {} {} {}", n[0], n[1], n[2], n[3]);
 		helper.succeed();
 	}

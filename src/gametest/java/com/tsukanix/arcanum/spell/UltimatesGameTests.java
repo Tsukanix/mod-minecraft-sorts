@@ -600,12 +600,12 @@ public class UltimatesGameTests {
 				s.press(Spells.SKY_WHALE);
 			}
 			if (k == 1) {
-				near(helper, Mana.get(s.caster).current(), 10, 1, "Payée à l'appui");
+				near(helper, Mana.get(s.caster).current(), 40, 1, "Payée à l'appui");
 			}
 			if (k == 30) {
 				float before = Mana.get(s.caster).current();
 				helper.assertTrue(Combat.interrupt(s.caster), "On doit pouvoir couper l'appel");
-				near(helper, Mana.get(s.caster).current() - before, 45, 0.5, "La moitié revient");
+				near(helper, Mana.get(s.caster).current() - before, 30, 0.5, "La moitié revient");
 			}
 			if (k == 92) {
 				helper.assertFalse(SpellCaster.isActive(s.caster), "Le sort continue");

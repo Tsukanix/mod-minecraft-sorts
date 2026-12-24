@@ -41,7 +41,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Aube première (docs/FICHES-SORTS.md, n° 30) — PRIMED, tier 4, soutien.
+ * Aube première (docs/FICHES-SORTS.md, n° 30) — PRIMED, tier 2, soutien.
  *
  * <p>Quatre secondes de prière immobile : la nuit tombe, une ligne claire paraît derrière le lanceur. Puis le soleil se lève :
  * les marques des alliés tombent, un bouclier les couvre, et la zone les soigne {@link #BEATS} fois. En raid, deux alliés à
@@ -49,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class FirstDawnSpell extends Spell {
 	static final int CAST = 80;
-	private static final SpellStats STATS = SpellStats.primed(80, CAST, 600, 0);
+	private static final SpellStats STATS = SpellStats.primed(45, CAST, 600, 0);
 	static final double RADIUS = 24;
 	static final int BEAT = 20;
 	static final int BEATS = 10;

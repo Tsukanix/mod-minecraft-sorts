@@ -31,14 +31,14 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Route des vents (docs/FICHES-SORTS.md, n° 20) — STEER, tier 3, mobilité.
+ * Route des vents (docs/FICHES-SORTS.md, n° 20) — STEER, tier 2, mobilité.
  *
  * <p>La tête de la route avance vers le regard et laisse un ruban : qui marche dessus glisse à {@link #GLIDE} bloc par tick dans le sens
  * du tracé. Sauter garde l'élan. Un ennemi qui la remonte est freiné. {@link #BREAK} dégâts rompent un tronçon. Finie, elle dure
  * {@link #LAST} ticks, puis s'efface du début vers la fin. Aucun bloc.
  */
 public class WindRoadSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.channel(35, 0.25F, 80, 360, 64);
+	private static final SpellStats STATS = SpellStats.channel(25, 0.25F, 80, 360, 64);
 	static final double DRAW = 0.8;
 	static final double TURN = 6;
 	static final double STEP = 2;
