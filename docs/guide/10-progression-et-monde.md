@@ -26,6 +26,27 @@ flowchart TD
 | [`Tomes`](../../src/main/java/com/tsukanix/arcanum/progress/Tomes.java) | grimoire et 12 livres de l'histoire |
 | [`Townsfolk`](../../src/main/java/com/tsukanix/arcanum/progress/Townsfolk.java) | quatre personnages près du point d'apparition |
 
+## Le journal de quêtes
+
+```mermaid
+flowchart TD
+    a(["Clic droit avec le grimoire"]) --> b["Quests.open : l'étape en cours, et une seule"]
+    c["Parler à quelqu'un"] --> e
+    d["Lire un livre"] --> e
+    f["Une fois par seconde : bâton en main, raids gagnés"] --> e
+    e{"C'est l'étape en cours ?"}
+    e -->|"non"| n(["Rien : on ne saute aucune étape"])
+    e -->|"oui"| g["Étape franchie, gardée sur le joueur"]
+    g --> h["Ceux qui en sont à la même étape à moins de 48 blocs avancent aussi"]
+```
+
+| Classe | Rôle |
+|---|---|
+| [`QuestStep`](../../src/main/java/com/tsukanix/arcanum/quest/QuestStep.java) | les étapes dans l'ordre, et ce qui les valide |
+| [`Quests`](../../src/main/java/com/tsukanix/arcanum/quest/Quests.java) | la progression de chacun et la fenêtre du journal |
+
+Pour ajouter une étape : une ligne dans `QuestStep`, et `quest.arcanum.<nom>` avec son `.desc` dans les trois langues. Son lieu doit déjà exister dans le jeu.
+
 ## Commencer un raid depuis le monde
 
 ```mermaid

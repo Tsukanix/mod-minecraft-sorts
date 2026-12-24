@@ -152,6 +152,7 @@ src/main/java/com/tsukanix/arcanum/
   effect/  summon/  effets d'état ; créatures invoquées par les sorts
   raid/  raid/boss/ déroulement des raids ; les 11 raids et leurs boss
   arena/            Colisée, modes PVP, cartes, salle d'entraînement
+  quest/            journal et étapes de la quête principale
   progress/         aventure, succès, reliques, livres, personnages
   world/            lieux de raid, sanctuaires, Royaume médiéval, sauvegarde
   mixin/            crochets dans Minecraft
