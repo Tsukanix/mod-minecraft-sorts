@@ -7,7 +7,7 @@ Un logigramme par sort. Chaque fiche donne le fichier Java, le mode, les chiffre
 - [Tier 1, de base](tier-1.md) : 13 sorts
 - [Tier 2, avancé](tier-2.md) : 22 sorts
 - [Tier 3, majeur](tier-3.md) : 11 sorts
-- [Tier 4, ultime](tier-4.md) : 12 sorts
+- [Tier 4, ultime](tier-4.md) : 13 sorts
 
 ## Comment lire ces logigrammes
 
@@ -82,6 +82,7 @@ Dans le jeu, un sort garde le même nom dans toutes les langues : c'est la colon
 | 4 | [Orgue des tempêtes](tier-4.md#tempest-organ) | Tempest Organ | `tempest_organ` | `SEQUENCE` | non |
 | 4 | [Domaine du verdict](tier-4.md#sealed-court) | Sealed Court | `sealed_court` | `PRIMED` | oui |
 | 4 | [Sceaux stellaires](tier-4.md#star-sigils) | Star Sigils | `star_sigils` | `CHARGE` | non |
+| 4 | [Arbre du monde](tier-4.md#world-tree) | World Tree | `world_tree` | `PRIMED` | oui |
 
 ## Modifier un sort
 

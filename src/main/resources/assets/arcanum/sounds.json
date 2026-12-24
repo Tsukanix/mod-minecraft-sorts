@@ -514,6 +514,14 @@
     "subtitle": "subtitles.arcanum.sky_whale.impact",
     "sounds": ["arcanum:sky_whale/impact"]
   },
+  "music.world_tree.rise": {
+    "subtitle": "subtitles.arcanum.music.world_tree",
+    "sounds": [{ "name": "arcanum:music/world_tree_rise", "stream": true }]
+  },
+  "music.world_tree.bloom": {
+    "subtitle": "subtitles.arcanum.music.world_tree",
+    "sounds": [{ "name": "arcanum:music/world_tree_bloom", "stream": true }]
+  },
   "music.zenith_column.rise": {
     "subtitle": "subtitles.arcanum.music.zenith_column",
     "sounds": [{ "name": "arcanum:music/zenith_column_rise", "stream": true }]

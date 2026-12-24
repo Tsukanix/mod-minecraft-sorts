@@ -53,6 +53,7 @@
 | 28 | `stone_cohort` | Cohorte de pierre | Stone Cohort | 4 | Invocation | FORCE | PRIMED | 70 | 200 | 500 | 8 | 75 % | 28 s |
 | 29 | `tempest_organ` | Orgue des tempêtes | Tempest Organ | 4 | Attaque | FOUDRE | SEQUENCE | 80 | 200,25 | 500,625 | 9 | 78 % | 28 s |
 | 30 | `first_dawn` | Aube première | First Dawn | 2 | Soutien | VIE | PRIMED | 45 | 0 | 0 | 0 | 0 % | 30 s |
+| 31 | `world_tree` | Arbre du monde | World Tree | 4 | Soutien | VIE | PRIMED | 100 | 200 (monstres) | 500 | 10 | 0 % | 60 s |
 
 **Rôles** : attaque 7, contrôle 6, défense 3, invocation 4, mobilité 4, soutien 4.
 

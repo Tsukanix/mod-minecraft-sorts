@@ -65,6 +65,7 @@ Mesuré le 24 décembre 2026, après la refonte des tiers. Un Warden a 500 point
 | 4 | Singularité | 500 | 80 | 6.25 | 20.0 | 80 % |
 | 4 | Colosse spectral | 150 | 60 | 2.50 | 8.0 | 75 % |
 | 4 | Sceaux stellaires | 750 | 90 | 8.33 | 26.7 | 80 % |
+| 4 | Arbre du monde (monstres seulement) | 500 | 100 | 5.00 | 16.0 | 0 % |
 | 4 | Lune volée | 100 | 100 | 1.00 | 3.2 | 80 % |
 | 4 | Soleil volé | 1000 | 100 | 10.00 | 32.0 | 90 % |
 | 4 | Cohorte de pierre | 500 | 70 | 7.14 | 22.9 | 75 % |

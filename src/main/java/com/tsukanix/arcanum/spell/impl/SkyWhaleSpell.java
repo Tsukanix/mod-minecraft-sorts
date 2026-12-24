@@ -646,7 +646,7 @@ public class SkyWhaleSpell extends Spell {
 		private int i;
 
 		Bowl(ServerPlayer caster, BlockPos center) {
-			this.writer = new BulkEdits.Writer(caster);
+			this.writer = new BulkEdits.Writer(caster).journal();
 			this.center = center;
 		}
 

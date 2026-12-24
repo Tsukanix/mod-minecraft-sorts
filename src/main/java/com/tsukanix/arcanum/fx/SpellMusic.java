@@ -187,6 +187,10 @@ public final class SpellMusic {
 	public static final Holder<SoundEvent> SIGILS_RISE = register("music.star_sigils.rise");
 	public static final Holder<SoundEvent> SIGILS_BURST = register("music.star_sigils.burst");
 
+	/** Arbre du monde (tools/audio/arbre_du_monde.py) : la graine (60 ticks), puis la pousse et la bénédiction (320 ticks). */
+	public static final Holder<SoundEvent> TREE_RISE = register("music.world_tree.rise");
+	public static final Holder<SoundEvent> TREE_BLOOM = register("music.world_tree.bloom");
+
 	/**
 	 * Musique d'un sort en trois parties, réutilisable : début, boucle (facultative), fin (facultative). Une instance par
 	 * lancer, gardée dans l'état du sort :

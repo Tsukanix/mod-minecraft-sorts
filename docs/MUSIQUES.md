@@ -40,6 +40,8 @@ mettre un fichier du **même nom** à la place, puis de reconstruire le mod. San
 | `sealed_court_end.ogg` | 3,4 s | accord suspendu, qui ne se résout pas |
 | `star_sigils_rise.ogg` | 3 s + 2,2 s de queue | une note de plus par cercle, toutes les 0,6 s ; 3 s : l'accord est complet |
 | `star_sigils_burst.ogg` | 7,4 s | 0 s : la rafale ; 3,5 s : la dernière étoile, puis tout retombe |
+| `world_tree_rise.ogg` | 3 s + 2 s de queue | une feuille de harpe par temps ; la note grave s'ouvre en accord de ré |
+| `world_tree_bloom.ogg` | 14,4 s + 5 s de queue | le tronc monte ; 7,2 s : la couronne s'ouvre ; 14,4 s : la bénédiction finit |
 
 **La queue** : le jeu lance la piste suivante à 6 s, puis relance la marche toutes les 24 s, sans couper la précédente.
 Ce qui dépasse se superpose donc : n'y mettre que la réverbération qui s'éteint, ou couper pile à la durée.
@@ -75,3 +77,5 @@ Sons de la Baleine céleste : `tools/audio/baleine_celeste.py`.
 Musiques de la Colonne du zénith et du Domaine du verdict : `tools/audio/derniers_ultimes.py`.
 
 Musique des Sceaux stellaires : `tools/audio/sceaux_stellaires.py`.
+
+Musique de l'Arbre du monde (« The Seed Remembers ») : `tools/audio/arbre_du_monde.py`.

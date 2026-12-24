@@ -330,7 +330,7 @@ public class LastUltimatesGameTests {
 			helper.assertTrue(SpellTiers.of(spell) == 4, spell.id() + " doit être de tier 4");
 			helper.assertTrue(com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().anyMatch(i -> i.spell() == spell), spell.id() + " n'a pas de bâton");
 		}
-		helper.assertTrue(SpellTiers.spells(4).size() == 12, "Douze ultimes : " + SpellTiers.spells(4).size());
+		helper.assertTrue(SpellTiers.spells(4).size() == 13, "Treize ultimes : " + SpellTiers.spells(4).size());
 		helper.succeed();
 	}
 }

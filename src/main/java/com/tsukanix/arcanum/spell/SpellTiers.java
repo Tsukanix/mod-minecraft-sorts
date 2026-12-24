@@ -15,7 +15,7 @@ import java.util.Map;
  * <li>3 (majeur) : grande zone ou très longue portée, 100 à 300 dégâts, ou une mécanique qui décide du combat ;</li>
  * <li>4 (ultime) : la démesure. Il tue un Warden en plein centre, ou transforme le paysage.</li>
  * </ul>
- * Aucun soutien au-dessus du tier 2 : l'Égide les dépasse tous.
+ * Aucun soutien au-dessus du tier 2, l'Égide les dépasse tous ; sauf l'Arbre du monde, qui transforme le paysage.
  * Tout nouveau sort doit être ajouté ici : le test {@code spellStaffs} échoue sinon.
  */
 public final class SpellTiers {
@@ -40,7 +40,7 @@ public final class SpellTiers {
 		// Tier 4 : ultime
 		Map.entry("stolen_sun", 4), Map.entry("stolen_moon", 4), Map.entry("singularity", 4), Map.entry("annihilation", 4), Map.entry("spectral_colossus", 4),
 		Map.entry("titan_drill", 4), Map.entry("cosmic_goal", 4), Map.entry("stone_cohort", 4), Map.entry("zenith_column", 4), Map.entry("tempest_organ", 4),
-		Map.entry("sealed_court", 4), Map.entry("star_sigils", 4));
+		Map.entry("sealed_court", 4), Map.entry("star_sigils", 4), Map.entry("world_tree", 4));
 
 	/** Lancements d'un bâton neuf, par tier (1 à 4). */
 	private static final int[] CHARGES = { 0, 20, 14, 8, 3 };

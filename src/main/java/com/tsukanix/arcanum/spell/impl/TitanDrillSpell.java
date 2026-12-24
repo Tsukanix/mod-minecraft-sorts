@@ -656,7 +656,7 @@ public class TitanDrillSpell extends Spell {
 
 		Bore(ServerPlayer caster, Vec3 origin, Vec3 dir) {
 			this.owner = caster;
-			this.writer = new BulkEdits.Writer(caster);
+			this.writer = new BulkEdits.Writer(caster).journal();
 			this.level = caster.level();
 			this.origin = origin;
 			this.dir = dir;

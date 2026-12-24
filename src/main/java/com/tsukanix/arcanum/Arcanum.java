@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum;
 
 import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.block.WorldTreeBlocks;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.effect.ArcanumEffects;
 import com.tsukanix.arcanum.fx.Fx;
@@ -26,6 +27,7 @@ import com.tsukanix.arcanum.spell.Spells;
 import com.tsukanix.arcanum.spell.TempBlocks;
 import com.tsukanix.arcanum.spell.Wards;
 import com.tsukanix.arcanum.spell.Wasteland;
+import com.tsukanix.arcanum.spell.WorldTree;
 import com.tsukanix.arcanum.spell.impl.FrostMinesSpell;
 import com.tsukanix.arcanum.spell.impl.MirrorPalmSpell;
 import com.tsukanix.arcanum.spell.impl.SealedCourtSpell;
@@ -75,6 +77,8 @@ public class Arcanum implements ModInitializer {
 		SpellMusic.init(); // vague 9
 		RaidSites.init(); // grand chantier : lieux des raids
 		Wards.init(); // vague 10 : Égide
+		WorldTreeBlocks.init();
+		WorldTree.init(); // arbre du monde : les arbres plantés restent avec le monde
 		ArcanumParticles.init();
 		ModItems.init();
 		StarterBooks.init();

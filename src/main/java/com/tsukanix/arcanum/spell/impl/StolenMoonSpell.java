@@ -584,7 +584,7 @@ public class StolenMoonSpell extends Spell {
 		private int index;
 
 		IceSheet(ServerPlayer caster, BlockPos center) {
-			this.writer = new BulkEdits.Writer(caster);
+			this.writer = new BulkEdits.Writer(caster).journal();
 			this.level = caster.level();
 			this.center = center;
 			this.expires = level.getGameTime() + (ArenaMaps.is(level) ? 0 : LINGER_TICKS); // au Colisée, la partie suivante ne doit pas geler

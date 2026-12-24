@@ -625,7 +625,7 @@ public class CosmicGoalSpell extends Spell {
 		boolean cancelled;
 
 		Demolition(ServerPlayer caster, BlockPos center) {
-			this.writer = new BulkEdits.Writer(caster);
+			this.writer = new BulkEdits.Writer(caster).journal();
 			this.caster = caster;
 			this.level = caster.level();
 			this.center = center;

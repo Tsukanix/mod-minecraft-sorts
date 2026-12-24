@@ -29,7 +29,8 @@ import net.minecraft.world.level.chunk.LevelChunk;
  * <li>lecture directe dans le chunk déjà chargé (jamais de chargement ni de génération) ;</li>
  * <li>écriture sans mise à jour des voisins, sans objets, sans effets de bord ({@link #FLAGS}) : seul le client est prévenu
  * (paquets groupés par section), la lumière est recalculée par le jeu sur son propre fil ;</li>
- * <li>pas de journal (la Stase ne restaure pas ces blocs : il y en a trop).</li>
+ * <li>la Stase ne restaure pas ces blocs : il y en a trop. Un sort qui appelle {@link Writer#journal()} les note dans {@link BulkJournal},
+ * dont l'arbre du monde se sert pour réparer.</li>
  * </ul>
  * Mêmes interdits que {@link SpellWorldEdits} : entités de bloc, blocs incassables, liste noire, option {@code terrain}.
  */
@@ -50,6 +51,7 @@ public final class BulkEdits {
 
 	/** Branche l'avancement des chantiers à chaque tick et leur abandon à l'arrêt du serveur. */
 	public static void init() {
+		BulkJournal.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> JOBS.clear());
 	}
@@ -98,10 +100,17 @@ public final class BulkEdits {
 		private long chunkKey = Long.MIN_VALUE;
 		private LevelChunk chunk;
 		private int changed;
+		private boolean journal;
 
 		public Writer(ServerPlayer caster) {
 			this.caster = caster;
 			this.level = caster.level();
+		}
+
+		/** Note ce qui est changé, pour l'arbre du monde ({@link BulkJournal}). */
+		public Writer journal() {
+			journal = true;
+			return this;
 		}
 
 		public ServerLevel level() {
@@ -155,8 +164,15 @@ public final class BulkEdits {
 
 		/** Écriture rapide (déjà vérifiée avec {@link #allowed} et {@link #editable}). */
 		public boolean set(BlockPos pos, BlockState state) {
-			if (!level.isInWorldBounds(pos) || Wards.protects(level, pos) || !level.setBlock(pos, state, FLAGS)) { // vague 10 : Égide
+			if (!level.isInWorldBounds(pos) || Wards.protects(level, pos)) { // vague 10 : Égide
 				return false;
+			}
+			BlockState before = journal ? level.getBlockState(pos) : null;
+			if (!level.setBlock(pos, state, FLAGS)) {
+				return false;
+			}
+			if (journal) {
+				BulkJournal.record(level, pos.asLong(), before, state);
 			}
 			changed++;
 			return true;

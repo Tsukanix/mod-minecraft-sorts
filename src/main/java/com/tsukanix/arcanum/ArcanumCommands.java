@@ -71,6 +71,10 @@ public final class ArcanumCommands {
 						com.tsukanix.arcanum.item.StaffCharges.refill(stack);
 						return 1;
 					}))
+				// Arbre du monde : il est permanent, voici comment retirer le plus proche.
+				.then(op("worldtree")
+					.then(Commands.literal("remove")
+						.executes(c -> removeTree(c.getSource()))))
 				// Vague 13 : Colisée, premier nom de la commande pvp (mêmes règles) ; kit donne l'équipement, à garder.
 				.then(com.tsukanix.arcanum.arena.PvpCommands.build("colisee")
 					.then(op("kit")
@@ -103,6 +107,18 @@ public final class ArcanumCommands {
 		return Commands.literal(name).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
 	}
 
+
+	private static int removeTree(CommandSourceStack source) throws CommandSyntaxException {
+		var player = source.getPlayerOrException();
+		var tree = com.tsukanix.arcanum.spell.WorldTree.near(player.level(), player.getX(), player.getZ(), com.tsukanix.arcanum.spell.WorldTree.APART);
+		if (tree == null) {
+			source.sendFailure(Component.translatable("command.arcanum.worldtree.none"));
+			return 0;
+		}
+		com.tsukanix.arcanum.spell.WorldTree.uproot(player, tree);
+		source.sendSuccess(() -> Component.translatable("command.arcanum.worldtree.removed"), true);
+		return 1;
+	}
 
 	private static int showMana(CommandSourceStack source) throws CommandSyntaxException {
 		ManaData data = Mana.get(source.getPlayerOrException());

@@ -58,6 +58,7 @@ import com.tsukanix.arcanum.spell.impl.WatchersSpell;
 import com.tsukanix.arcanum.spell.impl.WaterLashSpell;
 import com.tsukanix.arcanum.spell.impl.WindCrescentSpell;
 import com.tsukanix.arcanum.spell.impl.WindRoadSpell;
+import com.tsukanix.arcanum.spell.impl.WorldTreeSpell;
 import com.tsukanix.arcanum.spell.impl.ZenithColumnSpell;
 
 /**
@@ -155,6 +156,9 @@ public final class Spells {
 	public static final Spell WIND_ROAD = SpellRegistry.register(new WindRoadSpell());
 	public static final Spell OATH_BELL = SpellRegistry.register(new OathBellSpell());
 	public static final Spell HEARTWOOD_GROVE = SpellRegistry.register(new HeartwoodGroveSpell());
+
+	// Arbre du monde (demande de Tsukanix) : le soutien de tier 4
+	public static final Spell WORLD_TREE = SpellRegistry.register(new WorldTreeSpell());
 
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());
