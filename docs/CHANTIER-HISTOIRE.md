@@ -5,7 +5,7 @@
 
 ## Point de reprise
 
-Étape 0 : la suite complète de tests tourne sur l'état de départ (`tests-depart.log`). Étape 1 commencée : brouillons de `quetes.md`, `ruines.md` (Fauconniers) et `habitants.md` à relire. Ensuite, étape 2.
+Base 1 (journal de quêtes) finie et testée. Suite : base 2, la zone protégée, avec le premier morceau de Hautaccord.
 
 ## Plan
 
@@ -15,7 +15,7 @@
 - [x] Demandes 78 et 79 fusionnées en local (les deux lignes de `COORDINATION.md` gardées)
 - [x] Python, Java et Gradle prêts
 - [x] Le jeu de développement s'ouvre et prend ses captures
-- [ ] Suite de tests verte avant tout changement
+- [x] Suite de tests verte avant tout changement (337 sur 337)
 
 ### 1. La bible (textes, dans `docs/histoire/`)
 
@@ -26,7 +26,7 @@
 
 ### 2. Les bases, testées avec un seul exemple
 
-- [ ] journal de quêtes
+- [x] journal de quêtes (`quest/`, le grimoire l'ouvre)
 - [ ] zone protégée
 - [ ] base de minerai
 - [ ] table d'infusion et Bassin des souvenirs
@@ -64,7 +64,7 @@
 
 ## À essayer par Tsukanix
 
-Rien pour l'instant.
+- Le journal : nouveau monde en mode aventure, clic droit avec le grimoire. Accroupi, le grimoire se lit comme avant.
 
 ## En attente de Tsukanix
 
@@ -78,8 +78,10 @@ Rien pour l'instant.
 
 | Quand | Quoi | Valeur |
 | --- | --- | --- |
+| 24 décembre, 09:33 | Suite complète, état de départ | 337 tests, 5 min 2 s |
 
 ## Journal
 
 - 24 décembre, 09:25 : préparation, fusion locale des demandes 78 et 79.
 - 24 décembre, 09:30 : session reprise à neuf, plugin chargé, autorisations revérifiées, premiers brouillons de la bible enregistrés.
+- 24 décembre, 09:40 : base 1, le journal de quêtes. Onze étapes, en groupe à moins de 48 blocs. Regardé dans le vrai jeu (`journal`), deux tests.
