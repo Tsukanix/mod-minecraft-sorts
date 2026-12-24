@@ -50,6 +50,9 @@ public final class CreatureRenderer<T extends WorldCreature> extends LivingEntit
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.MEDUSE_DE_CLOCHER, c -> new CreatureRenderer<>(c, "meduse_de_clocher", 0.6F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.PECHEUR_DE_VOIX, c -> new CreatureRenderer<>(c, "pecheur_de_voix", 0.5F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.MAREE_DEBOUT, c -> new CreatureRenderer<>(c, "maree_debout", 1.7F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.SCARABEE_MIROIR, c -> new CreatureRenderer<>(c, "scarabee_miroir", 0.7F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.OEIL_ERRANT, c -> new CreatureRenderer<>(c, "oeil_errant", 0.6F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.SPHINX_AVEUGLE, c -> new CreatureRenderer<>(c, "sphinx_aveugle", 1.7F));
 		FloodLayer.init();
 	}
 

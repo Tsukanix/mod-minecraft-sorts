@@ -465,4 +465,76 @@ public class CreatureGameTests {
 			.thenWaitUntil(() -> helper.assertTrue(sea.form() == MareeDebout.SEA, "Elle finit par fondre"))
 			.thenExecute(sea::discard).thenSucceed();
 	}
+
+	/** De face, son disque renvoie le coup là d'où il vient ; de dos, ou le disque planté, il prend tout. */
+	@GameTest(maxTicks = 400)
+	public void scarabReflects(GameTestHelper helper) {
+		floor(helper);
+		ScarabeeMiroir b = helper.spawn(CreatureSpawns.SCARABEE_MIROIR, 1, 1, 4);
+		LivingEntity p = prey(helper, 6, 4);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		b.setNoAi(true);
+		b.setTarget(p);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = b.damageSources().mobAttack(p);
+		b.setYBodyRot(-90); // vers sa proie
+		helper.assertTrue(Math.abs(b.taken(source, 10, cast("ember", caster)) - 1) < 0.01, "De face, son disque arrête presque tout");
+		helper.assertTrue(b.taken(source, 10, cast("snare_rune", caster)) == 20, "Le piège passe sous le disque");
+		b.setYBodyRot(90);
+		helper.assertTrue(b.taken(source, 10, cast("ember", caster)) == 10, "De dos, il n'est pas gardé");
+		b.setNoAi(false);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(p.getHealth() < 900, "L'éclat ou la charge devrait toucher sa proie"))
+			.thenWaitUntil(() -> helper.assertFalse(b.guarded(), "Après sa charge, son disque devrait rester planté"))
+			.thenSucceed();
+	}
+
+	/** Il fixe puis brûle ; perdue de vue, sa proie est sauve et il tombe. */
+	@GameTest(maxTicks = 500)
+	public void eyeBurnsAndBlinks(GameTestHelper helper) {
+		floor(helper);
+		OeilErrant o = helper.spawn(CreatureSpawns.OEIL_ERRANT, 1, 2, 4);
+		LivingEntity p = prey(helper, 7, 4);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		o.setTarget(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(p.getHealth() < 900 && p.isOnFire(), "Son regard devrait brûler"))
+			.thenWaitUntil(() -> helper.assertTrue(o.preparing(), "Il devrait fixer à nouveau"))
+			.thenExecute(() -> {
+				for (BlockPos b : BlockPos.betweenClosed(5, 1, 0, 5, 6, 8)) {
+					helper.setBlock(b, Blocks.STONE);
+				}
+			})
+			.thenWaitUntil(() -> helper.assertTrue(o.stunned(), "Sa proie cachée, il devrait être perdu"))
+			.thenWaitUntil(() -> helper.assertTrue(o.onGround(), "Perdu, il descend à portée de main"))
+			.thenSucceed();
+	}
+
+	/** Il bondit sur le bruit ; s'il n'y trouve personne, il s'enfonce et prend bien plus. */
+	@GameTest(maxTicks = 500)
+	public void sphinxIsFooledByNoise(GameTestHelper helper) {
+		for (BlockPos b : BlockPos.betweenClosed(-6, 0, -6, 14, 0, 14)) {
+			helper.setBlock(b, Blocks.STONE);
+		}
+		SphinxAveugle x = helper.spawn(CreatureSpawns.SPHINX_AVEUGLE, 1, 1, 4);
+		LivingEntity p = prey(helper, 8, 4);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		x.setTarget(p);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = x.damageSources().mobAttack(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(p.getHealth() < 885, "Il devrait bondir sur sa proie, qui fait du bruit"))
+			.thenExecute(() -> helper.assertTrue(!x.stunned() && Math.abs(x.taken(source, 100, cast("ember", caster)) - 50) < 0.01, "Bien campé, sa pierre tient"))
+			.thenWaitUntil(() -> {
+				x.hear(net.minecraft.world.phys.Vec3.atCenterOf(helper.absolutePos(new BlockPos(3, 1, 12))), true); // un sort est tombé là-bas
+				helper.assertTrue(x.stunned(), "Trompé par un bruit, il devrait s'enfoncer ; cible " + x.getTarget() + ", geste " + x.gesture() + ", en " + helper.relativePos(x.blockPosition()));
+			})
+			.thenExecute(() -> helper.assertTrue(Math.abs(x.taken(source, 100, cast("ember", caster)) - 150) < 0.01, "Enfoncé, chaque coup compte"))
+			.thenExecute(x::discard).thenSucceed();
+	}
 }

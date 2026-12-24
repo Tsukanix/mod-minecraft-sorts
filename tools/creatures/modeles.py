@@ -940,8 +940,204 @@ def frost(seed):
     return paint
 
 
+GOLD = Material("#d9a441", "metal", 0.1, 0.4)
+GOLD_DARK = Material("#9a6a26", "metal", 0.12, 0.3)
+NOON = Material("#ffe48a", "stone", 0.08, 0.1, glow=True)
+SAND = Material("#d8bf86", "stone", 0.1, 0.25)
+SAND_DARK = Material("#b0925c", "stone", 0.12, 0.25)
+TERRACOTTA = Material("#a5562f", "stone", 0.1, 0.25)
+LAPIS = Material("#28527a", "stone", 0.1, 0.2)
+CHITIN = Material("#3a2a22", "leather", 0.12, 0.35)
+
+
+def round_box(m, bone, r, z, depth, material, inflate=0, paint=None, step=2):
+    """Un disque debout, en tranches ; ``paint(x, y)`` reçoit la place depuis le centre."""
+    y = -r
+    while y < r:
+        half = int(round(math.sqrt(max(0, r * r - (y + step / 2) ** 2))))
+        if half > 0:
+            m.box(bone, (-half, y, z), (half * 2, step, depth), material, inflate,
+                  None if paint is None else lambda f, x, v, w, h, y=y, half=half: paint(f, x / w * half * 2 - half, y + v / h * step) if f in ("front", "back") else None)
+        y += step
+
+
+def polished(f, x, y):
+    """L'or poli : deux grands reflets en biais, et un œil gravé."""
+    d = math.hypot(x, y)
+    if 7.2 < d < 8.3:
+        return rgb("#8a5a1e")
+    k = (x + y) % 11
+    if d < 7.2 and (k < 1.6 or 2.6 < k < 3.2):
+        return rgb("#fff7d2"), True
+    return rgb("#f3cf74") if d < 7.2 else None
+
+
+def scarabee_miroir():
+    """Un gros scarabée du désert, bas sur pattes, derrière un disque d'or plus haut que lui."""
+    m = Model("scarabee_miroir", "scarab", 128, 91)
+    m.bone("root")
+
+    def shell(face, x, y, w, h):
+        return rgb("#6f5a2a") if (y + x // 3) % 7 == 0 else rgb("#c79a3c") if face == "top" and x % 9 == 4 else None
+    m.bone("body", "root", (0, 16, 2))
+    m.box("body", (-6, -4, -4), (12, 7, 14), CHITIN, 0, shell)
+    m.box("body", (-5, -7, -3), (10, 3, 11), CHITIN, 0, shell)
+    m.box("body", (-4, 2, -3), (8, 2, 10), Material("#5a4632", "leather"))
+    m.box("body", (-3, -6, 8), (6, 6, 4), CHITIN, 0, shell)
+    m.box("body", (-3, -7.6, -1), (6, 1, 8), NOON, -0.1)                          # ce qui luit sous les ailes
+    for side, s in (("r", -1), ("l", 1)):
+        w = m.bone("wing_" + side, "body", (s * 1, -7, -3), (4, 0, s * 8))
+        m.box(w, (-6.5 if s < 0 else -0.5, -2, -1), (7, 3, 14), GOLD_DARK, 0, lambda f, x, y, w, h: rgb("#28527a") if f == "top" and (x + y) % 6 < 2 else rgb("#e0b458") if f == "top" and x in (0, w - 1) else None)
+        m.box(w, (-7 if s < 0 else 4, 0, 0), (3, 4, 12), GOLD_DARK)
+        for i, (z, yaw) in enumerate(((-3, 34), (2, 4), (7, -30))):
+            n = m.bone(f"leg_{side}{i}", "body", (s * 5.5, 1, z), (0, s * yaw, s * 24))
+            m.box(n, (-7 if s < 0 else 0, -1, -1), (7, 2, 2), CHITIN)
+            k = m.bone(f"foot_{side}{i}", n, (s * 6.5, 0, 0), (0, 0, s * 52))
+            m.box(k, (-8 if s < 0 else 0, -0.5, -0.5), (8, 1, 1), GOLD_DARK)
+            m.box(k, (-4 if s < 0 else 1, -1, -1), (3, 2, 2), CHITIN)
+    m.bone("head", "body", (0, -1, -4))
+    m.box("head", (-4, -3, -4), (8, 5, 4), CHITIN, 0, shell)
+    m.box("head", (-5, -5, -5), (2, 3, 2), GOLD_DARK)                             # la petite couronne dentée
+    m.box("head", (-1, -6, -5), (2, 4, 2), GOLD_DARK)
+    m.box("head", (3, -5, -5), (2, 3, 2), GOLD_DARK)
+    m.box("head", (-4.4, -2, -3), (2, 2, 2), NOON)
+    m.box("head", (2.4, -2, -3), (2, 2, 2), NOON)
+    m.bone("disc", "root", (0, 13, -9))
+    round_box(m, "disc", 11, -1, 2, GOLD, 0, polished)
+    round_box(m, "disc", 6, 1, 1, GOLD_DARK)
+    round_box(m, "disc", 3, -2, 1, LAPIS, 0, lambda f, x, y: (rgb("#ffe48a"), True) if math.hypot(x, y) < 1.4 else None, 1)
+    m.save()
+
+
+def oeil_errant():
+    """La fenêtre ronde d'une tour de guet, avec l'œil encore dedans. Trois chaînes pendent, comme si on l'avait arrachée."""
+    m = Model("oeil_errant", "eye", 128, 92)
+    m.under = 0.4
+    m.bone("root")
+    m.bone("body", "root", (0, 14, 0))
+    m.bone("ring", "body")
+    for i in range(8):
+        a = i * 45
+        r = m.bone(f"arc_{i}", "ring", (0, 0, 0), (0, 0, a))
+        m.box(r, (-4, -11, -2.5), (8, 3, 5), TERRACOTTA if i % 2 else SAND, 0.02 * (i % 2), lambda f, x, y, w, h: rgb("#7a3c22") if x in (0, w - 1) else None)
+        m.box(r, (-3, -8.6, -3), (6, 1, 6), GOLD)
+    for i in range(6):
+        a = math.radians(i * 60 + 30)
+        r = m.bone(f"ray_{i}", "ring", (round(math.sin(a) * 10.5, 2), round(-math.cos(a) * 10.5, 2), 0), (0, 0, i * 60 + 30))
+        m.box(r, (-1.5, -4, -1), (3, 4, 2), GOLD)
+        m.box(r, (-0.5, -7, -0.5), (1, 3, 1), GOLD)
+    m.bone("ball", "body")
+
+    def veins(face, x, y, w, h):
+        return rgb("#e07a4a") if (x * 7 + y * 3) % 23 == 0 and (x < w * 0.3 or x > w * 0.7) else None
+    white = Material("#f4ead2", "stone", 0.05, 0.12)
+    m.box("ball", (-5, -7, -5), (10, 14, 10), white, 0, veins)
+    m.box("ball", (-7, -5, -5), (14, 10, 10), white, 0, veins)
+    m.box("ball", (-5, -5, -7), (10, 10, 14), white, 0, veins)
+    m.bone("iris", "ball", (0, 0, -7))
+
+    def iris(face, x, y, w, h):
+        d = math.hypot(x - (w - 1) / 2, y - (h - 1) / 2) / (w / 2)
+        if d < 0.36:
+            return rgb("#1a0f0a")
+        if d > 1.02:
+            return rgb("#f4ead2")
+        return (rgb("#fff3b8") if d < 0.52 else rgb("#ffb52e") if (int(math.atan2(y - h / 2, x - w / 2) * 5)) % 2 else rgb("#ff8a1e")), True
+    m.box("iris", (-4, -4, -0.6), (8, 8, 1), NOON, 0, lambda f, x, y, w, h: iris(f, x, y, w, h) if f == "front" else rgb("#c96f1e"))
+    for name, y, tilt in (("lid_up", -8, 38), ("lid_low", 0, -46)):
+        m.bone(name, "body", (0, 0, 0), (-tilt, 0, 0))
+        m.box(name, (-7.5, y, -8), (15, 8, 9), GOLD_DARK if y else TERRACOTTA, 0, lambda f, x, y, w, h: rgb("#f0c86a") if (y >= h - 2 if tilt > 0 else y < 2) and f == "front" else rgb("#6e4a1c") if y % 5 == 0 else None)
+    for i, x in enumerate((-5, 0, 5)):
+        parent = "body"
+        for k in range(1):
+            n = m.bone(f"tail_{i}", parent, (x, 9 + (x == 0) * 1.5, 0))
+            for c in range(5 if x == 0 else 3):
+                m.box(n, (-1 if c % 2 else -0.5, c * 2.6, -0.5 if c % 2 else -1), (2 if c % 2 else 1, 3, 1 if c % 2 else 2), GOLD_DARK)
+            m.box(n, (-1.5, (5 if x == 0 else 3) * 2.6, -1.5), (3, 3, 3), TERRACOTTA)
+    m.save()
+
+
+def sphinx_aveugle():
+    """Une statue de guetteur : corps de lion, visage lisse sous un bandeau d'or, et des oreilles immenses, les seules qui servent."""
+    m = Model("sphinx_aveugle", "sphinx", 384, 93)
+
+    def stone(seed, bands=0):
+        r = random.Random(seed)
+        lines = [(r.uniform(0, 60), r.uniform(-1, 1)) for _ in range(4)]
+
+        def paint(face, x, y, w, h):
+            for u, k in lines:
+                if abs(x - u % (w + 1) - (y - h / 2) * k + math.sin(y * 0.9 + u) * 1.2) < 0.5:
+                    return rgb("#8f7342")
+            if bands and face != "top" and y % bands == 0:
+                return rgb("#c4a86c")
+            return rgb("#e9d7a4") if y < 2 and face not in ("top", "bottom") else None
+        return paint
+
+    def striped(face, x, y, w, h):
+        return rgb("#28527a") if (y if face not in ("top", "bottom") else x) % 6 < 3 else None
+    m.bone("root")
+    m.bone("body", "root", (0, 0, 2))
+    m.box("body", (-12, -13, -18), (24, 21, 18), SAND, 0, stone(1, 7))
+    m.box("body", (-10, -11, -21), (20, 16, 4), SAND, 0, stone(2, 7))
+    m.box("body", (-10, -11, 0), (20, 17, 14), SAND, 0, stone(3, 7))
+    m.box("body", (-11, -12, 13), (22, 19, 11), SAND, 0, stone(4, 7))
+    m.box("body", (-8, -15, -14), (16, 3, 30), SAND_DARK, 0, stone(5))
+    m.box("body", (-11, -10, -22), (22, 5, 3), GOLD, 0, lambda f, x, y, w, h: rgb("#28527a") if x % 6 < 3 and 1 < y < h - 1 else None)   # le pectoral
+    m.box("body", (-5, -6, -23), (10, 7, 3), GOLD, 0, lambda f, x, y, w, h: (rgb("#ffe48a"), True) if f == "front" and math.hypot(x - w / 2, y - h / 2) < h * 0.3 else None)
+    for side, s in (("r", -1), ("l", 1)):
+        def at(a, w):
+            return -a - w if s < 0 else a
+        f = m.bone("fore_" + side, "body", (s * 8, 4, -13))
+        m.box(f, (-4.5, -5, -5), (9, 15, 10), SAND, 0, stone(6 + s))
+        p = m.bone("paw_" + side, f, (0, 9, 0))
+        m.box(p, (-4, 0, -4), (8, 9, 8), SAND_DARK, 0, stone(9 + s))
+        m.box(p, (-5, 6, -11), (10, 5, 15), SAND, 0, stone(12 + s))
+        for c in (-4, -1, 2):
+            m.box(p, (c, 8, -13), (2, 3, 3), GOLD)
+        h = m.bone("hind_" + side, "body", (s * 9, 0, 18))
+        m.box(h, (-4.5, -5, -7), (9, 17, 13), SAND, 0, stone(15 + s))
+        m.box(h, (-3.5, 11, 0), (7, 8, 7), SAND_DARK)
+        m.box(h, (-4, 17, -7), (8, 5, 13), SAND, 0, stone(18 + s))
+        w = m.bone("wing_" + side, "body", (s * 9, -12, -8), (-12, s * 8, s * 14))
+        for i in range(5):                                                       # une aile de pierre, plume par plume
+            m.box(w, (at(1 + i * 0.4, 3), -5 + i * 3, 2 + i), (3, 4, 24 - i * 3), SAND_DARK if i % 2 else SAND, 0, lambda f, x, y, w, h, i=i: rgb("#28527a") if x > w - 5 and f in ("left", "right") else rgb("#d9a441") if y == 0 else None)
+        m.box(w, (at(0, 5), -6, -3), (5, 14, 7), SAND, 0, stone(21 + s))
+    m.bone("head", "body", (0, -11, -17))
+    m.box("head", (-5, -5, -6), (10, 9, 9), SAND_DARK, 0, stone(30))             # le cou
+    m.box("head", (-8, -21, -12), (16, 17, 15), SAND, 0, stone(31))
+    m.box("head", (-9, -24, -11), (18, 5, 16), GOLD, 0, striped)                  # la coiffe
+    m.box("head", (-7, -26, -8), (14, 3, 12), GOLD, 0, striped)
+    m.box("head", (-9, -20, 1), (18, 15, 4), GOLD, 0, striped)
+    m.box("head", (-8.6, -17, -13), (17, 5, 6), GOLD, 0, lambda f, x, y, w, h: rgb("#7a5220") if y in (0, h - 1) or (x + y) % 8 == 0 else None)   # le bandeau, à la place des yeux
+    m.box("head", (-1.5, -14, -14), (3, 5, 3), SAND, 0, stone(33))
+    m.box("head", (-3.5, -7.6, -12.6), (7, 1, 1), Material("#7a5f38", "stone", 0.08, 0.1))   # la bouche, fermée
+    m.box("head", (-2, -5, -12), (4, 8, 3), GOLD, 0, striped)                     # la barbe tressée
+    m.box("head", (-1.5, -29, -12), (3, 6, 3), GOLD)
+    m.box("head", (-1, -31, -13), (2, 3, 2), NOON)
+    for side, s in (("r", -1), ("l", 1)):
+        def at(a, w):
+            return -a - w if s < 0 else a
+        e = m.bone("ear_" + side, "head", (s * 8, -20, -3), (0, s * -18, s * 34))
+        dark = Material("#7a3c22", "stone", 0.08, 0.1)
+        for y, wid in ((-4, 7), (-8, 9), (-12, 9), (-16, 7), (-20, 4)):
+            m.box(e, (-wid // 2, y, 0), (wid, 4, 2), SAND, 0, stone(40 + y))
+            if wid > 5:
+                m.box(e, (-(wid - 4) // 2, y, -0.4), (wid - 4, 4, 1), dark, 0, lambda f, x, y, w, h: (rgb("#ffb52e"), True) if x == w // 2 and y % 3 == 0 else None)
+        v = m.bone("veil_" + side, "head", (s * 9, -20, -4), (0, 0, s * -6))
+        m.box(v, (at(-1, 4), 0, -4), (4, 18, 9), GOLD, 0, striped)
+        m.box(v, (at(-0.5, 3), 17, -3), (3, 3, 7), GOLD_DARK)
+    parent, at0 = "body", (0, -8, 23)
+    for i in range(3):
+        t = m.bone(f"tail_{i}", parent, at0, (-38 if i == 0 else 26, 0, 0))
+        m.box(t, (-2 + i * 0.5, -2 + i * 0.5, 0), (4 - i, 4 - i, 12), SAND_DARK, 0, stone(50 + i))
+        parent, at0 = t, (0, 0, 11)
+    m.box("tail_2", (-2.5, -2.5, 10), (5, 5, 6), GOLD, 0, striped)
+    m.save()
+
+
 ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine,
-       meduse_de_clocher, pecheur_de_voix, maree_debout]
+       meduse_de_clocher, pecheur_de_voix, maree_debout, scarabee_miroir, oeil_errant, sphinx_aveugle]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

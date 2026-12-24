@@ -462,11 +462,18 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 12 ? 22 : 10 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from >= 12 ? 22 : 10 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
 						shown[1].snapTo(shown[0].position().add(5, 0, 1));
+						return null;
+					});
+				}
+				if (from == 15 && which == 2 && k >= 10) { // le Sphinx : un sort tombe loin de tout le monde
+					server(s -> {
+						((com.tsukanix.arcanum.creature.WorldCreature) shown[0]).setTarget(shown[1]);
+						com.tsukanix.arcanum.creature.CreatureLab.noise(shown[0], new net.minecraft.world.phys.Vec3(4, floor, 6));
 						return null;
 					});
 				}

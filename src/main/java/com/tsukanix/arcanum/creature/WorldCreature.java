@@ -241,6 +241,15 @@ public abstract class WorldCreature extends Monster {
 		return true;
 	}
 
+	/** Jette cette cible dans cette direction. */
+	protected static void shove(LivingEntity e, Vec3 way, double force) {
+		e.setDeltaMovement(way.multiply(1, 0, 1).normalize().scale(force).add(0, 0.32, 0));
+		e.needsSync = true;
+		if (e instanceof net.minecraft.server.level.ServerPlayer p) {
+			p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(p));
+		}
+	}
+
 	/** Ce qu'il a le droit de blesser : les joueurs en jeu, et sa cible. */
 	protected final boolean prey(LivingEntity e) {
 		return e != this && e.isAlive() && (e instanceof Player p ? !p.isSpectator() && !p.isCreative() : e == getTarget());

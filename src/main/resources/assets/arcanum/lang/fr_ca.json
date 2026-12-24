@@ -1656,5 +1656,8 @@
   "message.arcanum.tide.good.2": "la boîte à musique",
   "message.arcanum.tide.good.3": "l'orchidée",
   "message.arcanum.tide.good.4": "les livres",
-  "message.arcanum.tide.good.5": "le gâteau"
+  "message.arcanum.tide.good.5": "le gâteau",
+  "entity.arcanum.scarabee_miroir": "Scarabée-miroir",
+  "entity.arcanum.oeil_errant": "Œil errant",
+  "entity.arcanum.sphinx_aveugle": "Le Sphinx aveugle"
 }

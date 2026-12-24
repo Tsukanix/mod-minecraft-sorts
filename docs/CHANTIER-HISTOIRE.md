@@ -152,3 +152,5 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - 24 décembre, 14:25 : monstres d'Ondelune, 3 tests, regardés attaquer (`betes:12`). Trois reprises de la vague : bonhomme de neige, puis couchée à l'envers, puis glace invisible. Personne ne les a encore croisés en mer dans une vraie partie.
 - 24 décembre, 14:50 : Ondelune. Dans le vrai jeu (`maree`) : deux meubles sauvés, la perle est rendue ; six dans la barque, la quête avance et le clocher répond. Défaut corrigé : après une marée, les marches et les lanternes gardaient l'eau. Au port (`ecluses`) : 0 dégât sur la galerie, 6 dans la rue, et le joueur finit à l'entrée ; coffre une seule fois. Pas joué à pied : la montée est vérifiée par `harbourCanBeClimbed`.
 - L'herboriste de Haute-Sève s'appelait Garance, comme la sage du Colisée. Elle s'appelle maintenant Perrine.
+- 24 décembre, 14:56 : suite complète, 386 essais sur 386, avec Ondelune.
+- 24 décembre, 15:18 : monstres de Midi, 3 essais, regardés attaquer (`betes:15`). Paupière de l'Œil fermée trop souvent : corrigée. Personne ne les a encore croisés dans une vraie partie.

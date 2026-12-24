@@ -31,6 +31,9 @@ final class CreatureAnimator {
 			case "bell" -> bell(m, s);
 			case "fisher" -> fisher(m, s);
 			case "tide" -> tide(m, s);
+			case "scarab" -> scarab(m, s);
+			case "eye" -> eye(m, s);
+			case "sphinx" -> sphinx(m, s);
 			default -> {
 				return false;
 			}
@@ -324,6 +327,96 @@ final class CreatureAnimator {
 			ModelPart p = m.bone("surf_" + i);
 			p.xScale = beat;
 			p.zScale = beat;
+		}
+	}
+
+	/** Scarabée-miroir : ses six pattes derrière son disque ; planté, il tire dessus, les ailes ouvertes. */
+	private static void scarab(RaidModel m, RaidRenderState s) {
+		float walk = s.walkAnimationPos * 1.5F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2);
+		float wind = ready(s, RaidPose.THRUST_READY);
+		float rush = s.gesture == RaidPose.THRUST ? RaidAnimator.ease(s.gestureTime / 3) : 0;
+		float stuck = s.gesture == RaidPose.THRUST && s.gestureTime > 9 ? RaidAnimator.ease((s.gestureTime - 9) / 4) * (1 - RaidAnimator.ease((s.gestureTime - 48) / 6)) : 0;
+		float down = down(s);
+		float tug = Mth.sin(s.gestureTime * 0.57F) * stuck;
+		ModelPart body = m.bone("body");
+		body.z += 4 * wind - 1.5F * rush + 2 * tug;
+		body.xRot += 0.12F * wind - 0.2F * stuck;
+		body.y += Mth.sin(walk) * 0.4F * amount + 3 * down;
+		ModelPart disc = m.bone("disc");
+		disc.xRot += -0.2F * wind + 0.15F * rush + 0.75F * stuck + tug * 0.06F + 1.2F * down;
+		disc.y += 5 * stuck;
+		disc.zRot += walk * 0.12F;
+		turn(m, "head", 0.1F * Mth.sin(s.ageInTicks * 0.1F) - 0.3F * stuck, 0, 0);
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			turn(m, "wing_" + n, 0, side * (0.8F * stuck + 0.3F * down), side * (0.7F * stuck + 0.3F * down + (stuck > 0 ? Mth.sin(s.ageInTicks * 1.9F) * 0.12F * stuck : 0)));
+			for (int i = 0; i < 3; i++) {
+				turn(m, "leg_" + n + i, 0, side * Mth.sin(walk + i * 2.1F + (side > 0 ? Mth.PI : 0)) * 0.5F * amount, side * Mth.cos(walk + i * 2.1F) * 0.15F * amount + side * 0.3F * down);
+			}
+		}
+	}
+
+	/** Œil errant : l'iris se serre quand il fixe, la paupière tombe quand il est perdu. */
+	private static void eye(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float stare = ready(s, RaidPose.AIM);
+		float shot = s.gesture == RaidPose.SHOOT ? 1 - RaidAnimator.ease(s.gestureTime / 14) : 0;
+		float down = down(s);
+		float blink = Math.max(0, 1 - Math.abs(t % 97 - 4) / 3) * (1 - stare);
+		ModelPart body = m.bone("body");
+		body.zRot += Mth.sin(t * 0.045F) * 0.08F + 0.5F * down;
+		body.xRot += s.xRot * Mth.DEG_TO_RAD * 0.8F - 0.3F * shot;
+		body.y += 6 * down;
+		turn(m, "ball", 0, Mth.sin(t * 0.06F) * 0.25F * (1 - stare), 0);
+		ModelPart iris = m.bone("iris");
+		float k = 1 - 0.4F * stare + 0.6F * shot + Mth.sin(t * 1.3F) * 0.04F * stare;
+		iris.xScale = k;
+		iris.yScale = k;
+		float close = Math.max(blink, 0.95F * down) - 0.25F * stare;
+		turn(m, "lid_up", 0.95F * close, 0, 0);
+		turn(m, "lid_low", -0.8F * close, 0, 0);
+		turn(m, "ring", 0, 0, t * 0.012F + 1.2F * stare);
+		for (int i = 0; i < 6; i++) {
+			turn(m, "ray_" + i, -0.25F * stare + 0.5F * shot + 0.6F * down + Mth.sin(t * 0.09F + i) * 0.07F, 0, 0);
+		}
+		for (int i = 0; i < 3; i++) {
+			turn(m, "tail_" + i, Mth.sin(t * 0.1F - i * 0.8F) * 0.16F + 0.25F, 0, Mth.sin(t * 0.07F - i) * 0.12F);
+		}
+	}
+
+	/** Le Sphinx aveugle : une statue qui écoute, l'oreille au sable ; il se ramasse, bondit, et s'enfonce s'il s'est trompé. */
+	private static void sphinx(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float walk = s.walkAnimationPos * 0.55F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2.2F);
+		float wind = ready(s, RaidPose.SLAM_READY);
+		boolean slam = s.gesture == RaidPose.SLAM;
+		float air = slam ? RaidAnimator.ease(s.gestureTime / 3) * (1 - RaidAnimator.ease((s.gestureTime - 7) / 3)) : 0;
+		float land = slam && s.gestureTime > 8 ? RaidAnimator.ease((s.gestureTime - 8) / 3) * (1 - RaidAnimator.ease((s.gestureTime - 22) / 12)) : 0;
+		float claw = ready(s, RaidPose.SLASH_READY);
+		float swipe = s.gesture == RaidPose.SLASH ? RaidAnimator.ease(s.gestureTime / 5) * (1 - RaidAnimator.ease((s.gestureTime - 10) / 9)) : 0;
+		float down = down(s);
+		float listen = (1 - Math.max(Math.max(wind, air), Math.max(land, down))) * (1 - amount);
+		ModelPart body = m.bone("body");
+		body.y += 5 * wind - 2 * air + 4 * land + 7 * down;
+		body.xRot += 0.12F * wind - 0.35F * air + 0.2F * land + 0.12F * down;
+		body.yRot += -0.5F * claw + 1.1F * swipe;
+		ModelPart head = m.bone("head");
+		head.zRot += listen * (0.32F * Mth.sin(t * 0.035F)) + down * 0.25F * Mth.sin(t * 0.3F);
+		head.xRot += 0.25F * listen + 0.2F * wind - 0.2F * air + 0.35F * down;
+		head.yRot += listen * Mth.sin(t * 0.02F) * 0.35F;
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			float step = Mth.sin(walk + (side > 0 ? Mth.PI : 0)) * 0.45F * amount;
+			turn(m, "fore_" + n, step - 0.5F * wind - 1.5F * air + 0.35F * land + 0.5F * down + (side < 0 ? -1.2F * claw + 0.2F * swipe : 0), 0, side * (0.12F * land + 0.2F * down));
+			turn(m, "paw_" + n, 0.4F * wind + 0.9F * air - 0.5F * land - 0.4F * down, 0, 0);
+			turn(m, "hind_" + n, -step + 0.5F * wind + 0.8F * air - 0.1F * down, 0, 0);
+			turn(m, "wing_" + n, -0.2F * wind, side * (0.25F * wind + 0.5F * air), side * (0.1F * Mth.sin(t * 0.05F) + 0.9F * air + 0.4F * swipe - 0.2F * down));
+			turn(m, "veil_" + n, Mth.sin(t * 0.08F + side) * 0.05F + 0.6F * air, 0, side * 0.12F * air);
+		}
+		for (int i = 0; i < 3; i++) {
+			turn(m, "tail_" + i, 0.12F * Mth.sin(t * 0.06F - i * 0.7F) - 0.3F * wind, 0.22F * Mth.sin(t * 0.05F - i * 0.8F), 0);
 		}
 	}
 

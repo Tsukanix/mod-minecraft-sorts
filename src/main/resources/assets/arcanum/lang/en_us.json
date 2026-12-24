@@ -1656,5 +1656,8 @@
   "message.arcanum.tide.good.2": "the music box",
   "message.arcanum.tide.good.3": "the orchid",
   "message.arcanum.tide.good.4": "the books",
-  "message.arcanum.tide.good.5": "the cake"
+  "message.arcanum.tide.good.5": "the cake",
+  "entity.arcanum.scarabee_miroir": "Mirror Scarab",
+  "entity.arcanum.oeil_errant": "Wandering Eye",
+  "entity.arcanum.sphinx_aveugle": "The Blind Sphinx"
 }
