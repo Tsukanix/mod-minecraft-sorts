@@ -348,7 +348,7 @@ public class ZenithColumnSpell extends Spell {
 	}
 
 	/** Rien au-dessus de sa tête, feuilles mises à part. */
-	private static boolean open(ServerLevel level, LivingEntity e) {
+	static boolean open(ServerLevel level, LivingEntity e) {
 		LevelChunk chunk = level.getChunkSource().getChunkNow(e.getBlockX() >> 4, e.getBlockZ() >> 4);
 		return chunk != null && chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, e.getBlockX() & 15, e.getBlockZ() & 15) <= e.getEyeY();
 	}

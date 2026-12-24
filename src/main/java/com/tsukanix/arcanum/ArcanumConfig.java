@@ -25,7 +25,7 @@ import net.fabricmc.loader.api.FabricLoader;
  * a-t-elle sa musique ? densité de ses effets, de 1 à 3 (true, true, 2) ;</li>
  * <li>{@code singularity.terrain}, {@code singularity.escape}, {@code singularity.music}, {@code singularity.fx} : la Singularité
  * arrache-t-elle les blocs ? son lanceur fait-il un saut de recul ? musique ? densité des effets, de 1 à 3 (true, true, true, 2) ;</li>
- * <li>{@code cosmicGoal.damage}, {@code cosmicGoal.terrain}, {@code cosmicGoal.music} : But cosmique (40, true, true) ;</li>
+ * <li>{@code cosmicGoal.damage}, {@code cosmicGoal.terrain}, {@code cosmicGoal.music} : But cosmique (86, true, true) ;</li>
  * <li>{@code city.pregenerate} : générer toute la métropole à la création d'un monde « Royaume médiéval » ? (true) ;</li>
  * <li>{@code stolenMoon.damage}, {@code stolenMoon.pillarDamage} : Lune volée (impact, pilier de glace de la touche Q) ;</li>
  * <li>{@code stolenMoon.terrain} : la Lune volée change-t-elle la surface en glace ? (true) ;</li>
@@ -48,10 +48,10 @@ public final class ArcanumConfig {
 		DEFAULTS.put("singularity.fx", "2");
 		DEFAULTS.put("damageMultiplier", Float.toString(SpellDamage.DEFAULT_MULTIPLIER));
 		DEFAULTS.put("terrain", "true");
-		DEFAULTS.put("thunderDragon.damage", "18");
+		DEFAULTS.put("thunderDragon.damage", "48");
 		DEFAULTS.put("spectralColossus.breathDamage", "6");
 		DEFAULTS.put("spectralColossus.slashDamage", "20");
-		DEFAULTS.put("titanDrill.damage", "40");
+		DEFAULTS.put("titanDrill.damage", "134");
 		DEFAULTS.put("titanDrill.music", "true");
 		DEFAULTS.put("titanDrill.fx", "2");
 		DEFAULTS.put("titanDrill.terrain", "true");
@@ -63,10 +63,14 @@ public final class ArcanumConfig {
 		DEFAULTS.put("spellMusic", "true");
 		DEFAULTS.put("stolenSun.music", "true");
 		DEFAULTS.put("stolenSun.wasteland", "true");
-		DEFAULTS.put("cosmicGoal.damage", "40");
+		DEFAULTS.put("cosmicGoal.damage", "86");
 		DEFAULTS.put("cosmicGoal.music", "true");
 		DEFAULTS.put("cosmicGoal.terrain", "true");
 	}
+
+	/** Refonte du 24 décembre 2026 : anciennes valeurs d'usine. Un fichier qui les a encore prend les nouvelles, une seule fois. */
+	private static final Map<String, String> BEFORE_REWORK = Map.of("thunderDragon.damage", "18", "titanDrill.damage", "40", "cosmicGoal.damage", "40");
+	private static final String REWORK = "refonte.2026-12";
 
 	private static final Properties VALUES = new Properties();
 
@@ -83,6 +87,11 @@ public final class ArcanumConfig {
 				}
 			}
 			boolean missing = false;
+			if (!VALUES.containsKey(REWORK)) {
+				BEFORE_REWORK.forEach((key, old) -> VALUES.remove(key, old)); // remplies juste après par les nouvelles valeurs
+				VALUES.setProperty(REWORK, "true");
+				missing = true;
+			}
 			for (Map.Entry<String, String> e : DEFAULTS.entrySet()) {
 				if (!VALUES.containsKey(e.getKey())) {
 					VALUES.setProperty(e.getKey(), e.getValue());

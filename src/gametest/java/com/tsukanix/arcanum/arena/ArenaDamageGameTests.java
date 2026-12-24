@@ -195,7 +195,7 @@ public class ArenaDamageGameTests {
 			.thenSucceed();
 	}
 
-	/** Aube première au Colisée : bouclier de 6, et 15 points rendus en 200 ticks à un allié. */
+	/** Aube première au Colisée : bouclier de 6 pendant 200 ticks pour un allié, aucun soin. */
 	@GameTest(maxTicks = 6000, environment = "arcanum:arena_ultimes_2")
 	public void pvpDawn(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
@@ -227,7 +227,7 @@ public class ArenaDamageGameTests {
 			})
 			.thenExecuteAfter(8, () -> {
 				helper.assertTrue(who[0].getAbsorptionAmount() == 6 && who[1].getAbsorptionAmount() == 0, "Bouclier : " + who[0].getAbsorptionAmount() + " / " + who[1].getAbsorptionAmount());
-				helper.assertTrue(who[0].getHealth() == 20, "Pas encore de soin");
+				helper.assertTrue(who[0].getHealth() == 20, "Pas de soin");
 			})
 			.thenExecuteAfter(100, () -> { // le repos rend de la vie après un moment sans coup : un coup nul le retarde
 				for (int i = 0; i < 2; i++) {
@@ -243,7 +243,7 @@ public class ArenaDamageGameTests {
 				Arcanum.LOGGER.info("[plafond] Aube première : 20 -> {} (adversaire {})", health, other);
 				Colosseum.stop(server);
 				all.forEach(p -> server.getPlayerList().remove(p));
-				helper.assertTrue(Math.abs(health - 35) <= 0.5, "Vie de l'allié : " + health + " au lieu de 35");
+				helper.assertTrue(health == 20, "Aucun soin : " + health);
 				helper.assertTrue(other == 20, "L'adversaire n'est pas soigné : " + other);
 				helper.assertTrue(shield == 0, "Le bouclier s'en va : " + shield);
 			})

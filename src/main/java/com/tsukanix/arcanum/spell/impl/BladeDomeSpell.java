@@ -57,7 +57,7 @@ public class BladeDomeSpell extends Spell {
 	/** Lenteur III dans le dôme. */
 	static final int SLOW = 2;
 	private static final Identifier NO_JUMP = Arcanum.id("blade_dome_no_jump");
-	static final float CUT_DAMAGE = 3;
+	static final float CUT_DAMAGE = 6;
 
 	public BladeDomeSpell() {
 		super(Arcanum.id("blade_dome"));

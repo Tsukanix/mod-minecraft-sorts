@@ -51,7 +51,7 @@ public class SealedCourtSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.primed(90, CAST, 600, 0);
 	static final double RADIUS = 20;
 	private static final double CEILING = 17;
-	private static final float DAMAGE = 20;
+	private static final float DAMAGE = 50;
 	static final int BLADES = 4;
 	private static final int BLADES_ALL = 60;
 	/** Ticks entre deux lames d'une même victime. */

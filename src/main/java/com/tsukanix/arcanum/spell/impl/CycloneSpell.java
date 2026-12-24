@@ -98,7 +98,7 @@ public class CycloneSpell extends Spell {
 	static final int DYING_EJECT_PER_TICK = 4;
 	static final float TEAR_MAX_HARDNESS = 2.5F;
 	static final int STRIKE_EVERY = 30;
-	static final float STRIKE_DAMAGE = 4;
+	static final float STRIKE_DAMAGE = 12;
 	static final double STRIKE_RADIUS = 2.0;
 	/** Vague 10 : créatures aspirées dans ce rayon, tenues 7 s, puis éjectées entre 25 et 50 blocs. */
 	static final double PULL_RADIUS = RADIUS * 5;
@@ -106,7 +106,7 @@ public class CycloneSpell extends Spell {
 	static final double EJECT_MIN = 25;
 	static final double EJECT_MAX = 50;
 	/** Vague 10 : dégâts de base par seconde dans la tornade (×2,5 par le multiplicateur des sorts). */
-	static final float CAPTIVE_DAMAGE = 1F;
+	static final float CAPTIVE_DAMAGE = 3F;
 	/** Vague 10 : ticks pendant lesquels une créature éjectée n'est plus aspirée, et plafond de créatures prises. */
 	static final int RECAPTURE_DELAY = 80;
 	static final int MAX_CAPTIVES = 32;

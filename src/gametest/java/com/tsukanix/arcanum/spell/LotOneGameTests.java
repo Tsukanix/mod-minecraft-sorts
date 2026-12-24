@@ -513,7 +513,7 @@ public class LotOneGameTests {
 			}
 			wet[0] |= k > 42 && Combat.has(z[0], Mark.WET);
 			if (k == 130) {
-				near(helper, lost(z[0]), 52.5, 0.5, "Dégâts du Mascaret");
+				near(helper, lost(z[0]), 105, 0.5, "Dégâts du Mascaret");
 				helper.assertTrue(seen[1] == 3, "Coups : " + seen[1]);
 				double far = z[0].getZ() - from[0];
 				helper.assertTrue(far >= 15 && far <= 26, "Portée de " + far);
@@ -559,7 +559,7 @@ public class LotOneGameTests {
 
 	// ------------------------------------------------------------------ Orgue des tempêtes
 
-	/** Cible fixe visée : 9 coups (202,5) entre t56 et t152 ; neuf clics justes ; roussi remis. */
+	/** Cible fixe visée : 9 coups (500) entre t56 et t152 ; neuf clics justes : l'orage la frappe une fois de plus ; roussi remis. */
 	@GameTest(maxTicks = 2700, environment = "arcanum:lot1_7")
 	public void organStrikes(GameTestHelper helper) {
 		Stage s = new Stage(helper, 40);
@@ -598,7 +598,7 @@ public class LotOneGameTests {
 					+ com.tsukanix.arcanum.spell.impl.LotOneAccess.rightNotes(SpellCaster.active(s.caster)));
 			}
 			if (k == 160) {
-				near(helper, lost(z[0]), 202.5, 0.5, "Dégâts de l'orgue");
+				near(helper, lost(z[0]), 500.6, 0.5, "Dégâts de l'orgue");
 				helper.assertTrue(seen[1] == 9 && seen[2] >= 56 && seen[2] <= 58 && seen[3] >= 152 && seen[3] <= 154,
 					"Coups : " + seen[1] + ", de t" + seen[2] + " à t" + seen[3]);
 				helper.assertTrue(s.count(Blocks.COARSE_DIRT) > 0, "Le sol doit roussir");
@@ -607,6 +607,7 @@ public class LotOneGameTests {
 				helper.assertTrue(z[0].getZ() > s.o.getZ() + 19, "Accord final : la cible doit être repoussée, " + z[0].position());
 			}
 			if (k == 215) {
+				near(helper, lost(z[0]), 550.6, 0.5, "L'orage des neuf notes justes");
 				helper.assertFalse(SpellCaster.isActive(s.caster), "Fini");
 				helper.assertTrue(Fx.entityCount(s.caster.getUUID()) == 0, "Il reste des effets");
 			}
@@ -618,7 +619,7 @@ public class LotOneGameTests {
 		});
 	}
 
-	/** Une cible qui bouge à 0,3 bloc par tick prend 2 coups au plus. */
+	/** Une cible qui bouge à 0,3 bloc par tick prend 2 pleins coups au plus ; la foudre qui se répand la touche quand même. */
 	@GameTest(maxTicks = 2400, environment = "arcanum:lot1_8")
 	public void organMissesMovers(GameTestHelper helper) {
 		Stage s = new Stage(helper, 40);
@@ -636,13 +637,14 @@ public class LotOneGameTests {
 				double a = k * 0.3 / 8;
 				s.put(z[0], 0.5 + 8 * Math.cos(a), 0, 16.5 + 8 * Math.sin(a));
 				s.look(z[0].position());
-				if (lost(z[0]) > seen[0] + 0.01F) {
-					seen[0] = lost(z[0]);
+				if (lost(z[0]) > seen[0] + 20) {
 					hits[0]++;
 				}
+				seen[0] = lost(z[0]);
 			}
 			if (k == 160) {
 				helper.assertTrue(hits[0] <= 2, "Coups sur une cible qui bouge : " + hits[0]);
+				helper.assertTrue(lost(z[0]) > 80 && lost(z[0]) < 260, "Elle prend ce qui se répand : " + lost(z[0]));
 				SpellCaster.active(s.caster).cancel(); // le reste du sort est vérifié ailleurs
 			}
 			return k == 190;

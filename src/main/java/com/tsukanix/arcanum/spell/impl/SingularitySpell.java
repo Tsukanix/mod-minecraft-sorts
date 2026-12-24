@@ -72,9 +72,9 @@ public class SingularitySpell extends Spell {
 	static final float DISC_MIN = 2.4F;
 	static final float DISC_MAX = 9.0F;
 	static final int CONTRACT = 26;
-	static final float HOLD_DAMAGE = 2;
+	static final float HOLD_DAMAGE = 8;
 	static final double COLLAPSE_RADIUS = 44;
-	static final float COLLAPSE_DAMAGE = 12;
+	static final float COLLAPSE_DAMAGE = 80;
 	/** Les blocs à moins de ce rayon des pieds du lanceur ne sont pas arrachés (il ne tombe pas dans son propre trou). */
 	static final double CASTER_SAFE_RADIUS = 4;
 	/** Demande de Tsukanix (21 déc. 2026) : après 5 s le lanceur est aspiré lui aussi, mais sans dégâts. */

@@ -358,9 +358,9 @@ public class UltimatesGameTests {
 
 	// ------------------------------------------------------------------ Aube première
 
-	/** Marques effacées, bouclier de 10, 30 points en 200 ticks ; le mort-vivant ralentit sans être blessé ; dehors, rien ; tout s'en va. */
+	/** Marques effacées, bouclier de 20 pendant 200 ticks, aucun soin ; le mort-vivant ralentit sans être blessé ; dehors, rien ; tout s'en va. */
 	@GameTest(maxTicks = 2400, environment = "arcanum:ultimes_7")
-	public void dawnHeals(GameTestHelper helper) {
+	public void dawnShields(GameTestHelper helper) {
 		Stage s = new Stage(helper, 34);
 		ServerPlayer[] ally = { null, null };
 		Zombie[] z = { null };
@@ -391,8 +391,8 @@ public class UltimatesGameTests {
 				near(helper, ally[0].getAbsorptionAmount(), 0, 0, "Rien avant le lever");
 			}
 			if (k == 82) {
-				near(helper, ally[0].getAbsorptionAmount(), 10, 0, "Bouclier");
-				near(helper, s.caster.getAbsorptionAmount(), 10, 0, "Bouclier du lanceur");
+				near(helper, ally[0].getAbsorptionAmount(), 20, 0, "Bouclier");
+				near(helper, s.caster.getAbsorptionAmount(), 20, 0, "Bouclier du lanceur");
 				helper.assertFalse(Combat.has(ally[0], com.tsukanix.arcanum.combat.Mark.BURNING), "La marque doit tomber");
 				near(helper, ally[1].getAbsorptionAmount(), 0, 0, "Dehors : rien");
 			}
@@ -400,8 +400,8 @@ public class UltimatesGameTests {
 				helper.assertTrue(z[0].hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "Le mort-vivant ralentit");
 			}
 			if (k == 285) {
-				near(helper, ally[0].getHealth(), 50, 0.5, "30 points rendus");
-				near(helper, s.caster.getHealth(), 80, 0.5, "Le lanceur aussi");
+				near(helper, ally[0].getHealth(), 20, 0.5, "Elle ne soigne pas");
+				near(helper, s.caster.getHealth(), 50, 0.5, "Le lanceur non plus");
 				near(helper, ally[1].getHealth(), 20, 0, "Dehors : pas de soin");
 				near(helper, lost(z[0]), 0, 0, "Aucun dégât");
 				near(helper, ally[0].getAbsorptionAmount(), 0, 0, "Le bouclier s'en va");

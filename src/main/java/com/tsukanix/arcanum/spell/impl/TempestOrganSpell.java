@@ -1,5 +1,9 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.joml.Matrix4f;
 
 import com.tsukanix.arcanum.Arcanum;
@@ -39,7 +43,8 @@ import net.minecraft.world.phys.Vec3;
  * <p>Pendant {@link #FIRST_NOTE} ticks, neuf tuyaux sortent du sol derrière le lanceur, qui s'élève : il faut tenir le clic,
  * et des coups reçus peuvent encore tout couper (rien n'est payé). Puis neuf notes, une toutes les {@link #BEAT} ticks :
  * chacune pose un cercle au point regardé, et la foudre y tombe {@link #DELAY} ticks plus tard, sur la musique. Clic gauche
- * à {@link #WINDOW} ticks près de la note : cercle plus large. Neuf notes justes : l'accord final repousse tout.
+ * à {@link #WINDOW} ticks près de la note : cercle plus large. Chaque éclair secoue aussi le sol jusqu'à {@link #AROUND} blocs.
+ * Neuf notes justes : l'accord final repousse tout et déchaîne l'orage sur {@link #STORM} blocs ; un toit en protège.
  */
 public class TempestOrganSpell extends Spell {
 	private static final SpellStats STATS = new SpellStats(80, 80, 0, 560, 0, 0, 40, 0, 48);
@@ -53,7 +58,16 @@ public class TempestOrganSpell extends Spell {
 	static final int LAST_STRIKE = FIRST_NOTE + BEAT * (NOTES - 1) + DELAY;
 	static final int CHORD_END = LAST_STRIKE + 20;
 	static final int END = CHORD_END + 28;
-	static final float DAMAGE = 9;
+	static final float DAMAGE = 22.25F;
+	/** Autour du cercle : jusqu'où l'éclair se répand, et quelle part de ses dégâts. */
+	static final double AROUND = 10;
+	static final float AROUND_PART = 0.3F;
+	/** L'orage des neuf notes justes : rayon, dégâts, part au Colisée, cibles au plus, durée. */
+	static final double STORM = 48;
+	static final float STORM_DAMAGE = 20;
+	private static final float STORM_PART = 0.2F;
+	private static final int STORM_TARGETS = 40;
+	private static final int STORM_TICKS = 38;
 	static final double RADIUS = 4;
 	static final double RADIUS_JUST = 5;
 	static final double CENTER = 1.5;
@@ -111,6 +125,8 @@ public class TempestOrganSpell extends Spell {
 		int wrong = -100;
 		final SpellMusic.SpellScore music = new SpellMusic.SpellScore(SpellMusic.ORGAN_RISE, SpellMusic.ORGAN_STORM);
 		boolean storm;
+		/** Qui l'orage final va frapper, et à quel tick. */
+		final Map<LivingEntity, Integer> doomed = new HashMap<>();
 	}
 
 	static int noteAt(int i) {
@@ -209,6 +225,9 @@ public class TempestOrganSpell extends Spell {
 				}
 				strike(ctx, s, i, n);
 			}
+		}
+		if (t > LAST_STRIKE && t <= LAST_STRIKE + STORM_TICKS && s.right == NOTES) {
+			storm(ctx, s, t);
 		}
 		if (t == LAST_STRIKE) {
 			chord(ctx, s);
@@ -381,6 +400,7 @@ public class TempestOrganSpell extends Spell {
 			n.circle.flash().close(8);
 		}
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, WHITE, 1F), true, true, at.x, at.y + 0.15, at.z, 0, radius, 0, 0, 1);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, BLUE, 1F), true, true, at.x, at.y + 0.1, at.z, 0, AROUND, 0, 0, 1);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.LIGHTNING_SPARK, 0xFFFFFF, 1.3F), true, true, at.x, at.y + 0.6, at.z, 18, radius * 0.3, 0.6, radius * 0.3, 0.3);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, VIOLET, 1.4F), true, true, at.x, at.y + 0.4, at.z, 18, 0.4, 0.3, 0.4, 0.5);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, WHITE, 3F), true, true, at.x, at.y + 1, at.z, 5, 0.3, 0.8, 0.3, 0.02);
@@ -391,10 +411,13 @@ public class TempestOrganSpell extends Spell {
 		SpellFx.sound(level, at, "entity.lightning_bolt.impact", 1.8F, 0.8F + 0.03F * i);
 		Ramparts.blast(ctx, at, radius);
 
-		AABB box = new AABB(at, at).inflate(radius + 1, 0, radius + 1).expandTowards(0, 5, 0).expandTowards(0, -1.5, 0);
+		AABB box = new AABB(at, at).inflate(AROUND + 1, 0, AROUND + 1).expandTowards(0, 5, 0).expandTowards(0, -1.5, 0);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, ctx::canAffect)) {
 			double d = Math.hypot(e.getX() - at.x, e.getZ() - at.z);
 			if (d > radius + e.getBbWidth() / 2) {
+				if (d <= AROUND) {
+					ctx.blast(e, DAMAGE * AROUND_PART, AROUND_PART / NOTES, 0, AROUND);
+				}
 				continue;
 			}
 			// Plein dégât jusqu'à 1,5 bloc, moitié au bord.
@@ -443,11 +466,12 @@ public class TempestOrganSpell extends Spell {
 			}
 		}
 		boolean perfect = s.right == NOTES;
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, perfect ? 0xFFFFFF : BLUE, 1F), true, true, s.ground.x, s.ground.y + 0.3, s.ground.z, 0, perfect ? 20 : 8, 0, 0, 1);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, perfect ? 0xFFFFFF : BLUE, 1F), true, true, s.ground.x, s.ground.y + 0.3, s.ground.z, 0, perfect ? STORM : 8, 0, 0, 1);
 		ScreenFx.shake(level, p, 32, perfect ? 1.2F : 0.5F, 16);
 		if (!perfect) {
 			return;
 		}
+		doom(ctx, s);
 		SpellFx.sound(level, p, "item.totem.use", 0.7F, 1.3F);
 		SpellFx.sound(level, p, "entity.breeze.wind_burst", 2F, 0.6F);
 		ScreenFx.flash(level, p, 48, 0.4F, WHITE);
@@ -463,6 +487,47 @@ public class TempestOrganSpell extends Spell {
 				SpellFx.motion(e, (d < 0.1 ? new Vec3(1, 0, 0) : out.scale(1 / d)).scale(0.95 * k).add(0, 0.4 * k, 0));
 			}
 		}
+	}
+
+	/** Qui est à découvert dans l'orage sera frappé une fois, les plus proches d'abord. */
+	private static void doom(SpellContext ctx, State s) {
+		ServerLevel level = ctx.level();
+		level.getEntitiesOfClass(LivingEntity.class, new AABB(s.ground, s.ground).inflate(STORM, 24, STORM), e -> ctx.canAffect(e) && flat(e, s) <= STORM && ZenithColumnSpell.open(level, e))
+			.stream().sorted(Comparator.comparingDouble(e -> flat(e, s))).limit(STORM_TARGETS)
+			.forEach(e -> s.doomed.put(e, LAST_STRIKE + 10 + (int) (flat(e, s) / STORM * (STORM_TICKS - 12))));
+	}
+
+	private static double flat(LivingEntity e, State s) {
+		return e.position().subtract(s.ground).horizontalDistance();
+	}
+
+	/** L'orage s'éloigne du lanceur : des éclairs au hasard sur le front, et un pour chaque cible à découvert. */
+	private static void storm(SpellContext ctx, State s, int t) {
+		ServerLevel level = ctx.level();
+		RandomSource r = level.getRandom();
+		if (t % 2 == 0) {
+			double d = 6 + (STORM - 6) * (t - LAST_STRIKE) / STORM_TICKS;
+			double a = r.nextDouble() * Math.PI * 2;
+			Vec3 at = s.ground.add(Math.cos(a) * d, 0, Math.sin(a) * d);
+			if (level.isLoaded(BlockPos.containing(at))) {
+				at = settle(level, at);
+				bolt(level, at, VIOLET);
+				scorch(ctx, at, r);
+			}
+		}
+		s.doomed.forEach((e, when) -> {
+			if (when == t && e.isAlive() && e.level() == level && ctx.canAffect(e) && ZenithColumnSpell.open(level, e)) {
+				bolt(level, e.position(), WHITE);
+				ctx.blast(e, STORM_DAMAGE, STORM_PART, 0, STORM);
+			}
+		});
+	}
+
+	private static void bolt(ServerLevel level, Vec3 at, int color) {
+		Lightning.arc(level, at.add(0, 20, 0), at, color, 1.8F);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.LIGHTNING_SPARK, 0xFFFFFF, 1.3F), true, true, at.x, at.y + 0.5, at.z, 6, 0.5, 0.5, 0.5, 0.3);
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, color, 1F), true, true, at.x, at.y + 0.15, at.z, 0, 3, 0, 0, 1);
+		SpellFx.sound(level, at, "entity.lightning_bolt.impact", 2F, 0.7F + 0.3F * level.getRandom().nextFloat());
 	}
 
 	private static void sink(SpellContext ctx, State s) {

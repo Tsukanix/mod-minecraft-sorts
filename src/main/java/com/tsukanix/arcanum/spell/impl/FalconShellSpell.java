@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class FalconShellSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.channel(40, 0.3F, 120, 260, 110);
-	static final float DAMAGE = 26;
+	static final float DAMAGE = 48;
 	static final int LAUNCH = 10;
 	static final int LIFE = 130;
 	static final double SLOW = 0.6;

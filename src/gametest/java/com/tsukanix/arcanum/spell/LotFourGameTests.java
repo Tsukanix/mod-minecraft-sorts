@@ -311,8 +311,10 @@ public class LotFourGameTests {
 				s.put(s.caster, 0.5, 0, 6.5);
 				s.caster.getFoodData().setFoodLevel(10); // pas de repos naturel
 				s.caster.setHealth(4);
+				Combat.mark(s.caster, Mark.CHILLED, 400);
 			}
 			if (k == 51) {
+				helper.assertFalse(Combat.has(s.caster, Mark.CHILLED), "La pluie retire toutes les marques des siens");
 				helper.assertFalse(z[0].isOnFire(), "Le feu s'éteint");
 				helper.assertTrue(Combat.has(z[0], Mark.WET), "Mouillée");
 				helper.assertFalse(Combat.has(z[1], Mark.WET), "Dehors : sèche");

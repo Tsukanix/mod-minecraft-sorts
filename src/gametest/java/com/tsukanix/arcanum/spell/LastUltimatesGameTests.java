@@ -251,9 +251,9 @@ public class LastUltimatesGameTests {
 			if (k == 330) {
 				log("verdict", lost(p[2]), most[0]);
 				near(helper, lost(p[0]), 0, 0, "Aucun sort");
-				near(helper, lost(p[1]), 100, 0.5, "Deux sorts");
-				near(helper, lost(p[2]), 200, 0.5, "Six sorts, quatre lames");
-				near(helper, lost(z[0]), 100, 0.5, "Créature : deux coups comptés");
+				near(helper, lost(p[1]), 250, 0.5, "Deux sorts");
+				near(helper, lost(p[2]), 500, 0.5, "Six sorts, quatre lames");
+				near(helper, lost(z[0]), 250, 0.5, "Créature : deux coups comptés");
 			}
 			if (k == 365) {
 				helper.assertTrue(most[0] <= 200, "Particules par tick : " + most[0]);

@@ -201,7 +201,9 @@ public class ClearRainSpell extends Spell {
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(s.at, s.at).inflate(RADIUS, 0, RADIUS).expandTowards(0, s.high, 0).expandTowards(0, -2, 0),
 					e -> e.isAlive() && !e.isSpectator() && e.position().subtract(s.at).horizontalDistance() <= RADIUS)) {
 				if (e == ctx.caster() || LifeThreadSpell.friendly(ctx.caster(), e)) {
-					Combat.unmark(e, Mark.BURNING);
+					for (Mark m : Mark.values()) { // elle purifie : aucune marque ne reste sur les siens
+						Combat.unmark(e, m);
+					}
 					if (heals && e.getHealth() < e.getMaxHealth()) {
 						e.heal(Colosseum.decides(e) ? HEAL_ARENA : HEAL);
 						Vec3 c = e.getBoundingBox().getCenter();

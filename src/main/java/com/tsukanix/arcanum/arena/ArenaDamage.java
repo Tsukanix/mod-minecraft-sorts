@@ -53,27 +53,27 @@ public final class ArenaDamage {
 		Map.entry("abyss_orb", new Rule(27, 24)),
 		Map.entry("raised_rampart", new Rule(20, 14)), // seulement si on pousse le mur
 		// Tier 3 : 35 à 67 %
-		Map.entry("falcon_shell", new Rule(48, 26)),
+		Map.entry("falcon_shell", new Rule(48, 48)),
 		Map.entry("sky_whale", new Rule(60, 72)), // le plongeon, puis la vague
-		Map.entry("blade_dome", new Rule(45, 24)), // 8 coupes
+		Map.entry("blade_dome", new Rule(45, 48)), // 8 coupes
 		Map.entry("rift", new Rule(67, 63)), // 3 traits
-		Map.entry("thunder_dragon", new Rule(46, 18)),
-		Map.entry("cyclone", new Rule(38, 8)),
-		Map.entry("void_maw", new Rule(38, 18)),
+		Map.entry("thunder_dragon", new Rule(46, 48)),
+		Map.entry("cyclone", new Rule(38, 24)),
+		Map.entry("void_maw", new Rule(38, 40)),
 		Map.entry("sunpiercer", new Rule(48, 48)), // 16 % par balle
-		Map.entry("tidal_bore", new Rule(38, 21)), // 3 coups
+		Map.entry("tidal_bore", new Rule(38, 42)), // 3 coups
 		// Tier 4 : 75 à 90 % en plein centre
 		Map.entry("star_sigils", new Rule(80, 300)), // 60 étoiles sur 100
 		Map.entry("stolen_sun", new Rule(90, 400)),
-		Map.entry("annihilation", new Rule(85, 80)),
-		Map.entry("singularity", new Rule(80, 42)),
+		Map.entry("annihilation", new Rule(85, 200)),
+		Map.entry("singularity", new Rule(80, 200)),
 		Map.entry("stolen_moon", new Rule(80, 40)),
-		Map.entry("titan_drill", new Rule(90, 60)),
-		Map.entry("cosmic_goal", new Rule(90, 132)), // le but, puis 8 ondes
-		Map.entry("tempest_organ", new Rule(78, 81)), // 9 notes
+		Map.entry("titan_drill", new Rule(90, 201)),
+		Map.entry("cosmic_goal", new Rule(90, 201)), // le but, puis 8 ondes
+		Map.entry("tempest_organ", new Rule(78, 200.25F)), // 9 notes
 		Map.entry("stone_cohort", new Rule(75, 200)), // 25 soldats au plus par victime
 		Map.entry("zenith_column", new Rule(85, 200)), // 8 coups dans la colonne
-		Map.entry("sealed_court", new Rule(80, 80)), // 4 lames au plus par victime
+		Map.entry("sealed_court", new Rule(80, 200)), // 4 lames au plus par victime
 		Map.entry("spectral_colossus", new Rule(75, 60)));
 
 	/** Aucun lancement n'enlève plus, même avec le Pas lunaire. */

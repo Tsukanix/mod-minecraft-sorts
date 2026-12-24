@@ -186,7 +186,7 @@ public class LotFiveGameTests {
 			}
 			if (k == 145) {
 				log("faucon", lost(z[0]), most[0]);
-				near(helper, lost(z[0]), 65, 0.5, "Plein effet au contact");
+				near(helper, lost(z[0]), 120, 0.5, "Plein effet au contact");
 				helper.assertTrue(burning[0], "Brûlure");
 				int holes = 0;
 				for (int x = -11; x <= 11; x++) {
@@ -514,7 +514,7 @@ public class LotFiveGameTests {
 
 	// ------------------------------------------------------------------ Bosquet-cœur
 
-	/** 36 points de soin, cinq fruits, un fruit rend 15 ; abattu, il ne soigne plus. */
+	/** 18 points de soin, six fruits, un fruit rend 15 ; abattu, il ne soigne plus. */
 	@GameTest(maxTicks = 1400, environment = "arcanum:lot5_8")
 	public void heartwoodGrove(GameTestHelper helper) {
 		Stage s = new Stage(helper, 30);
@@ -558,8 +558,8 @@ public class LotFiveGameTests {
 			}
 			if (k == 293) {
 				log("bosquet", s.caster.getHealth(), most[0]);
-				near(helper, s.caster.getHealth(), 76, 0.5, "36 points de soin");
-				helper.assertTrue(HeartwoodGroveSpell.fruits(ctx[0]) == 5, "Fruits : " + HeartwoodGroveSpell.fruits(ctx[0]));
+				near(helper, s.caster.getHealth(), 58, 0.5, "18 points de soin");
+				helper.assertTrue(HeartwoodGroveSpell.fruits(ctx[0]) == 6, "Fruits : " + HeartwoodGroveSpell.fruits(ctx[0]));
 				helper.assertTrue(most[0] <= 90, "Particules par tick : " + most[0]);
 			}
 			if (k == 345) {
@@ -571,7 +571,7 @@ public class LotFiveGameTests {
 				tree.hurtServer(s.level, s.level.damageSources().mobAttack(s.dummy(8.5, 0, 20.5)), 40);
 			}
 			if (k == 560) {
-				helper.assertTrue(was[0] > 45, "Il soignait : " + was[0]);
+				helper.assertTrue(was[0] > 42, "Il soignait : " + was[0]);
 				near(helper, s.caster.getHealth(), was[0], 0, "Abattu : plus aucun soin");
 				quiet(s);
 			}

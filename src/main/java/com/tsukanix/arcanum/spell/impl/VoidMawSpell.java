@@ -60,7 +60,7 @@ public class VoidMawSpell extends Spell {
 	static final int DURATION = 140;
 	static final double ORBIT_RADIUS = 4.0;
 	static final double ORBIT_SPEED = 0.7;
-	static final float ORBIT_DAMAGE = 2;
+	static final float ORBIT_DAMAGE = 4.5F;
 	static final int MAX_ORBITERS = 48;
 	static final double LAUNCH_UP = 2.6;
 	static final double LAUNCH_OUT = 1.0;
@@ -77,7 +77,7 @@ public class VoidMawSpell extends Spell {
 	private static final List<BlockPos> SHELLS = shells(BLOCK_RADIUS);
 	static final int MAX_SWALLOWED_ENTITIES = 48;
 	static final double SPIT_FORCE = 2.0;
-	static final float SPIT_DAMAGE = 6;
+	static final float SPIT_DAMAGE = 13;
 
 	public VoidMawSpell() {
 		super(Arcanum.id("void_maw"));
