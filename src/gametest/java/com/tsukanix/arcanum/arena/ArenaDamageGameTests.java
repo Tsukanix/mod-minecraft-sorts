@@ -93,7 +93,7 @@ public class ArenaDamageGameTests {
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_20")
 	public void pvpCaps6(GameTestHelper helper) {
 		rooted = 0;
-		caps(helper, new Shot("steel_fan", 2, 1), new Shot("water_lash", 5, 1), new Shot("wind_crescent", 8, 26), new Shot("snare_rune", 6, 40));
+		caps(helper, new Shot("steel_fan", 2, 1), new Shot("water_lash", 5, 1), new Shot("wind_crescent", 8, 1), new Shot("snare_rune", 6, 40));
 	}
 
 	@GameTest(maxTicks = 20000, environment = "arcanum:arena_21")

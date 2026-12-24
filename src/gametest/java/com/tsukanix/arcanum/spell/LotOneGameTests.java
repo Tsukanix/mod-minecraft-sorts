@@ -280,19 +280,19 @@ public class LotOneGameTests {
 					s.caster.setXRot(-40);
 					s.press(Spells.RUNIC_GRAPPLE);
 				}
-				case 20 -> {
+				case 28 -> {
 					helper.assertFalse(SpellCaster.isActive(s.caster), "Chaîne revenue à vide : sort fini");
-					// 8 à l'ouverture, 0,2 par tick tenu (12 ticks), 4 rendues ; la mana remonte un peu toute seule.
+					// 8 à l'ouverture, 0,2 par tick tenu (20 ticks), 4 rendues ; la mana remonte un peu toute seule.
 					float spent = mana[0] - Mana.get(s.caster).current();
-					helper.assertTrue(spent > 0 && spent < 8 - 4 + 0.2F * 12 + 0.1F, "Mana dépensée : " + spent);
+					helper.assertTrue(spent > 0 && spent < 8 - 4 + 0.2F * 20 + 0.1F, "Mana dépensée : " + spent);
 					Mana.setInfinite(s.caster, true);
 					target[0] = s.dummy(0.5, 0, 12.5);
 				}
-				case 25 -> {
+				case 33 -> {
 					s.look(target[0].getBoundingBox().getCenter());
 					s.press(Spells.RUNIC_GRAPPLE);
 				}
-				case 35 -> {
+				case 43 -> {
 					helper.assertTrue(s.caster.getDeltaMovement().z > 0.3, "Le lanceur doit être tiré : " + s.caster.getDeltaMovement());
 					helper.assertTrue(lost(target[0]) == 0 && target[0].getDeltaMovement().horizontalDistance() < 0.01, "La cible ne doit rien subir");
 					// Un coup d'acier de 4 ou plus sur le lanceur (ici, annoncé directement au combat).
@@ -306,14 +306,14 @@ public class LotOneGameTests {
 					s.caster.damageCooldownTime = 0;
 					helper.assertTrue(new SpellContext(Spells.RIFT, foe).damage(s.caster, 3), "Le coup doit porter");
 				}
-				case 38 -> {
+				case 46 -> {
 					helper.assertFalse(SpellCaster.isActive(s.caster), "Chaîne coupée : sort fini");
 					GameTestSupport.remove(helper, (ServerPlayer) s.spawned.removeLast());
 				}
 				default -> {
 				}
 			}
-			return t == 60;
+			return t == 68;
 		});
 	}
 

@@ -31,23 +31,31 @@ import net.minecraft.world.phys.Vec3;
  * Grappin runique (docs/FICHES-SORTS.md, n° 2) — CHANNEL, tier 1, mobilité.
  *
  * <p>Un crochet part à {@link #HOOK_SPEED} blocs par tick. Ancré dans un bloc ou une créature, il tire le lanceur : élan de
- * {@link #PULL} par tick, {@link #MAX_SPEED} au plus, courbé par le regard (balancier). Relâché, l'élan reste. Clic gauche :
+ * {@link #PULL} par tick, {@link #MAX_SPEED} au plus de près (plus vite si l'ancre est loin, {@link #top}), courbé par le regard (balancier). Relâché, l'élan reste. Clic gauche :
  * bond de fin. Aucun dégât, et c'est toujours le lanceur qui bouge. Un coup d'acier assez fort coupe la chaîne.
  */
 public class RunicGrappleSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.channel(8, 0.2F, 40, 50, 28);
-	static final double HOOK_SPEED = 4;
-	static final int FLY_TICKS = 7;
+	private static final SpellStats STATS = SpellStats.channel(8, 0.2F, 135, 50, 224);
+	static final double HOOK_SPEED = 16;
+	static final int FLY_TICKS = 14;
 	static final double HOOK_RADIUS = 0.4;
 	static final double PULL = 0.12;
 	static final double MAX_SPEED = 1.4;
+	/** Vitesse au plus vers une ancre lointaine : elle baisse à l'approche. */
+	static final double FAR_SPEED = 4;
+	/** Ticks de traction jusqu'à {@link #NEAR} blocs, puis en plus par bloc. */
+	static final int PULL_TICKS = 40;
+	static final double NEAR = 28;
+	static final double PER_BLOCK = 0.4;
 	static final double HOP = 0.6;
 	static final int SAFE_TICKS = 30;
+	/** Après une longue traction, on peut lâcher de très haut. */
+	static final int SAFE_FAR = 120;
 	static final float REFUND = 4;
 	private static final float CUT_AT = 4;
 	private static final int BACK_TICKS = 5;
 	/** Morceaux de chaîne au plus ; chacun fait 3 blocs avant d'être étiré. */
-	private static final int LINKS = 6;
+	private static final int LINKS = 16;
 	private static final int STEEL = 0xC9D1DC;
 	private static final int SPARK = 0xFFE2A8;
 
@@ -85,6 +93,9 @@ public class RunicGrappleSpell extends Spell {
 		BlockPos block;
 		LivingEntity victim;
 		int anchoredAt;
+		/** Fin de la traction, en ticks après l'ancrage. */
+		int limit;
+		boolean far;
 		Vec3 velocity;
 		/** Tick où la chaîne revient à vide. */
 		int back = -1;
@@ -103,15 +114,9 @@ public class RunicGrappleSpell extends Spell {
 		s.hook = p.getEyePosition();
 		s.velocity = p.getDeltaMovement();
 		Vec3 from = SpellFx.staffTip(p);
-		s.head = ctx.fx().model("grapple_hook", from, new Matrix4f().scale(0.05F), 0xFFFFFF, 2F);
+		s.head = ctx.fx().model("grapple_hook", from, new Matrix4f().scale(0.05F), 0xFFFFFF, 4F);
 		if (s.head != null) {
 			s.head.everyTick().interpolation(1);
-		}
-		for (int i = 0; i < LINKS; i++) {
-			s.chain[i] = ctx.fx().model("grapple_chain", from, new Matrix4f().scale(0.001F), 0xFFFFFF, 2F);
-			if (s.chain[i] != null) {
-				s.chain[i].everyTick().interpolation(1);
-			}
 		}
 		SpellFx.sound(level, from, "item.crossbow.shoot", 0.7F, 0.8F);
 		SpellFx.sound(level, from, "block.chain.place", 1F, 0.7F);
@@ -168,6 +173,9 @@ public class RunicGrappleSpell extends Spell {
 		}
 		s.anchored = true;
 		s.anchoredAt = t;
+		double beyond = Math.max(0, s.hook.distanceTo(ctx.caster().position()) - NEAR);
+		s.far = beyond > 0;
+		s.limit = PULL_TICKS + (int) (beyond * PER_BLOCK);
 		s.velocity = ctx.caster().getDeltaMovement();
 		SpellFx.sound(level, s.hook, "item.trident.hit_ground", 1F, 1.3F);
 		SpellFx.sound(level, s.hook, "block.anvil.land", 0.35F, 1.9F);
@@ -192,7 +200,16 @@ public class RunicGrappleSpell extends Spell {
 
 	// ---------- La chaîne tire ----------
 
+	/** Vitesse au plus à cette distance de l'ancre. */
+	static double top(double dist) {
+		return Math.clamp(dist / 20, MAX_SPEED, FAR_SPEED);
+	}
+
 	private static void pull(SpellContext ctx, State s, int t) {
+		if (t - s.anchoredAt > s.limit) {
+			ctx.end();
+			return;
+		}
 		ServerPlayer p = ctx.caster();
 		ServerLevel level = ctx.level();
 		if (s.victim != null) {
@@ -208,6 +225,7 @@ public class RunicGrappleSpell extends Spell {
 		Vec3 body = p.position().add(0, p.getBbHeight() * 0.6, 0);
 		Vec3 rope = s.hook.subtract(body);
 		double dist = rope.length();
+		double top = top(dist);
 		Vec3 v = s.velocity;
 		if (p.onGround() && v.y < 0) {
 			v = new Vec3(v.x, 0, v.z);
@@ -216,7 +234,7 @@ public class RunicGrappleSpell extends Spell {
 			v = new Vec3(v.x * 0.5, v.y, v.z * 0.5);
 		}
 		if (dist > 2) {
-			v = v.add(rope.scale(PULL / dist)).add(0, -0.025, 0);
+			v = v.add(rope.scale(PULL * top / MAX_SPEED / dist)).add(0, -0.025, 0);
 			double speed = v.length();
 			if (speed > 0.05) {
 				v = v.add(p.getLookAngle().normalize().scale(speed).subtract(v).scale(0.07)); // le regard courbe l'élan
@@ -225,8 +243,9 @@ public class RunicGrappleSpell extends Spell {
 			v = v.scale(0.6).add(rope.scale(0.08)); // arrivé : suspendu à la chaîne
 		}
 		double speed = v.length();
-		if (speed > MAX_SPEED) {
-			v = v.scale(MAX_SPEED / speed);
+		if (speed > top) {
+			v = v.scale(top / speed);
+			speed = top;
 		}
 		s.velocity = v;
 		SpellFx.motion(p, v);
@@ -234,10 +253,10 @@ public class RunicGrappleSpell extends Spell {
 
 		int k = t - s.anchoredAt;
 		if (dist > 2 && k % Math.max(2, 6 - (int) (speed * 3)) == 0) {
-			SpellFx.sound(level, body, "block.chain.step", 0.7F, (float) (0.9 + speed * 0.6)); // cliquetis qui accélère
+			SpellFx.sound(level, body, "block.chain.step", 0.7F, (float) (0.9 + Math.min(speed, MAX_SPEED) * 0.6)); // cliquetis qui accélère
 		}
 		if (speed > 0.7 && k % 6 == 0) {
-			SpellFx.sound(level, body, "entity.player.attack.sweep", (float) (0.25 + 0.25 * speed), (float) (0.5 + 0.3 * speed));
+			SpellFx.sound(level, body, "entity.player.attack.sweep", (float) (0.25 + 0.25 * Math.min(speed, MAX_SPEED)), (float) (0.5 + 0.3 * Math.min(speed, MAX_SPEED)));
 		}
 		if (speed > 0.5) {
 			Vec3 back = v.normalize().scale(-0.6);
@@ -289,6 +308,12 @@ public class RunicGrappleSpell extends Spell {
 		int n = Math.clamp((int) Math.ceil(chain / 4.5), 1, LINKS);
 		double part = chain / n;
 		for (int i = 0; i < LINKS; i++) {
+			if (s.chain[i] == null && i < n) {
+				s.chain[i] = ctx.fx().model("grapple_chain", hand, new Matrix4f().scale(0.001F), 0xFFFFFF, 4F);
+				if (s.chain[i] != null) {
+					s.chain[i].everyTick().interpolation(1);
+				}
+			}
 			if (s.chain[i] == null) {
 				continue;
 			}
@@ -324,7 +349,11 @@ public class RunicGrappleSpell extends Spell {
 		if (s == null || !s.anchored || reason == EndReason.DIED) {
 			return;
 		}
-		FallGuard.protect(ctx.caster(), SAFE_TICKS);
+		double speed = s.velocity.length();
+		if (speed > MAX_SPEED) {
+			SpellFx.motion(ctx.caster(), s.velocity.scale(MAX_SPEED / speed)); // lâché en pleine course lointaine : un élan normal
+		}
+		FallGuard.protect(ctx.caster(), s.far ? SAFE_FAR : SAFE_TICKS);
 		SpellFx.sound(ctx.level(), ctx.caster().position(), "block.chain.hit", 0.8F, 1.2F);
 	}
 }

@@ -32,14 +32,15 @@ import net.minecraft.world.phys.Vec3;
  * s'y plante : les sept ne portent que de tout près. Une garde levée de face les arrête toutes et n'encaisse qu'une lame.
  */
 public class SteelFanSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.tap(9, 24, 18);
+	private static final SpellStats STATS = SpellStats.tap(9, 24, 36);
 	static final int BLADES = 7;
 	static final double SPREAD = 7;
 	static final double SPEED = 1.5;
 	static final float DAMAGE = 2;
 	/** Les lames partent à ce tick, et sont au bout de leur portée {@link #FLIGHT} ticks plus tard. */
 	private static final int LAUNCH = 3;
-	private static final int FLIGHT = 12;
+	private static final int FLIGHT = 24;
+	/** Le sort finit quand toutes les lames sont arrivées, jamais avant ce tick. */
 	private static final int END = 22;
 	/** Demi-largeur d'une lame, pour toucher. */
 	private static final double WIDTH = 0.4;
@@ -138,10 +139,12 @@ public class SteelFanSpell extends Spell {
 		if (t == LAUNCH) {
 			launch(ctx, s);
 		}
+		boolean flying = false;
 		for (int i = 0; i < BLADES; i++) {
 			Blade b = s.blades[i];
 			if (!b.done) {
 				fly(ctx, s, b, i);
+				flying |= !b.done;
 			} else if (b.host != null && b.model != null) {
 				if (b.host.isAlive() && !b.host.isRemoved()) {
 					b.model.moveTo(b.host.position().add(b.offset));
@@ -150,7 +153,7 @@ public class SteelFanSpell extends Spell {
 				}
 			}
 		}
-		if (t >= END) {
+		if (t >= END && !flying) {
 			ctx.end();
 		}
 	}

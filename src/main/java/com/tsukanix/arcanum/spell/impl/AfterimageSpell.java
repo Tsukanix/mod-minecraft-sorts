@@ -39,10 +39,10 @@ import net.minecraft.world.phys.Vec3;
  * pendant la ruée seulement. Trois silhouettes restent sur le trajet ; les monstres ordinaires s'y trompent {@link #DECOY} ticks.
  */
 public class AfterimageSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.tap(10, 40, 9);
-	static final int DASH = 4;
+	private static final SpellStats STATS = SpellStats.tap(10, 40, 20);
+	static final int DASH = 6;
 	/** Fin des silhouettes, en ticks après l'appui. */
-	static final int FADE = 24;
+	static final int FADE = 28;
 	static final int DECOY = 20;
 	/** Distance au lanceur à laquelle une silhouette naît derrière lui : jamais autour de ses yeux, même s'il a du retard. */
 	private static final double BEHIND = 1.3;
@@ -50,6 +50,8 @@ public class AfterimageSpell extends Spell {
 	private static final int LATEST = DASH + 7;
 	/** Part de l'élan gardée à la sortie. */
 	private static final double KEEP = 0.4;
+	/** Élan gardé au plus, en blocs par tick : la ruée est longue, la glissade reste courte. */
+	private static final double KEEP_MAX = 0.9;
 	/** Plus court que cela, un mur est collé au lanceur : rien ne part, rien n'est payé. */
 	private static final double SHORTEST = 0.6;
 	private static final double STEP = 0.25;
@@ -181,12 +183,13 @@ public class AfterimageSpell extends Spell {
 			SpellFx.motion(p, s.dir.scale(s.length / DASH));
 			p.resetFallDistance();
 			Vec3 at = s.at((t - 0.5) / DASH).add(0, 0.4, 0);
-			level.sendParticles(ArcanumParticles.of(ArcanumParticles.ZAP, PALE, 0.9F), at.x, at.y, at.z, 3, 0.4, 0.3, 0.4, 0.05);
-			level.sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, ctx.color(), 0.7F), at.x, at.y, at.z, 3, 0.4, 0.3, 0.4, 0.05);
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.ZAP, PALE, 0.9F), at.x, at.y, at.z, 2, 0.4, 0.3, 0.4, 0.05);
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.WIND_STREAK, ctx.color(), 0.7F), at.x, at.y, at.z, 2, 0.4, 0.3, 0.4, 0.05);
 		} else if (!s.landed && t < LATEST && late(p, s) > 1) {
 			// Des vitesses reçues d'un coup par un client qui a un à-coup n'en font qu'une : il lui manque du chemin.
 			// On le pousse un tick, on l'arrête le suivant pour voir où il en est : il ne dépasse donc pas la fin mesurée.
 			double step = s.length / DASH;
+			Defense.untouchable(p, 1); // sa ruée n'est pas finie
 			if ((t - DASH) % 2 == 0) {
 				SpellFx.motion(p, s.dir.scale(Math.min(step, late(p, s))));
 				s.pushed = true;
@@ -195,7 +198,7 @@ public class AfterimageSpell extends Spell {
 			}
 		} else if (!s.landed) {
 			s.landed = true;
-			SpellFx.motion(p, s.blocked || s.pushed ? Vec3.ZERO : s.dir.scale(s.length / DASH * KEEP));
+			SpellFx.motion(p, s.blocked || s.pushed ? Vec3.ZERO : s.dir.scale(Math.min(KEEP_MAX, s.length / DASH * KEEP)));
 			Vec3 at = s.at(1);
 			SpellFx.ownSound(level, at, "afterimage.land", 0.8F, s.pitch);
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, ctx.color(), 1F), at.x, at.y + 0.08, at.z, 0, 1.4, 0, 0, 1);

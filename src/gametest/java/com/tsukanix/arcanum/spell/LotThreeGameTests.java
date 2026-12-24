@@ -75,7 +75,7 @@ public class LotThreeGameTests {
 
 	// ------------------------------------------------------------------ Rémanence
 
-	/** 9 blocs en 4 ticks ; intouchable à t2, plus à t6 ; un monstre court vers la silhouette ; au plus 40 particules ; rien ne reste. */
+	/** 20 blocs en 6 ticks ; intouchable à t2 et t5, plus à t8 ; un monstre court vers la silhouette ; au plus 40 particules ; rien ne reste. */
 	@GameTest(maxTicks = 2200, environment = "arcanum:lot3_1")
 	public void remnantDash(GameTestHelper helper) {
 		Stage s = new Stage(helper, 30);
@@ -103,27 +103,27 @@ public class LotThreeGameTests {
 			if (k >= 1 && k <= 40) {
 				sent[0] += particles(s.caster);
 			}
-			if (k >= 1 && k <= 4) { // ce que ferait le client
+			if (k >= 1 && k <= 6) { // ce que ferait le client
 				s.caster.setPos(s.caster.position().add(s.caster.getDeltaMovement()));
 			}
-			if (k == 2) {
+			if (k == 2 || k == 5) {
 				near(helper, hurt(s.caster, z[0], 5), 0, 0, "Intouchable pendant la ruée");
 			}
-			if (k == 4) {
-				near(helper, s.caster.position().distanceTo(start), 9, 0.5, "Longueur de la ruée");
-			}
-			if (k == 5) {
-				near(helper, s.caster.getDeltaMovement().z, 0.9, 0.02, "40 % de l'élan");
-			}
 			if (k == 6) {
+				near(helper, s.caster.position().distanceTo(start), 20, 0.5, "Longueur de la ruée");
+			}
+			if (k == 7) {
+				near(helper, s.caster.getDeltaMovement().z, 0.9, 0.02, "Un peu d'élan");
+			}
+			if (k == 8) {
 				helper.assertTrue(hurt(s.caster, s.dummy(8.5, 0, 0.5), 5) > 0, "L'arrivée ne protège plus");
 				helper.assertTrue(Fx.entityCount(s.caster.getUUID()) >= 3, "Trois silhouettes");
 			}
 			if (k == 12) {
 				var to = z[0].getNavigation().getTargetPos();
-				helper.assertTrue(to != null && net.minecraft.world.phys.Vec3.atCenterOf(to).distanceTo(s.at(0.5, 0.5, 6.5)) < 1.6, "Le monstre vise la silhouette : " + to);
+				helper.assertTrue(to != null && net.minecraft.world.phys.Vec3.atCenterOf(to).distanceTo(s.at(0.5, 0.5, 13.8)) < 1.6, "Le monstre vise la silhouette : " + to);
 			}
-			if (k == 26) {
+			if (k == 30) {
 				helper.assertTrue(z[0].getTarget() == s.caster, "Le monstre retrouve sa cible");
 			}
 			if (k == 50) {
@@ -148,11 +148,11 @@ public class LotThreeGameTests {
 				wall(s, 5, Blocks.GLASS);
 				s.press(Spells.AFTERIMAGE);
 			}
-			if (k >= 1 && k <= 6) {
+			if (k >= 1 && k <= 8) {
 				s.caster.setPos(s.caster.position().add(s.caster.getDeltaMovement()));
 				helper.assertTrue(s.level.noCollision(s.caster, s.caster.getBoundingBox()), "Dans le mur : " + s.caster.position());
 			}
-			if (k == 6) {
+			if (k == 8) {
 				double far = s.caster.getZ() - s.at(0, 0, 0.5).z;
 				helper.assertTrue(far > 3.7 && far <= 4.21, "Arrêt devant le mur : " + far);
 			}
@@ -176,7 +176,7 @@ public class LotThreeGameTests {
 			}
 			if (k == 75) {
 				double far = s.caster.getZ() - s.at(0, 0, 0.5).z;
-				helper.assertTrue(far >= 8 && far <= 10.5, "Ruée finie malgré l'à-coup : " + far);
+				helper.assertTrue(far >= 19 && far <= 21, "Ruée finie malgré l'à-coup : " + far);
 			}
 			if (k == 110) {
 				clean(s);
@@ -255,7 +255,7 @@ public class LotThreeGameTests {
 		});
 	}
 
-	/** Trop tôt (t1), trop tard (t12) ou dans le dos : la flèche blesse. Raté : ralenti jusqu'à t20, puis plus rien. */
+	/** Trop tôt (t1), trop tard (t20) ou dans le dos : la flèche blesse. Raté : ralenti jusqu'à t28, puis plus rien. */
 	@GameTest(maxTicks = 2200, environment = "arcanum:lot3_4")
 	public void palmMisses(GameTestHelper helper) {
 		Stage s = new Stage(helper, 30);
@@ -265,7 +265,7 @@ public class LotThreeGameTests {
 			if (t < 5) {
 				return false;
 			}
-			int hit = new int[] { 1, 12, 5 }[Math.min(turn, 2)];
+			int hit = new int[] { 1, 20, 5 }[Math.min(turn, 2)];
 			if (k == 0) {
 				mortal(s.caster);
 				s.press(Spells.MIRROR_PALM);
@@ -277,10 +277,10 @@ public class LotThreeGameTests {
 				helper.assertTrue(lost(s.caster) > 0, "Cas " + turn + " : la flèche devait blesser");
 			}
 			double speed = s.caster.getAttributeValue(Attributes.MOVEMENT_SPEED);
-			if (k == 14) {
+			if (k == 22) {
 				near(helper, speed / s.caster.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), 0.7, 0.01, "Ralenti de 30 %");
 			}
-			if (k == 24) {
+			if (k == 32) {
 				near(helper, speed / s.caster.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), 1, 0.01, "Plus ralenti");
 				s.spawned.forEach(Entity::discard);
 			}
