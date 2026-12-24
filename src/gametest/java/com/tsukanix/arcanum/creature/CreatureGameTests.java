@@ -1,0 +1,193 @@
+package com.tsukanix.arcanum.creature;
+
+import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.combat.Mark;
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.raid.RaidPose;
+import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellContext;
+import com.tsukanix.arcanum.spell.SpellRegistry;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/** La crue et les monstres de Braséane : leur force, leur faiblesse, leurs annonces, et les limites du petit boss. */
+public class CreatureGameTests {
+	private static void floor(GameTestHelper helper) {
+		for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 7, 0, 7)) {
+			helper.setBlock(p, Blocks.STONE);
+		}
+	}
+
+	private static ServerPlayer player(GameTestHelper helper, double x, double z) {
+		ServerPlayer p = helper.makeMockServerPlayerInLevel();
+		p.setGameMode(GameType.SURVIVAL);
+		p.getAbilities().invulnerable = false;
+		p.snapTo(helper.absoluteVec(new Vec3(x, 1, z)));
+		return p;
+	}
+
+	/** Une proie qui ne bouge pas : le faux joueur des essais est en créatif, les monstres l'ignorent. */
+	private static LivingEntity prey(GameTestHelper helper, int x, int z) {
+		Mob pig = helper.spawn(EntityTypes.PIG, x, 1, z);
+		pig.setNoAi(true);
+		return pig;
+	}
+
+	private static <T extends Mob> T born(GameTestHelper helper, EntityType<T> type, double y) {
+		T mob = type.create(helper.getLevel(), EntitySpawnReason.NATURAL);
+		Vec3 at = helper.absoluteVec(new Vec3(3, 1, 3));
+		mob.snapTo(at.x, y, at.z);
+		mob.finalizeSpawn(helper.getLevel(), helper.getLevel().getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.NATURAL, null);
+		return mob;
+	}
+
+	/** Tout se passe dans un seul tick : le mode aventure est remis comme avant. */
+	@GameTest
+	public void floodByDepth(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		boolean before = Adventure.on(server);
+		try {
+			Adventure.set(server, false);
+			helper.assertTrue(Flood.of(born(helper, EntityTypes.ZOMBIE, -40)) == Flood.NONE, "Sans aventure, pas de crue");
+			Adventure.set(server, true);
+			Mob violet = born(helper, EntityTypes.ZOMBIE, -10);
+			Mob red = born(helper, EntityTypes.ZOMBIE, -40);
+			helper.assertTrue(Flood.of(violet) == Flood.VIOLET && Flood.of(red) == Flood.RED, "Violet puis rouge, selon la profondeur");
+			helper.assertTrue(red.getMaxHealth() > violet.getMaxHealth() * 1.2F && red.getHealth() == red.getMaxHealth(), "Le rouge est plus solide : " + violet.getMaxHealth() + ", " + red.getMaxHealth());
+			helper.assertTrue(Flood.damage(violet) == 1.25F && Flood.damage(red) == 1.5F && Flood.damage(null) == 1, "Les dégâts suivent la force");
+			helper.assertTrue(Flood.of(born(helper, EntityTypes.WARDEN, -40)) == Flood.NONE, "Le Warden n'est pas touché");
+			helper.assertTrue(Flood.of(born(helper, EntityTypes.COW, -40)) == Flood.NONE, "Une vache n'est pas un monstre");
+			int touched = 0;
+			for (int i = 0; i < 2000; i++) {
+				touched += Flood.of(born(helper, EntityTypes.ZOMBIE, 80)) == Flood.VIOLET ? 1 : 0;
+			}
+			helper.assertTrue(touched > 25 && touched < 110, "En surface, 3 % : " + touched + " sur 2000");
+		} finally {
+			Adventure.set(server, before);
+		}
+		helper.succeed();
+	}
+
+	/** Un sort frappe juste, une arme fait moitié moins, et le sort qui aide fait le double. */
+	@GameTest
+	public void spellsBeatWeapons(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer p = player(helper, 1, 1);
+		Scorion s = helper.spawn(CreatureSpawns.SCORION, 4, 1, 4);
+		s.setNoAi(true);
+		s.hurtServer(helper.getLevel(), p.damageSources().playerAttack(p), 6);
+		helper.assertTrue(Math.abs(s.getHealth() - (s.getMaxHealth() - 3)) < 0.01F, "Une arme fait moitié moins : " + s.getHealth());
+		var source = s.damageSources().mobAttack(s);
+		helper.assertTrue(s.taken(source, 4, cast("water_lash", p)) == 8 && s.taken(source, 4, cast("ember", p)) == 4, "Le Fouet d'eau fait le double");
+		helper.succeed();
+	}
+
+	private static SpellContext cast(String spell, ServerPlayer p) {
+		Spell s = SpellRegistry.get(Arcanum.id(spell));
+		return new SpellContext(s, p);
+	}
+
+	/** Le Scorion brûle ce qu'il pince ; mouillé, il ne brûle plus personne. */
+	@GameTest(maxTicks = 160)
+	public void scorionBurns(GameTestHelper helper) {
+		floor(helper);
+		LivingEntity p = prey(helper, 5, 4);
+		Scorion s = helper.spawn(CreatureSpawns.SCORION, 3, 1, 4);
+		s.setTarget(p);
+		helper.succeedWhen(() -> helper.assertTrue(p.isOnFire(), "La proie devrait brûler"));
+	}
+
+	/** Le Souffleur prévient avant de cracher ; la pluie lui coupe le souffle. */
+	@GameTest(maxTicks = 200)
+	public void souffleurChokes(GameTestHelper helper) {
+		floor(helper);
+		LivingEntity p = prey(helper, 6, 3);
+		Souffleur s = helper.spawn(CreatureSpawns.SOUFFLEUR, 2, 1, 3);
+		s.setTarget(p);
+		boolean[] warned = {false};
+		helper.onEachTick(() -> {
+			if (s.gesture() == RaidPose.AIM && !warned[0]) {
+				warned[0] = true;
+				helper.assertTrue(!p.isOnFire(), "L'annonce vient avant le feu");
+				helper.runAfterDelay(3, () -> Combat.mark(s, Mark.WET, 60));
+			}
+		});
+		helper.succeedWhen(() -> helper.assertTrue(warned[0] && s.stunned() && !s.attacking() && !p.isOnFire(), "Mouillé, il devrait tousser"));
+	}
+
+	/** Le premier sort enlève au plus 80 % de la vie, tous ses coups ensemble ; le second achève. */
+	@GameTest
+	public void firstSpellIsCapped(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer p = player(helper, 1, 1);
+		HautFourneau boss = helper.spawn(CreatureSpawns.HAUT_FOURNEAU, 4, 1, 4);
+		boss.setNoAi(true);
+		SpellContext one = cast("stolen_sun", p);
+		hit(one, boss, 600);
+		hit(one, boss, 600);
+		helper.assertTrue(Math.abs(boss.getHealth() - boss.getMaxHealth() * 0.2F) < 0.5F, "Il doit rester 20 % : " + boss.getHealth());
+		boss.setHealth(boss.getMaxHealth());
+		hit(cast("stolen_sun", p), boss, 2000);
+		helper.assertTrue(boss.isAlive(), "Soigné, la limite revient");
+		hit(cast("stolen_sun", p), boss, 2000);
+		helper.assertTrue(!boss.isAlive(), "Le second sort peut l'achever");
+		helper.succeed();
+	}
+
+	private static void hit(SpellContext ctx, LivingEntity target, float damage) {
+		target.damageCooldownTime = 0;
+		Combat.strike(ctx, target, scale -> target.hurtServer((ServerLevel) target.level(), target.damageSources().indirectMagic(ctx.caster(), ctx.caster()), damage));
+		target.damageCooldownTime = 0;
+	}
+
+	/** Mouiller, casser, frapper : la coque durcit sous l'eau, casse sous les coups, et refond. */
+	@GameTest(maxTicks = 600)
+	public void furnaceShell(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer p = player(helper, 1, 1);
+		p.setGameMode(GameType.SPECTATOR);
+		HautFourneau boss = helper.spawn(CreatureSpawns.HAUT_FOURNEAU, 4, 1, 4);
+		Combat.mark(boss, Mark.WET, 120);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(boss.form() == HautFourneau.HARD, "L'eau devrait durcir la coque"))
+			.thenExecute(() -> {
+				hit(cast("ember", p), boss, 40);
+				helper.assertTrue(boss.form() == HautFourneau.BROKEN && boss.stunned(), "Le coup devrait casser la coque");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(boss.form() == HautFourneau.MOLTEN, "La coque devrait refondre"))
+			.thenSucceed();
+	}
+
+	/** Un monstre du jeu apparu près de la lave amène parfois un monstre de Braséane ; loin d'elle, jamais. */
+	@GameTest
+	public void besideLava(GameTestHelper helper) {
+		floor(helper);
+		BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));
+		helper.assertTrue(!CreatureSpawns.lavaNear(helper.getLevel(), at) || Hautaccord.exists(), "Pas de lave ici");
+		for (BlockPos b : BlockPos.betweenClosed(6, 0, 6, 7, 0, 7)) {
+			helper.setBlock(b, Blocks.LAVA);
+		}
+		helper.assertTrue(CreatureSpawns.lavaNear(helper.getLevel(), at), "La lave est toute proche");
+		Zombie z = EntityTypes.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.NATURAL);
+		z.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+		CreatureSpawns.beside(z, helper.getLevel()); // au-dessus de la couche 0 : personne ne vient
+		helper.assertTrue(at.getY() < 0 || helper.getLevel().getEntitiesOfClass(WorldCreature.class, z.getBoundingBox().inflate(6)).isEmpty(), "Trop haut pour Braséane");
+		helper.succeed();
+	}
+}

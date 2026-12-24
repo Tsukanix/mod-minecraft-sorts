@@ -1416,5 +1416,8 @@
   "quest.arcanum.basin": "Toucher le Bassin des souvenirs",
   "quest.arcanum.basin.desc": "Il y en a un dans le hall de la Tour de l'Accord. On peut aussi en fabriquer un : un chaudron, quatre blocs d'améthyste et un diamant.",
   "quest.arcanum.infuse": "Mettre un sort dans un objet",
-  "quest.arcanum.infuse.desc": "Va à la table d'infusion de Maud, avec un objet, un éclat d'améthyste et un petit sort. L'objet garde son usage, et gagne le sort."
+  "quest.arcanum.infuse.desc": "Va à la table d'infusion de Maud, avec un objet, un éclat d'améthyste et un petit sort. L'objet garde son usage, et gagne le sort.",
+  "entity.arcanum.scorion": "Scorion",
+  "entity.arcanum.souffleur": "Souffleur",
+  "entity.arcanum.haut_fourneau": "Le Haut-Fourneau"
 }

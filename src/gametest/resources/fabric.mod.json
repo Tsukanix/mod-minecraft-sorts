@@ -39,6 +39,7 @@
 			"com.tsukanix.arcanum.world.RecipeGameTests",
 			"com.tsukanix.arcanum.world.TownsfolkGameTests",
 			"com.tsukanix.arcanum.quest.QuestGameTests",
+			"com.tsukanix.arcanum.creature.CreatureGameTests",
 			"com.tsukanix.arcanum.infusion.InfusionGameTests",
 			"com.tsukanix.arcanum.world.SoftSaveGameTests",
 			"com.tsukanix.arcanum.network.TickPayloadGameTests",

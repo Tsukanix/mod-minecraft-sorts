@@ -1416,5 +1416,8 @@
   "quest.arcanum.basin": "Touch the Basin of Memories",
   "quest.arcanum.basin.desc": "There is one in the hall of the Tower of the Accord. You can also make one: a cauldron, four amethyst blocks and a diamond.",
   "quest.arcanum.infuse": "Put a spell in an item",
-  "quest.arcanum.infuse.desc": "Go to Maud's Infusion Table with an item, an amethyst shard and a small spell. The item keeps its use, and gains the spell."
+  "quest.arcanum.infuse.desc": "Go to Maud's Infusion Table with an item, an amethyst shard and a small spell. The item keeps its use, and gains the spell.",
+  "entity.arcanum.scorion": "Scorion",
+  "entity.arcanum.souffleur": "Bellower",
+  "entity.arcanum.haut_fourneau": "The Blast Furnace"
 }

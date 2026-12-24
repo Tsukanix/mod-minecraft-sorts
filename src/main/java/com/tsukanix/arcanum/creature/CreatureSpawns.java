@@ -1,0 +1,126 @@
+package com.tsukanix.arcanum.creature;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.tsukanix.arcanum.Arcanum;
+
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Où et quand viennent les monstres des mondes : dans les terrains du minerai de leur monde, à côté d'un monstre du jeu qui vient d'y
+ * apparaître. Ils suivent donc toutes les règles du jeu (nuit, distance, nombre) sans rien chercher eux-mêmes.
+ */
+public final class CreatureSpawns {
+	/** Part des monstres apparus près de la lave qui amènent un Scorion ou un Souffleur : un peu moins qu'un zombie ou un creeper. */
+	private static final float COMMON = 0.16F;
+	/** Un Haut-Fourneau dans une région, un jour sur cinq environ. */
+	private static final int DAYS = 5;
+	private static final int REGION = 512;
+	private static final int LAVA = 8;
+
+	public static final EntityType<Scorion> SCORION = type("scorion", EntityType.Builder.<Scorion>of(Scorion::new, MobCategory.MONSTER).sized(1.1F, 0.75F));
+	public static final EntityType<Souffleur> SOUFFLEUR = type("souffleur", EntityType.Builder.<Souffleur>of(Souffleur::new, MobCategory.MONSTER).sized(0.9F, 1.4F));
+	public static final EntityType<HautFourneau> HAUT_FOURNEAU = type("haut_fourneau", EntityType.Builder.<HautFourneau>of(HautFourneau::new, MobCategory.MONSTER).sized(1.9F, 4.2F));
+
+	/** Régions qui ont déjà eu leur petit boss aujourd'hui. */
+	private static final Set<Long> SEEN = new HashSet<>();
+	private static long day = -1;
+
+	private CreatureSpawns() {
+	}
+
+	private static <T extends WorldCreature> EntityType<T> type(String id, EntityType.Builder<T> builder) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Arcanum.id(id));
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.fireImmune().clientTrackingRange(8).build(key));
+	}
+
+	/** Déclare les monstres et la crue. */
+	public static void init() {
+		FabricDefaultAttributeRegistry.register(SCORION, Scorion.attributes());
+		FabricDefaultAttributeRegistry.register(SOUFFLEUR, Souffleur.attributes());
+		FabricDefaultAttributeRegistry.register(HAUT_FOURNEAU, HautFourneau.attributes());
+		Flood.init();
+	}
+
+	/** Tous les monstres des mondes. */
+	public static List<EntityType<? extends WorldCreature>> all() {
+		return List.of(SCORION, SOUFFLEUR, HAUT_FOURNEAU);
+	}
+
+	/** Un monstre du jeu vient d'apparaître ici : un monstre d'un monde vient-il avec lui ? */
+	static void beside(Mob mob, ServerLevel level) {
+		boolean common = mob.getRandom().nextFloat() < COMMON;
+		boolean great = mob.getY() < 0 && hasDay(level, mob.blockPosition());
+		if (mob.getY() >= 0 || !common && !great || !lavaNear(level, mob.blockPosition())) {
+			return;
+		}
+		if (great && place(HAUT_FOURNEAU, mob, level)) {
+			SEEN.add(region(mob.blockPosition()));
+			level.playSound(null, mob.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 6, 0.5F);
+			level.playSound(null, mob.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 6, 0.4F);
+		} else if (common) {
+			place(mob.getRandom().nextBoolean() ? SCORION : SOUFFLEUR, mob, level);
+		}
+	}
+
+	private static long region(BlockPos p) {
+		return (long) Math.floorDiv(p.getX(), REGION) << 32 | Math.floorDiv(p.getZ(), REGION) & 0xFFFFFFFFL;
+	}
+
+	/** Est-ce le jour du petit boss dans cette région, et n'est-il pas encore venu ? Le même jour pour tous, à graine égale. */
+	private static boolean hasDay(ServerLevel level, BlockPos p) {
+		long today = level.getGameTime() / 24000;
+		if (today != day) {
+			day = today;
+			SEEN.clear();
+		}
+		long region = region(p);
+		return Math.floorMod((level.getSeed() ^ region * 0x9E3779B97F4A7C15L ^ today * 0xC2B2AE3D27D4EB4FL) >>> 20, DAYS) == 0 && !SEEN.contains(region)
+			&& level.getEntities(HAUT_FOURNEAU, e -> region(e.blockPosition()) == region).isEmpty();
+	}
+
+	/** Y a-t-il de la lave tout près ? Une colonne sur deux suffit : la lave s'étale. */
+	static boolean lavaNear(ServerLevel level, BlockPos p) {
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int y = -4; y <= 2; y++) {
+			for (int x = -LAVA; x <= LAVA; x += 2) {
+				for (int z = -LAVA; z <= LAVA; z += 2) {
+					if (level.isLoaded(at.setWithOffset(p, x, y, z)) && level.getBlockState(at).is(Blocks.LAVA)) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Pose cette créature à quelques blocs, s'il y a la place. */
+	private static boolean place(EntityType<? extends WorldCreature> type, Mob mob, ServerLevel level) {
+		for (int i = 0; i < 12; i++) {
+			BlockPos p = mob.blockPosition().offset(mob.getRandom().nextInt(9) - 4, mob.getRandom().nextInt(3) - 1, mob.getRandom().nextInt(9) - 4);
+			AABB box = type.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(p));
+			if (level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP) && level.noCollision(box) && !level.containsAnyLiquid(box)) {
+				return type.spawn(level, p, EntitySpawnReason.NATURAL) != null;
+			}
+		}
+		return false;
+	}
+}

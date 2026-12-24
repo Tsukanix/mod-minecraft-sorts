@@ -1,0 +1,72 @@
+package com.tsukanix.arcanum.client.creature;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.tsukanix.arcanum.client.raid.RaidModel;
+import com.tsukanix.arcanum.client.raid.RaidRenderState;
+import com.tsukanix.arcanum.creature.CreatureSpawns;
+import com.tsukanix.arcanum.creature.WorldCreature;
+
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
+
+/** Dessine un monstre d'un monde : son modèle, ce qui brille sur lui, son geste. */
+public final class CreatureRenderer<T extends WorldCreature> extends LivingEntityRenderer<T, RaidRenderState, RaidModel> {
+	private CreatureRenderer(EntityRendererProvider.Context context, String model, float shadow) {
+		super(context, RaidModel.get(model), shadow);
+		addLayer(new RenderLayer<>(this) {
+			@Override
+			public void submit(PoseStack pose, SubmitNodeCollector out, int light, RaidRenderState state, float yRot, float xRot) {
+				Identifier glow = getParentModel().glow;
+				if (glow != null) {
+					out.order(1).submitModel(getParentModel(), state, pose, RenderTypes.eyes(glow), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+				}
+			}
+		});
+	}
+
+	/** Associe chaque monstre à son rendu, et la crue à tous les monstres. */
+	public static void init() {
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.SCORION, c -> new CreatureRenderer<>(c, "scorion", 0.6F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.SOUFFLEUR, c -> new CreatureRenderer<>(c, "souffleur", 0.5F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.HAUT_FOURNEAU, c -> new CreatureRenderer<>(c, "haut_fourneau", 1.4F));
+		FloodLayer.init();
+	}
+
+	@Override
+	public RaidRenderState createRenderState() {
+		return new RaidRenderState();
+	}
+
+	@Override
+	public void extractRenderState(T e, RaidRenderState s, float partial) {
+		super.extractRenderState(e, s, partial);
+		s.model = e.model();
+		s.form = e.form();
+		s.gesture = e.gesture();
+		s.gestureTime = e.tickCount - e.poseStart + partial;
+		s.gestureLength = e.gestureLength();
+	}
+
+	@Override
+	protected AABB getBoundingBoxForCulling(T e, float partialTicks) {
+		return super.getBoundingBoxForCulling(e, partialTicks).inflate(1);
+	}
+
+	@Override
+	public Identifier getTextureLocation(RaidRenderState s) {
+		return model.texture;
+	}
+
+	@Override
+	protected boolean shouldShowName(T e, double distance) {
+		return e.hasCustomName() && super.shouldShowName(e, distance);
+	}
+}

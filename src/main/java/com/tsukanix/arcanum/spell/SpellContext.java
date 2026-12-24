@@ -45,7 +45,7 @@ public final class SpellContext {
 	private MagicCircle castCircle;
 	private boolean castCircleReleased;
 
-	SpellContext(Spell spell, ServerPlayer caster) {
+	public SpellContext(Spell spell, ServerPlayer caster) {
 		this.spell = spell;
 		this.caster = caster;
 		this.level = caster.level();

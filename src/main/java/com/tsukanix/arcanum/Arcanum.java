@@ -4,6 +4,7 @@ import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.block.WorldTreeBlocks;
 import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.creature.CreatureSpawns;
 import com.tsukanix.arcanum.effect.ArcanumEffects;
 import com.tsukanix.arcanum.fx.Fx;
 import com.tsukanix.arcanum.fx.SpellMusic;
@@ -105,6 +106,7 @@ public class Arcanum implements ModInitializer {
 		MageArmor.init();
 		Hautaccord.init(); // la ville de l'histoire, dans les mondes neufs
 		Adventure.init(); // grand chantier : progression
+		CreatureSpawns.init(); // monstres des mondes, et la crue
 		Raids.init(); // grand chantier : mode Raid
 		Colosseum.init(); // vague 13 : bâtons vierges, parties
 		Sanctuary.init(); // vague 13 : sanctuaires de sorts

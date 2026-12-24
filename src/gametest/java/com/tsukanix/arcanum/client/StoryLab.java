@@ -11,6 +11,10 @@ import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.combat.Mark;
+import com.tsukanix.arcanum.creature.CreatureSpawns;
+import com.tsukanix.arcanum.creature.Flood;
 import com.tsukanix.arcanum.infusion.Infusion;
 import com.tsukanix.arcanum.infusion.InfusionMenu;
 import com.tsukanix.arcanum.infusion.InfusionTable;
@@ -40,13 +44,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
@@ -390,6 +398,89 @@ final class StoryLab {
 		if (!cast) {
 			Arcanum.LOGGER.error("[labo] ERROR le sort n'est pas parti");
 		}
+	}
+
+	/** Une galerie de pierre sombre, loin sous terre : les monstres du jeu touchés par la crue, puis ceux de Braséane et leurs gestes. */
+	static void creatures() throws Exception {
+		int floor = -44;
+		server(s -> {
+			for (BlockPos p : BlockPos.betweenClosed(-14, floor - 1, -14, 14, floor + 11, 14)) {
+				boolean wall = p.getY() < floor || p.getY() > floor + 10 || Math.abs(p.getX()) == 14 || Math.abs(p.getZ()) == 14;
+				boolean lava = p.getY() == floor - 1 && p.getZ() == -11 && Math.abs(p.getX()) < 12;
+				s.overworld().setBlock(p, (lava ? Blocks.LAVA : wall ? Blocks.DEEPSLATE : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
+			s.getGameRules().set(GameRules.SPAWN_MOBS, false, s);
+			player(s).setGameMode(GameType.CREATIVE);
+			return null;
+		});
+		BlastLab.look(0.5, 4, floor, 0.5, -6, floor + 1);
+		BlastLab.settle();
+		Mob[] shown = new Mob[6];
+		server(s -> {
+			EntityType<?>[] types = {EntityTypes.ZOMBIE, EntityTypes.SKELETON, EntityTypes.CREEPER, EntityTypes.SPIDER, EntityTypes.ZOMBIE, EntityTypes.ENDERMAN};
+			for (int i = 0; i < types.length; i++) {
+				shown[i] = pose(s.overworld(), (EntityType<? extends Mob>) types[i], i * 2 - 5, floor, -3);
+				Flood.touch(shown[i], i < 3 ? Flood.VIOLET : Flood.RED);
+			}
+			return null;
+		});
+		Thread.sleep(1500);
+		shot("monstres_1_crue");
+		server(s -> {
+			for (Mob m : shown) {
+				m.discard();
+			}
+			shown[0] = pose(s.overworld(), CreatureSpawns.SCORION, -3, floor, 0);
+			shown[1] = pose(s.overworld(), CreatureSpawns.SOUFFLEUR, 0, floor, 0);
+			shown[2] = pose(s.overworld(), CreatureSpawns.HAUT_FOURNEAU, 4, floor, -5);
+			return null;
+		});
+		Thread.sleep(1500);
+		shot("monstres_2_braseane");
+		// chacun attaque un mouton posé devant la caméra
+		for (int i = 0; i < 3; i++) {
+			int which = i;
+			server(s -> {
+				for (Mob m : shown) {
+					if (m != null) {
+						m.discard();
+					}
+				}
+				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, 2, floor, -2);
+				prey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+				prey.setHealth(900);
+				shown[1] = prey;
+				shown[0] = CreatureSpawns.all().get(which).spawn(s.overworld(), new BlockPos(which == 0 ? 0 : -3, floor, which == 2 ? -4 : -2), EntitySpawnReason.COMMAND);
+				shown[0].setTarget(prey);
+				return null;
+			});
+			for (int k = 0; k < (which == 2 ? 8 : 5); k++) {
+				Thread.sleep(which == 2 ? 900 : 700);
+				shot("monstres_" + (3 + which) + "_attaque_" + k);
+			}
+		}
+		server(s -> {
+			Combat.mark(shown[0], Mark.WET, 100);
+			return null;
+		});
+		Thread.sleep(3600);
+		shot("monstres_6_coque_durcie");
+		server(s -> {
+			shown[0].hurtServer(s.overworld(), shown[0].damageSources().indirectMagic(player(s), player(s)), 40);
+			return null;
+		});
+		Thread.sleep(900);
+		shot("monstres_7_coque_cassee");
+	}
+
+	private static Mob pose(ServerLevel level, EntityType<? extends Mob> type, int x, int y, int z) {
+		Mob m = type.spawn(level, new BlockPos(x, y, z), EntitySpawnReason.COMMAND);
+		m.setNoAi(true);
+		m.setSilent(true);
+		m.snapTo(x + 0.5, y, z + 0.5, 0, 0);
+		m.setYHeadRot(0);
+		m.setYBodyRot(0);
+		return m;
 	}
 
 	private static void page(String name) throws Exception {
