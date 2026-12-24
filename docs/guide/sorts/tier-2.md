@@ -2,7 +2,7 @@
 
 [← Guide](../README.md) · [Comment lire ces logigrammes](README.md)
 
-14 lancements par bâton. Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
+14 lancements par bâton. Des zones moyennes et le soutien de groupe : aucun soutien au-dessus de ce tier, l'Égide les dépasse tous. Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
 
 [Chute d'étoile](#starfall) · [Lance-tonnerre](#thunder-lance) · [Veilleurs](#watchers) · [Amas](#amass) · [Égide](#ward) · [Orbe abyssal](#abyss-orb) · [Mur levé](#raised-rampart) · [Mines de givre](#frost-mines) · [Moulin à runes](#rune-mill) · [Doubles d'encre](#ink-doubles) · [Pluie claire](#clear-rain) · [Deux-Portes](#twin-gates) · [Bourrasque](#gust) · [Floraison](#bloom) · [Piqué](#plunge) · [Route des vents](#wind-road) · [Cloche du serment](#oath-bell) · [Bosquet-cœur](#heartwood-grove) · [Essaim de cuivre](#copper-swarm) · [Chaînes du silence](#silence-chains) · [La piss à Mick](#golden-stream) · [Aube première](#first-dawn)
 
@@ -305,7 +305,7 @@ flowchart TD
 
 [`InkDoublesSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/InkDoublesSpell.java) · mode **SEQUENCE** · combo · mana 28, portée 24, recharge du bâton 12 s
 
-Le lanceur disparaît, deux copies sortent des flaques et courent vers la cible.
+Le lanceur disparaît, deux copies sortent des flaques et courent vers la cible, puis vers les ennemis proches. Sans ennemi, elles se promènent comme des joueurs.
 
 **Origine** : né d'un rêve : un copiste qui voulait finir plus tôt.
 
@@ -315,7 +315,7 @@ flowchart TD
     z(["Fin du sort : le moteur nettoie"])
     a["Payé ; invisible 10 ticks, deux flaques"]
     b["Tick 10 : les deux doubles sortent"]
-    c["think : courir vers la cible, frapper (5 dégâts, 2 fois chacun)"]
+    c["think : courir vers la cible, frapper (5 dégâts, 2 fois chacun), puis chercher la suivante à 12 blocs"]
     d{"Clic gauche ?"}
     e["Échange de place avec le double visé, 2 fois au plus"]
     f["Double détruit : éclate et aveugle autour"]
@@ -339,7 +339,7 @@ flowchart TD
 
 [`ClearRainSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/ClearRainSpell.java) · mode **PRIMED** · combo · mana 34, préparation 30 ticks, portée 32, recharge du bâton 15 s
 
-Un nuage qu'on place en tenant, puis huit secondes de pluie qui soigne les alliés et mouille les ennemis.
+Un nuage qu'on place en tenant, puis huit secondes de pluie qui soigne et purifie les alliés, mouille les ennemis et ronge les morts-vivants.
 
 **Origine** : né d'un rêve : une vallée sèche, qui a rêvé la même nuit.
 
@@ -349,7 +349,7 @@ flowchart TD
     z(["Fin du sort : le moteur nettoie"])
     a["Tenu 30 ticks : le nuage suit la visée et grandit"]
     b["onRelease : la pluie commence, 160 ticks ; ajoutée à OPEN"]
-    c["Chaque seconde : alliés soignés ; feu éteint ; ennemis mouillés"]
+    c["Chaque seconde : alliés soignés, toutes leurs marques retirées ; ennemis mouillés ; morts-vivants : 2 dégâts"]
     d{"Un sort de vent dans le nuage ?"}
     e["Pluie écourtée de 60 ticks"]
     f{"Pluie finie ?"}
@@ -406,7 +406,7 @@ flowchart TD
 
 ## Bourrasque
 
-[`GustSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/GustSpell.java) · mode **CHARGE** · combo · mana 6 à 18, charge 25 ticks (2 au moins), portée 12, recharge du bâton 0,5 s
+[`GustSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/GustSpell.java) · mode **CHARGE** · combo · mana 10 à 24, charge 25 ticks (2 au moins), portée 12, recharge du bâton 0,5 s
 
 Un souffle en cône qui repousse les créatures, renvoie les projectiles et arrache les feuilles. Visé vers le sol, il lance le lanceur en l'air.
 
@@ -503,7 +503,7 @@ flowchart TD
 
 ## Route des vents
 
-[`WindRoadSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/WindRoadSpell.java) · mode **STEER** · combo · mana 35, puis 0,25 par tick, tenu 80 ticks au plus, portée 64, recharge du bâton 18 s
+[`WindRoadSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/WindRoadSpell.java) · mode **STEER** · combo · mana 25, puis 0,25 par tick, tenu 80 ticks au plus, portée 64, recharge du bâton 18 s
 
 Une route qu'on dessine du regard, sur laquelle on glisse. Finie, elle reste douze secondes.
 
@@ -536,7 +536,7 @@ flowchart TD
 
 ## Cloche du serment
 
-[`OathBellSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/OathBellSpell.java) · mode **PRIMED** · combo · mana 46, préparation 14 ticks, recharge du bâton 21 s
+[`OathBellSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/OathBellSpell.java) · mode **PRIMED** · combo · mana 45, préparation 14 ticks, recharge du bâton 21 s
 
 Une cloche qui retient tout ce qui vient du dehors, puis le rend en une onde.
 
@@ -570,9 +570,9 @@ flowchart TD
 
 ## Bosquet-cœur
 
-[`HeartwoodGroveSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/HeartwoodGroveSpell.java) · mode **PRIMED** · combo · mana 50, préparation 30 ticks, portée 16, recharge du bâton 25 s
+[`HeartwoodGroveSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/HeartwoodGroveSpell.java) · mode **PRIMED** · combo · mana 40, préparation 30 ticks, portée 16, recharge du bâton 25 s
 
-Un arbre qui soigne le camp du lanceur et fait mûrir des fruits de mana, bons pour tous.
+Un arbre qui rend surtout de la mana : ses fruits sont bons pour tous. Il soigne aussi un peu le camp du lanceur.
 
 **Origine** : né d'un rêve : Liriane Aube, et un arbre qui soigne pendant qu'elle dort ; les herboristes en ont gardé des boutures.
 
@@ -582,8 +582,8 @@ flowchart TD
     z(["Fin du sort : le moteur nettoie"])
     a["Tenu 30 ticks : la graine descend, la zone grandit"]
     b["onRelease : l'arbre pousse en 20 ticks (corps Summon, 40 PV)"]
-    c["Chaque seconde : alliés à 8 blocs soignés"]
-    d["Toutes les 48 ticks : un fruit ; le premier qui passe prend 15 de mana"]
+    c["Chaque seconde : alliés à 8 blocs soignés de 1,5 (0,75 au Colisée)"]
+    d["Toutes les 40 ticks : un fruit ; le premier qui passe prend 15 de mana"]
     e{"Arbre abattu, ou 240 ticks ?"}
     f["fell : il tombe en 40 ticks, plus de soin"]
     p --> a
@@ -699,9 +699,9 @@ flowchart TD
 
 ## Aube première
 
-[`FirstDawnSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/FirstDawnSpell.java) · mode **PRIMED** · mana 80, préparation 80 ticks, recharge du bâton 30 s
+[`FirstDawnSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/FirstDawnSpell.java) · mode **PRIMED** · mana 45, préparation 80 ticks, recharge du bâton 30 s
 
-Quatre secondes de prière immobile, puis une zone qui protège et soigne. Ne blesse personne.
+Quatre secondes de prière immobile, puis un grand bouclier (20 points, 6 au Colisée) pour tous les alliés à 24 blocs. Ne soigne pas et ne blesse personne.
 
 **Origine** : né d'un rêve : Liriane Aube, et le matin d'après la maladie ; ceux qu'elle a guéris se le sont transmis.
 
@@ -714,7 +714,7 @@ flowchart TD
     c["Annulé"]
     d["onRelease (80 ticks) : le soleil se lève"]
     e["Alliés : marques retirées, bouclier ; en raid, deux alliés relevés"]
-    f["Dix battements, un par seconde : soin à 24 blocs"]
+    f["Dix battements, un par seconde : la lumière reste sur ceux qui ont encore leur bouclier"]
     g["Tick 280 : boucliers retirés, crépuscule"]
     h["Tick 340 : fin"]
     p --> a

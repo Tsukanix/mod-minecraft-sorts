@@ -32,7 +32,7 @@ Dans le jeu, un sort garde le même nom dans toutes les langues : c'est la colon
 | 1 | [Grappin runique](tier-1.md#runic-grapple) | Runic Grapple | `runic_grapple` | `CHANNEL` | oui |
 | 1 | [Éventail d'acier](tier-1.md#steel-fan) | Steel Fan | `steel_fan` | `TAP` | oui |
 | 1 | [Fouet d'eau](tier-1.md#water-lash) | Water Lash | `water_lash` | `TAP` | oui |
-| 1 | [Croissant de vent](tier-1.md#wind-crescent) | Wind Crescent | `wind_crescent` | `CHARGE` | oui |
+| 1 | [Croissant de vent](tier-1.md#wind-crescent) | Wind Crescent | `wind_crescent` | `TAP` | oui |
 | 1 | [Rune-piège](tier-1.md#snare-rune) | Snare Rune | `snare_rune` | `TAP` | oui |
 | 1 | [Rémanence](tier-1.md#afterimage) | Afterimage | `afterimage` | `TAP` | oui |
 | 1 | [Paume-miroir](tier-1.md#mirror-palm) | Mirror Palm | `mirror_palm` | `TAP` | oui |

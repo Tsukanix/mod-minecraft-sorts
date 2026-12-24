@@ -2,7 +2,7 @@
 
 [← Guide](../README.md) · [Comment lire ces logigrammes](README.md)
 
-3 lancements par bâton. Beaucoup sont donnés par les raids. Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
+3 lancements par bâton. La destruction massive : un seul lancement peut abattre un Warden. Presque tous sont donnés par les raids. Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
 
 [Soleil volé](#stolen-sun) · [Lune volée](#stolen-moon) · [Singularité](#singularity) · [Annihilation](#annihilation) · [Colosse spectral](#spectral-colossus) · [Foreuse titan](#titan-drill) · [But cosmique](#cosmic-goal) · [Cohorte de pierre](#stone-cohort) · [Colonne du zénith](#zenith-column) · [Orgue des tempêtes](#tempest-organ) · [Domaine du verdict](#sealed-court) · [Sceaux stellaires](#star-sigils)
 
@@ -94,14 +94,14 @@ flowchart TD
     z(["Fin du sort : le moteur nettoie"])
     a["Visée à 30 blocs, rien ne se passe encore"]
     b["onRelease : ouvert ; saut de recul du lanceur si c'est possible (escape)"]
-    c["Le disque grandit, créatures à 52 blocs attirées puis en orbite"]
+    c["Le disque grandit, créatures à 52 blocs attirées puis en orbite (8 dégâts par coup)"]
     d["devourBlocks : 200 blocs par tick au plus, jusqu'à 32 blocs"]
     e{"100 ticks passés ?"}
     f["Le lanceur est aspiré aussi, sans dégât"]
     g{"300 ticks passés ?"}
     h{"Cycle complet, non coupé ?"}
     i["Se referme en silence"]
-    j["Effondrement : orbites projetées, onde à 44 blocs, 12 dégâts au centre"]
+    j["Effondrement : orbites projetées, onde à 44 blocs, 80 dégâts au centre"]
     p --> a
     a -->|"relâché"| b
     a -->|"annulé"| z
@@ -139,7 +139,7 @@ flowchart TD
     c["Fusion : sphère mauve, qui grossit"]
     d{"Relâché avant la fusion ?"}
     e["tickRush : elles se rejoignent en 6 ticks"]
-    f["launch : rayon 1,5 à 7, dégâts 20 à 80 selon la charge"]
+    f["launch : rayon 1,5 à 7, dégâts 50 à 200 selon la charge"]
     g["tickFlight : 2,5 blocs par tick, efface blocs et créatures sans s'arrêter"]
     h{"100 blocs parcourus ?"}
     p --> a
@@ -273,7 +273,7 @@ flowchart TD
 
 [`StoneCohortSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/StoneCohortSpell.java) · mode **PRIMED** · combo · mana 70, préparation 50 ticks, portée 28, recharge du bâton 28 s
 
-Douze soldats marchent devant le lanceur puis chargent. Les boucliers arrêtent les tirs venus de face (`covers`).
+Cinquante soldats, en cinq rangs de dix, marchent devant le lanceur puis chargent. Les boucliers arrêtent les tirs venus de face (`covers`).
 
 **Origine** : né d'une idée : Odon Brack, et une armée qui ne dort jamais.
 
@@ -282,12 +282,12 @@ flowchart TD
     p(["Appui : payé seulement au bout de la préparation"])
     z(["Fin du sort : le moteur nettoie"])
     a["Tenu 50 ticks : quadrillage au sol"]
-    b["onRelease : douze soldats (Summon, 40 PV) ; ajoutée à STANDING"]
+    b["onRelease : cinquante soldats (Summon, 40 PV) ; ajoutée à STANDING"]
     c["Tick 90 : ils marchent vers le regard"]
     d{"Clic gauche ?"}
     e["Halte, ou reprise de la marche"]
     f{"Q, ou 410 ticks ?"}
-    g["Lances baissées 10 ticks, puis charge de 30 ticks : 8 dégâts par soldat, une fois"]
+    g["Lances baissées 10 ticks, puis charge de 30 ticks : 8 dégâts par soldat, une fois chacun, 25 coups au plus par victime"]
     h["Tous brisés avant : fin de la musique"]
     i["Poussière, fin 34 ticks plus tard"]
     p --> a
@@ -309,9 +309,9 @@ flowchart TD
 
 ## Colonne du zénith
 
-[`ZenithColumnSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/ZenithColumnSpell.java) · mode **PRIMED** · mana 90, préparation 60 ticks, portée 120, recharge du bâton 25 s
+[`ZenithColumnSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/ZenithColumnSpell.java) · mode **PRIMED** · mana 80, préparation 60 ticks, portée 120, recharge du bâton 25 s
 
-Une colonne de lumière suit le regard huit secondes. Le lanceur est cloué, et peut être coupé jusqu'à la fin.
+Une colonne de lumière suit le regard huit secondes. Sa chaleur porte jusqu'à 250 blocs à ciel ouvert, de moins en moins fort (40 au Colisée). Le lanceur est cloué, et peut être coupé jusqu'à la fin.
 
 **Origine** : né d'un souvenir : Liriane Aube, et la lumière d'un autre monde, qu'elle n'a vue qu'une fois.
 
@@ -323,7 +323,7 @@ flowchart TD
     b["onRelease : point fixé, zone de danger affichée"]
     c["Tick 80 : land, la colonne touche le sol"]
     d["follow : elle suit le regard, 0,2 bloc par tick ; sol vitrifié"]
-    e["Toutes les 20 ticks : 10 dégâts à 5 blocs"]
+    e["Toutes les 20 ticks : 25 dégâts à 5 blocs ; plus loin, moins fort et seulement à découvert"]
     f{"Coupé par des coups ?"}
     g{"Tick 240 ?"}
     h["fade, fin au tick 280"]
@@ -348,7 +348,7 @@ flowchart TD
 
 [`TempestOrganSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/TempestOrganSpell.java) · mode **SEQUENCE** · mana 80, préparation 40 ticks, portée 48, recharge du bâton 28 s
 
-Un sort de rythme : neuf notes, neuf éclairs. Cliquer juste agrandit le cercle.
+Un sort de rythme : neuf notes, neuf éclairs. Cliquer juste agrandit le cercle ; neuf notes justes déchaînent l'orage.
 
 **Origine** : né d'un souvenir : Sébille Morn, et la chanson de sa mère, jouée par la foudre.
 
@@ -363,9 +363,9 @@ flowchart TD
     e["play : cercle au point regardé, éclair 16 ticks plus tard"]
     f{"Clic gauche à 3 ticks près ?"}
     g["Cercle de 5 blocs au lieu de 4"]
-    h["strike : 9 dégâts"]
+    h["strike : 22,25 dégâts, et 30 % jusqu'à 10 blocs"]
     i{"Neuf notes justes ?"}
-    j["Accord final : repousse tout à 24 blocs"]
+    j["Accord final : repousse tout à 24 blocs ; l'orage frappe à 48 blocs les ennemis à découvert (20 dégâts, 40 cibles au plus)"]
     k["Le lanceur redescend, à découvert"]
     p --> a
     a --> b
@@ -407,7 +407,7 @@ flowchart TD
     f["Le lanceur n'a plus droit qu'aux tiers 1 et 2 (forbids)"]
     g{"Les trois sceaux brisés ?"}
     h["Ouvert, sans verdict"]
-    i["Tick 310 : les lames tombent, une vague toutes les 3 ticks, 20 dégâts chacune"]
+    i["Tick 310 : les lames tombent, une vague toutes les 3 ticks, 50 dégâts chacune"]
     p --> a
     a -->|"préparé"| b
     b -->|"non"| c
@@ -427,9 +427,9 @@ flowchart TD
 
 ## Sceaux stellaires
 
-[`StarSigilsSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/StarSigilsSpell.java) · mode **CHARGE** · mana 0 à 30, charge 60 ticks (12 au moins), portée 200, recharge du bâton 6 s
+[`StarSigilsSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/StarSigilsSpell.java) · mode **CHARGE** · mana 18 par cercle, 90 au plus, charge 60 ticks (12 au moins), portée 200, recharge du bâton 6 s
 
-Un cercle toutes les 12 ticks, puis vingt étoiles par cercle, qui cherchent leur cible.
+Un cercle toutes les 12 ticks, puis vingt étoiles par cercle, qui cherchent leur cible. Sa musique suit : une note par cercle, puis la rafale.
 
 **Origine** : né d'un souvenir : Corvin Hale, et les constellations de tous ses voyages.
 

@@ -2,7 +2,7 @@
 
 [← Guide](../README.md) · [Comment lire ces logigrammes](README.md)
 
-8 lancements par bâton. Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
+8 lancements par bâton. De grandes zones ou de gros dégâts, venus des sages. Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
 
 [Faille](#rift) · [Perce-soleil](#sunpiercer) · [Stase](#stasis) · [Heure lente](#slow-hour) · [Cyclone](#cyclone) · [Gueule du vide](#void-maw) · [Dragon-Tonnerre](#thunder-dragon) · [Mascaret](#tidal-bore) · [Obus-faucon](#falcon-shell) · [Dôme des lames](#blade-dome) · [Baleine céleste](#sky-whale)
 
@@ -25,7 +25,7 @@ flowchart TD
     c["Clic gauche relâché : fin du trait (3 degrés au moins)"]
     d{"Encore de la place (3 traits) et clic droit tenu ?"}
     e["Relâché, ou 160 ticks : startSweep"]
-    f["Pour chaque trait, une lame balaie le secteur : 21 dégâts, fente de 3 blocs sur 100 blocs"]
+    f["Pour chaque trait, une lame balaie le secteur : 21 dégâts, fente de 3 blocs sur 100 blocs ; un mur levé adverse l'arrête"]
     g{"La lame a touché un bloc ?"}
     h["La coupe continue 200 blocs plus loin"]
     i["onEnd : Lenteur retirée"]
@@ -60,7 +60,7 @@ flowchart TD
     a["La lunette s'ouvre (ScopePayload)"]
     b{"Clic droit toujours tenu ?"}
     c{"Clic gauche, et 8 ticks depuis le dernier tir ?"}
-    d["fire : rayon de 200 blocs, 16 dégâts à chaque créature, tunnel de 2 × 2"]
+    d["fire : rayon de 200 blocs, 16 dégâts à chaque créature, tunnel de 2 × 2 ; un mur levé adverse l'arrête"]
     e{"Troisième balle ?"}
     f{"Au moins un tir ?"}
     g["Annulé : mana et lancement gardés"]
@@ -120,7 +120,7 @@ flowchart TD
 
 [`SlowHourSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SlowHourSpell.java) · mode **PRIMED** · combo · mana 48, préparation 20 ticks, recharge du bâton 22 s
 
-Une sphère fixe de 12 blocs où tout le camp adverse va au ralenti.
+Une sphère fixe de 48 blocs où tout le camp adverse ralentit jusqu'à l'arrêt complet.
 
 **Origine** : né d'un rêve : Nadir Sol, qui voulait que demain prenne son temps.
 
@@ -130,7 +130,7 @@ flowchart TD
     z(["Fin du sort : le moteur nettoie"])
     a["Tenu 20 ticks : le cadran grandit, l'aiguille fait un tour"]
     b["onRelease : ajoutée à OPEN, 120 ticks"]
-    c["Ennemis plus lents, projectiles au quart, charges deux fois plus longues"]
+    c["Ennemis ralentis de 40 %, puis arrêtés au bout de 80 ticks (un boss est seulement ralenti) ; ni saut ni ruée ; projectiles au quart, charges deux fois plus longues"]
     d["Personne ne se blesse en tombant"]
     e{"120 ticks ?"}
     f["release : vitesses rendues, cadran effacé en 10 ticks"]
@@ -165,8 +165,8 @@ flowchart TD
     e["Arrache des blocs tendres (80 en l'air au plus) et la végétation"]
     f{"Passe sur du feu ou de la lave ?"}
     g["Tornade de feu, 80 ticks"]
-    h["tickCreatures : aspirées à 15 blocs, tenues, puis éjectées très loin"]
-    i["Un éclair toutes les 30 ticks : 4 dégâts"]
+    h["tickCreatures : aspirées à 15 blocs, tenues (3 dégâts par coup), puis éjectées très loin"]
+    i["Un éclair toutes les 30 ticks : 12 dégâts"]
     j["onEnd : blocs relâchés, prisonniers éjectés"]
     p --> a
     a --> b
@@ -202,10 +202,10 @@ flowchart TD
     b{"Annulé pendant la visée ?"}
     c["onRelease : ouvert pour 140 ticks"]
     d["Force qui monte en 2 s : objets avalés, créatures en orbite"]
-    e["2 dégâts par seconde aux créatures en orbite"]
+    e["4,5 dégâts par seconde aux créatures en orbite"]
     f["24 blocs par tick, du centre vers 7 blocs (edits.take)"]
     g{"140 ticks ?"}
-    h["onEnd : créatures projetées très haut (6 dégâts)"]
+    h["onEnd : créatures projetées très haut (13 dégâts)"]
     i["Blocs rendus en piles d'objets"]
     p --> a
     a --> b
@@ -270,7 +270,7 @@ flowchart TD
     d["roll : 0,8 bloc par tick, sur 45 blocs"]
     e{"Pour chaque pan : obstacle, Égide ou vide ?"}
     f["Ce pan se brise"]
-    g["Créatures touchées : mouillées, portées 30 ticks, 7 dégâts 3 fois au plus"]
+    g["Créatures touchées : mouillées, portées 30 ticks, 14 dégâts 3 fois au plus"]
     h{"Bout de la course ?"}
     i["spread : l'eau s'étale, créatures lâchées"]
     p --> a
@@ -309,7 +309,7 @@ flowchart TD
     f{"Touché 6 dégâts ?"}
     g["Abattu, sans explosion"]
     h{"Contact ou 130 ticks ?"}
-    i["Explosion à 6 blocs, 26 dégâts au centre"]
+    i["Explosion à 6 blocs, 48 dégâts au centre"]
     p --> a
     a --> b
     b --> c
@@ -345,7 +345,7 @@ flowchart TD
     d["Annulé"]
     e["160 ticks : le dôme suit le lanceur ; ennemis ralentis, sauts bloqués"]
     f{"6 ticks (rapide) ou 20 ticks (lent) passés ?"}
-    g["Coupe : 3 dégâts à chaque ennemi à 12 blocs, plantes et bois tranchés"]
+    g["Coupe : 6 dégâts à chaque ennemi à 12 blocs, plantes et bois tranchés"]
     h{"Temps écoulé ?"}
     i["onEnd : tous peuvent de nouveau sauter"]
     p --> a
@@ -368,7 +368,7 @@ flowchart TD
 
 ## Baleine céleste
 
-[`SkyWhaleSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SkyWhaleSpell.java) · mode **STEER** · mana 90, préparation 60 ticks, tenu 230 ticks au plus, portée 80, recharge du bâton 30 s
+[`SkyWhaleSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SkyWhaleSpell.java) · mode **STEER** · mana 60, préparation 60 ticks, tenu 230 ticks au plus, portée 80, recharge du bâton 30 s
 
 Une baleine emporte le lanceur et ses alliés, puis plonge sur un cercle.
 

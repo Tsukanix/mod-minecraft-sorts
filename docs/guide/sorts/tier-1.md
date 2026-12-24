@@ -2,7 +2,7 @@
 
 [← Guide](../README.md) · [Comment lire ces logigrammes](README.md)
 
-Bâtons sans limite de lancements. Tous continuent en arrière-plan quand on change de sort (combo). Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
+Bâtons sans limite de lancements. Des sorts rapides et petits, faits par le peuple, qui aident un seul joueur. Tous continuent en arrière-plan quand on change de sort (combo). Les dégâts sont les valeurs de base du code, avant `damageMultiplier` (2,5) ; le Colisée a ses propres chiffres (`ArenaDamage`).
 
 [Braise](#ember) · [Frimas](#rime) · [Tir écarlate](#scarlet-shot) · [Rempart de mana](#mana-bulwark) · [Apogée](#apogee) · [Grappin runique](#runic-grapple) · [Éventail d'acier](#steel-fan) · [Fouet d'eau](#water-lash) · [Croissant de vent](#wind-crescent) · [Rune-piège](#snare-rune) · [Rémanence](#afterimage) · [Paume-miroir](#mirror-palm) · [Fil de vie](#life-thread)
 
@@ -183,7 +183,7 @@ flowchart TD
 
 ## Grappin runique
 
-[`RunicGrappleSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/RunicGrappleSpell.java) · mode **CHANNEL** · combo · mana 8, puis 0,2 par tick, tenu 40 ticks au plus, portée 28, recharge du bâton 2,5 s
+[`RunicGrappleSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/RunicGrappleSpell.java) · mode **CHANNEL** · combo · mana 8, puis 0,2 par tick, tenu 135 ticks au plus, portée 224, recharge du bâton 2,5 s
 
 Un crochet part tout droit, s'ancre et tire le lanceur. Le regard courbe la trajectoire, comme un balancier.
 
@@ -193,13 +193,13 @@ Un crochet part tout droit, s'ancre et tire le lanceur. Le regard courbe la traj
 flowchart TD
     p(["Appui : payé, puis un coût par tick"])
     z(["Fin du sort : le moteur nettoie"])
-    a["Le crochet file, 4 blocs par tick, 7 ticks au plus"]
+    a["Le crochet file, 16 blocs par tick, 14 ticks au plus"]
     b{"Ancré dans un bloc ou une créature ?"}
     c["Raté : le crochet revient en 5 ticks"]
-    d["Traction : +0,12 par tick, 1,4 au plus, courbée par le regard"]
+    d["Traction : +0,12 par tick, 1,4 au plus de près, 4 si l'ancre est loin, courbée par le regard"]
     e{"Chaîne coupée par un coup d'acier ?"}
     f["Clic gauche : bond de fin"]
-    g["Pas de dégâts de chute pendant 30 ticks"]
+    g["Pas de dégâts de chute pendant 30 ticks, 120 après une longue traction"]
     p --> a
     a --> b
     b -->|"en vol"| a
@@ -219,7 +219,7 @@ flowchart TD
 
 ## Éventail d'acier
 
-[`SteelFanSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SteelFanSpell.java) · mode **TAP** · combo · mana 9, portée 18, recharge du bâton 1,2 s
+[`SteelFanSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SteelFanSpell.java) · mode **TAP** · combo · mana 9, portée 36, recharge du bâton 1,2 s
 
 Sept lames ouvertes en éventail partent ensemble, écartées de 7 degrés. Elles ne portent toutes que de près.
 
@@ -233,8 +233,8 @@ flowchart TD
     b["Tick 3 : les sept lames partent"]
     c{"Pour chaque lame : touche une créature ?"}
     d["2 dégâts, la lame reste plantée"]
-    e["Continue 12 ticks, ou s'arrête dans un mur"]
-    f{"Tick 22 ?"}
+    e["Continue 24 ticks, ou s'arrête dans un mur"]
+    f{"Toutes les lames arrivées ?"}
     p --> a
     a --> b
     b --> c
@@ -275,7 +275,7 @@ flowchart TD
 
 ## Croissant de vent
 
-[`WindCrescentSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/WindCrescentSpell.java) · mode **CHARGE** · combo · mana 7 à 16, charge 24 ticks (4 au moins), portée 22, recharge du bâton 1,2 s
+[`WindCrescentSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/WindCrescentSpell.java) · mode **TAP** · combo · mana 9, portée 22, recharge du bâton 1,2 s
 
 Une lame d'air qui va, s'arrête, puis revient et frappe une seconde fois.
 
@@ -283,18 +283,16 @@ Une lame d'air qui va, s'arrête, puis revient et frappe une seconde fois.
 
 ```mermaid
 flowchart TD
-    p(["Appui : on tient, la charge monte"])
+    p(["Appui : vérifié et payé"])
     z(["Fin du sort : le moteur nettoie"])
-    a["CHARGE : la lame grandit (4 à 24 ticks)"]
-    b["OUT : 1,2 bloc par tick, traverse les créatures (5 dégâts)"]
+    b["OUT : pleine taille, 1,2 bloc par tick, traverse les créatures (5 dégâts)"]
     c{"Bout de portée ou mur ?"}
     d["HANG : tourne sur place 4 ticks ; victimes oubliées"]
     e["BACK : revient vers le lanceur, frappe de nouveau"]
     f{"Rattrapée ?"}
     g["4 de mana rendus"]
     h["Dispersée par un mur ou après 60 ticks"]
-    p --> a
-    a -->|"relâché"| b
+    p --> b
     b --> c
     c -->|"non"| b
     c -->|"oui"| d
@@ -312,7 +310,7 @@ flowchart TD
 
 [`SnareRuneSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/SnareRuneSpell.java) · mode **TAP** · combo · mana 14, portée 12, recharge du bâton 5 s
 
-La rune vit seule, dans la liste `RUNES` : le lancement est déjà fini. Deux runes par lanceur.
+La rune vit seule, dans la liste `RUNES` : le lancement est déjà fini. Deux runes par lanceur, de 7,2 blocs de rayon.
 
 **Origine** : né d'une idée : une braconnière que personne n'a jamais prise.
 
@@ -327,7 +325,7 @@ flowchart TD
     e["20 ticks pour s'armer, puis presque invisible"]
     f{"Créature hostile dedans, ou projectile ?"}
     g["Déclic, 6 ticks"]
-    h["Le sol se referme : 6 dégâts, clouée, marquée"]
+    h["Quatre mâchoires : 6 dégâts, la victime et ses voisins cloués 40 ticks, puis marqués"]
     i["600 ticks, ou lanceur mort ou parti : effacée"]
     p --> a
     a -->|"non"| b
@@ -346,7 +344,7 @@ flowchart TD
 
 ## Rémanence
 
-[`AfterimageSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/AfterimageSpell.java) · mode **TAP** · combo · mana 10, portée 9, recharge du bâton 2 s
+[`AfterimageSpell.java`](../../../src/main/java/com/tsukanix/arcanum/spell/impl/AfterimageSpell.java) · mode **TAP** · combo · mana 10, portée 20, recharge du bâton 2 s
 
 Une ruée droite dont le chemin est mesuré d'avance, avec la boîte du joueur. Intouchable pendant la ruée seulement.
 
@@ -359,12 +357,12 @@ flowchart TD
     a["measure : longueur libre dans le sens des touches"]
     b{"Au moins 0,6 bloc, et libre de bouger ?"}
     c["Mana rendue, annulé"]
-    d["Defense.untouchable, 5 ticks"]
-    e["Ticks 1 à 4 : vitesse renvoyée à chaque tick"]
+    d["Defense.untouchable, tant que la ruée dure"]
+    e["Ticks 1 à 6 : vitesse renvoyée à chaque tick"]
     f{"Le client a-t-il fait tout le chemin ?"}
-    g["Petites poussées de rattrapage, jusqu'au tick 11"]
+    g["Petites poussées de rattrapage, quelques ticks de plus"]
     h["Arrêt ; trois silhouettes, monstres trompés 20 ticks"]
-    i["Tick 24 : fin ; les monstres reprennent leur cible"]
+    i["Tick 28 : fin ; les monstres reprennent leur cible"]
     p --> a
     a --> b
     b -->|"non"| c
@@ -393,14 +391,14 @@ Une courte fenêtre qui renvoie ce qui arrive de face. Les tirs de nos sorts ne 
 flowchart TD
     p(["Appui : vérifié et payé"])
     z(["Fin du sort : le moteur nettoie"])
-    a["Ticks 2 à 10 : le miroir est ouvert"]
+    a["Ticks 2 à 18 : le miroir est ouvert"]
     b{"Quelque chose arrive de face, à moins de 3 blocs ?"}
     c["Projectile du jeu : retourné"]
     d["Tir d'un sort : coup arrêté, une étoile rapporte les mêmes dégâts"]
     e["Corps à corps : il blesse, mais l'attaquant est repoussé"]
     f{"Réussi au moins une fois ?"}
     g["Recharge ramenée à 20 ticks"]
-    h["Raté : lanceur ralenti jusqu'au tick 20"]
+    h["Raté : lanceur ralenti jusqu'au tick 28"]
     p --> a
     a --> b
     b -->|"flèche"| c
