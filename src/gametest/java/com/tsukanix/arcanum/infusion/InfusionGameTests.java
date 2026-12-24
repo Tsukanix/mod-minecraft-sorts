@@ -1,0 +1,241 @@
+package com.tsukanix.arcanum.infusion;
+
+import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.item.StaffCharges;
+import com.tsukanix.arcanum.item.StaffItem;
+import com.tsukanix.arcanum.ore.WorldOre;
+import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellRegistry;
+import com.tsukanix.arcanum.spell.SpellTiers;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** Mettre un sort dans un objet : les règles de la table, chaque façon de perdre l'objet, et la triche par copie. */
+public class InfusionGameTests {
+	private static Spell big() {
+		return SpellRegistry.all().stream().filter(s -> s.id().getPath().equals("falcon_shell")).findFirst().orElseThrow();
+	}
+
+	private static ServerPlayer player(GameTestHelper helper) {
+		ServerPlayer p = helper.makeMockServerPlayerInLevel();
+		p.getInventory().clearContent();
+		p.setGameMode(GameType.SURVIVAL);
+		p.snapTo(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));
+		return p;
+	}
+
+	/** Un objet qui porte le grand sort de Braséane. */
+	private static ItemStack infused(ServerPlayer p, ItemStack stack) {
+		Infusion.infuse(p, stack, big(), WorldOre.FORGE_HEART, ItemStack.EMPTY);
+		return stack;
+	}
+
+	private static boolean out(ServerPlayer p) {
+		return Memories.of(p.level().getServer(), p.getUUID()).bound().containsKey(big().id());
+	}
+
+	private static void back(GameTestHelper helper, ServerPlayer p, String how) {
+		helper.assertTrue(!out(p), "Souvenir perdu pour toujours : " + how);
+		helper.assertTrue(Memories.spells(p).contains(big()), "Sort oublié : " + how);
+	}
+
+	private static ItemEntity drop(GameTestHelper helper, ServerPlayer p) {
+		ItemEntity e = new ItemEntity(helper.getLevel(), p.getX(), p.getY(), p.getZ(), infused(p, new ItemStack(Items.IRON_SWORD)));
+		helper.getLevel().addFreshEntity(e);
+		helper.assertTrue(out(p), "Le souvenir devrait être dans l'objet");
+		return e;
+	}
+
+	@GameTest
+	public void lostByWear(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		ItemStack sword = infused(p, new ItemStack(Items.WOODEN_SWORD));
+		sword.hurtAndBreak(1, helper.getLevel(), p, i -> { });
+		helper.assertTrue(out(p), "Un seul coup ne doit rien rendre");
+		sword.hurtAndBreak(9999, helper.getLevel(), p, i -> { });
+		helper.assertTrue(sword.isEmpty(), "L'épée devrait être cassée");
+		back(helper, p, "usure");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void lostByMeal(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		ItemStack apple = infused(p, new ItemStack(Items.GOLDEN_APPLE));
+		apple.finishUsingItem(helper.getLevel(), p);
+		back(helper, p, "repas");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void lostByPlacing(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		ItemStack stone = infused(p, new ItemStack(Items.STONE));
+		p.setItemInHand(InteractionHand.MAIN_HAND, stone);
+		helper.setBlock(3, 1, 3, Blocks.STONE);
+		BlockPos floor = helper.absolutePos(new BlockPos(3, 1, 3));
+		((BlockItem) Items.STONE).place(new BlockPlaceContext(p, InteractionHand.MAIN_HAND, stone, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
+		helper.assertTrue(stone.isEmpty(), "Le bloc devrait être posé");
+		back(helper, p, "bloc posé");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void lostByFire(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		for (BlockPos b : BlockPos.betweenClosed(2, 1, 2, 4, 2, 4)) {
+			helper.setBlock(b, b.getY() == 1 || b.getX() != 3 || b.getZ() != 3 ? Blocks.STONE : Blocks.LAVA);
+		}
+		ItemEntity e = drop(helper, p);
+		e.snapTo(helper.absoluteVec(new Vec3(3.5, 2.3, 3.5)));
+		e.setDeltaMovement(Vec3.ZERO);
+		helper.succeedWhen(() -> back(helper, p, "lave"));
+	}
+
+	@GameTest(maxTicks = 100)
+	public void lostInVoid(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		drop(helper, p).setPos(p.getX(), helper.getLevel().getMinY() - 80, p.getZ());
+		helper.succeedWhen(() -> back(helper, p, "vide"));
+	}
+
+	@GameTest(maxTicks = 100)
+	public void lostByExplosion(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		ItemEntity e = drop(helper, p);
+		p.snapTo(p.position().add(0, 40, 0));
+		helper.getLevel().explode(null, e.getX(), e.getY() + 0.2, e.getZ(), 3, Level.ExplosionInteraction.NONE);
+		helper.succeedWhen(() -> back(helper, p, "explosion"));
+	}
+
+	@GameTest(maxTicks = 100)
+	public void lostByTime(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		ItemEntity e = drop(helper, p);
+		e.setPickUpDelay(200);
+		e.makeFakeItem(); // un tick avant de disparaître
+		helper.succeedWhen(() -> back(helper, p, "oubli au sol"));
+	}
+
+	/** Ramasser l'objet n'est pas le perdre. */
+	@GameTest(maxTicks = 100)
+	public void pickedUp(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		ItemEntity e = drop(helper, p);
+		e.setNoPickUpDelay();
+		e.playerTouch(p);
+		helper.runAfterDelay(5, () -> {
+			helper.assertTrue(e.isRemoved() && out(p), "Un objet ramassé garde son souvenir");
+			helper.succeed();
+		});
+	}
+
+	/** Une copie de l'objet s'éteint dès que l'autre a servi, et rappeler le souvenir éteint les deux. */
+	@GameTest
+	public void noCopy(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		ItemStack real = infused(p, new ItemStack(Items.IRON_SWORD));
+		ItemStack copy = real.copy();
+		Infusion.launched(p, real, big());
+		helper.assertTrue(Infusion.ready(p, real), "L'objet qui vient de servir doit rester vivant");
+		helper.assertTrue(!Infusion.ready(p, copy), "La copie aurait dû s'éteindre");
+		helper.assertTrue(Infusion.of(copy) == null && !copy.hasFoil(), "Une copie éteinte redevient ordinaire");
+		ItemStack second = infused(p, new ItemStack(Items.IRON_AXE));
+		helper.assertTrue(!Infusion.ready(p, real) && Infusion.ready(p, second), "Un seul objet à la fois par grand sort");
+		// détruire un objet déjà éteint ne rend pas le souvenir de l'objet vivant
+		Memories.lost(p.level().getServer(), new Infusion(big().id(), "", p.getUUID(), 42));
+		helper.assertTrue(Infusion.ready(p, second), "Une vieille copie détruite ne doit rien changer");
+		helper.succeed();
+	}
+
+	/** L'objet garde son usage, son sort se recharge, et retirer le sort le rend ordinaire. */
+	@GameTest
+	public void keepsItsUse(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		ItemStack apple = infused(p, new ItemStack(Items.APPLE));
+		helper.assertTrue(apple.has(DataComponents.FOOD) && apple.getMaxStackSize() == 1, "La pomme reste une pomme, mais seule");
+		helper.assertTrue(StaffItem.spellOf(apple) == big() && !StaffItem.isStaff(apple), "Le sort se lit sans que l'objet devienne un bâton");
+		helper.assertTrue(StaffCharges.left(apple) == 0 && StaffCharges.max(apple) == StaffCharges.maxFor(big()), "Un grand souvenir sort vide du Bassin");
+		Infusion.strip(apple);
+		helper.assertTrue(ItemStack.isSameItemSameComponents(apple, new ItemStack(Items.APPLE)), "Sans sort, elle est comme neuve : " + apple.getComponentsPatch());
+		helper.succeed();
+	}
+
+	private static InfusionMenu menu(ServerPlayer p, int shelves) {
+		return new InfusionMenu(1, p.getInventory(), new InfusionTable.Opening(Memories.spells(p).stream().map(Spell::id).toList(), shelves, true), ContainerLevelAccess.NULL);
+	}
+
+	/** La table : ce qu'elle refuse, ce qu'elle consomme, et l'objet qui sert de source. */
+	@GameTest
+	public void table(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		p.giveExperienceLevels(60);
+		InfusionMenu m = menu(p, 5);
+		m.getSlot(InfusionMenu.OBJECT).set(new ItemStack(Items.IRON_SWORD));
+		want(helper, m, InfusionMenu.Problem.SPELL);
+		m.getSlot(InfusionMenu.SOURCE).set(ModItems.staff(big()));
+		m.getSlot(InfusionMenu.ORE).set(new ItemStack(Items.AMETHYST_SHARD, 8));
+		want(helper, m, InfusionMenu.Problem.WRONG_ORE);
+		m.getSlot(InfusionMenu.ORE).set(new ItemStack(WorldOre.FORGE_HEART.gem(), 5));
+		want(helper, m, InfusionMenu.Problem.NONE);
+		helper.assertTrue(m.clickMenuButton(p, InfusionMenu.INFUSE), "L'infusion devrait réussir");
+		ItemStack sword = m.getSlot(InfusionMenu.OBJECT).getItem();
+		helper.assertTrue(Infusion.spellOf(sword) == big() && StaffCharges.left(sword) == StaffCharges.max(sword), "Les lancements du bâton suivent");
+		helper.assertTrue(!m.getSlot(InfusionMenu.SOURCE).hasItem() && m.getSlot(InfusionMenu.ORE).getItem().getCount() == 2, "Le bâton et trois minerais sont consommés");
+		helper.assertTrue(p.experienceLevel == 60 - InfusionMenu.levels(big()), "Les niveaux sont payés une fois");
+		// l'épée devient la source d'une pelle : le sort passe, l'épée reste, sans son sort
+		m.getSlot(InfusionMenu.ORE).set(new ItemStack(WorldOre.FORGE_HEART.gem(), 3));
+		m.getSlot(InfusionMenu.SOURCE).set(sword.copy());
+		m.getSlot(InfusionMenu.OBJECT).set(new ItemStack(Items.IRON_SHOVEL));
+		helper.assertTrue(m.clickMenuButton(p, InfusionMenu.INFUSE), "Un objet infusé peut servir de source");
+		helper.assertTrue(Infusion.ready(p, m.getSlot(InfusionMenu.OBJECT).getItem()) && Infusion.of(m.getSlot(InfusionMenu.SOURCE).getItem()) == null, "Le sort est passé dans la pelle");
+		InfusionMenu few = menu(p, 4);
+		few.getSlot(InfusionMenu.OBJECT).set(new ItemStack(Items.IRON_SWORD));
+		few.clickMenuButton(p, Memories.spells(p).indexOf(big()));
+		want(helper, few, InfusionMenu.Problem.SHELVES);
+		helper.assertTrue(!few.clickMenuButton(p, InfusionMenu.INFUSE), "Le serveur refuse sans assez de bibliothèques");
+		helper.succeed();
+	}
+
+	private static void want(GameTestHelper helper, InfusionMenu m, InfusionMenu.Problem want) {
+		helper.assertTrue(m.problem() == want, "Attendu " + want + ", trouvé " + m.problem());
+	}
+
+	/** Chaque sort de tier 3 ou 4 a son monde ; les petits n'en ont pas. */
+	@GameTest
+	public void everySpellHasAWorld(GameTestHelper helper) {
+		for (Spell s : SpellRegistry.all()) {
+			helper.assertTrue(SpellWorlds.of(s).isEmpty() == SpellTiers.of(s) <= 2, "Monde à revoir : " + s.id());
+		}
+		helper.succeed();
+	}
+
+	/** Les bibliothèques ne comptent qu'une fois chacune, et celles posées trop loin ne comptent pas. */
+	@GameTest
+	public void shelves(GameTestHelper helper) {
+		BlockPos table = helper.absolutePos(new BlockPos(3, 1, 3));
+		helper.setBlock(1, 1, 3, WorldShelf.BRASEANE.block());
+		helper.setBlock(1, 2, 3, WorldShelf.BRASEANE.block());
+		helper.assertTrue(WorldShelf.around(helper.getLevel(), table) == 1, "Deux fois la même n'en font qu'une");
+		helper.setBlock(5, 1, 3, WorldShelf.NOM.block());
+		helper.assertTrue(WorldShelf.around(helper.getLevel(), table) == 2, "Deux bibliothèques différentes");
+		helper.succeed();
+	}
+}

@@ -138,6 +138,16 @@ public final class Quests {
 		}
 	}
 
+	/** Le joueur touche un Bassin des souvenirs, ou en pose un. */
+	public static void basin(ServerPlayer p) {
+		event(p, QuestStep.BASIN);
+	}
+
+	/** Le joueur vient de mettre un sort dans un objet. */
+	public static void infused(ServerPlayer p) {
+		event(p, QuestStep.INFUSE);
+	}
+
 	/** Un événement ne compte que si c'est l'étape en cours : on ne saute rien. */
 	static void event(ServerPlayer p, QuestStep step) {
 		if (Adventure.on(p.level().getServer()) && current(p, step.line()) == step) {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "Q": "minecraft:quartz_block",
+    "A": "minecraft:amethyst_shard",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:tome_2"
+  },
+  "pattern": [
+    "QAQ",
+    "ABA",
+    "QTQ"
+  ],
+  "result": {
+    "id": "arcanum:library_nom"
+  }
+}

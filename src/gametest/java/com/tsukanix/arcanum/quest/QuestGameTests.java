@@ -67,6 +67,10 @@ public class QuestGameTests {
 			Quests.read(p, Tomes.tome(1)); // un autre livre ne compte pas
 			at(helper, p, QuestStep.ACCORD);
 			Quests.read(p, Tomes.tome(2));
+			at(helper, p, QuestStep.BASIN);
+			Quests.basin(p);
+			at(helper, p, QuestStep.INFUSE);
+			Quests.infused(p);
 			Quests.talked(p, Townsfolk.Who.TIBALT);
 			at(helper, p, QuestStep.FIRST_GUARDIAN);
 			int won = 0;

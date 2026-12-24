@@ -11,6 +11,10 @@ import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.infusion.Infusion;
+import com.tsukanix.arcanum.infusion.InfusionMenu;
+import com.tsukanix.arcanum.infusion.InfusionTable;
+import com.tsukanix.arcanum.infusion.Memories;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Progress;
@@ -23,8 +27,12 @@ import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.raid.Raids;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
+import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,6 +42,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -296,6 +305,90 @@ final class StoryLab {
 			BlastLab.look(ore.getX() + 0.5, ore.getZ() + 0.5, ore.getY() - 1, target.getX() + 0.5, target.getZ() + 0.5, target.getY() + 0.5);
 			BlastLab.settle();
 			shot("foyer_7_minerai");
+		}
+	}
+
+	/** Le Bassin et la table d'infusion de la tour, leurs écrans, puis un sort lancé avec une épée. */
+	static void infusion() throws Exception {
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SURVIVAL);
+			return null;
+		});
+		BlockPos basin = server(s -> Hautaccord.spot("bassin"));
+		BlockPos table = server(s -> BlockPos.betweenClosedStream(Hautaccord.spot("infusion").offset(-3, -2, -3), Hautaccord.spot("infusion").offset(3, 2, 3)).filter(p -> s.overworld().getBlockState(p).is(InfusionTable.BLOCK)).map(BlockPos::immutable).findFirst().orElseThrow());
+		BlastLab.look(basin.getX() + 3.5, basin.getZ() + 1.5, basin.getY(), basin.getX() + 0.5, basin.getZ() + 0.5, basin.getY() + 0.3);
+		BlastLab.settle();
+		shot("infusion_1_bassin");
+		server(s -> {
+			ServerPlayer p = player(s);
+			for (Spell spell : SpellRegistry.all()) {
+				if (SpellTiers.of(spell) % 2 == 1) {
+					Memories.learn(p, spell);
+				}
+			}
+			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			s.overworld().getBlockState(basin).useWithoutItem(s.overworld(), p, new BlockHitResult(Vec3.atCenterOf(basin), Direction.UP, basin, false));
+			return null;
+		});
+		Thread.sleep(900);
+		shot("infusion_2_memoire");
+		client(() -> { MC.gui.setScreen(null); return null; });
+		BlastLab.look(table.getX() - 2.5, table.getZ() - 1.5, table.getY(), table.getX() + 0.5, table.getZ() + 0.5, table.getY() + 0.8);
+		Thread.sleep(1200);
+		shot("infusion_3_table");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.giveExperienceLevels(30);
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+			p.getInventory().add(new ItemStack(WorldOre.FORGE_HEART.gem(), 12));
+			p.getInventory().add(ModItems.staff(SpellRegistry.get(Arcanum.id("ember"))));
+			s.overworld().getBlockState(table).useWithoutItem(s.overworld(), p, new BlockHitResult(Vec3.atCenterOf(table), Direction.UP, table, false));
+			return null;
+		});
+		Thread.sleep(900);
+		shot("infusion_4_ecran");
+		// comme un joueur : maj+clic sur l'épée, le minerai et le bâton, puis le bouton
+		client(() -> {
+			var menu = MC.player.containerMenu;
+			for (int i = menu.slots.size() - 1; i > InfusionMenu.ORE; i--) {
+				if (menu.getSlot(i).hasItem()) {
+					MC.gameMode.handleContainerInput(menu.containerId, i, 0, ContainerInput.QUICK_MOVE, MC.player);
+				}
+			}
+			return null;
+		});
+		Thread.sleep(700);
+		shot("infusion_5_pret");
+		client(() -> { MC.gameMode.handleInventoryButtonClick(MC.player.containerMenu.containerId, InfusionMenu.INFUSE); return null; });
+		Thread.sleep(700);
+		shot("infusion_6_fait");
+		client(() -> { MC.player.closeContainer(); return null; });
+		Thread.sleep(500);
+		server(s -> {
+			ServerPlayer p = player(s);
+			for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+				if (Infusion.spellOf(p.getInventory().getItem(i)) != null) {
+					ItemStack sword = p.getInventory().removeItemNoUpdate(i);
+					p.setItemInHand(InteractionHand.MAIN_HAND, sword);
+					Arcanum.LOGGER.info("[labo] épée infusée : {} ; niveaux {}", Infusion.of(sword), p.experienceLevel);
+					return null;
+				}
+			}
+			Arcanum.LOGGER.error("[labo] ERROR aucune épée infusée");
+			return null;
+		});
+		BlastLab.look(table.getX() - 2.5, table.getZ() - 1.5, table.getY(), basin.getX() + 0.5, basin.getZ() + 0.5, basin.getY() + 1);
+		Thread.sleep(500);
+		KeyMapping key = Arrays.stream(MC.options.keyMappings).filter(k -> k.getName().equals("key.arcanum.infused")).findFirst().orElseThrow();
+		client(() -> { KeyMapping.click(InputConstants.getKey(key.saveString())); key.setDown(true); return null; });
+		Thread.sleep(600);
+		boolean cast = server(s -> SpellCaster.active(player(s)) != null || SpellCaster.cooldownLeft(player(s), Infusion.spellOf(player(s).getMainHandItem())) > 0);
+		shot("infusion_7_sort");
+		client(() -> { key.setDown(false); return null; });
+		Thread.sleep(600);
+		if (!cast) {
+			Arcanum.LOGGER.error("[labo] ERROR le sort n'est pas parti");
 		}
 	}
 

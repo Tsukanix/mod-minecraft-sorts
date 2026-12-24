@@ -3,6 +3,9 @@
   "values": [
     "arcanum:recharge_table",
     "arcanum:forge_heart_ore",
-    "arcanum:forge_heart_block"
+    "arcanum:forge_heart_block",
+    "arcanum:infusion_table",
+    "arcanum:memory_basin",
+    "arcanum:library_braseane"
   ]
 }

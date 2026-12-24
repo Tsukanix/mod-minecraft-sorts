@@ -11,7 +11,7 @@ function neuf(...names) { for (const n of names) if (!(n in LAYER)) { BLOCKS[n] 
 neuf('=crafting_table', '=smithing_table', '=fletching_table', '=cartography_table', '=loom', '=anvil[facing=north]', '=anvil[facing=east]', '=grindstone[face=floor,facing=north]', '=stonecutter[facing=north]', '=cauldron', '=lava_cauldron',
 	'=water_cauldron[level=3]', '=blast_furnace[facing=south,lit=true]', '=blast_furnace[facing=north,lit=true]', '=soul_sand', '=bubble_column[drag=false]', '=bubble_column[drag=true]', '=magma_block', '=water', '=light[level=12]', '=light[level=15]',
 	'=purple_carpet', '=red_carpet', '=orange_carpet', '=gray_carpet', '=white_carpet', '=flower_pot', '=potted_poppy', '=potted_azalea_bush', '=chiseled_bookshelf[facing=north]', '=iron_bars', '=waxed_copper_grate', '=waxed_copper_bulb[lit=true]',
-	'=waxed_exposed_copper_grate', '=chiseled_polished_blackstone', '=gilded_blackstone', '=chiseled_quartz_block', '=quartz_pillar', '=waxed_chiseled_copper', '=waxed_exposed_chiseled_copper', '=arcanum:recharge_table', '=raw_copper_block', '=coal_block', '=scaffolding[distance=0]',
+	'=waxed_exposed_copper_grate', '=chiseled_polished_blackstone', '=gilded_blackstone', '=chiseled_quartz_block', '=quartz_pillar', '=waxed_chiseled_copper', '=waxed_exposed_chiseled_copper', '=arcanum:recharge_table', '=arcanum:infusion_table', '=arcanum:memory_basin', '=raw_copper_block', '=coal_block', '=scaffolding[distance=0]',
 	'=barrel[facing=up]', '=barrel[facing=north]', '=decorated', '=bookshelf', '=amethyst_cluster[facing=up]', '=budding', '=purple_stained_glass', '=gray_stained_glass', '=white_stained_glass', '=polished_blackstone_pressure_plate', '=cobweb', '=smoker[facing=south]', '=lodestone',
 	'=campfire[lit=true]', '=campfire[lit=false]', '=cracked_polished_blackstone_bricks', '=lightning_rod', '=target', '=note_block', '=ladder[facing=north]', '=candle[candles=3,lit=true]', '=candle[candles=1,lit=true]', '=heavy_core', '=stripped_oak_log[axis=x]', '=stripped_oak_log[axis=z]');
 const MC = n => B('=' + n);
@@ -82,11 +82,11 @@ function hall(p) {
 	// l'atelier de Maud
 	const e = p.at(11, 0, 1); e.box(-2, 0, -4, -2, 0, 3, B('stripped_birch_wood')); e.box(-2, 0, -1, -2, 0, 0, 0); for (const z of [-4, 3]) { e.box(-2, 0, z, -2, 3, z, B('stripped_birch_wood')); } for (let z = -5; z <= 4; z++) for (let x = -3; x <= 1; x++) e.set(x, 4, z, slab(z & 1 ? 'white_wool' : 'blue_wool')); e.set(-2, 3, -1, B('lantern', 'hang'));
 	e.set(-2, 1, -3, MC('candle[candles=1,lit=true]')); e.set(-2, 1, 2, MC('potted_azalea_bush'));
-	for (const [x, z, b] of [[1, -3, MC('crafting_table')], [2, -2, MC('arcanum:recharge_table')], [2, -1, MC('smithing_table')], [2, 0, F('barrel', 0)], [2, 1, MC('barrel[facing=up]')], [2, 2, MC('barrel[facing=up]')], [1, 3, MC('fletching_table')]]) e.set(x, 0, z, b);
+	for (const [x, z, b] of [[1, -3, MC('crafting_table')], [2, -2, MC('arcanum:recharge_table')], [2, -1, MC('smithing_table')], [2, 0, F('barrel', 0)], [2, 1, MC('barrel[facing=up]')], [2, 2, MC('barrel[facing=up]')], [1, 3, MC('arcanum:infusion_table')]]) e.set(x, 0, z, b);
 	each(4, i => { e.set(3, 1, -2 + i, B('stripped_birch_wood')); e.set(2, 2, -2 + i, i & 1 ? fence('birch_planks') : MC('lightning_rod')); }); // les bâtons qu'elle répare
 	place('maud', p, 11, 0, 0, 90); place('infusion', p, 12, 0, 4);
 	// le Bassin des souvenirs, sous une arche fendue
-	const b = p.at(-11, 0, 0); b.disc(0, 0, 3.4, -1, -1, B('smooth_quartz')); b.disc(0, 0, 3.4, 0, 0, (x, y, z) => Math.hypot(x, z) > 2.5 ? slab('smooth_quartz') : B('smooth_quartz')); b.disc(0, 0, 1.5, 1, 1, B('quartz_bricks')); b.set(0, 1, 0, MC('water')); for (const [x, z] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) b.set(x, 2, z, MC('amethyst_cluster[facing=up]')); place('bassin', p, -11, 2, 0);
+	const b = p.at(-11, 0, 0); b.disc(0, 0, 3.4, -1, -1, B('smooth_quartz')); b.disc(0, 0, 3.4, 0, 0, (x, y, z) => Math.hypot(x, z) > 2.5 ? slab('smooth_quartz') : B('smooth_quartz')); b.disc(0, 0, 1.5, 1, 1, B('quartz_bricks')); b.set(0, 2, 0, MC('arcanum:memory_basin')); for (const z of [1, -1]) b.set(-1, 2, z, MC('amethyst_cluster[facing=up]')); place('bassin', p, -11, 2, 0);
 	for (const s of [-1, 1]) { b.box(-1, 0, s * 4, 0, 4, s * 4, B('quartz_pillar')); b.set(-1, 5, s * 4, B('chiseled_sandstone')); }
 	for (let z = -4; z <= 4; z++) { const y = 5 + Math.round(2.4 * Math.cos(z / 4 * 1.35)); if (z === 1) { b.set(-1, y, z, B('amethyst_block')); continue; } b.box(-1, y, z, 0, y, z, B('smooth_quartz')); }
 	// bancs et plantes le long des rayons

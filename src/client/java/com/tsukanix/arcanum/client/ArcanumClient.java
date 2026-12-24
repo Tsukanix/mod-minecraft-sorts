@@ -5,6 +5,7 @@ import com.tsukanix.arcanum.client.combat.DangerRenderer;
 import com.tsukanix.arcanum.client.fx.ScreenFxClient;
 import com.tsukanix.arcanum.client.fx.blast.BlastRenderer;
 import com.tsukanix.arcanum.client.hud.ManaHud;
+import com.tsukanix.arcanum.client.infusion.InfusionScreen;
 import com.tsukanix.arcanum.client.input.ArchmageInput;
 import com.tsukanix.arcanum.client.input.StaffInput;
 import com.tsukanix.arcanum.client.particle.ArcanumParticle;
@@ -47,5 +48,6 @@ public class ArcanumClient implements ClientModInitializer {
 		DangerRenderer.init();
 		RaidCreatureRenderer.init(); // mode Raid
 		SummonRenderer.init(); // créatures des sorts
+		InfusionScreen.register(); // chantier de l'histoire
 	}
 }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "arcanum:memory_basin"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "arcanum:blocks/memory_basin"
+}

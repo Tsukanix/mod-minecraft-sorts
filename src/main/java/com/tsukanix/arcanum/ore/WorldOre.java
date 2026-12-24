@@ -2,17 +2,22 @@ package com.tsukanix.arcanum.ore;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import com.tsukanix.arcanum.Arcanum;
+
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
@@ -26,20 +31,47 @@ import net.minecraft.world.level.material.MapColor;
  */
 public enum WorldOre {
 	/** Braséane : noir, fendu de rouge, encore chaud. */
-	FORGE_HEART("braseane", MapColor.COLOR_BLACK, 7);
+	FORGE_HEART("braseane", MapColor.COLOR_BLACK, 7, target -> target.igniteForSeconds(5));
 
 	/** Le monde d'où il vient, comme les quartiers de Hautaccord. */
 	public final String world;
 	private final MapColor color;
 	private final int glow;
+	private final Consumer<LivingEntity> gift;
 	private Block ore;
 	private Block block;
 	private Item gem;
 
-	WorldOre(String world, MapColor color, int glow) {
+	WorldOre(String world, MapColor color, int glow, Consumer<LivingEntity> gift) {
 		this.world = world;
 		this.color = color;
 		this.glow = glow;
+		this.gift = gift;
+	}
+
+	/** Ce qu'il ajoute à un sort infusé, quand le sort touche. */
+	public void gift(LivingEntity target) {
+		gift.accept(target);
+	}
+
+	/** Le minerai de ce nom, ou null. */
+	public static @Nullable WorldOre byId(String id) {
+		for (WorldOre o : values()) {
+			if (o.id().equals(id)) {
+				return o;
+			}
+		}
+		return null;
+	}
+
+	/** Le minerai dont c'est un morceau, ou null. */
+	public static @Nullable WorldOre of(ItemStack stack) {
+		for (WorldOre o : values()) {
+			if (stack.is(o.gem)) {
+				return o;
+			}
+		}
+		return null;
 	}
 
 	public String id() {

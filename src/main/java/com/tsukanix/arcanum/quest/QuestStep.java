@@ -24,6 +24,8 @@ public enum QuestStep {
 	ANSELME(1),
 	DISTRICT(1, 0, p -> Hautaccord.quarter(p) != null, Hautaccord::exists),
 	ACCORD(2),
+	BASIN(2),
+	INFUSE(2),
 	TIBALT(3),
 	FIRST_GUARDIAN(3, 1),
 	THREE_MORE(3, 4),

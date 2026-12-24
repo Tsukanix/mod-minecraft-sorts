@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
-import com.tsukanix.arcanum.item.SpellStaffItem;
 import com.tsukanix.arcanum.item.StaffCharges;
+import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.SpellTiers;
@@ -115,7 +115,7 @@ public final class RechargeTable {
 		ItemStack staff = ItemStack.EMPTY;
 		for (int i = 0; i < table.getContainerSize(); i++) {
 			ItemStack s = table.getItem(i);
-			if (s.getItem() instanceof SpellStaffItem) {
+			if (StaffItem.spellOf(s) != null) {
 				if (!staff.isEmpty()) {
 					return false; // un seul bâton à la fois
 				}
@@ -128,7 +128,7 @@ public final class RechargeTable {
 		if (staff.isEmpty() || StaffCharges.unlimited(staff) || StaffCharges.left(staff) >= StaffCharges.max(staff)) {
 			return false;
 		}
-		int tier = SpellTiers.of(((SpellStaffItem) staff.getItem()).spell());
+		int tier = SpellTiers.of(StaffItem.spellOf(staff));
 		List<Need> list = needs(tier);
 		if (list.isEmpty() || tier > SMALL_TIER && table.getBlockState().is(SMALL)) {
 			return false;

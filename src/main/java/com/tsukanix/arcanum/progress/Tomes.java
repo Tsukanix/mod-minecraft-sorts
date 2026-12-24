@@ -25,6 +25,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.WrittenBookItem;
@@ -55,6 +56,12 @@ public final class Tomes {
 		}
 
 		/** En aventure, le grimoire ouvre le journal ; accroupi, on lit le livre. Lire un livre peut faire avancer l'histoire. */
+		/** Dans une fabrication, il prouve seulement que l'on y est allé : on le garde. */
+		@Override
+		public ItemStackTemplate getCraftingRemainder(ItemStack stack) {
+			return ItemStackTemplate.fromNonEmptyStack(stack, 1);
+		}
+
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			if (this == GRIMOIRE && !player.isSecondaryUseActive() && player instanceof ServerPlayer p && Adventure.on(p.level().getServer())) {

@@ -1,8 +1,10 @@
 package com.tsukanix.arcanum.client.input;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.client.scope.Scope;
 import com.tsukanix.arcanum.client.screen.SpellSelectScreen;
+import com.tsukanix.arcanum.infusion.Infusion;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.network.CastInputPayload;
@@ -12,9 +14,13 @@ import com.tsukanix.arcanum.network.SpellControlsPayload;
 import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.SpellControls;
 
+import org.jspecify.annotations.Nullable;
+
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
@@ -25,6 +31,8 @@ import net.minecraft.resources.Identifier;
  * Lu au DÉBUT du tick client, avant que Minecraft ne traite lui-même ces touches.
  */
 public final class StaffInput {
+	/** Lance le sort de l'objet infusé tenu en main : une touche à part, le clic droit de l'objet reste libre. */
+	private static KeyMapping infused;
 	private static boolean useWasDown;
 	private static boolean attackWasDown;
 	/** Commandes prises par le sort en cours ou un pouvoir (SpellControls), envoyées par le serveur. */
@@ -40,6 +48,16 @@ public final class StaffInput {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> controls = 0);
 	}
 
+	/** Déclare la touche des objets infusés. */
+	public static void register(KeyMapping.Category category) {
+		infused = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.arcanum.infused", InputConstants.Type.KEYBOARD, InputConstants.KEY_G, category));
+	}
+
+	/** La touche qui lance ce que ce joueur tient, ou null s'il ne tient rien de magique. */
+	private static @Nullable KeyMapping trigger(Minecraft mc, LocalPlayer player) {
+		return holdsStaff(player) ? mc.options.keyUse : player != null && Infusion.of(player.getMainHandItem()) != null ? infused : null;
+	}
+
 	/** Ce joueur tient-il un bâton d'Arcanum en main principale ? */
 	public static boolean holdsStaff(LocalPlayer player) {
 		return player != null && StaffItem.isStaff(player.getMainHandItem());
@@ -53,8 +71,8 @@ public final class StaffInput {
 
 	private static void tick(Minecraft mc) {
 		LocalPlayer player = mc.player;
-		boolean active = holdsStaff(player) && mc.gui.screen() == null;
-		if (!active) {
+		KeyMapping cast = trigger(mc, player);
+		if (cast == null || mc.gui.screen() != null) {
 			if (useWasDown) {
 				send(mc.gui.screen() instanceof SpellSelectScreen ? Action.SWITCH : Action.CANCEL);
 				useWasDown = false;
@@ -62,7 +80,7 @@ public final class StaffInput {
 			return;
 		}
 
-		boolean useDown = mc.options.keyUse.isDown();
+		boolean useDown = cast.isDown();
 		if (useDown && !useWasDown) {
 			send(Action.PRESS);
 		} else if (!useDown && useWasDown) {
@@ -71,7 +89,7 @@ public final class StaffInput {
 		useWasDown = useDown;
 
 		// Clic droit : on avale les clics pour que Minecraft n'utilise pas le bâton en plus.
-		while (mc.options.keyUse.consumeClick()) {
+		while (cast.consumeClick()) {
 			// rien
 		}
 		// Clic gauche pendant le maintien = action secondaire (au lieu d'attaquer).

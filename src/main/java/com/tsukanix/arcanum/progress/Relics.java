@@ -36,6 +36,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -79,6 +80,12 @@ public final class Relics {
 		RelicItem(String id, Properties properties) {
 			super(properties);
 			this.id = id;
+		}
+
+		/** Dans une fabrication, il prouve seulement que l'on y est allé : on le garde. */
+		@Override
+		public ItemStackTemplate getCraftingRemainder(ItemStack stack) {
+			return ItemStackTemplate.fromNonEmptyStack(stack, 1);
 		}
 
 		@Override

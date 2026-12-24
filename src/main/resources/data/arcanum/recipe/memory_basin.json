@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:amethyst_block",
+    "C": "minecraft:cauldron",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "A A",
+    "ACA",
+    " D "
+  ],
+  "result": {
+    "id": "arcanum:memory_basin"
+  }
+}

@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.raid;
 
+import com.tsukanix.arcanum.infusion.Memories;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Feats;
@@ -44,7 +45,10 @@ final class RaidRewards {
 			if (book != null) {
 				item(p, new ItemStack(book));
 			}
-			ModItems.spellStaffs().stream().filter(s -> def.gives(s.spell().id().getPath())).forEach(s -> item(p, new ItemStack(s)));
+			ModItems.spellStaffs().stream().filter(s -> def.gives(s.spell().id().getPath())).forEach(s -> {
+				item(p, new ItemStack(s));
+				Memories.learn(p, s.spell()); // le gardien grave aussi son sort dans le Bassin
+			});
 			if (Adventure.maxMana(p) > mana) {
 				p.sendSystemMessage(Component.translatable("message.arcanum.raid.mana", Math.round(Adventure.maxMana(p))).withStyle(ChatFormatting.AQUA));
 			}

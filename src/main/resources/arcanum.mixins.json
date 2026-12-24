@@ -4,9 +4,12 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"AbstractArrowAccessor",
+		"BlockItemMixin",
 		"ChunkGeneratorMixin",
+		"ConsumableMixin",
 		"EntityMixin",
 		"FlowingFluidMixin",
+		"ItemStackMixin",
 		"LavaFluidMixin",
 		"LevelMixin",
 		"LevelStorageAccessMixin",
