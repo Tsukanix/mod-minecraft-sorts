@@ -2,7 +2,7 @@
 
 > **TL;DR (EN)**: mandatory building rules for everyone (human or Claude) who builds anything in Arcanum. Paste §1, open the images of the world you build, follow the numbers of §3, and pass the checklist of §10.
 
-**[Tsukanix]** : toute personne qui construit quelque chose dans Arcanum respecte ce document. Il vaut pour Hautaccord, les ruines, les avant-postes, les lieux de raid et les cartes à venir.
+**[Tsukanix]** : on suit **toujours** ce prompt quand on fait de l'architecture. Toute personne et toute session Claude qui construit ou modifie un lieu d'Arcanum respecte ce document. Il vaut pour Hautaccord, les ruines, les avant-postes, les lieux de raid et les cartes à venir.
 
 **[Proposé]** : le style décrit ici et tous ses chiffres. Claude les a inventés à partir de l'histoire du mod, Tsukanix peut les changer. Ce document dit *comment* bâtir. Il ne donne pas la permission de coder un lieu de l'histoire : cela demande toujours l'accord de Tsukanix.
 

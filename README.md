@@ -173,6 +173,10 @@ Suivre le **prompt commun** de [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) §
 
 Pas à pas, avec un exemple complet : [`docs/guide/11-recettes.md`](docs/guide/11-recettes.md#ajouter-un-sort).
 
+### Construire un lieu
+**Toujours** suivre le [master prompt d'architecture](docs/PROMPT-ARCHITECTURE.md), pour tout bâtiment, ville, ruine, carte ou
+intérieur, neuf ou modifié. Remplir sa liste de contrôle (§10) dans la pull request.
+
 ---
 
 ## Documents du projet
