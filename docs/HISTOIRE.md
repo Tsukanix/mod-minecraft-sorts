@@ -4,7 +4,7 @@
 > Demande : [`MASTER-PROMPT.md`](MASTER-PROMPT.md) §4.4, 4.5 et 4.7. Les nouveaux sorts sont dans [`FICHES-SORTS.md`](FICHES-SORTS.md).
 > Tout est original. Rien n’est encore codé : les chiffres des boss sont un point de départ, propres aux raids, jamais au JcJ.
 
-> **L’univers a changé le 24 décembre 2026** : l’origine du monde et des sorts est maintenant dans [`UNIVERS.md`](UNIVERS.md), et l’histoire racontée dans [`RECIT.md`](RECIT.md). Ce fichier reste la référence pour les boss, les raids, la progression et les livres **actuellement en jeu**.
+> **L’univers a changé le 24 décembre 2026** : l’origine du monde et des sorts est maintenant dans [`histoire/`](histoire/README.md) (première ébauche : [`UNIVERS.md`](UNIVERS.md) et [`RECIT.md`](RECIT.md)). Ce fichier reste la référence pour les boss, les raids, la progression et les livres **actuellement en jeu**.
 
 ## 1. L’histoire en bref
 

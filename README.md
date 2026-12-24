@@ -181,7 +181,7 @@ Pas à pas, avec un exemple complet : [`docs/guide/11-recettes.md`](docs/guide/1
 | [`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md) | État du grand chantier, ce qui reste à faire et à essayer |
 | [`docs/COMBAT.md`](docs/COMBAT.md), [`docs/EQUILIBRAGE.md`](docs/EQUILIBRAGE.md) | Règles et chiffres du combat |
 | [`docs/FICHES-SORTS.md`](docs/FICHES-SORTS.md) | Fiches des nouveaux sorts |
-| [`docs/RECIT.md`](docs/RECIT.md), [`docs/UNIVERS.md`](docs/UNIVERS.md) | **L'histoire du mod** et ses règles : le socle, les modes, l'origine de chaque sort, comment en ajouter un |
+| [`docs/histoire/`](docs/histoire/README.md) | **L'histoire du mod** (référence) : le récit, les mondes, le monde actuel, les règles, l'origine de chaque sort. Première ébauche : [`docs/RECIT.md`](docs/RECIT.md), [`docs/UNIVERS.md`](docs/UNIVERS.md) |
 | [`docs/HISTOIRE.md`](docs/HISTOIRE.md), [`docs/MUSIQUES.md`](docs/MUSIQUES.md) | Boss, raids, progression et livres en jeu ; musiques |
 | [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) | **Prompt par sort** : chiffres actuels, intention, spectacle, optimisation, tests |
 | [`docs/PROMPT-RESULTAT-PRECIS.md`](docs/PROMPT-RESULTAT-PRECIS.md) | **Obtenir un résultat précis** : modèle de prompt à remplir, avec le Soleil volé en exemple |

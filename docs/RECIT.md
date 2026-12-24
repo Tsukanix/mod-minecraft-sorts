@@ -1,5 +1,7 @@
 # L'histoire d'Arcanum, racontée
 
+> **Première ébauche, gardée pour mémoire.** La version de référence est dans [`histoire/`](histoire/README.md).
+
 > Écrit le 24 décembre 2026 d'après la vision de Tsukanix. Ce récit est la **base de l'univers du mod**.
 > Il ne cite ni nombre de sorts, ni tier, et ne nomme que trois sorts anciens : ajouter un sort ne demande donc jamais de le réécrire.
 > Les règles, les versions selon les modes et l'origine de chaque sort sont dans [`UNIVERS.md`](UNIVERS.md).
