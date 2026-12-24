@@ -173,6 +173,10 @@ Suivre le **prompt commun** de [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) §
 
 Pas à pas, avec un exemple complet : [`docs/guide/11-recettes.md`](docs/guide/11-recettes.md#ajouter-un-sort).
 
+### Construire un lieu
+**Toujours** suivre le [master prompt d'architecture](docs/PROMPT-ARCHITECTURE.md), pour tout bâtiment, ville, ruine, carte ou
+intérieur, neuf ou modifié. Remplir sa liste de contrôle (§10) dans la pull request.
+
 ---
 
 ## Documents du projet
@@ -184,6 +188,7 @@ Pas à pas, avec un exemple complet : [`docs/guide/11-recettes.md`](docs/guide/1
 | [`docs/FICHES-SORTS.md`](docs/FICHES-SORTS.md) | Fiches des nouveaux sorts |
 | [`docs/histoire/`](docs/histoire/README.md) | **L'histoire du mod** (référence) : le récit, les mondes, le monde actuel, les minerais, les monstres, les règles, l'origine de chaque sort. Première ébauche : [`docs/RECIT.md`](docs/RECIT.md), [`docs/UNIVERS.md`](docs/UNIVERS.md) |
 | [`docs/HISTOIRE.md`](docs/HISTOIRE.md), [`docs/MUSIQUES.md`](docs/MUSIQUES.md) | Boss, raids, progression et livres en jeu ; musiques |
+| [`docs/PROMPT-ARCHITECTURE.md`](docs/PROMPT-ARCHITECTURE.md) | **Master prompt d'architecture**, obligatoire pour tout ce qui se construit : style, chiffres, images des douze mondes, liste de contrôle |
 | [`docs/PROMPT-SORTS.md`](docs/PROMPT-SORTS.md) | **Prompt par sort** : chiffres actuels, intention, spectacle, optimisation, tests |
 | [`docs/PROMPT-RESULTAT-PRECIS.md`](docs/PROMPT-RESULTAT-PRECIS.md) | **Obtenir un résultat précis** : modèle de prompt à remplir, avec le Soleil volé en exemple |
 | [`docs/DESIGN-SORTS.md`](docs/DESIGN-SORTS.md) | Design des sorts et **journal des décisions** (une ligne par changement) |
