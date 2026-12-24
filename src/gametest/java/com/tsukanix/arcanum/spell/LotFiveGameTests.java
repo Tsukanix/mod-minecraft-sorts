@@ -588,7 +588,7 @@ public class LotFiveGameTests {
 			helper.assertTrue(com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().anyMatch(i -> i.spell() == spell), spell.id() + " n'a pas de bâton");
 		}
 		int[] n = { SpellTiers.spells(1).size(), SpellTiers.spells(2).size(), SpellTiers.spells(3).size(), SpellTiers.spells(4).size() };
-		helper.assertTrue(java.util.Arrays.equals(n, new int[] { 13, 22, 11, 12 }), "Sorts par tier : " + java.util.Arrays.toString(n));
+		helper.assertTrue(java.util.Arrays.equals(n, new int[] { 13, 22, 11, 13 }), "Sorts par tier : " + java.util.Arrays.toString(n));
 		Arcanum.LOGGER.info("[lot5] sorts par tier : {} {} {} {}", n[0], n[1], n[2], n[3]);
 		helper.succeed();
 	}

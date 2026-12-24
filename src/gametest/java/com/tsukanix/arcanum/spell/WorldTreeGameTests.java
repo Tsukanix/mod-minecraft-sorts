@@ -64,6 +64,7 @@ public class WorldTreeGameTests {
 		ServerPlayer[] friend = { null };
 		WorldTree.Tree[] tree = { null };
 		int[] most = { 0 };
+		long[] worst = { 0, 0 };
 		int[] grown = { 0 };
 		BlockPos hole = s.o.offset(-9, -1, -8);
 		BlockPos sheet = s.o.offset(-7, -1, -8);
@@ -102,6 +103,10 @@ public class WorldTreeGameTests {
 			}
 			if (k >= 1 && k <= 320) {
 				most[0] = Math.max(most[0], particles(s.caster));
+				if (TICK[1] > worst[0]) {
+					worst[0] = TICK[1];
+					worst[1] = k - 1;
+				}
 			}
 			if (k == 25) {
 				ServerPlayer p = friend[0];
@@ -137,7 +142,7 @@ public class WorldTreeGameTests {
 				friend[0].hurtServer(s.level, s.level.damageSources().mobAttack(zombie[0]), 10);
 				helper.assertTrue(friend[0].getHealth() < 100, "La protection a une fin");
 				helper.assertTrue(blocks(s, 199) == grown[0], "L'arbre reste");
-				Arcanum.LOGGER.info("[arbre du monde] {} blocs sur le terrain ; pire tick {} ms, moyenne {} ms ; {} particules au plus par tick", grown[0], TICK[1] / 1e6, TICK[2] / 1e6 / Math.max(1, TICK[3]), most[0]);
+				Arcanum.LOGGER.info("[arbre du monde] {} blocs sur le terrain ; pire tick {} ms (le {}e), moyenne {} ms ; {} particules au plus par tick", grown[0], worst[0] / 1e6, worst[1], TICK[2] / 1e6 / Math.max(1, TICK[3]), most[0]);
 				helper.assertTrue(most[0] <= 400, "Trop de particules : " + most[0]);
 				helper.assertTrue(TICK[2] / Math.max(1, TICK[3]) < 25_000_000L, "Trop lent : " + TICK[2] / Math.max(1, TICK[3]) / 1e6 + " ms par tick");
 				// Relancé à côté : le même arbre, complété.

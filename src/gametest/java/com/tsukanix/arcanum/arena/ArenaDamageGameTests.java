@@ -176,8 +176,9 @@ public class ArenaDamageGameTests {
 				SpellCaster.release(a, false);
 			})
 			.thenExecuteAfter(20, () -> {
-				helper.assertTrue(Math.abs(who[0].getHealth() - 40) <= 0.1, "Vie de l'allié : " + who[0].getHealth());
-				helper.assertTrue(Math.abs(who[1].getHealth() - 20) <= 0.1, "Vie de l'adversaire : " + who[1].getHealth());
+				helper.assertTrue(who[0].getHealth() >= 40 && who[0].getHealth() <= 42, // le repos rend un point de temps en temps
+					 "Vie de l'allié : " + who[0].getHealth());
+				helper.assertTrue(who[1].getHealth() >= 20 && who[1].getHealth() <= 22, "Vie de l'adversaire : " + who[1].getHealth());
 				helper.assertTrue(com.tsukanix.arcanum.spell.Wards.blessed(who[0]) && !com.tsukanix.arcanum.spell.Wards.blessed(who[1]), "Seul l'allié est protégé");
 			})
 			.thenExecuteAfter(60, () -> {
