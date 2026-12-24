@@ -2,8 +2,11 @@ package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -27,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
@@ -35,21 +39,24 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
- * Dragon-Tonnerre (vague 8, docs/PROMPT-VAGUE8.md, sort 1) — CHARGE.
+ * Dragon-Tonnerre (vague 8, docs/PROMPT-VAGUE8.md, sort 1) — TAP.
  *
- * <p>Maintenir : des arcs électriques crépitent autour des jambes. Relâcher : le lanceur file en ligne droite (8 à 20 blocs
- * selon la charge, arrêt avant un mur, il monte les marches) dans un éclair. Derrière lui, un dragon d'écailles de foudre
+ * <p>Demande de Tsukanix (22 déc. 2026) : instantané, sans charge. Le lanceur file de {@link #DASH} blocs (arrêt avant un
+ * mur, il monte les marches) dans un éclair ; il se libère d'une Tornade ou d'une Gueule du vide, qui ne peuvent pas le
+ * reprendre pendant {@link #ESCAPE_TICKS} ticks. Derrière lui, un dragon d'écailles de foudre
  * (fabriqué par le client, particule {@code DRAGON}) serpente le long du trajet jusqu'à une tête de dragon en 3D ; quatre
  * silhouettes jaunes du lanceur, des éclairs vers le sol, des brûlures au sol (5 s). Puis un katana spectral rentre au
  * fourreau : au « clac », tous les mobs du trajet (1,8 bloc) prennent les dégâts ensemble, sont projetés sur le côté et
  * paralysés (Lenteur II, 3 s).
  */
 public class ThunderDragonSpell extends Spell {
-	private static final SpellStats STATS = SpellStats.charge(25, 45, 30, 6, 100, 20);
-	static final double MIN_DASH = 8;
-	static final double MAX_DASH = 20;
+	private static final SpellStats STATS = SpellStats.tap(45, 100, 60);
+	static final double DASH = 60;
+	static final int ESCAPE_TICKS = 60;
+	private static final Map<Entity, Long> ESCAPED = new WeakHashMap<>();
 	static final double HIT_RADIUS = 1.8;
 	/** Ticks après l'arrivée : le katana rentre au fourreau (les dégâts tombent), puis fin du sort. */
 	static final int SHEATHE_AT = 10;
@@ -66,7 +73,7 @@ public class ThunderDragonSpell extends Spell {
 
 	@Override
 	public CastMode mode() {
-		return CastMode.CHARGE;
+		return CastMode.TAP;
 	}
 
 	@Override
@@ -75,9 +82,8 @@ public class ThunderDragonSpell extends Spell {
 	}
 
 	private static final class State {
-		/** Ticks depuis l'arrivée ; -1 pendant la charge. */
-		int t = -1;
-		float charge;
+		/** Ticks depuis l'arrivée. */
+		int t;
 		Vec3 start;
 		Vec3 end;
 		Vec3 dir;
@@ -90,86 +96,38 @@ public class ThunderDragonSpell extends Spell {
 	}
 
 	@Override
-	public void onPress(SpellContext ctx) {
-		ctx.setState(new State());
-	}
-
-	@Override
 	public void onTick(SpellContext ctx) {
 		State s = ctx.state();
 		if (s == null) {
 			ctx.end();
 			return;
 		}
-		if (s.t < 0) {
-			if (ctx.isHeld()) {
-				tickCharge(ctx);
-			}
-			return;
-		}
 		tickAfter(ctx, s);
-	}
-
-	// ---------- Charge ----------
-
-	private static void tickCharge(SpellContext ctx) {
-		ServerLevel level = ctx.level();
-		ServerPlayer caster = ctx.caster();
-		RandomSource r = level.getRandom();
-		float k = ctx.charge();
-		Vec3 feet = caster.position();
-		// Visibilité pendant la charge : peu d'effets, tous au ras du sol et à distance du lanceur (rien à hauteur
-		// des yeux ni juste devant). Un arc tous les 2 ticks (2 à pleine charge) qui court sur le sol autour de lui.
-		if (ctx.heldTicks() % 2 == 0) {
-			for (int i = 0; i < (k >= 1 ? 2 : 1); i++) {
-				double a = r.nextDouble() * Math.PI * 2;
-				double b = a + 0.6 + r.nextDouble() * 1.2;
-				double ra = 1.0 + r.nextDouble() * 0.6 * (1 + k);
-				double rb = 1.0 + r.nextDouble() * 0.6 * (1 + k);
-				Vec3 from = feet.add(Math.cos(a) * ra, 0.05 + r.nextDouble() * 0.25, Math.sin(a) * ra);
-				Vec3 to = feet.add(Math.cos(b) * rb, 0.05 + r.nextDouble() * 0.2, Math.sin(b) * rb);
-				Lightning.arc(level, from, to, i % 2 == 0 ? ctx.color() : 0xFFF4A3, 0.5F + 0.4F * k);
-			}
-			double a = r.nextDouble() * Math.PI * 2;
-			double ra = 1.1 + r.nextDouble() * 0.8;
-			level.sendParticles(ArcanumParticles.of(ArcanumParticles.LIGHTNING_SPARK, 0xFFFFFF, 0.5F + 0.4F * k),
-				feet.x + Math.cos(a) * ra, feet.y + 0.1, feet.z + Math.sin(a) * ra, 1, 0.1, 0.02, 0.1, 0.02);
-		}
-		if (ctx.heldTicks() % 6 == 0) {
-			double a = r.nextDouble() * Math.PI * 2;
-			level.sendParticles(SoftParticles.ELECTRIC_SPARK, feet.x + Math.cos(a) * 1.3, feet.y + 0.1,
-				feet.z + Math.sin(a) * 1.3, 2, 0.2, 0.05, 0.2, 0.1);
-		}
-		if (ctx.heldTicks() % 4 == 0) {
-			SpellFx.sound(level, feet, "block.redstone_torch.burnout", 0.3F + 0.3F * k, 1.3F + 0.7F * k);
-		}
-		if (ctx.heldTicks() % 10 == 0) {
-			SpellFx.sound(level, feet, "block.beacon.ambient", 0.7F, 1.0F + k);
-		}
-		if (ctx.heldTicks() == STATS.chargeTicks()) {
-			SpellFx.sound(level, feet, "item.trident.thunder", 0.5F, 1.8F); // charge pleine
-		}
 	}
 
 	// ---------- Ruée ----------
 
 	@Override
-	public void onRelease(SpellContext ctx) {
-		State s = ctx.state();
+	public void onPress(SpellContext ctx) {
+		State s = new State();
+		ctx.setState(s);
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
-		s.charge = ctx.charge();
 		Vec3 look = caster.getLookAngle().normalize();
 		Vec3 flat = new Vec3(look.x, 0, look.z);
 		// Au sol et regard vers le bas : on file au ras du sol plutôt que dans la terre.
 		s.dir = caster.onGround() && look.y < 0 && flat.length() > 0.25 ? flat.normalize() : look;
 		s.start = caster.position();
-		s.end = dashEnd(level, caster, s.dir, MIN_DASH + (MAX_DASH - MIN_DASH) * s.charge);
+		s.end = dashEnd(level, caster, s.dir, DASH);
+		if (s.end.distanceToSqr(s.start) > 1) {
+			s.dir = s.end.subtract(s.start).normalize();
+		}
+		ESCAPED.put(caster, level.getGameTime() + ESCAPE_TICKS);
 		ctx.keepAlive();
-		s.t = 0;
 
 		caster.teleportTo(s.end.x, s.end.y, s.end.z);
 		caster.resetFallDistance();
+		caster.setDeltaMovement(Vec3.ZERO); // plus rien de l'élan de la tornade ou du trou noir
 		SpellFx.push(caster, s.dir.scale(0.3));
 
 		Vec3 a = s.start.add(0, 1.0, 0);
@@ -198,29 +156,43 @@ public class ThunderDragonSpell extends Spell {
 		}
 	}
 
-	/** Dernière position libre sur la ligne (pas de 0,25 bloc) ; monte d'un bloc au plus 3 fois (marches, talus). */
+	/**
+	 * Dernière position libre (pas de 0,25 bloc) ; monte d'un bloc au plus 3 fois (marches, talus). Visée vers le bas : au
+	 * contact du sol, la ruée continue à plat au lieu de s'arrêter.
+	 */
 	static Vec3 dashEnd(ServerLevel level, ServerPlayer caster, Vec3 dir, double max) {
 		AABB box = caster.getBoundingBox();
 		Vec3 start = caster.position();
 		Vec3 last = start;
-		double lift = 0;
+		Vec3 step = dir.scale(0.25);
+		int lifts = 0;
 		for (double d = 0.25; d <= max + 1.0E-6; d += 0.25) {
-			Vec3 off = dir.scale(d).add(0, lift, 0);
-			if (!level.isLoaded(BlockPos.containing(start.add(off)))) {
+			Vec3 next = last.add(step);
+			if (!level.isLoaded(BlockPos.containing(next))) {
 				break;
 			}
-			if (!level.noCollision(caster, box.move(off))) {
-				Vec3 up = off.add(0, 1.05, 0);
-				if (lift < 3 && level.noCollision(caster, box.move(up))) {
-					lift += 1.05;
-					off = up;
-				} else {
+			if (!level.noCollision(caster, box.move(next.subtract(start)))) {
+				Vec3 flat = new Vec3(step.x, 0, step.z);
+				Vec3 up = next.add(0, 1.05, 0);
+				if (step.y < 0 && flat.length() > 0.02) {
+					step = flat.normalize().scale(0.25);
+					continue;
+				}
+				if (lifts >= 3 || !level.noCollision(caster, box.move(up.subtract(start)))) {
 					break;
 				}
+				lifts++;
+				next = up;
 			}
-			last = start.add(off);
+			last = next;
 		}
 		return last;
+	}
+
+	/** Vient de filer : les tornades et les trous noirs ne peuvent pas le reprendre tout de suite. */
+	static boolean escaping(Entity e) {
+		Long until = ESCAPED.get(e);
+		return until != null && e.level().getGameTime() < until;
 	}
 
 	/** Les mobs à 1,8 bloc ou moins du trajet, frappés au rengainage. */
@@ -270,7 +242,7 @@ public class ThunderDragonSpell extends Spell {
 		ServerLevel level = ctx.level();
 		RandomSource r = level.getRandom();
 		Vec3 v = b.subtract(a);
-		int n = Math.max(2, (int) (v.length() / 2.5));
+		int n = Math.clamp((int) (v.length() / 2.5), 2, 14);
 		for (int i = 0; i <= n; i++) {
 			Vec3 p = a.add(v.scale((i + r.nextDouble() * 0.5) / (n + 0.5))).add(0, 0.4 + r.nextDouble() * 0.6, 0);
 			Vec3 g = groundBelow(level, p, 6);
@@ -291,7 +263,7 @@ public class ThunderDragonSpell extends Spell {
 		FxScope decals = new FxScope(level, null);
 		Vec3 v = b.subtract(a);
 		double len = v.length();
-		for (double d = 0; d <= len + 0.01; d += 2.2) {
+		for (double d = 0; d <= len + 0.01; d += Math.max(2.2, len / 14)) {
 			Vec3 p = len < 0.01 ? a : a.add(v.scale(d / len));
 			Vec3 g = groundBelow(level, p, 4);
 			if (g == null) {
@@ -432,7 +404,7 @@ public class ThunderDragonSpell extends Spell {
 		SpellFx.sound(level, hilt, "block.anvil.place", 0.25F, 2.0F);
 		SpellFx.sound(level, s.end, "entity.lightning_bolt.impact", 1.0F, 1.5F);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.STAR_SPARK, 0xFFFFFF, 1.4F), hilt.x, hilt.y, hilt.z, 6, 0.2, 0.2, 0.2, 0.1);
-		float base = ArcanumConfig.thunderDragonDamage() * (0.6F + 0.4F * s.charge);
+		float base = ArcanumConfig.thunderDragonDamage();
 		Vec3 side = new Vec3(-s.dir.z, 0, s.dir.x);
 		if (side.lengthSqr() < 1.0E-4) {
 			side = new Vec3(1, 0, 0);
@@ -457,7 +429,7 @@ public class ThunderDragonSpell extends Spell {
 	}
 
 	/** Les cibles : celles marquées à la ruée (encore en vie, pas trop loin), plus celles qui sont sur le trajet. */
-	private static java.util.List<LivingEntity> targets(SpellContext ctx, State s) {
+	private static List<LivingEntity> targets(SpellContext ctx, State s) {
 		Vec3 a = s.start.add(0, 1.0, 0);
 		Vec3 b = s.end.add(0, 1.0, 0);
 		AABB box = new AABB(a, b).inflate(8);
@@ -496,7 +468,7 @@ public class ThunderDragonSpell extends Spell {
 			return null;
 		}
 		BlockHitResult hit = level.clip(new ClipContext(p, p.add(0, -depth, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
-			net.minecraft.world.phys.shapes.CollisionContext.empty()));
+			CollisionContext.empty()));
 		return hit.getType() == HitResult.Type.MISS ? null : hit.getLocation();
 	}
 }

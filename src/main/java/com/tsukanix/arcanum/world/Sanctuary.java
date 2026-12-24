@@ -2,12 +2,17 @@ package com.tsukanix.arcanum.world;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.SpellStaffItem;
+import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.progress.Tomes;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -37,6 +42,8 @@ public final class Sanctuary {
 	public static final int CHANCE = 450;
 	/** Poids des tiers dans le coffre (tier 1 à 4). */
 	static final int[] TIER_WEIGHTS = { 0, 50, 30, 15, 5 };
+	/** En aventure : jamais de tier 4, il se gagne en raid ; le tier 3 est très rare. */
+	static final int[] ADVENTURE_WEIGHTS = { 0, 35, 57, 8, 0 };
 
 	private Sanctuary() {
 	}
@@ -45,14 +52,15 @@ public final class Sanctuary {
 	 * Sanctuaires à construire au prochain tick. On ne touche pas au monde pendant l'événement de génération : un
 	 * {@code level.getBlockState} à ce moment-là redemande le tronçon en cours de génération et bloque le serveur.
 	 */
-	private static final java.util.concurrent.ConcurrentLinkedQueue<Pending> PENDING = new java.util.concurrent.ConcurrentLinkedQueue<>();
+	private static final ConcurrentLinkedQueue<Pending> PENDING = new ConcurrentLinkedQueue<>();
 
 	private record Pending(ServerLevel level, BlockPos ground, long seed) {
 	}
 
+	/** Branche la pose des sanctuaires, au tick qui suit la génération du tronçon. */
 	public static void init() {
 		ServerChunkEvents.CHUNK_GENERATE.register(Sanctuary::onGenerate);
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			Pending p;
 			while ((p = PENDING.poll()) != null) {
 				if (p.level().hasChunkAt(p.ground())) {
@@ -60,7 +68,7 @@ public final class Sanctuary {
 				}
 			}
 		});
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING.clear());
 	}
 
 	private static void onGenerate(ServerLevel level, LevelChunk chunk) {
@@ -129,9 +137,10 @@ public final class Sanctuary {
 				slots.add(i);
 			}
 			int count = 1 + random.nextInt(4);
+			box.setItem(slots.remove(random.nextInt(slots.size())), new ItemStack(Tomes.tome(1 + random.nextInt(3)))); // histoire : livres 1 à 3
 			for (int i = 0; i < count; i++) {
 				int slot = slots.remove(random.nextInt(slots.size()));
-				box.setItem(slot, new ItemStack(pickStaff(random)));
+				box.setItem(slot, new ItemStack(pickStaff(random, Adventure.on(level.getServer()) ? ADVENTURE_WEIGHTS : TIER_WEIGHTS)));
 			}
 		}
 		return chest;
@@ -139,14 +148,18 @@ public final class Sanctuary {
 
 	/** Un bâton de sort tiré au hasard, pondéré par tier. */
 	static SpellStaffItem pickStaff(RandomSource random) {
+		return pickStaff(random, TIER_WEIGHTS);
+	}
+
+	private static SpellStaffItem pickStaff(RandomSource random, int[] weights) {
 		int total = 0;
-		for (int w : TIER_WEIGHTS) {
+		for (int w : weights) {
 			total += w;
 		}
 		int roll = random.nextInt(total);
 		int tier = 1;
 		for (int t = 1; t <= SpellTiers.MAX; t++) {
-			roll -= TIER_WEIGHTS[t];
+			roll -= weights[t];
 			if (roll < 0) {
 				tier = t;
 				break;

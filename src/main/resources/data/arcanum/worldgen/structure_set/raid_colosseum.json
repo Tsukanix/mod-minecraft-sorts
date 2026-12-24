@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 72018341,
+    "spacing": 44,
+    "separation": 18,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  },
+  "structures": [
+    {
+      "structure": "arcanum:raid_colosseum",
+      "weight": 1
+    }
+  ]
+}

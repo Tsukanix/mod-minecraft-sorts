@@ -664,7 +664,7 @@ public final class ArcanumParticle extends SingleQuadParticle {
 		double[] w = b[1];
 		ParticleStatus status = Minecraft.getInstance().options.particles().get();
 		double step = status == ParticleStatus.MINIMAL ? 0.5 : status == ParticleStatus.DECREASED ? 0.3 : 0.2;
-		int rings = Math.max(4, (int) (len / step));
+		int rings = Math.clamp((int) (len / step), 4, 120); // ruée de 60 blocs : pas plus de particules qu'avant
 		float size = Math.max(0.4F, options.scale());
 		double waves = Math.max(1.2, len / 6.5);
 		double phase = random.nextDouble() * Mth.TWO_PI;
@@ -771,6 +771,7 @@ public final class ArcanumParticle extends SingleQuadParticle {
 
 	// ---------- Enregistrement ----------
 
+	/** Associe chaque type de particule du mod à son comportement ({@code Kind}). */
 	public static void init() {
 		register(ArcanumParticles.RUNE, Kind.RUNE);
 		register(ArcanumParticles.STAR_SPARK, Kind.STAR_SPARK);

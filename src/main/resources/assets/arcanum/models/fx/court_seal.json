@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/court_seal","court_seal":"arcanum:item/fx/court_seal"},"elements":[{"from":[-16,-16,8],"to":[32,32,8],"faces":{"north":{"texture":"#court_seal","tintindex":0,"uv":[0,0,16,16]},"south":{"texture":"#court_seal","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

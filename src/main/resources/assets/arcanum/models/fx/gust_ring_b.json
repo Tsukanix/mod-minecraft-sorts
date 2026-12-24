@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/gust_ring_b","gust_ring_b":"arcanum:item/fx/gust_ring_b"},"elements":[{"from":[-16,-16,8],"to":[32,32,8],"faces":{"north":{"texture":"#gust_ring_b","tintindex":0,"uv":[0,0,16,16]},"south":{"texture":"#gust_ring_b","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

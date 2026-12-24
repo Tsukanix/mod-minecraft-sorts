@@ -1,0 +1,1 @@
+{"rig":"plant","size":64,"glow":true,"bones":[{"name":"root","parent":"","pivot":[0,0,0],"rotation":[0,0,0],"cubes":[]},{"name":"beat","parent":"root","pivot":[0,24,0],"rotation":[0,0,0],"cubes":[[0,0,-5,-9,-5,10,8,10,0],[0,32,-3,-12,-3,6,3,6,0],[0,18,-6,-2,-6,12,2,12,0]]}]}

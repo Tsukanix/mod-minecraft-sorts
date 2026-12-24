@@ -41,7 +41,9 @@ public class StolenSunBlastGameTests {
 	}
 
 	private static void assertNothingDropped(GameTestHelper helper, String when) {
-		helper.assertValueEqual(count(helper, ItemEntity.class), 0, "objets par terre " + when);
+		AABB box = AABB.encapsulatingFullBlocks(abs(helper, 0, 0, 0), abs(helper, 7, 7, 7)).inflate(2);
+		var items = helper.getLevel().getEntitiesOfClass(ItemEntity.class, box);
+		helper.assertTrue(items.isEmpty(), "objets par terre " + when + " : " + items.stream().map(i -> i.getItem() + " à " + helper.relativeVec(i.position()) + ", âge " + i.getAge()).toList());
 		helper.assertValueEqual(count(helper, ExperienceOrb.class), 0, "orbes d'expérience " + when);
 		helper.assertValueEqual(count(helper, FallingBlockEntity.class), 0, "blocs qui tombent " + when);
 	}

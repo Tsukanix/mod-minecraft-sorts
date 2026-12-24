@@ -1,12 +1,14 @@
 package com.tsukanix.arcanum.spell.impl;
 
 import com.tsukanix.arcanum.particle.SoftParticles;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.ArenaLevel;
 import com.tsukanix.arcanum.ArcanumConfig;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.fx.ScreenFx;
@@ -21,18 +23,18 @@ import com.tsukanix.arcanum.spell.NoDrops;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
+import com.tsukanix.arcanum.spell.Wasteland;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.clock.WorldClock;
-import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -86,6 +88,12 @@ public class StolenSunSpell extends Spell {
 		super(Arcanum.id("stolen_sun"));
 	}
 
+	/** Une fois l'astre jeté, la suite se joue seule : on peut enchaîner (demande de Tsukanix). */
+	@Override
+	public boolean combo() {
+		return true;
+	}
+
 	@Override
 	public CastMode mode() {
 		return CastMode.CHARGE;
@@ -119,7 +127,7 @@ public class StolenSunSpell extends Spell {
 		long impactNanos;
 		boolean finaleDone;
 		/** Créatures déjà frappées par l'onde de choc. */
-		final Set<Integer> shocked = new java.util.HashSet<>();
+		final Set<Integer> shocked = new HashSet<>();
 	}
 
 	/** Explosion indépendante du sort (champignon de 45 s). Appelé par Arcanum au démarrage. */
@@ -131,7 +139,7 @@ public class StolenSunSpell extends Spell {
 
 	/** Direction du soleil, calculée comme le jeu (heure du jour → angle). */
 	static Vec3 sunDirection(ServerLevel level) {
-		double t = Math.floorMod(level.getOverworldClockTime(), 24000L) / 24000.0 - 0.25;
+		double t = Math.floorMod(ArenaLevel.time(level), 24000L) / 24000.0 - 0.25;
 		t = t - Math.floor(t);
 		double smooth = 0.5 - Math.cos(t * Math.PI) / 2.0;
 		double timeOfDay = (t * 2.0 + smooth) / 3.0;
@@ -140,7 +148,7 @@ public class StolenSunSpell extends Spell {
 	}
 
 	static boolean facingSun(ServerLevel level, ServerPlayer caster) {
-		if (level.dimension() != Level.OVERWORLD) {
+		if (!ArenaLevel.hasSky(level)) {
 			return false;
 		}
 		Vec3 sun = sunDirection(level);
@@ -320,9 +328,10 @@ public class StolenSunSpell extends Spell {
 
 		// Plus de soleil : il fait nuit.
 		// Depuis la 26.1, l'heure est une « horloge du monde » (WorldClocks.OVERWORLD).
-		Holder<WorldClock> clock = level.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
-		long now = level.getOverworldClockTime();
+		Holder<WorldClock> clock = ArenaLevel.clock(level);
+		long now = ArenaLevel.time(level);
 		level.getServer().clockManager().setTotalTicks(clock, now - Math.floorMod(now, 24000L) + MIDNIGHT);
+		ArenaLevel.sunFell(level);
 
 		st.impact = at;
 		st.afterTicks = 0;
@@ -345,7 +354,7 @@ public class StolenSunSpell extends Spell {
 			st.impactNanos = System.nanoTime();
 		}
 		// Tout part au même tick que l'onde et la suit : la terre brûlée (1000 blocs, sauvegardée) et le cratère.
-		com.tsukanix.arcanum.spell.Wasteland.create(level, st.center);
+		Wasteland.create(level, st.center);
 		Crater.open(caster, st.center, CRATER_RADIUS);
 	}
 
@@ -373,7 +382,7 @@ public class StolenSunSpell extends Spell {
 				}
 				continue;
 			}
-			NoDrops.strike(e, () -> ctx.damage(e, (float) (CORE_DAMAGE * Math.max(0.15, falloff))));
+			NoDrops.strike(e, () -> ctx.blast(e, (float) (CORE_DAMAGE * Math.max(0.15, falloff)), 1, d, SHOCK_RADIUS));
 			e.igniteForSeconds(10.0F);
 			Vec3 out = e.position().subtract(at);
 			out = out.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : out.normalize();
@@ -423,7 +432,7 @@ public class StolenSunSpell extends Spell {
 	}
 
 	/** Anneau horizontal de particules qui filent vers l'extérieur, visible de loin. */
-	private static void farRing(ServerLevel level, net.minecraft.core.particles.ParticleOptions particle, Vec3 center, double radius,
+	private static void farRing(ServerLevel level, ParticleOptions particle, Vec3 center, double radius,
 			int points, double speed) {
 		for (int i = 0; i < points; i++) {
 			double a = Math.PI * 2 * i / points;

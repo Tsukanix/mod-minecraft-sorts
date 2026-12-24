@@ -5,6 +5,8 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.ArenaMaps;
+import com.tsukanix.arcanum.arena.ArenaRepair;
 
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -239,6 +241,9 @@ public final class Crater implements BulkEdits.Job {
 		}
 		if (broken == before) {
 			return;
+		}
+		if (ArenaMaps.is(level)) {
+			ArenaRepair.touch(level, bx, bz); // écrit sans passer par Level.setBlock
 		}
 		Heightmap.primeHeightmaps(chunk, HEIGHTS);
 		chunk.getSkyLightSources().fillFrom(chunk);

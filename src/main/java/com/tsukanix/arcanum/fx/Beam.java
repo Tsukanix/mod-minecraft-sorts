@@ -68,6 +68,7 @@ public final class Beam extends FxObject {
 		return this;
 	}
 
+	/** Épaisseur du rayon, en blocs. Rien n'est renvoyé au client si elle ne change pas. */
 	public Beam setThickness(float thickness) {
 		if (thickness != this.thickness) {
 			this.thickness = thickness;
@@ -86,14 +87,17 @@ public final class Beam extends FxObject {
 		return this;
 	}
 
+	/** Le rayon est-il en train de s'éteindre ? */
 	public boolean isFading() {
 		return fadeTicks >= 0;
 	}
 
+	/** Départ du rayon. */
 	public Vec3 from() {
 		return from;
 	}
 
+	/** Bout du rayon. */
 	public Vec3 to() {
 		return to;
 	}

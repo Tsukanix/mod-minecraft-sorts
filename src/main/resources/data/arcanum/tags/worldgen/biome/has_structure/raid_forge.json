@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna",
+    "minecraft:savanna",
+    "minecraft:desert",
+    "minecraft:stony_shore",
+    "minecraft:stony_peaks",
+    "minecraft:windswept_hills"
+  ]
+}

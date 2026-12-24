@@ -63,12 +63,23 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code calm:forest} : la même mesure, sans lancer le sort (ce qui arrive tout seul dans ce monde) ;</li>
  * <li>{@code goal:lieu} : le But cosmique, du bâton à la fin du concert (captures et durée des ticks) ;</li>
  * <li>{@code wave:lieu:vue:heure} : le vrai sort, captures de l'onde (vue : sol ou ciel ; heure : jour ou nuit).</li>
+ * <li>{@code room} : la salle d'entraînement et le combat (coups, réaction, zone de danger, parade, esquive) ;</li>
+ * <li>{@code city} ou {@code city:graine} : un monde « Royaume médiéval », et les gens de Hautaccord autour de son apparition (mettre
+ * {@code city.pregenerate=false} dans build/run/labo/config/arcanum.properties, sinon toute la métropole se génère) ;</li>
+ * <li>{@code air:cathedral} : l'eau au plus haut, et les colonnes de bulles vues de dessous et de dessus ;</li>
+ * <li>{@code crowd:carte} : huit faux joueurs se battent sans arrêt, images par seconde et durée des ticks ({@link CrowdLab}) ;</li>
+ * <li>{@code armor} : les armures de mage, portées, de face et de dos ;</li>
+ * <li>{@code creature:jailer} : une créature de raid seule, de côté, de près et pendant un coup ;</li>
+ * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
  * ARCANUM_LAB_OUT : dossier des captures. ARCANUM_LAB_TIMES : instants des captures de l'onde, séparés par « ; ».
  */
 public final class BlastLab implements ClientModInitializer {
 	private static final Minecraft MC = Minecraft.getInstance();
-	private static final long SEED = 424242L;
+	private static final long HOME_SEED = 424242L;
+	private static long SEED = HOME_SEED;
+	/** Le prochain monde a le pack « Royaume médiéval ». */
+	private static boolean medieval;
 	private static int id = 1_000_000;
 
 	/** Durée de chaque image (ns), pendant une mesure. */
@@ -77,14 +88,15 @@ public final class BlastLab implements ClientModInitializer {
 	private static long lastFrame;
 	private static long cpu;
 	/** Durée de chaque tick du serveur (ns), avec tout ce que le mod fait en fin de tick. */
-	private static final List<Long> TICKS = new ArrayList<>();
-	private static volatile boolean ticking;
+	static final List<Long> TICKS = new ArrayList<>();
+	static volatile boolean ticking;
 	private static long tickStart;
 	private static final Map<String, Integer> SPAWNED = new HashMap<>();
 	private static final Map<String, Integer> PEAK = new HashMap<>();
 	private static volatile long impactTick = -1;
 	private static long lastClock = -1;
 	private static BlockPos target;
+	static String dimension = "minecraft:overworld";
 
 	@Override
 	public void onInitializeClient() {
@@ -102,7 +114,10 @@ public final class BlastLab implements ClientModInitializer {
 			}
 			lastFrame = now;
 		});
-		ServerTickEvents.START_SERVER_TICK.register(server -> tickStart = System.nanoTime());
+		ServerTickEvents.START_SERVER_TICK.register(server -> {
+			com.tsukanix.arcanum.arena.TickSpy.start();
+			tickStart = System.nanoTime();
+		});
 		Thread thread = new Thread(() -> {
 			try {
 				run(plan);
@@ -155,9 +170,12 @@ public final class BlastLab implements ClientModInitializer {
 		for (String job : plan.split(",")) {
 			String[] p = job.trim().split(":");
 			boolean blast = p[0].equals("bench") || p[0].equals("calm") || p[0].equals("wave") || p[0].equals("goal");
-			if (open == null || blast || open.equals("blast")) {
+			boolean city = p[0].equals("city");
+			if (open == null || blast || city || open.equals("blast")) {
+				SEED = city && p.length > 1 ? Long.parseLong(p[1]) : HOME_SEED;
+				medieval = city;
 				world(); // une explosion abîme le monde : on repart à neuf
-				open = blast ? "blast" : "calm";
+				open = blast || city ? "blast" : "calm";
 			}
 			Arcanum.LOGGER.info("[labo] {}", job);
 			switch (p[0]) {
@@ -166,13 +184,211 @@ public final class BlastLab implements ClientModInitializer {
 				case "bench" -> bench(p[1], true);
 				case "calm" -> bench(p[1], false);
 				case "wave" -> wave(p[1], p[2], p[3]);
+				case "arena" -> arena();
+				case "match" -> match();
+				case "crowd" -> CrowdLab.run(p[1]);
 				case "goal" -> goal(p[1]);
+				case "room" -> SpellLab.room();
+				case "menu" -> SpellLab.menu();
+				case "armor" -> SpellLab.armor();
+				case "folk" -> SpellLab.folk();
+				case "city" -> SpellLab.city(String.valueOf(SEED));
+				case "air" -> SpellLab.air(p[1]);
+				case "raid" -> SpellLab.raid(p[1]);
+				case "stages" -> SpellLab.stages(p[1]);
+				case "map" -> SpellLab.map(p[1]);
+				case "site" -> SpellLab.site(p[1]);
+				case "creature" -> SpellLab.creature(p[1]);
+				case "spell" -> SpellLab.spells(p[1], p.length > 2 ? p[2] : "tout");
 				default -> throw new IllegalArgumentException(job);
 			}
 		}
 	}
 
 	// ------------------------------------------------------------------ travaux
+
+	/** Grand Colisée : construction, vues, Soleil volé, réparation, et le joueur rendu à sa place. */
+	private static void arena() throws Exception {
+		double[] home = server(s -> new double[] {player(s).getX(), player(s).getY(), player(s).getZ()});
+		for (String round : new String[] {"construction", "arène déjà construite"}) {
+			TICKS.clear();
+			ticking = true;
+			long start = System.nanoTime();
+			command("execute as " + server(s -> player(s).getScoreboardName()) + " run arcanum pvp start");
+			await(com.tsukanix.arcanum.arena.Colosseum::active, 300);
+			long took = System.nanoTime() - start;
+			Thread.sleep(3000);
+			ticking = false;
+			Arcanum.LOGGER.info("[labo] {} : {} ms ; {}", round, took / 1_000_000, ticks(0, TICKS.size()));
+			if (round.equals("construction")) {
+				settle();
+				shot("colisee-loge");
+				command("arcanum pvp stop");
+				Thread.sleep(1500);
+				double away = server(s -> player(s).level() == s.overworld() ? player(s).position().distanceTo(new net.minecraft.world.phys.Vec3(home[0], home[1], home[2])) : -1);
+				Arcanum.LOGGER.info("[labo] retour à {} blocs de la place d'origine", away);
+			}
+		}
+		// Le combat, puis un Soleil volé au centre et la réparation.
+		Thread.sleep(29_000);
+		dimension = "arcanum:colosseum";
+		look(0, 85, 74, 0, 0, 64);
+		settle();
+		shot("colisee-combat");
+		TICKS.clear();
+		ticking = true;
+		server(s -> {
+			Mana.setInfinite(player(s), true);
+			return null;
+		});
+		cast();
+		Thread.sleep(6000);
+		shot("colisee-soleil-vole");
+		Thread.sleep(9000);
+		look(0, 85, 74, 0, 0, 64);
+		Thread.sleep(500);
+		shot("colisee-cratere");
+		int sun = TICKS.size();
+		Thread.sleep(40_000);
+		ticking = false;
+		look(0, 85, 74, 0, 0, 64);
+		settle();
+		shot("colisee-repare");
+		Arcanum.LOGGER.info("[labo] Soleil volé : {}", ticks(0, sun));
+		Arcanum.LOGGER.info("[labo] réparation : {}", ticks(sun, TICKS.size()));
+		command("arcanum pvp stop");
+		Thread.sleep(1000);
+		// Les vues : hors partie, sans barrière.
+		command("gamemode spectator " + server(s -> player(s).getScoreboardName()));
+		String[] names = {"dessus", "exterieur", "piste", "gradins", "porte"};
+		double[][] views = {{0, -190, 220, 0, 0, 60}, {215, 150, 110, 0, 0, 85}, {-60, 45, 66, 20, -20, 74}, {-150, 0, 100, 40, 0, 66}, {0, -40, 68, 0, -112, 82}};
+		for (int i = 0; i < names.length; i++) {
+			double[] v = views[i];
+			look(v[0], v[1], v[2], v[3], v[4], v[5]);
+			settle();
+			shot("colisee-" + names[i]);
+		}
+		dimension = "minecraft:overworld";
+	}
+
+	/** Une partie de Colisée comme un joueur la fait : commande, écran de choix, vraies touches, puis l'inventaire rendu. */
+	private static void match() throws Exception {
+		client(() -> {
+			if (MC.gui.hud.isHidden()) {
+				MC.gui.hud.toggle();
+			}
+			return null;
+		});
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 17));
+			p.getInventory().setItem(30, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ELYTRA));
+			p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD));
+			p.setExperienceLevels(12);
+			return null;
+		});
+		Thread.sleep(1500);
+		String before = belongings();
+		say("arcanum pvp start");
+		await(() -> MC.gui.screen() instanceof com.tsukanix.arcanum.client.pvp.SpellChoiceScreen, 120);
+		Thread.sleep(4000);
+		List<String> wanted = List.of("scarlet_shot", "ember", "apogee", "plunge", "starfall", "thunder_lance", "ward", "sunpiercer", "rift", "annihilation", "stolen_sun");
+		// Les vrais boutons, dans l'ordre de l'écran : les sorts par tier, puis Au hasard, puis Prêt.
+		client(() -> {
+			List<net.minecraft.client.gui.components.Button> buttons = MC.gui.screen().children().stream()
+				.filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).toList();
+			int i = 0;
+			for (int pass = 0; pass < 2; pass++) {
+				i = 0;
+				for (int tier = com.tsukanix.arcanum.spell.SpellTiers.MIN; tier <= com.tsukanix.arcanum.spell.SpellTiers.MAX; tier++) {
+					for (var spell : com.tsukanix.arcanum.spell.SpellTiers.spells(tier)) {
+						boolean on = MC.player.getAttachedOrElse(com.tsukanix.arcanum.spell.Loadout.DATA, new com.tsukanix.arcanum.spell.Loadout(List.of(), 0)).slots().contains(spell.id());
+						if (pass == 0 && on || pass == 1 && wanted.contains(spell.id().getPath())) {
+							buttons.get(i).onPress(null); // d'abord tout enlever, puis choisir
+						}
+						i++;
+					}
+				}
+			}
+			return null;
+		});
+		Thread.sleep(800);
+		shot("partie-choix");
+		client(() -> {
+			var all = MC.gui.screen().children();
+			((net.minecraft.client.gui.components.Button) all.get(all.size() - 1)).onPress(null);
+			return null;
+		});
+		Thread.sleep(1000);
+		String picked = server(s -> com.tsukanix.arcanum.arena.Colosseum.spells(player(s)).toString());
+		Arcanum.LOGGER.info("[labo] sorts choisis : {}", picked);
+		await(() -> server(s -> !com.tsukanix.arcanum.arena.Colosseum.isProtected(player(s))), 60);
+		command("execute in arcanum:colosseum run tp " + server(s -> player(s).getScoreboardName()) + " 0.5 64 60.5 180 2");
+		settle();
+		for (String id : new String[] {"ember", "sunpiercer"}) {
+			client(() -> {
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.tsukanix.arcanum.network.SelectSpellPayload(Arcanum.id(id)));
+				return null;
+			});
+			Thread.sleep(500);
+			client(() -> {
+				MC.options.keyUse.setDown(true);
+				return null;
+			});
+			Thread.sleep(1500);
+			if (id.equals("sunpiercer")) {
+				shot("partie-lunette");
+				for (int i = 0; i < 3; i++) {
+					client(() -> {
+						net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(0));
+						return null;
+					});
+					Thread.sleep(120);
+					if (i < 2) {
+						shot("partie-rayon-" + (i + 1));
+					}
+					Thread.sleep(500);
+				}
+			}
+			client(() -> {
+				MC.options.keyUse.setDown(false);
+				return null;
+			});
+			Thread.sleep(700);
+			shot("partie-" + id);
+			Arcanum.LOGGER.info("[labo] {} : recharge {} ticks, lunette ouverte {}", id,
+				server(s -> com.tsukanix.arcanum.arena.Colosseum.cooldownLeft(player(s), SpellRegistry.get(Arcanum.id(id)))),
+				com.tsukanix.arcanum.client.scope.Scope.active());
+		}
+		say("arcanum pvp stop");
+		await(() -> server(s -> player(s).level() == s.overworld()), 30);
+		Thread.sleep(1500);
+		String after = belongings();
+		Arcanum.LOGGER.info("[labo] joueur rendu à l'identique : {}\n{}\n{}", before.equals(after), before, after);
+	}
+
+	/** La commande est tapée par le joueur, avec ses propres droits. */
+	static void say(String command) {
+		client(() -> {
+			MC.player.connection.sendCommand(command);
+			return null;
+		});
+	}
+
+	private static String belongings() {
+		return server(s -> {
+			ServerPlayer p = player(s);
+			StringBuilder out = new StringBuilder();
+			for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+				if (!p.getInventory().getItem(i).isEmpty()) {
+					out.append(i).append('=').append(p.getInventory().getItem(i)).append(' ');
+				}
+			}
+			return out + "| niveau " + p.experienceLevel + " | vie " + p.getHealth() + "/" + p.getMaxHealth() + " | " + p.gameMode.getGameModeForPlayer()
+				+ " | " + p.level().dimension().identifier() + " " + Math.round(p.getX()) + " " + Math.round(p.getZ());
+		});
+	}
 
 	private static void cloudShot(int distance, double seconds, int time) throws Exception {
 		int ground = ground(0, 0);
@@ -365,7 +581,8 @@ public final class BlastLab implements ClientModInitializer {
 		client(() -> {
 			MC.createWorldOpenFlows().createFreshLevel(name,
 				new LevelSettings(name, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,
-					WorldDataConfiguration.DEFAULT),
+					medieval ? new WorldDataConfiguration(new net.minecraft.world.level.DataPackConfig(List.of("vanilla", com.tsukanix.arcanum.world.MedievalRealm.PACK_ID.toString()), List.of()),
+						WorldDataConfiguration.DEFAULT.enabledFeatures()) : WorldDataConfiguration.DEFAULT),
 				new WorldOptions(SEED, true, false).withSeed(OptionalLong.of(SEED)), WorldPresets::createNormalWorldDimensions, new TitleScreen());
 			return null;
 		});
@@ -408,7 +625,7 @@ public final class BlastLab implements ClientModInitializer {
 	}
 
 	/** Place le joueur, les yeux près de la hauteur {@code y}, tourné vers un point. */
-	private static void look(double x, double z, double y, double tx, double tz, double ty) throws Exception {
+	static void look(double x, double z, double y, double tx, double tz, double ty) throws Exception {
 		double dx = tx - x;
 		double dz = tz - z;
 		double yaw = Math.toDegrees(Math.atan2(-dx, dz));
@@ -416,10 +633,10 @@ public final class BlastLab implements ClientModInitializer {
 		turn(x, y, z, yaw, pitch);
 	}
 
-	private static void turn(double x, double y, double z, double yaw, double pitch) throws Exception {
+	static void turn(double x, double y, double z, double yaw, double pitch) throws Exception {
 		server(s -> {
-			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), String.format(Locale.ROOT, "tp %s %.2f %.2f %.2f %.2f %.2f",
-				player(s).getScoreboardName(), x, y, z, yaw, pitch));
+			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), String.format(Locale.ROOT, "execute in %s run tp %s %.2f %.2f %.2f %.2f %.2f",
+				dimension, player(s).getScoreboardName(), x, y, z, yaw, pitch));
 			player(s).getAbilities().flying = true; // toucher le sol coupe le vol
 			player(s).onUpdateAbilities();
 			return null;
@@ -473,6 +690,10 @@ public final class BlastLab implements ClientModInitializer {
 			return;
 		}
 		TICKS.add(took);
+		if (took > 35_000_000L) {
+			Arcanum.LOGGER.info("[labo] tick lent : {} ms, {}", took / 1_000_000, CrowdLab.doing());
+			com.tsukanix.arcanum.arena.TickSpy.tell(14);
+		}
 		long clock = server.overworld().getOverworldClockTime();
 		if (impactTick < 0 && Math.floorMod(clock, 24000L) == 18000L && clock != lastClock) {
 			impactTick = TICKS.size() - 1; // le soleil a touché : le sort vient de faire tomber la nuit
@@ -489,14 +710,14 @@ public final class BlastLab implements ClientModInitializer {
 			: e instanceof Display ? "effets" : "autres";
 	}
 
-	private static String ticks(int from, int to) {
+	static String ticks(int from, int to) {
 		long[] t = TICKS.subList(from, to).stream().mapToLong(Long::longValue).sorted().toArray();
 		double mean = Arrays.stream(t).average().orElse(0) / 1e6;
 		return String.format(Locale.ROOT, "moyenne %.1f ms, 95 %% %.1f ms, pire %.1f ms, %d ticks sur %d au-dessus de 50 ms", mean,
 			t[(int) (t.length * 0.95)] / 1e6, t[t.length - 1] / 1e6, Arrays.stream(t).filter(v -> v > 50_000_000L).count(), t.length);
 	}
 
-	private static String fps(int seconds) throws Exception {
+	static String fps(int seconds) throws Exception {
 		synchronized (FRAMES) {
 			FRAMES.clear();
 			cpu = 0;
@@ -515,12 +736,12 @@ public final class BlastLab implements ClientModInitializer {
 
 	// ------------------------------------------------------------------ outils
 
-	private static Path out() throws Exception {
+	static Path out() throws Exception {
 		String out = System.getenv("ARCANUM_LAB_OUT");
 		return out == null ? null : Files.createDirectories(Path.of(out));
 	}
 
-	private static void shot(String name) throws Exception {
+	static void shot(String name) throws Exception {
 		Path dir = out() == null ? Files.createDirectories(Path.of("captures")) : out();
 		CompletableFuture<Void> done = new CompletableFuture<>();
 		MC.execute(() -> Screenshot.takeScreenshot(MC.gameRenderer.mainRenderTarget(), image -> {
@@ -536,7 +757,7 @@ public final class BlastLab implements ClientModInitializer {
 	}
 
 	/** Attend que tous les tronçons visibles soient reçus et affichés. */
-	private static void settle() throws Exception {
+	static void settle() throws Exception {
 		Thread.sleep(3000);
 		int[] quiet = {0};
 		int[] chunks = {-1};
@@ -568,27 +789,27 @@ public final class BlastLab implements ClientModInitializer {
 		return top + 14;
 	}
 
-	private static ServerPlayer player(MinecraftServer s) {
+	static ServerPlayer player(MinecraftServer s) {
 		return s.getPlayerList().getPlayers().getFirst();
 	}
 
-	private static void command(String command) throws Exception {
+	static void command(String command) throws Exception {
 		server(s -> {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), command);
 			return null;
 		});
 	}
 
-	private static <T> T server(Function<MinecraftServer, T> work) {
+	static <T> T server(Function<MinecraftServer, T> work) {
 		MinecraftServer s = MC.getSingleplayerServer();
 		return s.submit(() -> work.apply(s)).join();
 	}
 
-	private static <T> T client(Supplier<T> work) {
+	static <T> T client(Supplier<T> work) {
 		return MC.submit(work::get).join();
 	}
 
-	private static void await(BooleanSupplier ready, int seconds) throws Exception {
+	static void await(BooleanSupplier ready, int seconds) throws Exception {
 		long end = System.nanoTime() + seconds * 1_000_000_000L;
 		while (!ready.getAsBoolean()) {
 			if (System.nanoTime() > end) {

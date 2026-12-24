@@ -13,5 +13,6 @@
   ],
   "result": {
     "id": "arcanum:archmage_boots"
-  }
+  },
+  "show_notification": false
 }

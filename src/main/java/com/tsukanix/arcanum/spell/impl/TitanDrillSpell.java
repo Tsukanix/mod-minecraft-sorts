@@ -41,6 +41,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -52,8 +53,8 @@ import net.minecraft.world.phys.Vec3;
  * séquence se joue seule.
  *
  * <p>Un mecha rouge (notre design : visière jaune d'une pièce, noyau vert, rivets, bras droit à perceuse) s'assemble
- * dans un tourbillon d'énergie devant le lanceur, lève sa perceuse qui grossit jusqu'à 3 fois sa taille et la fait
- * tourner à pleine vitesse. Puis il la <b>lance</b> : elle devient une perceuse géante d'énergie, aussi large que le
+ * devant le lanceur, perceuse levée et déjà à pleine vitesse, et la <b>lance</b> aussitôt (demande de Tsukanix, 22 déc.
+ * 2026 : départ instantané) : elle devient une perceuse géante d'énergie, aussi large que le
  * cratère du Soleil volé (rayon {@link #BORE_RADIUS}), qui s'enfonce dans la direction du regard (inclinaison limitée à
  * 40°) et creuse un entonnoir puis un tunnel rond sur {@link #BORE_END} blocs. Le trou commence à quelques blocs devant
  * le lanceur, en pointe, et s'élargit à 45° : le lanceur n'est jamais au bord d'un précipice.
@@ -64,11 +65,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public class TitanDrillSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.tap(60, 160, 30);
-	static final int SUMMON = 15;
-	static final int RAISE = SUMMON;
-	static final int SPIN = RAISE + 20;
-	static final int LAUNCH = SPIN + 20; // impulsion du lanceur
-	static final int FIRE = LAUNCH + 9;
+	/** Départ instantané : saut du lanceur au premier tick, perceuse au suivant. */
+	static final int LAUNCH = 1;
+	static final int FIRE = LAUNCH + 1;
+	/** +50 % (demande de Tsukanix) sur le réglage {@code titanDrill.damage}. */
+	private static final float POWER = 1.5F;
 	/** Saut du lanceur (demande de Tsukanix, 21 déc. 2026) : 5 blocs en arrière et 20 de haut. */
 	static final double JUMP_BACK = 5;
 	/** Élan vertical qui monte à 20 blocs (gravité 0,08, frottement 0,98) ; environ 46 ticks de vol. */
@@ -87,7 +88,6 @@ public class TitanDrillSpell extends Spell {
 	static final int POSE_TICKS = 16;
 	static final int VANISH_TICKS = 7;
 	static final float BODY_SCALE = 1.35F;
-	static final float DRILL_SMALL = 0.7F;
 	static final float DRILL_BIG = 2.1F;
 	static final float MAX_PITCH = 40F;
 	static final int GREEN = 0x3CFF7A;
@@ -130,7 +130,7 @@ public class TitanDrillSpell extends Spell {
 		FxModel giant;
 		float spin;
 		float spinRate;
-		float drillScale = DRILL_SMALL;
+		float drillScale = DRILL_BIG;
 		float lean;
 		float swing;
 		float turn;
@@ -159,12 +159,12 @@ public class TitanDrillSpell extends Spell {
 		ctx.fx().allowUpTo(128);
 		State s = new State();
 		ctx.setState(s);
-		s.score.start(level, caster);
 		s.yaw = (float) -Math.toRadians(caster.getYRot());
 		s.pitch = (float) Math.toRadians(Math.clamp(caster.getXRot(), -MAX_PITCH, MAX_PITCH));
 		float yr = (float) Math.toRadians(caster.getYRot());
 		s.dir = new Vec3(-Mth.sin(yr) * Mth.cos(s.pitch), -Mth.sin(s.pitch), Mth.cos(yr) * Mth.cos(s.pitch));
-		s.swing = 0F;
+		s.swing = raisedSwing(s);
+		s.spinRate = 1.05F;
 		// Le poignet (perceuse levée) est sur la ligne du regard, 2,6 blocs devant les yeux : le tunnel suit la visée.
 		s.wrist0 = caster.getEyePosition().add(s.dir.scale(2.6));
 		Matrix4f arm = armMatrix(s, raisedSwing(s), 1F);
@@ -178,7 +178,7 @@ public class TitanDrillSpell extends Spell {
 		for (FxModel m : models(s)) {
 			m.everyTick();
 		}
-		ScreenFx.flash(level, s.mecha, 24, 0.35F, GREEN);
+		pose(s, 1);
 		SpellFx.sound(level, s.mecha, "block.beacon.power_select", 1.2F, 0.7F);
 		SpellFx.sound(level, s.mecha, "entity.iron_golem.repair", 1.0F, 0.6F);
 		SpellFx.sound(level, s.mecha, "block.piston.extend", 1.0F, 0.5F);
@@ -254,13 +254,7 @@ public class TitanDrillSpell extends Spell {
 		s.spin += s.spinRate;
 		switch (s.phase) {
 			case BUILD -> {
-				if (t < RAISE) {
-					tickSummon(ctx, s, t);
-				} else if (t < SPIN) {
-					tickRaise(ctx, s, t - RAISE);
-				} else if (t < LAUNCH) {
-					tickSpin(ctx, s, t - SPIN);
-				} else if (t == LAUNCH) {
+				if (t == LAUNCH) {
 					eject(ctx, s);
 				} else if (t < FIRE) {
 					pose(s, 1);
@@ -292,68 +286,6 @@ public class TitanDrillSpell extends Spell {
 		}
 		tickRings(s);
 	}
-	/** Invocation : le mecha grandit au milieu d'un tourbillon d'énergie verte. */
-	private static void tickSummon(SpellContext ctx, State s, int t) {
-		ServerLevel level = ctx.level();
-		if (t == 1) {
-			pose(s, SUMMON - 3);
-		}
-		if (t % 2 == 0) {
-			level.sendParticles(ArcanumParticles.of(ArcanumParticles.HELIX, GREEN, 1.9F), true, false, s.mecha.x, s.mecha.y, s.mecha.z, 0,
-				0, 4.6, 0, 1.0);
-		}
-		Vec3 c = s.mecha.add(0, 2, 0);
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SPIRAL_ENERGY, 0xFFFFFF, 1.2F), true, false, c.x, c.y, c.z, 3,
-			1.2, 1.6, 1.2, 0.05);
-		if (t == 8) {
-			SpellFx.sound(level, s.mecha, "block.anvil.place", 0.6F, 0.7F);
-		}
-	}
-
-	/** Phase 1 : il lève le bras, la perceuse grossit jusqu'à 3 fois sa taille dans une énergie verte qui tourbillonne. */
-	private static void tickRaise(SpellContext ctx, State s, int t) {
-		ServerLevel level = ctx.level();
-		if (t == 0) {
-			s.swing = raisedSwing(s);
-			pose(s, 6);
-			SpellFx.sound(level, s.mecha, "entity.ravager.roar", 0.7F, 1.5F);
-			SpellFx.sound(level, s.mecha, "block.piston.contract", 1.0F, 0.6F);
-			return;
-		}
-		float p = Math.min(1F, t / 19F);
-		s.drillScale = DRILL_SMALL + (DRILL_BIG - DRILL_SMALL) * (1F - (1F - p) * (1F - p));
-		s.spinRate = 0.05F;
-		if (t >= 6 && t % 2 == 0) {
-			pose(s, 2);
-		}
-		helix(ctx, s, 1.0F + 0.8F * p);
-		if (t % 5 == 0) {
-			SpellFx.sound(level, s.mecha, "block.beacon.ambient", 1.0F, 0.8F + p);
-		}
-	}
-
-	/** Phase 2 : la perceuse tourne de plus en plus vite, le mecha se ramasse avant de s'élancer. */
-	private static void tickSpin(SpellContext ctx, State s, int t) {
-		ServerLevel level = ctx.level();
-		float p = t / 19F;
-		s.spinRate = 0.15F + 0.9F * p;
-		s.lean = -0.18F * p;
-		pose(s, 1);
-		helix(ctx, s, 1.8F);
-		Vec3 tip = wrist(s).add(s.dir.scale(drillLength(s)));
-		level.sendParticles(ArcanumParticles.of(ArcanumParticles.DRILL_SPARK, 0xFFFFFF, 1.2F), true, false, tip.x, tip.y, tip.z,
-			2 + (int) (p * 4), 0.3, 0.3, 0.3, 0.3);
-		if (t % 3 == 0) {
-			SpellFx.sound(level, s.mecha, "block.grindstone.use", 1.0F, 0.6F + 1.4F * p);
-		}
-		if (t == 0) {
-			SpellFx.sound(level, s.mecha, "block.beacon.activate", 1.2F, 1.4F);
-		}
-		if (t == 14) {
-			ScreenFx.speed(level, ctx.caster().position(), 4, 0.6F, PALE, 8);
-		}
-	}
-
 	/** Le saut ne déplace ni le poignet de référence ni la direction du tir. */
 	private static void eject(SpellContext ctx, State s) {
 		ServerPlayer p = ctx.caster();
@@ -418,7 +350,7 @@ public class TitanDrillSpell extends Spell {
 			BlockState b = level.getBlockState(q);
 			if (!b.isCollisionShapeFullBlock(level, q) || !b.getFluidState().isEmpty()
 					|| b.is(Blocks.MAGMA_BLOCK) || b.is(Blocks.CACTUS) || b.is(Blocks.SLIME_BLOCK)
-					|| b.getBlock() instanceof net.minecraft.world.level.block.FallingBlock) return false;
+					|| b.getBlock() instanceof FallingBlock) return false;
 		}
 		return true;
 	}
@@ -489,7 +421,8 @@ public class TitanDrillSpell extends Spell {
 		s.length = BORE_START - 1.5;
 		s.radius = MODEL_RADIUS * BODY_SCALE * s.drillScale;
 		s.tip = BORE_START;
-		s.score.change(level, SpellMusic.DRILL_DRIVE);
+		s.score.start(level, caster, SpellMusic.DRILL_DRIVE);
+		helix(ctx, s, 1.95F);
 		if (s.drill != null) {
 			s.drill.close(3);
 		}
@@ -516,7 +449,8 @@ public class TitanDrillSpell extends Spell {
 		ServerLevel level = ctx.level();
 		ServerPlayer caster = ctx.caster();
 		RandomSource r = level.getRandom();
-		if ((s.bore != null && s.bore.cancelled) || !clear(caster.position(), s.wrist0, s.dir)) {
+		// Le lanceur peut courir dans son tunnel (en JcJ surtout) : la foreuse va quand même au bout.
+		if (s.bore != null && s.bore.cancelled) {
 			ctx.end();
 			return;
 		}
@@ -677,10 +611,10 @@ public class TitanDrillSpell extends Spell {
 		return Math.min(BORE_RADIUS, (u - BORE_START) * BORE_SLOPE + 1.5);
 	}
 
-	/** Les mobs dans le trou, derrière la pointe : 40 de base une fois chacun, et un fort recul vers l'avant. */
+	/** Les mobs dans le trou, derrière la pointe : 60 de base une fois chacun, partout dans le trou, et un fort recul vers l'avant. */
 	private static void strike(SpellContext ctx, State s) {
 		ServerLevel level = ctx.level();
-		float dmg = ArcanumConfig.titanDrillDamage();
+		float dmg = ArcanumConfig.titanDrillDamage() * POWER;
 		Vec3 a = s.wrist0.add(s.dir.scale(Math.max(0, s.tip - s.length)));
 		Vec3 b = s.wrist0.add(s.dir.scale(s.tip));
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(Math.max(s.radius, boreRadius(s.tip)) + 2),
@@ -693,7 +627,7 @@ public class TitanDrillSpell extends Spell {
 				continue;
 			}
 			s.hit.add(e.getUUID());
-			ctx.damage(e, dmg);
+			ctx.blast(e, dmg, 1, 0, lim); // au Colisée aussi : plein effet sur toute la largeur
 			SpellFx.push(e, s.dir.scale(2.5).add(0, 0.8, 0));
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.DRILL_SPARK, 0xFFFFFF, 1.4F), true, false, c.x, c.y, c.z, 14,
 				0.4, 0.5, 0.4, 0.45);
@@ -783,7 +717,7 @@ public class TitanDrillSpell extends Spell {
 		@Override
 		public boolean step(long deadline) {
 			if (cancelled || !owner.isAlive() || owner.isRemoved() || owner.level() != level
-					|| !clear(owner.position(), origin, dir) || !ArcanumConfig.titanDrillTerrain()) {
+					|| !ArcanumConfig.titanDrillTerrain()) {
 				cancelled = true;
 				busy = false;
 				return true;

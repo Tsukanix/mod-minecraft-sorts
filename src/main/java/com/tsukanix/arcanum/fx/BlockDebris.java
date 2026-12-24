@@ -140,6 +140,7 @@ public final class BlockDebris extends FxObject {
 		return this;
 	}
 
+	/** Position actuelle du bloc en l'air. */
 	public Vec3 position() {
 		return pos;
 	}

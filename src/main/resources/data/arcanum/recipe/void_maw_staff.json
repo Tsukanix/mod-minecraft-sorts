@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DTD",
+    " B ",
+    " O "
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "T": "minecraft:ender_eye",
+    "B": "arcanum:ink_doubles_staff",
+    "O": "arcanum:oath_shard"
+  },
+  "result": {
+    "id": "arcanum:void_maw_staff",
+    "count": 1
+  },
+  "show_notification": false
+}

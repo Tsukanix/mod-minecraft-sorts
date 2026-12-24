@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * Deux grands yeux s'ouvrent 15 blocs au-dessus du point visé (portée 40) ; zone de rayon 5.
  * Appui bref (&lt; 6 ticks) : 1 écrasement, 12 mana au total. Maintien : 8 mana à l'ouverture, puis un écrasement
  * toutes les 30 ticks à 10 mana chacun. Relâché après 6 ticks sans aucun écrasement : un écrasement (10 mana).
- * Écrasement : 8 dégâts + poussée vers le bas ; feuilles, herbes, fleurs, verre détruits ; la surface de la zone
+ * Écrasement : 12 dégâts + poussée vers le bas ; feuilles, herbes, fleurs, verre détruits ; la surface de la zone
  * s'enfonce d'1 bloc (terre, herbe, sable seulement).
  */
 public class WatchersSpell extends Spell {
@@ -39,12 +39,17 @@ public class WatchersSpell extends Spell {
 	static final int CRUSH_INTERVAL = 30;
 	static final double HEIGHT = 15;
 	static final double ZONE_RADIUS = 5;
-	static final float DAMAGE = 8F;
+	static final float DAMAGE = 12F;
 	/** Le point visé suit le regard, en douceur (fraction par tick). */
 	static final double FOLLOW = 0.15;
 
 	public WatchersSpell() {
 		super(Arcanum.id("watchers"));
+	}
+
+	@Override
+	public boolean combo() {
+		return true;
 	}
 
 	@Override

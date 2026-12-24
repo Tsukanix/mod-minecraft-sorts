@@ -46,10 +46,12 @@ public final class CityPregen {
 	private CityPregen() {
 	}
 
+	/** Enregistre le type de ticket (la classe se charge ici, avant le gel des registres). */
 	public static void init() {
 		// Charge la classe (et enregistre le type de ticket) au démarrage du mod, avant le gel des registres.
 	}
 
+	/** Génère toute la métropole pendant l'écran de chargement d'un monde neuf, une seule fois par monde. */
 	public static void run(MinecraftServer server) {
 		if (!ArcanumConfig.cityPregenerate()) {
 			return;
@@ -115,7 +117,8 @@ public final class CityPregen {
 				Arcanum.LOGGER.info("Royaume médiéval : {} / {} tronçons ({} s, reste ~{} s)", done, total, ms / 1000,
 						ms * (total - done) / done / 1000);
 			}
-		}		chunks.save(false);
+		}
+		chunks.save(false);
 		listener.finish(stage);
 		return true;
 	}

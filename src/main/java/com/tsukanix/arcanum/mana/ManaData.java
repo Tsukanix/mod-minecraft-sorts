@@ -29,10 +29,17 @@ public record ManaData(float current, float max, boolean infinite) {
 		ByteBufCodecs.BOOL, ManaData::infinite,
 		ManaData::new);
 
+	/** Copie avec cette mana, bornée entre 0 et le maximum. */
 	public ManaData withCurrent(float value) {
 		return new ManaData(Math.max(0f, Math.min(max, value)), max, infinite);
 	}
 
+	/** Copie avec ce maximum ; la mana en trop est perdue. */
+	public ManaData withMax(float value) {
+		return new ManaData(Math.min(current, value), value, infinite);
+	}
+
+	/** Copie avec la mana infinie, ou non. */
 	public ManaData withInfinite(boolean value) {
 		return new ManaData(current, max, value);
 	}

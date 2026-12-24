@@ -5,6 +5,11 @@ import java.util.Collections;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.block.RechargeTable;
+import com.tsukanix.arcanum.gear.ArchmageArmor;
+import com.tsukanix.arcanum.gear.MageArmor;
+import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 
@@ -18,6 +23,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+/** Objets du mod (bâtons, armures, tables, reliques) et onglet créatif. Un bâton par sort, créé à partir du registre des sorts. */
 public final class ModItems {
 	private static final List<SpellStaffItem> SPELL_STAFFS = new ArrayList<>();
 	/** Bâton maître : tous les sorts (touche R), sans limite de lancements. */
@@ -49,9 +55,11 @@ public final class ModItems {
 			SPELL_STAFFS.add(Registry.register(BuiltInRegistries.ITEM, key, new SpellStaffItem(spell, properties)));
 		}
 
-		com.tsukanix.arcanum.gear.ArchmageArmor.registerItems(); // vague 13
-		com.tsukanix.arcanum.block.RechargeTable.init(); // vague 13
-		com.tsukanix.arcanum.arena.Colosseum.registerItems(); // vague 13 : bâtons vierges
+		MageArmor.registerItems();
+		ArchmageArmor.registerItems(); // vague 13
+		RechargeTable.init(); // vague 13
+		Relics.registerItems();
+		Colosseum.registerItems(); // vague 13 : bâtons vierges
 
 		ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Arcanum.id("arcanum"));
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tab, FabricCreativeModeTab.builder()
@@ -60,13 +68,19 @@ public final class ModItems {
 			.displayItems((parameters, output) -> {
 				output.accept(STAFF);
 				SPELL_STAFFS.forEach(output::accept);
-				com.tsukanix.arcanum.gear.ArchmageArmor.items().forEach(output::accept);
-				output.accept(com.tsukanix.arcanum.block.RechargeTable.ITEM);
-				com.tsukanix.arcanum.arena.Colosseum.items().forEach(output::accept);
+				for (var set : MageArmor.values()) {
+					set.items().forEach(output::accept);
+				}
+				ArchmageArmor.items().forEach(output::accept);
+				output.accept(RechargeTable.SMALL_ITEM);
+				output.accept(RechargeTable.ITEM);
+				Relics.items().forEach(output::accept);
+				Colosseum.items().forEach(output::accept);
 			})
 			.build());
 	}
 
+	/** Tous les bâtons de sort, dans l'ordre du registre des sorts. */
 	public static List<SpellStaffItem> spellStaffs() {
 		return Collections.unmodifiableList(SPELL_STAFFS);
 	}

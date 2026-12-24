@@ -1,6 +1,10 @@
 package com.tsukanix.arcanum.client.input;
 
+import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.client.scope.Scope;
+import com.tsukanix.arcanum.client.screen.SpellSelectScreen;
 import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.network.CastInputPayload;
 import com.tsukanix.arcanum.network.CastInputPayload.Action;
 import com.tsukanix.arcanum.network.SelectSpellPayload;
@@ -29,19 +33,22 @@ public final class StaffInput {
 	private StaffInput() {
 	}
 
+	/** Branche la lecture des clics, de la molette et des touches du bâton, et les contrôles demandés par le serveur. */
 	public static void init() {
 		ClientTickEvents.START_CLIENT_TICK.register(StaffInput::tick);
 		ClientPlayNetworking.registerGlobalReceiver(SpellControlsPayload.TYPE, (payload, context) -> controls = payload.flags());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> controls = 0);
 	}
 
+	/** Ce joueur tient-il un bâton d'Arcanum en main principale ? */
 	public static boolean holdsStaff(LocalPlayer player) {
-		return player != null && com.tsukanix.arcanum.item.StaffItem.isStaff(player.getMainHandItem());
+		return player != null && StaffItem.isStaff(player.getMainHandItem());
 	}
 
-	/** Vague 11 : bâton maître en main (choix du sort : touche R, molette) ; un bâton dédié garde son sort. */
+	/** Vague 11 : bâton à plusieurs sorts en main (maître ou Colisée ; choix : touche R, molette) ; un bâton dédié garde son sort. */
 	public static boolean holdsMasterStaff(LocalPlayer player) {
-		return player != null && player.getMainHandItem().is(ModItems.STAFF);
+		return player != null && (player.getMainHandItem().is(ModItems.STAFF)
+			|| player.getMainHandItem().is(Colosseum.PVP_STAFF));
 	}
 
 	private static void tick(Minecraft mc) {
@@ -49,7 +56,7 @@ public final class StaffInput {
 		boolean active = holdsStaff(player) && mc.gui.screen() == null;
 		if (!active) {
 			if (useWasDown) {
-				send(Action.CANCEL);
+				send(mc.gui.screen() instanceof SpellSelectScreen ? Action.SWITCH : Action.CANCEL);
 				useWasDown = false;
 			}
 			return;
@@ -80,7 +87,7 @@ public final class StaffInput {
 			}
 		}
 		attackWasDown = attackDown;
-		if (sustain) {
+		if (sustain || Scope.active()) {
 			// Le sort a la main sur le clic gauche : pas de frappe ni de minage continus pendant qu'il est maintenu.
 			mc.options.keyAttack.setDown(false);
 		}

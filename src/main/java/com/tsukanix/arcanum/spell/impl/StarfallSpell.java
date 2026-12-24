@@ -136,7 +136,7 @@ public class StarfallSpell extends Spell {
 			SpellFx.push(e, away.scale(0.6 + falloff));
 		}
 
-		// Cratère : demi-ellipsoïde aplati (rayon 4, profondeur 3), plus le dégagement au-dessus.
+		// Cratère : demi-ellipsoïde aplati ({@link #CRATER_DEPTH} de profondeur), plus le dégagement au-dessus.
 		BlockPos center = BlockPos.containing(at);
 		int r = (int) Math.ceil(RADIUS);
 		int ejecta = 0;

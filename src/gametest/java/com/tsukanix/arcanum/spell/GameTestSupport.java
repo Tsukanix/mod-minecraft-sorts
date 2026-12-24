@@ -33,6 +33,12 @@ final class GameTestSupport {
 		return player(helper, new Vec3(4.5, 1, 4.5), 30);
 	}
 
+	/** Règle l'heure du monde. Un sort qui dépend du ciel ne doit pas dépendre de l'heure laissée par les tests d'avant. */
+	static void time(GameTestHelper helper, long ticks) {
+		var level = helper.getLevel();
+		level.getServer().clockManager().setTotalTicks(com.tsukanix.arcanum.arena.ArenaLevel.clock(level), ticks);
+	}
+
 	static void remove(GameTestHelper helper, ServerPlayer player) {
 		helper.getLevel().getServer().getPlayerList().remove(player);
 	}

@@ -6,20 +6,45 @@
 	"description": "Tests GameTest d'Arcanum. Chargé seulement par gradlew runGameTest, jamais livré aux joueurs.",
 	"environment": "*",
 	"entrypoints": {
+		"main": ["com.tsukanix.arcanum.arena.EarlyAttachments"],
 		"client": [
 			"com.tsukanix.arcanum.client.BlastLab"
 		],
 		"fabric-gametest": [
 			"com.tsukanix.arcanum.spell.EngineGameTests",
+			"com.tsukanix.arcanum.spell.CombatGameTests",
 			"com.tsukanix.arcanum.spell.SpellSmokeGameTests",
 			"com.tsukanix.arcanum.spell.TeamJSpellGameTests",
 			"com.tsukanix.arcanum.spell.GameplayGameTests",
+			"com.tsukanix.arcanum.arena.ArenaGameTests",
+			"com.tsukanix.arcanum.arena.ArenaDamageGameTests",
+			"com.tsukanix.arcanum.arena.TrainingGameTests", "com.tsukanix.arcanum.arena.PvpModeGameTests", "com.tsukanix.arcanum.raid.RaidGameTests", "com.tsukanix.arcanum.arena.CitadelGameTests", "com.tsukanix.arcanum.arena.ForgeGameTests", "com.tsukanix.arcanum.arena.WorldTreesGameTests", "com.tsukanix.arcanum.arena.CathedralGameTests", "com.tsukanix.arcanum.arena.SkyIslesGameTests", "com.tsukanix.arcanum.arena.NecropolisGameTests", "com.tsukanix.arcanum.arena.BattlefieldGameTests", "com.tsukanix.arcanum.arena.LibraryGameTests", "com.tsukanix.arcanum.arena.BridgeGameTests", "com.tsukanix.arcanum.arena.SandTempleGameTests",
+			"com.tsukanix.arcanum.spell.SunpiercerGameTests",
+			"com.tsukanix.arcanum.gear.MageArmorGameTests",
+			"com.tsukanix.arcanum.spell.LotOneGameTests",
+			"com.tsukanix.arcanum.spell.LotTwoGameTests",
+			"com.tsukanix.arcanum.spell.LotThreeGameTests",
+			"com.tsukanix.arcanum.spell.LotFourGameTests",
+			"com.tsukanix.arcanum.spell.LotFiveGameTests",
+			"com.tsukanix.arcanum.spell.UltimatesGameTests",
+			"com.tsukanix.arcanum.spell.LastUltimatesGameTests",
+			"com.tsukanix.arcanum.raid.RaidRaiseGameTests",
 			"com.tsukanix.arcanum.spell.StolenSunBlastGameTests",
 			"com.tsukanix.arcanum.spell.WastelandGameTests",
+			"com.tsukanix.arcanum.spell.SpellMusicGameTests",
+			"com.tsukanix.arcanum.world.LangGameTests",
+			"com.tsukanix.arcanum.arena.RaidPaceGameTests", "com.tsukanix.arcanum.arena.BalanceGameTests", "com.tsukanix.arcanum.arena.RaidBotGameTests",
+			"com.tsukanix.arcanum.world.RecipeGameTests",
+			"com.tsukanix.arcanum.world.TownsfolkGameTests",
+			"com.tsukanix.arcanum.world.SoftSaveGameTests",
+			"com.tsukanix.arcanum.network.TickPayloadGameTests",
 			"com.tsukanix.arcanum.world.MedievalRealmGameTests",
 			"com.tsukanix.arcanum.world.CityGenBench"
 		]
 	},
+	"mixins": [
+		"arcanum-gametest.mixins.json"
+	],
 	"depends": {
 		"arcanum": "*",
 		"fabric-gametest-api-v1": "*"

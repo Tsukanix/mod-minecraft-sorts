@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/hour_short","hour_short":"arcanum:item/fx/hour_short"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"faces":{"up":{"texture":"#hour_short","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

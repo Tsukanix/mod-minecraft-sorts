@@ -1,0 +1,8 @@
+{
+  "type": "arcanum:sand_temple_raid",
+  "generator": {
+    "type": "arcanum:colosseum",
+    "biome": "minecraft:the_void",
+    "map": "sand_temple_raid"
+  }
+}

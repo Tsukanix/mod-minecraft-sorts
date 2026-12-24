@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.MagicCircle;
@@ -68,6 +69,14 @@ public class RimeSpell extends Spell {
 		if (ctx.heldTicks() % 2 == 0) {
 			SpellFx.coneParticles(level, caster, SpellColors.dust(ctx.color(), 1.3F), 6, range, HALF_ANGLE, 0.1);
 		}
+		if (ctx.heldTicks() % 2 == 0) { // l'haleine glacée, visible de loin ; jamais devant les yeux du lanceur
+			Vec3 from = caster.getEyePosition().add(0, -0.4, 0);
+			for (double d = 4; d < range; d += 2.5) {
+				Vec3 at = from.add(caster.getLookAngle().scale(d));
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.GLOW, 0xCFF2FF, (float) (1 + d * 0.14)), true, true,
+					at.x, at.y, at.z, 1, d * 0.16, d * 0.1, d * 0.16, 0);
+			}
+		}
 		stageFront(ctx, caster);
 		if (ctx.heldTicks() % 10 == 1) {
 			SpellFx.sound(level, caster.getEyePosition(), "block.powder_snow.step", 0.8F, 0.7F);
@@ -82,7 +91,7 @@ public class RimeSpell extends Spell {
 					ParticleShapes.burst(level, SoftParticles.SNOWFLAKE, e.getBoundingBox().getCenter(), 10, 0.12);
 				}
 				if (ctx.heldTicks() % 20 == 0) {
-					ctx.damage(e, 1.0F);
+					ctx.damage(e, 1.5F);
 				}
 			}
 		}

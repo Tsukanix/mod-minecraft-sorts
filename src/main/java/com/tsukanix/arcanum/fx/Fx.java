@@ -47,6 +47,7 @@ public final class Fx {
 	private Fx() {
 	}
 
+	/** Branche la mise à jour des effets et le ménage des entités d'effet orphelines. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Fx::tick);
 		// Restes d'un arrêt brutal : une entité d'effet qui n'est suivie par aucun effet vivant est supprimée.

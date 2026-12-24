@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:heroic",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancement.arcanum.mythic"
+    },
+    "description": {
+      "translate": "advancement.arcanum.mythic.desc"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

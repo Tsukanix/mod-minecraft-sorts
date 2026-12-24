@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Égide (vague 10, demande de Tsukanix) — TAP. Une bulle de protection de {@link Wards#RADIUS} blocs de rayon s'ouvre
- * autour du lanceur et le suit pendant 30 s : personne n'y subit de dégâts, et aucun sort n'y casse de bloc (voir
+ * autour du lanceur et le suit pendant 60 s : personne n'y subit de dégâts, et aucun sort n'y casse de bloc (voir
  * {@link Wards}).
  *
  * <p>Mise en scène : la bulle s'ouvre depuis le lanceur en une seconde (ondes d'étincelles qui grandissent), un cercle

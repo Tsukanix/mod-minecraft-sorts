@@ -1,7 +1,12 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import org.joml.Matrix4f;
+
+import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
@@ -19,6 +24,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,6 +38,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class BloomSpell extends Spell {
 	private static final SpellStats STATS = SpellStats.channel(2, 0.25F, 200, 20, 20);
+	/** Soin par seconde (1 cœur et demi), en plus de Régénération II. */
+	static final float HEAL = 3F;
 	static final int GROW_TICKS = 60;
 	static final float PLANT_CHANCE = 0.05F;
 	static final int GROWTH_PER_PULSE = 1;
@@ -56,9 +64,13 @@ public class BloomSpell extends Spell {
 		return STATS;
 	}
 
-	/** Grand cercle végétal posé là où l'on vise, qui grandit avec la zone. */
+	/** Pétales de lumière de la grande fleur. */
+	static final int PETALS = 9;
+
+	/** Grand cercle végétal posé là où l'on vise, et la fleur qui s'ouvre tout autour : ils grandissent avec la zone. */
 	private static final class Garden {
 		MagicCircle circle;
+		final FxModel[] petals = new FxModel[PETALS];
 	}
 
 	@Override
@@ -85,8 +97,13 @@ public class BloomSpell extends Spell {
 				radius * 0.5, 0.0);
 			level.sendParticles(SoftParticles.SPORE_BLOSSOM_AIR, center.x, center.y + 2.5, center.z, (int) (radius * 2), radius * 0.5, 0.8,
 				radius * 0.5, 0.0);
-			ParticleShapes.ring(level, SpellColors.dust(ctx.color(), 1.2F), center.add(0, 0.2, 0), radius, (int) (radius * 6),
-				ctx.heldTicks() * 0.08);
+			// Des pétales montent de la fleur et retombent autour.
+			for (int i = 0; i < 6; i++) {
+				double a = level.getRandom().nextDouble() * Math.PI * 2;
+				double r = radius * (0.3 + 0.6 * level.getRandom().nextDouble());
+				level.sendParticles(ArcanumParticles.of(ArcanumParticles.PETAL, i % 3 == 0 ? 0xC8F5B0 : 0xFFB0D8, 1.7F), true, true,
+					center.x + Math.cos(a) * r, center.y + 0.4, center.z + Math.sin(a) * r, 0, Math.cos(a) * 0.3, 1, Math.sin(a) * 0.3, 0.16);
+			}
 			stageGarden(ctx, center, (float) radius);
 		}
 		if (!pulse) {
@@ -106,9 +123,13 @@ public class BloomSpell extends Spell {
 				if (!ctx.canAffect(e)) {
 					continue;
 				}
-				ctx.damage(e, 1.0F);
-			} else if (!(e instanceof Enemy)) {
-				e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 30, 0), caster);
+				ctx.damage(e, 1.5F);
+			} else if (!(e instanceof Enemy) && !(e instanceof Player p
+					&& Colosseum.rivals(caster, p)
+					&& !Colosseum.allies(caster, p))) { // en partie, on ne soigne que soi et son équipe
+				// Régénération I ne rend un point que toutes les 50 ticks : relancée chaque seconde, elle ne soignait rien.
+				e.heal(HEAL);
+				e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 1), caster);
 			}
 		}
 
@@ -158,6 +179,19 @@ public class BloomSpell extends Spell {
 			g.circle = ctx.fx().circle("bloom", at, new Vec3(0, 1, 0), radius, ctx.color());
 		} else {
 			g.circle.moveTo(at).setRadius(radius).setSpin(2F);
+		}
+		// La fleur : en bouton au début, grande ouverte quand la zone a fini de grandir. Penchée vers l'extérieur, elle reste sous le regard.
+		float open = Math.min(1F, ctx.heldTicks() / (float) GROW_TICKS);
+		float lean = (float) Math.toRadians(SpellFx.lerp(open, 22F, 62F));
+		for (int i = 0; i < PETALS; i++) {
+			float a = (float) (i * Math.PI * 2 / PETALS) + ctx.heldTicks() * 0.012F;
+			Matrix4f pose = new Matrix4f().rotateY(a).translate(0, 0, radius * 0.8F).rotateX(lean).scale(radius * 0.48F);
+			if (g.petals[i] == null || g.petals[i].isRemoved()) {
+				g.petals[i] = ctx.fx().model("bloom_petal", at, new Matrix4f(pose).scale(0.05F), 0xFFFFFF, 3F);
+			}
+			if (g.petals[i] != null) {
+				g.petals[i].interpolation(4).moveTo(at).pose(pose);
+			}
 		}
 	}
 }

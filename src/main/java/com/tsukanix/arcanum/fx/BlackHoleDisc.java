@@ -74,6 +74,7 @@ public final class BlackHoleDisc extends FxObject {
 
 	// ---------- Commandes ----------
 
+	/** Déplace le centre du disque. */
 	public BlackHoleDisc moveTo(Vec3 pos) {
 		this.center = pos;
 		return this;

@@ -4,7 +4,10 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"CameraMixin",
-		"MouseHandlerMixin"
+		"FirstPersonHandsMixin",
+		"LivingEntityRendererMixin",
+		"MouseHandlerMixin",
+		"SoundManagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

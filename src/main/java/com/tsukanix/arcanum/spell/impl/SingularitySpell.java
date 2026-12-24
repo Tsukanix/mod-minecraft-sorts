@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.combat.Control;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,13 +34,19 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Visée libre, puis 300 ticks d’accrétion au relâchement. Seul un cycle terminé produit l’onde finale. */
+/**
+ * Singularité (tier 4) : le grand trou noir. Visée libre tant qu'on tient, puis {@link #DURATION} ticks d'accrétion au
+ * relâchement : il arrache les blocs couche par couche ({@link #SHELLS}), met les créatures en orbite, et prend aussi le lanceur
+ * après {@link #CASTER_PULL_DELAY} ticks, sans le blesser. Seul un cycle terminé produit l'onde finale ; un sort coupé se referme
+ * en silence. (Mode CHANNEL avec des chiffres de charge : le trou s'ouvre au relâchement.)
+ */
 public class SingularitySpell extends Spell {
 	private static final SpellStats STATS = SpellStats.charge(80, 80, 20, 10, 300, 30);
 	static final double AIM_RANGE = 30;
@@ -242,10 +249,11 @@ public class SingularitySpell extends Spell {
 	private static void pull(SpellContext ctx, ServerLevel level, ServerPlayer caster, Hole hole, Vec3 c, int ticks, float t,
 			float discRadius) {
 		boolean takeCaster = ticks >= CASTER_PULL_DELAY && caster.isAlive() && !caster.isSpectator() && !caster.getAbilities().flying;
-		hole.orbiters.removeIf(e -> !(e == caster ? takeCaster : ctx.canAffect(e)) || e.distanceToSqr(c) > PULL_RADIUS * PULL_RADIUS);
+		hole.orbiters.removeIf(e -> !(e == caster ? takeCaster : ctx.canAffect(e) && Control.hold(e, ctx)) || e.distanceToSqr(c) > PULL_RADIUS * PULL_RADIUS);
 		double orbitRadius = discRadius * 2.0 + 2.0;
 		for (Entity e : level.getEntities((Entity) null, new AABB(c, c).inflate(PULL_RADIUS),
 				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && (e == caster ? takeCaster : ctx.canAffect(e))
+						&& !(e != caster && e instanceof LivingEntity l && Control.immune(l))
 						&& !hole.orbiters.contains(e))) {
 			Vec3 to = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
 			double dist = to.length();
@@ -285,7 +293,7 @@ public class SingularitySpell extends Spell {
 			if (e == caster) {
 				hole.casterTaken = true; // le lanceur tourne avec les autres, sans dégâts
 			} else if (ticks % 20 == 0) {
-				ctx.damage(e, HOLD_DAMAGE);
+				ctx.blast(e, HOLD_DAMAGE, 0.03F, 0, 1);
 			}
 		}
 	}
@@ -348,7 +356,7 @@ public class SingularitySpell extends Spell {
 					if (!level.isLoaded(q) || !level.getWorldBorder().isWithinBounds(q)) return null;
 					BlockState b = level.getBlockState(q);
 					if (!b.isCollisionShapeFullBlock(level, q) || !b.getFluidState().isEmpty() || b.is(Blocks.MAGMA_BLOCK)
-							|| b.is(Blocks.SLIME_BLOCK) || b.getBlock() instanceof net.minecraft.world.level.block.FallingBlock) return null;
+							|| b.is(Blocks.SLIME_BLOCK) || b.getBlock() instanceof FallingBlock) return null;
 				}
 				return next;
 			}
@@ -434,14 +442,14 @@ public class SingularitySpell extends Spell {
 		// Effondrement : les créatures en orbite sont projetées très haut, l'onde de choc frappe et repousse tout autour.
 		for (LivingEntity e : hole.orbiters) {
 			if (ctx.canAffect(e) && e.distanceToSqr(c) <= PULL_RADIUS * PULL_RADIUS) {
-				ctx.damage(e, COLLAPSE_DAMAGE);
+				ctx.blast(e, COLLAPSE_DAMAGE, 1, 0, 1); // au cœur
 				Orbits.launch(e, c, random, LAUNCH_UP, LAUNCH_OUT);
 			}
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(COLLAPSE_RADIUS),
 				e -> ctx.canAffect(e) && !hole.orbiters.contains(e) && e.distanceToSqr(c) <= COLLAPSE_RADIUS * COLLAPSE_RADIUS)) {
 			double falloff = 1.0 - Math.sqrt(e.distanceToSqr(c)) / COLLAPSE_RADIUS;
-			ctx.damage(e, (float) (COLLAPSE_DAMAGE * Math.max(0.3, falloff)));
+			ctx.blast(e, (float) (COLLAPSE_DAMAGE * Math.max(0.3, falloff)), 1, Math.sqrt(e.distanceToSqr(c)), COLLAPSE_RADIUS);
 			Vec3 out = e.position().subtract(c);
 			out = out.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : out.normalize();
 			SpellFx.push(e, out.scale(0.6 + 1.8 * falloff).add(0, 0.4, 0));

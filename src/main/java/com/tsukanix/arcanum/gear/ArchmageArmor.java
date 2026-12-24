@@ -7,10 +7,14 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.combat.Defense;
 import com.tsukanix.arcanum.particle.SoftParticles;
+import com.tsukanix.arcanum.spell.impl.BladeDomeSpell;
 import com.tsukanix.arcanum.spell.impl.CycloneSpell;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
@@ -29,6 +33,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
@@ -45,6 +50,7 @@ import net.minecraft.world.phys.Vec3;
  * dans cette direction ;</li>
  * <li>les deux se combinent (sauter puis esquiver en l'air) : chacun a son propre temps de recharge de
  * {@link #COOLDOWN_TICKS} ticks (5 s) ;</li>
+ * <li>ni l'un ni l'autre dans le Dôme des lames d'un ennemi ;</li>
  * <li>pas de dégâts de chute (sinon chaque bond serait mortel).</li>
  * </ul>
  * Le client repère les doubles appuis ({@code client/input/ArchmageInput}) et envoie {@link ArmorMovePayload} ; le
@@ -67,6 +73,7 @@ public final class ArchmageArmor {
 	private ArchmageArmor() {
 	}
 
+	/** Les quatre pièces, de la tête aux pieds. */
 	public static List<Item> items() {
 		return List.of(HOOD, ROBE, LEGGINGS, BOOTS);
 	}
@@ -92,10 +99,11 @@ public final class ArchmageArmor {
 		return Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).humanoidArmor(material, type)));
 	}
 
+	/** Branche le saut et l'esquive demandés par le client. */
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(ArmorMovePayload.TYPE, ArmorMovePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ArmorMovePayload.TYPE, (payload, context) -> move(context.player(), payload.move()));
-		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> READY_AT.remove(handler.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> READY_AT.remove(handler.player.getUUID()));
 	}
 
 	/** Les 4 pièces portées. */
@@ -109,6 +117,10 @@ public final class ArchmageArmor {
 		if (move < 0 || move > 4 || !player.isAlive() || player.isSpectator() || !wearsFullSet(player)) {
 			return;
 		}
+		if (BladeDomeSpell.pinned(player)) {
+			player.sendSystemMessage(Component.translatable("message.arcanum.archmage.pinned").withStyle(ChatFormatting.RED), true);
+			return;
+		}
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		long[] ready = READY_AT.computeIfAbsent(player.getUUID(), k -> new long[2]);
@@ -120,7 +132,7 @@ public final class ArchmageArmor {
 			return;
 		}
 		ready[slot] = now + COOLDOWN_TICKS;
-		player.getCooldowns().addCooldown(move == 0 ? new net.minecraft.world.item.ItemStack(BOOTS) : new net.minecraft.world.item.ItemStack(LEGGINGS), COOLDOWN_TICKS);
+		player.getCooldowns().addCooldown(move == 0 ? new ItemStack(BOOTS) : new ItemStack(LEGGINGS), COOLDOWN_TICKS);
 
 		Vec3 motion;
 		if (move == 0) {
@@ -136,7 +148,10 @@ public final class ArchmageArmor {
 				case 3 -> right.scale(-1);
 				default -> right;
 			};
-			motion = CycloneSpell.ejectVelocity(dir, 0, DODGE_DISTANCE);
+			motion = CycloneSpell.ejectVelocity(dir, 0, Colosseum.dodge(player, DODGE_DISTANCE));
+		}
+		if (move != 0) {
+			Defense.untouchable(player, 6); // esquive : un instant intouchable (docs/COMBAT.md)
 		}
 		player.setDeltaMovement(motion);
 		player.resetFallDistance();

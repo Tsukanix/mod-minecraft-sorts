@@ -8,9 +8,11 @@ import java.util.UUID;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.fx.ScreenFx;
+import com.tsukanix.arcanum.fx.SpellMusic;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.CastMode;
+import com.tsukanix.arcanum.spell.EndReason;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellStats;
@@ -65,6 +67,8 @@ public class AnnihilationSpell extends Spell {
 	 */
 	static final double CHARGE_DISTANCE = 4.0;
 	static final double AIM_CLEARANCE = 0.8;
+	/** La musique s'entend jusqu'à cette distance du lanceur (la sphère file sur 100 blocs). */
+	static final double MUSIC_RADIUS = 96;
 
 	public AnnihilationSpell() {
 		super(Arcanum.id("annihilation"));
@@ -82,6 +86,7 @@ public class AnnihilationSpell extends Spell {
 
 	private static final class Sphere {
 		final AnnihilationVisuals visuals = new AnnihilationVisuals();
+		final SpellMusic.SpellScore music = new SpellMusic.SpellScore(SpellMusic.ANNIHILATION_RISE, SpellMusic.ANNIHILATION_SHOCK);
 		MagicCircle front;
 		Vec3 pos;
 		Vec3 dir;
@@ -117,7 +122,17 @@ public class AnnihilationSpell extends Spell {
 
 	@Override
 	public void onPress(SpellContext ctx) {
-		ctx.setState(new Sphere());
+		Sphere s = new Sphere();
+		ctx.setState(s);
+		s.music.start(ctx.level(), ctx.caster(), MUSIC_RADIUS);
+	}
+
+	@Override
+	public void onEnd(SpellContext ctx, EndReason reason) {
+		Sphere s = ctx.state();
+		if (s != null && reason != EndReason.RELEASED) {
+			s.music.stop(ctx.level()); // annulé ou lanceur mort ; sinon la retombée s'éteint d'elle-même
+		}
 	}
 
 	@Override
@@ -307,6 +322,7 @@ public class AnnihilationSpell extends Spell {
 			s.front.flash().close(6);
 		}
 		ServerLevel level = ctx.level();
+		s.music.finish(level); // le choc tombe sur le tir
 		ParticleShapes.burst(level, SoftParticles.END_ROD, s.pos, 40, 0.4);
 		SpellStage.far(level, SpellColors.dust(ctx.color(), 2.5F), s.pos, 60, s.radius * 0.5, 0.2);
 		SpellFx.sound(level, s.pos, "entity.warden.sonic_boom", 1.5F, 0.6F);
@@ -330,7 +346,8 @@ public class AnnihilationSpell extends Spell {
 				continue;
 			}
 			s.hit.add(e.getUUID());
-			ctx.damage(e, s.damage);
+			Vec3 off = e.getBoundingBox().getCenter().subtract(s.pos);
+			ctx.blast(e, s.damage, s.damage / MAX_DAMAGE, off.subtract(s.dir.scale(off.dot(s.dir))).length(), r + e.getBbWidth() * 0.5);
 			SpellFx.push(e, s.dir.scale(1.2).add(0, 0.4, 0));
 			ParticleShapes.burst(level, SpellColors.dust(ctx.color(), 1.5F), e.getBoundingBox().getCenter(), 30, 0.3);
 		}

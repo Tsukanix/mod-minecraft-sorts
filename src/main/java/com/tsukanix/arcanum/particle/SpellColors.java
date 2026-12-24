@@ -43,8 +43,40 @@ public final class SpellColors {
 		// Vague 10
 		Map.entry("ward", 0x5CE6F0),
 		Map.entry("mana_bulwark", 0x7AA8FF),
+		Map.entry("sunpiercer", 0xFF6A1E),
 		// Vague 16
-		Map.entry("cosmic_goal", 0xFF7A8C));
+		Map.entry("cosmic_goal", 0xFF7A8C),
+		// Premier lot des nouveaux sorts
+		Map.entry("runic_grapple", 0xFFB347),
+		Map.entry("raised_rampart", 0xFFC46B),
+		Map.entry("tidal_bore", 0x3FB4D0),
+		Map.entry("tempest_organ", 0x7FD6FF),
+		// Deuxième lot, tier 1
+		Map.entry("steel_fan", 0x8FB8FF),
+		Map.entry("water_lash", 0x3FA9F5),
+		Map.entry("wind_crescent", 0xB8FFE0),
+		Map.entry("snare_rune", 0xA66BFF),
+		// Troisième lot
+		Map.entry("afterimage", 0x5CC8FF),
+		Map.entry("mirror_palm", 0xFFD36B),
+		Map.entry("life_thread", 0xFFE79A),
+		Map.entry("frost_mines", 0x9FE3FF),
+		Map.entry("rune_mill", 0xFF7A1A),
+		Map.entry("ink_doubles", 0x6B4BD8),
+		Map.entry("clear_rain", 0x7FB4D9),
+		Map.entry("twin_gates", 0xFFD98A),
+		Map.entry("silence_chains", 0xE0364C),
+		Map.entry("falcon_shell", 0xFF6A2B),
+		Map.entry("copper_swarm", 0xC8743C),
+		Map.entry("slow_hour", 0xF3E3B3),
+		Map.entry("storm_regalia", 0x8FE3FF),
+		Map.entry("wind_road", 0xCFF7EE),
+		Map.entry("oath_bell", 0xC79A4B),
+		Map.entry("heartwood_grove", 0x7CFFB0),
+		// Ultimes des raids
+		Map.entry("stone_cohort", 0x8FE8FF),
+		Map.entry("first_dawn", 0xFFE8B8), Map.entry("sky_whale", 0x4FB7D9),
+		Map.entry("zenith_column", 0xFF9A3D), Map.entry("horizon_cut", 0xFF2D3F), Map.entry("sealed_court", 0xB9A8FF));
 
 	private SpellColors() {
 	}

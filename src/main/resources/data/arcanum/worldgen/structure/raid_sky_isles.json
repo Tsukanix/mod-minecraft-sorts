@@ -1,0 +1,8 @@
+{
+  "type": "arcanum:raid_site",
+  "raid": "sky_isles",
+  "biomes": "#arcanum:has_structure/raid_sky_isles",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

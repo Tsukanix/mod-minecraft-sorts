@@ -67,6 +67,9 @@ public class ThunderLanceSpell extends Spell {
 	/** Dégâts de chaque éclair, rayon 2,5 (choix de l'équipe J : 5 de base, ×2,5 = proche d'un éclair vanilla renforcé). */
 	static final float BOLT_DAMAGE = 5F;
 	static final double BOLT_RADIUS = 2.5;
+	/** Zone d'éclairs là où la lance se plante (demande de Tsukanix) : 5 × 5 éclairs, un rang par tick. */
+	static final int GRID = 5;
+	static final double GRID_STEP = 2.0;
 	static final double LANCE_LENGTH = 3.2;
 	/** Vague 10 : hauteur de la montée au lancement, vitesse de montée maximale (blocs par tick), durée de la chute lente. */
 	static final double LIFT = 20.0;
@@ -97,6 +100,7 @@ public class ThunderLanceSpell extends Spell {
 		int bolts;
 		int boltsDone;
 		int strikeTimer;
+		int gridRow;
 		float charge;
 		final Set<UUID> struck = new HashSet<>();
 		/** Vague 10 : hauteur visée, vol prêté au lanceur (et ses réglages d'avant), chute lente en cours. */
@@ -306,6 +310,9 @@ public class ThunderLanceSpell extends Spell {
 		// La lance plantée reste visible et crépite jusqu'au dernier éclair.
 		Vec3 dir = s.vel.normalize();
 		drawLance(ctx, s.pos.subtract(dir.scale(LANCE_LENGTH)), s.pos, 1F);
+		if (s.gridRow < GRID) {
+			gridRow(ctx, s, s.gridRow++);
+		}
 		if (s.strikeTimer-- > 0) {
 			return;
 		}
@@ -316,6 +323,34 @@ public class ThunderLanceSpell extends Spell {
 		strike(ctx, s, along, s.boltsDone == 0);
 		if (++s.boltsDone >= s.bolts) {
 			ctx.end();
+		}
+	}
+
+	/** Un rang de la zone de 5 × 5 éclairs ; au dernier, chaque créature de la zone prend un éclair (une seule fois). */
+	private static void gridRow(SpellContext ctx, State s, int row) {
+		ServerLevel level = ctx.level();
+		double half = (GRID - 1) / 2.0 * GRID_STEP;
+		for (int i = 0; i < GRID; i++) {
+			Vec3 at = s.pos.add(i * GRID_STEP - half, 0, row * GRID_STEP - half);
+			if (!level.isLoaded(BlockPos.containing(at))) {
+				continue;
+			}
+			Vec3 ground = groundBelow(level, at);
+			LightningBolt bolt = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
+			bolt.snapTo(ground);
+			bolt.setVisualOnly(true);
+			bolt.setCause(ctx.caster());
+			level.addFreshEntity(bolt);
+			level.sendParticles(SoftParticles.ELECTRIC_SPARK, ground.x, ground.y + 0.5, ground.z, 10, 0.5, 0.8, 0.5, 0.4);
+			scorch(ctx, BlockPos.containing(ground));
+		}
+		if (row == GRID - 1) {
+			double r = half + GRID_STEP / 2;
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(s.pos, s.pos).inflate(r, 5, r), ctx::canAffect)) {
+				ctx.damage(e, BOLT_DAMAGE);
+				e.setInvulnerableTime(0);
+				e.igniteForSeconds(5F);
+			}
 		}
 	}
 

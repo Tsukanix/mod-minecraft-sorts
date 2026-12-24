@@ -1,10 +1,38 @@
 package com.tsukanix.arcanum.spell;
 
 import com.tsukanix.arcanum.spell.impl.AbyssOrbSpell;
+import com.tsukanix.arcanum.spell.impl.AfterimageSpell;
 import com.tsukanix.arcanum.spell.impl.AnnihilationSpell;
+import com.tsukanix.arcanum.spell.impl.ClearRainSpell;
+import com.tsukanix.arcanum.spell.impl.CopperSwarmSpell;
+import com.tsukanix.arcanum.spell.impl.CosmicGoalSpell;
+import com.tsukanix.arcanum.spell.impl.FalconShellSpell;
+import com.tsukanix.arcanum.spell.impl.FirstDawnSpell;
+import com.tsukanix.arcanum.spell.impl.FrostMinesSpell;
 import com.tsukanix.arcanum.spell.impl.GoldenStreamSpell;
+import com.tsukanix.arcanum.spell.impl.HeartwoodGroveSpell;
+import com.tsukanix.arcanum.spell.impl.HorizonCutSpell;
+import com.tsukanix.arcanum.spell.impl.InkDoublesSpell;
+import com.tsukanix.arcanum.spell.impl.LifeThreadSpell;
+import com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell;
+import com.tsukanix.arcanum.spell.impl.MirrorPalmSpell;
+import com.tsukanix.arcanum.spell.impl.OathBellSpell;
+import com.tsukanix.arcanum.spell.impl.RaisedRampartSpell;
+import com.tsukanix.arcanum.spell.impl.RuneMillSpell;
+import com.tsukanix.arcanum.spell.impl.RunicGrappleSpell;
+import com.tsukanix.arcanum.spell.impl.SealedCourtSpell;
+import com.tsukanix.arcanum.spell.impl.SilenceChainsSpell;
+import com.tsukanix.arcanum.spell.impl.SkyWhaleSpell;
+import com.tsukanix.arcanum.spell.impl.SlowHourSpell;
+import com.tsukanix.arcanum.spell.impl.SnareRuneSpell;
 import com.tsukanix.arcanum.spell.impl.SpectralColossusSpell;
+import com.tsukanix.arcanum.spell.impl.SteelFanSpell;
+import com.tsukanix.arcanum.spell.impl.StoneCohortSpell;
+import com.tsukanix.arcanum.spell.impl.StormRegaliaSpell;
+import com.tsukanix.arcanum.spell.impl.SunpiercerSpell;
+import com.tsukanix.arcanum.spell.impl.TempestOrganSpell;
 import com.tsukanix.arcanum.spell.impl.ThunderDragonSpell;
+import com.tsukanix.arcanum.spell.impl.TidalBoreSpell;
 import com.tsukanix.arcanum.spell.impl.TitanDrillSpell;
 import com.tsukanix.arcanum.spell.impl.AmassSpell;
 import com.tsukanix.arcanum.spell.impl.BladeDomeSpell;
@@ -14,6 +42,7 @@ import com.tsukanix.arcanum.spell.impl.StasisSpell;
 import com.tsukanix.arcanum.spell.impl.BloomSpell;
 import com.tsukanix.arcanum.spell.impl.CycloneSpell;
 import com.tsukanix.arcanum.spell.impl.StarfallSpell;
+import com.tsukanix.arcanum.spell.impl.TwinGatesSpell;
 import com.tsukanix.arcanum.spell.impl.VoidMawSpell;
 import com.tsukanix.arcanum.spell.impl.EmberSpell;
 import com.tsukanix.arcanum.spell.impl.GustSpell;
@@ -28,10 +57,14 @@ import com.tsukanix.arcanum.spell.impl.StarSigilsSpell;
 import com.tsukanix.arcanum.spell.impl.ThunderLanceSpell;
 import com.tsukanix.arcanum.spell.impl.ApogeeSpell;
 import com.tsukanix.arcanum.spell.impl.WatchersSpell;
+import com.tsukanix.arcanum.spell.impl.WaterLashSpell;
+import com.tsukanix.arcanum.spell.impl.WindCrescentSpell;
+import com.tsukanix.arcanum.spell.impl.WindRoadSpell;
+import com.tsukanix.arcanum.spell.impl.ZenithColumnSpell;
 
 /**
  * Enregistrement des sorts. Chaque équipe ajoute ici une ligne par sort.
- * Un livre est créé automatiquement pour chaque sort enregistré.
+ * Un bâton « &lt;sort&gt;_staff » est créé automatiquement pour chacun ({@link com.tsukanix.arcanum.item.ModItems}).
  */
 public final class Spells {
 	// Vague 1 : élémentaires (équipe J, #12)
@@ -76,9 +109,56 @@ public final class Spells {
 	// Vague 10 : la bulle de protection
 	public static final Spell WARD = SpellRegistry.register(new WardSpell());
 	// Vague 14 : Rempart de mana (tier 1, défense qui coûte de la mana en continu)
-	public static final Spell MANA_BULWARK = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell());
+	public static final Spell MANA_BULWARK = SpellRegistry.register(new ManaBulwarkSpell());
 	// Vague 16 : But cosmique (voiture-fusée, ballon, chanteuse)
-	public static final Spell COSMIC_GOAL = SpellRegistry.register(new com.tsukanix.arcanum.spell.impl.CosmicGoalSpell());
+	public static final Spell COSMIC_GOAL = SpellRegistry.register(new CosmicGoalSpell());
+
+	// Perce-soleil : fusil de précision à rayons (tier 3), idée de Tommy-Jean
+	public static final Spell SUNPIERCER = SpellRegistry.register(new SunpiercerSpell());
+
+	// Premier lot des nouveaux sorts (docs/FICHES-SORTS.md) : un par tier
+	public static final Spell RUNIC_GRAPPLE = SpellRegistry.register(new RunicGrappleSpell());
+	public static final Spell RAISED_RAMPART = SpellRegistry.register(new RaisedRampartSpell());
+	public static final Spell TIDAL_BORE = SpellRegistry.register(new TidalBoreSpell());
+	public static final Spell TEMPEST_ORGAN = SpellRegistry.register(new TempestOrganSpell());
+
+	// Deuxième lot, tier 1 (docs/FICHES-SORTS.md)
+	public static final Spell STEEL_FAN = SpellRegistry.register(new SteelFanSpell());
+	public static final Spell WATER_LASH = SpellRegistry.register(new WaterLashSpell());
+	public static final Spell WIND_CRESCENT = SpellRegistry.register(new WindCrescentSpell());
+	public static final Spell SNARE_RUNE = SpellRegistry.register(new SnareRuneSpell());
+
+	// Troisième lot (docs/FICHES-SORTS.md)
+	public static final Spell AFTERIMAGE = SpellRegistry.register(new AfterimageSpell());
+	public static final Spell MIRROR_PALM = SpellRegistry.register(new MirrorPalmSpell());
+	public static final Spell LIFE_THREAD = SpellRegistry.register(new LifeThreadSpell());
+	public static final Spell FROST_MINES = SpellRegistry.register(new FrostMinesSpell());
+
+	// Ultimes des raids (docs/FICHES-SORTS.md, n° 27, 28 et 30)
+	public static final Spell STONE_COHORT = SpellRegistry.register(new StoneCohortSpell());
+	public static final Spell FIRST_DAWN = SpellRegistry.register(new FirstDawnSpell());
+	public static final Spell SKY_WHALE = SpellRegistry.register(new SkyWhaleSpell());
+
+	// Derniers ultimes (docs/FICHES-SORTS.md, n° 24 à 26)
+	public static final Spell ZENITH_COLUMN = SpellRegistry.register(new ZenithColumnSpell());
+	public static final Spell HORIZON_CUT = SpellRegistry.register(new HorizonCutSpell());
+	public static final Spell SEALED_COURT = SpellRegistry.register(new SealedCourtSpell());
+
+	// Quatrième lot, tier 2 (docs/FICHES-SORTS.md, n° 9, 11, 12, 13)
+	public static final Spell RUNE_MILL = SpellRegistry.register(new RuneMillSpell());
+	public static final Spell INK_DOUBLES = SpellRegistry.register(new InkDoublesSpell());
+	public static final Spell CLEAR_RAIN = SpellRegistry.register(new ClearRainSpell());
+	public static final Spell TWIN_GATES = SpellRegistry.register(new TwinGatesSpell());
+
+	// Cinquième lot, tier 3 (docs/FICHES-SORTS.md, n° 15 à 21 et 23)
+	public static final Spell SILENCE_CHAINS = SpellRegistry.register(new SilenceChainsSpell());
+	public static final Spell FALCON_SHELL = SpellRegistry.register(new FalconShellSpell());
+	public static final Spell COPPER_SWARM = SpellRegistry.register(new CopperSwarmSpell());
+	public static final Spell SLOW_HOUR = SpellRegistry.register(new SlowHourSpell());
+	public static final Spell STORM_REGALIA = SpellRegistry.register(new StormRegaliaSpell());
+	public static final Spell WIND_ROAD = SpellRegistry.register(new WindRoadSpell());
+	public static final Spell OATH_BELL = SpellRegistry.register(new OathBellSpell());
+	public static final Spell HEARTWOOD_GROVE = SpellRegistry.register(new HeartwoodGroveSpell());
 
 	// Sort de debug, en dernier pour ne pas prendre un des 8 emplacements du bâton.
 	public static final Spell TEST = SpellRegistry.register(new TestSpell());

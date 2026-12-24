@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
@@ -39,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Wards {
 	public static final double RADIUS = 5.0;
-	public static final int DURATION = 20 * 30;
+	public static final int DURATION = 20 * 60;
 	/** Centre de la bulle au-dessus des pieds du lanceur. */
 	static final double CENTER_HEIGHT = 1.0;
 	/** La bulle s'ouvre en RAISE_TICKS ; elle clignote pendant ses FADE_TICKS derniers ticks. */
@@ -68,6 +69,7 @@ public final class Wards {
 			this.color = color;
 			this.fx = new FxScope(level, null).setDefaultStyle("ward");
 			this.center = owner.position().add(0, CENTER_HEIGHT, 0);
+			this.left = Colosseum.wardTicks(owner, DURATION);
 		}
 
 		boolean contains(Level at, Vec3 p) {
@@ -78,6 +80,7 @@ public final class Wards {
 	private Wards() {
 	}
 
+	/** Branche le suivi des bulles et leur fermeture à l'arrêt du serveur. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -120,6 +123,27 @@ public final class Wards {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Vu d'en haut : à quelle distance de {@code from}, vers {@code dir} (horizontal, longueur 1), commence l'ombre de la première
+	 * bulle ? {@code range} s'il n'y en a pas. La bulle où se tient déjà le lanceur ne compte pas.
+	 */
+	public static double shadow(Level level, Vec3 from, Vec3 dir, double range) {
+		double first = range;
+		for (Ward w : WARDS.values()) {
+			if (w.level != level) {
+				continue;
+			}
+			double x = w.center.x - from.x;
+			double z = w.center.z - from.z;
+			double along = x * dir.x + z * dir.z;
+			double side = x * x + z * z - along * along;
+			if (x * x + z * z > RADIUS * RADIUS && along > 0 && side < RADIUS * RADIUS) {
+				first = Math.min(first, along - Math.sqrt(RADIUS * RADIUS - side));
+			}
+		}
+		return first;
 	}
 
 	/** Cette créature est-elle à l'abri dans une bulle ? (sauf /kill et le vide, qui passent toujours) */

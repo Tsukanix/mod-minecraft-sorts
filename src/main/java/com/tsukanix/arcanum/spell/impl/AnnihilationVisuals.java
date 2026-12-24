@@ -7,7 +7,11 @@ import com.tsukanix.arcanum.spell.SpellContext;
 
 import net.minecraft.world.phys.Vec3;
 
-/** Une instance par lancement. Aucun calcul de dégâts, de portée ou de trajectoire ici. */
+/**
+ * Les images d'{@link AnnihilationSpell} : deux noyaux (rouge et bleu), l'orbe mauve de leur fusion, sa couronne, et les
+ * particules de secours si le plafond d'effets est atteint. Une instance par lancement. Aucun calcul de dégâts, de portée ou
+ * de trajectoire ici.
+ */
 final class AnnihilationVisuals {
 	// Bord du plasma à 56 % du demi-côté du PNG. Au-delà, ce ne sont que des étincelles.
 	private static final float EDGE = 0.56F;

@@ -5,6 +5,7 @@ import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.Fx;
+import com.tsukanix.arcanum.spell.impl.StolenMoonSpell;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -42,8 +43,24 @@ public class SpellSmokeGameTests {
 		"ward",
 		// Vague 14 (équipe T)
 		"mana_bulwark",
+		// Perce-soleil (équipe J)
+		"sunpiercer",
 		// Vague 16 (équipe T)
-		"cosmic_goal");
+		"cosmic_goal",
+		// Premier lot des nouveaux sorts (effets précis : LotOneGameTests)
+		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ",
+		// Deuxième lot, tier 1 (effets précis : LotTwoGameTests)
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
+		// Troisième lot (effets précis : LotThreeGameTests)
+		"afterimage", "mirror_palm", "life_thread", "frost_mines",
+		// Quatrième lot, tier 2 (effets précis : LotFourGameTests)
+		"rune_mill", "ink_doubles", "clear_rain", "twin_gates",
+		// Cinquième lot, tier 3 (effets précis : LotFiveGameTests)
+		"silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "storm_regalia", "wind_road", "oath_bell", "heartwood_grove",
+		// Ultimes des raids (effets précis : UltimatesGameTests)
+		"stone_cohort", "first_dawn", "sky_whale",
+		// Derniers ultimes (effets précis : LastUltimatesGameTests)
+		"zenith_column", "horizon_cut", "sealed_court");
 
 	/** Temps laissé à un sort pour se terminer après le relâchement (ticks). */
 	private static final int LINGER = 400;
@@ -54,8 +71,10 @@ public class SpellSmokeGameTests {
 	 * Sorts qui lancent de vrais blocs très loin (tornade) : après leur fin, le test attend que ces blocs soient tous
 	 * retombés (rayon {@link #SETTLE_RADIUS}, au plus {@link #SETTLE_MAX} ticks). Sinon le lot de tests suivant démarre
 	 * pendant qu'ils sont encore en l'air, et ils tombent chez lui (l'eau du test Frimas remplacée par de la terre, #56).
+	 * De même pour les piliers de glace de la Lune volée : ils fondent sept secondes plus tard, et leurs 180 particules
+	 * seraient comptées dans l'essai suivant.
 	 */
-	private static final Set<String> SETTLE = Set.of("cyclone");
+	private static final Set<String> SETTLE = Set.of("cyclone", "stolen_moon");
 	private static final double SETTLE_RADIUS = 96;
 	private static final int SETTLE_MAX = 200;
 
@@ -73,6 +92,167 @@ public class SpellSmokeGameTests {
 	@GameTest(maxTicks = MAX)
 	public void test(GameTestHelper helper) {
 		run(helper, "test", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void runicGrapple(GameTestHelper helper) {
+		run(helper, "runic_grapple", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void steelFan(GameTestHelper helper) {
+		run(helper, "steel_fan", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void waterLash(GameTestHelper helper) {
+		run(helper, "water_lash", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void windCrescent(GameTestHelper helper) {
+		run(helper, "wind_crescent", -1, 30);
+	}
+
+	/** La rune vit 30 s après le lancement : on l'efface comme à la sortie d'une partie. */
+	@GameTest(maxTicks = MAX)
+	public void snareRune(GameTestHelper helper) {
+		run(helper, "snare_rune", -1, 60, 60, new int[0], LINGER, (player, t) -> {
+			if (t == 39) {
+				com.tsukanix.arcanum.spell.impl.SnareRuneSpell.clear(player);
+			}
+		});
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void afterimage(GameTestHelper helper) {
+		run(helper, "afterimage", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void mirrorPalm(GameTestHelper helper) {
+		run(helper, "mirror_palm", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void lifeThread(GameTestHelper helper) {
+		run(helper, "life_thread", 60, 30);
+	}
+
+	/** Les mines vivent sans le lancement : on les fait fondre quand il finit. */
+	@GameTest(maxTicks = MAX)
+	public void frostMines(GameTestHelper helper) {
+		run(helper, "frost_mines", 40, 60, 60, new int[0], LINGER, (player, t) -> {
+			if (t == 41) {
+				com.tsukanix.arcanum.spell.impl.FrostMinesSpell.clear(player);
+			}
+		});
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot4_7")
+	public void runeMill(GameTestHelper helper) {
+		run(helper, "rune_mill", 60, 30);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot4_8")
+	public void inkDoubles(GameTestHelper helper) {
+		run(helper, "ink_doubles", 2, 30);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot4_9")
+	public void clearRain(GameTestHelper helper) {
+		run(helper, "clear_rain", 35, 60);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot4_10")
+	public void twinGates(GameTestHelper helper) {
+		run(helper, "twin_gates", 2, 30);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_11")
+	public void silenceChains(GameTestHelper helper) {
+		run(helper, "silence_chains", 30, 30);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_12")
+	public void falconShell(GameTestHelper helper) {
+		run(helper, "falcon_shell", 40, 5);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_13")
+	public void copperSwarm(GameTestHelper helper) {
+		run(helper, "copper_swarm", 2, 10);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_14")
+	public void slowHour(GameTestHelper helper) {
+		run(helper, "slow_hour", 25, 10);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_15")
+	public void stormRegalia(GameTestHelper helper) {
+		run(helper, "storm_regalia", 2, 10);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_16")
+	public void windRoad(GameTestHelper helper) {
+		run(helper, "wind_road", 85, 0);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_17")
+	public void oathBell(GameTestHelper helper) {
+		run(helper, "oath_bell", 20, 10);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot5_18")
+	public void heartwoodGrove(GameTestHelper helper) {
+		run(helper, "heartwood_grove", 35, 30);
+	}
+
+	@GameTest(maxTicks = MAX)
+	public void raisedRampart(GameTestHelper helper) {
+		run(helper, "raised_rampart", 2, 30);
+	}
+
+	// Lots à part : la vague et les éclairs iraient chez les voisins.
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot1_1")
+	public void tidalBore(GameTestHelper helper) {
+		run(helper, "tidal_bore", -1, 30);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:lot1_2")
+	public void tempestOrgan(GameTestHelper helper) {
+		run(helper, "tempest_organ", -1, 60);
+	}
+
+	@GameTest(maxTicks = 700, environment = "arcanum:ultimes_1")
+	public void stoneCohort(GameTestHelper helper) {
+		scripted(helper, "stone_cohort", -1, 10, 480, null);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_6")
+	public void firstDawn(GameTestHelper helper) {
+		run(helper, "first_dawn", -1, 10);
+	}
+
+	@GameTest(maxTicks = 900, environment = "arcanum:ultimes_9")
+	public void skyWhale(GameTestHelper helper) {
+		scripted(helper, "sky_whale", 63, 10, 420, null);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_20")
+	public void zenithColumn(GameTestHelper helper) {
+		run(helper, "zenith_column", -1, 10);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_21")
+	public void horizonCut(GameTestHelper helper) {
+		run(helper, "horizon_cut", -1, 45);
+	}
+
+	@GameTest(maxTicks = MAX, environment = "arcanum:ultimes_22")
+	public void sealedCourt(GameTestHelper helper) {
+		run(helper, "sealed_court", -1, 10);
 	}
 
 	@GameTest(maxTicks = MAX)
@@ -433,6 +613,12 @@ public class SpellSmokeGameTests {
 		run(helper, "mana_bulwark", -1, 30);
 	}
 
+	/** Vers le ciel : le rayon fait 200 blocs et ne doit pas traverser les tests voisins. */
+	@GameTest(maxTicks = MAX)
+	public void sunpiercer(GameTestHelper helper) {
+		run(helper, "sunpiercer", 50, -80);
+	}
+
 	@GameTest(maxTicks = MAX)
 	public void thunderLance(GameTestHelper helper) {
 		run(helper, "thunder_lance", -1, 30);
@@ -533,8 +719,8 @@ public class SpellSmokeGameTests {
 					endedAt[0] = tick[0];
 				}
 				int left = Fx.entityCount(player.getUUID());
-				if (left == 0 && SETTLE.contains(path) && tick[0] - endedAt[0] < SETTLE_MAX && blocksInFlight(helper)) {
-					return; // des blocs lancés par le sort sont encore en l'air
+				if (left == 0 && SETTLE.contains(path) && tick[0] - endedAt[0] < SETTLE_MAX && (blocksInFlight(helper) || StolenMoonSpell.pillars() > 0)) {
+					return; // des blocs lancés par le sort sont encore en l'air, ou ses piliers debout
 				}
 				if (left == 0 || tick[0] - endedAt[0] > FX_LINGER) {
 					done[0] = true;
@@ -578,6 +764,10 @@ public class SpellSmokeGameTests {
 				case 80 -> helper.assertTrue(SpellCaster.use(player), "La garde du colosse est refusée");
 				case 110 -> SpellCaster.release(player, false);
 				case 120, 200 -> SpellCaster.ability(player);
+				case 220 -> player.setLastClientInput(new net.minecraft.world.entity.player.Input(false, false, false, false, true, false, false));
+				case 222 -> helper.assertFalse(player.getAbilities().flying, "Le géant ne saute pas");
+				case 230 -> player.teleportTo(player.getX(), groundY[0] + 3, player.getZ()); // la chute, que le joueur de test ne fait pas
+				case 240 -> helper.assertTrue(player.getAbilities().flying, "Le géant ne retombe pas de son saut");
 				// Vague 9 : on vole librement, mais pas plus de 6 blocs au-dessus du sol (le géant garde les pieds au sol).
 				case 5 -> groundY[0] = player.getY(); // encore au sol (le joueur de test ne bouge que par téléportation)
 				case 150 -> player.teleportTo(player.getX() + 3, player.getY() + 15, player.getZ());
@@ -621,12 +811,13 @@ public class SpellSmokeGameTests {
 	 */
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void stolenMoon(GameTestHelper helper) {
+		GameTestSupport.time(helper, 6000);
 		boolean[] stride = {false};
 		scripted(helper, "stolen_moon", -1, -90, LINGER, (player, t) -> {
 			if (!stride[0] && player.hasEffect(com.tsukanix.arcanum.effect.ArcanumEffects.MOON_STRIDE)) {
 				stride[0] = true;
 				SpellCaster.ability(player);
-			} else if (stride[0] && t % 20 == 0) {
+			} else if (stride[0] && t % 20 == 0 && SpellCaster.isActive(player)) {
 				SpellCaster.ability(player);
 			}
 			if (t > 50 && !SpellCaster.isActive(player)) {
@@ -634,11 +825,92 @@ public class SpellSmokeGameTests {
 			}
 		});
 	}
+
+	/** Combo : la lune jetée, un autre sort part aussitôt ; la Lune volée va au bout toute seule. Pas de soleil en même temps. */
+	@GameTest(maxTicks = MAX, environment = "arcanum:moon_combo")
+	public void stolenMoonCombo(GameTestHelper helper) {
+		GameTestSupport.time(helper, 6000);
+		GameTestSupport.floor(helper);
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 4.5), -90);
+		Spell moon = SpellRegistry.get(Arcanum.id("stolen_moon"));
+		boolean[] stride = {false};
+		helper.assertTrue(SpellCaster.press(player, moon), "press() refusé");
+		helper.runAfterDelay(20, () -> helper.assertFalse(SpellCaster.canCombo(player, Spells.EMBER), "Pas de combo pendant la charge"));
+		helper.runAfterDelay(45, () -> SpellCaster.release(player, false));
+		helper.runAfterDelay(47, () -> {
+			helper.assertFalse(SpellCaster.press(player, SpellRegistry.get(Arcanum.id("stolen_sun"))), "Soleil et lune en même temps");
+			helper.assertTrue(SpellCaster.press(player, Spells.EMBER), "Combo refusé après la Lune volée");
+			helper.assertTrue(SpellCaster.background(player).stream().anyMatch(c -> c.spell() == moon), "La Lune volée s'est arrêtée");
+			SpellCaster.release(player, true);
+		});
+		helper.onEachTick(() -> stride[0] |= player.hasEffect(com.tsukanix.arcanum.effect.ArcanumEffects.MOON_STRIDE));
+		helper.startSequence().thenIdle(60)
+			.thenWaitUntil(() -> helper.assertTrue(SpellCaster.background(player).isEmpty(), "La Lune volée ne finit pas"))
+			.thenExecute(() -> {
+				helper.assertTrue(stride[0], "La Lune volée n'a pas donné Pas lunaire");
+				GameTestSupport.remove(helper, player);
+			}).thenSucceed();
+	}
+
+	/** Dragon-Tonnerre : 60 blocs d'un coup, et ni le trou noir ni la tornade ne tiennent plus celui qui s'enfuit. */
+	@GameTest(maxTicks = 200, environment = "arcanum:dragon_escape")
+	public void thunderDragonEscapes(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer caster = GameTestSupport.player(helper, new Vec3(4.5, 1, 4.5), -90);
+		ServerPlayer victim = GameTestSupport.player(helper, new Vec3(4.5, 33, 4.5), -90);
+		ServerPlayer flier = GameTestSupport.player(helper, new Vec3(6.5, 1, 6.5), -90);
+		// La salle de test a un plafond de barrières : on l'ouvre au-dessus du lanceur.
+		for (int x = 3; x <= 5; x++) for (int z = 3; z <= 5; z++) helper.setBlock(x, 8, z, net.minecraft.world.level.block.Blocks.AIR);
+		// Les faux joueurs ne gardent pas leur élan : on suit leur vie (le trou noir et la tornade blessent ce qu'ils tiennent).
+		for (ServerPlayer p : new ServerPlayer[] { caster, victim }) {
+			p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+			p.getAbilities().invulnerable = false;
+			p.hasChangedDimension();
+			p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket()); // sinon, aucun dégât
+			p.setHealth(20);
+		}
+		float[] life = {0};
+		helper.assertTrue(SpellCaster.press(caster, SpellRegistry.get(Arcanum.id("void_maw"))), "press() refusé");
+		helper.runAfterDelay(25, () -> SpellCaster.release(caster, false));
+		helper.runAfterDelay(50, () -> {
+			helper.assertTrue(victim.getHealth() < 20, "Le trou noir ne tient pas sa victime");
+			Vec3 from = victim.position();
+			helper.assertTrue(SpellCaster.press(victim, SpellRegistry.get(Arcanum.id("thunder_dragon"))), "Impossible de s'enfuir");
+			helper.assertTrue(Math.abs(victim.position().distanceTo(from) - 60) < 0.5, "Distance : " + victim.position().distanceTo(from));
+			victim.teleportTo(from.x, from.y, from.z); // de retour dans le trou : il ne doit pas le reprendre tout de suite
+			life[0] = victim.getHealth();
+		});
+		helper.runAfterDelay(70, () -> {
+			helper.assertTrue(victim.getHealth() >= life[0], "Repris par le trou noir");
+			SpellCaster.active(caster).cancel();
+		});
+		helper.runAfterDelay(73, () -> {
+			flier.setXRot(90);
+			helper.assertTrue(SpellCaster.press(flier, SpellRegistry.get(Arcanum.id("cyclone"))), "Tornade refusée");
+			victim.teleportTo(flier.getX(), flier.getY() + 8, flier.getZ()); // la tornade se pose sur le plafond de la salle
+			caster.teleportTo(flier.getX(), flier.getY() + 8, flier.getZ());
+			victim.setHealth(20);
+			caster.setHealth(20);
+		});
+		helper.runAfterDelay(87, () -> { // après les dégâts de capture (84), avant le premier éclair au hasard (88)
+			helper.assertTrue(caster.getHealth() < 20, "La tornade ne tient personne");
+			helper.assertTrue(victim.getHealth() == 20, "Pris par la tornade");
+			SpellCaster.active(flier).cancel();
+		});
+		helper.runAfterDelay(100, () -> {
+			GameTestSupport.remove(helper, caster);
+			GameTestSupport.remove(helper, victim);
+			for (int x = 3; x <= 5; x++) for (int z = 3; z <= 5; z++) helper.setBlock(x, 8, z, net.minecraft.world.level.block.Blocks.BARRIER);
+			GameTestSupport.remove(helper, flier);
+			helper.succeed();
+		});
+	}
+
 	/** Une charge complète doit réellement lancer la perceuse, même si le faux client ne simule pas le saut. */
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void titanDrillFires(GameTestHelper helper) {
 		scripted(helper, "titan_drill", 5, 90, LINGER, (player, tick) -> {
-			if (tick == 69) {
+			if (tick == 8) {
 				helper.assertTrue(SpellCaster.isActive(player), "Tir annulé en terrain dégagé");
 				helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,
 					player.getBoundingBox().inflate(34)).stream().anyMatch(d ->
@@ -646,6 +918,92 @@ public class SpellSmokeGameTests {
 					"Foreuse géante absente après le saut");
 			}
 		});
+	}
+
+	/** Tir écarlate à tête chercheuse : une cible à 24° de la ligne de tir est touchée. */
+	@GameTest(maxTicks = 60, environment = "arcanum:isolated")
+	public void scarletHoming(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 1.5), 0);
+		var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(7, 1, 7));
+		float life = pig.getHealth();
+		helper.assertTrue(SpellCaster.press(player, SpellRegistry.get(Arcanum.id("scarlet_shot"))), "press() refusé");
+		helper.runAfterDelay(15, () -> {
+			helper.assertTrue(pig.getHealth() < life, "L'éclat n'a pas viré vers sa cible");
+			GameTestSupport.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
+	/** Dôme des lames : ralentit, bloque le saut, suit le lanceur, et rend le saut à ce qui en sort. */
+	@GameTest(maxTicks = 120, environment = "arcanum:isolated")
+	public void bladeDomePins(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer player = GameTestSupport.player(helper);
+		var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new Vec3(6.5, 1, 6.5));
+		pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+		pig.setHealth(1000);
+		var jump = net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH;
+		helper.assertTrue(SpellCaster.press(player, SpellRegistry.get(Arcanum.id("blade_dome"))), "press() refusé");
+		helper.runAfterDelay(25, () -> SpellCaster.release(player, false));
+		helper.runAfterDelay(35, () -> {
+			helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) && pig.getAttributeValue(jump) == 0, "Ni ralenti ni cloué au sol");
+			// L'armure d'archimage n'y change rien : ni bond, ni esquive ; dehors, elle remarche.
+			ServerPlayer victim = GameTestSupport.player(helper, new Vec3(2.5, 1, 2.5), 0);
+			var slots = new net.minecraft.world.entity.EquipmentSlot[] { net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+				net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET };
+			for (int i = 0; i < 4; i++) {
+				victim.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(com.tsukanix.arcanum.gear.ArchmageArmor.items().get(i)));
+			}
+			var attribute = victim.getAttribute(jump);
+			attribute.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(Arcanum.id("blade_dome_no_jump"), -1,
+				net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			victim.setDeltaMovement(Vec3.ZERO);
+			com.tsukanix.arcanum.gear.ArchmageArmor.move(victim, 0);
+			com.tsukanix.arcanum.gear.ArchmageArmor.move(victim, 1);
+			helper.assertTrue(victim.getDeltaMovement().length() < 0.1, "L'armure s'échappe du dôme");
+			attribute.removeModifier(Arcanum.id("blade_dome_no_jump"));
+			com.tsukanix.arcanum.gear.ArchmageArmor.move(victim, 0);
+			helper.assertTrue(victim.getDeltaMovement().y > 2, "L'armure ne marche plus hors du dôme");
+			GameTestSupport.remove(helper, victim);
+			player.teleportTo(player.getX(), player.getY() + 30, player.getZ());
+		});
+		helper.runAfterDelay(40, () -> {
+			helper.assertTrue(pig.getAttributeValue(jump) > 0, "Le dôme n'a pas suivi le lanceur");
+			SpellCaster.active(player).cancel();
+			helper.runAfterDelay(2, () -> {
+				GameTestSupport.remove(helper, player);
+				helper.succeed();
+			});
+		});
+	}
+
+	/** Pilier de glace de la Lune volée : il fond après 7 s et rend le terrain. */
+	@GameTest(maxTicks = 220, environment = "arcanum:moon_pillar")
+	public void moonPillarMelts(GameTestHelper helper) {
+		GameTestSupport.floor(helper);
+		ServerPlayer player = GameTestSupport.player(helper, new Vec3(4.5, 1, 2.5), 45);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.tsukanix.arcanum.effect.ArcanumEffects.MOON_STRIDE, 100));
+		SpellCaster.ability(player);
+		helper.runAfterDelay(20, () -> helper.assertTrue(ice(helper) > 60, "Pilier trop petit : " + ice(helper)));
+		helper.runAfterDelay(140, () -> helper.assertTrue(ice(helper) > 60, "Pilier fondu trop tôt"));
+		helper.runAfterDelay(155, () -> {
+			helper.assertTrue(ice(helper) == 0, "Il reste de la glace : " + ice(helper));
+			helper.assertFalse(helper.getBlockState(new net.minecraft.core.BlockPos(4, 0, 4)).isAir(), "Le sol n'est pas rendu");
+			GameTestSupport.remove(helper, player);
+			helper.succeed();
+		});
+	}
+
+	private static int ice(GameTestHelper helper) {
+		int n = 0;
+		for (var pos : net.minecraft.core.BlockPos.betweenClosed(-4, -2, -4, 12, 22, 12)) {
+			var state = helper.getBlockState(pos);
+			if (state.is(net.minecraft.world.level.block.Blocks.PACKED_ICE) || state.is(net.minecraft.world.level.block.Blocks.BLUE_ICE)) {
+				n++;
+			}
+		}
+		return n;
 	}
 
 	/** Demande de Tsukanix : 5 blocs en arrière et 20 de haut (élan rejoué avec la physique du joueur). */
@@ -710,7 +1068,7 @@ public class SpellSmokeGameTests {
 				helper.assertFalse(level.getBlockState(beside).isAir(), "Sol détruit avant l'impact");
 			}
 			if (t == hit + 4) {
-				helper.assertTrue(pig.getHealth() < 930 && pig.getHealth() > 890, "Dégâts du but : " + (1000 - pig.getHealth()));
+				helper.assertTrue(pig.getHealth() < 895 && pig.getHealth() > 835, "Dégâts du but : " + (1000 - pig.getHealth()));
 				pig.snapTo(helper.absoluteVec(new Vec3(6.5, 1, 4.5)));
 			}
 			if (t == hit + 20) {
@@ -755,19 +1113,19 @@ public class SpellSmokeGameTests {
 		for (int z = 0; z < 8; z++) for (int x = 0; x < 8; x++)
 			helper.setBlock(x, 3, z, net.minecraft.world.level.block.Blocks.STONE);
 		scripted(helper, "titan_drill", 5, 90, LINGER, (player, tick) -> {
-			if (tick == 60) helper.assertFalse(SpellCaster.isActive(player), "Tir sous plafond dangereux");
+			if (tick == 4) helper.assertFalse(SpellCaster.isActive(player), "Tir sous plafond dangereux");
 		});
 	}
 
 	@GameTest(maxTicks = MAX, environment = "arcanum:isolated")
 	public void titanDrillCancel(GameTestHelper helper) {
-		scripted(helper, "titan_drill", 90, 90, LINGER, (player, tick) -> {
-			if (tick == 70) {
+		scripted(helper, "titan_drill", 20, 90, LINGER, (player, tick) -> {
+			if (tick == 12) {
 				helper.assertTrue(SpellCaster.isActive(player), "Aucun tir à interrompre");
 				SpellCaster.release(player, true);
 				helper.assertFalse(SpellCaster.isActive(player), "Foreuse toujours active");
 			}
-			if (tick == 88) helper.assertTrue(Fx.entityCount(player.getUUID()) == 0, "Effets résiduels après annulation");
+			if (tick == 30) helper.assertTrue(Fx.entityCount(player.getUUID()) == 0, "Effets résiduels après annulation");
 		});
 	}
 

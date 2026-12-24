@@ -7,6 +7,7 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.item.SpellStaffItem;
 import com.tsukanix.arcanum.item.StaffCharges;
 import com.tsukanix.arcanum.particle.SoftParticles;
+import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.minecraft.core.BlockPos;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -55,20 +57,30 @@ public final class RechargeTable {
 
 	public static Block BLOCK;
 	public static Item ITEM;
+	/** Petite table du début de partie : tiers 1 et 2 seulement. */
+	public static Block SMALL;
+	public static Item SMALL_ITEM;
+	private static final int SMALL_TIER = 2;
 	public static BlockEntityType<TableEntity> ENTITY;
 
 	private RechargeTable() {
 	}
 
+	/** Enregistre les tables, leurs objets et leur écran. */
 	public static void init() {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id("recharge_table"));
 		BLOCK = Registry.register(BuiltInRegistries.BLOCK, key, new TableBlock(BlockBehaviour.Properties.of().setId(key)
-			.mapColor(MapColor.COLOR_PURPLE).strength(5.0F, 1200.0F).requiresCorrectToolForDrops().sound(net.minecraft.world.level.block.sounds.BlockSoundSets.AMETHYST_BLOCK)
+			.mapColor(MapColor.COLOR_PURPLE).strength(5.0F, 1200.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.AMETHYST_BLOCK)
 			.lightLevel(state -> 7)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, Arcanum.id("recharge_table"));
 		ITEM = Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(BLOCK, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+		ResourceKey<Block> smallKey = ResourceKey.create(Registries.BLOCK, Arcanum.id("small_recharge_table"));
+		SMALL = Registry.register(BuiltInRegistries.BLOCK, smallKey, new TableBlock(BlockBehaviour.Properties.of().setId(smallKey)
+			.mapColor(MapColor.COLOR_PURPLE).strength(2.5F, 6.0F).sound(BlockSoundSets.AMETHYST_BLOCK).lightLevel(state -> 4)));
+		ResourceKey<Item> smallItem = ResourceKey.create(Registries.ITEM, Arcanum.id("small_recharge_table"));
+		SMALL_ITEM = Registry.register(BuiltInRegistries.ITEM, smallItem, new BlockItem(SMALL, new Item.Properties().setId(smallItem).useBlockDescriptionPrefix()));
 		ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Arcanum.id("recharge_table"),
-			new BlockEntityType<>(TableEntity::new, Set.of(BLOCK)));
+			new BlockEntityType<>(TableEntity::new, Set.of(BLOCK, SMALL)));
 		needs = List.of(List.of(),
 			List.of(new Need(Items.AMETHYST_SHARD, 2), new Need(Items.LAPIS_LAZULI, 2)),
 			List.of(new Need(Items.AMETHYST_SHARD, 4), new Need(Items.GLOWSTONE_DUST, 4), new Need(Items.GOLD_INGOT, 1)),
@@ -110,11 +122,15 @@ public final class RechargeTable {
 				staff = s;
 			}
 		}
+		if (!staff.isEmpty() && improve(table, staff)) {
+			return true;
+		}
 		if (staff.isEmpty() || StaffCharges.unlimited(staff) || StaffCharges.left(staff) >= StaffCharges.max(staff)) {
 			return false;
 		}
-		List<Need> list = needs(SpellTiers.of(((SpellStaffItem) staff.getItem()).spell()));
-		if (list.isEmpty()) {
+		int tier = SpellTiers.of(((SpellStaffItem) staff.getItem()).spell());
+		List<Need> list = needs(tier);
+		if (list.isEmpty() || tier > SMALL_TIER && table.getBlockState().is(SMALL)) {
 			return false;
 		}
 		for (Need need : list) {
@@ -122,18 +138,44 @@ public final class RechargeTable {
 				return false;
 			}
 		}
-		for (Need need : list) {
-			int left = need.count();
-			for (int i = 0; i < table.getContainerSize() && left > 0; i++) {
-				ItemStack s = table.getItem(i);
-				if (s.is(need.item())) {
-					int take = Math.min(left, s.getCount());
-					s.shrink(take);
-					left -= take;
-				}
+		list.forEach(need -> take(table, need.item(), need.count()));
+		StaffCharges.refill(staff);
+		glow(table);
+		return true;
+	}
+
+	/**
+	 * Amélioration : 3 éclats de serment, plus un bloc de lapis (un lancement de plus) ou une horloge (recharge 10 % plus
+	 * courte). Deux au plus par bâton, sur n'importe quelle table.
+	 */
+	private static boolean improve(TableEntity table, ItemStack staff) {
+		Item shard = Relics.OATH_SHARD;
+		if (count(table, shard) < StaffCharges.SHARDS) {
+			return false;
+		}
+		boolean haste = count(table, Items.CLOCK) > 0;
+		Item choice = haste ? Items.CLOCK : Items.LAPIS_BLOCK;
+		if (count(table, choice) == 0 || !StaffCharges.upgrade(staff, haste)) {
+			return false;
+		}
+		take(table, shard, StaffCharges.SHARDS);
+		take(table, choice, 1);
+		glow(table);
+		return true;
+	}
+
+	private static void take(TableEntity table, Item item, int count) {
+		for (int i = 0; i < table.getContainerSize() && count > 0; i++) {
+			ItemStack s = table.getItem(i);
+			if (s.is(item)) {
+				int n = Math.min(count, s.getCount());
+				s.shrink(n);
+				count -= n;
 			}
 		}
-		StaffCharges.refill(staff);
+	}
+
+	private static void glow(TableEntity table) {
 		if (table.getLevel() instanceof ServerLevel level) {
 			BlockPos p = table.getBlockPos();
 			level.sendParticles(SoftParticles.ENCHANT, p.getX() + 0.5, p.getY() + 1.2, p.getZ() + 0.5, 40, 0.3, 0.4, 0.3, 0.6);
@@ -141,7 +183,6 @@ public final class RechargeTable {
 			level.playSound(null, p, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 1.2F);
 			level.playSound(null, p, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
 		}
-		return true;
 	}
 
 	private static int count(TableEntity table, Item item) {
@@ -190,7 +231,7 @@ public final class RechargeTable {
 
 		@Override
 		protected Component getDefaultName() {
-			return Component.translatable("block.arcanum.recharge_table");
+			return Component.translatable(getBlockState().getBlock().getDescriptionId());
 		}
 
 		@Override

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:lapis_lazuli",
+    "B": "arcanum:apprentice_boots"
+  },
+  "pattern": [
+    "IBI",
+    "L L"
+  ],
+  "result": {
+    "id": "arcanum:runeguard_boots"
+  },
+  "show_notification": false
+}

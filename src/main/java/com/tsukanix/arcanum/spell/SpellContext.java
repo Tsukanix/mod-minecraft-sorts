@@ -28,6 +28,13 @@ public final class SpellContext {
 	boolean keepAlive;
 	boolean ended;
 	boolean cancelled;
+	private boolean echo;
+	/** Payé, donc vraiment lancé. */
+	boolean fired;
+	/** Compte de dégâts de ce lancement dans une partie de Colisée, ou null. */
+	com.tsukanix.arcanum.arena.ArenaDamage.Cast arenaCast;
+	/** À faire si le sort finit sans avoir été payé. */
+	Runnable unused;
 	/** Vague 8b : clic gauche, clic droit et Q vont au sort tant qu'il dure (voir {@link #useControls()}). */
 	boolean controls;
 	/** Clic droit maintenu après le lancement (sort à contrôles). */
@@ -43,6 +50,21 @@ public final class SpellContext {
 		this.caster = caster;
 		this.level = caster.level();
 		this.edits = new SpellWorldEdits(caster);
+	}
+
+	/**
+	 * Le même sort, renvoyé par {@code by} (Paume-miroir) : mêmes dégâts, même élément et même part de vie au Colisée, mais à son
+	 * nom et avec son propre compte. Sert seulement à {@link #damage}.
+	 */
+	public SpellContext echo(ServerPlayer by) {
+		SpellContext c = new SpellContext(spell, by);
+		c.echo = true;
+		c.arenaCast = com.tsukanix.arcanum.arena.Colosseum.echo(by, spell);
+		return c;
+	}
+
+	public boolean isEcho() {
+		return echo;
 	}
 
 	public Spell spell() {
@@ -71,6 +93,12 @@ public final class SpellContext {
 		if (entity instanceof Player target) {
 			return caster.canHarmPlayer(target) && !com.tsukanix.arcanum.arena.Colosseum.isProtected(target);
 		}
+		if (entity instanceof com.tsukanix.arcanum.summon.Summon summon) {
+			return summon.hostileTo(caster); // ni la sienne, ni celle d'un allié
+		}
+		if (entity instanceof com.tsukanix.arcanum.summon.InkDouble copy) {
+			return copy.hostileTo(caster);
+		}
 		return true;
 	}
 
@@ -79,7 +107,42 @@ public final class SpellContext {
 	 * Tous les sorts passent par ici : un seul réglage pour tout le mod. Vérifier {@link #canAffect} avant.
 	 */
 	public boolean damage(LivingEntity target, float base) {
-		return target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), base * SpellDamage.multiplier());
+		if (com.tsukanix.arcanum.spell.impl.MirrorPalmSpell.catches(this, target, base)) {
+			return false; // renvoyé vers son tireur
+		}
+		if (com.tsukanix.arcanum.spell.impl.StoneCohortSpell.covers(this, target)) {
+			return false; // arrêté par un bouclier de pierre
+		}
+		if (com.tsukanix.arcanum.spell.impl.OathBellSpell.seals(this, target) || com.tsukanix.arcanum.spell.impl.CopperSwarmSpell.covers(this, target)) {
+			return false; // rien ne sort de la cloche ; un insecte s'est jeté sur le trait
+		}
+		// Combos, réactions et ouverture : docs/COMBAT.md.
+		return com.tsukanix.arcanum.combat.Combat.strike(this, target, scale -> deal(target, base * scale));
+	}
+
+	/** Le sort touche cette cible sans la blesser : il laisse la marque de son élément. Vérifier {@link #canAffect} avant. */
+	public void touch(LivingEntity target) {
+		com.tsukanix.arcanum.combat.Combat.touch(this, target);
+	}
+
+	private boolean deal(LivingEntity target, float base) {
+		if (com.tsukanix.arcanum.arena.Colosseum.decides(target)) {
+			return com.tsukanix.arcanum.arena.Colosseum.strike(arenaCast, caster, target, spell, base);
+		}
+		return com.tsukanix.arcanum.arena.Colosseum.hurtBy(spell,
+			() -> target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), base * SpellDamage.multiplier()));
+	}
+
+	/**
+	 * Dégâts d'un sort ultime. Hors du Colisée : comme {@link #damage}. Entre combattants : {@code fraction} du sort complet,
+	 * au maximum en plein centre et de moins en moins vers le bord.
+	 */
+	public boolean blast(LivingEntity target, float base, float fraction, double distance, double radius) {
+		if (com.tsukanix.arcanum.arena.Colosseum.decides(target)) {
+			return com.tsukanix.arcanum.combat.Combat.strike(this, target,
+				scale -> com.tsukanix.arcanum.arena.Colosseum.blast(arenaCast, caster, target, spell, fraction * scale, distance, radius));
+		}
+		return damage(target, base);
 	}
 
 	/** Nombre de ticks pendant lesquels le clic est maintenu. */
@@ -103,6 +166,16 @@ public final class SpellContext {
 
 	public boolean hasControls() {
 		return controls;
+	}
+
+	/**
+	 * Le sort n'attend plus le clic : il continue seul jusqu'à {@link #end()} et ne se coupe plus (ex. Orgue des tempêtes à sa
+	 * première note, même si le joueur tient encore le clic).
+	 */
+	public void letGo() {
+		held = false;
+		keepAlive = true;
+		holdCondition = null;
 	}
 
 	/** Clic droit maintenu après le lancement (sort à contrôles) ? */
@@ -129,7 +202,9 @@ public final class SpellContext {
 
 	/** Dépense de la mana ; false si pas assez (rien n'est dépensé). */
 	public boolean spendMana(float amount) {
-		return Mana.trySpend(caster, amount);
+		boolean paid = Mana.trySpend(caster, amount);
+		fired |= paid;
+		return paid;
 	}
 
 	/** Seule façon de modifier des blocs (docs/DESIGN-SORTS.md §5). */

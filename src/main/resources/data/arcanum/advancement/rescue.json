@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:compass",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_apple"
+    },
+    "title": {
+      "translate": "advancement.arcanum.rescue"
+    },
+    "description": {
+      "translate": "advancement.arcanum.rescue.desc"
+    },
+    "frame": "task",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

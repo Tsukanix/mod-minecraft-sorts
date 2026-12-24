@@ -1,4 +1,352 @@
 {
+  "music.raid.colosseum.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_stages", "stream": true }]
+  },
+  "music.raid.colosseum.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_boss_1", "stream": true }]
+  },
+  "music.raid.colosseum.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_boss_2", "stream": true }]
+  },
+  "music.raid.colosseum.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_boss_3", "stream": true }]
+  },
+  "music.raid.colosseum.boss_4": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_boss_4", "stream": true }]
+  },
+  "music.raid.colosseum.end": {
+    "subtitle": "subtitles.arcanum.music.raid.colosseum",
+    "sounds": [{ "name": "arcanum:music/raid_colosseum_end", "stream": true }]
+  },
+  "music.raid.forge.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.forge",
+    "sounds": [{ "name": "arcanum:music/raid_forge_stages", "stream": true }]
+  },
+  "music.raid.forge.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.forge",
+    "sounds": [{ "name": "arcanum:music/raid_forge_boss_1", "stream": true }]
+  },
+  "music.raid.forge.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.forge",
+    "sounds": [{ "name": "arcanum:music/raid_forge_boss_2", "stream": true }]
+  },
+  "music.raid.forge.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.forge",
+    "sounds": [{ "name": "arcanum:music/raid_forge_boss_3", "stream": true }]
+  },
+  "music.raid.forge.end": {
+    "subtitle": "subtitles.arcanum.music.raid.forge",
+    "sounds": [{ "name": "arcanum:music/raid_forge_end", "stream": true }]
+  },
+  "music.raid.world_trees.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.world_trees",
+    "sounds": [{ "name": "arcanum:music/raid_world_trees_stages", "stream": true }]
+  },
+  "music.raid.world_trees.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.world_trees",
+    "sounds": [{ "name": "arcanum:music/raid_world_trees_boss_1", "stream": true }]
+  },
+  "music.raid.world_trees.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.world_trees",
+    "sounds": [{ "name": "arcanum:music/raid_world_trees_boss_2", "stream": true }]
+  },
+  "music.raid.world_trees.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.world_trees",
+    "sounds": [{ "name": "arcanum:music/raid_world_trees_boss_3", "stream": true }]
+  },
+  "music.raid.world_trees.end": {
+    "subtitle": "subtitles.arcanum.music.raid.world_trees",
+    "sounds": [{ "name": "arcanum:music/raid_world_trees_end", "stream": true }]
+  },
+  "music.raid.cathedral.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.cathedral",
+    "sounds": [{ "name": "arcanum:music/raid_cathedral_stages", "stream": true }]
+  },
+  "music.raid.cathedral.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.cathedral",
+    "sounds": [{ "name": "arcanum:music/raid_cathedral_boss_1", "stream": true }]
+  },
+  "music.raid.cathedral.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.cathedral",
+    "sounds": [{ "name": "arcanum:music/raid_cathedral_boss_2", "stream": true }]
+  },
+  "music.raid.cathedral.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.cathedral",
+    "sounds": [{ "name": "arcanum:music/raid_cathedral_boss_3", "stream": true }]
+  },
+  "music.raid.cathedral.end": {
+    "subtitle": "subtitles.arcanum.music.raid.cathedral",
+    "sounds": [{ "name": "arcanum:music/raid_cathedral_end", "stream": true }]
+  },
+  "music.raid.sky_isles.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.sky_isles",
+    "sounds": [{ "name": "arcanum:music/raid_sky_isles_stages", "stream": true }]
+  },
+  "music.raid.sky_isles.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.sky_isles",
+    "sounds": [{ "name": "arcanum:music/raid_sky_isles_boss_1", "stream": true }]
+  },
+  "music.raid.sky_isles.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.sky_isles",
+    "sounds": [{ "name": "arcanum:music/raid_sky_isles_boss_2", "stream": true }]
+  },
+  "music.raid.sky_isles.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.sky_isles",
+    "sounds": [{ "name": "arcanum:music/raid_sky_isles_boss_3", "stream": true }]
+  },
+  "music.raid.sky_isles.end": {
+    "subtitle": "subtitles.arcanum.music.raid.sky_isles",
+    "sounds": [{ "name": "arcanum:music/raid_sky_isles_end", "stream": true }]
+  },
+  "music.raid.necropolis.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.necropolis",
+    "sounds": [{ "name": "arcanum:music/raid_necropolis_stages", "stream": true }]
+  },
+  "music.raid.necropolis.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.necropolis",
+    "sounds": [{ "name": "arcanum:music/raid_necropolis_boss_1", "stream": true }]
+  },
+  "music.raid.necropolis.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.necropolis",
+    "sounds": [{ "name": "arcanum:music/raid_necropolis_boss_2", "stream": true }]
+  },
+  "music.raid.necropolis.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.necropolis",
+    "sounds": [{ "name": "arcanum:music/raid_necropolis_boss_3", "stream": true }]
+  },
+  "music.raid.necropolis.end": {
+    "subtitle": "subtitles.arcanum.music.raid.necropolis",
+    "sounds": [{ "name": "arcanum:music/raid_necropolis_end", "stream": true }]
+  },
+  "music.raid.sand_temple.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.sand_temple",
+    "sounds": [{ "name": "arcanum:music/raid_sand_temple_stages", "stream": true }]
+  },
+  "music.raid.sand_temple.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.sand_temple",
+    "sounds": [{ "name": "arcanum:music/raid_sand_temple_boss_1", "stream": true }]
+  },
+  "music.raid.sand_temple.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.sand_temple",
+    "sounds": [{ "name": "arcanum:music/raid_sand_temple_boss_2", "stream": true }]
+  },
+  "music.raid.sand_temple.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.sand_temple",
+    "sounds": [{ "name": "arcanum:music/raid_sand_temple_boss_3", "stream": true }]
+  },
+  "music.raid.sand_temple.end": {
+    "subtitle": "subtitles.arcanum.music.raid.sand_temple",
+    "sounds": [{ "name": "arcanum:music/raid_sand_temple_end", "stream": true }]
+  },
+  "music.raid.bridge.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_stages", "stream": true }]
+  },
+  "music.raid.bridge.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_boss_1", "stream": true }]
+  },
+  "music.raid.bridge.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_boss_2", "stream": true }]
+  },
+  "music.raid.bridge.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_boss_3", "stream": true }]
+  },
+  "music.raid.bridge.boss_4": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_boss_4", "stream": true }]
+  },
+  "music.raid.bridge.end": {
+    "subtitle": "subtitles.arcanum.music.raid.bridge",
+    "sounds": [{ "name": "arcanum:music/raid_bridge_end", "stream": true }]
+  },
+  "music.raid.library.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.library",
+    "sounds": [{ "name": "arcanum:music/raid_library_stages", "stream": true }]
+  },
+  "music.raid.library.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.library",
+    "sounds": [{ "name": "arcanum:music/raid_library_boss_1", "stream": true }]
+  },
+  "music.raid.library.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.library",
+    "sounds": [{ "name": "arcanum:music/raid_library_boss_2", "stream": true }]
+  },
+  "music.raid.library.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.library",
+    "sounds": [{ "name": "arcanum:music/raid_library_boss_3", "stream": true }]
+  },
+  "music.raid.library.end": {
+    "subtitle": "subtitles.arcanum.music.raid.library",
+    "sounds": [{ "name": "arcanum:music/raid_library_end", "stream": true }]
+  },
+  "music.raid.battlefield.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_stages", "stream": true }]
+  },
+  "music.raid.battlefield.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_boss_1", "stream": true }]
+  },
+  "music.raid.battlefield.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_boss_2", "stream": true }]
+  },
+  "music.raid.battlefield.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_boss_3", "stream": true }]
+  },
+  "music.raid.battlefield.boss_4": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_boss_4", "stream": true }]
+  },
+  "music.raid.battlefield.end": {
+    "subtitle": "subtitles.arcanum.music.raid.battlefield",
+    "sounds": [{ "name": "arcanum:music/raid_battlefield_end", "stream": true }]
+  },
+  "music.raid.citadel.stages": {
+    "subtitle": "subtitles.arcanum.music.raid.citadel",
+    "sounds": [{ "name": "arcanum:music/raid_citadel_stages", "stream": true }]
+  },
+  "music.raid.citadel.boss_1": {
+    "subtitle": "subtitles.arcanum.music.raid.citadel",
+    "sounds": [{ "name": "arcanum:music/raid_citadel_boss_1", "stream": true }]
+  },
+  "music.raid.citadel.boss_2": {
+    "subtitle": "subtitles.arcanum.music.raid.citadel",
+    "sounds": [{ "name": "arcanum:music/raid_citadel_boss_2", "stream": true }]
+  },
+  "music.raid.citadel.boss_3": {
+    "subtitle": "subtitles.arcanum.music.raid.citadel",
+    "sounds": [{ "name": "arcanum:music/raid_citadel_boss_3", "stream": true }]
+  },
+  "music.raid.citadel.end": {
+    "subtitle": "subtitles.arcanum.music.raid.citadel",
+    "sounds": [{ "name": "arcanum:music/raid_citadel_end", "stream": true }]
+  },
+  "music.annihilation.rise": {
+    "subtitle": "subtitles.arcanum.music.annihilation",
+    "sounds": [{ "name": "arcanum:music/annihilation_rise", "stream": true }]
+  },
+  "music.annihilation.shock": {
+    "subtitle": "subtitles.arcanum.music.annihilation",
+    "sounds": [{ "name": "arcanum:music/annihilation_shock", "stream": true }]
+  },
+  "music.spectral_colossus.rise": {
+    "subtitle": "subtitles.arcanum.music.spectral_colossus",
+    "sounds": [{ "name": "arcanum:music/spectral_colossus_rise", "stream": true }]
+  },
+  "music.spectral_colossus.march": {
+    "subtitle": "subtitles.arcanum.music.spectral_colossus",
+    "sounds": [{ "name": "arcanum:music/spectral_colossus_march", "stream": true }]
+  },
+  "music.spectral_colossus.end": {
+    "subtitle": "subtitles.arcanum.music.spectral_colossus",
+    "sounds": [{ "name": "arcanum:music/spectral_colossus_end", "stream": true }]
+  },
+  "music.tempest_organ.rise": {
+    "subtitle": "subtitles.arcanum.music.tempest_organ",
+    "sounds": [{ "name": "arcanum:music/tempest_organ_rise", "stream": true }]
+  },
+  "music.tempest_organ.storm": {
+    "subtitle": "subtitles.arcanum.music.tempest_organ",
+    "sounds": [{ "name": "arcanum:music/tempest_organ_storm", "stream": true }]
+  },
+  "tempest_organ.note": {
+    "subtitle": "subtitles.arcanum.tempest_organ.note",
+    "sounds": ["arcanum:tempest_organ/note"]
+  },
+  "tempest_organ.strike": {
+    "subtitle": "subtitles.arcanum.tempest_organ.strike",
+    "sounds": ["arcanum:tempest_organ/strike"]
+  },
+  "steel_fan.open": {
+    "subtitle": "subtitles.arcanum.steel_fan.open",
+    "sounds": ["arcanum:steel_fan/open"]
+  },
+  "steel_fan.clink": {
+    "subtitle": "subtitles.arcanum.steel_fan.clink",
+    "sounds": ["arcanum:steel_fan/clink"]
+  },
+  "water_lash.swing": {
+    "subtitle": "subtitles.arcanum.water_lash.swing",
+    "sounds": ["arcanum:water_lash/swing"]
+  },
+  "water_lash.crack": {
+    "subtitle": "subtitles.arcanum.water_lash.crack",
+    "sounds": ["arcanum:water_lash/crack"]
+  },
+  "wind_crescent.flight": {
+    "subtitle": "subtitles.arcanum.wind_crescent.flight",
+    "sounds": ["arcanum:wind_crescent/flight"]
+  },
+  "wind_crescent.catch": {
+    "subtitle": "subtitles.arcanum.wind_crescent.catch",
+    "sounds": ["arcanum:wind_crescent/catch"]
+  },
+  "snare_rune.chalk": {
+    "subtitle": "subtitles.arcanum.snare_rune.chalk",
+    "sounds": ["arcanum:snare_rune/chalk"]
+  },
+  "snare_rune.hum": {
+    "subtitle": "subtitles.arcanum.snare_rune.hum",
+    "sounds": ["arcanum:snare_rune/hum"]
+  },
+  "snare_rune.snap": {
+    "subtitle": "subtitles.arcanum.snare_rune.snap",
+    "sounds": ["arcanum:snare_rune/snap"]
+  },
+  "afterimage.dash": {
+    "subtitle": "subtitles.arcanum.afterimage.dash",
+    "sounds": ["arcanum:afterimage/dash"]
+  },
+  "afterimage.land": {
+    "subtitle": "subtitles.arcanum.afterimage.land",
+    "sounds": ["arcanum:afterimage/land"]
+  },
+  "mirror_palm.open": {
+    "subtitle": "subtitles.arcanum.mirror_palm.open",
+    "sounds": ["arcanum:mirror_palm/open"]
+  },
+  "mirror_palm.gong": {
+    "subtitle": "subtitles.arcanum.mirror_palm.gong",
+    "sounds": ["arcanum:mirror_palm/gong"]
+  },
+  "life_thread.hum": {
+    "subtitle": "subtitles.arcanum.life_thread.hum",
+    "sounds": ["arcanum:life_thread/hum"]
+  },
+  "life_thread.bell": {
+    "subtitle": "subtitles.arcanum.life_thread.bell",
+    "sounds": ["arcanum:life_thread/bell"]
+  },
+  "life_thread.snap": {
+    "subtitle": "subtitles.arcanum.life_thread.snap",
+    "sounds": ["arcanum:life_thread/snap"]
+  },
+  "frost_mines.throw": {
+    "subtitle": "subtitles.arcanum.frost_mines.throw",
+    "sounds": ["arcanum:frost_mines/throw"]
+  },
+  "frost_mines.arm": {
+    "subtitle": "subtitles.arcanum.frost_mines.arm",
+    "sounds": ["arcanum:frost_mines/arm"]
+  },
+  "frost_mines.alarm": {
+    "subtitle": "subtitles.arcanum.frost_mines.alarm",
+    "sounds": ["arcanum:frost_mines/alarm"]
+  },
+  "frost_mines.burst": {
+    "subtitle": "subtitles.arcanum.frost_mines.burst",
+    "sounds": ["arcanum:frost_mines/burst"]
+  },
   "music.cosmic_goal.rise": {
     "subtitle": "subtitles.arcanum.music.cosmic_goal",
     "sounds": [{ "name": "arcanum:music/cosmic_goal_rise", "stream": true }]
@@ -77,5 +425,337 @@
         "stream": true
       }
     ]
+  },
+  "sunpiercer.shot": {
+    "subtitle": "subtitles.arcanum.sunpiercer.shot",
+    "sounds": ["arcanum:sunpiercer/shot1", "arcanum:sunpiercer/shot2", "arcanum:sunpiercer/shot3"]
+  },
+  "sunpiercer.scope": {
+    "subtitle": "subtitles.arcanum.sunpiercer.scope",
+    "sounds": ["arcanum:sunpiercer/scope"]
+  },
+  "sunpiercer.reload": {
+    "subtitle": "subtitles.arcanum.sunpiercer.reload",
+    "sounds": ["arcanum:sunpiercer/reload"]
+  },
+  "music.stone_cohort.rise": {
+    "subtitle": "subtitles.arcanum.music.stone_cohort",
+    "sounds": [{ "name": "arcanum:music/stone_cohort_rise", "stream": true }]
+  },
+  "music.stone_cohort.march": {
+    "subtitle": "subtitles.arcanum.music.stone_cohort",
+    "sounds": [{ "name": "arcanum:music/stone_cohort_march", "stream": true }]
+  },
+  "music.stone_cohort.charge": {
+    "subtitle": "subtitles.arcanum.music.stone_cohort",
+    "sounds": [{ "name": "arcanum:music/stone_cohort_charge", "stream": true }]
+  },
+  "stone_cohort.step": {
+    "subtitle": "subtitles.arcanum.stone_cohort.step",
+    "sounds": ["arcanum:stone_cohort/step"]
+  },
+  "stone_cohort.shield": {
+    "subtitle": "subtitles.arcanum.stone_cohort.shield",
+    "sounds": ["arcanum:stone_cohort/shield"]
+  },
+  "stone_cohort.break": {
+    "subtitle": "subtitles.arcanum.stone_cohort.break",
+    "sounds": ["arcanum:stone_cohort/break"]
+  },
+  "music.first_dawn.rise": {
+    "subtitle": "subtitles.arcanum.music.first_dawn",
+    "sounds": [{ "name": "arcanum:music/first_dawn_rise", "stream": true }]
+  },
+  "music.first_dawn.theme": {
+    "subtitle": "subtitles.arcanum.music.first_dawn",
+    "sounds": [{ "name": "arcanum:music/first_dawn_theme", "stream": true }]
+  },
+  "music.first_dawn.end": {
+    "subtitle": "subtitles.arcanum.music.first_dawn",
+    "sounds": [{ "name": "arcanum:music/first_dawn_end", "stream": true }]
+  },
+  "first_dawn.bird": {
+    "subtitle": "subtitles.arcanum.first_dawn.bird",
+    "sounds": ["arcanum:first_dawn/bird"]
+  },
+  "first_dawn.bell": {
+    "subtitle": "subtitles.arcanum.first_dawn.bell",
+    "sounds": ["arcanum:first_dawn/bell"]
+  },
+  "music.sky_whale.rise": {
+    "subtitle": "subtitles.arcanum.music.sky_whale",
+    "sounds": [{ "name": "arcanum:music/sky_whale_rise", "stream": true }]
+  },
+  "music.sky_whale.swim": {
+    "subtitle": "subtitles.arcanum.music.sky_whale",
+    "sounds": [{ "name": "arcanum:music/sky_whale_swim", "stream": true }]
+  },
+  "music.sky_whale.plunge": {
+    "subtitle": "subtitles.arcanum.music.sky_whale",
+    "sounds": [{ "name": "arcanum:music/sky_whale_plunge", "stream": true }]
+  },
+  "sky_whale.song": {
+    "subtitle": "subtitles.arcanum.sky_whale.song",
+    "sounds": ["arcanum:sky_whale/song"]
+  },
+  "sky_whale.breach": {
+    "subtitle": "subtitles.arcanum.sky_whale.breach",
+    "sounds": ["arcanum:sky_whale/breach"]
+  },
+  "sky_whale.impact": {
+    "subtitle": "subtitles.arcanum.sky_whale.impact",
+    "sounds": ["arcanum:sky_whale/impact"]
+  },
+  "music.zenith_column.rise": {
+    "subtitle": "subtitles.arcanum.music.zenith_column",
+    "sounds": [{ "name": "arcanum:music/zenith_column_rise", "stream": true }]
+  },
+  "music.zenith_column.theme": {
+    "subtitle": "subtitles.arcanum.music.zenith_column",
+    "sounds": [{ "name": "arcanum:music/zenith_column_theme", "stream": true }]
+  },
+  "music.zenith_column.end": {
+    "subtitle": "subtitles.arcanum.music.zenith_column",
+    "sounds": [{ "name": "arcanum:music/zenith_column_end", "stream": true }]
+  },
+  "music.horizon_cut.rise": {
+    "subtitle": "subtitles.arcanum.music.horizon_cut",
+    "sounds": [{ "name": "arcanum:music/horizon_cut_rise", "stream": true }]
+  },
+  "music.horizon_cut.cut": {
+    "subtitle": "subtitles.arcanum.music.horizon_cut",
+    "sounds": [{ "name": "arcanum:music/horizon_cut_cut", "stream": true }]
+  },
+  "music.sealed_court.rise": {
+    "subtitle": "subtitles.arcanum.music.sealed_court",
+    "sounds": [{ "name": "arcanum:music/sealed_court_rise", "stream": true }]
+  },
+  "music.sealed_court.march": {
+    "subtitle": "subtitles.arcanum.music.sealed_court",
+    "sounds": [{ "name": "arcanum:music/sealed_court_march", "stream": true }]
+  },
+  "music.sealed_court.end": {
+    "subtitle": "subtitles.arcanum.music.sealed_court",
+    "sounds": [{ "name": "arcanum:music/sealed_court_end", "stream": true }]
+  },
+  "rune_mill.spin": {
+    "subtitle": "subtitles.arcanum.rune_mill.spin",
+    "sounds": ["arcanum:rune_mill/spin"]
+  },
+  "rune_mill.shot": {
+    "subtitle": "subtitles.arcanum.rune_mill.shot",
+    "sounds": ["arcanum:rune_mill/shot"]
+  },
+  "rune_mill.steam": {
+    "subtitle": "subtitles.arcanum.rune_mill.steam",
+    "sounds": ["arcanum:rune_mill/steam"]
+  },
+  "rune_mill.stop": {
+    "subtitle": "subtitles.arcanum.rune_mill.stop",
+    "sounds": ["arcanum:rune_mill/stop"]
+  },
+  "ink_doubles.drop": {
+    "subtitle": "subtitles.arcanum.ink_doubles.drop",
+    "sounds": ["arcanum:ink_doubles/drop"]
+  },
+  "ink_doubles.hit": {
+    "subtitle": "subtitles.arcanum.ink_doubles.hit",
+    "sounds": ["arcanum:ink_doubles/hit"]
+  },
+  "ink_doubles.burst": {
+    "subtitle": "subtitles.arcanum.ink_doubles.burst",
+    "sounds": ["arcanum:ink_doubles/burst"]
+  },
+  "ink_doubles.swap": {
+    "subtitle": "subtitles.arcanum.ink_doubles.swap",
+    "sounds": ["arcanum:ink_doubles/swap"]
+  },
+  "clear_rain.gather": {
+    "subtitle": "subtitles.arcanum.clear_rain.gather",
+    "sounds": ["arcanum:clear_rain/gather"]
+  },
+  "clear_rain.thunder": {
+    "subtitle": "subtitles.arcanum.clear_rain.thunder",
+    "sounds": ["arcanum:clear_rain/thunder"]
+  },
+  "clear_rain.rain": {
+    "subtitle": "subtitles.arcanum.clear_rain.rain",
+    "sounds": ["arcanum:clear_rain/rain"]
+  },
+  "clear_rain.harp": {
+    "subtitle": "subtitles.arcanum.clear_rain.harp",
+    "sounds": ["arcanum:clear_rain/harp"]
+  },
+  "twin_gates.first": {
+    "subtitle": "subtitles.arcanum.twin_gates.first",
+    "sounds": ["arcanum:twin_gates/first"]
+  },
+  "twin_gates.second": {
+    "subtitle": "subtitles.arcanum.twin_gates.second",
+    "sounds": ["arcanum:twin_gates/second"]
+  },
+  "twin_gates.pass": {
+    "subtitle": "subtitles.arcanum.twin_gates.pass",
+    "sounds": ["arcanum:twin_gates/pass"]
+  },
+  "twin_gates.close": {
+    "subtitle": "subtitles.arcanum.twin_gates.close",
+    "sounds": ["arcanum:twin_gates/close"]
+  },
+  "silence_chains.whisper": {
+    "subtitle": "subtitles.arcanum.silence_chains.whisper",
+    "sounds": ["arcanum:silence_chains/whisper"]
+  },
+  "silence_chains.hit": {
+    "subtitle": "subtitles.arcanum.silence_chains.hit",
+    "sounds": ["arcanum:silence_chains/hit"]
+  },
+  "silence_chains.lock": {
+    "subtitle": "subtitles.arcanum.silence_chains.lock",
+    "sounds": ["arcanum:silence_chains/lock"]
+  },
+  "silence_chains.break": {
+    "subtitle": "subtitles.arcanum.silence_chains.break",
+    "sounds": ["arcanum:silence_chains/break"]
+  },
+  "falcon_shell.unfold": {
+    "subtitle": "subtitles.arcanum.falcon_shell.unfold",
+    "sounds": ["arcanum:falcon_shell/unfold"]
+  },
+  "falcon_shell.launch": {
+    "subtitle": "subtitles.arcanum.falcon_shell.launch",
+    "sounds": ["arcanum:falcon_shell/launch"]
+  },
+  "falcon_shell.wing": {
+    "subtitle": "subtitles.arcanum.falcon_shell.wing",
+    "sounds": ["arcanum:falcon_shell/wing"]
+  },
+  "falcon_shell.whistle": {
+    "subtitle": "subtitles.arcanum.falcon_shell.whistle",
+    "sounds": ["arcanum:falcon_shell/whistle"]
+  },
+  "falcon_shell.cry": {
+    "subtitle": "subtitles.arcanum.falcon_shell.cry",
+    "sounds": ["arcanum:falcon_shell/cry"]
+  },
+  "falcon_shell.blast": {
+    "subtitle": "subtitles.arcanum.falcon_shell.blast",
+    "sounds": ["arcanum:falcon_shell/blast"]
+  },
+  "copper_swarm.hive": {
+    "subtitle": "subtitles.arcanum.copper_swarm.hive",
+    "sounds": ["arcanum:copper_swarm/hive"]
+  },
+  "copper_swarm.hum": {
+    "subtitle": "subtitles.arcanum.copper_swarm.hum",
+    "sounds": ["arcanum:copper_swarm/hum"]
+  },
+  "copper_swarm.go": {
+    "subtitle": "subtitles.arcanum.copper_swarm.go",
+    "sounds": ["arcanum:copper_swarm/go"]
+  },
+  "copper_swarm.sting": {
+    "subtitle": "subtitles.arcanum.copper_swarm.sting",
+    "sounds": ["arcanum:copper_swarm/sting"]
+  },
+  "copper_swarm.block": {
+    "subtitle": "subtitles.arcanum.copper_swarm.block",
+    "sounds": ["arcanum:copper_swarm/block"]
+  },
+  "copper_swarm.end": {
+    "subtitle": "subtitles.arcanum.copper_swarm.end",
+    "sounds": ["arcanum:copper_swarm/end"]
+  },
+  "slow_hour.tick": {
+    "subtitle": "subtitles.arcanum.slow_hour.tick",
+    "sounds": ["arcanum:slow_hour/tick"]
+  },
+  "slow_hour.stop": {
+    "subtitle": "subtitles.arcanum.slow_hour.stop",
+    "sounds": ["arcanum:slow_hour/stop"]
+  },
+  "slow_hour.spring": {
+    "subtitle": "subtitles.arcanum.slow_hour.spring",
+    "sounds": ["arcanum:slow_hour/spring"]
+  },
+  "storm_regalia.dress": {
+    "subtitle": "subtitles.arcanum.storm_regalia.dress",
+    "sounds": ["arcanum:storm_regalia/dress"]
+  },
+  "storm_regalia.hum": {
+    "subtitle": "subtitles.arcanum.storm_regalia.hum",
+    "sounds": ["arcanum:storm_regalia/hum"]
+  },
+  "storm_regalia.leap": {
+    "subtitle": "subtitles.arcanum.storm_regalia.leap",
+    "sounds": ["arcanum:storm_regalia/leap"]
+  },
+  "storm_regalia.land": {
+    "subtitle": "subtitles.arcanum.storm_regalia.land",
+    "sounds": ["arcanum:storm_regalia/land"]
+  },
+  "storm_regalia.end": {
+    "subtitle": "subtitles.arcanum.storm_regalia.end",
+    "sounds": ["arcanum:storm_regalia/end"]
+  },
+  "wind_road.blow": {
+    "subtitle": "subtitles.arcanum.wind_road.blow",
+    "sounds": ["arcanum:wind_road/blow"]
+  },
+  "wind_road.flute": {
+    "subtitle": "subtitles.arcanum.wind_road.flute",
+    "sounds": ["arcanum:wind_road/flute"]
+  },
+  "wind_road.cloth": {
+    "subtitle": "subtitles.arcanum.wind_road.cloth",
+    "sounds": ["arcanum:wind_road/cloth"]
+  },
+  "wind_road.snap": {
+    "subtitle": "subtitles.arcanum.wind_road.snap",
+    "sounds": ["arcanum:wind_road/snap"]
+  },
+  "oath_bell.shadow": {
+    "subtitle": "subtitles.arcanum.oath_bell.shadow",
+    "sounds": ["arcanum:oath_bell/shadow"]
+  },
+  "oath_bell.fall": {
+    "subtitle": "subtitles.arcanum.oath_bell.fall",
+    "sounds": ["arcanum:oath_bell/fall"]
+  },
+  "oath_bell.note": {
+    "subtitle": "subtitles.arcanum.oath_bell.note",
+    "sounds": ["arcanum:oath_bell/note"]
+  },
+  "oath_bell.chord": {
+    "subtitle": "subtitles.arcanum.oath_bell.chord",
+    "sounds": ["arcanum:oath_bell/chord"]
+  },
+  "heartwood_grove.seed": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.seed",
+    "sounds": ["arcanum:heartwood_grove/seed"]
+  },
+  "heartwood_grove.grow": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.grow",
+    "sounds": ["arcanum:heartwood_grove/grow"]
+  },
+  "heartwood_grove.heart": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.heart",
+    "sounds": ["arcanum:heartwood_grove/heart"]
+  },
+  "heartwood_grove.fruit": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.fruit",
+    "sounds": ["arcanum:heartwood_grove/fruit"]
+  },
+  "heartwood_grove.pick": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.pick",
+    "sounds": ["arcanum:heartwood_grove/pick"]
+  },
+  "heartwood_grove.petals": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.petals",
+    "sounds": ["arcanum:heartwood_grove/petals"]
+  },
+  "heartwood_grove.break": {
+    "subtitle": "subtitles.arcanum.heartwood_grove.break",
+    "sounds": ["arcanum:heartwood_grove/break"]
   }
 }

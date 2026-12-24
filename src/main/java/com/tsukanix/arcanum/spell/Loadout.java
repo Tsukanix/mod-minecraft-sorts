@@ -40,14 +40,21 @@ public record Loadout(List<Identifier> slots, int selected) {
 			.filter(id -> !id.getPath().equals("test")).toList(), 0);
 	}
 
+	/** Charge la classe, donc déclare {@link #DATA}. */
+	public static void init() {
+	}
+
+	/** Sorts équipés de ce joueur, connus aussi de son client. */
 	public static Loadout of(Player player) {
 		return player.getAttachedOrCreate(DATA);
 	}
 
+	/** Identifiant du sort choisi, ou null s'il n'y en a aucun. */
 	public Identifier selectedId() {
 		return slots.isEmpty() ? null : slots.get(Math.floorMod(selected, slots.size()));
 	}
 
+	/** Sort choisi, ou null. */
 	public Spell selectedSpell() {
 		Identifier id = selectedId();
 		return id == null ? null : SpellRegistry.get(id);
@@ -58,6 +65,7 @@ public record Loadout(List<Identifier> slots, int selected) {
 		return slots.isEmpty() ? null : slots.get(Math.floorMod(selected + delta, slots.size()));
 	}
 
+	/** Copie avec ce sort choisi (inchangée s'il n'est pas équipé). */
 	public Loadout select(Identifier id) {
 		int index = slots.indexOf(id);
 		return index < 0 ? this : new Loadout(slots, index);

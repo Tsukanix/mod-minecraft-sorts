@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:raid_world_trees",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:silver_mouth"
+    },
+    "title": {
+      "translate": "advancement.arcanum.raid_cathedral"
+    },
+    "description": {
+      "translate": "advancement.arcanum.raid_cathedral.desc"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

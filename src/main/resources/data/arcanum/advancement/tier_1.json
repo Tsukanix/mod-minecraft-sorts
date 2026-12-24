@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:ember_staff"
+    },
+    "title": {
+      "translate": "advancement.arcanum.tier_1"
+    },
+    "description": {
+      "translate": "advancement.arcanum.tier_1.desc"
+    },
+    "frame": "task",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

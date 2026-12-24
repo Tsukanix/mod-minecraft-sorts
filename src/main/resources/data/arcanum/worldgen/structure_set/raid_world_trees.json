@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 72089612,
+    "spacing": 42,
+    "separation": 17,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  },
+  "structures": [
+    {
+      "structure": "arcanum:raid_world_trees",
+      "weight": 1
+    }
+  ]
+}

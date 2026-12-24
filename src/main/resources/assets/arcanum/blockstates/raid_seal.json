@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "opening=false": {
+      "model": "arcanum:block/raid_seal"
+    },
+    "opening=true": {
+      "model": "arcanum:block/raid_seal_open"
+    }
+  }
+}

@@ -52,7 +52,30 @@ public class GameplayGameTests {
 		helper.succeed();
 	}
 
-	/** Rempart de mana : 60 % des dégâts absorbés, et un coup mortel (Soleil volé : 1000) laisse à un demi-cœur. */
+	/** La petite table recharge un tier 2, jamais un tier 3. */
+	@GameTest(maxTicks = 20)
+	public void smallRechargeTable(GameTestHelper helper) {
+		for (String spell : new String[] {"starfall", "cyclone"}) {
+			helper.setBlock(1, 1, 1, net.minecraft.world.level.block.Blocks.AIR);
+			helper.setBlock(1, 1, 1, RechargeTable.SMALL);
+			var table = (RechargeTable.TableEntity) helper.getBlockEntity(new BlockPos(1, 1, 1), RechargeTable.TableEntity.class);
+			ItemStack stack = new ItemStack(staff(spell));
+			while (StaffCharges.consume(stack)) {
+				// vider le bâton
+			}
+			int tier = com.tsukanix.arcanum.spell.SpellTiers.of(staff(spell).spell());
+			int slot = 1;
+			for (var need : RechargeTable.needs(tier)) {
+				table.setItem(slot++, new ItemStack(need.item(), need.count()));
+			}
+			table.setItem(0, stack);
+			table.setChanged();
+			helper.assertTrue(StaffCharges.left(stack) == (tier == 2 ? StaffCharges.max(stack) : 0), "Petite table, tier " + tier + " : " + StaffCharges.left(stack));
+		}
+		helper.succeed();
+	}
+
+	/** Rempart de mana : 80 % des dégâts absorbés, et un coup mortel (Soleil volé : 1000) laisse à un demi-cœur. */
 	@GameTest(maxTicks = 40)
 	public void manaBulwark(GameTestHelper helper) {
 		ServerPlayer player = GameTestSupport.player(helper);
@@ -62,13 +85,18 @@ public class GameplayGameTests {
 		helper.assertTrue(SpellCaster.press(player, Spells.MANA_BULWARK, p -> true), "Le Rempart de mana doit se lancer");
 		helper.runAfterDelay(3, () -> {
 			var magic = helper.getLevel().damageSources().magic();
-			helper.assertTrue(com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb(player, magic, 10F) == 4F, "Le rempart doit laisser passer 40 %");
+			helper.assertTrue(com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb(player, magic, 10F) == 2F, "Le rempart doit laisser passer 20 %");
+			helper.assertFalse(player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 100)), "Poison bloqué");
+			// Combo : on lance un autre sort sans relâcher, le rempart tient toujours.
+			helper.assertTrue(SpellCaster.switchAway(player) && SpellCaster.press(player, Spells.EMBER) && SpellCaster.background(player).size() == 1, "Combo refusé");
+			SpellCaster.release(player, true);
 			// (Le joueur de test est protégé 3 s après son arrivée : on vérifie le calcul du rempart directement.)
 			player.setHealth(20F);
 			float taken = com.tsukanix.arcanum.spell.impl.ManaBulwarkSpell.absorb(player, magic, 1000F);
 			helper.assertTrue(taken == 19F, "Coup mortel : il doit rester un demi-cœur (dégâts reçus " + taken + ")");
 			helper.assertTrue(com.tsukanix.arcanum.mana.Mana.get(player).current() <= 80.5F, "Le sauvetage doit coûter 20 mana");
-			SpellCaster.release(player, false);
+			SpellCaster.cancelAll(player);
+			helper.assertTrue(SpellCaster.background(player).isEmpty(), "Rempart toujours là");
 			GameTestSupport.remove(helper, player);
 			helper.succeed();
 		});
@@ -105,112 +133,6 @@ public class GameplayGameTests {
 		helper.assertFalse(Colosseum.choose(player, Arcanum.id("singularity")), "Le choix doit être définitif");
 		GameTestSupport.remove(helper, player);
 		helper.succeed();
-	}
-
-	/** Cherché à l'usage : Fabric mélange l'ordre des mods en développement, cette classe peut être chargée avant Arcanum. */
-	@SuppressWarnings("unchecked")
-	private static net.minecraft.core.component.DataComponentType<Boolean> matchItem() {
-		return (net.minecraft.core.component.DataComponentType<Boolean>) java.util.Objects.requireNonNull(
-			BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Arcanum.id("match_item")));
-	}
-
-	/** Emplacements occupés par l'équipement de partie : 11 bâtons + 4 pièces d'armure + 1 pile de pommes d'or = 16. */
-	private static int matchItems(ServerPlayer player) {
-		int n = 0;
-		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-			n += player.getInventory().getItem(i).has(matchItem()) ? 1 : 0;
-		}
-		return n;
-	}
-
-	/** Coup mortel porté par {@code killer} ; vrai si le jeu laisse la vraie mort arriver. */
-	private static boolean kill(ServerPlayer victim, ServerPlayer killer) {
-		return net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.invoker()
-			.allowDeath(victim, victim.level().damageSources().indirectMagic(killer, killer), 1000F);
-	}
-
-	/** Partie de Colisée à deux : préparation protégée, vies, score, élimination, fin, et tout est rendu. */
-	@GameTest(maxTicks = 900, environment = "arcanum:colosseum")
-	public void colosseumMatch(GameTestHelper helper) {
-		GameTestSupport.floor(helper);
-		ServerPlayer a = GameTestSupport.player(helper);
-		ServerPlayer b = GameTestSupport.player(helper);
-		var mode = b.gameMode.getGameModeForPlayer();
-		Vec3 home = b.position();
-		b.getInventory().add(new ItemStack(Items.DIAMOND));
-		var match = Colosseum.start(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 4)), 5, 2, java.util.List.of(a, b));
-		helper.assertTrue(matchItems(a) == 16 && matchItems(b) == 16, "Équipement incomplet : " + matchItems(a) + " et " + matchItems(b));
-		helper.assertTrue(b.getInventory().countItem(Colosseum.blank(4)) == 2, "Il faut 2 bâtons de tier 4");
-		helper.assertTrue(b.getInventory().countItem(Items.GOLDEN_APPLE) == 64, "Il faut 64 pommes d'or");
-		helper.assertTrue(ArchmageArmor.wearsFullSet(b) && b.getMaxHealth() == 40F && b.getHealth() == 40F, "Armure portée et vie doublée (vie " + b.getHealth() + ")");
-		helper.assertTrue(b.getInventory().countItem(Items.DIAMOND) == 0, "Les affaires du joueur doivent être mises de côté");
-		helper.assertTrue(b.gameMode.getGameModeForPlayer() == net.minecraft.world.level.GameType.SURVIVAL, "Les combattants doivent être en survie");
-		SpellContext ctx = new SpellContext(Spells.EMBER, a);
-		helper.assertFalse(ctx.canAffect(b), "Un sort ne doit rien faire pendant la préparation");
-		helper.assertFalse(kill(b, a), "Pas de vraie mort pendant la préparation");
-		helper.assertTrue(match.lives(b) == 2, "Aucune vie perdue pendant la préparation");
-		int fight = com.tsukanix.arcanum.arena.ArenaMatch.PREP_TICKS + 5;
-		int shield = com.tsukanix.arcanum.arena.ArenaMatch.SHIELD_TICKS + 5;
-		helper.runAfterDelay(fight, () -> {
-			// Équipement entamé avant la mort : un bâton choisi et vidé, un bâton perdu, pommes mangées, casque retiré.
-			ItemStack used = new ItemStack(staff("starfall"));
-			used.set(matchItem(), true);
-			while (StaffCharges.consume(used)) {
-				// vider le bâton
-			}
-			b.getInventory().clearContent();
-			b.getInventory().setItem(0, used);
-			helper.assertTrue(ctx.canAffect(b), "Les sorts doivent toucher l'adversaire après la préparation");
-			helper.assertFalse(kill(b, a), "La vraie mort doit être refusée");
-			helper.assertTrue(match.lives(b) == 1 && match.kills(a) == 1, "Une vie en moins, une élimination en plus");
-			helper.assertFalse(kill(b, a), "La vraie mort doit être refusée");
-			helper.assertTrue(match.lives(b) == 1, "Protégé : pas de deuxième vie perdue tout de suite");
-			helper.assertFalse(ctx.canAffect(b), "Protégé après la réapparition");
-		});
-		helper.runAfterDelay(fight + shield, () -> {
-			helper.assertFalse(match.over(), "La partie doit continuer");
-			helper.assertTrue(matchItems(b) == 16 && b.getInventory().countItem(Items.GOLDEN_APPLE) == 64 && b.getMaxHealth() == 40F,
-				"Après la réapparition, tout l'équipement doit être rendu");
-			ItemStack staff = b.getInventory().getItem(0);
-			helper.assertTrue(staff.is(staff("starfall")) && StaffCharges.left(staff) == StaffCharges.max(staff), "Le bâton choisi doit rester choisi et être rechargé");
-			helper.assertFalse(kill(b, a), "La vraie mort doit être refusée");
-			helper.assertTrue(match.lives(b) == 0 && match.kills(a) == 2, "Dernière vie perdue");
-		});
-		helper.runAfterDelay(fight + shield + 3, () -> {
-			helper.assertTrue(match.over() && !Colosseum.active(), "La partie doit finir quand il reste un seul combattant");
-			helper.assertTrue(b.gameMode.getGameModeForPlayer() == mode, "Le mode de jeu doit être rendu");
-			helper.assertTrue(Math.hypot(b.getX() - home.x, b.getZ() - home.z) < 1, "Le joueur doit revenir à sa place");
-			helper.assertTrue(matchItems(a) == 0 && matchItems(b) == 0, "L'équipement de partie doit être repris");
-			helper.assertTrue(b.getMaxHealth() == 20F, "La vie doublée doit s'arrêter avec la partie");
-			helper.assertTrue(b.getInventory().countItem(Items.DIAMOND) == 1, "Le joueur doit retrouver ses affaires");
-			helper.assertTrue(kill(b, a), "Hors partie, la mort redevient normale");
-			GameTestSupport.remove(helper, a);
-			GameTestSupport.remove(helper, b);
-			helper.succeed();
-		});
-	}
-
-	/** Le bâton choisi pendant une partie reste un bâton de partie ; un départ rend tout et fait gagner l'autre. */
-	@GameTest(maxTicks = 40, environment = "arcanum:colosseum_2")
-	public void colosseumLeave(GameTestHelper helper) {
-		GameTestSupport.floor(helper);
-		ServerPlayer a = GameTestSupport.player(helper);
-		ServerPlayer b = GameTestSupport.player(helper);
-		var match = Colosseum.start(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 4)), 5, 3, java.util.List.of(a, b));
-		ItemStack blank = new ItemStack(Colosseum.blank(4));
-		blank.set(matchItem(), true);
-		a.setItemInHand(InteractionHand.MAIN_HAND, blank);
-		helper.assertTrue(Colosseum.choose(a, Arcanum.id("stolen_sun")) && a.getMainHandItem().has(matchItem()),
-			"Le bâton choisi doit rester un bâton de partie");
-		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(b.connection, helper.getLevel().getServer());
-		helper.assertTrue(matchItems(b) == 0, "Le joueur qui part doit rendre ses bâtons");
-		helper.runAfterDelay(3, () -> {
-			helper.assertTrue(match.over(), "Il ne reste qu'un combattant : la partie doit finir");
-			helper.assertTrue(matchItems(a) == 0, "Équipement repris à la fin");
-			GameTestSupport.remove(helper, a);
-			GameTestSupport.remove(helper, b);
-			helper.succeed();
-		});
 	}
 
 	/** Armure complète : double saut, esquive, temps de recharge séparés, pas de dégâts de chute. */

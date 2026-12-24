@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/court_number_2","court_number_2":"arcanum:item/fx/court_number_2"},"elements":[{"from":[-16,-16,8],"to":[32,32,8],"faces":{"north":{"texture":"#court_number_2","tintindex":0,"uv":[0,0,16,16]},"south":{"texture":"#court_number_2","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

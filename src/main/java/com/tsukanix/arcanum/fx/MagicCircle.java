@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.fx;
 
 import java.util.List;
+import java.util.Set;
 
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -58,7 +59,7 @@ public final class MagicCircle extends FxObject {
 	 * Styles dont les textures existent (générateur de l'équipe J, #42 : tools/textures/generer_cercles.py).
 	 * Un style inconnu retombe sur {@link #DEFAULT_STYLE} (sinon : texture manquante en jeu).
 	 */
-	public static final java.util.Set<String> STYLES = java.util.Set.of("arcane", "abyss_orb", "amass", "apogee", "blade_dome",
+	public static final Set<String> STYLES = Set.of("arcane", "abyss_orb", "amass", "apogee", "blade_dome",
 		"bloom", "cataclysm", "cyclone", "ember", "gust", "plunge", "rift", "rime", "scarlet_shot", "starfall", "star_sigils",
 		"stasis", "stolen_sun", "thunder_lance", "void_maw", "watchers",
 		// Idées de Tommy-Jean, et le disque du soleil qui grandit (vague 6)
@@ -71,15 +72,24 @@ public final class MagicCircle extends FxObject {
 		"ward",
 		// Vague 15 : Rempart de mana (octogramme, gouttes de mana)
 		"mana_bulwark",
+		// Perce-soleil (viseur)
+		"sunpiercer",
 		// Vague 16 (tools/textures/hd/but_cosmique.ps1)
-		"cosmic_goal");
+		"cosmic_goal",
+		// Premier lot des nouveaux sorts (tools/textures/lot1.py)
+		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ",
+		// Deuxième lot, tier 1 (tools/textures/lot2.py)
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
+		// Troisième lot (tools/textures/lot3.py)
+		"afterimage", "mirror_palm", "life_thread", "frost_mines", "rune_mill", "ink_doubles", "clear_rain", "twin_gates", "silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "storm_regalia", "wind_road", "oath_bell", "heartwood_grove",
+		"stone_cohort", "first_dawn", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
 
 	/**
 	 * Styles en haute définition (tools/textures/hd) : leurs couleurs sont dans la texture (lignes blanches,
 	 * halo coloré), donc pas de teinte. Les autres (sun_disc, moon_disc, et tout nouveau style aux textures blanches)
 	 * prennent la couleur passée au cercle.
 	 */
-	static final java.util.Set<String> HD = java.util.Set.of(
+	static final Set<String> HD = Set.of(
 		// vague 8b
 		"stolen_sun", "stolen_moon", "thunder_dragon", "spectral_colossus", "titan_drill", "annihilation", "rime", "rift",
 		// lot 2 (tools/textures/hd/appliquer_hd_lot2.ps1)
@@ -89,9 +99,19 @@ public final class MagicCircle extends FxObject {
 		"ward",
 		// vague 15 (tools/textures/hd/rempart.ps1)
 		"mana_bulwark",
+		// tools/textures/hd/perce_soleil.ps1
+		"sunpiercer",
 		// Vague 16 (tools/textures/hd/but_cosmique.ps1)
-		"cosmic_goal");
+		"cosmic_goal",
+		// Premier lot des nouveaux sorts (tools/textures/lot1.py)
+		"runic_grapple", "raised_rampart", "tidal_bore", "tempest_organ",
+		// Deuxième lot, tier 1 (tools/textures/lot2.py)
+		"steel_fan", "water_lash", "wind_crescent", "snare_rune",
+		// Troisième lot (tools/textures/lot3.py)
+		"afterimage", "mirror_palm", "life_thread", "frost_mines", "rune_mill", "ink_doubles", "clear_rain", "twin_gates", "silence_chains", "falcon_shell", "copper_swarm", "slow_hour", "storm_regalia", "wind_road", "oath_bell", "heartwood_grove",
+		"stone_cohort", "first_dawn", "sky_whale", "zenith_column", "horizon_cut", "sealed_court");
 
+	/** Ce style s'il existe, sinon le style par défaut. */
 	public static String styleOrDefault(String style) {
 		return style != null && STYLES.contains(style) ? style : DEFAULT_STYLE;
 	}
@@ -128,11 +148,13 @@ public final class MagicCircle extends FxObject {
 		return this;
 	}
 
+	/** Rayon visé, en blocs : le cercle y va en douceur. */
 	public MagicCircle setRadius(float radius) {
 		this.radius = Math.max(0.1F, radius);
 		return this;
 	}
 
+	/** Rayon visé, en blocs. */
 	public float radius() {
 		return radius;
 	}
@@ -163,6 +185,7 @@ public final class MagicCircle extends FxObject {
 		}
 	}
 
+	/** Centre du cercle. */
 	public Vec3 center() {
 		return center;
 	}

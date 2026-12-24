@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "minecraft:diamond",
+    "S": "arcanum:oath_shard",
+    "B": "arcanum:runeguard_boots"
+  },
+  "pattern": [
+    "DBD",
+    " S "
+  ],
+  "result": {
+    "id": "arcanum:oath_boots"
+  },
+  "show_notification": false
+}

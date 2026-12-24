@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:tier_4",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:staff"
+    },
+    "title": {
+      "translate": "advancement.arcanum.master_staff"
+    },
+    "description": {
+      "translate": "advancement.arcanum.master_staff.desc"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

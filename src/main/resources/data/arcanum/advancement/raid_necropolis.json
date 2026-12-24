@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:raid_sky_isles",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:pit_key"
+    },
+    "title": {
+      "translate": "advancement.arcanum.raid_necropolis"
+    },
+    "description": {
+      "translate": "advancement.arcanum.raid_necropolis.desc"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

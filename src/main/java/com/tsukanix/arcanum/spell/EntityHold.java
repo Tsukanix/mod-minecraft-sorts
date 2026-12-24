@@ -20,6 +20,7 @@ public final class EntityHold {
 	private EntityHold() {
 	}
 
+	/** Libère au chargement les créatures figées par un sort interrompu par un arrêt brutal. */
 	public static void init() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> release(entity));
 	}
@@ -40,6 +41,7 @@ public final class EntityHold {
 		}
 	}
 
+	/** Rend une créature invisible, avec une étiquette pour la rendre visible plus tard. */
 	public static void hide(Entity entity) {
 		if (!entity.isInvisible()) {
 			entity.setInvisible(true);

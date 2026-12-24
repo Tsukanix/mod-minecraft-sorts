@@ -3,6 +3,7 @@ package com.tsukanix.arcanum.item;
 import com.mojang.serialization.Codec;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellTiers;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -19,13 +20,21 @@ import net.minecraft.world.item.ItemStack;
  * changement de calibrage ne touche pas les bâtons déjà en jeu.
  */
 public final class StaffCharges {
-	/** Lancements d'un bâton neuf, pour tous les sorts tant que le calibrage n'est pas fait. */
+	/** Lancements supposés d'un bâton sans composant {@link #MAX} (le vrai nombre vient du tier : {@link #maxFor}). */
 	public static final int DEFAULT = 10;
 
 	/** Lancements restants. */
 	public static final DataComponentType<Integer> LEFT = register("charges");
 	/** Lancements d'un bâton plein (pour la barre et l'info-bulle). */
 	public static final DataComponentType<Integer> MAX = register("max_charges");
+
+	/** Améliorations faites avec des éclats de serment : lancements en plus, et recharges raccourcies. */
+	public static final DataComponentType<Integer> RESERVE = register("reserve");
+	public static final DataComponentType<Integer> HASTE = register("haste");
+	/** Améliorations au plus par bâton, éclats pour chacune, part de recharge gagnée. */
+	public static final int UPGRADES = 2;
+	public static final int SHARDS = 3;
+	private static final double HASTE_CUT = 0.1;
 
 	private StaffCharges() {
 	}
@@ -34,9 +43,9 @@ public final class StaffCharges {
 	public static void init() {
 	}
 
-	/** Lancements d'un bâton neuf de ce sort (calibrage : un nombre par sort, plus tard). */
+	/** Lancements d'un bâton neuf de ce sort (selon son tier, {@link SpellTiers#charges}). */
 	public static int maxFor(Spell spell) {
-		return com.tsukanix.arcanum.spell.SpellTiers.charges(com.tsukanix.arcanum.spell.SpellTiers.of(spell)); // vague 13 : 20 / 14 / 8 / 3
+		return SpellTiers.charges(SpellTiers.of(spell)); // vague 13 : 20 / 14 / 8 / 3
 	}
 
 	/**
@@ -47,15 +56,41 @@ public final class StaffCharges {
 		return Math.max(0, spell.stats().cooldownTicks());
 	}
 
-	/** Vague 14 : bâton d'un sort de tier 1, lancements illimités. */
-	public static boolean unlimited(ItemStack stack) {
-		return stack.getItem() instanceof SpellStaffItem s && com.tsukanix.arcanum.spell.SpellTiers.unlimited(com.tsukanix.arcanum.spell.SpellTiers.of(s.spell()));
+	/** Temps de recharge de ce bâton-ci, avec ses améliorations. */
+	public static int cooldownFor(ItemStack stack, Spell spell) {
+		return (int) Math.round(cooldownFor(spell) * (1 - HASTE_CUT * stack.getOrDefault(HASTE, 0)));
 	}
 
+	/** Nombre d'améliorations déjà faites sur ce bâton ({@link #UPGRADES} au plus). */
+	public static int upgrades(ItemStack stack) {
+		return stack.getOrDefault(RESERVE, 0) + stack.getOrDefault(HASTE, 0);
+	}
+
+	/** Améliore ce bâton d'un cran ; faux si c'est impossible (déjà au plus, ou rien à gagner). */
+	public static boolean upgrade(ItemStack stack, boolean haste) {
+		if (!(stack.getItem() instanceof SpellStaffItem s) || upgrades(stack) >= UPGRADES || (haste ? cooldownFor(s.spell()) <= 0 : unlimited(stack))) {
+			return false;
+		}
+		DataComponentType<Integer> kind = haste ? HASTE : RESERVE;
+		stack.set(kind, stack.getOrDefault(kind, 0) + 1);
+		if (!haste) {
+			stack.set(MAX, max(stack) + 1);
+			stack.set(LEFT, left(stack) + 1);
+		}
+		return true;
+	}
+
+	/** Vague 14 : bâton d'un sort de tier 1, lancements illimités. */
+	public static boolean unlimited(ItemStack stack) {
+		return stack.getItem() instanceof SpellStaffItem s && SpellTiers.unlimited(SpellTiers.of(s.spell()));
+	}
+
+	/** Lancements restants. */
 	public static int left(ItemStack stack) {
 		return stack.getOrDefault(LEFT, 0);
 	}
 
+	/** Lancements de ce bâton une fois plein (jamais 0 : on divise par lui). */
 	public static int max(ItemStack stack) {
 		return Math.max(1, stack.getOrDefault(MAX, DEFAULT));
 	}

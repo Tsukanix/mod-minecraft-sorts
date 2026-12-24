@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:raid_colosseum",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_sword"
+    },
+    "title": {
+      "translate": "advancement.arcanum.heroic"
+    },
+    "description": {
+      "translate": "advancement.arcanum.heroic.desc"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

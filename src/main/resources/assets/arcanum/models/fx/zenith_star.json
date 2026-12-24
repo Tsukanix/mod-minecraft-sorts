@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/zenith_star","zenith_star":"arcanum:item/fx/zenith_star"},"elements":[{"from":[-16,-16,8],"to":[32,32,8],"faces":{"north":{"texture":"#zenith_star","tintindex":0,"uv":[0,0,16,16]},"south":{"texture":"#zenith_star","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

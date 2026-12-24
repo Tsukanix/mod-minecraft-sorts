@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.spell;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -11,6 +12,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.ArcanumConfig;
+import com.tsukanix.arcanum.arena.ArenaMaps;
 
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -20,9 +22,11 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -81,8 +85,8 @@ public final class Wasteland {
 	/** Bord du cratère (pour la ruine des bâtiments : ~90 % ici). */
 	static final int CRATER = 68;
 	/** Cendre : poudre de béton grise et noire. */
-	static final Block ASH_GRAY = Blocks.CONCRETE_POWDER.pick(net.minecraft.world.item.DyeColor.GRAY);
-	static final Block ASH_BLACK = Blocks.CONCRETE_POWDER.pick(net.minecraft.world.item.DyeColor.BLACK);
+	static final Block ASH_GRAY = Blocks.CONCRETE_POWDER.pick(DyeColor.GRAY);
+	static final Block ASH_BLACK = Blocks.CONCRETE_POWDER.pick(DyeColor.BLACK);
 	/** Hauteur maximale lue sous la surface d'une colonne (tours, falaises). */
 	static final int MAX_SCAN = 96;
 
@@ -131,6 +135,7 @@ public final class Wasteland {
 	private Wasteland() {
 	}
 
+	/** Brûle aussi les tronçons qui se chargent plus tard dans une zone déjà déclarée. */
 	public static void init() {
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
 			List<Zone> zones = level.getAttached(ZONES);
@@ -170,7 +175,7 @@ public final class Wasteland {
 	 * {@code terrain}) est coupée.
 	 */
 	public static void create(ServerLevel level, BlockPos center) {
-		if (!ArcanumConfig.stolenSunWasteland()) {
+		if (!ArcanumConfig.stolenSunWasteland() || ArenaMaps.is(level)) { // dans le grand Colisée, tout se répare
 			return;
 		}
 		Zone zone = new Zone(level.getRandom().nextLong(), center.getX(), center.getY(), center.getZ(), level.getGameTime());
@@ -399,7 +404,7 @@ public final class Wasteland {
 				idx[i] = i;
 				d[i] = wave.zone.distance((cx << 4) + (i & 15), (cz << 4) + (i >> 4));
 			}
-			java.util.Arrays.sort(idx, (a, b) -> Double.compare(d[a], d[b]));
+			Arrays.sort(idx, (a, b) -> Double.compare(d[a], d[b]));
 			for (int i = 0; i < 256; i++) {
 				cols[i] = idx[i];
 				ds[i] = d[idx[i]];
@@ -489,7 +494,7 @@ public final class Wasteland {
 		if (done != null && done.contains(zone.id())) {
 			return;
 		}
-		if (!ArcanumConfig.stolenSunWasteland()) {
+		if (!ArcanumConfig.stolenSunWasteland() || ArenaMaps.is(level)) { // dans le grand Colisée, tout se répare
 			return; // option coupée : le tronçon sera fait si on la remet
 		}
 		long t0 = System.nanoTime();
@@ -700,7 +705,7 @@ public final class Wasteland {
 				}
 				if (s.is(BlockTags.LOGS)) {
 					if (logCount == logs.length) {
-						logs = java.util.Arrays.copyOf(logs, logCount * 2);
+						logs = Arrays.copyOf(logs, logCount * 2);
 					}
 					logs[logCount++] = y;
 					continue;
@@ -718,7 +723,7 @@ public final class Wasteland {
 				}
 				if (editable(s)) {
 					if (builtCount == built.length) {
-						built = java.util.Arrays.copyOf(built, builtCount * 2);
+						built = Arrays.copyOf(built, builtCount * 2);
 					}
 					built[builtCount++] = y;
 				} else if (s.hasBlockEntity()) {
@@ -732,7 +737,7 @@ public final class Wasteland {
 				.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
 			int stumpTop = Integer.MIN_VALUE;
 			if (logCount > 0) {
-				java.util.Arrays.sort(logs, 0, logCount);
+				Arrays.sort(logs, 0, logCount);
 				int expected = stop + 1;
 				for (int i = 0; i < logCount; i++) {
 					int y = logs[i];
@@ -1027,7 +1032,7 @@ public final class Wasteland {
 					|| s.is(ASH_GRAY) || s.is(ASH_BLACK)) {
 				return true;
 			}
-			String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+			String path = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
 			if (path.endsWith("_ore") || path.equals("ancient_debris")) {
 				return true;
 			}

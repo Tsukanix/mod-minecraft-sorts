@@ -10,6 +10,7 @@ import com.tsukanix.arcanum.Arcanum;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
@@ -35,7 +36,7 @@ public final class FxModel extends FxObject {
 	private static final int CLOSE_TICKS = 6;
 
 	private final Display.ItemDisplay display;
-	private final String model;
+	private String model;
 	private final Matrix4f pose = new Matrix4f();
 	private Vec3 pos;
 	private boolean posDirty;
@@ -45,10 +46,15 @@ public final class FxModel extends FxObject {
 	private int life = -1;
 	private int closing = -1;
 	private boolean everyTick;
+	private int color;
+	private String[] stages;
+	private int stageTicks;
+	private int stageAge;
 
 	FxModel(ServerLevel level, FxScope scope, String model, Vec3 pos, Matrix4fc pose, int color, float viewRange) {
 		super(level, scope);
 		this.model = model;
+		this.color = color;
 		this.pos = pos;
 		this.pose.set(pose);
 		Display.ItemDisplay d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
@@ -76,14 +82,24 @@ public final class FxModel extends FxObject {
 
 	/** Nouvelle teinte (RGB), envoyée tout de suite (ex. boule de feu qui refroidit : blanc → orange → rouge → gris). */
 	public FxModel color(int rgb) {
+		color = rgb;
 		display.setItemStack(stack(model, rgb));
+		return this;
+	}
+
+	/** Change de modèle sur place, sans le recréer (ex. mur qui se fissure, tuyau qui s'allume). */
+	public FxModel swap(String other) {
+		if (!other.equals(model)) {
+			model = other;
+			display.setItemStack(stack(model, color));
+		}
 		return this;
 	}
 
 	/** Luminosité forcée (0 à 15) ; 15 = pleine lumière (par défaut). Plus bas : fumée qui ne brille plus la nuit. */
 	public FxModel brightness(int light) {
 		int l = Math.max(0, Math.min(15, light));
-		display.setBrightnessOverride(new net.minecraft.util.Brightness(l, l));
+		display.setBrightnessOverride(new Brightness(l, l));
 		return this;
 	}
 
@@ -138,6 +154,16 @@ public final class FxModel extends FxObject {
 		return this;
 	}
 
+	/**
+	 * S'efface au lieu de rétrécir : passe d'un modèle au suivant tous les {@code ticks} ticks, puis disparaît d'un coup après
+	 * le dernier (ex. un anneau de vent de plus en plus transparent). La fin du sort ne le coupe pas.
+	 */
+	public FxModel fade(int ticks, String... models) {
+		this.stages = models;
+		this.stageTicks = Math.max(1, ticks);
+		return this;
+	}
+
 	/** Rétrécit vers son centre en {@code ticks} ticks, puis disparaît. */
 	public void close(int ticks) {
 		if (closing >= 0 || isRemoved()) {
@@ -149,10 +175,12 @@ public final class FxModel extends FxObject {
 		display.setTransformation(new Transformation(new Matrix4f(pose).scale(0.02F)));
 	}
 
+	/** Position actuelle du modèle. */
 	public Vec3 position() {
 		return pos;
 	}
 
+	/** Le modèle est-il en train de disparaître ? */
 	public boolean isClosing() {
 		return closing >= 0;
 	}
@@ -161,7 +189,9 @@ public final class FxModel extends FxObject {
 
 	@Override
 	protected void onScopeClosed() {
-		close(CLOSE_TICKS);
+		if (stages == null) {
+			close(CLOSE_TICKS);
+		}
 	}
 
 	@Override
@@ -171,6 +201,13 @@ public final class FxModel extends FxObject {
 		}
 		if (closing >= 0) {
 			return closing-- > 0;
+		}
+		if (stages != null && ++stageAge % stageTicks == 0) {
+			int next = stageAge / stageTicks - 1;
+			if (next >= stages.length) {
+				return false;
+			}
+			swap(stages[next]);
 		}
 		if (life > 0 && --life == 0) {
 			close(CLOSE_TICKS);

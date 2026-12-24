@@ -1,0 +1,27 @@
+{
+  "parent": "arcanum:tier_1",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "arcanum:thunder_lance_staff"
+    },
+    "title": {
+      "translate": "advancement.arcanum.tier_2"
+    },
+    "description": {
+      "translate": "advancement.arcanum.tier_2.desc"
+    },
+    "frame": "task",
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

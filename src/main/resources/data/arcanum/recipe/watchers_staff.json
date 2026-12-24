@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ATA",
+    " B ",
+    " G "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "T": "minecraft:ender_eye",
+    "B": "arcanum:snare_rune_staff",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "arcanum:watchers_staff",
+    "count": 1
+  },
+  "show_notification": false
+}

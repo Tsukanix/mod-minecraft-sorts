@@ -31,6 +31,7 @@ public final class FxScope {
 		this.owner = owner;
 	}
 
+	/** Dessin des cercles créés sans style (un nom de {@link MagicCircle}). */
 	public FxScope setDefaultStyle(String style) {
 		this.defaultStyle = MagicCircle.styleOrDefault(style);
 		return this;
@@ -53,6 +54,7 @@ public final class FxScope {
 		return owner;
 	}
 
+	/** Monde où vivent ces effets. */
 	public ServerLevel level() {
 		return level;
 	}
@@ -150,6 +152,14 @@ public final class FxScope {
 		return register(new FxModel(level, this, model, pos, pose, color, viewRange));
 	}
 
+	/** Bande de lumière pure, debout ({@link FxGlow}). null si le plafond d'effets est atteint. */
+	public FxGlow glow(Vec3 foot, float width, float height, float ahead, int argb, float viewRange) {
+		if (closed || !Fx.canSpawn(this, 1)) {
+			return null;
+		}
+		return register(new FxGlow(level, this, foot, width, height, ahead, argb, viewRange));
+	}
+
 	// ---------- Cycle de vie ----------
 
 	private <T extends FxObject> T register(T fx) {
@@ -171,6 +181,7 @@ public final class FxScope {
 		objects.remove(fx);
 	}
 
+	/** Le groupe est-il fermé ? Il ne crée alors plus rien. */
 	public boolean isClosed() {
 		return closed;
 	}

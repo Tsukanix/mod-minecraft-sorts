@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -62,7 +63,12 @@ public class CosmicGoalSpell extends Spell {
 	static final double MAX_RADIUS = 48;
 	/** Creux de la cuvette au centre (blocs). */
 	static final int BOWL = 10;
-	private static final float WAVE_DAMAGE = 6;
+	private static final float WAVE_DAMAGE = 9;
+	/** +50 % (demande de Tsukanix) sur le réglage {@code cosmicGoal.damage}. */
+	private static final float POWER = 1.5F;
+	/** Au Colisée : part du sort qu'enlève le but en plein centre, puis chaque onde (le total reste sous le plafond du sort). */
+	private static final float PVP_GOAL = 0.8F;
+	private static final float PVP_WAVE = 0.05F;
 	private static final float CAR_SCALE = 1.3F;
 	private static final float BALL_SCALE = 1.5F;
 	private static final float NOVA_SCALE = 4F;
@@ -78,6 +84,11 @@ public class CosmicGoalSpell extends Spell {
 
 	public CosmicGoalSpell() {
 		super(Arcanum.id("cosmic_goal"));
+	}
+
+	@Override
+	public boolean combo() {
+		return true;
 	}
 
 	@Override
@@ -176,7 +187,7 @@ public class CosmicGoalSpell extends Spell {
 		}
 		var hit = p.pick(range, 1F, false);
 		Vec3 at = hit.getLocation();
-		if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS || range <= 0) {
+		if (hit.getType() != HitResult.Type.MISS || range <= 0) {
 			return at;
 		}
 		int x = Mth.floor(at.x);
@@ -367,7 +378,7 @@ public class CosmicGoalSpell extends Spell {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(GOAL_RADIUS), ctx::canAffect)) {
 			double d = e.position().distanceTo(c);
 			if (d <= GOAL_RADIUS) {
-				ctx.damage(e, base * (float) (1 - 0.65 * d / GOAL_RADIUS));
+				ctx.blast(e, base * POWER * (float) (1 - 0.65 * d / GOAL_RADIUS), PVP_GOAL, d, GOAL_RADIUS);
 				shove(e, c, 1.5, 0.8);
 			}
 		}
@@ -493,7 +504,7 @@ public class CosmicGoalSpell extends Spell {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r, 24, r), ctx::canAffect)) {
 			Vec3 d = e.position().subtract(c);
 			if (d.x * d.x + d.z * d.z <= r * r) {
-				ctx.damage(e, WAVE_DAMAGE);
+				ctx.blast(e, WAVE_DAMAGE, PVP_WAVE, Math.sqrt(d.x * d.x + d.z * d.z), MAX_RADIUS);
 				shove(e, c, 0.8, 0.4);
 			}
 		}

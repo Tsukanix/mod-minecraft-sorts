@@ -1,5 +1,9 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import java.util.EnumSet;
+import java.util.Set;
+
+import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -9,6 +13,7 @@ import com.tsukanix.arcanum.ArcanumConfig;
 import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.fx.ScreenFx;
+import com.tsukanix.arcanum.fx.SpellMusic;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.EndReason;
@@ -49,7 +54,9 @@ import net.minecraft.world.phys.Vec3;
  * proportions d'un personnage de Minecraft (tête, buste, deux bras, deux jambes, multipliés par 6), qui se forme
  * autour de lui morceau par morceau. Pendant 30 s, bâton en main :
  * <ul>
- * <li><b>clic gauche</b> : coup d'épée du géant, en diagonale, 11 blocs devant (20 de base, végétation fauchée) ;</li>
+ * <li><b>clic gauche</b> : coup d'épée du géant, 11 blocs devant et jusqu'à 50 blocs de haut (20 de base, végétation
+ * fauchée) ;</li>
+ * <li><b>Saut</b> : le géant bondit d'environ 20 blocs ;</li>
  * <li><b>clic droit maintenu</b> : garde. L'épée se dresse devant le géant et un bouclier de runes s'ouvre : aucun dégât
  * subi, projectiles renvoyés, ennemis repoussés ;</li>
  * <li><b>Q</b> : le géant crache du feu (2,5 s, cône de 18 blocs, 6 de base tous les 5 ticks, il enflamme).</li>
@@ -72,7 +79,7 @@ public class SpectralColossusSpell extends Spell {
 	/** Le sol suivi par les pieds du géant monte ou descend d'au plus ce pas par tick (relief lissé). */
 	static final double GROUND_STEP = 0.35;
 	/** Recalage en hauteur : seuls Y et la vitesse verticale changent (position, vitesse horizontale et regard gardés). */
-	private static final java.util.Set<Relative> ONLY_Y = java.util.EnumSet.of(Relative.X, Relative.Z, Relative.Y_ROT, Relative.X_ROT,
+	private static final Set<Relative> ONLY_Y = EnumSet.of(Relative.X, Relative.Z, Relative.Y_ROT, Relative.X_ROT,
 		Relative.DELTA_X, Relative.DELTA_Z, Relative.ROTATE_DELTA);
 	/** Le géant : un personnage de 32 px (2 blocs) multiplié par 6. */
 	static final float SCALE = 6F;
@@ -81,9 +88,16 @@ public class SpectralColossusSpell extends Spell {
 	static final int BREATH_TICKS = 50;
 	static final int BREATH_COOLDOWN = 30;
 	static final double SLASH_REACH = 11;
+	/** Le coup d'épée fend l'air jusqu'à cette hauteur (demande de Tsukanix). */
+	static final int SLASH_HEIGHT = 50;
+	/** Saut du géant (touche Saut) : vitesse de départ, soit environ 20 blocs de haut ; durée maximale. */
+	static final double LEAP_SPEED = 2.0;
+	static final int LEAP_MAX_TICKS = 120;
 	static final double BREATH_RANGE = 18;
 	static final double BREATH_COS = Math.cos(Math.toRadians(18));
 	static final int MAX_FIRES = 24;
+	/** La musique s'entend jusqu'à cette distance du lanceur. */
+	static final double MUSIC_RADIUS = 64;
 	static final int VIOLET = 0x7B2FBE;
 	static final int LILAC = 0xB57BFF;
 	static final int EDGE = 0xE6D2FF;
@@ -114,6 +128,8 @@ public class SpectralColossusSpell extends Spell {
 	}
 
 	private static final class State {
+		final SpellMusic.SpellScore music = new SpellMusic.SpellScore(SpellMusic.COLOSSUS_RISE, SpellMusic.COLOSSUS_RISE_TICKS,
+			SpellMusic.COLOSSUS_MARCH, SpellMusic.COLOSSUS_MARCH_TICKS, SpellMusic.COLOSSUS_END);
 		float yaw;
 		double groundY;
 		double anchorX;
@@ -131,6 +147,10 @@ public class SpectralColossusSpell extends Spell {
 		/** Ticks depuis le début du souffle ; -1 = aucun. */
 		int breath = -1;
 		int breathCooldown;
+		/** Ticks depuis le début du saut ; -1 = au sol. */
+		int leap = -1;
+		boolean jumpWasDown;
+		double leapY;
 		int fires;
 		boolean guarding;
 		boolean flightGranted;
@@ -163,6 +183,7 @@ public class SpectralColossusSpell extends Spell {
 		s.lastX = feet.x;
 		s.lastZ = feet.z;
 		ctx.setState(s);
+		s.music.start(level, caster, MUSIC_RADIUS);
 
 		// Le joueur calcule lui-même son mouvement : on lui donne le vol, lent (le géant marche avec lui).
 		Abilities ab = caster.getAbilities();
@@ -205,6 +226,7 @@ public class SpectralColossusSpell extends Spell {
 			ctx.end();
 			return;
 		}
+		s.music.tick(level);
 		hover(level, caster, s, t);
 		s.yaw = approachAngle(s.yaw, yawOf(caster), 0.25F);
 		stride(caster, s);
@@ -243,7 +265,8 @@ public class SpectralColossusSpell extends Spell {
 		aura(ctx, s, base, t);
 		deflect(ctx, s.guarding ? 9 : 6);
 		if (t % 10 == 0) {
-			caster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 30, s.guarding ? 4 : 1, false, false, true), caster);
+			caster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 30,
+				Colosseum.colossusResistance(caster, s.guarding, s.guarding ? 4 : 1), false, false, true), caster);
 		}
 		if (t % 20 == 0) {
 			ScreenFx.vignette(level, caster.position(), 1.5, 0.3F, VIOLET, 24);
@@ -265,6 +288,17 @@ public class SpectralColossusSpell extends Spell {
 	 * hauteur seulement s'il en sort : sa course n'est pas coupée).
 	 */
 	private static void hover(ServerLevel level, ServerPlayer caster, State s, int t) {
+		if (s.leap >= 0) {
+			tickLeap(level, caster, s);
+			return;
+		}
+		boolean jump = caster.getLastClientInput().jump();
+		boolean pressed = jump && !s.jumpWasDown;
+		s.jumpWasDown = jump;
+		if (pressed && t >= RISE_TICKS) {
+			startLeap(level, caster, s);
+			return;
+		}
 		Abilities ab = caster.getAbilities();
 		if (!ab.mayfly || !ab.flying || ab.getFlyingSpeed() != FLY_SPEED) {
 			ab.mayfly = true;
@@ -297,6 +331,59 @@ public class SpectralColossusSpell extends Spell {
 		caster.resetFallDistance();
 	}
 
+	/** Bond : le vol est coupé, le lanceur suit une vraie courbe de saut (calculée par son jeu, donc fluide). */
+	private static void startLeap(ServerLevel level, ServerPlayer caster, State s) {
+		s.leap = 0;
+		s.leapY = caster.getY();
+		Abilities ab = caster.getAbilities();
+		ab.mayfly = false;
+		ab.flying = false;
+		caster.onUpdateAbilities();
+		// L'élan garde la course en cours, un peu amplifiée.
+		double dx = Math.clamp((caster.getX() - s.lastX) * 2, -1.2, 1.2);
+		double dz = Math.clamp((caster.getZ() - s.lastZ) * 2, -1.2, 1.2);
+		caster.setDeltaMovement(dx, LEAP_SPEED, dz);
+		caster.connection.send(new ClientboundSetEntityMotionPacket(caster));
+		stomp(level, new Vec3(caster.getX(), s.groundY, caster.getZ()), 0.5F);
+		SpellFx.sound(level, caster.position(), "entity.ender_dragon.flap", 1.5F, 0.6F);
+	}
+
+	private static void tickLeap(ServerLevel level, ServerPlayer caster, State s) {
+		s.leap++;
+		s.anchorX = caster.getX();
+		s.anchorZ = caster.getZ();
+		double y = caster.getY();
+		double fall = s.leapY - y;
+		s.leapY = y;
+		caster.resetFallDistance();
+		Vec3 ground = ThunderDragonSpell.groundBelow(level, caster.position().add(0, 0.5, 0), 48);
+		boolean landed = s.leap > 4 && fall >= 0 && ground != null && y <= ground.y + HOVER + fall;
+		if (!landed && s.leap < LEAP_MAX_TICKS) {
+			s.groundY = y - HOVER; // le géant est en l'air avec lui
+			return;
+		}
+		s.leap = -1;
+		if (landed) {
+			s.groundY = ground.y;
+			stomp(level, new Vec3(s.anchorX, ground.y, s.anchorZ), 1F);
+		}
+		Abilities ab = caster.getAbilities();
+		ab.mayfly = true;
+		ab.flying = true;
+		ab.setFlyingSpeed(FLY_SPEED);
+		caster.onUpdateAbilities();
+		caster.setDeltaMovement(Vec3.ZERO);
+		caster.connection.send(new ClientboundSetEntityMotionPacket(caster));
+	}
+
+	/** Pieds du géant qui quittent ou frappent le sol : onde, poussière, secousse (sans dégâts). */
+	private static void stomp(ServerLevel level, Vec3 at, float force) {
+		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, LILAC, 1F), true, true, at.x, at.y + 0.2, at.z, 0, 8 * force, 0, 0, 1);
+		level.sendParticles(SoftParticles.CLOUD, true, true, at.x, at.y + 0.3, at.z, (int) (40 * force), 2.5, 0.2, 2.5, 0.1);
+		ScreenFx.shake(level, at, 24, force, 10);
+		SpellFx.sound(level, at, "entity.generic.explode", force, 0.6F);
+	}
+
 	/** Le pas du géant : la phase avance avec la distance parcourue, l'amplitude suit la vitesse. */
 	private static void stride(ServerPlayer caster, State s) {
 		double dx = caster.getX() - s.lastX;
@@ -320,7 +407,7 @@ public class SpectralColossusSpell extends Spell {
 		Pose idle = idle(s, t, caster);
 		Matrix4f burst = null;
 		switch (t) {
-			case 0 -> {
+			case 1 -> { // le premier tick d'un sort est le 1
 				s.legL = grow(ctx, "giant_leg", base, leg(s, false));
 				s.legR = grow(ctx, "giant_leg", base, leg(s, true));
 				burst = leg(s, false);
@@ -501,18 +588,27 @@ public class SpectralColossusSpell extends Spell {
 		Vec3 base = base(caster, s);
 		Vec3 fwd = new Vec3(Math.sin(s.yaw), 0, Math.cos(s.yaw));
 		float dmg = ArcanumConfig.colossusSlashDamage();
-		AABB zone = new AABB(base, base).inflate(SLASH_REACH, 0, SLASH_REACH).expandTowards(0, 12, 0).move(0, -1, 0);
+		AABB zone = new AABB(base, base).inflate(SLASH_REACH, 0, SLASH_REACH).expandTowards(0, SLASH_HEIGHT, 0).move(0, -1, 0);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, zone, ctx::canAffect)) {
 			Vec3 to = e.position().subtract(base);
 			Vec3 flat = new Vec3(to.x, 0, to.z);
 			if (flat.length() > SLASH_REACH + e.getBbWidth() / 2 || flat.dot(fwd) < -0.5) {
 				continue;
 			}
-			ctx.damage(e, dmg);
+			// Au Colisée : un tiers du sort par coup, au plus là où la lame s'abat.
+			ctx.blast(e, dmg, 1 / 3F, flat.distanceTo(fwd.scale(SLASH_REACH / 2)), SLASH_REACH);
 			Vec3 away = flat.lengthSqr() < 1.0E-4 ? fwd : flat.normalize();
 			SpellFx.push(e, away.scale(1.8).add(0, 0.5, 0));
 			Vec3 c = e.getBoundingBox().getCenter();
 			level.sendParticles(ArcanumParticles.of(ArcanumParticles.SPECTRAL_FLAME, 0xFFFFFF, 1.4F), c.x, c.y, c.z, 10, 0.3, 0.4, 0.3, 0.05);
+		}
+		// Lame de lumière : un grand croissant dressé devant le géant, jusqu'à 50 blocs de haut.
+		for (int h = 2; h <= SLASH_HEIGHT; h += 2) {
+			double k = h / (double) SLASH_HEIGHT;
+			Vec3 p = base.add(fwd.scale(4 + 6 * Math.sin(Math.PI * k))).add(0, h, 0);
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.BLADE_SLASH, k > 0.7 ? EDGE : LILAC, 3.5F), true, true, p.x, p.y, p.z, 2,
+				0.4, 0.6, 0.4, 0);
+			level.sendParticles(ArcanumParticles.of(ArcanumParticles.SPECTRAL_FLAME, 0xFFFFFF, 1.8F), true, true, p.x, p.y, p.z, 1, 0.3, 0.6, 0.3, 0.05);
 		}
 		Vec3 hit = base.add(fwd.scale(7)).add(0, 0.2, 0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.SHOCKWAVE, LILAC, 1F), true, true, hit.x, hit.y, hit.z, 0, 6, 0, 0, 1);
@@ -520,7 +616,7 @@ public class SpectralColossusSpell extends Spell {
 		SpellFx.sound(level, hit, "entity.generic.explode", 0.8F, 1.3F);
 		BlockPos c = BlockPos.containing(base);
 		int r = (int) SLASH_REACH - 1;
-		for (BlockPos pos : BlockPos.betweenClosed(c.offset(-r, 0, -r), c.offset(r, 6, r))) {
+		for (BlockPos pos : BlockPos.betweenClosed(c.offset(-r, 0, -r), c.offset(r, SLASH_HEIGHT, r))) {
 			double dx = pos.getX() + 0.5 - base.x;
 			double dz = pos.getZ() + 0.5 - base.z;
 			if (dx * dx + dz * dz > r * r || dx * fwd.x + dz * fwd.z < 0.5) {
@@ -657,7 +753,7 @@ public class SpectralColossusSpell extends Spell {
 				if (d > BREATH_RANGE || d < 1.0E-3 || to.scale(1 / d).dot(dir) < BREATH_COS) {
 					continue;
 				}
-				ctx.damage(e, ArcanumConfig.colossusBreathDamage());
+				ctx.blast(e, ArcanumConfig.colossusBreathDamage(), 0.06F, 0, 1);
 				e.igniteForSeconds(6F);
 			}
 			SpellFx.sound(level, mouth.add(dir.scale(6)), "item.firecharge.use", 1.2F, 0.5F + r.nextFloat() * 0.3F);
@@ -762,6 +858,11 @@ public class SpectralColossusSpell extends Spell {
 		State s = ctx.state();
 		if (s == null) {
 			return;
+		}
+		if (reason == EndReason.RELEASED) {
+			s.music.finish(ctx.level());
+		} else {
+			s.music.stop(ctx.level()); // annulé ou lanceur mort : silence
 		}
 		if (s.flightGranted) {
 			Abilities ab = caster.getAbilities();

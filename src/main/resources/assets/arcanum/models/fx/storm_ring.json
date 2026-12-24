@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/storm_ring","storm_ring":"arcanum:item/fx/storm_ring"},"elements":[{"from":[-6,8,-6],"to":[22,8,22],"faces":{"up":{"texture":"#storm_ring","tintindex":0,"uv":[0,0,16,16]},"down":{"texture":"#storm_ring","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

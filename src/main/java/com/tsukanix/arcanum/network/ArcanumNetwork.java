@@ -1,10 +1,15 @@
 package com.tsukanix.arcanum.network;
 
+import com.tsukanix.arcanum.arena.ArenaMaps;
+import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.fx.BlastCloud;
 import com.tsukanix.arcanum.item.StaffCharges;
 import com.tsukanix.arcanum.item.StaffItem;
+import com.tsukanix.arcanum.raid.Raids;
 import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
+import com.tsukanix.arcanum.spell.SpellRegistry;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
@@ -22,17 +27,32 @@ public final class ArcanumNetwork {
 	private ArcanumNetwork() {
 	}
 
+	/** Ce joueur tient-il un bâton d'Arcanum en main principale ? */
 	public static boolean holdsStaff(ServerPlayer player) {
 		return StaffItem.isStaff(player.getMainHandItem());
 	}
 
+	/** Le sort que lancerait le bâton en main ; null sans bâton. */
+	private static Spell chosen(ServerPlayer player) {
+		if (!holdsStaff(player)) {
+			return null;
+		}
+		Spell dedicated = StaffItem.spellOf(player.getMainHandItem());
+		return dedicated != null ? dedicated : Loadout.of(player).selectedSpell();
+	}
+
+	/** Déclare tous les paquets du mod et ce que le serveur fait de ceux du client. */
 	public static void init() {
+		VersionPayload.init();
+		TickPayload.init();
 		PayloadTypeRegistry.serverboundPlay().register(CastInputPayload.TYPE, CastInputPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SelectSpellPayload.TYPE, SelectSpellPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BlastPayload.TYPE, BlastPayload.CODEC);
-		com.tsukanix.arcanum.fx.BlastCloud.init(); // champignon du Soleil volé (dessiné par le client)
+		PayloadTypeRegistry.clientboundPlay().register(ScopePayload.TYPE, ScopePayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SunbeamPayload.TYPE, SunbeamPayload.CODEC);
+		BlastCloud.init(); // champignon du Soleil volé (dessiné par le client)
 		PayloadTypeRegistry.clientboundPlay().register(SpellControlsPayload.TYPE, SpellControlsPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(CastInputPayload.TYPE, (payload, context) -> {
@@ -40,7 +60,7 @@ public final class ArcanumNetwork {
 			switch (payload.action()) {
 				case PRESS -> {
 					// Un sort déjà lancé garde la main (sort à contrôles : clic droit = garde, etc.).
-					if (SpellCaster.isActive(player)) {
+					if (!SpellCaster.canCombo(player, chosen(player))) {
 						SpellCaster.use(player);
 						return;
 					}
@@ -50,6 +70,9 @@ public final class ArcanumNetwork {
 					// Vague 11 : un bâton dédié lance toujours son sort et use un de ses lancements ; le bâton maître lance
 					// le sort choisi (touche R), sans limite.
 					ItemStack stack = player.getMainHandItem();
+					if (stack.is(Colosseum.PVP_STAFF) && !Colosseum.staffReady(player)) {
+						return;
+					}
 					Spell dedicated = StaffItem.spellOf(stack);
 					Spell spell = dedicated != null ? dedicated : Loadout.of(player).selectedSpell();
 					if (spell == null) {
@@ -68,14 +91,30 @@ public final class ArcanumNetwork {
 					Item held = stack.getItem();
 					if (SpellCaster.press(player, spell, p -> p.getMainHandItem().is(held)) && dedicated != null) {
 						StaffCharges.consume(stack);
-						int cooldown = StaffCharges.cooldownFor(dedicated);
+						// Les améliorations ne comptent pas en JcJ.
+						boolean pvp = ArenaMaps.is(player.level()) && Raids.of(player) == null;
+						int cooldown = pvp ? StaffCharges.cooldownFor(dedicated) : StaffCharges.cooldownFor(stack, dedicated);
 						if (cooldown > 0) {
 							player.getCooldowns().addCooldown(stack, cooldown);
+						}
+						if (dedicated.refundsUnused()) {
+							// Rien tiré : le lancement et la recharge sont rendus.
+							SpellCaster.ifUnused(player, () -> {
+								if (!StaffCharges.unlimited(stack)) {
+									stack.set(StaffCharges.LEFT, Math.min(StaffCharges.max(stack), StaffCharges.left(stack) + 1));
+								}
+								player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(stack));
+							});
 						}
 					}
 				}
 				case RELEASE -> SpellCaster.release(player, false);
 				case CANCEL -> SpellCaster.release(player, true);
+				case SWITCH -> {
+					if (!SpellCaster.switchAway(player)) {
+						SpellCaster.release(player, true);
+					}
+				}
 				case SECONDARY -> SpellCaster.secondary(player);
 				case SECONDARY_RELEASE -> SpellCaster.secondaryRelease(player);
 				case ABILITY -> {
@@ -88,7 +127,8 @@ public final class ArcanumNetwork {
 
 		ServerPlayNetworking.registerGlobalReceiver(SelectSpellPayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			if (!SpellCaster.isActive(player)) {
+			if (SpellCaster.canCombo(player, SpellRegistry.get(payload.spellId()))) {
+				SpellCaster.switchAway(player);
 				player.setAttached(Loadout.DATA, Loadout.of(player).select(payload.spellId()));
 			}
 		});

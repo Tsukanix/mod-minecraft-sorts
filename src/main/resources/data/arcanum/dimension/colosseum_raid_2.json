@@ -1,0 +1,8 @@
+{
+  "type": "arcanum:colosseum_raid_2",
+  "generator": {
+    "type": "arcanum:colosseum",
+    "biome": "minecraft:the_void",
+    "map": "colosseum_raid_2"
+  }
+}

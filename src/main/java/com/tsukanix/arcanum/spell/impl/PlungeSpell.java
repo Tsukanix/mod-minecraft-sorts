@@ -41,7 +41,7 @@ public class PlungeSpell extends Spell {
 	static final double DIVE_SPEED = 2.5;
 	static final int MAX_DIVE_TICKS = 80;
 	static final double CRATER_RADIUS = 5;
-	static final float DAMAGE = 14;
+	static final float DAMAGE = 21;
 
 	public PlungeSpell() {
 		super(Arcanum.id("plunge"));

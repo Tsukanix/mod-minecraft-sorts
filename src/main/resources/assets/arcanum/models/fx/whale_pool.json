@@ -1,0 +1,1 @@
+{"textures":{"particle":"arcanum:item/fx/whale_pool","whale_pool":"arcanum:item/fx/whale_pool"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"faces":{"up":{"texture":"#whale_pool","tintindex":0,"uv":[0,0,16,16]}},"light_emission":15,"shade":false}]}

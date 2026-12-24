@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.combat.Control;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -11,6 +12,7 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.Lightning;
 import com.tsukanix.arcanum.fx.ScreenFx;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.fx.BlackHoleDisc;
 import com.tsukanix.arcanum.fx.BlockDebris;
 import com.tsukanix.arcanum.fx.MagicCircle;
 import com.tsukanix.arcanum.spell.CastMode;
@@ -35,8 +37,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Gueule du vide (docs/DESIGN-SORTS.md §7.2, n° 6) — CHANNEL. Inspiré de « Singularity ».
- * Un trou noir fixe s'ouvre 6 blocs devant le lanceur, attire et avale entités et petits blocs,
- * puis recrache tout à la fermeture.
+ * Un trou noir fixe s'ouvre à l'endroit visé, attire les créatures et capture les blocs, puis recrache tout à la fermeture.
+ * (Mode CHANNEL avec des chiffres de charge : on vise en tenant, il s'ouvre au relâchement.)
  *
  * <p>Mise en scène (#37) : deux cercles verticaux face au lanceur tournent en sens opposés et s'élargissent avec la force ;
  * les blocs arrachés tournent en spirale vers le centre avant de disparaître.
@@ -104,6 +106,8 @@ public class VoidMawSpell extends Spell {
 		int cursor;
 		MagicCircle inner;
 		MagicCircle outer;
+		/** Le trou lui-même : un disque noir et sa lumière, tourné vers chacun. */
+		BlackHoleDisc hole;
 	}
 
 	@Override
@@ -124,6 +128,7 @@ public class VoidMawSpell extends Spell {
 		Vec3 facing = caster.getEyePosition().subtract(maw.center);
 		maw.inner = ctx.fx().circle(maw.center, facing, 1.2F, ctx.color());
 		maw.outer = ctx.fx().circle(maw.center.subtract(facing.normalize().scale(0.3)), facing, 2.0F, ctx.color());
+		maw.hole = ctx.fx().blackHole(maw.center, 0.5F, 0x8A4DFF);
 		if (maw.inner != null) {
 			maw.inner.setSpin(7F);
 		}
@@ -156,8 +161,10 @@ public class VoidMawSpell extends Spell {
 		if (maw.outer != null) {
 			maw.outer.setCharge(t).setRadius(2.0F + 2.2F * t);
 		}
+		if (maw.hole != null) {
+			maw.hole.setRadius(0.5F + 0.75F * t);
+		}
 
-		level.sendParticles(SoftParticles.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.0);
 		level.sendParticles(ArcanumParticles.of(ArcanumParticles.VOID_WISP, ctx.color(), 1F), c.x, c.y, c.z, 20, 2.5, 2.5, 2.5, 0.0);
 		level.sendParticles(SoftParticles.PORTAL, c.x, c.y, c.z, 10, 0.5, 0.5, 0.5, 1.5);
 		if (age % 10 == 1) {
@@ -183,7 +190,8 @@ public class VoidMawSpell extends Spell {
 		double orbitRadius = ORBIT_RADIUS + 1.5 * t;
 		for (Entity e : level.getEntities(caster, new AABB(c, c).inflate(PULL_RADIUS),
 				e -> (e instanceof LivingEntity || e instanceof ItemEntity) && ctx.canAffect(e) && !maw.swallowed.contains(e)
-					&& !maw.orbiters.contains(e))) {
+					&& !maw.orbiters.contains(e) && !ThunderDragonSpell.escaping(e)
+					&& !(e instanceof LivingEntity l && Control.immune(l)))) {
 			Vec3 to = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
 			double dist = to.length();
 			if (dist > PULL_RADIUS) {
@@ -207,7 +215,8 @@ public class VoidMawSpell extends Spell {
 			SpellFx.push(e, to.normalize().scale(strength));
 		}
 
-		// Les créatures en orbite tournoient et souffrent.
+		// Les créatures en orbite tournoient et souffrent. Le Dragon-Tonnerre permet de s'enfuir.
+		maw.orbiters.removeIf(e -> ThunderDragonSpell.escaping(e) || !Control.hold(e, ctx));
 		for (LivingEntity e : maw.orbiters) {
 			if (!e.isAlive()) {
 				continue;
