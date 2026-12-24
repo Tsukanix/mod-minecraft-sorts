@@ -70,6 +70,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code crowd:carte} : huit faux joueurs se battent sans arrêt, images par seconde et durée des ticks ({@link CrowdLab}) ;</li>
  * <li>{@code armor} : les armures de mage, portées, de face et de dos ;</li>
  * <li>{@code creature:jailer} : une créature de raid seule, de côté, de près et pendant un coup ;</li>
+ * <li>{@code journal} : le journal de quêtes au départ, au milieu et à la fin ({@link StoryLab}).</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
  * ARCANUM_LAB_OUT : dossier des captures. ARCANUM_LAB_TIMES : instants des captures de l'onde, séparés par « ; ».
@@ -192,6 +193,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "menu" -> SpellLab.menu();
 				case "armor" -> SpellLab.armor();
 				case "folk" -> SpellLab.folk();
+				case "journal" -> StoryLab.journal();
 				case "city" -> SpellLab.city(String.valueOf(SEED));
 				case "air" -> SpellLab.air(p[1]);
 				case "raid" -> SpellLab.raid(p[1]);

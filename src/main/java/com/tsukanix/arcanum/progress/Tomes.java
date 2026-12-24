@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.quest.Quests;
 
 import org.jspecify.annotations.Nullable;
 
@@ -17,7 +18,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -25,6 +30,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.WrittenBookItem;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.level.Level;
 
 /**
  * Les livres : le grimoire, qui guide le joueur, et les douze livres de l'histoire (docs/HISTOIRE.md §6, textes copiés dans les
@@ -35,7 +41,8 @@ public final class Tomes {
 	/** Livre donné par chaque gardien à la première victoire. */
 	private static final Map<String, Integer> BY_RAID = Map.of("colosseum", 4, "citadel", 5, "cathedral", 6, "sky_isles", 7, "necropolis", 8,
 		"sand_temple", 9, "bridge", 10, "library", 11, "battlefield", 12);
-	private static final int GUIDE_PAGES = 7;
+	/** Pages du guide, dans le grimoire. */
+	public static final int GUIDE_PAGES = 7;
 	private static final List<Item> TOMES = new ArrayList<>();
 	public static Item GRIMOIRE;
 
@@ -45,6 +52,19 @@ public final class Tomes {
 	private static final class Tome extends WrittenBookItem {
 		Tome(Properties properties) {
 			super(properties);
+		}
+
+		/** En aventure, le grimoire ouvre le journal ; accroupi, on lit le livre. Lire un livre peut faire avancer l'histoire. */
+		@Override
+		public InteractionResult use(Level level, Player player, InteractionHand hand) {
+			if (this == GRIMOIRE && !player.isSecondaryUseActive() && player instanceof ServerPlayer p && Adventure.on(p.level().getServer())) {
+				Quests.open(p);
+				return InteractionResult.SUCCESS;
+			}
+			if (player instanceof ServerPlayer p) {
+				Quests.read(p, this);
+			}
+			return super.use(level, player, hand);
 		}
 
 		@Override
@@ -68,7 +88,7 @@ public final class Tomes {
 		List<Component> guide = new ArrayList<>();
 		for (int i = 1; i <= GUIDE_PAGES; i++) {
 			MutableComponent title = Component.translatable("book.arcanum.guide." + i + ".title").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD);
-			guide.add(Component.empty().append(title).append("\n\n").append(Component.translatable("book.arcanum.guide." + i, keys(i))));
+			guide.add(Component.empty().append(title).append("\n\n").append(guide(i)));
 		}
 		GRIMOIRE = book("grimoire", Rarity.UNCOMMON, guide);
 		for (int i = 1; i <= COUNT; i++) {
@@ -76,6 +96,11 @@ public final class Tomes {
 			TOMES.add(book("tome_" + i, Rarity.RARE, List.of(Component.empty().append(title).append("\n\n").append(Component.translatable("book.arcanum.tome_" + i + ".1")),
 				Component.translatable("book.arcanum.tome_" + i + ".2"))));
 		}
+	}
+
+	/** Le texte de cette page du guide, de 1 à {@link #GUIDE_PAGES}. */
+	public static Component guide(int page) {
+		return Component.translatable("book.arcanum.guide." + page, keys(page));
 	}
 
 	/** Les touches citées par une page : celles que le joueur a choisies. */

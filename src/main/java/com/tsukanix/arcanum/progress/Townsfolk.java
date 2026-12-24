@@ -12,6 +12,7 @@ import java.util.Set;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.block.RechargeTable;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.raid.Raids;
 
 import org.jspecify.annotations.Nullable;
@@ -294,6 +295,7 @@ public final class Townsfolk {
 		}
 		p.level().playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.NEUTRAL, 0.7F, 1.1F);
 		p.openDialog(Holder.direct(dialog(p, who)));
+		Quests.talked(p, who);
 	}
 
 	/** La fenêtre de ce personnage, pour ce joueur : ce qu'il dit dépend des gardiens déjà vaincus. */
@@ -327,15 +329,25 @@ public final class Townsfolk {
 	}
 
 	private static ActionButton topic(String key, String topic, Component answer) {
-		Component ask = Component.translatable(key + "." + topic + ".ask");
-		return button(ask, new ClickEvent.ShowDialog(Holder.direct(window(ask, answer, List.of()))));
+		return topic(Component.translatable(key + "." + topic + ".ask"), answer);
+	}
+
+	/** Un bouton qui ouvre une fenêtre avec ce texte. */
+	public static ActionButton topic(Component ask, Component answer) {
+		return open(ask, window(ask, answer, List.of()));
+	}
+
+	/** Un bouton qui ouvre cette fenêtre. */
+	public static ActionButton open(Component label, Dialog next) {
+		return button(label, new ClickEvent.ShowDialog(Holder.direct(next)));
 	}
 
 	private static ActionButton button(Component label, @Nullable ClickEvent click) {
 		return new ActionButton(new CommonButtonData(label, 220), Optional.ofNullable(click).map(StaticAction::new));
 	}
 
-	private static Dialog window(Component title, Component text, List<ActionButton> topics) {
+	/** Une fenêtre : un titre, un texte, des boutons, et « Au revoir ». */
+	public static Dialog window(Component title, Component text, List<ActionButton> topics) {
 		var common = new CommonDialogData(title, Optional.empty(), true, false, DialogAction.CLOSE, List.of(new PlainMessage(text, WIDTH)), List.of());
 		ActionButton bye = button(Component.translatable("npc.arcanum.bye"), null);
 		return topics.isEmpty() ? new NoticeDialog(common, bye) : new MultiActionDialog(common, topics, Optional.of(bye), 1);

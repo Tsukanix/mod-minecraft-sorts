@@ -73,7 +73,7 @@ public final class GuardianCompass extends Item {
 	}
 
 	/** Où est le prochain gardien, en une phrase (boussole, et Tibalt). */
-	static Component next(ServerLevel level, ServerPlayer p) {
+	public static Component next(ServerLevel level, ServerPlayer p) {
 		String next = nextRaid(p);
 		if (next == null) {
 			return Component.translatable("message.arcanum.compass.done").withStyle(ChatFormatting.GOLD);

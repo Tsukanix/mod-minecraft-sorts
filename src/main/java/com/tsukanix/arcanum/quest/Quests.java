@@ -1,0 +1,190 @@
+package com.tsukanix.arcanum.quest;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.mojang.serialization.Codec;
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.arena.ArenaMaps;
+import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.progress.GuardianCompass;
+import com.tsukanix.arcanum.progress.Progress;
+import com.tsukanix.arcanum.progress.Tomes;
+import com.tsukanix.arcanum.progress.Townsfolk;
+
+import org.jspecify.annotations.Nullable;
+
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.Dialog;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.Item;
+
+/**
+ * La quête principale, en mode aventure. Chacun a sa progression, gardée avec lui ; quand quelqu'un franchit une étape, ceux qui en
+ * sont à la même étape tout près de lui avancent aussi. Le journal s'ouvre avec le grimoire et ne montre qu'une étape à la fois.
+ */
+public final class Quests {
+	/** On regarde l'état des joueurs une fois par seconde. */
+	private static final int EVERY = 20;
+	/** Rayon où l'on avance ensemble, en blocs. */
+	public static final int TOGETHER = 48;
+
+	private static final AttachmentType<Set<String>> DONE = AttachmentRegistry.create(Arcanum.id("quests"),
+		b -> b.persistent(Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf)).copyOnDeath());
+
+	private Quests() {
+	}
+
+	/** Branche la vérification des étapes que l'état du joueur valide. */
+	public static void init() {
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % EVERY == 0 && Adventure.on(server)) {
+				List.copyOf(server.getPlayerList().getPlayers()).forEach(Quests::check);
+			}
+		});
+	}
+
+	private static Set<String> done(ServerPlayer p) {
+		return p.getAttachedOrElse(DONE, Set.of());
+	}
+
+	/** L'étape en cours : la première qui n'est pas franchie. Null quand toute l'histoire est vécue. */
+	public static @Nullable QuestStep current(ServerPlayer p) {
+		Set<String> done = done(p);
+		for (QuestStep s : QuestStep.values()) {
+			if (!done.contains(s.id())) {
+				return s;
+			}
+		}
+		return null;
+	}
+
+	/** Franchit toutes les étapes déjà remplies. Jamais dans une arène : le bâton y est prêté. */
+	public static void check(ServerPlayer p) {
+		if (ArenaMaps.is(p.level())) {
+			return;
+		}
+		QuestStep now = current(p);
+		while (now != null && now.met(p)) {
+			finish(p, now);
+			now = current(p);
+		}
+	}
+
+	/** Le joueur parle à quelqu'un. */
+	public static void talked(ServerPlayer p, Townsfolk.Who who) {
+		switch (who) {
+			case MAUD -> event(p, QuestStep.MAUD);
+			case ANSELME -> event(p, QuestStep.ANSELME);
+			case TIBALT -> event(p, QuestStep.TIBALT);
+			case PASSANTE -> { }
+		}
+	}
+
+	/** Le joueur ouvre un livre de l'histoire. */
+	public static void read(ServerPlayer p, Item book) {
+		if (book == Tomes.tome(2)) {
+			event(p, QuestStep.ACCORD);
+		} else if (book == Tomes.tome(11)) {
+			event(p, QuestStep.PAGE);
+		}
+	}
+
+	/** Un événement ne compte que si c'est l'étape en cours : on ne saute rien. */
+	private static void event(ServerPlayer p, QuestStep step) {
+		if (Adventure.on(p.level().getServer()) && current(p) == step) {
+			finish(p, step);
+			check(p);
+		}
+	}
+
+	private static void finish(ServerPlayer p, QuestStep step) {
+		List<ServerPlayer> together = new ArrayList<>(List.of(p));
+		for (ServerPlayer q : p.level().players()) {
+			if (q != p && q.distanceTo(p) <= TOGETHER && current(q) == step) {
+				together.add(q);
+			}
+		}
+		together.forEach(q -> mark(q, step));
+	}
+
+	private static void mark(ServerPlayer p, QuestStep step) {
+		Set<String> done = new HashSet<>(done(p));
+		done.add(step.id());
+		p.setAttached(DONE, Set.copyOf(done));
+		QuestStep next = current(p);
+		p.sendSystemMessage(Component.translatable("message.arcanum.quest.done", step.title()).withStyle(ChatFormatting.GREEN));
+		if (next != null && !next.met(p)) { // une étape déjà remplie s'annonce avec la suivante
+			p.sendSystemMessage(Component.translatable("message.arcanum.quest.next", next.title().copy().withStyle(ChatFormatting.GOLD)));
+		}
+		p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.3F);
+	}
+
+	// ------------------------------------------------------------------ le journal
+
+	/** Le journal de ce joueur : son chapitre, son étape, et deux boutons au plus. */
+	public static Dialog journal(ServerPlayer p) {
+		QuestStep now = current(p);
+		MutableComponent text = Component.empty();
+		if (now == null) {
+			text.append(Component.translatable("quest.arcanum.over"));
+		} else {
+			text.append(chapter(now.chapter()).withStyle(ChatFormatting.LIGHT_PURPLE)).append("\n\n").append(now.title().copy().withStyle(ChatFormatting.GOLD)).append("\n").append(now.text());
+			if (now.guardians() > 0) {
+				text.append("\n\n").append(Component.translatable("quest.arcanum.guardians", Progress.of(p).raids().size(), now.guardians()).withStyle(ChatFormatting.AQUA));
+			}
+			if (now.guardians() > 0 || now == QuestStep.GENERAL) {
+				text.append("\n").append(GuardianCompass.next(p.level(), p));
+			}
+		}
+		List<ActionButton> buttons = new ArrayList<>();
+		int learned = now == null ? QuestStep.CHAPTERS : now.chapter() - 1;
+		if (learned > 0) {
+			MutableComponent all = Component.empty();
+			for (int i = 1; i <= learned; i++) {
+				if (hasChapter(i)) {
+					all.append(all.getSiblings().isEmpty() ? "" : "\n\n").append(Component.translatable("quest.arcanum.learned." + i));
+				}
+			}
+			buttons.add(Townsfolk.topic(Component.translatable("quest.arcanum.learned"), all));
+		}
+		List<ActionButton> pages = new ArrayList<>();
+		for (int i = 1; i <= Tomes.GUIDE_PAGES; i++) {
+			pages.add(Townsfolk.topic(Component.translatable("book.arcanum.guide." + i + ".title"), Tomes.guide(i)));
+		}
+		Component guide = Component.translatable("quest.arcanum.guide");
+		buttons.add(Townsfolk.open(guide, Townsfolk.window(guide, Component.translatable("quest.arcanum.guide.desc"), pages)));
+		return Townsfolk.window(Component.translatable("quest.arcanum.journal").withStyle(ChatFormatting.GOLD), text, buttons);
+	}
+
+	private static MutableComponent chapter(int n) {
+		return Component.translatable("quest.arcanum.chapter." + n); // sans numéro : un chapitre pas encore dans le jeu ne laisse pas de trou
+	}
+
+	/** Un chapitre sans étape n'est pas encore dans le jeu : on n'en parle pas. */
+	private static boolean hasChapter(int n) {
+		for (QuestStep s : QuestStep.values()) {
+			if (s.chapter() == n) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Ouvre le journal. */
+	public static void open(ServerPlayer p) {
+		check(p);
+		p.openDialog(Holder.direct(journal(p)));
+	}
+}
