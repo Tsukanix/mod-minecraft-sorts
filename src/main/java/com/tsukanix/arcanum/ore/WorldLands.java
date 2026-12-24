@@ -19,4 +19,9 @@ public final class WorldLands {
 	public static boolean wall(Holder<Biome> b) {
 		return b.is(BiomeTags.IS_MOUNTAIN);
 	}
+
+	/** Haute-Sève : les forêts claires et la jungle. */
+	public static boolean sap(Holder<Biome> b) {
+		return b.is(BiomeTags.IS_FOREST) && !b.is(Biomes.DARK_FOREST) || b.is(BiomeTags.IS_JUNGLE);
+	}
 }

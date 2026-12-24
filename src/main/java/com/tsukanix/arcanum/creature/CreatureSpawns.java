@@ -23,6 +23,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -51,6 +52,12 @@ public final class CreatureSpawns {
 	public static final EntityType<BelierDeTuf> BELIER_DE_TUF = type("belier_de_tuf", EntityType.Builder.<BelierDeTuf>of(BelierDeTuf::new, MobCategory.MONSTER).sized(1.1F, 1.4F));
 	public static final EntityType<PorteQuiMarche> PORTE_QUI_MARCHE = type("porte_qui_marche", EntityType.Builder.<PorteQuiMarche>of(PorteQuiMarche::new, MobCategory.MONSTER).sized(2.8F, 4));
 
+	public static final EntityType<GrimpeLierre> GRIMPE_LIERRE = type("grimpe_lierre", EntityType.Builder.<GrimpeLierre>of(GrimpeLierre::new, MobCategory.MONSTER).sized(1.1F, 1.3F));
+	public static final EntityType<CerfRacine> CERF_RACINE = type("cerf_racine", EntityType.Builder.<CerfRacine>of(CerfRacine::new, MobCategory.MONSTER).sized(1.2F, 1.9F));
+	public static final EntityType<VieilleSouche> VIEILLE_SOUCHE = type("vieille_souche", EntityType.Builder.<VieilleSouche>of(VieilleSouche::new, MobCategory.MONSTER).sized(2.6F, 3.4F));
+	/** Elle ne vient jamais seule : sa souche la plante. */
+	public static final EntityType<Racine> RACINE = type("racine", EntityType.Builder.<Racine>of(Racine::new, MobCategory.MONSTER).sized(0.9F, 1.6F));
+
 	/** Le pays d'un monde : où ses monstres viennent, les deux communs, le grand, et ce qu'on entend quand le grand arrive. */
 	private record Land(BiPredicate<ServerLevel, BlockPos> where, EntityType<? extends WorldCreature> first, EntityType<? extends WorldCreature> second,
 			EntityType<? extends MiniBoss> great, SoundEvent call, float pitch) {
@@ -59,7 +66,8 @@ public final class CreatureSpawns {
 	private static final List<Land> LANDS = List.of(
 		new Land((l, p) -> p.getY() < 0 && lavaNear(l, p), SCORION, SOUFFLEUR, HAUT_FOURNEAU, SoundEvents.ANVIL_LAND, 0.4F),
 		new Land((l, p) -> p.getY() > 50 && l.canSeeSky(p) && WorldLands.feast(l.getBiome(p)), CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, SoundEvents.RAVAGER_ROAR, 0.6F),
-		new Land((l, p) -> p.getY() > 60 && l.canSeeSky(p) && WorldLands.wall(l.getBiome(p)), MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.4F));
+		new Land((l, p) -> p.getY() > 60 && l.canSeeSky(p) && WorldLands.wall(l.getBiome(p)), MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.4F),
+		new Land((l, p) -> p.getY() > 55 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.sap(l.getBiome(p)), GRIMPE_LIERRE, CERF_RACINE, VIEILLE_SOUCHE, SoundEvents.CREAKING_ACTIVATE, 0.4F));
 
 	/** Régions qui ont déjà eu leur petit boss aujourd'hui. */
 	private static final Set<Region> SEEN = new HashSet<>();
@@ -87,12 +95,16 @@ public final class CreatureSpawns {
 		FabricDefaultAttributeRegistry.register(MARCHE_MUR, MarcheMur.attributes());
 		FabricDefaultAttributeRegistry.register(BELIER_DE_TUF, BelierDeTuf.attributes());
 		FabricDefaultAttributeRegistry.register(PORTE_QUI_MARCHE, PorteQuiMarche.attributes());
+		FabricDefaultAttributeRegistry.register(GRIMPE_LIERRE, GrimpeLierre.attributes());
+		FabricDefaultAttributeRegistry.register(CERF_RACINE, CerfRacine.attributes());
+		FabricDefaultAttributeRegistry.register(VIEILLE_SOUCHE, VieilleSouche.attributes());
+		FabricDefaultAttributeRegistry.register(RACINE, Racine.attributes());
 		Flood.init();
 	}
 
-	/** Tous les monstres des mondes. */
+	/** Tous les monstres des mondes, trois par monde ; la racine n'y est pas, elle fait partie de sa souche. */
 	public static List<EntityType<? extends WorldCreature>> all() {
-		return List.of(SCORION, SOUFFLEUR, HAUT_FOURNEAU, CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE);
+		return List.of(SCORION, SOUFFLEUR, HAUT_FOURNEAU, CABOTIN, PORTE_FANFARE, TAUREAU_FINALE, MARCHE_MUR, BELIER_DE_TUF, PORTE_QUI_MARCHE, GRIMPE_LIERRE, CERF_RACINE, VIEILLE_SOUCHE);
 	}
 
 	/** Un monstre du jeu vient d'apparaître ici : un monstre d'un monde vient-il avec lui ? */

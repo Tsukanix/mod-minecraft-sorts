@@ -319,4 +319,78 @@ public class CreatureGameTests {
 		});
 		helper.succeedWhen(() -> helper.assertTrue(open[0] && gate.form() == PorteQuiMarche.SHUT && pig.getHealth() < 890, "Elle devrait claquer sur sa proie"));
 	}
+
+	/** Sa liane passe au ras du sol : qui reste là est amené jusqu'à lui et serré ; qui saute n'a rien. */
+	@GameTest(maxTicks = 200)
+	public void ivyDraws(GameTestHelper helper) {
+		floor(helper);
+		GrimpeLierre ivy = helper.spawn(CreatureSpawns.GRIMPE_LIERRE, 1, 1, 4);
+		Mob pig = helper.spawn(EntityTypes.PIG, 6, 1, 4);
+		pig.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+		ivy.setTarget(pig);
+		helper.succeedWhen(() -> helper.assertTrue(pig.getHealth() < pig.getMaxHealth() && pig.distanceTo(ivy) < 3, "Elle devrait tirer sa proie : " + pig.distanceTo(ivy)));
+	}
+
+	/** En l'air au passage de la liane, on ne risque rien. */
+	@GameTest(maxTicks = 120)
+	public void ivyIsJumped(GameTestHelper helper) {
+		floor(helper);
+		GrimpeLierre ivy = helper.spawn(CreatureSpawns.GRIMPE_LIERRE, 1, 1, 4);
+		LivingEntity p = prey(helper, 5, 4);
+		p.setPos(p.position().add(0, 1, 0));
+		p.setNoGravity(true);
+		ivy.setTarget(p);
+		helper.runAfterDelay(100, () -> {
+			helper.assertTrue(p.getHealth() == p.getMaxHealth(), "La liane ne devrait pas toucher celui qui saute");
+			helper.succeed();
+		});
+	}
+
+	/** Il soigne le monstre blessé d'à côté, pas les autres bêtes ; un sort l'arrête net. */
+	@GameTest(maxTicks = 300)
+	public void stagHeals(GameTestHelper helper) {
+		floor(helper);
+		CerfRacine stag = helper.spawn(CreatureSpawns.CERF_RACINE, 2, 1, 2);
+		LivingEntity p = prey(helper, 6, 6);
+		p.setHealth(4);
+		Zombie z = helper.spawn(EntityTypes.ZOMBIE, 2, 1, 6);
+		z.setNoAi(true);
+		z.setHealth(5);
+		stag.setTarget(p);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(z.getHealth() > 6 && stag.gesture() == RaidPose.CALL, "Il devrait soigner le zombie"))
+			.thenExecute(() -> {
+				helper.assertTrue(p.getHealth() == 4, "Il ne soigne pas sa proie");
+				stag.taken(stag.damageSources().mobAttack(z), 1, cast("ember", caster));
+				helper.assertTrue(stag.stunned(), "Un sort devrait l'interrompre");
+			}).thenSucceed();
+	}
+
+	/** Elle plante quatre racines ; tant qu'il en reste, l'écorce tient et elle se soigne ; coupées, elle s'affaisse. */
+	@GameTest(maxTicks = 400)
+	public void stumpDrinks(GameTestHelper helper) {
+		for (BlockPos b : BlockPos.betweenClosed(-3, 0, -3, 10, 0, 10)) {
+			helper.setBlock(b, Blocks.STONE);
+		}
+		VieilleSouche stump = helper.spawn(CreatureSpawns.VIEILLE_SOUCHE, 4, 1, 4);
+		LivingEntity p = prey(helper, 7, 7);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.setHealth(900);
+		stump.setTarget(p);
+		stump.setHealth(100);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = stump.damageSources().mobAttack(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(stump.rooted() == 4 && stump.getHealth() > 103, "Elle devrait planter ses racines et boire : " + stump.rooted()))
+			.thenExecute(() -> {
+				helper.assertTrue(Math.abs(stump.taken(source, 10, cast("ember", caster)) - 3) < 0.01, "L'écorce tient tant qu'elle boit");
+				java.util.List.copyOf(stump.roots()).forEach(r -> r.kill(helper.getLevel()));
+			})
+			.thenWaitUntil(() -> helper.assertTrue(stump.stunned(), "Sans racine, elle s'affaisse"))
+			.thenExecute(() -> helper.assertTrue(stump.taken(source, 10, cast("ember", caster)) == 15, "Affaissée, chaque coup compte"))
+			.thenExecute(stump::discard).thenSucceed();
+	}
 }

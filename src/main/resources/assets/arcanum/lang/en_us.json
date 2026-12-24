@@ -1555,5 +1555,9 @@
   "message.arcanum.wall.lit": "Someone had left room for a light.",
   "block.arcanum.lookout_whistle": "Lookout's Whistle",
   "book.arcanum.macons": "The Book of Orders",
-  "book.arcanum.macons.1": "First order: advance. They are advancing!\n\nSecond order: halt.\n\nSecond order: halt.\n\nSecond order:"
+  "book.arcanum.macons.1": "First order: advance. They are advancing!\n\nSecond order: halt.\n\nSecond order: halt.\n\nSecond order:",
+  "entity.arcanum.grimpe_lierre": "Creeping Ivy",
+  "entity.arcanum.cerf_racine": "Rootstag",
+  "entity.arcanum.vieille_souche": "The Old Stump",
+  "entity.arcanum.racine": "Root"
 }

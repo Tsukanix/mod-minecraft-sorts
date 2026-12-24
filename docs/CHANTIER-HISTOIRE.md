@@ -8,7 +8,8 @@
 Les six bases existent et Braséane se joue du début à la fin : Orsane, le Cœur de forge, le foyer froid, le nid des Fauconniers, la bibliothèque.
 La chambre forte se remplit. Les onze minerais et les douze bibliothèques existent. Liesse a ses trois monstres.
 Liesse se joue du début à la fin : Basile, l'Ambre de fête, la dernière manche, le cercle des Lames jurées.
-Suite, dans l'ordre : Haute-Sève (fiches prêtes dans `monstres.md` et `ruines.md`).
+Haute-Sève a ses trois monstres. Suite : sa quête (« La branche qui hésite », dans `quetes.md`), puis sa ruine (le puits des Puisatiers, dans `ruines.md`), puis Ondelune.
+Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/StoneMarch` + `macons.js` pour la ruine.
 
 - Ville : `tools/hautaccord` (dessin, `construire.py` en 10 s) puis `city/` (`CityGen` la pose, `Hautaccord` la garde et nomme ses lieux).
 - Laboratoire : `ARCANUM_LAB=ville` (captures, `ARCANUM_LAB_VUES` choisit), `garde` (tout essayer de casser), `foyer` (la quête de Braséane).
@@ -63,7 +64,8 @@ Suite, dans l'ordre : Haute-Sève (fiches prêtes dans `monstres.md` et `ruines.
 - [x] Liesse : Cabotin, Porte-fanfare, Taureau de la Finale
 - [x] Murval : Marche-mur, Bélier de tuf, La Porte qui marche ; Gersende et le mur des petits ; les Rois-maçons
 - [x] Liesse : Basile, la dernière manche, le cercle des Lames jurées
-- [ ] Haute-Sève, Ondelune, Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
+- [ ] Haute-Sève : [x] Grimpe-lierre, Cerf-racine, La Vieille Souche ; [ ] Garance et la branche qui hésite (fiche écrite) ; [ ] le puits des Puisatiers
+- [ ] Ondelune, Hautes-Brises, Blancveille, Midi, Colossie, Marge, Cendreval, le monde sans nom
 - [ ] la secte
 - [ ] l'histoire entière et les récompenses de raid
 - [ ] finition
@@ -119,6 +121,7 @@ Suite, dans l'ordre : Haute-Sève (fiches prêtes dans `monstres.md` et `ruines.
 | 24 décembre, 10:59 | Suite complète avec monstres et ruine | 363 tests, 5 min 7 s |
 | 24 décembre, 11:09 | Suite complète avec minerais et chambre forte | 364 tests, 4 min 59 s |
 | 24 décembre, 11:31 | Suite complète avec Liesse | 369 tests, 5 min 26 s |
+| 24 décembre, 12:05 | Suite complète avec les monstres de Haute-Sève | 379 tests, 5 min 46 s |
 | 24 décembre, 11:55 | Suite complète avec Murval | 375 tests, 5 min 31 s |
 | 24 décembre, 10:54 | Création d'un monde avec la ville et la ruine | 2,03 s |
 
@@ -137,3 +140,4 @@ Suite, dans l'ordre : Haute-Sève (fiches prêtes dans `monstres.md` et `ruines.
 - 24 décembre, 11:38 : monstres de Murval, 4 tests, regardés attaquer (`betes:6`). La Porte aspirait sa proie à travers elle sans la toucher : elle la retient maintenant au seuil. Le Bélier ressemblait à un bonhomme de face : museau et cornes refaits.
 - 24 décembre, 11:48 : Murval. Dans le vrai jeu : la niche creuse trouvée, 7 bougies sur 7 (`niches`) ; 0 dégât entre deux rangs, 14 devant un bouclier, coffre une seule fois (`macons`).
 - `late_parry_counts_at100ms` a échoué deux fois au milieu d'une suite complète (10:47, 11:40), jamais seul. Il n'a pas de rapport avec l'histoire. Son message dit maintenant l'état des deux joueurs, pour comprendre la prochaine fois.
+- 24 décembre, 12:00 : monstres de Haute-Sève, 4 tests, regardés attaquer (`betes:9`). Proies : 895, 895 et 860 points de vie sur 900.

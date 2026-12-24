@@ -1555,5 +1555,9 @@
   "message.arcanum.wall.lit": "Quelqu'un avait laissé de la place pour une lumière.",
   "block.arcanum.lookout_whistle": "Sifflet de guetteur",
   "book.arcanum.macons": "Le livre des ordres",
-  "book.arcanum.macons.1": "Premier ordre : avancer. Ils avancent !\n\nDeuxième ordre : halte.\n\nDeuxième ordre : halte.\n\nDeuxième ordre :"
+  "book.arcanum.macons.1": "Premier ordre : avancer. Ils avancent !\n\nDeuxième ordre : halte.\n\nDeuxième ordre : halte.\n\nDeuxième ordre :",
+  "entity.arcanum.grimpe_lierre": "Grimpe-lierre",
+  "entity.arcanum.cerf_racine": "Cerf-racine",
+  "entity.arcanum.vieille_souche": "La Vieille Souche",
+  "entity.arcanum.racine": "Racine"
 }

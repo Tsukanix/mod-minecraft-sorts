@@ -53,7 +53,7 @@ public final class OreVeins {
 	private static final List<Bed> BEDS = List.of(
 		new Bed(WorldOre.FEAST_AMBER, WorldLands::feast, 20, 62, 4, 0.9F, false),
 		new Bed(WorldOre.WATCHSTONE, WorldLands::wall, 85, 190, 4, 0.9F, false),
-		new Bed(WorldOre.SAPSTONE, b -> b.is(BiomeTags.IS_FOREST) && !b.is(Biomes.DARK_FOREST) || b.is(BiomeTags.IS_JUNGLE), 25, 62, 4, 0.7F, false),
+		new Bed(WorldOre.SAPSTONE, WorldLands::sap, 25, 62, 4, 0.7F, false),
 		new Bed(WorldOre.TIDE_PEARL, b -> b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER), 0, 0, 2, 0.35F, false),
 		new Bed(WorldOre.PLUMESTONE, b -> b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL), 95, 220, 3, 0.9F, true),
 		new Bed(WorldOre.VIGIL_TEAR, b -> b.value().getBaseTemperature() < 0.15F && !b.is(BiomeTags.IS_OCEAN), 30, 110, 4, 0.8F, false),

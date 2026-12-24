@@ -24,6 +24,10 @@ final class CreatureAnimator {
 			case "clinger" -> clinger(m, s);
 			case "ram" -> ram(m, s);
 			case "gate" -> gate(m, s);
+			case "ivy" -> ivy(m, s);
+			case "stag" -> stag(m, s);
+			case "stump" -> stump(m, s);
+			case "root" -> root(m, s);
 			default -> {
 				return false;
 			}
@@ -165,6 +169,90 @@ final class CreatureAnimator {
 		turn(m, "leg_br", -Mth.sin(walk) * 0.7F * amount, 0, 0);
 		turn(m, "leg_bl", Mth.sin(walk) * 0.7F * amount, 0, 0);
 		turn(m, "tail", 0, 0, Mth.sin(s.ageInTicks * 0.3F) * 0.2F);
+	}
+
+	/** Grimpe-lierre : tout ondule, tout le temps ; pour lancer, il se tasse, puis son long bras file au ras du sol. */
+	private static void ivy(RaidModel m, RaidRenderState s) {
+		float walk = s.walkAnimationPos;
+		float amount = Math.min(1, s.walkAnimationSpeed * 1.8F);
+		float coil = ready(s, RaidPose.THRUST_READY);
+		float out = s.gesture == RaidPose.THRUST ? RaidAnimator.ease(s.gestureTime / 6) * (1 - RaidAnimator.ease((s.gestureTime - 6) / 12)) : 0;
+		float down = down(s);
+		ModelPart body = m.bone("body");
+		body.y += 3 * coil + 3 * down;
+		body.xRot += -0.2F * coil + 0.25F * out;
+		body.zRot += Mth.sin(walk * 0.8F) * 0.1F * amount;
+		for (int i = 0; i < 4; i++) {
+			turn(m, "leg_" + i, Mth.sin(walk + i * 1.6F) * 0.5F * amount, 0, Mth.cos(s.ageInTicks * 0.07F + i) * 0.08F);
+		}
+		for (int i = 0; i < 3; i++) {
+			turn(m, "whip_" + i, (i == 0 ? -1.1F * coil + 0.5F * out : 0.7F * coil - 0.15F * out), Mth.sin(s.ageInTicks * 0.1F - i) * 0.12F * (1 - out), 0);
+		}
+		m.bone("whip_0").zScale = 1 + 2.6F * out;
+		turn(m, "arm", -0.5F * coil + Mth.sin(s.ageInTicks * 0.08F) * 0.15F, 0, 0.2F * coil);
+		turn(m, "head", s.xRot * Mth.DEG_TO_RAD * 0.5F + 0.4F * down, s.yRot * Mth.DEG_TO_RAD * 0.5F, 0);
+	}
+
+	/** Cerf-racine : il court comme une bête, et soigne comme un arbre, les bois plantés dans la terre. */
+	private static void stag(RaidModel m, RaidRenderState s) {
+		boolean run = s.gesture == RaidPose.THRUST && s.gestureTime < 14;
+		float walk = run ? s.gestureTime * 1.1F : s.walkAnimationPos * 0.9F;
+		float amount = run ? 1.2F : Math.min(1, s.walkAnimationSpeed * 1.7F);
+		float aim = ready(s, RaidPose.THRUST_READY) + (run ? 1 : 0);
+		float bow = ready(s, RaidPose.AIM) + (s.gesture == RaidPose.CALL ? 1 - RaidAnimator.ease((s.gestureTime - 52) / 8) : 0);
+		float down = down(s);
+		ModelPart body = m.bone("body");
+		body.y += -Math.abs(Mth.sin(walk)) * amount * 1.2F + 2 * down;
+		body.xRot += 0.1F * aim + 0.14F * bow;
+		turn(m, "neck", 0.7F * aim + 1.35F * bow + 0.5F * down + s.xRot * Mth.DEG_TO_RAD * 0.3F, s.yRot * Mth.DEG_TO_RAD * 0.5F * (1 - Math.min(1, aim + bow)), down * Mth.sin(s.ageInTicks * 0.5F) * 0.2F);
+		turn(m, "head", 0.35F * aim + 0.55F * bow, 0, 0);
+		float scrape = s.gesture == RaidPose.THRUST_READY ? Math.max(0, Mth.sin(s.gestureTime * 0.8F)) : 0;
+		turn(m, "leg_fr", Mth.sin(walk) * 0.7F * amount - 0.8F * scrape, 0, 0);
+		turn(m, "leg_fl", -Mth.sin(walk) * 0.7F * amount, 0, 0);
+		turn(m, "leg_br", -Mth.sin(walk) * 0.7F * amount, 0, 0);
+		turn(m, "leg_bl", Mth.sin(walk) * 0.7F * amount, 0, 0);
+		turn(m, "tail", 0, 0, Mth.sin(s.ageInTicks * 0.25F) * 0.25F);
+	}
+
+	/** La Vieille Souche : elle se hisse sur ses racines ; pour planter, elle lève les bras ; vidée, elle s'affaisse. */
+	private static void stump(RaidModel m, RaidRenderState s) {
+		float walk = s.walkAnimationPos * 0.6F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2.4F);
+		float call = ready(s, RaidPose.CALL) - (s.gesture == RaidPose.SHIFT ? RaidAnimator.ease(s.gestureTime / 3) : 0);
+		call = s.gesture == RaidPose.CALL ? RaidAnimator.ease(s.gestureTime / 24) : Math.max(0, call);
+		float slam = s.gesture == RaidPose.SHIFT ? RaidAnimator.ease(s.gestureTime / 3) * (1 - RaidAnimator.ease((s.gestureTime - 4) / 6)) : 0;
+		float point = ready(s, RaidPose.AIM) + (s.gesture == RaidPose.SHOOT ? 1 - RaidAnimator.ease((s.gestureTime - 50) / 10) : 0);
+		float wind = ready(s, RaidPose.SLASH_READY);
+		float swing = s.gesture == RaidPose.SLASH ? RaidAnimator.ease(s.gestureTime / 5) : 0;
+		float rest = s.gesture == RaidPose.SLASH ? 1 - RaidAnimator.ease((s.gestureTime - 9) / 7) : 0;
+		float down = down(s);
+		float breath = Mth.sin(s.ageInTicks * 0.06F);
+		ModelPart body = m.bone("body");
+		body.y += 7 * down + 2 * slam;
+		body.zRot += Mth.sin(walk) * 0.06F * amount;
+		body.xRot += 0.2F * down;
+		body.yRot += -0.7F * wind + swing * rest * 0.9F - (s.gesture == RaidPose.SLASH ? 0.7F * (1 - swing) : 0);
+		turn(m, "arm_r", -2.5F * call - 0.5F * slam - 0.3F * wind - 0.4F * down, 0, 0.12F * breath + 0.9F * wind + 1.1F * swing * rest);
+		turn(m, "arm_l", -2.5F * call - 0.5F * slam - 1.5F * point - 0.4F * down, 0, -0.12F * breath - 0.9F * wind - 1.1F * swing * rest);
+		turn(m, "claw_r", -0.5F * call, 0, 0.3F * wind);
+		turn(m, "claw_l", -0.5F * call + 0.3F * point, 0, -0.3F * wind);
+		turn(m, "sprout", 0.05F * breath + 1.1F * down, 0, 0.12F * breath);
+		for (int i = 0; i < 6; i++) {
+			turn(m, "foot_" + i, Mth.sin(walk + i * TAU / 3) * 0.25F * amount, 0, 0);
+		}
+	}
+
+	/** Une racine : elle boit, par à-coups. */
+	private static void root(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float grow = RaidAnimator.ease(t / 10);
+		m.bone("root").y += 26 * (1 - grow);
+		turn(m, "seg_0", Mth.sin(t * 0.09F) * 0.1F, 0, Mth.cos(t * 0.07F) * 0.1F);
+		turn(m, "seg_1", Mth.sin(t * 0.09F - 0.8F) * 0.15F, 0, Mth.cos(t * 0.07F - 0.8F) * 0.12F);
+		turn(m, "seg_2", Mth.sin(t * 0.09F - 1.6F) * 0.2F, 0, Mth.cos(t * 0.07F - 1.6F) * 0.15F);
+		float pulse = 1 + 0.12F * Math.max(0, Mth.sin(t * TAU / 20));
+		m.bone("sap").xScale = pulse;
+		m.bone("sap").zScale = pulse;
 	}
 
 	/** La Porte qui marche : une tour avance, puis l'autre. Les battants ne s'ouvrent que pour avaler. */

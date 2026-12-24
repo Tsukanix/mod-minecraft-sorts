@@ -99,3 +99,23 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 **Récompense** : trois Veilleuses et la recette de la bibliothèque enchantée de Murval.
 
 **Le moment marquant.** Une bougie s'allume dans la niche. Puis les six autres s'ouvrent, l'une après l'autre.
+
+## La quête de Haute-Sève : « La branche qui hésite » [Proposé, pas encore dans le jeu]
+
+**Ce qu'elle apprend.** À Haute-Sève, on ne coupait pas un arbre : on lui demandait de pousser autrement, et on attendait. Depuis la collision, plus personne n'attend.
+
+**Qui la donne.** Garance Mille-Nœuds, herboriste. Elle parle bas et finit rarement ses phrases, parce que l'arbre pourrait écouter.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Garance | cour de Haute-Sève, sous un arbre qui ne pousse plus | lui parler |
+| Trouver une Sève-pierre | sous les grandes forêts | en avoir une |
+| Demander à l'arbre | la cour | poser la pierre au pied de l'arbre, puis rester immobile là où l'on veut une branche |
+| Trouver le puits des Puisatiers | la ruine, hors de la ville | arriver à la racine qui tient la tour |
+| Raconter la graine | Garance | lui parler |
+
+**Le jeu.** Une branche pousse vers le joueur tant qu'il ne bouge pas, bloc après bloc. S'il court ou lance un sort, elle recule. En trois endroits, elle finit par relier deux maisons.
+
+**Récompense** : trois Sève-pierres et la recette de la bibliothèque enchantée de Haute-Sève.
+
+**Le moment marquant.** La dernière branche fleurit au-dessus du joueur, qui n'a rien fait d'autre que rester.

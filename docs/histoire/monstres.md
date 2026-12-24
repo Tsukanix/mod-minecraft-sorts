@@ -84,6 +84,15 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 | Le monde sans nom | Sans-visage | il résiste au dernier sort reçu | deux sorts de tier 1, en alternance |
 | Le monde sans nom | Brume d'oubli | elle cache la vie et la mana à l'écran | First Dawn |
 
+### Dans le jeu : Haute-Sève
+
+![Le Grimpe-lierre, le Cerf-racine et la Vieille Souche](../images/histoire/monstres-haute-seve.jpg)
+
+- **Où.** Les forêts claires et la jungle, en surface.
+- **Grimpe-lierre** (20 points de vie). Sa liane file au ras du sol sur 9 blocs, tire sa proie et la serre : 5 points de dégâts. On l'évite d'un pas de côté ou d'un saut.
+- **Cerf-racine** (26 points de vie). Il charge : 5 points. Quand un monstre proche est blessé, il s'arrête et le soigne ; un sort l'interrompt et le sonne 2 secondes.
+- **La Vieille Souche** (250 points de vie). Quatre racines la nourrissent. Tant qu'il en reste une, elle ne prend que 30 % des dégâts et se soigne. Coupées toutes les quatre, elle s'affaisse 8 secondes et prend moitié plus. Pointes : 20 ; balayage : 24.
+
 ### Les petits boss [Proposé]
 
 | Monde | Petit boss | Ce qu'il fait | Comment le battre |

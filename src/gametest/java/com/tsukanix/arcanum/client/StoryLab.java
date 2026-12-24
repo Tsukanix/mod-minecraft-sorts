@@ -450,7 +450,7 @@ final class StoryLab {
 					}
 				}
 				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, 3, floor, -3);
-				prey.setNoAi(which != 2); // la Porte aspire : celle-là doit pouvoir glisser
+				prey.setNoAi(false); // certains tirent leur proie : elle doit pouvoir glisser
 				prey.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
 				prey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
 				prey.setHealth(900);

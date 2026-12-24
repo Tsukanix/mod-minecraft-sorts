@@ -539,7 +539,187 @@ def crue():
     print("crue")
 
 
-ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche]
+BARK = Material("#4a3524", "wood", 0.2, 0.25)
+BARK_DARK = Material("#33241a", "wood", 0.2, 0.2)
+HEARTWOOD = Material("#b98a52", "wood", 0.12, 0.2)
+LEAF = Material("#4f7f34", "cloth", 0.28, 0.1)
+LEAF_DARK = Material("#35592a", "cloth", 0.25, 0.1)
+SAP_GREEN = "#a8f25a"
+SAP = Material(SAP_GREEN, "stone", 0.12, 0.1, glow=True)
+
+
+def foliage(seed):
+    """Des feuilles qui se chevauchent, quelques-unes en plein soleil, et des creux d'ombre."""
+    r, shade = random.Random(seed), {}
+
+    def paint(face, x, y, w, h):
+        k = shade.setdefault((face, (x + (y // 2 % 2)) // 2, y // 2), r.random())
+        return rgb("#77a845") if k > 0.84 else rgb("#22391c") if k < 0.2 else None
+    return paint
+
+
+def rough(seed, sap=0.0):
+    """Une écorce à longues gerces ; la sève luit au fond de certaines."""
+    r, cut = random.Random(seed), {}
+
+    def paint(face, x, y, w, h):
+        if face in ("up", "down", "top", "bottom"):
+            return None
+        k = cut.setdefault((face, x), (r.random(), r.random(), r.random()))
+        if k[0] < 0.24 and k[1] * h * 0.5 < y < h * (0.5 + k[2] * 0.5):
+            return (rgb(SAP_GREEN), True) if k[0] < sap * 0.24 else rgb("#1d140d")
+        return None
+    return paint
+
+
+def grimpe_lierre():
+    """Du lierre qui a gardé la forme d'un coin de maison : deux montants, un linteau, et plus rien dedans."""
+    m = Model("grimpe_lierre", "ivy", 128, 71)
+    m.bone("root")
+    m.bone("body", "root", (0, 15, 0))
+    m.box("body", (-6, -8, -5), (12, 11, 10), LEAF, 0, foliage(1))
+    m.box("body", (-7, -4, -6), (14, 5, 12), LEAF_DARK, 0, foliage(2))
+    m.box("body", (-4, -11, -3), (8, 4, 7), LEAF, 0, foliage(3))
+    m.box("body", (5, -9, 2), (3, 8, 3), BRICK, 0, masonry(3, "#231d20", 3))   # un reste du mur qu'il tenait
+    m.bone("head", "body", (0, -4, -5))
+    m.box("head", (-4, -4, -3), (8, 7, 4), LEAF_DARK, 0, foliage(4))
+    m.box("head", (-3, -2, -3.4), (2, 2, 1), SAP)
+    m.box("head", (1, -2, -3.4), (2, 2, 1), SAP)
+    m.box("head", (-5, -5, -3.6), (10, 2, 3), BARK, 0, rough(5))               # le linteau lui fait un sourcil
+    for i, (x, z) in enumerate(((-4, -3), (4, -3), (-4, 3), (4, 3))):
+        m.bone(f"leg_{i}", "body", (x, 2, z))
+        m.box(f"leg_{i}", (-1, 0, -1), (2, 7, 2), BARK, 0, rough(6 + i))
+        m.box(f"leg_{i}", (-2, 3, -2), (4, 3, 4), LEAF, 0, foliage(6 + i))
+    m.bone("whip_0", "body", (-7, 0, -3))                                      # le bras qui attrape
+    m.box("whip_0", (-1.5, -1.5, -7), (3, 3, 8), BARK, 0, rough(11))
+    m.box("whip_0", (-2, -2, -4), (4, 4, 3), LEAF, 0, foliage(12))
+    m.bone("whip_1", "whip_0", (0, 0, -7))
+    m.box("whip_1", (-1, -1, -6), (2, 2, 7), BARK, 0, rough(13))
+    m.box("whip_1", (-1.5, -1.5, -4), (3, 3, 2), LEAF, 0, foliage(14))
+    m.bone("whip_2", "whip_1", (0, 0, -6))
+    m.box("whip_2", (-0.5, -0.5, -5), (1, 1, 6), SAP)
+    for x in (-1.5, 0.5):
+        m.box("whip_2", (x, -0.5, -6), (1, 1, 3), BARK_DARK)
+    m.bone("arm", "body", (7, -1, -2), (-30, 0, -14))
+    m.box("arm", (-1, 0, -1), (2, 8, 2), BARK, 0, rough(15))
+    m.box("arm", (-1.5, 3, -1.5), (3, 3, 3), LEAF, 0, foliage(16))
+    m.save()
+
+
+def cerf_racine():
+    """Un cerf tressé de racines. Ses bois sont deux petits arbres, et ils ont encore des feuilles."""
+    m = Model("cerf_racine", "stag", 128, 72)
+    m.bone("root")
+    m.bone("body", "root", (0, 8, 0))
+    m.box("body", (-4, -5, -9), (8, 9, 9), BARK, 0, rough(1, 0.3))
+    m.box("body", (-3.5, -4, 0), (7, 7, 9), BARK, 0, rough(2, 0.3))
+    m.box("body", (-4.5, -6, -8), (9, 3, 14), MOSS, 0, foliage(3))
+    m.box("body", (-2, -1, -9.4), (4, 4, 1), SAP)                              # la sève bat dans le poitrail
+    m.bone("neck", "body", (0, -3, -8), (22, 0, 0))
+    m.box("neck", (-2.5, -10, -2.5), (5, 12, 5), BARK, 0, rough(4))
+    m.box("neck", (-3, -4, -3.5), (6, 5, 3), MOSS, 0, foliage(5))
+    m.bone("head", "neck", (0, -9, -1), (-14, 0, 0))
+    m.box("head", (-2.5, -4, -4), (5, 5, 6), BARK, 0, rough(6))
+    m.box("head", (-1.5, -2, -9), (3, 3, 5), HEARTWOOD)
+    m.box("head", (-1, -2.3, -9.3), (2, 1, 1), BARK_DARK)
+    for side, s in (("r", -1), ("l", 1)):
+        def at(a, w):
+            return -a - w if s < 0 else a
+        m.box("head", (at(2.1, 1), -3, -3), (1, 1, 2), SAP)
+        m.bone("ear_" + side, "head", (s * 2.5, -3, 1), (0, 0, s * 35))
+        m.box("ear_" + side, (at(0, 4), -1, -0.5), (4, 2, 1), LEAF_DARK)
+        a = m.bone("antler_" + side, "head", (s * 1.5, -4, 0), (0, 0, s * 18))
+        for (u, y, z), (w, h, d) in (((0, -9, -1), (2, 9, 2)), ((1, -13, -1), (2, 5, 1)), ((2, -8, -4), (1, 1, 4)), ((2, -11, -5), (1, 4, 1)), ((3, -11, 0), (4, 1, 1)), ((6, -15, 0), (1, 5, 1)), ((1, -6, 1), (1, 1, 4)), ((1, -9, 4), (1, 4, 1))):
+            m.box(a, (at(u, w), y, z), (w, h, d), HEARTWOOD)
+        for (u, y, z), (w, h, d) in (((0, -16, -2), (4, 3, 3)), ((5, -17, -1), (3, 3, 3)), ((1, -13, -6), (3, 3, 3)), ((0, -11, 3), (3, 3, 3))):
+            m.box(a, (at(u, w), y, z), (w, h, d), LEAF, 0, foliage(20 + int(u)))
+    for n, x, z in (("fr", -2.5, -6), ("fl", 2.5, -6), ("br", -2.5, 6), ("bl", 2.5, 6)):
+        m.bone("leg_" + n, "root", (x, 10, z))
+        m.box("leg_" + n, (-1.5, 0, -1.5), (3, 7, 3), BARK, 0, rough(9))
+        m.box("leg_" + n, (-1, 6, -1), (2, 7, 2), BARK_DARK)
+        m.box("leg_" + n, (-2, 12, -2), (4, 2, 4), HEARTWOOD)
+        m.box("leg_" + n, (-1.5, 7, 0.5), (1, 5, 1), LEAF)
+    m.bone("tail", "body", (0, -3, 9), (30, 0, 0))
+    m.box("tail", (-1.5, 0, -1), (3, 5, 2), LEAF, 0, foliage(12))
+    m.save()
+
+
+def vieille_souche():
+    """La souche de l'arbre qui portait la ville. Dans son bois, des marches et une porte d'enfant : on habitait là."""
+    m = Model("vieille_souche", "stump", 256, 73)
+
+    def rings(face, x, y, w, h):
+        """Le dessus : les cernes, et la sève qui monte encore au milieu."""
+        d = math.hypot(x + 0.5 - w / 2, y + 0.5 - h / 2)
+        if d < 2.5:
+            return rgb(SAP_GREEN), True
+        return rgb("#8a6236") if int(d * 1.1) % 3 == 0 else None
+
+    def face_(face, x, y, w, h):
+        if face != "front":
+            return rough(3, 0.35)(face, x, y, w, h)
+        u, v = abs(x + 0.5 - w / 2), y / h
+        if 4 < u < 10 and 0.2 + (10 - u) * 0.012 < v < 0.36:
+            return (rgb(SAP_GREEN), True) if 5.5 < u < 8.5 and v > 0.26 else rgb("#140d08")
+        if u < 9 and abs(v - 0.62 - math.cos(u * 0.35) * 0.04) < 0.05 + (x % 4 < 2) * 0.03:
+            return rgb("#140d08")
+        return rough(3)(face, x, y, w, h)
+    m.bone("root")
+    m.bone("body", "root", (0, 8, 0))
+    m.box("body", (-15, -28, -14), (30, 34, 28), BARK, 0, face_)
+    m.box("body", (-17, -6, -16), (34, 13, 32), BARK_DARK, 0, rough(4, 0.3))
+    m.box("body", (-13, -29.5, -12), (26, 2, 24), HEARTWOOD, 0, rings)
+    for x, z, h, w in ((-15, -14, 7, 6), (-6, -14, 3, 7), (9, -14, 9, 6), (-15, 7, 11, 7), (0, 9, 5, 8), (9, 6, 13, 6), (-15, -4, 4, 5), (11, -5, 5, 4)):
+        m.box("body", (x, -28 - h, z), (w, h + 1, 5), BARK, 0, rough(x * 7 + z))   # le tour, arraché
+    m.box("body", (15, -14, -4), (1, 9, 5), HEARTWOOD)                             # la petite porte
+    m.box("body", (15.6, -10, -3), (1, 1, 1), FEAST_GOLD)
+    for i in range(5):
+        m.box("body", (15, -4 + i * 2, -7 - i), (3, 1, 3), HEARTWOOD)
+    m.box("body", (-17, -20, 2), (4, 5, 9), MOSS, 0, foliage(5))
+    m.box("body", (-10, -30.5, 3), (9, 2, 7), MOSS, 0, foliage(6))
+    m.bone("sprout", "body", (4, -29, 2))                                          # la seule branche verte
+    m.box("sprout", (-1, -12, -1), (2, 13, 2), BARK)
+    m.box("sprout", (-4, -17, -4), (8, 7, 8), LEAF, 0, foliage(7))
+    m.box("sprout", (-6, -13, -2), (5, 4, 5), LEAF, 0, foliage(8))
+    for side, s in (("r", -1), ("l", 1)):
+        def at(a, w):
+            return -a - w if s < 0 else a
+        a = m.bone("arm_" + side, "body", (s * 15, -18, -4), (-18, 0, s * -16))
+        m.box(a, (at(-2, 8), -3, -4), (8, 18, 8), BARK, 0, rough(12, 0.3))
+        m.box(a, (at(-3, 10), -4, -5), (10, 6, 10), MOSS, 0, foliage(13))
+        c = m.bone("claw_" + side, a, (s * 2, 14, 0), (-14, 0, 0))
+        m.box(c, (at(-3, 7), 0, -3), (7, 12, 7), BARK_DARK, 0, rough(14, 0.3))
+        for u, z in ((-4, -4), (0, -5), (3, -3), (0, 3)):
+            m.box(c, (at(u, 2), 10, z), (2, 8, 2), HEARTWOOD)
+    for i in range(6):
+        t = i * 60 + 30
+        f = m.bone(f"foot_{i}", "root", (round(math.sin(math.radians(t)) * 13, 2), 14, round(math.cos(math.radians(t)) * 13, 2)), (0, t, 0))
+        m.box(f, (-4, -2, -3), (8, 9, 9), BARK_DARK, 0, rough(20 + i))
+        m.box(f, (-3, 4, 3), (6, 6, 10), BARK, 0, rough(30 + i))
+        m.box(f, (-2, 7, 11), (4, 3, 7), BARK)
+    m.save()
+
+
+def racine():
+    """Une racine sortie de terre, avec sa poche de sève. C'est là qu'il faut couper."""
+    m = Model("racine", "root", 64, 74)
+    m.bone("root")
+    m.bone("seg_0", "root", (0, 24, 0))
+    m.box("seg_0", (-4, -9, -4), (8, 10, 8), BARK_DARK, 0, rough(1, 0.4))
+    m.box("seg_0", (-6, -3, -6), (12, 4, 12), Material("#5b432c", "stone", 0.25, 0.1))
+    m.bone("sap", "seg_0", (0, -9, 0))
+    m.box("sap", (-3.5, -4, -3.5), (7, 5, 7), SAP)
+    for x, z in ((-4, -4), (3, -4), (-4, 3), (3, 3)):
+        m.box("sap", (x, -5, z), (1, 6, 1), BARK)
+    m.bone("seg_1", "sap", (0, -4, 0), (12, 0, 0))
+    m.box("seg_1", (-2.5, -8, -2.5), (5, 9, 5), BARK, 0, rough(2, 0.3))
+    m.bone("seg_2", "seg_1", (0, -8, 0), (28, 0, 0))
+    m.box("seg_2", (-1.5, -7, -1.5), (3, 8, 3), BARK, 0, rough(3))
+    m.box("seg_2", (-1, -9, -1), (2, 3, 2), LEAF)
+    m.save()
+
+
+ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
