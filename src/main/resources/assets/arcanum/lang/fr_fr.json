@@ -292,6 +292,7 @@
   "spell.arcanum.mana_bulwark.defense": "80 % des dégâts absorbés, effets négatifs bloqués ; coup mortel évité (20 mana)",
   "spell.arcanum.mana_bulwark.duration": "tant que vous maintenez (30 s au plus)",
   "item.arcanum.mana_bulwark_staff": "Bâton : Mana Bulwark",
+  "item.arcanum.staff.beta": "%s (bêta)",
   "item.arcanum.staff.unlimited": "Lancements : illimités (tier 1)",
   "subtitles.arcanum.music.annihilation": "Annihilation · The Last Silence",
   "subtitles.arcanum.music.spectral_colossus": "Spectral Colossus · March of the Giant",

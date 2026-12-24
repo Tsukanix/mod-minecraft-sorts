@@ -292,6 +292,7 @@
   "spell.arcanum.mana_bulwark.defense": "80% of damage absorbed, harmful effects blocked; lethal blow prevented (20 mana)",
   "spell.arcanum.mana_bulwark.duration": "while held (up to 30 s)",
   "item.arcanum.mana_bulwark_staff": "Staff: Mana Bulwark",
+  "item.arcanum.staff.beta": "%s (beta)",
   "item.arcanum.staff.unlimited": "Casts: unlimited (tier 1)",
   "subtitles.arcanum.music.annihilation": "Annihilation · The Last Silence",
   "subtitles.arcanum.music.spectral_colossus": "Spectral Colossus · March of the Giant",

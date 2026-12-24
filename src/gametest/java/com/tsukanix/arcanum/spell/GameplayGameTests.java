@@ -12,6 +12,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -36,6 +38,26 @@ public class GameplayGameTests {
 			helper.assertTrue(BuiltInRegistries.ITEM.getValue(Arcanum.id(pair[0] + "_staff")) == staff(pair[1]), "Le bâton " + pair[0] + " doit devenir celui de " + pair[1]);
 		}
 		helper.succeed();
+	}
+
+	/** Le terme « bêta » suit la liste {@link SpellTiers#BETA}, sur le nom du sort et sur celui du bâton, et nulle part ailleurs. */
+	@GameTest(maxTicks = 20)
+	public void betaNames(GameTestHelper helper) {
+		for (String name : SpellTiers.BETA) {
+			helper.assertTrue(SpellRegistry.get(Arcanum.id(name)) != null, "Sort bêta inconnu : " + name);
+		}
+		for (Spell spell : SpellRegistry.all()) {
+			boolean beta = SpellTiers.BETA.contains(spell.id().getPath());
+			helper.assertTrue(isBeta(spell.displayName()) == beta, "Nom du sort : " + spell.id());
+			if (BuiltInRegistries.ITEM.getValue(Arcanum.id(spell.id().getPath() + "_staff")) instanceof SpellStaffItem item) {
+				helper.assertTrue(isBeta(new ItemStack(item).getHoverName()) == beta, "Nom du bâton : " + spell.id());
+			}
+		}
+		helper.succeed();
+	}
+
+	private static boolean isBeta(Component name) {
+		return name.getContents() instanceof TranslatableContents text && text.getKey().equals(Spell.BETA_KEY);
 	}
 
 	/** Bâton vide + ingrédients de son tier dans la table : il est rechargé, les ingrédients sont consommés. */

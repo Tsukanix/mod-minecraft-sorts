@@ -214,7 +214,7 @@ public final class ArchivistBrain extends RaidBrain {
 	}
 
 	private void name(Spell s) {
-		raid.tell(Component.translatable("raid.arcanum.archivist.copy", Component.translatable(s.translationKey())).withStyle(ChatFormatting.YELLOW));
+		raid.tell(Component.translatable("raid.arcanum.archivist.copy", s.displayName()).withStyle(ChatFormatting.YELLOW));
 	}
 
 	/** Le sort d'un joueur, rendu à 60 % : la forme suit son élément. */

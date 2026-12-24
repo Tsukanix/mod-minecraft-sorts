@@ -48,7 +48,7 @@ public final class BlankStaffScreen extends Screen {
 		int top = (height - rows * (BUTTON_H + 6)) / 2 + 8;
 		for (int k = 0; k < spells.size(); k++) {
 			Spell spell = spells.get(k);
-			Component name = Component.translatable(spell.translationKey())
+			Component name = spell.displayName()
 				.withColor(0xFF000000 | SpellColors.of(spell.id().getPath()));
 			addRenderableWidget(Button.builder(name, b -> {
 					ClientPlayNetworking.send(new ChooseBlankSpellPayload(spell.id()));
