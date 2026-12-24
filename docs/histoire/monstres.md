@@ -1,0 +1,110 @@
+# Les monstres
+
+[← L'histoire d'Arcanum](README.md)
+
+La crue rend les monstres du jeu plus forts en profondeur, et chaque monde a laissé trois monstres à lui.
+
+**[Tsukanix]** : Tsukanix l'a demandé. **[Proposé]** : Claude l'a inventé pour compléter, Tsukanix peut le changer. Rien n'est codé.
+
+## Les monstres touchés par la crue
+
+- **[Tsukanix]** Sous la couche 0, les monstres qui apparaissent sont touchés par la crue, et plus puissants.
+- **[Tsukanix]** On le voit sur eux.
+- **[Tsukanix]** Il en apparaît aussi en surface, mais beaucoup moins.
+
+**[Proposé]** Dans l'histoire, la crue est retombée après la seconde fois, comme de l'eau, et elle s'est enfoncée dans la roche. C'est en bas qu'elle a durci en minerais, et c'est en bas que les monstres la respirent.
+
+### Ce qu'on voit [Proposé]
+
+- des fissures de couleur qui brillent sur leur corps, et des yeux de la même couleur ;
+- quelques étincelles qui montent d'eux, visibles de loin dans le noir ;
+- un cri plus grave, avec un léger écho.
+
+**[Tsukanix]** Sous la couche -32, la couleur change, pour qu'on comprenne la différence de force.
+
+| Force | Couleur [Proposé] |
+| --- | --- |
+| en surface et de la couche 0 à -32 | violet |
+| sous la couche -32 | rouge vif, avec plus d'étincelles |
+
+### Leur force [Proposé]
+
+| Où il apparaît | Chance d'être touché | Vie | Dégâts |
+| --- | --- | --- | --- |
+| En surface, la nuit | 3 % | +50 % | +25 % |
+| De la couche 0 à -32 | tous | +50 % | +25 % |
+| Sous la couche -32 | tous | +100 % | +50 % |
+
+- Un monstre touché le reste, même s'il remonte.
+- Il donne plus d'expérience, et parfois un éclat de minerai.
+- Le Warden, les gardiens de raid et les petits boss ne sont pas touchés : ils sont déjà assez forts.
+- Aucun monstre n'apparaît dans Hautaccord.
+
+## Trois monstres par monde
+
+- **[Tsukanix]** Chaque monde a trois monstres.
+- **[Tsukanix]** Les deux premiers se battent facilement avec des sorts de tier 1 et 2. Ils sont un peu moins communs que les zombies, les creepers et les squelettes.
+- **[Tsukanix]** Le troisième est beaucoup plus rare. C'est un petit boss très difficile, du niveau du dragon ou du Warden, mais avec moins de vie, pour un combat plus court.
+
+### Où et quand [Proposé]
+
+- On les trouve dans les mêmes terrains que le minerai de leur monde.
+- Les deux monstres communs réunis : environ un pour cinq zombies.
+- Le petit boss : au plus un à la fois dans une région, environ une fois toutes les cinq nuits. Un son propre à son monde l'annonce.
+- Ils donnent des éclats du minerai de leur monde. Le petit boss en donne un bloc entier. Aucun ne donne de sort de tier 3 ou 4.
+
+### Les monstres communs [Proposé]
+
+Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les armes normales marchent aussi, mais font moitié moins de dégâts.
+
+| Monde | Monstre | Ce qu'il fait | Le sort qui aide |
+| --- | --- | --- | --- |
+| Liesse | Cabotin | un masque de théâtre qui bondit et feinte avant de frapper | Steel Fan |
+| Liesse | Porte-fanfare | son tambour rend les monstres autour plus rapides | Thunder Lance |
+| Murval | Marche-mur | accroché aux murs et aux plafonds, il se laisse tomber | Runic Grapple |
+| Murval | Bélier de tuf | blindé de face, il fonce tout droit | Amass |
+| Braséane | Scorion | un crabe de scorie qui brûle ce qu'il touche | Water Lash |
+| Braséane | Souffleur | un soufflet vivant, qui crache du feu en cône | Clear Rain |
+| Haute-Sève | Grimpe-lierre | il attrape les jambes et tire vers lui | Ember |
+| Haute-Sève | Cerf-racine | il charge, et soigne les monstres proches | Rune Mill |
+| Ondelune | Méduse de clocher | elle flotte, et sa cloche étourdit | Afterimage |
+| Ondelune | Pêcheur de voix | sa ligne empêche un instant de lancer un sort | Frost Mines |
+| Hautes-Brises | Volevent | un cerf-volant vivant, rapide et fragile | Scarlet Shot |
+| Hautes-Brises | Coupe-corde | un oiseau qui soulève sa proie et la lâche | Starfall |
+| Blancveille | Lanternier | presque invisible, sauf quand sa lanterne s'allume | Ember |
+| Blancveille | Dort-sous-neige | caché sous la neige, il se dresse sous vos pieds | Oath Bell |
+| Midi | Scarabée-miroir | sa carapace renvoie les tirs venus de face | Snare Rune |
+| Midi | Œil errant | il fixe une cible, puis la brûle d'un rayon | Ink Doubles |
+| Colossie | Main perdue | une main de pierre qui saute et écrase | Mirror Palm |
+| Colossie | Porte-chaînes | il lance sa chaîne et ramène le joueur | Chains of Silence |
+| Marge | Feuille folle | une nuée de pages coupantes | Wind Crescent |
+| Marge | Correcteur | il efface le dernier sort lancé : sa recharge est plus longue | Copper Swarm |
+| Cendreval | Casque vide | une armure sans personne, lente et solide | Rime |
+| Cendreval | Gueule de tranchée | elle s'ouvre dans le sol sous sa proie | Plunge |
+| Le monde sans nom | Sans-visage | il résiste au dernier sort reçu | deux sorts de tier 1, en alternance |
+| Le monde sans nom | Brume d'oubli | elle cache la vie et la mana à l'écran | First Dawn |
+
+### Les petits boss [Proposé]
+
+| Monde | Petit boss | Ce qu'il fait | Comment le battre |
+| --- | --- | --- | --- |
+| Liesse | Le Taureau de la Finale | il charge sans fin, couvert de bannières | l'attirer dans un mur : il reste planté quelques secondes |
+| Murval | La Porte qui marche | une porte de forteresse, blindée partout | frapper à l'intérieur quand elle s'ouvre pour attaquer |
+| Braséane | Le Haut-Fourneau | il chauffe, et tout brûle autour de lui | le mouiller pour durcir sa coque, puis la casser |
+| Haute-Sève | La Vieille Souche | elle se soigne par ses racines | couper les racines, puis frapper |
+| Ondelune | La Marée debout | une vague vivante qui avale les joueurs | la geler avant qu'elle retombe |
+| Hautes-Brises | Le Roc des îles | un oiseau immense, avec des plumes de foudre | l'obliger à se poser, puis frapper les ailes |
+| Blancveille | La Veuve de glace | elle gèle tout, et s'efface dans le blizzard | garder des feux allumés pour la voir |
+| Midi | Le Sphinx aveugle | il frappe là où il entend un bruit | bouger lentement, et le tromper avec un sort lancé plus loin |
+| Colossie | L'Orphelin | un enfant géant de dix blocs, qui lance des rochers | viser les jambes pour le faire tomber |
+| Marge | Le Chapitre manquant | il copie chaque sort qu'il reçoit | ne pas lancer deux fois de suite le même sort |
+| Cendreval | Le Canon sourd | un canon qui marche, au tir énorme mais lent | parer le tir pour le lui renvoyer |
+| Le monde sans nom | Le Grand Blanc | il efface les couleurs et les sons autour de lui | changer d'élément à chaque phase |
+
+### Leur force face aux sorts
+
+- **[Tsukanix]** Il est normal qu'un sort de tier 4 tue presque tous les monstres d'un coup.
+- **[Tsukanix]** Pour un petit boss, le premier sort peut enlever au maximum 80 % de sa vie totale. Les sorts suivants peuvent le tuer.
+- **[Proposé]** Tous les coups d'un même lancer comptent comme un seul sort. Si plusieurs joueurs lancent en même temps, seul le premier sort qui touche est limité.
+- **[Proposé]** Si le petit boss retrouve toute sa vie, la limite revient.
+- **[Proposé]** Il a 250 points de vie, contre 500 pour un Warden, et frappe aussi fort que lui. Après un premier tier 4, il lui reste donc au moins 50 points de vie, et il faut survivre assez longtemps pour lancer un deuxième sort.
