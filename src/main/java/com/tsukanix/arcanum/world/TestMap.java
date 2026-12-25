@@ -72,9 +72,9 @@ public final class TestMap {
 	/** Le milieu de chaque lieu de raid, dans l'ordre conseillé des panneaux. */
 	private static final Map<String, int[]> RAIDS = Map.ofEntries(
 		Map.entry("colosseum", new int[] {8, 352}), Map.entry("citadel", new int[] {40, 448}), Map.entry("forge", new int[] {-40, 384}),
-		Map.entry("world_trees", new int[] {-40, 448}), Map.entry("cathedral", new int[] {56, 368}), Map.entry("sky_isles", new int[] {88, 432}),
+		Map.entry("world_trees", new int[] {-40, 448}), Map.entry("cathedral", new int[] {56, 368}), Map.entry("sky_isles", new int[] {88, 424}),
 		Map.entry("necropolis", new int[] {-8, 496}), Map.entry("sand_temple", new int[] {-88, 400}), Map.entry("bridge", new int[] {-40, 320}),
-		Map.entry("library", new int[] {40, 496}), Map.entry("battlefield", new int[] {104, 368}));
+		Map.entry("library", new int[] {32, 496}), Map.entry("battlefield", new int[] {104, 368}));
 	private static final List<String> RAID_ORDER = List.of("colosseum", "citadel", "forge", "world_trees", "cathedral", "sky_isles", "necropolis", "sand_temple", "bridge", "library", "battlefield");
 	private static final List<String> QUARTERS = List.of("blancveille", "murval", "braseane", "midi", "liesse", "cendreval", "ondelune", "seve", "marge", "colossie", "brises");
 

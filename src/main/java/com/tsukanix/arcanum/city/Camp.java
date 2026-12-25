@@ -12,15 +12,15 @@ import net.minecraft.world.level.block.Rotation;
  * dessins tournés, et un quartier général. Très loin de la ville, hors du chemin des ruines.
  */
 public enum Camp {
-	EST(976, -176, "avant_poste_0", Rotation.CLOCKWISE_90, -368, 376),
-	SUD_EST(800, 640, "avant_poste_1", Rotation.CLOCKWISE_90, -80, 840),
-	SUD(400, 1040, "avant_poste_2", Rotation.CLOCKWISE_180, -432, 440),
-	SUD_OUEST(-720, 752, "avant_poste_0", Rotation.CLOCKWISE_180, 16, 856),
-	OUEST(-1008, 208, "avant_poste_1", Rotation.COUNTERCLOCKWISE_90, 368, 696),
-	NORD_OUEST(-832, -592, "avant_poste_2", Rotation.COUNTERCLOCKWISE_90, -448, 328),
-	NORD(-96, -1040, "avant_poste_0", Rotation.NONE, -368, 696),
+	EST(976, -176, "avant_poste_0", Rotation.CLOCKWISE_90, -368, 368),
+	SUD_EST(800, 640, "avant_poste_1", Rotation.CLOCKWISE_90, -80, 832),
+	SUD(400, 1040, "avant_poste_2", Rotation.CLOCKWISE_180, -432, 432),
+	SUD_OUEST(-720, 752, "avant_poste_0", Rotation.CLOCKWISE_180, 16, 848),
+	OUEST(-1008, 208, "avant_poste_1", Rotation.COUNTERCLOCKWISE_90, 368, 688),
+	NORD_OUEST(-832, -592, "avant_poste_2", Rotation.COUNTERCLOCKWISE_90, -448, 320),
+	NORD(-96, -1040, "avant_poste_0", Rotation.NONE, -368, 688),
 	/** La cathédrale occupée, derrière les fossés des Rois-maçons. */
-	SIEGE(704, -832, "siege", Rotation.CLOCKWISE_180, -480, 536);
+	SIEGE(704, -832, "siege", Rotation.CLOCKWISE_180, -480, 528);
 
 	private static final int NONE = Integer.MIN_VALUE;
 	private static final int SLOPE = 30;

@@ -13,29 +13,29 @@ import net.minecraft.world.phys.Vec3;
  */
 public enum Ruin {
 	/** Le nid des Fauconniers, au bout de la rue de Braséane. */
-	FAUCONNIERS(592, -272, 88, 40, 144, 552),
+	FAUCONNIERS(592, -272, 88, 40, 144, 544),
 	/** Le cercle des Lames jurées, au bout de la rue de Liesse. */
-	LAMES(496, 432, 80, 40, -128, 536),
+	LAMES(496, 432, 80, 40, -128, 528),
 	/** Les fossés des Rois-maçons, une ville entière au bout de la rue de Murval. */
-	MACONS(352, -544, 104, 40, 464, 360),
+	MACONS(352, -544, 104, 40, 480, 352),
 	/** Le puits des Puisatiers, au bout de la rue de Haute-Sève : le seul dessin qui descend sous terre. */
-	PUISATIERS(-496, 432, 96, 40, 336, 536),
+	PUISATIERS(-496, 432, 96, 40, 336, 528),
 	/** Le relais des Cavaliers d’orage, au bout de la rue des Hautes-Brises. */
-	CAVALIERS(-352, -544, 92, 40, 0, 696),
+	CAVALIERS(-352, -544, 92, 40, 0, 688),
 	/** Le bourg des Horlogers, au bout de la rue de Blancveille. */
-	HORLOGERS(0, -656, 92, 40, -304, 536),
+	HORLOGERS(0, -656, 92, 40, -304, 528),
 	/** Le port des Éclusiers, au bout de la rue d'Ondelune, très loin de la mer. */
-	ECLUSIERS(-192, 656, 96, 40, -208, 728),
+	ECLUSIERS(-192, 656, 96, 40, -208, 720),
 	/** Le mur des Vigies, au bout de la rue de Midi : quatre murs percés du même trou. */
-	VIGIES(640, 96, 96, 40, 208, 744),
+	VIGIES(640, 96, 96, 40, 208, 736),
 	/** Le fort des Géomètres, au bout de la rue de Colossie. */
-	GEOMETRES(-592, -272, 90, 40, -208, 360),
+	GEOMETRES(-592, -272, 90, 40, -208, 352),
 	/** Le tribunal des Juges, au bout de la rue de la Marge : un cercle de ville haché en lignes. */
-	JUGES(-640, 96, 96, 40, 336, 184),
+	JUGES(-640, 96, 96, 40, 352, 160),
 	/** L'opéra des Maîtres de chœur, au bout de la rue de Cendreval. */
-	CHORISTES(192, 624, 90, 40, 224, 360),
+	CHORISTES(192, 624, 90, 40, 224, 352),
 	/** La ville des Porte-lumière, tout droit au sud, derrière le mur d'Odilon : entre deux rues, au bout d'aucune. */
-	PORTEURS(0, 880, 96, 40, -336, 200);
+	PORTEURS(0, 880, 96, 40, -336, 192);
 
 	private static final int NONE = Integer.MIN_VALUE;
 
