@@ -1964,5 +1964,19 @@
   "message.arcanum.heirs.taken": "You already emptied this chest.",
   "message.arcanum.heirs.chest": "Between two stolen things, a spell no one was using: %s",
   "book.arcanum.heirs.rules": "The Three Rules",
-  "book.arcanum.heirs.rules.1": "Rule one: we keep nothing for ourselves.\n\nRule two: we give everything to the Notary.\n\nRule three: we do not ask what the Notary keeps."
+  "book.arcanum.heirs.rules.1": "Rule one: we keep nothing for ourselves.\n\nRule two: we give everything to the Notary.\n\nRule three: we do not ask what the Notary keeps.",
+  "entity.arcanum.notaire.siege": "Alaric Sansterre",
+  "message.arcanum.heirs.guarded": "The Notary is still here. He will not let you open this chest.",
+  "message.arcanum.compass.place": "%s: about %s blocks away, to %s.",
+  "book.arcanum.heirs.list": "The Notary's List",
+  "book.arcanum.heirs.list.done": "☑ %s",
+  "book.arcanum.heirs.list.last": "☐ mom",
+  "quest.arcanum.dead_tower": "Reach a dead tower",
+  "quest.arcanum.dead_tower.desc": "Far beyond the streets, people wanted a great dream for themselves alone. Choose a ruin, climb its tower and open its chest.",
+  "quest.arcanum.headquarters": "Search a headquarters",
+  "quest.arcanum.headquarters.desc": "People in black and red gather what the sages left behind. They occupy an old cathedral. Go and speak to their chief.",
+  "npc.arcanum.anselme.tower.ask": "Where are the dead towers?",
+  "npc.arcanum.anselme.tower": "Leave by any street and walk straight ahead. Each ruin keeps a book and a chest, at the very top. Read the book first, I beg you.",
+  "npc.arcanum.anselme.heirs.ask": "Who are these people in black and red?",
+  "npc.arcanum.anselme.heirs": "They call themselves the Heirs. One of them used to copy books here, with me. Their chief keeps a list. I would like to know of what."
 }

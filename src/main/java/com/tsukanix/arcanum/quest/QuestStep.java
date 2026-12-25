@@ -1,15 +1,19 @@
 package com.tsukanix.arcanum.quest;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
+import com.tsukanix.arcanum.city.Camp;
 import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.SpellStaffItem;
 import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Progress;
+import com.tsukanix.arcanum.ruin.Camps;
+import com.tsukanix.arcanum.ruin.Ruins;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,7 +34,9 @@ public enum QuestStep {
 	TIBALT(3),
 	FIRST_GUARDIAN(3, 1),
 	THREE_MORE(3, 4),
+	DEAD_TOWER(4, 0, Ruins::climbed, () -> Arrays.stream(Ruin.values()).anyMatch(Ruin::exists)),
 	VOICE(5, 7),
+	HEADQUARTERS(5, 0, Camps::raided, Camp.SIEGE::exists),
 	LAST_THREE(6, 10),
 	PAGE(6),
 	GENERAL(7, p -> Progress.of(p).raids().contains("battlefield")),

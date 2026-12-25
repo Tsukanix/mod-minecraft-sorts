@@ -1964,5 +1964,19 @@
   "message.arcanum.heirs.taken": "Tu as déjà vidé ce coffre.",
   "message.arcanum.heirs.chest": "Entre deux objets volés, un sort que personne n'utilisait : %s",
   "book.arcanum.heirs.rules": "Les trois règles",
-  "book.arcanum.heirs.rules.1": "Règle un : on ne garde rien pour soi.\n\nRègle deux : on donne tout au Notaire.\n\nRègle trois : on ne demande pas ce que garde le Notaire."
+  "book.arcanum.heirs.rules.1": "Règle un : on ne garde rien pour soi.\n\nRègle deux : on donne tout au Notaire.\n\nRègle trois : on ne demande pas ce que garde le Notaire.",
+  "entity.arcanum.notaire.siege": "Alaric Sansterre",
+  "message.arcanum.heirs.guarded": "Le Notaire est encore là. Il ne te laissera pas ouvrir ce coffre.",
+  "message.arcanum.compass.place": "%s : à %s blocs environ, vers %s.",
+  "book.arcanum.heirs.list": "La liste du Notaire",
+  "book.arcanum.heirs.list.done": "☑ %s",
+  "book.arcanum.heirs.list.last": "☐ maman",
+  "quest.arcanum.dead_tower": "Atteindre une tour morte",
+  "quest.arcanum.dead_tower.desc": "Loin au bout des rues, des gens ont voulu un grand rêve pour eux seuls. Choisis une ruine, monte dans sa tour et ouvre son coffre.",
+  "quest.arcanum.headquarters": "Fouiller un quartier général",
+  "quest.arcanum.headquarters.desc": "Des gens en noir et rouge ramassent ce que les sages ont laissé. Ils occupent une vieille cathédrale. Va parler à leur chef.",
+  "npc.arcanum.anselme.tower.ask": "Où sont les tours mortes ?",
+  "npc.arcanum.anselme.tower": "Sortez par une rue, n'importe laquelle, et marchez tout droit. Chaque ruine garde un livre et un coffre, tout en haut. Lisez le livre d'abord, je vous en prie.",
+  "npc.arcanum.anselme.heirs.ask": "Qui sont ces gens en noir et rouge ?",
+  "npc.arcanum.anselme.heirs": "Ils s'appellent les Héritiers. L'un d'eux copiait des livres ici, avec moi. Leur chef tient une liste. Je voudrais bien savoir de quoi."
 }

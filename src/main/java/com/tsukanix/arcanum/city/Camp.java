@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Rotation;
 
 /**
  * Les camps des Héritiers (docs/histoire/secte.md), au même endroit dans chaque partie, comme les {@link Ruin} : sept avant-postes, trois
- * dessins tournés. Très loin de la ville, hors du chemin des ruines.
+ * dessins tournés, et un quartier général. Très loin de la ville, hors du chemin des ruines.
  */
 public enum Camp {
 	EST(976, -176, "avant_poste_0", Rotation.CLOCKWISE_90),
@@ -18,7 +18,9 @@ public enum Camp {
 	SUD_OUEST(-720, 752, "avant_poste_0", Rotation.CLOCKWISE_180),
 	OUEST(-1008, 208, "avant_poste_1", Rotation.COUNTERCLOCKWISE_90),
 	NORD_OUEST(-832, -592, "avant_poste_2", Rotation.COUNTERCLOCKWISE_90),
-	NORD(-96, -1040, "avant_poste_0", Rotation.NONE);
+	NORD(-96, -1040, "avant_poste_0", Rotation.NONE),
+	/** La cathédrale occupée, derrière les fossés des Rois-maçons. */
+	SIEGE(704, -832, "siege", Rotation.CLOCKWISE_180);
 
 	private static final int NONE = Integer.MIN_VALUE;
 	private static final int SLOPE = 30;
@@ -43,6 +45,11 @@ public enum Camp {
 		return "camp_" + name().toLowerCase(Locale.ROOT);
 	}
 
+	/** Est-ce un quartier général, avec son chef ? */
+	public boolean headquarters() {
+		return this == SIEGE;
+	}
+
 	public int x() {
 		return x;
 	}
@@ -52,7 +59,7 @@ public enum Camp {
 	}
 
 	public int radius() {
-		return 36;
+		return headquarters() ? 54 : 36;
 	}
 
 	void ground(@Nullable Integer height) {

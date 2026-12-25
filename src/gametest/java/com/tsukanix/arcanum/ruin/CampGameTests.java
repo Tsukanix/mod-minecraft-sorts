@@ -14,8 +14,11 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /** Les camps des Héritiers : ce que donne leur coffre, et la garnison qui ne revient pas. */
 public class CampGameTests {
@@ -64,5 +67,27 @@ public class CampGameTests {
 		guards.get(1).discard();
 		helper.assertTrue(Camps.posted(level, camp) && Camps.left(level, camp) == 1, "Un garde de moins : " + Camps.left(level, camp));
 		helper.succeed();
+	}
+
+	/** Le chef battu s'en va : ceux qui sont là reçoivent sa liste, et ont fouillé son quartier général. */
+	@GameTest(maxTicks = 140)
+	public void campChiefLeavesHisList(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 7, 0, 7)) {
+			helper.setBlock(p, Blocks.STONE);
+		}
+		ServerPlayer p = helper.makeMockServerPlayerInLevel();
+		p.getInventory().clearContent();
+		p.snapTo(helper.absoluteVec(new Vec3(1, 1, 1)));
+		String camp = "chef_" + helper.absolutePos(BlockPos.ZERO).toShortString();
+		Camps.post(level, camp, helper.absolutePos(new BlockPos(4, 1, 4)), 12, Map.of(helper.absolutePos(new BlockPos(5, 1, 5)), Heirs.NOTAIRE));
+		Heir chief = level.getEntitiesOfClass(Heir.class, helper.getBounds()).getFirst();
+		helper.assertTrue(!Camps.raided(p) && chief.hasCustomName(), "Il porte son nom, et rien n'est encore fait");
+		chief.hurtServer(level, chief.damageSources().generic(), 1000);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(chief.isRemoved() && Camps.raided(p) && Camps.left(level, camp) == 0, "Il devrait être parti");
+			helper.assertTrue(p.getInventory().countItem(Items.WRITTEN_BOOK) == 1, "Sa liste manque");
+			level.getServer().getPlayerList().remove(p);
+		});
 	}
 }

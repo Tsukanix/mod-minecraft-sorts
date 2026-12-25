@@ -94,6 +94,11 @@ public final class Ruins {
 		return false;
 	}
 
+	/** Ce joueur a-t-il ouvert le coffre d'une tour, n'importe laquelle ? */
+	public static boolean climbed(ServerPlayer p) {
+		return !p.getAttachedOrElse(OPENED, Set.of()).isEmpty();
+	}
+
 	/** Le coffre de la tour : chacun y trouve le sort de la ruine, une seule fois. */
 	static void open(ServerPlayer p, Ruin ruin, Spell spell, ItemStack... more) {
 		Set<String> done = p.getAttachedOrElse(OPENED, Set.of());

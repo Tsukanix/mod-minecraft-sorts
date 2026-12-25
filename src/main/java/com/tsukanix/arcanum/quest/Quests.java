@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import com.mojang.serialization.Codec;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.ArenaMaps;
+import com.tsukanix.arcanum.city.Camp;
 import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Adventure;
@@ -85,13 +87,20 @@ public final class Quests {
 
 	/** L'étape en cours dans cette suite. */
 	public static @Nullable QuestStep current(ServerPlayer p, QuestStep.Line line) {
-		Set<String> done = done(p);
+		return current(done(p), line, QuestStep::here);
+	}
+
+	/** La première étape à vivre. Une étape ajoutée au jeu derrière un joueur, avant une qu'il a déjà franchie, ne le ramène pas en arrière. */
+	static @Nullable QuestStep current(Set<String> done, QuestStep.Line line, Predicate<QuestStep> here) {
+		QuestStep first = null;
 		for (QuestStep s : QuestStep.values()) {
-			if (s.line() == line && s.here() && !done.contains(s.id())) {
-				return s;
+			if (s.line() == line && done.contains(s.id())) {
+				first = null;
+			} else if (first == null && s.line() == line && here.test(s)) {
+				first = s;
 			}
 		}
-		return null;
+		return first;
 	}
 
 	/** Franchit toutes les étapes déjà remplies. Jamais dans une arène : le bâton y est prêté. */
@@ -269,6 +278,9 @@ public final class Quests {
 			}
 			if (now.guardians() > 0 || now == QuestStep.GENERAL) {
 				text.append("\n").append(GuardianCompass.next(p.level(), p));
+			}
+			if (now == QuestStep.HEADQUARTERS) {
+				text.append("\n\n").append(GuardianCompass.toward(p, Component.translatable("entity.arcanum.notaire.siege"), Camp.SIEGE.x(), Camp.SIEGE.z()));
 			}
 		}
 		for (QuestStep.Line line : QuestStep.Line.values()) {

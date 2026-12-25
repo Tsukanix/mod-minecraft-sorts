@@ -87,6 +87,14 @@ public final class GuardianCompass extends Item {
 			Component.translatable("raid.arcanum.place." + next), (int) (Math.round(way.length() / 10) * 10), Component.translatable("message.arcanum.wind." + WINDS[wind]));
 	}
 
+	/** Où est ce lieu, vu d'ici, en une phrase. */
+	public static Component toward(ServerPlayer p, Component name, int x, int z) {
+		double dx = x - p.getX();
+		double dz = z - p.getZ();
+		int wind = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45), 8);
+		return Component.translatable("message.arcanum.compass.place", name.copy().withStyle(ChatFormatting.GOLD), (int) (Math.round(Math.hypot(dx, dz) / 10) * 10), Component.translatable("message.arcanum.wind." + WINDS[wind]));
+	}
+
 	private static void point(ServerLevel level, ServerPlayer p) {
 		if (level.dimension() != Level.OVERWORLD) {
 			p.sendSystemMessage(Component.translatable("message.arcanum.compass.lost").withStyle(ChatFormatting.GRAY), true);

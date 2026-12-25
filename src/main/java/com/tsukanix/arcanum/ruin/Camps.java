@@ -13,9 +13,11 @@ import com.tsukanix.arcanum.city.Camp;
 import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.creature.Heir;
 import com.tsukanix.arcanum.creature.Heirs;
+import com.tsukanix.arcanum.creature.Notaire;
 import com.tsukanix.arcanum.infusion.Memories;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
@@ -40,6 +42,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
@@ -63,6 +66,13 @@ public final class Camps {
 	private static final AttachmentType<Map<String, Integer>> LEFT = AttachmentRegistry.create(Arcanum.id("camps"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
 	private static final AttachmentType<Set<String>> OPENED = AttachmentRegistry.create(Arcanum.id("camps_opened"),
 		b -> b.persistent(Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf)).copyOnDeath());
+
+	/** Ajouté au nom d'un camp dans {@link #LEFT} : son chef est parti. */
+	private static final String CHIEF = ".chief";
+	/** Dans {@link #OPENED} : ce joueur a vu partir un Notaire. */
+	private static final String RAIDED = "raided";
+	/** Rayon où l'on reçoit la liste du chef battu. */
+	private static final int TOGETHER = 48;
 
 	private Camps() {
 	}
@@ -147,6 +157,9 @@ public final class Camps {
 			Heir heir = e.getValue().spawn(level, e.getKey(), EntitySpawnReason.EVENT);
 			if (heir != null) {
 				heir.guard(camp, home, radius);
+				if (heir instanceof Notaire) {
+					heir.setCustomName(Component.translatable("entity.arcanum.notaire.siege"));
+				}
 				n++;
 			}
 		}
@@ -157,6 +170,15 @@ public final class Camps {
 	public static void fell(ServerLevel level, String camp, Heir heir) {
 		int n = Math.max(0, left(level, camp) - 1);
 		left(level, camp, n);
+		if (heir instanceof Notaire) {
+			left(level, camp + CHIEF, 0);
+			for (ServerPlayer p : level.players()) {
+				if (p.distanceTo(heir) < TOGETHER && !raided(p)) {
+					raid(p);
+					p.getInventory().placeItemBackInInventory(list(), Prediction.SERVER_ONLY);
+				}
+			}
+		}
 		if (n > 0) {
 			return;
 		}
@@ -165,6 +187,17 @@ public final class Camps {
 				p.sendOverlayMessage(Component.translatable("message.arcanum.heirs.empty").withStyle(ChatFormatting.GOLD));
 			}
 		}
+	}
+
+	/** Ce joueur a-t-il fouillé un quartier général ? */
+	public static boolean raided(ServerPlayer p) {
+		return p.getAttachedOrElse(OPENED, Set.of()).contains(RAIDED);
+	}
+
+	private static void raid(ServerPlayer p) {
+		Set<String> now = new HashSet<>(p.getAttachedOrElse(OPENED, Set.of()));
+		now.add(RAIDED);
+		p.setAttached(OPENED, Set.copyOf(now));
 	}
 
 	// ------------------------------------------------------------------ le coffre
@@ -189,7 +222,7 @@ public final class Camps {
 
 	/** Le plus petit tier que ce camp garde. */
 	static int least(Camp camp) {
-		return 1;
+		return camp.headquarters() ? 2 : 1;
 	}
 
 	private static void open(ServerPlayer p, Camp camp) {
@@ -198,7 +231,14 @@ public final class Camps {
 			p.sendOverlayMessage(Component.translatable("message.arcanum.heirs.taken").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		Set<String> now = new HashSet<>(done);
+		if (camp.headquarters()) {
+			if (!posted(p.level(), camp.id() + CHIEF)) {
+				p.sendOverlayMessage(Component.translatable("message.arcanum.heirs.guarded").withStyle(ChatFormatting.RED));
+				return;
+			}
+			raid(p); // arrivé après le départ du chef, on a quand même fouillé la maison
+		}
+		Set<String> now = new HashSet<>(p.getAttachedOrElse(OPENED, Set.of()));
 		now.add(camp.id());
 		if (now.add("rules")) { // le livre, dans le premier coffre qu'on ouvre
 			p.getInventory().placeItemBackInInventory(rules(), Prediction.SERVER_ONLY);
@@ -214,6 +254,15 @@ public final class Camps {
 	/** Le livre des trois règles. */
 	static ItemStack rules() {
 		return book("rules", List.of(Component.translatable("book.arcanum.heirs.rules.1")));
+	}
+
+	/** La liste du chef : les onze reliques, cochées, sauf la dernière. */
+	static ItemStack list() {
+		MutableComponent page = Component.empty();
+		for (Item relic : new Item[] {Relics.RIBBON, Relics.KEYSTONE, Relics.TONGS, Relics.SEED, Relics.MOUTH, Relics.FEATHER, Relics.KEY, Relics.LID, Relics.LINK, Relics.PAGE}) {
+			page.append(Component.translatable("book.arcanum.heirs.list.done", Component.translatable(relic.getDescriptionId()))).append("\n");
+		}
+		return book("list", List.of(page.append("\n").append(Component.translatable("book.arcanum.heirs.list.last"))));
 	}
 
 	/** Un livre écrit, dont les mots viennent des fichiers de langue. */

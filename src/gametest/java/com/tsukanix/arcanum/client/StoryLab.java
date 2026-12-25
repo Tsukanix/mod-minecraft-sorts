@@ -2366,7 +2366,7 @@ final class StoryLab {
 		}
 	}
 
-	/** Les camps des Héritiers : de loin, de près, de l'intérieur, puis la garnison face au joueur. {@code job[1]} : le camp. */
+	/** Les camps des Héritiers : de loin, de près, de l'intérieur, puis la garnison face au joueur. {@code job[2]} : le camp. */
 	static void camps(String which) throws Exception {
 		com.tsukanix.arcanum.city.Camp c = com.tsukanix.arcanum.city.Camp.valueOf(which.toUpperCase(java.util.Locale.ROOT));
 		int g = server(s -> c.spot("entree").getY() - 1);

@@ -217,7 +217,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "mesure" -> StoryLab.measure();
 				case "coffre" -> StoryLab.vault();
 				case "minerais" -> StoryLab.ores();
-				case "camps" -> StoryLab.camps(p[1]);
+				case "camps" -> StoryLab.camps(p[2]);
 				case "secte" -> StoryLab.heirs();
 				case "betes" -> StoryLab.beasts(p[1]);
 				case "bourg" -> StoryLab.stopped();
