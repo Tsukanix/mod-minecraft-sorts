@@ -73,7 +73,7 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - [x] Cendreval : Ursule et le mortier, l’opéra des Maîtres de chœur ; le monde sans nom : Odilon, la maison par cœur, la place des Porte-lumière
 - [x] la secte : quatre sortes de membres, sept avant-postes, le quartier général d’Alaric Sansterre
 - [x] l’histoire entière : chaque gardien donne son rêve, la graine se plante, les tiers 3 et 4 se cherchent
-- [ ] finition
+- [x] finition (premier passage ; la suite est dans « À améliorer »)
 
 ## Décisions prises
 
@@ -168,3 +168,4 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - 24 décembre, 20:52 : relecture (tutoiement, directions, objets perdus qu'un habitant redonne, quêtes à plusieurs) et 686 pièces meublées à l'étage, douze regardées dans le jeu.
 - 24 décembre, 21:17 : des matchs JcJ échouaient dans la suite (« Tous dans la loge »). Les nouveaux essais laissaient une cinquantaine de faux joueurs connectés, et tous entraient dans le match suivant. Corrigé dans les essais. À savoir : au-delà de 49 vrais joueurs dans un match, la loge déborde aussi.
 - 24 décembre, 21:17 : dans un monde neuf (`graine`), les douze ruines existent, un bâton de tier 3 ne se fabrique plus, la graine pousse.
+- 24 décembre, 21:46 : suite complète, 438 essais sur 438. Version 0.3.0-histoire.1 installée.
