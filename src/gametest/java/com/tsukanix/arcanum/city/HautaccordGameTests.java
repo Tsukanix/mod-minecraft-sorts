@@ -653,6 +653,7 @@ public class HautaccordGameTests {
 	}
 
 	private static void claim(GameTestHelper helper, java.util.Map<Long, String> owner, String name, int x, int z, int radius) {
+		helper.assertTrue(name.equals("place") || Raids.ids().contains(name) || (x & 15) == 0 && (z & 15) == 0, name + " : centre pas au coin d'un tronçon"); // sinon le décor et ses lieux nommés se décalent
 		helper.assertTrue(Math.hypot(x - TestMap.X, z - TestMap.Z) < 520, name + " est trop loin de la place");
 		for (int cx = x - radius >> 4; cx <= x + radius >> 4; cx++) {
 			for (int cz = z - radius >> 4; cz <= z + radius >> 4; cz++) {

@@ -28,8 +28,8 @@ Pour revenir à la place : `/arcanum essai` (ou `/arcanum testmap`).
 
 ## Où sont les lieux
 
-La ville reste en 0, 0 et la place est en 8, 408, au sud de son rempart. Les raids sont à moins de 110 blocs de la place, les ruines entre 185 et 460, les camps entre 375 et 505.
-Les places viennent d'un calcul : chaque lieu est posé le plus près possible, sans partager un tronçon avec un autre, et les gardes d'un camp ne voient pas la place.
+La ville reste en 0, 0 et la place est en 8, 408, au sud de son rempart. Les raids sont à moins de 110 blocs de la place, les ruines entre 180 et 475, les camps entre 375 et 505.
+Les places viennent d'un calcul : chaque lieu est posé le plus près possible, sans partager un tronçon avec un autre, et les gardes d'un camp ne voient pas la place. Le centre d'une ruine ou d'un camp doit être un multiple de 16 en x et en z : sinon son décor se décale de ses coffres et de ses gardes. Le test `testMapStandsApart` le vérifie.
 
 ## Ce qui diffère d'une vraie partie
 
