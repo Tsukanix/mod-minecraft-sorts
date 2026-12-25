@@ -70,7 +70,9 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - [x] Ondelune : [x] Méduse de clocher, Pêcheur de voix, La Marée debout ; [x] Firmin et la mer en retard ; [x] le port des Éclusiers
 - [x] Midi : Isarde, le guet, le mur des Vigies
 - [x] Hautes-Brises et Blancveille
-- [ ] Colossie, Marge, Cendreval, le monde sans nom
+- [x] Colossie : Ferréol et la cloche des géants, le fort des Géomètres
+- [x] Marge : Colombe et la page qui s'efface, le tribunal des Juges
+- [ ] Cendreval, le monde sans nom
 - [ ] la secte
 - [ ] l'histoire entière et les récompenses de raid
 - [ ] finition
@@ -157,3 +159,4 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - 24 décembre, 14:56 : suite complète, 386 essais sur 386, avec Ondelune.
 - 24 décembre, 15:18 : monstres de Midi, 3 essais, regardés attaquer (`betes:15`). Paupière de l'Œil fermée trop souvent : corrigée. Personne ne les a encore croisés dans une vraie partie.
 - 24 décembre, 16:02 : Midi. Dans le vrai jeu (`guet`) : la cloche fait fuir les visiteurs, l'attente fait avancer la quête. Au mur (`vigies`) : à l'ombre on ne prend rien du rayon, dans l'axe on descend à 4 sans mourir, le coffre donne un seul bâton. Défauts corrigés : la porte de la tour était tournée du mauvais côté, le rayon tuait au troisième coup. Reste : au loin, les trois silhouettes sont petites sans la longue-vue.
+- 24 décembre, 19:50 : Ondelune, Midi, Hautes-Brises, Blancveille, Colossie et la Marge réunis. Suite complète : 411 essais sur 411. L'essai du Roc des îles échouait une fois sur deux : la bête sortait de la zone active ou changeait de proie. C'était l'essai, pas la bête.
