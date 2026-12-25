@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Rotation;
 public enum Camp {
 	EST(976, -176, "avant_poste_0", Rotation.CLOCKWISE_90),
 	SUD_EST(800, 640, "avant_poste_1", Rotation.CLOCKWISE_90),
-	SUD(176, 1024, "avant_poste_2", Rotation.CLOCKWISE_180),
+	SUD(400, 1040, "avant_poste_2", Rotation.CLOCKWISE_180),
 	SUD_OUEST(-720, 752, "avant_poste_0", Rotation.CLOCKWISE_180),
 	OUEST(-1008, 208, "avant_poste_1", Rotation.COUNTERCLOCKWISE_90),
 	NORD_OUEST(-832, -592, "avant_poste_2", Rotation.COUNTERCLOCKWISE_90),

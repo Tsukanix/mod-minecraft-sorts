@@ -68,7 +68,7 @@ Seulement en mode aventure, et seulement dans un monde créé après cet ajout.
 
 ![La garnison d'un avant-poste](../images/histoire/heritiers-avant-poste.jpg)
 
-**Les sept avant-postes.** (976, -176), (800, 640), (176, 1024), (-720, 752), (-1008, 208), (-832, -592), (-96, -1040). Trois dessins, tournés vers la ville : une tour de Murval, une tour ronde de Midi, un bout de nef de Blancveille. Six Héritiers dans chacun. Ils ne reviennent jamais.
+**Les sept avant-postes.** (976, -176), (800, 640), (400, 1040), (-720, 752), (-1008, 208), (-832, -592), (-96, -1040). Trois dessins, tournés vers la ville : une tour de Murval, une tour ronde de Midi, un bout de nef de Blancveille. Six Héritiers dans chacun. Ils ne reviennent jamais.
 
 ![La cathédrale occupée](../images/histoire/heritiers-quartier-general.jpg)
 

@@ -72,9 +72,9 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - [x] Hautes-Brises et Blancveille
 - [x] Colossie : Ferréol et la cloche des géants, le fort des Géomètres
 - [x] Marge : Colombe et la page qui s'efface, le tribunal des Juges
-- [ ] Cendreval, le monde sans nom
-- [ ] la secte
-- [ ] l'histoire entière et les récompenses de raid
+- [x] Cendreval : Ursule et le mortier, l’opéra des Maîtres de chœur ; le monde sans nom : Odilon, la maison par cœur, la place des Porte-lumière
+- [x] la secte : quatre sortes de membres, sept avant-postes, le quartier général d’Alaric Sansterre
+- [x] l’histoire entière : chaque gardien donne son rêve, la graine se plante, les tiers 3 et 4 se cherchent
 - [ ] finition
 
 ## Décisions prises
