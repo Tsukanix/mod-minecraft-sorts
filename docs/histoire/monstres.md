@@ -129,6 +129,15 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 - **Œil errant** (20 points de vie). Il fixe 2 secondes, puis brûle l'endroit où sa proie se trouvait un instant plus tôt : 5 points et 3 secondes de feu. Caché derrière un mur pendant qu'il fixe, on le perd : il tombe, sonné 3 secondes.
 - **Le Sphinx aveugle** (250 points de vie). Il bondit sur le dernier bruit : un pas normal, un saut, ou l'endroit où un sort est tombé. 20 points dans un cercle de 4 blocs. Accroupi, on ne fait pas de bruit. S'il bondit là où il n'y a personne, ses pattes s'enfoncent 6,5 secondes et il prend trois fois plus qu'avant. Un sort qui le touche lui dit d'où il vient. Sans un bruit pendant 5 secondes, il balaie à tâtons autour de lui : 14.
 
+### Dans le jeu : Colossie
+
+![La Main perdue, le Porte-chaînes et l'Orphelin ; en bas, la marelle, puis l'Orphelin assis](../images/histoire/monstres-colossie.jpg)
+
+- **Où.** Les collines venteuses, en plein air, au-dessus de la couche 60. Les Hautes-Brises y vivent aussi : les deux mondes y viennent aussi souvent l'un que l'autre.
+- **Main perdue** (24 points de vie). Elle trotte sur ses doigts, se cabre, bondit sur 7 blocs et s'abat : 6 points. Son dos est de pierre : 60 % des dégâts. À plat après son coup, elle prend tout. Une Mirror Palm levée quand elle retombe la claque et la retourne : personne n'est blessé, et sa paume prend le double pendant 4 secondes.
+- **Porte-chaînes** (26 points de vie). Sa chaîne file sur 10 blocs, prend (2 points) et ramène ; puis sa tête, un maillon géant, tombe : 5 points. Se cacher derrière un mur coupe la chaîne. Un sort pendant qu'il tire la casse, et il part à la renverse 3 secondes. Chains of Silence l'emmêle.
+- **L'Orphelin** (250 points de vie). Dix blocs de haut, une barque pour soulier et sa maison au bout d'une chaîne. En haut, il ne prend que 35 % des dégâts. Ses genoux écorchés prennent tout : après 45 points, il tombe assis (14, dans un cercle annoncé) et pleure 7,5 secondes, à 150 %. Rocher : 18 ; pied qui frappe : 20 ; marelle, trois cases et trois sauts : 16 chacun.
+
 ### Les petits boss [Proposé]
 
 | Monde | Petit boss | Ce qu'il fait | Comment le battre |

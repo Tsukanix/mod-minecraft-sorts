@@ -1,5 +1,7 @@
 package com.tsukanix.arcanum.city;
 
+import com.tsukanix.arcanum.quest.GiantSeesaw;
+import com.tsukanix.arcanum.ruin.SlidingCut;
 import com.tsukanix.arcanum.quest.LastVigil;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -37,7 +39,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "firmin", "isarde", "isaut", "ambroise", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "firmin", "isarde", "isaut", "ambroise", "ferreol", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -348,6 +350,76 @@ public class HautaccordGameTests {
 			helper.assertTrue(at(up).isAir() && solid(up.below()), "Pas de place au balcon pour le meuble " + i);
 		}
 		helper.assertTrue(seen.contains(city.spots.get("balcon").at()), "On n'atteint pas le balcon par la galerie");
+		helper.succeed();
+	}
+
+	/** Du chemin au sommet du fort des Géomètres, en comptant sur les pierres qui glissent ; et sans elles, on n'y arrive pas. */
+	@GameTest
+	public void slicedFortCanBeClimbed(GameTestHelper helper) {
+		CityBlocks fort = Ruin.GEOMETRES.blocks();
+		for (int i = 0; i < 5; i++) {
+			BlockPos p = fort.spots.get("palier_" + i).at();
+			helper.assertTrue(free(fort, p) && free(fort, p.above()) && !free(fort, p.below()), "On ne tient pas sur le palier " + i + " : " + at(fort, p) + " sur " + at(fort, p.below()));
+		}
+		for (BlockPos p : BlockPos.betweenClosed(-6, 12, -10, 4, 31, 10)) {
+			if (SlidingCut.sweeps(p)) {
+				helper.assertTrue(at(fort, p).isAir() && free(fort, p.above()) && free(fort, p.above(2)), "Quelque chose gêne la pierre qui glisse en " + p.toShortString());
+			}
+		}
+		helper.assertTrue(!reach(fort, Ruin.GEOMETRES.radius(), p -> false).contains(fort.spots.get("sommet").at()), "On atteint le sommet sans passer la coupe");
+		helper.assertTrue(reach(fort, Ruin.GEOMETRES.radius(), SlidingCut::sweeps).contains(fort.spots.get("sommet").at()), "On n'atteint pas le sommet");
+		for (String name : new String[] {"coffre", "carnet", "perchoir"}) {
+			helper.assertTrue(!at(fort, fort.spots.get(name).at()).isAir(), "Il manque " + name);
+		}
+		helper.succeed();
+	}
+
+	/** Partout où l'on peut aller à pied depuis l'entrée ; « stone » : un bloc que le jeu pose là par moments. */
+	private static Set<BlockPos> reach(CityBlocks place, int radius, java.util.function.Predicate<BlockPos> stone) {
+		BlockPos start = place.spots.get("entree").at();
+		Set<BlockPos> seen = new HashSet<>(Set.of(start));
+		Deque<BlockPos> todo = new ArrayDeque<>(seen);
+		while (!todo.isEmpty()) {
+			BlockPos p = todo.poll();
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				for (int dy = 1; dy >= -3; dy--) {
+					BlockPos q = p.relative(d).above(dy);
+					if (Math.hypot(q.getX(), q.getZ()) < radius - 2 && free(place, q) && free(place, q.above()) && (dy < 1 || free(place, p.above(2))) && (!free(place, q.below()) || stone.test(q.below()))) {
+						if (seen.add(q)) {
+							todo.add(q);
+						}
+						break;
+					}
+				}
+			}
+		}
+		return seen;
+	}
+
+	/** La cour de la Bascule : le plongeoir donne sur le bout de la règle, rien ne gêne la bille jusqu'à la cloche, et les lampes attendent. */
+	@GameTest
+	public void seesawIsReady(GameTestHelper helper) {
+		BlockPos pivot = CityBlocks.get().spots.get("bascule").at();
+		for (GiantSeesaw.Board b : GiantSeesaw.Board.values()) {
+			for (int u = -GiantSeesaw.HALF; u < GiantSeesaw.HALF; u++) {
+				helper.assertTrue(Math.abs(GiantSeesaw.height(b, u) - GiantSeesaw.height(b, u + 1)) <= 1, "La règle a une marche trop haute : " + b + " en " + u);
+			}
+		}
+		for (int u = -GiantSeesaw.HALF; u <= GiantSeesaw.HALF; u++) {
+			for (int v = -1; v <= 1; v++) {
+				for (int y = 0; y < 5; y++) {
+					helper.assertTrue(at(pivot.offset(u, y, v)).isAir(), "Quelque chose gêne la règle en " + u + ", " + y + ", " + v);
+				}
+				helper.assertTrue(solid(pivot.offset(u, -1, v)), "Il n'y a pas de sol sous la règle");
+			}
+		}
+		for (int y = 0; y < 18; y++) {
+			helper.assertTrue(!solid(pivot.offset(6, y, 0)) && !solid(pivot.offset(-6, y, 0)), "La bille ou le sauteur se cogne à la hauteur " + y);
+		}
+		helper.assertTrue(solid(pivot.offset(-6, 7, -2)) && !solid(pivot.offset(-6, 8, -2)), "Il manque le plongeoir");
+		for (int i = 0; i < GiantSeesaw.LEVELS; i++) {
+			helper.assertTrue(at(CityBlocks.get().spots.get("bascule_lampe_" + i).at()).getBlock() instanceof net.minecraft.world.level.block.CopperBulbBlock, "Il manque la lampe " + i);
+		}
 		helper.succeed();
 	}
 }

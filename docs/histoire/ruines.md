@@ -168,12 +168,15 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ### Le fort des Géomètres (Rift, tier 3, style de Colossie)
 
+![Le fort tranché en trois morceaux](../images/histoire/geometres.jpg)
+
 - **Qui.** Des tailleurs de pierre de Colossie, héritiers d'outils dix fois trop grands.
 - **Leur rêve.** Une coupe parfaite, d'un seul trait, comme celles des géants.
 - **La chute.** Le trait était parfait. Il ne s'est pas arrêté au bord de la pierre.
 - **Ce qu'on voit en arrivant.** Un fort tranché en trois morceaux décalés, la tour coupée en biais.
 - **Le chemin.** On monte dans un morceau, on saute dans l'autre : les escaliers ne tombent plus en face.
 - **L'épreuve.** La coupe glisse encore. Les trois morceaux s'écartent et se rejoignent ; on passe quand les marches s'alignent.
+- **Dans le jeu.** Deux coupes parallèles et penchées traversent tout, du sol au nuage : l'enceinte, les maisons, les arbres, le tracé au sol. Le morceau du milieu a glissé de six blocs vers le sud, celui de l'ouest de cinq vers le nord. Dans la tour, une pierre va et vient dans la première coupe : on monte dessus quand elle s'arrête en face, elle emmène son passager. Dans la seconde coupe, deux pierres se croisent : il faut changer de l'une à l'autre quand elles sont côte à côte. Un bruit de meule et une lueur rouge préviennent une seconde avant chaque départ. Qui tombe perd 4 de vie et se retrouve au dernier palier. Toutes les vingt-six secondes, le trait repasse : deux lignes rouges, du sol au nuage.
 - **L'objet de mémoire.** Une règle d'écolier, coupée en deux dans la longueur.
 - **Le moment marquant.** Au sommet, la coupe continue dans le ciel : un nuage est tranché.
 - **Le livre** :

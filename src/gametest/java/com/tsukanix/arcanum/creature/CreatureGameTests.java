@@ -5,8 +5,10 @@ import com.tsukanix.arcanum.combat.Mark;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.raid.RaidPose;
 import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 
@@ -708,5 +710,84 @@ public class CreatureGameTests {
 			})
 			.thenExecute(() -> helper.assertTrue(Math.abs(x.taken(source, 100, cast("ember", caster)) - 150) < 0.01, "Enfoncé, chaque coup compte"))
 			.thenExecute(x::discard).thenSucceed();
+	}
+
+	/** Son dos est de pierre ; à plat on la touche ; une paume-miroir levée au bon moment la retourne, et le joueur n'a rien. */
+	@GameTest(maxTicks = 500)
+	public void handMeetsPalm(GameTestHelper helper) {
+		floor(helper);
+		MainPerdue hand = helper.spawn(CreatureSpawns.MAIN_PERDUE, 1, 1, 1);
+		LivingEntity pig = prey(helper, 5, 5);
+		pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		pig.setHealth(900);
+		ServerPlayer p = player(helper, 2, 5);
+		p.setGameMode(GameType.SPECTATOR);
+		var source = hand.damageSources().mobAttack(pig);
+		helper.assertTrue(Math.abs(hand.taken(source, 10, cast("rime", p)) - 6) < 0.01, "Son dos est de pierre");
+		hand.setTarget(pig);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(hand.form() == MainPerdue.FLAT && pig.getHealth() < 900, "Elle devrait s'abattre"))
+			.thenExecute(() -> helper.assertTrue(hand.taken(source, 10, cast("rime", p)) == 10, "À plat, on la touche"))
+			.thenExecute(() -> { // le faux joueur reste en créatif et les monstres l'ignorent : on vérifie la paume, puis la claque
+				p.setGameMode(GameType.SURVIVAL);
+				Mana.set(p, 100);
+				helper.assertTrue(!MainPerdue.palmUp(p) && SpellCaster.press(p, SpellRegistry.get(Arcanum.id("mirror_palm"))) && MainPerdue.palmUp(p), "La paume devrait se lever");
+			})
+			.thenExecuteAfter(24, () -> helper.assertTrue(!MainPerdue.palmUp(p), "Elle ne reste pas levée"))
+			.thenExecute(() -> hand.clap(helper.getLevel()))
+			.thenExecute(() -> helper.assertTrue(hand.turned() && hand.taken(source, 10, cast("rime", p)) == 20, "Retournée, sa paume n'est pas de pierre"))
+			.thenWaitUntil(() -> helper.assertTrue(!hand.turned() && hand.form() == MainPerdue.WALKS, "Elle finit par se remettre"))
+			.thenSucceed();
+	}
+
+	/** Il ramène sa prise ; un sort pendant qu'il tire casse la chaîne et le renverse ; une autre chaîne l'emmêle. */
+	@GameTest(maxTicks = 500)
+	public void haulerFallsBack(GameTestHelper helper) {
+		floor(helper);
+		PorteChaines hauler = helper.spawn(CreatureSpawns.PORTE_CHAINES, 1, 1, 3);
+		Mob p = helper.spawn(EntityTypes.PIG, 7, 1, 3);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		p.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+		p.setHealth(900);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		hauler.setTarget(p);
+		var source = hauler.damageSources().mobAttack(p);
+		float[] from = {0};
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(hauler.pulling(), "Sa chaîne devrait prendre"))
+			.thenExecute(() -> from[0] = hauler.distanceTo(p))
+			.thenExecuteAfter(6, () -> helper.assertTrue(hauler.form() > 0 && hauler.distanceTo(p) < from[0] - 0.8, "Il devrait ramener sa prise : " + from[0] + ", " + hauler.distanceTo(p)))
+			.thenExecute(() -> helper.assertTrue(hauler.taken(source, 10, cast("rime", caster)) == 10 && hauler.stunned() && !hauler.pulling(), "Un sort casse la chaîne"))
+			.thenWaitUntil(() -> helper.assertTrue(!hauler.stunned(), "Il devrait se relever"))
+			.thenExecute(() -> helper.assertTrue(hauler.taken(source, 10, cast("silence_chains", caster)) == 20 && hauler.stunned(), "Les Chaînes du silence l'emmêlent"))
+			.thenExecute(hauler::discard).thenSucceed();
+	}
+
+	/** En haut, les coups glissent ; dans les genoux, il finit par tomber assis, et pleure ; puis il se relève. */
+	@GameTest(maxTicks = 900)
+	public void orphanFalls(GameTestHelper helper) {
+		for (BlockPos b : BlockPos.betweenClosed(-5, 0, -5, 12, 0, 12)) {
+			helper.setBlock(b, Blocks.STONE);
+		}
+		Orphelin child = helper.spawn(CreatureSpawns.ORPHELIN, 3, 1, 3);
+		LivingEntity p = prey(helper, 11, 3);
+		p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(9000);
+		p.setHealth(9000);
+		ServerPlayer caster = player(helper, 3, 11);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = child.damageSources().indirectMagic(caster, caster);
+		helper.assertTrue(child.getBbHeight() > 9, "Il fait dix blocs");
+		caster.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, child.position().add(0, 8, 0));
+		helper.assertTrue(Math.abs(child.taken(source, 100, cast("rime", caster)) - 35) < 0.01 && child.gesture() != RaidPose.FALL, "En haut, les coups glissent");
+		child.setTarget(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(p.getHealth() < 9000, "Son rocher devrait tomber sur sa proie"))
+			.thenExecute(() -> caster.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, child.position().add(0, 1.5, 0)))
+			.thenExecute(() -> helper.assertTrue(child.taken(source, 50, cast("rime", caster)) == 50 && child.gesture() == RaidPose.FALL, "Ses genoux devraient lâcher"))
+			.thenWaitUntil(() -> helper.assertTrue(child.stunned() && child.form() == Orphelin.SITS, "Il devrait tomber assis"))
+			.thenExecute(() -> helper.assertTrue(child.getBbHeight() < 7 && child.taken(source, 100, cast("rime", caster)) == 150, "Assis, tout porte"))
+			.thenWaitUntil(() -> helper.assertTrue(!child.stunned() && child.form() == Orphelin.STANDS && child.getBbHeight() > 9, "Il devrait se relever"))
+			.thenExecute(child::discard).thenSucceed();
 	}
 }

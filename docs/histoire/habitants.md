@@ -117,6 +117,17 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Un drapeau blanc. … Même moi, je l'aurais lu, au deuxième jour. »
 - *À la fin* : « J'ai mis de l'eau à chauffer il y a trois jours. Elle est prête. »
 
+![Ferréol dans la cour de la Bascule](../images/histoire/ferreol.jpg)
+
+**Ferréol Pied-à-Coulisse**, charpentier de Colossie. Il mesure tout, les portes, les poutres et les gens, et triche sur sa propre taille. Il parle en marches.
+
+- *Première rencontre* : « Tiens, quelqu'un de grand. Enfin, grand. Une marche trois quarts. Moi, j'en fais deux. Avec le chapeau. »
+- *Son monde* : « On a gardé la soupe au chaud onze générations, au cas où. Et puis quelqu'un l'a mangée. On n'a jamais su qui. C'était bon. »
+- *Sa taille* : « Moi, on m'a déjà mesuré. C'est noté. Quelque part. Très haut, pour que ce soit exact. »
+- *Après la cloche* : « C'était l'écho. … Un écho, ça ne frappe pas trois fois. Si ? »
+- *Après la ruine* : « Coupée en deux ? Dans la longueur ? … Alors elle mesure toujours pareil. »
+- *À la fin* : « J'ai enlevé le chapeau. Une marche trois quarts. Comme toi. »
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.

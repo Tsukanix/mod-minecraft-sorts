@@ -41,6 +41,10 @@ final class CreatureAnimator {
 			case "scarab" -> scarab(m, s);
 			case "eye" -> eye(m, s);
 			case "sphinx" -> sphinx(m, s);
+			case "palm" -> palm(m, s);
+			case "hauler" -> hauler(m, s);
+			case "child" -> child(m, s);
+			case "ball" -> ball(m, s);
 			default -> {
 				return false;
 			}
@@ -535,6 +539,116 @@ final class CreatureAnimator {
 		for (int i = 0; i < 3; i++) {
 			turn(m, "tail_" + i, 0.12F * Mth.sin(t * 0.06F - i * 0.7F) - 0.3F * wind, 0.22F * Mth.sin(t * 0.05F - i * 0.8F), 0);
 		}
+	}
+
+	/** Main perdue : elle trotte sur ses doigts ; elle se cabre, s'abat à plat ; retournée, elle gigote comme un scarabée. */
+	private static void palm(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float walk = s.walkAnimationPos * 1.4F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2);
+		float rear = ready(s, RaidPose.SLAM_READY);
+		boolean slam = s.gesture == RaidPose.SLAM;
+		float fly = slam ? 1 - RaidAnimator.ease((s.gestureTime - 6) / 3) : 0;
+		float flat = slam ? RaidAnimator.ease((s.gestureTime - 6) / 3) * (1 - RaidAnimator.ease((s.gestureTime - s.gestureLength + 8) / 8)) : 0;
+		float over = down(s);
+		float open = Math.max(rear, Math.max(fly, flat));
+		ModelPart hand = m.bone("hand");
+		hand.y += -3 * rear + 7.5F * flat - 1.5F * over + Mth.sin(walk * 2) * 0.8F * amount + Mth.sin(t * 0.08F) * 0.4F;
+		hand.xRot += -0.85F * rear - 0.45F * fly + Mth.sin(t * 1.7F) * 0.03F * rear;
+		hand.zRot += Mth.PI * over + Mth.sin(t * 0.35F) * 0.12F * over + Mth.sin(walk) * 0.06F * amount;
+		for (int i = 0; i < 5; i++) {
+			float step = Mth.sin(walk + i * 1.9F);
+			float itch = Mth.sin(t * 0.8F + i * 1.3F) * over;
+			float spread = i < 4 ? (1.5F - i) * 0.12F : 0.25F;
+			turn(m, "finger_" + i, (i < 4 ? 0.52F : 0) * flat - 0.2F * rear + 0.3F * step * amount + 0.35F * itch, spread * open, 0);
+			turn(m, "tip_" + i, (i < 4 ? -1.52F : -0.7F) * open - 0.25F * step * amount - 0.5F * over + 0.4F * itch, 0, 0);
+		}
+		if (amount < 0.1F && open == 0 && over == 0) { // elle s'impatiente : les doigts tambourinent
+			for (int i = 0; i < 4; i++) {
+				turn(m, "finger_" + i, -0.22F * Math.max(0, Mth.sin(t * 0.35F - i * 0.7F) - 0.4F), 0, 0);
+			}
+		}
+		turn(m, "shackle", 0.3F * Mth.sin(t * 0.12F) + 0.5F * rear, 0, 0.3F * amount * Mth.sin(walk));
+	}
+
+	/** Porte-chaînes : tout son poids est derrière quand il tire ; si la chaîne casse, il part à la renverse. */
+	private static void hauler(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float walk = s.walkAnimationPos * 0.8F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2);
+		float wind = ready(s, RaidPose.THRUST_READY);
+		float lift = ready(s, RaidPose.SLAM_READY);
+		float smash = hit(s, RaidPose.SLAM);
+		float down = down(s);
+		int out = s.form;
+		float cast = Math.min(1, out / 3F);
+		float haul = cast > 0 && s.gesture != RaidPose.THRUST ? 1 : 0;
+		float tug = haul * Mth.sin(t * 0.6F) * 0.08F;
+		ModelPart body = m.bone("body");
+		body.xRot += -0.35F * wind + 0.25F * cast - 0.65F * haul + tug - 0.45F * lift + 0.75F * smash - 1.5F * down;
+		body.y += 5 * down + Mth.abs(Mth.sin(walk)) * -0.8F * amount;
+		body.z += 4 * down;
+		body.yRot += 0.5F * wind - 0.25F * cast;
+		body.zRot += Mth.sin(walk) * 0.07F * amount;
+		turn(m, "head", 0.1F * Mth.sin(t * 0.06F) + 0.35F * smash - 0.2F * lift + 0.3F * haul, s.yRot * Mth.DEG_TO_RAD * 0.5F, 0.4F * down * Mth.sin(t * 0.3F));
+		turn(m, "lock", 0.14F * Mth.sin(t * 0.13F) + 0.25F * amount * Mth.sin(walk * 2) - 0.6F * lift, 0, 0.12F * Mth.sin(t * 0.09F) + 0.5F * down * Mth.sin(t * 0.5F));
+		turn(m, "arm_r", 0.3F * Mth.sin(walk) * amount + 1.3F * wind - 1.55F * cast + 0.4F * haul - 0.6F * lift + 0.5F * smash - 0.8F * down, 0, 0.3F * wind + 0.9F * down);
+		turn(m, "fore_r", -0.5F * wind + 0.35F * cast - 0.5F * haul, 0, 0);
+		turn(m, "arm_l", -0.3F * Mth.sin(walk) * amount - 1.0F * haul - 0.6F * lift + 0.5F * smash - 0.8F * down, 0.5F * haul, -0.9F * down);
+		turn(m, "fore_l", -0.6F * haul, 0, 0);
+		turn(m, "anchor", 0.2F * Mth.sin(walk + 1) * amount + 0.05F * Mth.sin(t * 0.1F), 0, 0);
+		m.bone("hook").visible = out == 0;
+		turn(m, "leg_r", -Mth.sin(walk) * 0.6F * amount - 0.5F * haul - 1.2F * down + 0.15F * down * Mth.sin(t * 0.6F), 0, 0.2F * down);
+		turn(m, "leg_l", Mth.sin(walk) * 0.6F * amount + 0.35F * haul - 1.2F * down - 0.15F * down * Mth.sin(t * 0.6F), 0, -0.2F * down);
+		for (int i = 0; i < 22; i++) {
+			ModelPart link = m.bone("link_" + i);
+			link.visible = i < out;
+			link.y += haul > 0 ? 0 : Mth.sin(i * 0.8F + t) * 0.8F * Math.min(1, i / 4F);
+		}
+	}
+
+	/** L'Orphelin : il marche comme on marche à quatre ans, les bras un peu écartés. Assis, il se frotte les yeux. */
+	private static void child(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float walk = s.walkAnimationPos * 0.35F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 1.6F);
+		float pick = s.gesture == RaidPose.AIM ? Mth.sin(Mth.PI * RaidAnimator.ease(s.gestureTime / s.gestureLength / 0.8F)) : 0;
+		float held = s.gesture == RaidPose.AIM ? RaidAnimator.ease(s.gestureTime / s.gestureLength * 2 - 1) : s.gesture == RaidPose.SHOOT ? 1 - RaidAnimator.ease((s.gestureTime - 9) / 3) : 0;
+		float follow = s.gesture == RaidPose.SHOOT ? RaidAnimator.ease((s.gestureTime - 9) / 3) * (1 - RaidAnimator.ease((s.gestureTime - 14) / 12)) : 0;
+		float rage = ready(s, RaidPose.SLAM_READY);
+		float stamp = hit(s, RaidPose.SLAM);
+		float ask = ready(s, RaidPose.THRUST_READY);
+		boolean hops = s.gesture == RaidPose.THRUST;
+		float beat = hops ? Mth.sin(Mth.PI * (s.gestureTime % 16) / 16) : 0;
+		float fall = s.gesture == RaidPose.FALL ? RaidAnimator.ease(s.gestureTime / s.gestureLength) : 0;
+		float sit = s.form == 1 ? 1 : fall * fall * fall;
+		float wobble = fall * (1 - sit) * Mth.sin(t * 0.9F);
+		float sob = s.form == 1 ? Mth.sin(t * 0.7F) * 0.05F : 0;
+		ModelPart root = m.bone("root");
+		root.y += 46 * sit - (hops ? 0 : Mth.abs(Mth.sin(walk)) * 2.5F * amount);
+		root.zRot += Mth.sin(walk) * 0.05F * amount + 0.1F * wobble;
+		turn(m, "body", 0.04F + 0.75F * pick - 0.22F * held + 0.35F * follow - 0.12F * rage + 0.2F * stamp + 0.08F * sit + sob, 0.35F * held - 0.3F * follow, Mth.sin(t * 0.04F) * 0.015F);
+		turn(m, "head", -0.3F * pick + 0.1F * held + 0.3F * rage * Mth.sin(t * 0.8F) * 0 + 0.3F * sit + sob * 1.6F - 0.1F * ask + s.xRot * Mth.DEG_TO_RAD * 0.5F * (1 - sit),
+			s.yRot * Mth.DEG_TO_RAD * 0.6F * (1 - sit) + 0.35F * rage * Mth.sin(t * 0.7F), Mth.sin(t * 0.035F) * 0.05F + 0.12F * ask);
+		float swing = Mth.sin(walk) * 0.45F * amount;
+		turn(m, "arm_r", swing - 0.9F * pick - 2.75F * held - 0.6F * follow - 0.5F * rage + 0.4F * stamp - 1.35F * sit + 0.5F * wobble, 0,
+			0.12F + 0.5F * rage + 0.8F * beat + 0.4F * ask - 0.42F * sit);
+		turn(m, "fore_r", -0.25F * amount - 0.3F * held - 0.9F * rage - 1.55F * sit + sob * 3, 0, 0);
+		turn(m, "arm_l", -swing * 0.5F - 0.35F * held - 0.4F * rage + 0.3F * stamp - 0.5F * wobble + 0.25F * sit, 0, -0.14F - 0.45F * rage - 0.8F * beat - 0.4F * ask - 0.35F * sit);
+		turn(m, "fore_l", -0.15F * amount - 0.6F * rage - 0.3F * sit, 0, 0);
+		float still = -(m.bone("arm_l").xRot + m.bone("fore_l").xRot + m.bone("body").xRot);
+		turn(m, "leash", still * 0.85F + 0.12F * Mth.sin(walk + 1) * amount + 0.03F * Mth.sin(t * 0.06F), 0, 0.2F * beat);
+		m.bone("house").visible = true;
+		m.bone("rock").visible = s.gesture == RaidPose.AIM && s.gestureTime > s.gestureLength * 0.4F || s.gesture == RaidPose.SHOOT && s.gestureTime < 10;
+		turn(m, "leg_r", -Mth.sin(walk) * 0.5F * amount - 1.5F * sit - 1.1F * rage + 0.1F * stamp - 0.25F * wobble, 0.25F * sit, 0);
+		turn(m, "shin_r", 0.35F * amount * Math.max(0, Mth.sin(walk + 1)) + 1.1F * rage + 0.35F * fall * (1 - sit) + 0.1F * sit, 0, 0);
+		turn(m, "leg_l", Mth.sin(walk) * 0.5F * amount - 1.5F * sit - 0.5F * (hops ? 1 : ask) + 0.25F * wobble, -0.25F * sit, 0);
+		turn(m, "shin_l", 0.35F * amount * Math.max(0, -Mth.sin(walk + 1)) + 1.5F * (hops ? 1 : ask) + 0.35F * fall * (1 - sit) + 0.1F * sit, 0, 0);
+	}
+
+	/** Un rocher qui tourne en l'air. */
+	private static void ball(RaidModel m, RaidRenderState s) {
+		turn(m, "ball", s.ageInTicks * 0.35F, 0, s.ageInTicks * 0.13F);
 	}
 
 	/** Une racine : elle boit, par à-coups. */

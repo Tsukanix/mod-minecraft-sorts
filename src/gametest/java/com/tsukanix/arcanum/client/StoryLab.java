@@ -34,12 +34,14 @@ import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.quest.HighTide;
 import com.tsukanix.arcanum.quest.ColdHearth;
+import com.tsukanix.arcanum.quest.GiantSeesaw;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.LastVigil;
 import com.tsukanix.arcanum.quest.SlowBranch;
 import com.tsukanix.arcanum.quest.WindMail;
 import com.tsukanix.arcanum.quest.SmallWall;
+import com.tsukanix.arcanum.ruin.SlidingCut;
 import com.tsukanix.arcanum.ruin.StoneMarch;
 import com.tsukanix.arcanum.ruin.StoppedHour;
 import com.tsukanix.arcanum.quest.Quests;
@@ -449,18 +451,21 @@ final class StoryLab {
 			}
 			return null;
 		});
+		if (from == 24) { // l'Orphelin fait dix blocs : on recule
+			BlastLab.look(1.5, 13, floor + 2.5, 1.5, -6, floor + 3.6);
+		}
 		Thread.sleep(1500);
 		shot("betes_0_ensemble");
 		for (int i = 0; i < 3; i++) {
 			int which = i;
-			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? 9 : from == 15 ? 3 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + 1.4);
+			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? from == 24 ? 15 : 9 : from == 15 ? 3 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + (which == 2 && from == 24 ? 4.5 : 1.4));
 			server(s -> {
 				for (Mob m : shown) {
 					if (m != null) {
 						m.discard();
 					}
 				}
-				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, 3, floor, -3);
+				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, from == 24 && which == 1 ? 5 : 3, floor, -3);
 				prey.setNoAi(false); // certains tirent leur proie : elle doit pouvoir glisser
 				prey.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
 				prey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
@@ -471,7 +476,7 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 18 ? 30 : from >= 12 ? 22 : 10 : from == 15 ? 14 : from == 18 ? 9 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 18 || from == 24 ? 30 : from >= 12 ? 22 : 10 : from == 15 || from == 24 ? 14 : from == 18 ? 9 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
@@ -508,6 +513,23 @@ final class StoryLab {
 								shown[0].hurtServer(s.overworld(), s.overworld().damageSources().mobAttack(shown[2]), 40);
 							}
 						}
+						return null;
+					});
+				}
+				if (from == 24 && which == 0 && k == 9) { // la Main perdue : la claque d'une paume-miroir la retourne
+					server(s -> {
+						var palm = new com.tsukanix.arcanum.spell.SpellContext(SpellRegistry.get(Arcanum.id("mirror_palm")), player(s));
+						com.tsukanix.arcanum.combat.Combat.strike(palm, (net.minecraft.world.entity.LivingEntity) shown[0], scale -> shown[0].hurtServer(s.overworld(), s.overworld().damageSources().indirectMagic(player(s), player(s)), 1));
+						return null;
+					});
+				}
+				if (from == 24 && which == 2 && k == 18) { // l'Orphelin : des coups dans les genoux, et il tombe assis
+					server(s -> {
+						shown[2].snapTo(shown[0].position().add(0, 0, 3));
+						shown[2].setXRot(20);
+						shown[2].setYHeadRot(180);
+						shown[2].setYRot(180);
+						shown[0].hurtServer(s.overworld(), s.overworld().damageSources().mobAttack(shown[2]), 60);
 						return null;
 					});
 				}
@@ -1900,5 +1922,219 @@ final class StoryLab {
 			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} perles (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.TIDAL_BORE).getItem()), p.getInventory().countItem(WorldOre.TIDE_PEARL.gem()));
 			return null;
 		});
+	}
+
+	/** Le fort des Géomètres : ses vues, puis la montée avec les touches, une chute, le trait qui repasse, le coffre et la fin de la quête. */
+	static void sliced() throws Exception {
+		Ruin r = Ruin.GEOMETRES;
+		BlockPos o = server(s -> r.spot("glisse"));
+		int g = o.getY();
+		double x = o.getX() + 0.5;
+		double z = o.getZ() + 0.5;
+		List<View> views = new ArrayList<>(List.of(
+			new View("fort_1_loin", x + 130, z + 62, 40, x, z, 30), new View("fort_2_haut", x + 30, z + 105, 90, x, z, 10), new View("fort_3_entree", x + 76, z + 35, 2, x, z, 26),
+			new View("fort_4_avenue", x + 9, z + 62, 1, x + 3, z, 24), new View("fort_5_cour", x + 11, z + 30, 1, x - 1, z, 20), new View("fort_6_cote", x - 10, z + 31, 3, x + 2, z, 24),
+			new View("fort_7_nord", x + 20, z - 30, 6, x, z, 24), new View("fort_8_bas", x + 5, z + 9, 1, x + 8, z - 8, 5), new View("fort_9_treize", x + 7, z - 9, 14, x - 4, z + 5, 15),
+			new View("fort_a_vingtsept", x + 2.5, z - 4, 28, x - 8, z + 5, 29), new View("fort_b_table", x - 4, z - 8.5, 42, x - 4.6, z - 13, 42.6), new View("fort_c_nuage", x - 3, z + 3, 42, x + 15, z - 14, 70),
+			new View("fort_d_tranchee", x - 1, z + 46, -2, x - 1, z, 12), new View("fort_e_maisons", x - 22, z + 66, 4, x - 3, z + 46, 8)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(500);
+			shot(v.name());
+		}
+		if (!only.isBlank() && !only.contains("epreuve")) {
+			return;
+		}
+		BlastLab.look(x + 8, z + 74, g + 14, x + 6, z, g + 34);
+		BlastLab.settle();
+		BlastLab.await(() -> server(s -> SlidingCut.cutting()), 40);
+		Thread.sleep(420);
+		shot("fort_f_trait");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getFoodData().setFoodLevel(10);
+			p.getFoodData().setSaturation(0);
+			p.setHealth(20);
+			return null;
+		});
+		// une chute : du bord de l'est, dans la coupe
+		BlastLab.look(x + 5.5, z - 7.5, g + 14, x, z - 7.5, g + 15);
+		land();
+		Thread.sleep(500);
+		BlastLab.await(() -> server(s -> SlidingCut.stone(0)[0] > 0), 20);
+		keys(true, false);
+		BlastLab.await(() -> server(s -> player(s).getY() < g + 12), 5);
+		keys(false, false);
+		Thread.sleep(1500);
+		Arcanum.LOGGER.info("[labo] chute : vie {} (attendu 16), hauteur {} (attendu 14)", server(s -> player(s).getHealth()), server(s -> Math.round(player(s).getY() - g)));
+		// la première pierre : on monte, elle emmène, on descend
+		BlastLab.await(() -> server(s -> SlidingCut.stone(0)[0] == -9 && SlidingCut.stone(0)[1] > 40), 20);
+		BlastLab.look(x + 5, z - 7, g + 14, x, z - 7, g + 15);
+		land();
+		keys(true, false);
+		BlastLab.await(() -> server(s -> player(s).getX() < x + 2.4), 5);
+		keys(false, false);
+		shot("fort_g_pierre");
+		BlastLab.await(() -> server(s -> SlidingCut.stone(0)[0] == 5), 15);
+		Thread.sleep(300);
+		Arcanum.LOGGER.info("[labo] pierre 1 : z {} (attendu 5 à 9), hauteur {} (attendu 14)", server(s -> Math.round(player(s).getZ() - o.getZ())), server(s -> Math.round(player(s).getY() - g)));
+		keys(true, false);
+		BlastLab.await(() -> server(s -> player(s).getX() < x - 0.6), 5);
+		keys(false, false);
+		Arcanum.LOGGER.info("[labo] morceau du milieu : x {} (attendu moins de 0), hauteur {}", server(s -> player(s).getX() - x), server(s -> Math.round(player(s).getY() - g)));
+		// les deux pierres qui se croisent
+		BlastLab.await(() -> server(s -> SlidingCut.stone(1)[0] == -4 && SlidingCut.stone(1)[1] > 40), 20);
+		BlastLab.look(x + 0.5, z - 2, g + 28, x - 5, z - 2, g + 29);
+		land();
+		keys(true, false);
+		BlastLab.await(() -> server(s -> player(s).getX() < o.getX() - 1.1), 5);
+		keys(false, false);
+		BlastLab.await(() -> server(s -> SlidingCut.stone(1)[0] == -1), 10);
+		shot("fort_h_croisement");
+		keys(true, false);
+		BlastLab.await(() -> server(s -> player(s).getX() < o.getX() - 3.2), 5);
+		keys(false, false);
+		Arcanum.LOGGER.info("[labo] deuxième pierre : x {}, hauteur {} (attendu 28)", server(s -> player(s).getX() - o.getX()), server(s -> Math.round(player(s).getY() - g)));
+		Thread.sleep(3000);
+		BlastLab.await(() -> server(s -> SlidingCut.stone(2)[0] == 3), 20);
+		Arcanum.LOGGER.info("[labo] deuxième pierre, en face : z {} (attendu 3 à 7), hauteur {}", server(s -> player(s).getZ() - o.getZ()), server(s -> Math.round(player(s).getY() - g)));
+		Thread.sleep(300);
+		keys(true, false);
+		BlastLab.await(() -> server(s -> player(s).getX() < o.getX() - 5.6), 5);
+		keys(false, false);
+		Arcanum.LOGGER.info("[labo] morceau de l'ouest : x {} (attendu moins de -5), hauteur {} (attendu 28), vie {}", server(s -> player(s).getX() - o.getX()), server(s -> Math.round(player(s).getY() - g)), server(s -> player(s).getHealth()));
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			for (QuestStep q : new QuestStep[] {QuestStep.FERREOL, QuestStep.GIANT_BONE, QuestStep.SEESAW}) {
+				Quests.reached(p, q);
+			}
+			return null;
+		});
+		BlastLab.look(x - 4, z - 9, g + 42, x + 14, z - 14, g + 70);
+		BlastLab.await(() -> server(s -> SlidingCut.cutting()), 40);
+		Thread.sleep(550);
+		shot("fort_i_ciel");
+		Arcanum.LOGGER.info("[labo] fort : {} ms par tick, étape {} (attendu HALF_RULER)", server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0), server(s -> Quests.current(player(s), QuestStep.Line.COLOSSIE)));
+		server(s -> {
+			ServerPlayer p = player(s);
+			String mood = Quests.mood(p, Townsfolk.Who.FERREOL);
+			p.getInventory().clearContent();
+			press(p, r.spot("coffre"));
+			press(p, r.spot("coffre"));
+			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} Os (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.RIFT).getItem()), p.getInventory().countItem(WorldOre.GIANT_BONE.gem()));
+			p.getInventory().clearContent();
+			Quests.talked(p, Townsfolk.Who.FERREOL);
+			Quests.talked(p, Townsfolk.Who.FERREOL);
+			Arcanum.LOGGER.info("[labo] il dirait {}, puis {} ; fin {}, Os {} (attendu null et 3)", mood, Quests.mood(p, Townsfolk.Who.FERREOL), Quests.current(p, QuestStep.Line.COLOSSIE), p.getInventory().countItem(WorldOre.GIANT_BONE.gem()));
+			return null;
+		});
+	}
+
+	/** La bascule, jouée pour de vrai avec les touches : l'escalier des livres, le plongeon, un saut manqué, puis les quatre crans. */
+	static void seesaw() throws Exception {
+		BlockPos b = server(s -> Hautaccord.spot("bascule"));
+		BlockPos f = server(s -> Hautaccord.spot("ferreol"));
+		int g = b.getY();
+		double x = b.getX() + 0.5;
+		double z = b.getZ() + 0.5;
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		BlastLab.look(f.getX() - 0.8, f.getZ() + 2.8, g + 0.1, f.getX() + 0.5, f.getZ() + 0.5, g + 1.2);
+		BlastLab.settle();
+		Thread.sleep(1500);
+		shot("bascule_1_ferreol");
+		BlastLab.look(x + 1, z + 17, g + 1, x, z, g + 9);
+		BlastLab.settle();
+		shot("bascule_2_rue");
+		BlastLab.look(x - 16, z + 15, g + 14, x, z, g + 5);
+		BlastLab.settle();
+		shot("bascule_3_cour");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().clearContent();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.GIANT_BONE.gem(), 2));
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.FERREOL);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {} (attendu SEESAW), règle {} (attendu FLAT)", Quests.current(p, QuestStep.Line.COLOSSIE), GiantSeesaw.board());
+			press(p, b);
+			Arcanum.LOGGER.info("[labo] règle {} (attendu READY)", GiantSeesaw.board());
+			return null;
+		});
+		BlastLab.look(x - 11, z + 5, g, x - 11, z - 4, g + 1.6); // au pied de l'escalier des livres
+		land();
+		Thread.sleep(600);
+		keys(true, true);
+		BlastLab.await(() -> server(s -> player(s).getY() > g + 7.5), 15);
+		keys(false, false);
+		Arcanum.LOGGER.info("[labo] livres : à {} (attendu 8)", (Object) server(s -> player(s).getY() - g));
+		BlastLab.look(x - 6, z - 3.5, g + 8, x - 6, z, g + 5);
+		land();
+		Thread.sleep(700);
+		shot("bascule_4_plongeoir");
+		BlastLab.look(x - 6, z - 1.6, g + 8, x - 6, z + 3, g + 9.6);
+		land();
+		keys(true, false);
+		BlastLab.await(() -> server(s -> player(s).getZ() > z - 0.9), 5);
+		keys(false, false);
+		BlastLab.await(() -> server(s -> GiantSeesaw.falling() > 0), 5);
+		Arcanum.LOGGER.info("[labo] règle {}, cran {} (attendu DOWN, 1)", server(s -> GiantSeesaw.board()), server(s -> GiantSeesaw.level()));
+		for (int k = 0; k < 6; k++) {
+			boolean jump = k != 0; // le premier renvoi est manqué exprès
+			BlastLab.await(() -> server(s -> GiantSeesaw.falling() > 0 && GiantSeesaw.falling() <= 6), 8);
+			keys(false, jump);
+			Thread.sleep(150);
+			keys(false, false);
+			BlastLab.await(() -> server(s -> GiantSeesaw.falling() < 0), 4);
+			double top = 0;
+			for (int i = 0; i < 9; i++) {
+				Thread.sleep(80);
+				top = Math.max(top, server(s -> player(s).getY() - g));
+			}
+			if (k == 4) {
+				shot("bascule_5_en_lair");
+			}
+			BlastLab.await(() -> server(s -> GiantSeesaw.falling() > 0), 5);
+			Arcanum.LOGGER.info("[labo] renvoi {} : jusqu'à {}, cran {} (attendu {}), vie {}", k, Math.round(top), server(s -> GiantSeesaw.level()), Math.min(4, k + 1), server(s -> player(s).getHealth()));
+			if (k == 3) {
+				break;
+			}
+		}
+		server(s -> {
+			player(s).setGameMode(GameType.CREATIVE); // un spectateur ne compte pas parmi ceux qui sont là
+			return null;
+		});
+		BlastLab.look(x - 5, z + 14, g + 9, x + 5, z, g + 13);
+		Thread.sleep(500);
+		shot("bascule_6_cloche");
+		Arcanum.LOGGER.info("[labo] bascule : {} ms par tick", (Object) server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0));
+		Thread.sleep(11500);
+		Arcanum.LOGGER.info("[labo] étape {} (attendu null)", (Object) server(s -> Quests.current(player(s), QuestStep.Line.COLOSSIE)));
+		// un autre essai, vu de la rue
+		BlastLab.look(x, z + 13, g + 4, x, z, g + 5);
+		server(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			return null;
+		});
+		BlastLab.look(x - 6, z, g + 7.5, x + 6, z, g + 9);
+		land();
+		Thread.sleep(1150);
+		shot("bascule_7_bille");
 	}
 }
