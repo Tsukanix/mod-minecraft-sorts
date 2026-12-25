@@ -162,7 +162,6 @@ public final class WrittenLaw {
 		words(level, line, pad.add(0.35, 0.03, 0), Component.translatable("law.arcanum.juges.except").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD), 1.9F);
 		blade(level, line, pad, mid - HALF, pad.z - 1.5);
 		blade(level, line, pad, pad.z + 1.5, mid + HALF);
-		Danger.lane(level, new Vec3(pad.x - 0.5, pad.y, mid - HALF), HALF * 2, 4, 0, READ, null);
 		own(level, new Vec3(pad.x, pad.y, mid), SoundEvents.BOOK_PAGE_TURN.value(), 2, 0.7F + line * 0.06F);
 		level.sendParticles(ParticleTypes.ENCHANT, pad.x, pad.y + 1.4, mid, 30, 0.8, 0.4, 3, 0.2);
 	}
@@ -180,6 +179,7 @@ public final class WrittenLaw {
 		if (to - from < 0.6) {
 			return;
 		}
+		Danger.lane(level, new Vec3(pad.x - 0.5, pad.y, from), to - from, 4, 0, READ, null); // le rouge aussi laisse le « sauf » libre
 		Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
 		d.setBlockState(Blocks.SMOOTH_QUARTZ.defaultBlockState());
 		d.setTransformation(new Transformation(new Vector3f(-0.1F, 0, 0), new Quaternionf(), new Vector3f(0.2F, 3.2F, (float) (to - from)), new Quaternionf()));

@@ -95,6 +95,20 @@ Les coutures de Colossie et de l'arène de Liesse ne se lisent pas encore depuis
 | Rien ne flotte, graine fixe, temps mesuré | Oui | Oui ; temps de création du monde avec les cinq ruines à remesurer |
 | Accord de Tsukanix | En attente | En attente |
 
+## Marge
+
+| Point | Cour de la Grande Presse | Tribunal des Juges |
+| --- | --- | --- |
+| Relief, point dominant, axe d'arrivée | Oui : la presse sous son dôme, l'imprimerie au fond | Oui : l'allée monte droit vers la tour. Le terrain est plat |
+| Silhouette reconnaissable | Oui : un dôme vert sur quatre jambes | Oui : une tour en tranches décalées, trois sceaux rouges, des lames blanches dans les toits |
+| Trois plans, pas de mur nu de plus de 7 x 6 | Oui | Oui |
+| Palette et matériaux du monde | Oui : brique, chêne noir, livres, cuivre vert | Oui, plus le quartz des lames et la cire rouge du sort |
+| Objet de mémoire sans panneau | Oui : le registre ouvert, et un caractère vierge | Oui : la gomme usée |
+| Intérieur au niveau de l'extérieur | La cour est l'intérieur ; l'imprimerie est meublée comme les autres maisons | Rez-de-chaussée et salle d'audience ; les maisons hachées sont vides |
+| Ruine : le sort se devine avant d'entrer | Sans objet | Oui : un cercle, des bandes, des lames encore plantées |
+| Rien ne flotte, graine fixe, temps mesuré | Oui | Oui ; temps de création du monde avec toutes les ruines à remesurer |
+| Accord de Tsukanix | En attente | En attente |
+
 ## Ce qui n'a pas été vu en jeu
 
 - Les quatre lieux par un vrai joueur, à pied, sans script.

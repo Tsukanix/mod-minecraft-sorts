@@ -182,7 +182,9 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 > Tracer. Vérifier. Couper.
 > Tracer. Couper.
 
-### Le tribunal des Juges (Sealed Court, tier 4, style de la Marge)
+### Le tribunal des Juges (Sealed Court, tier 4, style de la Marge) [Proposé, dans le jeu]
+
+![L'allée des dix lois et la tour tranchée](../images/histoire/juges.jpg)
 
 - **Qui.** Des copistes de la Marge, qui avaient écrit toutes les lois.
 - **Leur rêve.** Un tribunal qui ne se trompe jamais.
@@ -196,6 +198,9 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 > Article premier : nul n'est au-dessus de la loi.
 > Nous en étions très fiers.
+> Coupables, ce matin : le boulanger, sa sœur, le chat, le public, le greffier. Et, tout en bas : le juge.
+
+- **Dans le jeu.** Au bout de la rue de la Marge, à 640 blocs. Dix lois s'écrivent en travers de l'allée, de la tour vers le dehors : « Il est interdit de chanter avant midi », « Il est interdit de chanter après ». Une lame pend au-dessus de chacune pendant deux secondes, puis tombe : 6 points, jamais jusqu'à la mort. Chaque loi a son « sauf ici », et la lame a un trou à cet endroit. Entre deux lectures, on a trois secondes pour avancer. Le coffre de la salle d'audience donne le bâton une fois à chacun, avec quatre Encres dures.
 
 ### L'opéra des Maîtres de chœur (Tempest Organ, tier 4, style de Cendreval)
 
