@@ -4,7 +4,7 @@
 
 **[Tsukanix]** Une secte veut contrôler tous les sorts et toutes les connaissances des sages. Elle a des avant-postes et des quartiers généraux dans le monde, comme les pillards. Ses coffres contiennent au hasard des sorts de tier 1 à 4, jamais ceux de l'histoire principale.
 
-Tout le reste de cette page est **[Proposé]**. Rien n'est encore dans le jeu.
+Tout le reste de cette page est **[Proposé]**. Ce qui est déjà dans le jeu est résumé plus bas, à « Dans le jeu ».
 
 ## Ce qu'ils croient
 
@@ -52,6 +52,31 @@ On ne le tue pas. Il lâche sa liste et s'en va. **Sa liste** contient les onze 
 > Règle un : on ne garde rien pour soi.
 > Règle deux : on donne tout au Notaire.
 > Règle trois : on ne demande pas ce que garde le Notaire.
+
+## Dans le jeu
+
+Seulement en mode aventure, et seulement dans un monde créé après cet ajout.
+
+**Les gens.** Le sol rougit avant chaque coup. Frapper l'un d'eux prévient les autres.
+
+| Rang | Vie | Attaque | Comment le battre |
+| --- | --- | --- | --- |
+| Ramasseur | 16 | un carreau, 4 dégâts ; de près, il prend jusqu'à 4 objets au fond du sac et s'enfuit | le rattraper : il rend tout. Il ne prend ni bâton, ni objet du mod, ni ce qu'on a dans la barre |
+| Récitant | 14 | lit deux secondes, puis une boule de feu, 6 dégâts | un seul coup pendant la lecture, et il perd sa ligne |
+| Porte-cage | 24 | un coup au sol, 6 dégâts ; les siens, à 7 blocs, ne prennent que 30 % des dégâts | casser la cage (14 dégâts) : il reste sonné 5 secondes |
+| Notaire | 140 | Thunder Lance, 8 dégâts, puis Starfall, 9 dégâts ; trois étoiles après la moitié | il alterne toujours les deux |
+
+![La garnison d'un avant-poste](../images/histoire/heritiers-avant-poste.jpg)
+
+**Les sept avant-postes.** (976, -176), (800, 640), (176, 1024), (-720, 752), (-1008, 208), (-832, -592), (-96, -1040). Trois dessins, tournés vers la ville : une tour de Murval, une tour ronde de Midi, un bout de nef de Blancveille. Six Héritiers dans chacun. Ils ne reviennent jamais.
+
+![La cathédrale occupée](../images/histoire/heritiers-quartier-general.jpg)
+
+**Le quartier général.** En (704, -832) : une cathédrale d'Ondelune, un clocher cassé, dix Héritiers dont Alaric Sansterre. Battu, il parle, s'en va, et chacun autour reçoit sa liste. Son coffre ne s'ouvre qu'après.
+
+**Les coffres.** Une fois par joueur, un sort au hasard, plutôt un qu'il ne connaît pas. Avant-poste : tier 1 (50 %), 2 (35 %), 3 (15 %). Quartier général : tier 2, 3, 4, mêmes chances. Jamais un des douze grands rêves. Le premier coffre donne aussi le livre des trois règles.
+
+**Pour changer les noms** : clés `entity.arcanum.notaire.siege` (le chef), `npc.arcanum.anselme.heirs` (la secte) et `book.arcanum.heirs.*`, dans les fichiers de langue.
 
 ## Ce qui reste à décider par Tsukanix
 

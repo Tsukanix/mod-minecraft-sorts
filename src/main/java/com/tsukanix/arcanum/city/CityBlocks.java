@@ -27,6 +27,7 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -60,9 +61,17 @@ final class CityBlocks {
 	}
 
 	private final String folder;
+	/** Quarts de tour du dessin, dans le sens des aiguilles. */
+	private final int turns;
 
 	/** Lit le dossier {@code data/arcanum/<folder>}. */
 	CityBlocks(String folder) {
+		this(folder, Rotation.NONE);
+	}
+
+	/** Le même dessin, tourné autour de son centre. */
+	CityBlocks(String folder, Rotation turn) {
+		turns = turn.ordinal();
 		this.folder = "/data/arcanum/" + folder + "/";
 		List<String> unknown = new ArrayList<>();
 		try (DataInputStream in = new DataInputStream(new BufferedInputStream(open("ville.bin")))) {
@@ -73,7 +82,7 @@ final class CityBlocks {
 				String name = in.readUTF();
 				if (i != OUTSIDE) {
 					try {
-						states[i] = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, name, false).blockState();
+						states[i] = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, name, false).blockState().rotate(turn);
 					} catch (CommandSyntaxException e) {
 						unknown.add(name + " (" + e.getMessage() + ")");
 					}
@@ -92,9 +101,9 @@ final class CityBlocks {
 		try (InputStream in = open("lieux.json")) {
 			JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 			for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("lieux").entrySet()) {
-				spots.put(e.getKey(), new Spot(pos(e.getValue().getAsJsonArray()), e.getValue().getAsJsonArray().get(3).getAsFloat()));
+				spots.put(e.getKey(), new Spot(turned(pos(e.getValue().getAsJsonArray()), turns), e.getValue().getAsJsonArray().get(3).getAsFloat() + 90 * turns));
 			}
-			o.getAsJsonArray("lampes").forEach(e -> lamps.add(pos(e.getAsJsonArray())));
+			o.getAsJsonArray("lampes").forEach(e -> lamps.add(turned(pos(e.getAsJsonArray()), turns)));
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -102,6 +111,15 @@ final class CityBlocks {
 
 	private static BlockPos pos(JsonArray a) {
 		return new BlockPos(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt());
+	}
+
+	/** Ce bloc après {@code n} quarts de tour ; le centre est au coin de quatre blocs. */
+	private static BlockPos turned(BlockPos p, int n) {
+		BlockPos out = p;
+		for (int i = 0; i < n; i++) {
+			out = new BlockPos(-1 - out.getZ(), out.getY(), out.getX());
+		}
+		return out;
 	}
 
 	private InputStream open(String file) throws IOException {
@@ -114,6 +132,24 @@ final class CityBlocks {
 
 	/** Les numéros d'états de ce tronçon, rangés par x, puis z, puis y ; null si la ville n'y est pas. */
 	int @Nullable [] chunk(int x, int z) {
+		if (turns == 0) {
+			return drawn(x, z);
+		}
+		int back = 4 - turns;
+		BlockPos from = turned(new BlockPos(x, 0, z), back); // les tronçons tournent comme les blocs
+		int[] cells = drawn(from.getX(), from.getZ());
+		if (cells == null) {
+			return null;
+		}
+		int[] out = new int[cells.length];
+		for (int i = 0; i < 256; i++) {
+			BlockPos p = turned(new BlockPos(x * 16 + (i >> 4), 0, z * 16 + (i & 15)), back);
+			System.arraycopy(cells, ((p.getX() & 15) << 4 | p.getZ() & 15) * height, out, i * height, height);
+		}
+		return out;
+	}
+
+	private int @Nullable [] drawn(int x, int z) {
 		byte[] packed = chunks.get(ChunkPos.pack(x, z));
 		if (packed == null) {
 			return null;

@@ -392,6 +392,11 @@ public final class Townsfolk {
 				topics.add(topic(key, "hint", next == null ? Component.translatable(key + ".hint.done")
 					: Component.translatable("raid.arcanum.name." + next).withStyle(ChatFormatting.GOLD).append("\n\n").append(Component.translatable(key + ".hint." + next).withStyle(ChatFormatting.WHITE))));
 				topics.add(topic(key, "page", Component.translatable(key + ".page")));
+				if (Quests.current(p) == QuestStep.DEAD_TOWER) {
+					topics.add(topic(key, "tower", Component.translatable(key + ".tower")));
+				} else if (Quests.current(p) == QuestStep.HEADQUARTERS) {
+					topics.add(topic(key, "heirs", Component.translatable(key + ".heirs")));
+				}
 				gift(p, "anselme", new ItemStack(Tomes.tome(2)), new ItemStack(Tomes.tome(3)));
 			}
 			case ORSANE -> {

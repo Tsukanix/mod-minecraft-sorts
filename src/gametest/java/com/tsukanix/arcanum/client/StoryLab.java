@@ -2739,4 +2739,128 @@ final class StoryLab {
 		shot("coeur_8_apres");
 		Arcanum.LOGGER.info("[labo] étape {} (attendu null)", (Object) server(s -> Quests.current(player(s), QuestStep.Line.NOM)));
 	}
+
+	/** Les gens de la secte : tous ensemble, puis chacun devant une proie. */
+	static void heirs() throws Exception {
+		int floor = -44;
+		server(s -> {
+			for (BlockPos p : BlockPos.betweenClosed(-18, floor - 1, -18, 18, floor + 9, 18)) {
+				boolean wall = p.getY() < floor || Math.abs(p.getX()) == 18 || Math.abs(p.getZ()) == 18;
+				boolean glow = !wall && p.getY() == floor + 4 && p.getX() % 5 == 0 && p.getZ() % 5 == 0;
+				s.overworld().setBlock(p, (glow ? Blocks.LIGHT : p.getY() < floor ? Blocks.STONE_BRICKS : wall || p.getY() == floor + 9 ? Blocks.SMOOTH_SANDSTONE : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
+			s.getGameRules().set(GameRules.SPAWN_MOBS, false, s);
+			player(s).setGameMode(GameType.CREATIVE);
+			return null;
+		});
+		List<Mob> shown = new ArrayList<>();
+		var all = com.tsukanix.arcanum.creature.Heirs.all();
+		for (int turn = 0; turn < 2; turn++) {
+			int side = turn;
+			BlastLab.look(0.5, 3.4, floor + 0.6, 0.5, -6, floor + 1.2);
+			BlastLab.settle();
+			server(s -> {
+				shown.forEach(Mob::discard);
+				shown.clear();
+				for (int i = 0; i < all.size(); i++) {
+					Mob m = pose(s.overworld(), all.get(i), -4 + i * 3, floor, -2);
+					float yaw = side == 0 ? 0 : 145;
+					m.setYRot(yaw);
+					m.setYHeadRot(yaw);
+					m.setYBodyRot(yaw);
+					shown.add(m);
+				}
+				return null;
+			});
+			Thread.sleep(1500);
+			shot("secte_0_ensemble_" + turn);
+		}
+		for (int i = 0; i < all.size(); i++) {
+			int which = i;
+			server(s -> {
+				shown.forEach(Mob::discard);
+				shown.clear();
+				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, 4, floor, -3);
+				prey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+				prey.setHealth(900);
+				Mob m = all.get(which).spawn(s.overworld(), new BlockPos(which == 2 ? 1 : -3, floor, -3), EntitySpawnReason.COMMAND);
+				m.setTarget(prey);
+				shown.add(prey);
+				shown.add(m);
+				return null;
+			});
+			for (int k = 0; k < (which == 3 ? 14 : 8); k++) {
+				Thread.sleep(600);
+				shot("secte_" + (1 + which) + "_" + (k < 10 ? "0" : "") + k);
+			}
+		}
+	}
+
+	/** Les camps des Héritiers : de loin, de près, de l'intérieur, puis la garnison face au joueur. {@code job[2]} : le camp. */
+	static void camps(String which) throws Exception {
+		com.tsukanix.arcanum.city.Camp c = com.tsukanix.arcanum.city.Camp.valueOf(which.toUpperCase(java.util.Locale.ROOT));
+		int g = server(s -> c.spot("entree").getY() - 1);
+		double x = c.x();
+		double z = c.z();
+		double r = c.radius();
+		BlockPos door = server(s -> c.spot("entree"));
+		BlockPos top = server(s -> c.spot("sommet"));
+		BlockPos chest = server(s -> c.spot("coffre"));
+		BlockPos cage = server(s -> c.spot("cage"));
+		double ux = (door.getX() - x) / Math.hypot(door.getX() - x, door.getZ() - z); // du centre vers la porte
+		double uz = (door.getZ() - z) / Math.hypot(door.getX() - x, door.getZ() - z);
+		String n = which + "_";
+		List<View> views = new ArrayList<>(List.of(new View(n + "1_loin", x + (ux * 2.1 - uz * 0.8) * r, z + (uz * 2.1 + ux * 0.8) * r, r * 0.6, x, z, r * 0.35), new View(n + "2_entree", x + ux * r * 1.35, z + uz * r * 1.35, 4, x, z, r * 0.45),
+			new View(n + "3_cour", x + ux * r * 0.72 - uz * 5, z + uz * r * 0.72 + ux * 5, 2, x, z, r * 0.3), new View(n + "4_derriere", x - (ux * 1.3 - uz * 0.7) * r, z - (uz * 1.3 + ux * 0.7) * r, r * 0.5, x, z, r * 0.3),
+			new View(n + "5_sommet", top.getX() + 0.5 + (top.getX() - chest.getX()) * 1.5, top.getZ() + 0.5 + (top.getZ() - chest.getZ()) * 1.5, top.getY() - g + 1, chest.getX() + 0.5, chest.getZ() + 0.5, chest.getY() - g + 1), new View(n + "6_cage", cage.getX() + ux * 16 - uz * 10, cage.getZ() + uz * 16 + ux * 10, cage.getY() - g + 5, cage.getX(), cage.getZ(), cage.getY() - g),
+			new View(n + "7_cote", x - uz * r * 1.1, z + ux * r * 1.1, 8, x, z, r * 0.35), new View(n + "8_dedans", x + ux * 5, z + uz * 5, 2, x - ux * 6, z - uz * 6, 7), new View(n + "9_dessus", x + ux * r * 0.6, z + uz * r * 0.6, r * 2.2, x, z, 0)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name().substring(n.length())::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(500);
+			shot(v.name());
+		}
+		if (only.isBlank() || only.contains("nuit")) {
+			BlastLab.command("time set midnight");
+			View v = new View(n + "nuit", x + (ux * 1.7 - uz * 0.6) * r, z + (uz * 1.7 + ux * 0.6) * r, r * 0.4, x, z, r * 0.4);
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(500);
+			shot(v.name());
+			BlastLab.command("time set noon");
+		}
+		if (only.isBlank() || only.contains("combat")) {
+			server(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				p.setHealth(20);
+				p.getAbilities().flying = false;
+				p.onUpdateAbilities();
+				return null;
+			});
+			BlastLab.look(x + ux * (r - 9) + 0.5, z + uz * (r - 9) + 0.5, g + 1, x, z, g + 5);
+			for (int j = 0; j < 12; j++) {
+				Thread.sleep(500);
+				shot(n + "combat_" + (j < 10 ? "0" : "") + j);
+			}
+			Arcanum.LOGGER.info("[labo] {} : vie {}, {} Héritiers autour", which, server(s -> player(s).getHealth()), server(s -> s.overworld().getEntitiesOfClass(com.tsukanix.arcanum.creature.Heir.class, player(s).getBoundingBox().inflate(120)).size()));
+			server(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.CREATIVE);
+				p.getInventory().clearContent();
+				press(p, chest);
+				press(p, chest);
+				Arcanum.LOGGER.info("[labo] coffre de {} : {} (attendu : un livre et un bâton)", which, p.getInventory().getNonEquipmentItems().stream().filter(i -> !i.isEmpty()).map(i -> i.getHoverName().getString()).toList());
+				return null;
+			});
+		}
+	}
 }

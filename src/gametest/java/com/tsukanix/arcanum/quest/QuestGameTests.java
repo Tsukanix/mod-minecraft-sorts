@@ -1,5 +1,8 @@
 package com.tsukanix.arcanum.quest;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import com.mojang.serialization.JsonOps;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.progress.Adventure;
@@ -30,7 +33,7 @@ public class QuestGameTests {
 	@GameTest
 	public void noCityNoQuarter(GameTestHelper helper) {
 		for (QuestStep s : QuestStep.values()) {
-			helper.assertTrue(s.here() == (s.line() == QuestStep.Line.MAIN && s != QuestStep.DISTRICT), "Étape mal placée : " + s);
+			helper.assertTrue(s.here() == (s.line() == QuestStep.Line.MAIN && s != QuestStep.DISTRICT && s != QuestStep.DEAD_TOWER && s != QuestStep.HEADQUARTERS), "Étape mal placée : " + s);
 			for (String key : new String[] {"quest.arcanum." + s.id(), "quest.arcanum." + s.id() + ".desc"}) {
 				helper.assertTrue(Language.getInstance().has(key), "Texte manquant : " + key);
 			}
@@ -106,6 +109,24 @@ public class QuestGameTests {
 				helper.assertTrue(lang.has(key), "Texte manquant : " + key);
 			}
 		}
+		helper.succeed();
+	}
+
+	/** Les étapes dont le lieu existe se vivent à leur place ; ajoutées après coup, elles ne ramènent personne en arrière. */
+	@GameTest
+	public void newStepsNeverPullBack(GameTestHelper helper) {
+		Set<String> done = new HashSet<>();
+		for (QuestStep s : QuestStep.values()) {
+			if (s.line() == QuestStep.Line.MAIN) {
+				helper.assertTrue(Quests.current(done, QuestStep.Line.MAIN, q -> true) == s, "Attendu " + s);
+				done.add(s.id());
+			}
+		}
+		helper.assertTrue(Quests.current(done, QuestStep.Line.MAIN, q -> true) == null, "L'histoire est finie");
+		done.removeAll(Set.of("dead_tower", "last_three", "page", "general"));
+		helper.assertTrue(Quests.current(done, QuestStep.Line.MAIN, q -> true) == QuestStep.LAST_THREE, "On ne revient pas à la tour morte : " + Quests.current(done, QuestStep.Line.MAIN, q -> true));
+		done.remove("headquarters");
+		helper.assertTrue(Quests.current(done, QuestStep.Line.MAIN, q -> q != QuestStep.HEADQUARTERS) == QuestStep.LAST_THREE, "Sans quartier général, l'étape se saute");
 		helper.succeed();
 	}
 }

@@ -154,6 +154,23 @@ Les coutures de la porte de Colossie et de l'arène de Liesse ne se lisent pas e
 | Rien ne flotte, graine fixe, temps mesuré | Oui | Oui |
 | Accord de Tsukanix | En attente | En attente |
 
+## Les Héritiers
+
+| Point | Avant-poste (dessin de Murval) | Quartier général |
+| --- | --- | --- |
+| Relief, point dominant, axe d'arrivée | Oui : la cage, dans l'axe de la porte | Oui : le clocher intact et la cage, le portail en face |
+| Silhouette reconnaissable | Oui : trois planchers, un toit bas, une cage | Oui : une cathédrale à un seul clocher, l'autre remplacé par du bois |
+| Trois plans, pas de mur nu de plus de 7 x 6 | Oui | Non : le mur du chœur, derrière, est nu |
+| Palette et matériaux | Oui : bois sombre, noir et rouge, autour d'une seule vieille pierre | Oui : Ondelune dessous, bois sombre dessus |
+| Couture arrachée | Oui : une entaille dans la pierre | Non : elle n’est pas encore dessinée |
+| Ni objet de mémoire, ni fleur | Oui | Oui ; des fleurs du terrain poussent hors de la palissade |
+| La cage, seule lumière forte | Oui | Oui, avec une seconde cage dans la nef |
+| On marche de l'entrée au coffre | Oui, vérifié par un essai | Oui, vérifié par un essai |
+| Rien ne flotte, graine fixe, temps mesuré | Oui ; temps de création du monde pas mesuré | Trois éclats du clocher restent posés sur le plancher ; temps pas mesuré |
+| Accord de Tsukanix | En attente | En attente |
+
+Les deux autres dessins d'avant-poste (Midi, Blancveille) sont vérifiés par les essais, mais n'ont pas été regardés en jeu.
+
 ## Ce qui n'a pas été vu en jeu
 
 - Les quatre lieux par un vrai joueur, à pied, sans script.

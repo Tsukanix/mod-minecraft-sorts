@@ -5,7 +5,7 @@ import random
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "raid"))
-from atelier import Material, Model, rgb
+from atelier import Material, Model, humanoid, rgb
 
 SLAG = Material("#2c2729", "stone", 0.2, 0.35)
 SLAG_LIGHT = Material("#4a4143", "stone", 0.2, 0.3)
@@ -2607,13 +2607,234 @@ def grand_blanc():
     m.save()
 
 
+SECT_BLACK = Material("#1d1a1f", "cloth", 0.14, 0.15)
+SECT_GREY = Material("#3b3539", "cloth", 0.16, 0.15)
+SECT_RED = Material("#8f1d24", "cloth", 0.14, 0.2)
+SECT_WOOD = Material("#3a2718", "wood", 0.18, 0.25)
+SECT_IRON = Material("#565a63", "metal", 0.14, 0.4)
+SECT_SKIN = Material("#b98a68", "skin", 0.08, 0.05)
+STOLEN = ("#ff9a2e", "#7df0a0", "#6fd0ff", "#c07cff", "#ffe066", "#f7a6d8")
+
+
+def sect_face(mask=True, brow="#2a1a12"):
+    """Un visage ordinaire, fatigué, sous un foulard noir : seulement les yeux."""
+    def paint(face, x, y, w, h):
+        if face == "front":
+            if y in (7, 8) and x in (3, 4, 11, 12):
+                return rgb("#e9e2d6") if x in (3, 12) else rgb("#2b2320")
+            if y == 5 and x in (2, 3, 4, 11, 12, 13):
+                return rgb(brow)
+        if mask and y > 9:
+            return rgb("#8f1d24") if y in (10, 15) else rgb("#1d1a1f")
+        return None
+    return paint
+
+
+def torn(color, seed, depth=5):
+    """Un bas d'étoffe usé, avec un liseré."""
+    def paint(face, x, y, w, h):
+        if face in ("top", "bottom"):
+            return None
+        if y > h - 2 - (x * 7 + seed) % depth:
+            return rgb("#0f0d10")
+        return rgb(color) if y == h - depth - 3 else None
+    return paint
+
+
+def ramasseur():
+    """Un paysan sous un grand chapeau de paille, plié par une hotte pleine de choses qui ne sont pas à lui."""
+    m = Model("ramasseur", "humanoid", 160, 41)
+    straw = Material("#b8954e", "wood", 0.2, 0.25)
+    shirt, trousers = Material("#6b5a48", "cloth", 0.18, 0.15), Material("#43382f", "cloth", 0.18, 0.15)
+    humanoid(m, shirt, shirt, trousers)
+    m.box("head", (-4, -8, -4), (8, 8, 8), SECT_SKIN, 0, sect_face())
+    m.box("head", (-8, -8, -8), (16, 1, 16), straw, 0, lambda f, x, y, w, h: rgb("#8a6c34") if f in ("top", "bottom") and int(math.hypot(x - w / 2, y - h / 2)) % 4 == 0 else None)
+    m.box("head", (-5, -9, -5), (10, 1, 10), SECT_RED)
+    m.box("head", (-4, -12, -4), (8, 3, 8), straw)
+    m.box("body", (-5, -13, -3), (10, 3, 6), SECT_BLACK, 0.1)                     # le foulard noué
+    m.box("body", (1, -11, -3.4), (3, 6, 1), SECT_RED, 0, torn("#1d1a1f", 3, 3))
+    m.box("body", (-4.5, -2, -2.5), (9, 2, 5), DARK_LEATHER)
+    for s in "rl":
+        m.box("fore_" + s, (-2, 3, -2), (4, 3, 4), DARK_LEATHER, 0.2)
+        m.box("shin_" + s, (-2, 2, -2), (4, 4, 4), DARK_LEATHER, 0.3)
+    m.bone("pack", "body", (0, -11, 2), (14, 0, 0))
+
+    def wicker(face, x, y, w, h):
+        return rgb("#3a2718") if (x // 3 + y // 3) % 2 and face not in ("top",) else rgb("#120d0a") if face == "top" else None
+    m.box("pack", (-6, -3, 0), (12, 14, 9), Material("#6d4a2b", "wood", 0.18, 0.2), 0, wicker)
+    m.box("pack", (-7, -4, -1), (14, 2, 11), SECT_WOOD)
+    m.box("pack", (-6.5, 5, -0.5), (13, 1, 10), SECT_WOOD)
+    m.bone("wheel", "pack", (4, -9, 4), (0, 0, 24))                               # une roue, un chandelier, un cadre vide, une cloche
+    m.box("wheel", (-1, -8, -5), (2, 13, 10), SECT_WOOD, 0, lambda f, x, y, w, h: None if f in ("front", "back", "top", "bottom") else rgb("#6d4a2b") if (abs(x - w / 2 + 0.5) < 1 or abs(y - h / 2 + 0.5) < 1 or math.hypot(x - w / 2 + 0.5, y - h / 2 + 0.5) > w * 0.42) else rgb("#120d0a"))
+    m.bone("candle", "pack", (-3, -4, 3), (0, 0, -12))
+    m.box("candle", (-0.5, -11, -0.5), (1, 11, 1), BRASS)
+    m.box("candle", (-3, -11, -0.5), (6, 1, 1), BRASS)
+    for x in (-3, 0, 2):
+        m.box("candle", (x, -14, -0.5), (1, 3, 1), Material("#e6dcc4", "stone", 0.05, 0.1))
+    m.bone("frame", "pack", (-1, -4, 7), (-8, 0, 10))
+    m.box("frame", (-4, -9, 0), (8, 10, 1), BRASS, 0, lambda f, x, y, w, h: rgb("#17131a") if f in ("front", "back") and 2 < x < w - 3 and 2 < y < h - 3 else None)
+    m.box("pack", (-9, 1, 2), (3, 4, 4), Material("#8a5a36", "metal", 0.12, 0.4))   # une marmite accrochée
+    m.bone("bow", "fore_r", (0, 5, 0), (90, 0, 0))
+    m.box("bow", (-1, -10, -1), (2, 14, 2), SECT_WOOD)
+    m.box("bow", (-7, -10, -1), (14, 1, 1), SECT_IRON, 0.1)
+    m.box("bow", (-0.5, -11, -1.4), (1, 9, 1), SECT_RED, -0.2)
+    m.save()
+
+
+def recitant():
+    """Un copiste : une longue robe, un capuchon pointu plus haut que lui, et son pupitre qu'il porte au cou, chandelles comprises."""
+    m = Model("recitant", "humanoid", 160, 42)
+    page = Material("#e4d6b2", "cloth", 0.08, 0.1)
+    wax = Material("#d9cdb2", "stone", 0.05, 0.1)
+    humanoid(m, SECT_GREY, SECT_GREY, SECT_GREY, 8, 3)
+    m.box("head", (-4, -8, -4), (8, 8, 8), SECT_SKIN, 0, sect_face(False, "#5a4a3c"))
+    m.box("head", (-4.5, -9, -3.5), (9, 10, 9), SECT_GREY, 0.2, lambda f, x, y, w, h: None if f != "front" or y < 4 else SECT_SKIN.color if 3 < x < w - 4 and y < h - 1 else None)
+    m.box("head", (-4, -8, -4.2), (8, 8, 1), SECT_SKIN, 0, sect_face(False, "#5a4a3c"))
+    m.bone("hood_0", "head", (0, -9, 1), (-10, 0, 0))
+    m.box("hood_0", (-4, -5, -4), (8, 6, 8), SECT_GREY)
+    m.bone("hood_1", "hood_0", (0, -5, 0), (-16, 0, 0))
+    m.box("hood_1", (-3, -6, -3), (6, 7, 6), SECT_GREY)
+    m.bone("hood_2", "hood_1", (0, -6, 0), (-30, 0, 0))
+    m.box("hood_2", (-1.5, -7, -1.5), (3, 8, 3), SECT_GREY)
+    m.box("hood_2", (-1, -9, -1), (2, 3, 2), SECT_RED)
+    for x in (-3, 0, 2):                                                          # deux bouts de chandelle sur le front, un éteint
+        m.box("head", (x, -12, -5), (1, 3, 1), wax)
+        if x:
+            m.box("head", (x, -14, -5), (1, 2, 1), Material("#ffcf6a", glow=True), -0.15)
+    m.box("body", (-4, -12, -2), (8, 12, 4), SECT_GREY, 0.5)
+    m.box("body", (-1, -12, -2.9), (2, 12, 1), SECT_RED)
+    m.bone("skirt_f", "body", (0, 0, -1.5))
+    m.box("skirt_f", (-5, -1, -1.5), (10, 12, 3), SECT_GREY, 0, torn("#8f1d24", 2))
+    m.bone("skirt_b", "body", (0, 0, 1.5))
+    m.box("skirt_b", (-5, -1, -1), (10, 12, 3), SECT_GREY, 0, torn("#8f1d24", 5))
+    for s in "rl":
+        m.box("fore_" + s, (-2.5, 1, -2.5), (5, 5, 5), SECT_GREY, 0, torn("#8f1d24", 1, 3))
+        m.box("fore_" + s, (-1, 6, -1), (2, 2, 2), SECT_SKIN)
+    m.bone("desk", "body", (0, -5, -3), (24, 0, 0))                               # le pupitre, pendu au cou par deux sangles
+    m.box("desk", (-6, 0, -8), (12, 1, 9), SECT_WOOD)
+    m.box("desk", (-6, 1, -1), (12, 3, 1), SECT_WOOD)
+    m.box("body", (-3.5, -12, -3), (1, 8, 1), DARK_LEATHER)
+    m.box("body", (2.5, -12, -3), (1, 8, 1), DARK_LEATHER)
+
+    def text(face, x, y, w, h):
+        if face == "top" and 1 < x < w - 2 and y % 3 == 1:
+            return (rgb("#d8482a"), True) if (x * 5 + y * 3) % 7 else None
+        return None
+    for q in (-1, 1):
+        l = m.bone("leaf_" + ("r" if q < 0 else "l"), "desk", (0, -1, -4), (0, 0, q * -8))
+        m.box(l, (-5 if q < 0 else 0, -1, -4), (5, 1, 7), page, 0, text)
+    m.box("desk", (-5.5, -0.5, -7.5), (11, 1, 8), SECT_RED, -0.1)
+    m.bone("hang0", "desk", (0, 1, -8), (-24, 0, 0))                              # le texte est plus long que le pupitre
+    m.box("hang0", (-2, 0, 0), (4, 13, 1), page, -0.2, lambda f, x, y, w, h: rgb("#5a4a3c") if y % 4 == 1 and 1 < x < w - 2 else None)
+    m.save()
+
+
+def porte_cage():
+    """Un mineur large comme une porte, un joug sur les épaules, et derrière sa tête une cage où brûlent des minerais volés."""
+    m = Model("porte_cage", "humanoid", 192, 43)
+    coat = Material("#4a3a30", "leather", 0.16, 0.2)
+    humanoid(m, coat, coat, SECT_BLACK, 11, 5)
+    m.box("head", (-4, -7, -4), (8, 7, 8), SECT_SKIN, 0, lambda f, x, y, w, h: rgb("#3a2a20") if y > 8 and f != "top" and not (f == "front" and y in (10, 11) and 5 < x < 10) else sect_face(False)(f, x, y + 1, w, h))
+    m.box("head", (-5, -9, -5), (10, 3, 10), SECT_IRON)
+    m.box("head", (-4, -11, -4), (8, 2, 8), SECT_IRON)
+    m.box("head", (-6, -7, -6), (12, 1, 12), SECT_IRON)
+    m.box("head", (-1.5, -10, -6), (3, 3, 1), BRASS, 0, lambda f, x, y, w, h: rgb("#17131a") if f == "front" and 0 < x < w - 1 and 0 < y < h - 1 else None)   # sa lampe à lui est éteinte
+    m.box("body", (-6, -13, -3), (12, 4, 6), SECT_BLACK, 0.1)
+    m.box("body", (-4, -9, -2.8), (8, 9, 1), DARK_LEATHER)
+    for s, q in (("r", -1), ("l", 1)):
+        m.box("arm_" + s, (-3, -2.5, -3), (6, 4, 6), SECT_IRON, 0, lambda f, x, y, w, h: rgb("#8f1d24") if y >= h - 2 else None)
+        m.box("fore_" + s, (-2.5, 3, -2.5), (5, 4, 5), DARK_LEATHER, 0.1)
+        m.box("shin_" + s, (-2, 2, -2), (4, 4, 4), DARK_LEATHER, 0.4)
+    m.box("body", (-13, -14, 1), (26, 2, 3), SECT_WOOD)                           # le joug
+    for q in (-12, 11):
+        m.box("body", (q, -12, 2), (1, 7, 1), SECT_IRON)
+        m.box("body", (q - 1, -5, 1), (3, 3, 3), Material("#4a4143", "stone", 0.2, 0.3))
+    m.bone("cage", "body", (0, -13, 7))
+    m.box("cage", (-7, 4, -5), (14, 2, 12), SECT_WOOD)
+    m.box("cage", (-7, -13, -5), (14, 2, 12), SECT_IRON)
+    m.box("cage", (-4, -15, -2), (8, 2, 6), SECT_IRON)
+    m.box("cage", (-1, -18, 0), (2, 3, 2), SECT_IRON)
+    for x, z in ((-7, -5), (-3, -5), (2, -5), (6, -5), (-7, 6), (-3, 6), (2, 6), (6, 6), (-7, 1), (6, 1)):
+        m.box("cage", (x, -11, z), (1, 15, 1), SECT_IRON)
+    m.bone("form_0_ores", "cage")
+    r = random.Random(9)
+    for i, (x, y, z, s) in enumerate(((-4, -1, -2, 5), (1, 0, -2, 4), (-1, -4, 0, 4), (-5, 0, 2, 4), (1, -1, 2, 5), (-3, -7, 0, 3), (2, -5, 1, 3))):
+        c = STOLEN[i % len(STOLEN)]
+        g = m.bone(f"ore_{i}", "form_0_ores", (x + s / 2, y + s / 2, z + s / 2), (r.randrange(30), r.randrange(45), r.randrange(30)))
+        m.box(g, (-s / 2, -s / 2, -s / 2), (s, s, s), Material(c, glow=True), 0, lambda f, x, y, w, h, c=c: rgb("#4a4143") if (x * 3 + y * 5) % 11 < 2 else None)
+    m.bone("form_1_ores", "cage")                                                 # cassée : des cailloux, et des barreaux tordus
+    for x, y, z, s in ((-4, 1, -2, 3), (1, 1, 1, 3), (-2, 2, 3, 2)):
+        m.box("form_1_ores", (x, y, z), (s, s, s), Material("#2c2729", "stone", 0.2, 0.2))
+    b = m.bone("bent", "form_1_ores", (2, 3, -6), (-40, 0, 12))
+    m.box(b, (0, -10, 0), (1, 10, 1), SECT_IRON)
+    m.save()
+
+
+def notaire():
+    """Le chef : un long manteau noir doublé de rouge, un grand livre enchaîné, et dans le dos un râtelier de onze crochets, tous vides."""
+    m = Model("notaire", "humanoid", 192, 44)
+    velvet = Material("#17141a", "cloth", 0.12, 0.2)
+    lining = Material("#a3222b", "cloth", 0.12, 0.15)
+    hair = Material("#8c8a90", "hair", 0.18, 0.1)
+    humanoid(m, velvet, velvet, velvet, 8, 4)
+
+    def face(f, x, y, w, h):
+        if f == "front":
+            if y in (7, 8) and x in (3, 4, 11, 12):
+                return rgb("#f0e8da") if x in (3, 12) else rgb("#2b2320")
+            if y == 5 and (2 < x < 6 or 10 < x < 14):
+                return rgb("#5f5c63")
+            if y == 12 and 5 < x < 10:
+                return rgb("#7d4a3c")
+            if x in (2, 13) and 9 < y < 13:
+                return rgb("#8f6348")
+        if y < 3 or f == "back" or f in ("left", "right") and (y < 7 or x < 4):
+            return hair.color
+        return None
+    m.box("head", (-4, -8, -4), (8, 8, 8), Material("#c39a7a", "skin", 0.06, 0.05), 0, face)
+    m.box("head", (-4, -9, -3), (8, 2, 8), hair, 0.2)
+    m.box("head", (-5, -3, 1), (10, 5, 5), velvet, 0, lambda f, x, y, w, h: rgb("#a3222b") if y < 2 else None)   # le grand col
+    m.box("body", (-4, -12, -2), (8, 13, 4), velvet, 0.5, lambda f, x, y, w, h: rgb("#a3222b") if f == "front" and abs(x - w / 2 + 0.5) < 2 else rgb("#c9a044") if f == "front" and abs(x - w / 2 + 0.5) < 3 and y % 5 == 2 else None)
+    m.box("body", (-5.5, -13, -3), (11, 3, 6), velvet, 0.1, lambda f, x, y, w, h: rgb("#c9a044") if y >= h - 1 else None)
+    m.bone("skirt_f", "body", (0, 0, -2))
+    for q in (-5, 1):
+        m.box("skirt_f", (q, 0, -0.6), (4, 10, 1), velvet, 0, lambda f, x, y, w, h: rgb("#a3222b") if y >= h - 2 else None)
+    m.bone("cape", "body", (0, -11, 2.8))
+    m.box("cape", (-6, 0, 0), (12, 21, 1), velvet, 0, lambda f, x, y, w, h: rgb("#a3222b") if f == "front" or y >= h - 3 else None)
+    for s in "rl":
+        m.box("fore_" + s, (-2.5, 2, -2.5), (5, 3, 5), lining, 0, lambda f, x, y, w, h: rgb("#c9a044") if y == 0 else None)
+        m.box("fore_" + s, (-1.5, 6, -1.5), (3, 2, 3), Material("#c39a7a", "skin", 0.06, 0.05))
+        m.box("shin_" + s, (-2, 0, -2), (4, 6, 4), DARK_LEATHER, 0.25)
+    m.bone("rack", "body", (0, -9, 4))                                            # onze crochets en éventail, un par relique
+    m.box("rack", (-3, -2, -0.5), (6, 6, 2), SECT_WOOD)
+    for i in range(11):
+        k = m.bone(f"hook_{i}", "rack", (0, 1, 0.5), (0, 0, -100 + i * 20))
+        m.box(k, (-0.5, -17, -0.5), (1, 16, 1), SECT_IRON)
+        m.box(k, (-0.5, -18, -3.5), (1, 1, 4), BRASS)
+        m.box(k, (-0.5, -17, -3.5), (1, 2, 1), BRASS)
+    m.bone("book", "fore_l", (0, 6, -2), (-10, 0, 0))
+    m.box("book", (-1.5, -4, -8), (3, 10, 8), lining, 0, lambda f, x, y, w, h: rgb("#e4d6b2") if f in ("top", "bottom", "front") and 1 < (x if f != "front" else x) < w - 2 else rgb("#c9a044") if min(x, y, w - 1 - x, h - 1 - y) == 1 else None)
+    m.box("book", (-2, 0, -9), (4, 2, 10), SECT_IRON, -0.1)
+    m.bone("hang0", "book", (0, 6, -1), (10, 0, 0))
+    m.box("hang0", (-0.5, 0, -0.5), (1, 8, 1), SECT_IRON)
+    m.box("hang0", (-1.5, 8, -1.5), (3, 3, 3), SECT_IRON)
+    m.bone("staff", "fore_r", (0, 6.5, 0), (84, 0, 0))                            # un bâton de l'Accord, dont il a arraché le cristal
+    m.box("staff", (-0.5, -20, -0.5), (1, 32, 1), Material("#d8d2c4", "wood", 0.12, 0.2))
+    m.box("staff", (-1.5, -22, -1.5), (3, 2, 3), BRASS)
+    for x in (-3, 2):
+        m.box("staff", (x, -27, -0.5), (1, 6, 1), BRASS)
+    m.box("staff", (-1, -26, -1), (2, 2, 2), Material("#ff5a4a", glow=True), -0.3)
+    m.save()
+
+
 ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine,
        meduse_de_clocher, pecheur_de_voix, maree_debout, volevent, coupe_corde, roc_des_iles,
        lanternier, dort_sous_neige, veuve_de_glace, cierge, scarabee_miroir, oeil_errant, sphinx_aveugle,
        main_perdue, porte_chaines, orphelin, rocher,
        feuille_folle, correcteur, chapitre_manquant,
        casque_vide, gueule_de_tranchee, canon_sourd, boulet,
-       sans_visage, brume_oubli, grand_blanc]
+       sans_visage, brume_oubli, grand_blanc,
+       ramasseur, recitant, porte_cage, notaire]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
