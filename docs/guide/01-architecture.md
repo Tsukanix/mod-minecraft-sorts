@@ -90,6 +90,12 @@ Chaque dossier contient un `package-info.java` qui dit à quoi il sert, sauf `ar
 | `summon` | créatures invoquées par les sorts | [`Summon`](../../src/main/java/com/tsukanix/arcanum/summon/Summon.java) |
 | `raid`, `raid.boss` | déroulement des raids, boss | [`Raid`](../../src/main/java/com/tsukanix/arcanum/raid/Raid.java), [`RaidBrain`](../../src/main/java/com/tsukanix/arcanum/raid/RaidBrain.java) |
 | `arena` | Colisée, modes PVP, cartes, entraînement | [`Colosseum`](../../src/main/java/com/tsukanix/arcanum/arena/Colosseum.java), [`ArenaPlan`](../../src/main/java/com/tsukanix/arcanum/arena/ArenaPlan.java) |
+| `quest` | journal et étapes de la quête principale | [`Quests`](../../src/main/java/com/tsukanix/arcanum/quest/Quests.java) |
+| `city` | Hautaccord et les ruines : les poser, les protéger, nommer leurs lieux | [`Hautaccord`](../../src/main/java/com/tsukanix/arcanum/city/Hautaccord.java) |
+| `ore` | minerais des mondes et leurs terrains | [`WorldOre`](../../src/main/java/com/tsukanix/arcanum/ore/WorldOre.java) |
+| `infusion` | sort dans un objet, Bassin des souvenirs, bibliothèques | [`Infusion`](../../src/main/java/com/tsukanix/arcanum/infusion/Infusion.java) |
+| `creature` | la crue et les monstres venus des mondes | [`WorldCreature`](../../src/main/java/com/tsukanix/arcanum/creature/WorldCreature.java) |
+| `ruin` | épreuve et coffre de chaque ruine | [`Ruins`](../../src/main/java/com/tsukanix/arcanum/ruin/Ruins.java) |
 | `progress` | aventure, succès, reliques, livres, personnages | [`Adventure`](../../src/main/java/com/tsukanix/arcanum/progress/Adventure.java) |
 | `world` | lieux de raid, sanctuaires, métropole, sauvegarde | [`RaidSites`](../../src/main/java/com/tsukanix/arcanum/world/RaidSites.java) |
 | `effect`, `mixin` | effets d'état, crochets dans Minecraft | [`LivingEntityMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/LivingEntityMixin.java) |

@@ -11,6 +11,9 @@ final class RaidAnimator {
 	}
 
 	static void animate(String rig, RaidModel m, RaidRenderState s) {
+		if (CreatureAnimator.animate(rig, m, s)) {
+			return;
+		}
 		if (rig.equals("engine")) {
 			turn(m, "spin", s.walkAnimationPos * 0.6F, 0, 0);
 			turn(m, "spin_b", s.walkAnimationPos * 0.6F, 0, 0);
@@ -118,7 +121,7 @@ final class RaidAnimator {
 	}
 
 	/** Part d'un geste accomplie, adoucie : l'annonce prend 60 % de son temps pour se mettre en place, puis tremble. */
-	private static float ease(float t) {
+	static float ease(float t) {
 		float c = Math.clamp(t, 0F, 1F);
 		return c * c * (3 - 2 * c);
 	}

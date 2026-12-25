@@ -1,0 +1,1 @@
+{"rig":"ball","size":160,"glow":false,"bones":[{"name":"root","parent":"","pivot":[0,0,0],"rotation":[0,0,0],"cubes":[]},{"name":"ball","parent":"root","pivot":[0,10,0],"rotation":[0,0,0],"cubes":[[0,0,-13,-11,-13,26,22,26,0],[0,48,-10,-14,-10,20,28,20,0]]}]}

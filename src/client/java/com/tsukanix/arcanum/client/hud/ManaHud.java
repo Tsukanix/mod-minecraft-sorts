@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.client.creature.Oblivion;
 import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.mana.ManaData;
@@ -83,7 +84,7 @@ public final class ManaHud {
 	private static void extract(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		Player player = mc.player;
-		if (!visible(player) || mc.level == null) {
+		if (!visible(player) || mc.level == null || Oblivion.forgotten()) {
 			return;
 		}
 		ManaData mana = player.getAttachedOrElse(Mana.DATA, ManaData.DEFAULT);

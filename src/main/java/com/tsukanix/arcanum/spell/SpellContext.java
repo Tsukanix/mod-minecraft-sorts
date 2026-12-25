@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell;
 
+import com.tsukanix.arcanum.infusion.Infusion;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.fx.MagicCircle;
@@ -45,7 +46,7 @@ public final class SpellContext {
 	private MagicCircle castCircle;
 	private boolean castCircleReleased;
 
-	SpellContext(Spell spell, ServerPlayer caster) {
+	public SpellContext(Spell spell, ServerPlayer caster) {
 		this.spell = spell;
 		this.caster = caster;
 		this.level = caster.level();
@@ -195,9 +196,9 @@ public final class SpellContext {
 		return full <= 0 ? 1f : Math.min(1f, (float) heldTicks / full);
 	}
 
-	/** Ce que vise le lanceur (bloc, ou rien), jusqu'à {@code range} blocs. Sans les liquides. */
+	/** Ce que vise le lanceur (bloc, ou rien), jusqu'à {@code range} blocs, un peu plus avec la Pierre-plume. Sans les liquides. */
 	public HitResult aimHit(double range) {
-		return caster.pick(range, 1f, false);
+		return caster.pick(range * Infusion.reach(caster, spell), 1f, false);
 	}
 
 	/** Dépense de la mana ; false si pas assez (rien n'est dépensé). */

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:birch_planks",
+    "C": "minecraft:white_wool",
+    "H": "arcanum:plumestone",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:anchor_feather"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_brises"
+  }
+}

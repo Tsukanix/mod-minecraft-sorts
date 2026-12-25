@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.world;
 
+import com.tsukanix.arcanum.Guests;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -141,7 +142,7 @@ public class TownsfolkGameTests {
 		for (BlockPos q : BlockPos.betweenClosed(home.offset(-8, -1, -19), home.offset(8, -1, 8))) {
 			level.setBlockAndUpdate(q, Blocks.STONE.defaultBlockState());
 		}
-		ServerPlayer p = helper.makeMockServerPlayerInLevel();
+		ServerPlayer p = Guests.invite(helper);
 		helper.runAfterDelay(2, () -> {
 			helper.assertTrue(Townsfolk.settle(level, home) == 4, "Il manque quelqu'un");
 			helper.assertTrue(Townsfolk.settle(level, home) == 4 && Townsfolk.all(level, home).size() == 4, "Des doubles : " + Townsfolk.all(level, home).size());

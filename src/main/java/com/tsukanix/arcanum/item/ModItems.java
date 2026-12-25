@@ -9,6 +9,11 @@ import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.block.RechargeTable;
 import com.tsukanix.arcanum.gear.ArchmageArmor;
 import com.tsukanix.arcanum.gear.MageArmor;
+import com.tsukanix.arcanum.infusion.Infusion;
+import com.tsukanix.arcanum.infusion.InfusionTable;
+import com.tsukanix.arcanum.infusion.MemoryBasin;
+import com.tsukanix.arcanum.infusion.WorldShelf;
+import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
@@ -60,6 +65,8 @@ public final class ModItems {
 		MageArmor.registerItems();
 		ArchmageArmor.registerItems(); // vague 13
 		RechargeTable.init(); // vague 13
+		WorldOre.init(); // chantier de l'histoire
+		Infusion.init();
 		Relics.registerItems();
 		Colosseum.registerItems(); // vague 13 : bâtons vierges
 
@@ -75,6 +82,12 @@ public final class ModItems {
 				}
 				ArchmageArmor.items().forEach(output::accept);
 				output.accept(RechargeTable.SMALL_ITEM);
+				output.accept(InfusionTable.ITEM);
+				output.accept(MemoryBasin.ITEM);
+				WorldShelf.all().forEach(output::accept);
+				for (WorldOre ore : WorldOre.values()) {
+					ore.all().forEach(output::accept);
+				}
 				output.accept(RechargeTable.ITEM);
 				Relics.items().forEach(output::accept);
 				Colosseum.items().forEach(output::accept);
@@ -83,6 +96,11 @@ public final class ModItems {
 	}
 
 	/** Tous les bâtons de sort, dans l'ordre du registre des sorts. */
+	public static ItemStack staff(Spell spell) {
+		return SPELL_STAFFS.stream().filter(s -> s.spell() == spell).findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
+	}
+
+	/** Tous les bâtons de sort, un par sort. */
 	public static List<SpellStaffItem> spellStaffs() {
 		return Collections.unmodifiableList(SPELL_STAFFS);
 	}

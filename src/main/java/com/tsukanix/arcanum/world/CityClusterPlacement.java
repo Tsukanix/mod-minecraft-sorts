@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.city.Hautaccord;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,7 +40,7 @@ public record CityClusterPlacement(int cell, int radius, int step, int salt, boo
 
 	@Override
 	public boolean isStructureChunk(ChunkGeneratorStructureState state, int chunkX, int chunkZ) {
-		return isCityChunk(state.getLevelSeed(), chunkX, chunkZ);
+		return !Hautaccord.exists() && isCityChunk(state.getLevelSeed(), chunkX, chunkZ);
 	}
 
 	/** Un quartier de métropole commence-t-il dans ce tronçon ? */

@@ -10,12 +10,17 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.block.RechargeTable;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.quest.QuestStep;
+import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.raid.Raids;
 
 import org.jspecify.annotations.Nullable;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
@@ -48,6 +53,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -61,14 +67,22 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Townsfolk {
 	public enum Who {
-		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17);
+		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, ISAUT, AMBROISE, FIRMIN, ISARDE, FERREOL, COLOMBE, URSULE, ODILON;
 
 		final int x;
 		final int z;
+		/** N'existe qu'à Hautaccord, à la place qui porte son nom. Les autres se posent aussi autour du point d'apparition d'un monde sans ville. */
+		final boolean cityOnly;
+
+		Who() {
+			x = z = 0;
+			cityOnly = true;
+		}
 
 		Who(int x, int z) {
 			this.x = x;
 			this.z = z;
+			cityOnly = false;
 		}
 
 		public String id() {
@@ -82,11 +96,14 @@ public final class Townsfolk {
 	/** Rayon où l'on cherche la rue. */
 	private static final int STREET = 24;
 	private static final int WIDTH = 300;
+	/** Ceux qui ont quitté leur place un moment : un visiteur joue leur rôle. */
+	private static final Set<Who> AWAY = java.util.EnumSet.noneOf(Who.class);
 
 	private Townsfolk() {
 	}
 
 	static void init() {
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> AWAY.clear());
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 10 == 0 && Adventure.on(server)) {
 				tick(server);
@@ -96,7 +113,7 @@ public final class Townsfolk {
 			if (!(entity instanceof Mannequin m) || !m.entityTags().contains(TAG)) {
 				return InteractionResult.PASS;
 			}
-			if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer p) {
+			if (hand == InteractionHand.MAIN_HAND && !m.isInvisible() && player instanceof ServerPlayer p) {
 				Who who = who(m);
 				if (who != null) {
 					talk(p, who, m);
@@ -119,6 +136,10 @@ public final class Townsfolk {
 
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = server.overworld();
+		if (Hautaccord.exists()) {
+			city(level, server.getTickCount() % 100 == 0);
+			return;
+		}
 		BlockPos home = level.getRespawnData().pos();
 		Vec3 center = Vec3.atBottomCenterOf(home);
 		List<ServerPlayer> near = level.players().stream().filter(p -> p.position().distanceTo(center) < NEAR + 16).toList();
@@ -133,6 +154,27 @@ public final class Townsfolk {
 		}
 	}
 
+	/** À Hautaccord, chacun a sa place : on ne s'occupe que de ceux qui ont un joueur près d'eux. */
+	private static void city(ServerLevel level, boolean settle) {
+		for (Who w : Who.values()) {
+			if (AWAY.contains(w)) {
+				continue;
+			}
+			BlockPos at = Hautaccord.spot(w.id());
+			List<ServerPlayer> near = level.players().stream().filter(p -> p.distanceToSqr(Vec3.atBottomCenterOf(at)) < NEAR * NEAR).toList();
+			if (near.isEmpty() || !level.isLoaded(at)) {
+				continue;
+			}
+			List<Mannequin> here = level.getEntitiesOfClass(Mannequin.class, new AABB(at).inflate(4), m -> who(m) == w);
+			here.stream().skip(1).forEach(Entity::discard);
+			if (!here.isEmpty()) {
+				face(level, here.getFirst(), near);
+			} else if (settle && (w != Who.PASSANTE || near.stream().allMatch(p -> freed(p) || p.distanceToSqr(Vec3.atBottomCenterOf(at)) > 12 * 12))) {
+				place(level, w, at); // la passante ne réapparaît pas sous le nez de celui qui l'a fait fuir
+			}
+		}
+	}
+
 	/** Tous ceux qui sont là. */
 	public static List<Mannequin> all(ServerLevel level, BlockPos home) {
 		return level.getEntitiesOfClass(Mannequin.class, new AABB(home).inflate(NEAR), m -> m.entityTags().contains(TAG));
@@ -144,6 +186,9 @@ public final class Townsfolk {
 		int n = 0;
 		List<BlockPos> street = null; // cherchée seulement s'il manque quelqu'un
 		for (Who w : Who.values()) {
+			if (w.cityOnly) {
+				continue;
+			}
 			List<Mannequin> same = here.stream().filter(m -> who(m) == w).toList();
 			same.stream().skip(1).forEach(Entity::discard);
 			if (!same.isEmpty()) {
@@ -227,19 +272,51 @@ public final class Townsfolk {
 		return level.getFluidState(p).isEmpty() && level.getBlockState(p).getCollisionShape(level, p).isEmpty();
 	}
 
+	/** Cet habitant s'en va de sa place, ou y revient. */
+	public static void away(ServerLevel level, Who who, boolean gone) {
+		if (gone) {
+			AWAY.add(who);
+			level.getEntitiesOfClass(Mannequin.class, new AABB(Hautaccord.spot(who.id())).inflate(4), m -> who(m) == who).forEach(Entity::discard);
+		} else if (AWAY.remove(who)) {
+			place(level, who, Hautaccord.spot(who.id()));
+		}
+	}
+
+	/** Un habitant en visite ailleurs dans la ville : il ne parle pas, il marche où on le mène. */
+	public static @org.jspecify.annotations.Nullable Entity visitor(ServerLevel level, Who who, Vec3 at, String mark) {
+		if (!place(level, who, BlockPos.containing(at), mark)) {
+			return null;
+		}
+		return level.getEntitiesOfClass(Mannequin.class, new AABB(at, at).inflate(2), m -> m.entityTags().contains(mark)).stream().findFirst().orElse(null);
+	}
+
+	/** Efface un habitant de la vue, son nom avec, ou le rend. Il reste à sa place. */
+	public static void hide(ServerLevel level, Who who, Vec3 at, boolean hidden) {
+		for (Mannequin m : level.getEntitiesOfClass(Mannequin.class, new AABB(at, at).inflate(4), m -> who(m) == who)) {
+			m.setInvisible(hidden);
+			m.setCustomNameVisible(!hidden);
+		}
+	}
+
 	private static boolean place(ServerLevel level, Who who, BlockPos at) {
+		return place(level, who, at, TAG);
+	}
+
+	private static boolean place(ServerLevel level, Who who, BlockPos at, String mark) {
 		CompoundTag tag = new CompoundTag();
 		CompoundTag profile = new CompoundTag();
 		profile.putString("texture", Arcanum.id("entity/npc/" + who.id()).toString());
-		profile.putString("model", who == Who.MAUD || who == Who.PASSANTE ? "slim" : "wide");
+		profile.putString("model", who == Who.MAUD || who == Who.PASSANTE || who == Who.ORSANE || who == Who.ISAUT || who == Who.ISARDE || who == Who.COLOMBE ? "slim" : "wide");
 		tag.put("profile", profile);
 		tag.putBoolean("immovable", true);
 		tag.putBoolean("hide_description", true);
 		tag.putBoolean("Invulnerable", true);
 		tag.putBoolean("Silent", true);
 		ListTag tags = new ListTag();
-		tags.add(StringTag.valueOf(TAG));
-		tags.add(StringTag.valueOf(TAG + "." + who.id()));
+		tags.add(StringTag.valueOf(mark));
+		if (mark.equals(TAG)) {
+			tags.add(StringTag.valueOf(TAG + "." + who.id()));
+		}
 		tag.put("Tags", tags);
 		Entity e = EntityType.loadEntityRecursive(EntityTypes.MANNEQUIN, tag, level, EntitySpawnReason.EVENT, x -> {
 			x.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
@@ -248,7 +325,7 @@ public final class Townsfolk {
 		if (e == null) {
 			return false;
 		}
-		if (who != Who.PASSANTE) {
+		if (who != Who.PASSANTE && mark.equals(TAG)) {
 			e.setCustomName(Component.translatable("npc.arcanum." + who.id() + ".tag").withStyle(ChatFormatting.GOLD));
 			e.setCustomNameVisible(true);
 		}
@@ -294,6 +371,7 @@ public final class Townsfolk {
 		}
 		p.level().playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.NEUTRAL, 0.7F, 1.1F);
 		p.openDialog(Holder.direct(dialog(p, who)));
+		Quests.talked(p, who);
 	}
 
 	/** La fenêtre de ce personnage, pour ce joueur : ce qu'il dit dépend des gardiens déjà vaincus. */
@@ -309,6 +387,8 @@ public final class Townsfolk {
 			}
 			case TIBALT -> {
 				topics.add(topic(key, "next", GuardianCompass.next(p.level(), p)));
+				again(p, "tibalt", QuestStep.PAGE, Tomes.tome(11));
+				again(p, "tibalt", QuestStep.PLANT, Relics.SEED);
 				topics.add(topic(key, "seal", Component.translatable(key + ".seal")));
 				topics.add(topic(key, "arena", Component.translatable(key + ".arena")));
 			}
@@ -317,35 +397,172 @@ public final class Townsfolk {
 				topics.add(topic(key, "hint", next == null ? Component.translatable(key + ".hint.done")
 					: Component.translatable("raid.arcanum.name." + next).withStyle(ChatFormatting.GOLD).append("\n\n").append(Component.translatable(key + ".hint." + next).withStyle(ChatFormatting.WHITE))));
 				topics.add(topic(key, "page", Component.translatable(key + ".page")));
+				if (Quests.current(p) == QuestStep.DEAD_TOWER) {
+					topics.add(topic(key, "tower", Component.translatable(key + ".tower")));
+				} else if (Quests.current(p) == QuestStep.HEADQUARTERS) {
+					topics.add(topic(key, "heirs", Component.translatable(key + ".heirs")));
+				}
 				gift(p, "anselme", new ItemStack(Tomes.tome(2)), new ItemStack(Tomes.tome(3)));
+				again(p, "anselme", QuestStep.ACCORD, Tomes.tome(2));
+			}
+			case ORSANE -> {
+				if (!Quests.passed(p, QuestStep.HEARTH)) {
+					topics.add(topic(key, "hearth", Component.translatable(key + ".hearth")));
+				} else if (Ruin.FAUCONNIERS.exists()) {
+					topics.add(topic(key, "falcons", Component.translatable(key + ".falcons")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "fire", Component.translatable(key + ".fire")));
+			}
+			case TAULE -> {
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "falcon", Component.translatable(key + ".falcon")));
+			}
+			case BASILE -> {
+				if (!Quests.passed(p, QuestStep.LAST_ROUND)) {
+					topics.add(topic(key, "round", Component.translatable(key + ".round")));
+				} else if (Ruin.LAMES.exists()) {
+					topics.add(topic(key, "blades", Component.translatable(key + ".blades")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "score", Component.translatable(key + ".score")));
+			}
+			case GERSENDE -> {
+				if (!Quests.passed(p, QuestStep.NICHE)) {
+					topics.add(topic(key, "niche", Component.translatable(key + ".niche")));
+				} else if (Ruin.MACONS.exists()) {
+					topics.add(topic(key, "kings", Component.translatable(key + ".kings")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "rod", Component.translatable(key + ".rod")));
+			}
+			case GARANCE -> {
+				if (!Quests.passed(p, QuestStep.BRANCH)) {
+					topics.add(topic(key, "tree", Component.translatable(key + ".tree")));
+				} else if (Ruin.PUISATIERS.exists()) {
+					topics.add(topic(key, "diggers", Component.translatable(key + ".diggers")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "basket", Component.translatable(key + ".basket")));
+			}
+			case ISAUT -> {
+				if (!Quests.passed(p, QuestStep.MAIL)) {
+					topics.add(topic(key, "mail", Component.translatable(key + ".mail_round")));
+				} else if (Ruin.CAVALIERS.exists()) {
+					topics.add(topic(key, "riders", Component.translatable(key + ".riders")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "ground", Component.translatable(key + ".ground")));
+			}
+			case AMBROISE -> {
+				if (!Quests.passed(p, QuestStep.VIGIL)) {
+					topics.add(topic(key, "chairs", Component.translatable(key + ".chairs")));
+				} else if (Ruin.HORLOGERS.exists()) {
+					topics.add(topic(key, "clocks", Component.translatable(key + ".clocks")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "sleep", Component.translatable(key + ".sleep")));
+			}
+			case ISARDE -> {
+				topics.add(topic(key, "seen", Component.translatable(key + ".seen")));
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "night", Component.translatable(key + ".night")));
+				if (Quests.passed(p, QuestStep.HORIZON) && Ruin.VIGIES.exists()) {
+					topics.add(topic(key, "wall", Component.translatable(key + ".wall")));
+				}
+			}
+			case FIRMIN -> {
+				if (!Quests.passed(p, QuestStep.HIGH_TIDE)) {
+					topics.add(topic(key, "goods", Component.translatable(key + ".goods")));
+				} else if (Ruin.ECLUSIERS.exists()) {
+					topics.add(topic(key, "locks", Component.translatable(key + ".locks")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "late", Component.translatable(key + ".late")));
+			}
+			case FERREOL -> {
+				if (!Quests.passed(p, QuestStep.SEESAW)) {
+					topics.add(topic(key, "toy", Component.translatable(key + ".toy")));
+				} else if (Ruin.GEOMETRES.exists()) {
+					topics.add(topic(key, "cut", Component.translatable(key + ".cut")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "size", Component.translatable(key + ".size")));
+			}
+			case COLOMBE -> {
+				topics.add(topic(key, "note", Component.translatable(key + ".note")));
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				if (!Quests.passed(p, QuestStep.FORGOTTEN)) {
+					topics.add(topic(key, "you", Component.translatable(key + ".you")));
+				} else if (Ruin.JUGES.exists()) {
+					topics.add(topic(key, "judges", Component.translatable(key + ".judges")));
+				}
+			}
+			case URSULE -> {
+				if (!Quests.passed(p, QuestStep.MORTAR)) {
+					topics.add(topic(key, "gun", Component.translatable(key + ".gun")));
+				} else if (Ruin.CHORISTES.exists()) {
+					topics.add(topic(key, "choir", Component.translatable(key + ".choir")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "sleep", Component.translatable(key + ".sleep")));
+			}
+			case ODILON -> {
+				if (!Quests.passed(p, QuestStep.BY_HEART)) {
+					topics.add(topic(key, "house", Component.translatable(key + ".house")));
+				} else if (Ruin.PORTEURS.exists()) {
+					topics.add(topic(key, "light", Component.translatable(key + ".light")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "knot", Component.translatable(key + ".knot")));
 			}
 			case PASSANTE -> topics.add(topic(key, "after", Component.translatable(key + ".after")));
 		}
 		int won = Progress.of(p).raids().size();
-		String mood = who == Who.PASSANTE ? "" : won == 0 ? ".hello" : won < Raids.ids().size() ? ".again" : ".end";
+		String mood = who == Who.PASSANTE ? "" : who.cityOnly ? Quests.mood(p, who) : won == 0 ? ".hello" : won < Raids.ids().size() ? ".again" : ".end";
 		return window(name(who, who == Who.PASSANTE), Component.translatable(who == Who.PASSANTE ? key + ".hello" : key + mood), topics);
 	}
 
 	private static ActionButton topic(String key, String topic, Component answer) {
-		Component ask = Component.translatable(key + "." + topic + ".ask");
-		return button(ask, new ClickEvent.ShowDialog(Holder.direct(window(ask, answer, List.of()))));
+		return topic(Component.translatable(key + "." + topic + ".ask"), answer);
+	}
+
+	/** Un bouton qui ouvre une fenêtre avec ce texte. */
+	public static ActionButton topic(Component ask, Component answer) {
+		return open(ask, window(ask, answer, List.of()));
+	}
+
+	/** Un bouton qui ouvre cette fenêtre. */
+	public static ActionButton open(Component label, Dialog next) {
+		return button(label, new ClickEvent.ShowDialog(Holder.direct(next)));
 	}
 
 	private static ActionButton button(Component label, @Nullable ClickEvent click) {
 		return new ActionButton(new CommonButtonData(label, 220), Optional.ofNullable(click).map(StaticAction::new));
 	}
 
-	private static Dialog window(Component title, Component text, List<ActionButton> topics) {
+	/** Une fenêtre : un titre, un texte, des boutons, et « Au revoir ». */
+	public static Dialog window(Component title, Component text, List<ActionButton> topics) {
 		var common = new CommonDialogData(title, Optional.empty(), true, false, DialogAction.CLOSE, List.of(new PlainMessage(text, WIDTH)), List.of());
 		ActionButton bye = button(Component.translatable("npc.arcanum.bye"), null);
 		return topics.isEmpty() ? new NoticeDialog(common, bye) : new MultiActionDialog(common, topics, Optional.of(bye), 1);
 	}
 
+	/** Cet objet est la clé de l'étape en cours, et le joueur ne l'a pas : on le lui redonne. Perdu, il fermerait l'histoire. */
+	private static void again(ServerPlayer p, String from, QuestStep step, Item key) {
+		if (Quests.current(p) == step && !p.getInventory().contains(s -> s.is(key))) {
+			give(p, from, new ItemStack(key));
+		}
+	}
+
 	/** Un cadeau, une seule fois par joueur. */
 	private static void gift(ServerPlayer p, String from, ItemStack... items) {
-		if (!p.addTag(TAG + ".gift." + from)) {
-			return;
+		if (p.addTag(TAG + ".gift." + from)) {
+			give(p, from, items);
 		}
+	}
+
+	private static void give(ServerPlayer p, String from, ItemStack... items) {
 		for (ItemStack item : items) {
 			p.sendSystemMessage(Component.translatable("npc.arcanum.gift", Component.translatable("npc.arcanum." + from + ".tag"), Component.translatable(item.getItem().getDescriptionId())).withStyle(ChatFormatting.GREEN));
 			if (!p.getInventory().add(item)) {

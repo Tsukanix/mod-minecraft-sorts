@@ -5,6 +5,8 @@
 > Un élément est coché seulement quand son code, son visuel, sa mesure et ses tests sont faits (section 6 de la demande).
 > S'il manque un essai en jeu, la ligne le dit.
 
+> **Suite** : l'histoire est construite dans le jeu depuis `0.3.0-histoire.1` ; son suivi est dans [`CHANTIER-HISTOIRE.md`](CHANTIER-HISTOIRE.md).
+
 ## Point de reprise
 
 **Étape en cours :** tout est codé. Il reste ce que seules de vraies parties peuvent dire (voir « Bilan » et « À essayer par Tsukanix »).

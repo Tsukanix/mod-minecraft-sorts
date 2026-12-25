@@ -8,6 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.city.Hautaccord;
 
 import org.jspecify.annotations.Nullable;
 
@@ -72,7 +73,7 @@ public final class RaidSite extends Structure {
 		ChunkPos chunk = context.chunkPos();
 		int x = chunk.getMiddleBlockX();
 		int z = chunk.getMiddleBlockZ();
-		if (shape == null) {
+		if (shape == null || Hautaccord.reserved(chunk.x(), chunk.z())) {
 			return Optional.empty();
 		}
 		int mean = getMeanFirstOccupiedHeight(context, x - r, 2 * r, z - r, 2 * r);

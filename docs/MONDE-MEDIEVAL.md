@@ -35,6 +35,8 @@ Sans le pack, le monde est un monde normal. Trouver une cité : `/locate structu
 
 ## Optimisation (21 décembre 2026)
 
+> **Depuis `0.3.0-histoire.1`** : cette métropole ne se génère plus quand Hautaccord existe (nouveau monde en mode aventure). Voir [`guide/10`](guide/10-progression-et-monde.md#la-ville-et-les-ruines).
+
 La métropole est faite de **341 petits quartiers** (jigsaw de profondeur 5, rayon 40 blocs) posés tous les 5 tronçons dans un disque de 52 tronçons autour de l'origine, au lieu de 37 gros quartiers. Création du monde beaucoup plus fluide : voir `docs/PROMPT-OPTIMISATION-CITE.md` §0 pour les mesures.
 
 **Prégénération :** à la création d'un monde avec le pack, toute la métropole (~9 800 tronçons) est générée sous l'écran de chargement, une seule fois. La création est plus longue, le jeu est fluide ensuite. Couper avec `city.pregenerate=false` dans `config/arcanum.properties`.

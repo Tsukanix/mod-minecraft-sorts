@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "minecraft:diamond",
+    "A": "minecraft:amethyst_block",
+    "Q": "minecraft:book",
+    "O": "minecraft:obsidian"
+  },
+  "pattern": [
+    " D ",
+    "AQA",
+    "OOO"
+  ],
+  "result": {
+    "id": "arcanum:infusion_table"
+  }
+}

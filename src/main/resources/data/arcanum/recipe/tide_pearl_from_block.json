@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:tide_pearl_block"
+  ],
+  "result": {
+    "id": "arcanum:tide_pearl",
+    "count": 9
+  }
+}

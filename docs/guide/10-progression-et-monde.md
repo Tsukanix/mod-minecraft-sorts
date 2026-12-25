@@ -11,9 +11,12 @@ flowchart TD
     c --> d["L'améliorer en tier 2"]
     d --> e["Boussole des gardiens : trouver un lieu de raid"]
     e --> f["Gagner le raid"]
-    f --> g["Éclats de serment, ultime, relique, +10 de mana (4 fois au plus)"]
-    g --> h["Tier 3, bâton maître"]
-    h --> e
+    f --> g["Éclats de serment, le sort du gardien, relique, +10 de mana (4 fois au plus)"]
+    g --> e
+    d --> r["Ruines et camps de la secte"]
+    r --> s["Les autres sorts de tiers 3 et 4"]
+    g --> z["Après le Général : planter la Graine patiente"]
+    z --> w(["L'Arbre du monde"])
 ```
 
 | Classe | Rôle |
@@ -24,7 +27,114 @@ flowchart TD
 | [`GuardianCompass`](../../src/main/java/com/tsukanix/arcanum/progress/GuardianCompass.java) | montre le lieu de raid le plus proche |
 | [`Relics`](../../src/main/java/com/tsukanix/arcanum/progress/Relics.java) | 11 reliques et leur pouvoir (aucun effet en PVP) |
 | [`Tomes`](../../src/main/java/com/tsukanix/arcanum/progress/Tomes.java) | grimoire et 12 livres de l'histoire |
-| [`Townsfolk`](../../src/main/java/com/tsukanix/arcanum/progress/Townsfolk.java) | quatre personnages près du point d'apparition |
+| [`Townsfolk`](../../src/main/java/com/tsukanix/arcanum/progress/Townsfolk.java) | les habitants : quatre personnages partout, et treize autres seulement à Hautaccord |
+| [`SpellSources`](../../src/main/java/com/tsukanix/arcanum/progress/SpellSources.java) | d'où viennent les tiers 3 et 4 |
+
+### D'où vient chaque sort
+
+Dans une partie d'aventure qui a ses douze ruines, un bâton de tier 3 ou 4 ne se fabrique plus, et les sanctuaires ne donnent que les tiers 1 et 2. Un monde commencé avant les ruines garde ses anciennes sources : rien n'y devient introuvable.
+
+| Gardien | Son sort |
+|---|---|
+| Garance, Ildric, Hector, Nadir, Brume | Cosmic Goal, Titan Drill, Stolen Moon, Stolen Sun, Spectral Colossus |
+| Odon | Stasis |
+| Sébille | Cyclone |
+| Corvin | Star Sigils et Sky Whale |
+| Ephraïm | Annihilation |
+| Liriane | sa relique, la Graine patiente, qui deviendra World Tree |
+| Le Général | Singularity |
+
+## Le journal de quêtes
+
+```mermaid
+flowchart TD
+    a(["Clic droit avec le grimoire"]) --> b["Quests.open : l'étape en cours, et une seule"]
+    c["Parler à quelqu'un"] --> e
+    d["Lire un livre"] --> e
+    f["Une fois par seconde : bâton en main, raids gagnés"] --> e
+    e{"C'est l'étape en cours ?"}
+    e -->|"non"| n(["Rien : on ne saute aucune étape"])
+    e -->|"oui"| g["Étape franchie, gardée sur le joueur"]
+    g --> h["Ceux qui en sont à la même étape à moins de 48 blocs avancent aussi"]
+```
+
+| Classe | Rôle |
+|---|---|
+| [`QuestStep`](../../src/main/java/com/tsukanix/arcanum/quest/QuestStep.java) | les étapes dans l'ordre, et ce qui les valide |
+| [`Quests`](../../src/main/java/com/tsukanix/arcanum/quest/Quests.java) | la progression de chacun et la fenêtre du journal |
+
+Pour ajouter une étape : une ligne dans `QuestStep`, et `quest.arcanum.<nom>` avec son `.desc` dans les trois langues. Son lieu doit déjà exister dans le jeu.
+
+## La ville et les ruines
+
+```mermaid
+flowchart TD
+    a["tools/hautaccord : le dessin"] -->|"construire.py"| b["ville.bin et lieux.json"]
+    c(["Nouveau monde en mode aventure"]) --> d["Hautaccord mesure le sol, une seule fois"]
+    d --> e["CityGen pose chaque tronçon avant les arbres"]
+    b --> e
+    e --> f["Hautaccord : rien ne s'y casse"]
+    e --> g["Ruin : on y entre, une épreuve attend"]
+```
+
+Un monde déjà commencé ne reçoit jamais la ville ni les ruines.
+
+| Classe | Rôle |
+|---|---|
+| [`Hautaccord`](../../src/main/java/com/tsukanix/arcanum/city/Hautaccord.java) | où est la ville, ses lieux nommés, ses interdits |
+| [`Ruin`](../../src/main/java/com/tsukanix/arcanum/city/Ruin.java) | la place de chaque ruine |
+| [`Ruins`](../../src/main/java/com/tsukanix/arcanum/ruin/Ruins.java) | le coffre de la tour, une fois par joueur |
+
+| Monde | Le jeu de sa quête | Sa ruine | L'épreuve | Le sort gardé |
+|---|---|---|---|---|
+| Braséane | [`ColdHearth`](../../src/main/java/com/tsukanix/arcanum/quest/ColdHearth.java) | Fauconniers | [`FalconNest`](../../src/main/java/com/tsukanix/arcanum/ruin/FalconNest.java) | Falcon Shell |
+| Liesse | [`LastRound`](../../src/main/java/com/tsukanix/arcanum/quest/LastRound.java) | Lames jurées | [`SwornBlades`](../../src/main/java/com/tsukanix/arcanum/ruin/SwornBlades.java) | Blade Dome |
+| Murval | [`SmallWall`](../../src/main/java/com/tsukanix/arcanum/quest/SmallWall.java) | Rois-maçons | [`StoneMarch`](../../src/main/java/com/tsukanix/arcanum/ruin/StoneMarch.java) | Stone Cohort |
+| Haute-Sève | [`SlowBranch`](../../src/main/java/com/tsukanix/arcanum/quest/SlowBranch.java) | Puisatiers | [`BreathingWell`](../../src/main/java/com/tsukanix/arcanum/ruin/BreathingWell.java) | Void Maw |
+| Ondelune | [`HighTide`](../../src/main/java/com/tsukanix/arcanum/quest/HighTide.java) | Éclusiers | [`HarbourWave`](../../src/main/java/com/tsukanix/arcanum/ruin/HarbourWave.java) | Tidal Bore |
+| Hautes-Brises | [`WindMail`](../../src/main/java/com/tsukanix/arcanum/quest/WindMail.java) | Cavaliers d'orage | [`NoonStorm`](../../src/main/java/com/tsukanix/arcanum/ruin/NoonStorm.java) | Thunder Dragon |
+| Blancveille | [`LastVigil`](../../src/main/java/com/tsukanix/arcanum/quest/LastVigil.java) | Horlogers | [`StoppedHour`](../../src/main/java/com/tsukanix/arcanum/ruin/StoppedHour.java) | Slow Hour |
+| Midi | [`Horizon`](../../src/main/java/com/tsukanix/arcanum/quest/Horizon.java) | Vigies | [`ReturnedRay`](../../src/main/java/com/tsukanix/arcanum/ruin/ReturnedRay.java) | Sunpiercer |
+| Colossie | [`GiantSeesaw`](../../src/main/java/com/tsukanix/arcanum/quest/GiantSeesaw.java) | Géomètres | [`SlidingCut`](../../src/main/java/com/tsukanix/arcanum/ruin/SlidingCut.java) | Rift |
+| Marge | [`FadingPage`](../../src/main/java/com/tsukanix/arcanum/quest/FadingPage.java) | Juges | [`WrittenLaw`](../../src/main/java/com/tsukanix/arcanum/ruin/WrittenLaw.java) | Sealed Court |
+| Cendreval | [`GardenMortar`](../../src/main/java/com/tsukanix/arcanum/quest/GardenMortar.java) | Maîtres de chœur | [`OldTune`](../../src/main/java/com/tsukanix/arcanum/ruin/OldTune.java) | Tempest Organ |
+| Le monde sans nom | [`ByHeart`](../../src/main/java/com/tsukanix/arcanum/quest/ByHeart.java) | Porte-lumière | [`TurningShadows`](../../src/main/java/com/tsukanix/arcanum/ruin/TurningShadows.java) | Zenith Column |
+
+Les camps des Héritiers sont dans [`Camp`](../../src/main/java/com/tsukanix/arcanum/city/Camp.java) (sept avant-postes et le quartier général, toujours aux mêmes endroits) et [`Camps`](../../src/main/java/com/tsukanix/arcanum/ruin/Camps.java) (garnison qui ne revient pas, un coffre par joueur). Leurs membres : `Ramasseur`, `Recitant`, `PorteCage` et `Notaire`, dans `creature`. Détails : [`secte.md`](../histoire/secte.md).
+
+[`LastSeed`](../../src/main/java/com/tsukanix/arcanum/quest/LastSeed.java) termine l'histoire : la graine posée dans la plaine noire fait pousser l'Arbre du monde.
+
+Pour ajouter une ruine : un dessin comme `tools/hautaccord/fauconniers.js`, une ligne dans `Ruin`, une classe dans `ruin`.
+
+## L'infusion
+
+```mermaid
+flowchart LR
+    a["Apprendre un sort"] --> b["Memories : gardé pour toujours"]
+    b --> c["Table d'infusion : objet, minerai, niveaux, bibliothèques"]
+    c --> d["Infusion : le sort est dans l'objet"]
+    d -->|"touche G"| e(["Le sort part"])
+    d -->|"objet détruit"| f["Losses : le souvenir redevient libre"]
+    f --> b
+```
+
+## La crue et les monstres des mondes
+
+```mermaid
+flowchart TD
+    a["Un monstre du jeu apparaît"] --> b["Flood.born, en mode aventure"]
+    b --> c{"À quelle hauteur ?"}
+    c -->|"surface"| d["3 % : violet"]
+    c -->|"sous 0"| e["violet : vie +50 %, dégâts +25 %"]
+    c -->|"sous -32"| f["rouge : vie +100 %, dégâts +50 %"]
+    b --> g{"Dans le pays d'un des douze mondes ?"}
+    g -->|"parfois"| h["Un de ses deux monstres communs"]
+    g -->|"un jour sur cinq environ, une fois par région"| i["Son petit boss"]
+```
+
+Les douze pays (terrain, hauteur, lumière) sont dans la liste `LANDS` de [`CreatureSpawns`](../../src/main/java/com/tsukanix/arcanum/creature/CreatureSpawns.java). Exemple : près de la lave et sous 0, 16 % de chances d'amener un Scorion ou un Souffleur.
+
+Une arme fait moitié moins de dégâts à un monstre des mondes. Le premier sort qui touche un petit boss lui enlève au plus 80 % de sa vie ([`MiniBoss`](../../src/main/java/com/tsukanix/arcanum/creature/MiniBoss.java)).
 
 ## Commencer un raid depuis le monde
 
@@ -76,6 +186,8 @@ Source : [`RechargeTable`](../../src/main/java/com/tsukanix/arcanum/block/Rechar
 
 ## La métropole du Royaume médiéval
 
+Elle ne se génère plus quand Hautaccord existe, donc plus dans un nouveau monde en mode aventure.
+
 ```mermaid
 flowchart TD
     a(["Monde neuf avec le pack activé"]) --> b["CityClusterPlacement : une seule ville, centrée sur l'origine"]
@@ -119,4 +231,10 @@ Un mixin modifie une classe de Minecraft. C'est le code le plus fragile à chaqu
 | [`ServerLevelMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ServerLevelMixin.java), [`TrackedEntityMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/TrackedEntityMixin.java) | particules et modèles groupés en un paquet, vue dégagée du lanceur |
 | [`MinecraftServerMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/MinecraftServerMixin.java), [`PlayerListMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PlayerListMixin.java), [`PlayerDataStorageMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PlayerDataStorageMixin.java), [`LevelStorageAccessMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/LevelStorageAccessMixin.java) | sauvegarde sans à-coup |
 | [`ProjectileMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ProjectileMixin.java), [`AbstractArrowAccessor`](../../src/main/java/com/tsukanix/arcanum/mixin/AbstractArrowAccessor.java) | tirs et invocations du même camp, données des flèches |
+| [`ChunkGeneratorMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ChunkGeneratorMixin.java) | Hautaccord se pose avant les arbres, les minerais des mondes en dernier |
+| [`PlayerSpawnFinderMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PlayerSpawnFinderMixin.java) | on s'éveille dans le hall de la tour, pas sur son toit |
+| [`ServerExplosionMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ServerExplosionMixin.java), [`PistonBaseBlockMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PistonBaseBlockMixin.java), [`ServerPlayerGameModeMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ServerPlayerGameModeMixin.java), [`SpawnPlacementsMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/SpawnPlacementsMixin.java) | Hautaccord : ni explosion, ni piston, ni bloc cassé, ni monstre |
+| [`ShapedRecipeMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ShapedRecipeMixin.java) | un bâton de tier 3 ou 4 ne se fabrique pas en aventure |
+| [`ItemStackMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ItemStackMixin.java), [`ConsumableMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ConsumableMixin.java), [`BlockItemMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/BlockItemMixin.java) | un objet infusé cassé, mangé ou posé rend son souvenir |
+| [`MobSpawnMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/MobSpawnMixin.java), [`FloodMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/FloodMixin.java) | la crue : monstres plus forts |
 | [`PvpStaffDropMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PvpStaffDropMixin.java) | bâton du Colisée impossible à jeter |

@@ -1,0 +1,73 @@
+'use strict';
+// Le relais des Cavaliers d'orage (docs/histoire/ruines.md) : un bourg des Hautes-Brises, tout en l'air. Leur monture est arrivée par le
+// fond, droit devant, et n'a pas ralenti : une ligne de verre, un trou rond dans chaque voile, chaque maison, et le relais. L'axe i pointe vers Hautaccord.
+const RELAIS = 92, OVERS = Math.atan2(544, 352), PONT = 9, CIEL = 38, VIS = 20; // rayon ; direction de la ville ; hauteur de la ligne ; dernier étage ; axe j de la tourelle d'escalier
+const REFUGES = [[63, 1], [46, -1], [28, 1]]; // là où l'on quitte la ligne : place sur l'axe, côté
+const COUPEES = [55, 37, -27, -45, -63, -79]; // des maisons bâties juste sur le passage
+neuf('=smooth_quartz', '=chest[facing=south]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=arcanum:undelivered_mailbag', '=white_stained_glass', '=light_blue_stained_glass', '=light_gray_stained_glass', '=tinted_glass', '=smooth_quartz_slab[type=bottom]', '=black_concrete_powder', '=charcoal', '=hay_block[axis=y]', '=barrel[facing=up]', '=lightning_rod[facing=up]', '=stripped_dark_oak_wood', '=basalt[axis=y]');
+function cavaliers() {
+	const w = new World(N, YMAX, N), p = w.at(0, 0, 0), k = KIT.brises, C = Math.cos(OVERS), S = Math.sin(OVERS), axe = (x, z) => [x * C + z * S, -x * S + z * C], sur = (i, j) => [Math.round(c + C * i - S * j), Math.round(c + S * i + C * j)], used = new Uint8Array(N * N);
+	const L = i => i <= 68 ? PONT : Math.max(0, PONT - (i - 68) / 2); // la hauteur de la ligne : une rampe à l'entrée, puis tout droit
+	const partout = f => { for (let x = -RELAIS; x <= RELAIS; x++) for (let z = -RELAIS; z <= RELAIS; z++) if (Math.hypot(x, z) <= RELAIS) f(c + x, c + z, ...axe(x, z), Math.hypot(x, z)); };
+	// 1. un pré : personne n'y a jamais marché
+	partout((x, z, i, j, d) => { for (let y = G - 3; y < G; y++) w.set(x, y, z, B(y < G - 1 ? 'stone' : 'dirt')); const u = noise(x, 1, z, 6, 8), brule = Math.abs(j) < 4 + noise(x, 4, z, 3, 2) * 5; w.set(x, G, z, brule && speck(x, 2, z) < .85 ? (Math.abs(j) < 4 && speck(x, 6, z) < .6 ? MC('black_concrete_powder') : B(u > .5 ? 'coarse_dirt' : 'gravel')) : B(u > .72 ? 'moss_block' : 'grass_block'));
+		if (d > 88 || Math.hypot(i, j) < 17 || Math.hypot(i, j - VIS) < 11 || i > 64 && Math.abs(j) < 6 || REFUGES.some(([a, s]) => Math.abs(i - a) < 5 && j * s > 0 && j * s < 13)) used[z * N + x] = 1; });
+	// 2. le bourg d'avant : des maisons sur pilotis, leurs voiles tendues ; elles ne savaient pas où passerait la ligne
+	let n = 0; COUPEES.forEach((i, m) => { const [x, z] = sur(i, m % 2 ? 1 : -1), W = 17, D = 9, q = p.at(x, G, z, Math.abs(C) > Math.abs(S) ? 3 : 0).at(-(W >> 1), 0, -(D >> 1)); for (let u = -4; u <= W + 2; u++) for (let v = -5; v <= D + 2; v++) { const [e, f] = q.pos(u, v); used[f * N + e] = 1; } HOUSE.brises(q, W, D, 1, m * 3 + 1); n++; });
+	for (let r = 18; r < 88; r += 3) for (let a = 0; a < TAU; a += 2.5 / r) { const x = Math.round(c + Math.cos(a) * r), z = Math.round(c + Math.sin(a) * r), W = 9 + hash(x, 2, z) % 2 * 2, D = 9, [i, j] = axe(x - c, z - c), rot = ((j > 0 ? 2 : 0) + (Math.abs(C) > Math.abs(S) ? 0 : 1)) & 3, q = p.at(x, G, z, rot).at(-(W >> 1), 0, -(D >> 1)); let ok = 1;
+		for (let u = -4; u <= W + 2 && ok; u++) for (let v = -5; v <= D + 2; v++) { const [e, f] = q.pos(u, v); if (used[f * N + e]) { ok = 0; break; } } if (!ok) continue; for (let u = -4; u <= W + 2; u++) for (let v = -5; v <= D + 2; v++) { const [e, f] = q.pos(u, v); used[f * N + e] = 1; }
+		const h = hash(x, 4, z) % 20, s = Math.abs(j) < 16 ? h * 3 + 1 : h; HOUSE.brises(q, W, D, 1, s); n++; } // au bord de la ligne, tous les planchers sont à sa hauteur
+	// 3. le relais, et sa tourelle
+	relais(p.at(c, G, c));
+	// 4. le vent a repris les voiles les plus lointaines, et quelques planchers
+	partout((x, z, i, j, d) => { const u = noise(x, 6, z, 8, 5); if (Math.hypot(i, j) < 30 || Math.abs(j) < 8) return; if (u > .52) for (let y = G + 13 + Math.round((1 - u) * 26); y < G + 40; y++) w.set(x, y, z, 0); });
+	for (let i = 0; i < w.a.length; i++) { const s = STATES[w.a[i]]; if (s && /lantern|torch|froglight|candle|campfire/.test(s.name)) w.a[i] = 0; if (s && s.name === 'lit_glass') w.a[i] = 0; }
+	// 5. la ligne : un trou rond dans tout ce qu'elle a rencontré, le bord brûlé, et le sol devenu verre
+	const verre = (x, y, z) => { const u = noise(x, y, z, 4, 3), v = speck(x, y, z); return MC(v < .1 ? 'tinted_glass' : u > .56 ? 'light_blue_stained_glass' : u < .36 ? 'light_gray_stained_glass' : 'white_stained_glass'); };
+	partout((x, z, i, j) => { const l = L(i); if (i > 87 || Math.abs(j) > 8) return; for (let y = Math.floor(l) + 1; y < l + 13; y++) { const e = Math.hypot(j / 5.4, (y - l - 4.6) / 5), b = w.get(x, G + y, z); if (!b) continue; if (e < 1) w.set(x, G + y, z, 0); else if (e < 1.32) w.set(x, G + y, z, speck(x, y, z) < .62 ? MC('stripped_dark_oak_wood') : speck(z, y, x) < .5 ? MC('black_concrete_powder') : b); } });
+	// les voiles coupées sont retombées : d'en haut, la ligne se voit d'un bout à l'autre ; deux seulement tiennent encore, comme des arches
+	partout((x, z, i, j) => { if (Math.abs(i) < 15 || Math.abs(i - 55) < 6 || Math.abs(i + 27) < 6 || Math.abs(j) > 3.6 + noise(x, 7, z, 3, 4) * 1.6) return; for (let y = G + PONT + 9; y < G + 50; y++) w.set(x, y, z, 0); });
+	partout((x, z, i, j) => { if (i > 87) return; const l = L(i), y = Math.floor(l), t = Math.abs(j), bord = 2.6 + (noise(x, 9, z, 4, 6) - .5) * 1.6; if (t > Math.max(2.4, bord) + .6) return;
+		if (l < PONT) { for (let b = Math.max(0, y - 2); b <= y; b++) w.set(x, G + b, z, verre(x, b, z)); if (l > y) w.set(x, G + y + 1, z, MC('smooth_quartz_slab[type=bottom]')); return; }
+		w.set(x, G + y, z, verre(x, y, z)); if (t < 2.2) w.set(x, G + y - 1, z, t < 1.3 ? MC('smooth_quartz') : verre(x, y - 1, z)); });
+	// des éclats dressés au bord, couchés dans le sens de la course ; rien devant les refuges ni dans le relais
+	for (let i = -84; i < 66; i += 3) for (const s of [-1, 1]) { if (Math.abs(i) < 15 || REFUGES.some(([a, q]) => q === s && Math.abs(i - a) < 5)) continue; const h = 1 + hash(i + 90, 3, s + 2) % 4, [x, z] = sur(i, s * 3.6), [x1, z1] = sur(i + h * .8, s * (3.6 + h * .5)); p.line(x, G + PONT - 1, z, x1, G + PONT + h, z1, 0, verre); }
+	// ce qui a coulé : des colonnes de sable fondu, jusqu'au pré
+	for (let i = -80; i < 66; i += 12) { if (Math.abs(i) < 14) continue; const [x, z] = sur(i, 0); for (let y = 0; y < PONT; y++) p.disc(x, z, .7 + Math.abs(y - 4) * .28, G + y, G + y, verre); }
+	// 6. les refuges : un bout de plancher, deux poteaux, un reste de voile
+	partout((x, z, i, j) => { for (const [a, s] of REFUGES) { const u = i - a, v = j * s; if (Math.abs(u) > 2.6 || v < 2.2 || v > 9.4) continue; for (let y = 1; y < 8; y++) if (v > 3) w.set(x, G + PONT + y, z, 0); if (v > 3.2) w.set(x, G + PONT, z, B(v < 4.4 && speck(x, 3, z) < .5 ? 'oak_planks' : 'birch_planks')); const mur = v > 8.4 || v > 4.6 && Math.abs(u) > 1.7; if (mur) w.set(x, G + PONT + 1, z, fence('oak_planks')); if (v > 4.4) { const y = PONT + 5 + Math.round((v - 6.5) * (v - 6.5) * .16); if (speck(x, 5, z) > .16) w.set(x, G + y, z, slab(Math.floor(v / 2) & 1 ? 'light_blue_wool' : 'white_wool', 1)); } } });
+	for (const [a, s] of REFUGES) { for (const u of [-2, 2]) for (const v of [5.4, 8.6]) { const [x, z] = sur(a + u, s * v); p.box(x, G + 1, z, x, G + PONT - 1, z, B('stripped_birch_wood')); p.box(x, G + PONT + 1, z, x, G + PONT + 4, z, fence('birch_planks')); } const [x, z] = sur(a + .6, s * 7.6); w.set(x, G + PONT + 1, z, MC(a % 4 > 1 ? 'hay_block[axis=y]' : 'barrel[facing=up]')); }
+	// 7. le temps, en bas
+	partout((x, z) => { const s = STATES[w.get(x, G, z)]; if (s && /grass_block|moss_block/.test(s.name) && !w.get(x, G + 1, z)) { const v = speck(x, 8, z); if (v < .4) w.set(x, G + 1, z, B(v < .02 ? 'cornflower' : v < .035 ? 'dandelion' : 'short_grass', 'plant')); } });
+	const deg = Math.atan2(C, -S) * 180 / Math.PI; for (const [nom, i, y] of [['entree', 88, 1], ['seuil', 64, PONT + 1]]) { const [x, z] = sur(i, 0); w.set(x, G + y, z, 0); w.set(x, G + y + 1, z, 0); place(nom, p, x, G + y, z, deg); }
+	REFUGES.forEach(([a, s], i) => { const [x, z] = sur(a, s * 6); place('refuge_' + i, p, x, G + PONT + 1, z); });
+	console.log('maisons : ' + n); return w;
+}
+/** Le relais : un grand mât creux sur ses jambes, percé de part en part. L'escalier n'y est plus ; reste celui de la tourelle, à côté. */
+function relais(p) {
+	const C = Math.cos(OVERS), S = Math.sin(OVERS), bois = B('stripped_birch_wood'), pt = (i, j) => [Math.round(C * i - S * j), Math.round(S * i + C * j)], cuivre = B('weathered_cut_copper');
+	const [tx, tz] = pt(0, VIS), t = p.at(tx, 0, tz), corde = (i0, j0, y0, i1, j1, y1) => { const [a, b] = pt(i0, j0), [d, e] = pt(i1, j1), m = Math.max(Math.abs(a - d), Math.abs(b - e)); for (let q = 0; q <= m; q++) { const f = q / m, x = Math.round(a + (d - a) * f), z = Math.round(b + (e - b) * f), y = Math.round(y0 + (y1 - y0) * f - Math.sin(f * Math.PI) * 2); if (!p.get(x, y, z)) p.set(x, y, z, q % 4 === 1 ? B(q % 8 === 1 ? 'white_wool' : 'light_blue_wool', 'flag', 0) : 0); } };
+	each(8, i => { const a = OVERS + (i + .5) / 8 * TAU, A = Math.cos(a), D = Math.sin(a); p.line(A * 15, 0, D * 15, A * 10.4, PONT, D * 10.4, .9, bois); p.line(A * 14, 3, D * 14, Math.cos(a + TAU / 8) * 11, PONT - 1, Math.sin(a + TAU / 8) * 11, 0, B('oak_planks')); });
+	p.disc(0, 0, 14, PONT, PONT, (x, y, z) => (x * 2 + z) % 6 ? B('birch_planks') : B('oak_planks')); p.tube(0, 0, 13, 14, PONT + 1, PONT + 1, fence('oak_planks'));
+	const mur = (q, r, a0, m, bas, haut, pas) => { for (let y = bas; y <= haut; y++) { const h = y - bas, f = h % pas; q.tube(0, 0, r - 1.2, r, y, y, (x, b, z) => { const a = (Math.atan2(z, x) - a0) / TAU * m, u = a - Math.floor(a); if (f === 0) return cuivre; if (u < .13 || u > .87) return bois; if (f > 1 && f < pas - 1 && Math.abs(u - .5) < .16) return 0; return ((Math.floor(a) + Math.floor(h / pas)) & 1) ? KIT.brises.wall(x, b, z) : B(f === 1 || f === pas - 1 ? 'oak_planks' : 'birch_planks'); }); if (f === 0) q.tube(0, 0, r, r + 1.2, y, y, slab('weathered_cut_copper', 1)); } };
+	mur(p, 11, OVERS + TAU / 16, 8, PONT + 1, CIEL, 7);
+	// des perches pour les montures, tout autour, avec ce qui reste de leurs cordes
+	each(6, i => { const a = OVERS + (i + .5) / 6 * TAU, A = Math.cos(a), D = Math.sin(a), y = 27 + i % 2 * 4, l = 21 + i % 3 * 3; p.line(A * 10, y, D * 10, A * l, y + 1, D * l, .5, B('oak_planks')); p.line(A * 10, y - 6, D * 10, A * 16, y, D * 16, 0, bois); p.set(Math.round(A * l), y + 2, Math.round(D * l), MC('lightning_rod[facing=up]')); each(3 + i % 3, q => p.set(Math.round(A * (l - 2)), y - q, Math.round(D * (l - 2)), fence('birch_planks'))); banner(p, Math.round(A * 15), y - 1, Math.round(D * 15), i & 1, 3 + i % 3, i % 2 ? 'light_blue_wool' : 'white_wool', 'white_wool'); });
+	// le dernier étage
+	const Y = CIEL + 1; p.box(-13, Y, -13, 13, Y + 3, 13, 0); p.disc(0, 0, 11, CIEL, CIEL, (x, y, z) => (Math.round(Math.hypot(x, z)) % 4) ? B('birch_planks') : B('oak_planks')); p.tube(0, 0, 10.9, 12.3, CIEL, CIEL, slab('weathered_cut_copper', 1)); p.tube(0, 0, 10, 11, Y, Y, fence('oak_planks'));
+	// le grand mât, et la voile qui ne sert plus à personne
+	p.box(0, Y, 0, 0, Y + 19, 0, bois); p.set(0, Y + 20, 0, MC('lightning_rod[facing=up]')); { const [ax, az] = pt(0, 1); p.line(-ax * 11, Y + 6, -az * 11, ax * 11, Y + 8, az * 11, 0, B('oak_planks')); for (let u = -10; u <= 10; u++) for (let v = 0; v < 11 - Math.abs(u) * .7; v++) { const x = Math.round(-S * u), z = Math.round(C * u), y = Y + 7 + Math.round(u * .1) + v; if (noise(x + 90, y, z + 90, 4, 5) > .34 && (x || z)) p.set(x, y, z, B((Math.floor((u + 40) / 3) & 1) ? 'white_wool' : 'light_blue_wool')); } }
+	each(8, i => { const a = OVERS + (i + .5) / 8 * TAU; const x = Math.round(Math.cos(a) * 10.4), z = Math.round(Math.sin(a) * 10.4); p.box(x, Y, z, x, Y + 2, z, bois); });
+	// la tourelle : l'escalier tourne à l'abri de la ligne
+	each(6, i => { const a = OVERS + i / 6 * TAU, A = Math.cos(a), D = Math.sin(a); t.line(A * 9, 0, D * 9, A * 6, PONT, D * 6, .6, bois); });
+	for (let y = PONT + 1; y < CIEL + 5; y++) t.disc(0, 0, 5.4, y, y, 0); mur(t, 6.6, OVERS + TAU / 12, 6, PONT + 1, CIEL, 7); t.disc(0, 0, 7.6, PONT, PONT, B('birch_planks')); t.disc(0, 0, 6.6, CIEL, CIEL, B('birch_planks')); t.tube(0, 0, 5.6, 6.6, CIEL + 1, CIEL + 1, fence('oak_planks'));
+	t.box(0, PONT + 1, 0, 0, CIEL, 0, bois); for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) t.box(x, PONT + 1, z, x, CIEL, z, bois);
+	const vers = OVERS - Math.PI / 2, m = (CIEL - PONT) * 2, pas = .8, r0 = 3.6; for (let i = 0; i < m; i++) { const a0 = vers + (i - m) * pas / r0; for (let u = 0; u < pas * 1.4; u += .15) for (let r = 1.6; r < 5.3; r += .3) { const a = a0 + u / r0, x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r), y = PONT + (i >> 1) + 1; if (Math.hypot(x, z) <= 1.2) continue; t.box(x, y + 1, z, x, Math.min(CIEL, y + 4), z, 0); t.set(x, y, z, slab('oak_planks', i & 1)); } if (i % 6 === 0) { const x = Math.round(Math.cos(a0) * 3), z = Math.round(Math.sin(a0) * 3), y = PONT + (i >> 1) + 4; if (!t.get(x, y, z)) t.set(x, y, z, MC('light[level=12]')); } }
+	// en bas une porte, en haut une passerelle : du plancher du relais à la tourelle, et retour
+	for (let j = 8; j < VIS - 2; j += .4) for (let i = -1.5; i <= 1.5; i += .5) { const [x, z] = pt(i, j); if (j > 9 && j < VIS - 5) { p.set(x, PONT, z, B('birch_planks')); p.box(x, PONT + 1, z, x, PONT + 3, z, 0); } if (j > 8.5 && j < VIS - 4) { p.set(x, CIEL, z, B('oak_planks')); p.box(x, CIEL + 1, z, x, CIEL + 4, z, 0); } }
+	t.cone(0, 0, 8, CIEL + 6, 8, (x, y, z) => speck(x, y, z) < .14 ? 0 : B((y & 1) ? 'white_wool' : 'light_blue_wool')); each(6, i => { const a = OVERS + (i + .5) / 6 * TAU; t.box(Math.round(Math.cos(a) * 6), CIEL + 1, Math.round(Math.sin(a) * 6), Math.round(Math.cos(a) * 6), CIEL + 6, Math.round(Math.sin(a) * 6), fence('birch_planks')); });
+	// le coffre, le carnet de route, et un sac
+	const [cx, cz] = pt(-7, 2), [lx, lz] = pt(-6, 5), [sx, sz] = pt(-7, -3); for (const [x, z] of [[cx, cz], [lx, lz], [sx, sz]]) p.box(x - 1, CIEL, z - 1, x + 1, CIEL, z + 1, B('oak_planks')); p.set(cx, Y, cz, MC('chest[facing=south]')); p.set(lx, Y, lz, MC('lectern[facing=south,has_book=true]')); p.set(sx, Y, sz, MC('hay_block[axis=y]')); p.set(sx, Y + 1, sz, MC('arcanum:undelivered_mailbag'));
+	const [bx, bz] = pt(-5, -6), [ex, ez] = pt(-4, 7); p.set(bx, Y, bz, MC('barrel[facing=up]')); p.set(ex, Y, ez, MC('hay_block[axis=y]'));
+	place('coffre', p, cx, Y, cz); place('carnet', p, lx, Y, lz); place('perchoir', p, sx, Y + 1, sz); { const [x, z] = pt(5, 3); place('sommet', p, x, Y, z, Math.atan2(-C, S) * 180 / Math.PI); }
+}

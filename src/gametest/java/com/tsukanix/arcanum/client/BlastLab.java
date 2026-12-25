@@ -70,6 +70,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code crowd:carte} : huit faux joueurs se battent sans arrêt, images par seconde et durée des ticks ({@link CrowdLab}) ;</li>
  * <li>{@code armor} : les armures de mage, portées, de face et de dos ;</li>
  * <li>{@code creature:jailer} : une créature de raid seule, de côté, de près et pendant un coup ;</li>
+ * <li>{@code journal} : le journal de quêtes au départ, au milieu et à la fin ({@link StoryLab}).</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
  * ARCANUM_LAB_OUT : dossier des captures. ARCANUM_LAB_TIMES : instants des captures de l'onde, séparés par « ; ».
@@ -171,11 +172,13 @@ public final class BlastLab implements ClientModInitializer {
 			String[] p = job.trim().split(":");
 			boolean blast = p[0].equals("bench") || p[0].equals("calm") || p[0].equals("wave") || p[0].equals("goal");
 			boolean city = p[0].equals("city");
-			if (open == null || blast || city || open.equals("blast")) {
-				SEED = city && p.length > 1 ? Long.parseLong(p[1]) : HOME_SEED;
+			boolean story = p[0].equals("ville") || p[0].equals("garde") || p[0].equals("foyer") || p[0].equals("infusion") || p[0].equals("ruine") || p[0].equals("lames") || p[0].equals("manche") || p[0].equals("macons") || p[0].equals("mesure") || p[0].equals("niches") || p[0].equals("branches") || p[0].equals("lettres") || p[0].equals("relais") || p[0].equals("puits") || p[0].equals("maree") || p[0].equals("guet") || p[0].equals("page") || p[0].equals("juges") || p[0].equals("vigies") || p[0].equals("graine") || p[0].equals("ecluses") || p[0].equals("coffre") || p[0].equals("minerais") || p[0].equals("betes") || p[0].equals("veillee") || p[0].equals("bourg") || p[0].equals("bascule") || p[0].equals("fort") || p[0].equals("mortier") || p[0].equals("opera") || p[0].equals("parcoeur") || p[0].equals("ombres") || p[0].equals("secte") || p[0].equals("camps"); // Hautaccord n'existe que dans un monde neuf qui la demande
+			if (open == null || blast || city || story || open.equals("blast")) {
+				com.tsukanix.arcanum.city.Hautaccord.wanted = story;
+				SEED = (city || story) && p.length > 1 ? Long.parseLong(p[1]) : HOME_SEED;
 				medieval = city;
 				world(); // une explosion abîme le monde : on repart à neuf
-				open = blast || city ? "blast" : "calm";
+				open = blast || city || story ? "blast" : "calm";
 			}
 			Arcanum.LOGGER.info("[labo] {}", job);
 			switch (p[0]) {
@@ -192,6 +195,42 @@ public final class BlastLab implements ClientModInitializer {
 				case "menu" -> SpellLab.menu();
 				case "armor" -> SpellLab.armor();
 				case "folk" -> SpellLab.folk();
+				case "ville" -> StoryLab.city();
+				case "foyer" -> StoryLab.hearth();
+				case "garde" -> StoryLab.guard();
+				case "infusion" -> StoryLab.infusion();
+				case "ruine" -> StoryLab.nest();
+				case "lames" -> StoryLab.blades();
+				case "manche" -> StoryLab.round();
+				case "macons" -> StoryLab.masons();
+				case "puits" -> StoryLab.well();
+				case "graine" -> StoryLab.seed();
+				case "vigies" -> StoryLab.watchers();
+				case "guet" -> StoryLab.watch();
+				case "page" -> StoryLab.page();
+				case "juges" -> StoryLab.court();
+				case "maree" -> StoryLab.tide();
+				case "ecluses" -> StoryLab.harbour();
+				case "branches" -> StoryLab.branches();
+				case "lettres" -> StoryLab.letters();
+				case "relais" -> StoryLab.relay();
+				case "niches" -> StoryLab.niches();
+				case "mesure" -> StoryLab.measure();
+				case "coffre" -> StoryLab.vault();
+				case "minerais" -> StoryLab.ores();
+				case "camps" -> StoryLab.camps(p[2]);
+				case "secte" -> StoryLab.heirs();
+				case "betes" -> StoryLab.beasts(p[1]);
+				case "bourg" -> StoryLab.stopped();
+				case "veillee" -> StoryLab.vigil();
+				case "bascule" -> StoryLab.seesaw();
+				case "fort" -> StoryLab.sliced();
+				case "mortier" -> StoryLab.mortar();
+				case "opera" -> StoryLab.opera();
+				case "parcoeur" -> StoryLab.byHeart();
+				case "ombres" -> StoryLab.shadows();
+				case "monstres" -> StoryLab.creatures();
+				case "journal" -> StoryLab.journal();
 				case "city" -> SpellLab.city(String.valueOf(SEED));
 				case "air" -> SpellLab.air(p[1]);
 				case "raid" -> SpellLab.raid(p[1]);
