@@ -55,9 +55,9 @@ function flambeau(t) {
 	anneau(t, -1, 4.6, (x, z, a, d) => { t.box(x, 1, z, x, E, z, d > 3.6 && (Math.abs(x) < 1 || Math.abs(z) < 1) ? feu : blanc); });
 	anneau(t, -1, 4.6, (x, z, a, d) => t.box(x, 1, z, x, 3, z, d > 2.5 ? blanc : feu));
 	// l'escalier s'enroule autour, par demi-marches
-	anneau(t, 4.6, 8.2, (x, z, a, d) => { const f = mod(a - A0, TAU) / TAU; for (let k = 0; f + k <= TOURS; k++) { const h = (f + k) * PAS, y = Math.floor(h); if (h < .4) continue; if (h > E - .5) { t.set(x, E, z, lisse); continue; } t.set(x, y, z, h - y < .5 ? slab('smooth_quartz') : lisse); if (y > 1) t.set(x, y - 1, z, slab('smooth_quartz', 1)); } });
+	anneau(t, 4.6, 8.2, (x, z, a, d) => { const f = mod(a - A0, TAU) / TAU; for (let k = 0; f + k <= TOURS; k++) { const h = (f + k) * PAS, y = Math.floor(h); if (h < .4) continue; if (h > E - .01) { t.set(x, E, z, lisse); continue; } t.set(x, y, z, h - y < .5 ? slab('smooth_quartz') : lisse); if (y > 1) t.set(x, y - 1, z, slab('smooth_quartz', 1)); } });
 	// le plancher du haut, ouvert là où l'escalier arrive
-	anneau(t, -1, 8.8, (x, z, a, d) => { const f = mod(a - A0, TAU) / TAU, dedans = d > 4.6 && d <= 8.2, h = (f + (f < TOURS % 1 ? 3 : 2)) * PAS; if (dedans && h > E - 4 && h <= E - .5) { t.set(x, E, z, 0); return; } t.set(x, E, z, d < 2.6 ? feu : d < 3.6 ? verre : lisse); });
+	anneau(t, -1, 8.8, (x, z, a, d) => { const f = mod(a - A0, TAU) / TAU, dedans = d > 4.6 && d <= 8.2, h = (f + (f < TOURS % 1 ? 3 : 2)) * PAS; if (dedans && h > E - 4 && h <= E - .01) { t.set(x, E, z, 0); return; } t.set(x, E, z, d < 2.6 ? feu : d < 3.6 ? verre : lisse); });
 	// la colonne continue au-dessus, et s'effiloche
 	anneau(t, 1.4, 2.6, (x, z, a) => { const h = 9 + Math.round(noise(x + 60, 2, z + 60, 1.5, 9) * 14); for (let y = 1; y <= h; y++) if (y > 3 || Math.abs(z) > 1) t.set(x, E + y, z, verre); }); for (let y = 1; y < 9; y++) t.set(0, E + y, 0, MC('light[level=15]'));
 	// des fentes hautes, pour la lumière et pour voir la place
