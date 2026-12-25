@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.quest;
 
+import com.tsukanix.arcanum.Guests;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -48,9 +49,9 @@ public class QuestGameTests {
 	public void wholeStory(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
 		boolean before = Adventure.on(server);
-		ServerPlayer p = helper.makeMockServerPlayerInLevel();
-		ServerPlayer friend = helper.makeMockServerPlayerInLevel();
-		ServerPlayer far = helper.makeMockServerPlayerInLevel();
+		ServerPlayer p = Guests.invite(helper);
+		ServerPlayer friend = Guests.invite(helper);
+		ServerPlayer far = Guests.invite(helper);
 		try {
 			Adventure.set(server, true);
 			for (ServerPlayer q : new ServerPlayer[] {p, friend, far}) {
@@ -109,9 +110,9 @@ public class QuestGameTests {
 	public void trialCountsForEveryoneAround(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
 		boolean before = Adventure.on(server);
-		ServerPlayer done = helper.makeMockServerPlayerInLevel();
-		ServerPlayer near = helper.makeMockServerPlayerInLevel();
-		ServerPlayer far = helper.makeMockServerPlayerInLevel();
+		ServerPlayer done = Guests.invite(helper);
+		ServerPlayer near = Guests.invite(helper);
+		ServerPlayer far = Guests.invite(helper);
 		try {
 			Adventure.set(server, true);
 			for (ServerPlayer q : new ServerPlayer[] {done, near, far}) {
@@ -149,7 +150,7 @@ public class QuestGameTests {
 	public void lostKeysComeBack(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
 		boolean before = Adventure.on(server);
-		ServerPlayer p = helper.makeMockServerPlayerInLevel();
+		ServerPlayer p = Guests.invite(helper);
 		try {
 			Adventure.set(server, true);
 			p.snapTo(helper.absoluteVec(Vec3.ZERO));

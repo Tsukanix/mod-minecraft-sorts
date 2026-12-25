@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.creature;
 
+import com.tsukanix.arcanum.Guests;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.Mark;
 import com.tsukanix.arcanum.Arcanum;
@@ -39,7 +40,7 @@ public class CreatureGameTests {
 	}
 
 	private static ServerPlayer player(GameTestHelper helper, double x, double z) {
-		ServerPlayer p = helper.makeMockServerPlayerInLevel();
+		ServerPlayer p = Guests.invite(helper);
 		p.setGameMode(GameType.SURVIVAL);
 		p.getAbilities().invulnerable = false;
 		p.snapTo(helper.absoluteVec(new Vec3(x, 1, z)));

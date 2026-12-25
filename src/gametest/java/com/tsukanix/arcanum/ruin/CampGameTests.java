@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.ruin;
 
+import com.tsukanix.arcanum.Guests;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -76,7 +77,7 @@ public class CampGameTests {
 		for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 7, 0, 7)) {
 			helper.setBlock(p, Blocks.STONE);
 		}
-		ServerPlayer p = helper.makeMockServerPlayerInLevel();
+		ServerPlayer p = Guests.invite(helper);
 		p.getInventory().clearContent();
 		p.snapTo(helper.absoluteVec(new Vec3(1, 1, 1)));
 		String camp = "chef_" + helper.absolutePos(BlockPos.ZERO).toShortString();
