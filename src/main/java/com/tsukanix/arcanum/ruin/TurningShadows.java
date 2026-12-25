@@ -240,6 +240,7 @@ public final class TurningShadows {
 		}
 		draw(angle(clock), 0, 0);
 		SHADES.forEach(level::addFreshEntity);
+		SUN.forEach(d -> d.setBrightnessOverride(net.minecraft.util.Brightness.FULL_BRIGHT));
 		SUN.forEach(level::addFreshEntity);
 	}
 

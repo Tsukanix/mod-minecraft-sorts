@@ -555,6 +555,11 @@ public final class ByHeart {
 		return phase == Phase.WALK ? middle(path.get(step + 1)) : null;
 	}
 
+	/** Pour les essais : combien de fois on s'est cogné, et combien de meubles heurtés se voient encore. */
+	public static int bumps() {
+		return bumps * 10 + BUMPED.size();
+	}
+
 	/** Pour les essais : la traversée en cours, de 0 à 2 ; -1 : la maison est vide. */
 	public static int crossing() {
 		return phase == Phase.REST ? -1 : round;

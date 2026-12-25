@@ -2077,7 +2077,9 @@ final class StoryLab {
 					return null;
 				});
 				Thread.sleep(350);
+				BlastLab.look(x + 1, z - 11, g + 2, x + 5, z - 6, g);
 				shot("coeur_5_commode");
+				Arcanum.LOGGER.info("[labo] cogné : {} (attendu 11), vie {} (attendu 20)", server(s -> ByHeart.bumps()), server(s -> player(s).getHealth()));
 				Thread.sleep(900);
 			}
 			int[] steps = {0};
