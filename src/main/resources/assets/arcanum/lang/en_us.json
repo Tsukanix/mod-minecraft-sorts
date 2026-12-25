@@ -1898,5 +1898,21 @@
   "message.arcanum.mortar.alone": "The fuse is burning. Nobody touched it.",
   "message.arcanum.mortar.cover": "\"TAKE COVER!\"",
   "message.arcanum.mortar.petals": "Petals.",
-  "message.arcanum.mortar.laugh": "Someone is laughing, in the yard. A very small laugh, badly filed away."
+  "message.arcanum.mortar.laugh": "Someone is laughing, in the yard. A very small laugh, badly filed away.",
+  "quest.arcanum.opera": "Climb the Choirmasters' opera",
+  "quest.arcanum.opera.desc": "At the end of the street, far to the south. The tune plays itself there, twice. The first time, listen where it goes. The second time, don't be there.",
+  "quest.arcanum.child_score": "Tell Ursule about the score",
+  "quest.arcanum.child_score.desc": "A child's score, with a single, very careful note. A sergeant has surely seen worse. Surely.",
+  "npc.arcanum.ursule.choir.ask": "Who were the Choirmasters?",
+  "npc.arcanum.ursule.choir": "Our lads. And lads from the other side. They sang to drown out the guns. One day they melted the guns down: they made better pipes. … Over there, the tune plays twice. The first time, listen. The second, you know where not to be. It's like shells. Only prettier.",
+  "npc.arcanum.ursule.score": "A single note? … Show me how it was written. With the tongue sticking out, I bet. It's my daughter who… No. Nothing. Dust. Leeks! Look the other way!",
+  "npc.arcanum.ursule.end": "I planted a row without lining it up. On purpose. It's hideous. I look at it every morning. … Than… Dismissed.",
+  "message.arcanum.tune.listen": "The tune plays by itself, from place to place. Listen where it goes.",
+  "message.arcanum.tune.again": "The same tune. This time, every note is lightning.",
+  "message.arcanum.tune.struck": "You were on the note.",
+  "message.arcanum.tune.fall": "The tune catches you at your last place.",
+  "message.arcanum.tune.chord": "Silence. It had been a long time.",
+  "book.arcanum.choristes": "The Choirmasters' programme",
+  "book.arcanum.choristes.1": "Tonight, both sides are in the house.\n\nThey left their weapons in the cloakroom. Not one is missing.\n\nWe play.",
+  "block.arcanum.child_score": "Child's score"
 }

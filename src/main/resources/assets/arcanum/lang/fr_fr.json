@@ -1898,5 +1898,21 @@
   "message.arcanum.mortar.alone": "La mèche brûle. Personne n'y a touché.",
   "message.arcanum.mortar.cover": "« À COUVERT ! »",
   "message.arcanum.mortar.petals": "Des pétales.",
-  "message.arcanum.mortar.laugh": "Quelqu'un rit, dans la cour. Un tout petit rire, très mal rangé."
+  "message.arcanum.mortar.laugh": "Quelqu'un rit, dans la cour. Un tout petit rire, très mal rangé.",
+  "quest.arcanum.opera": "Monter à l'opéra des Maîtres de chœur",
+  "quest.arcanum.opera.desc": "Au bout de la rue, loin au sud. L'air s'y joue tout seul, deux fois. La première, écoute où il passe. La deuxième, n'y sois pas.",
+  "quest.arcanum.child_score": "Raconter la partition à Ursule",
+  "quest.arcanum.child_score.desc": "Une partition d'enfant, avec une seule note, très appliquée. Un sergent en a sûrement vu d'autres. Sûrement.",
+  "npc.arcanum.ursule.choir.ask": "Qui étaient les Maîtres de chœur ?",
+  "npc.arcanum.ursule.choir": "Des gars à nous. Et des gars d'en face. Ils chantaient pour couvrir les canons. Un jour, ils ont fondu les canons : ça faisait de meilleurs tuyaux. … Là-bas, l'air se joue deux fois. La première, écoute. La deuxième, tu sais où ne pas être. C'est comme les obus. En plus joli.",
+  "npc.arcanum.ursule.score": "Une seule note ? … Montre comment il l'a écrite. Avec la langue tirée, je parie. C'est ma fille qui… Non. Rien. Poussière. Poireaux ! Regardez ailleurs !",
+  "npc.arcanum.ursule.end": "J'ai planté un rang sans l'aligner. Exprès. C'est affreux. Je le regarde tous les matins. … Mer… Rompez.",
+  "message.arcanum.tune.listen": "L'air joue tout seul, de place en place. Écoute où il passe.",
+  "message.arcanum.tune.again": "Le même air. Cette fois, chaque note est un éclair.",
+  "message.arcanum.tune.struck": "Tu étais sur la note.",
+  "message.arcanum.tune.fall": "L'air te rattrape à ta dernière place.",
+  "message.arcanum.tune.chord": "Un silence. Il y avait longtemps.",
+  "book.arcanum.choristes": "Le livret des Maîtres de chœur",
+  "book.arcanum.choristes.1": "Ce soir, les deux camps sont dans la salle.\n\nIls ont posé leurs armes au vestiaire. Il n'en manque pas une.\n\nNous jouons.",
+  "block.arcanum.child_score": "Partition d'enfant"
 }

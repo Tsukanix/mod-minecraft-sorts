@@ -221,6 +221,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "bascule" -> StoryLab.seesaw();
 				case "fort" -> StoryLab.sliced();
 				case "mortier" -> StoryLab.mortar();
+				case "opera" -> StoryLab.opera();
 				case "monstres" -> StoryLab.creatures();
 				case "journal" -> StoryLab.journal();
 				case "city" -> SpellLab.city(String.valueOf(SEED));

@@ -28,7 +28,9 @@ public enum Ruin {
 	/** Le mur des Vigies, au bout de la rue de Midi : quatre murs percés du même trou. */
 	VIGIES(640, 96, 96, 40),
 	/** Le fort des Géomètres, au bout de la rue de Colossie. */
-	GEOMETRES(-592, -272, 90, 40);
+	GEOMETRES(-592, -272, 90, 40),
+	/** L'opéra des Maîtres de chœur, au bout de la rue de Cendreval. */
+	CHORISTES(192, 624, 90, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 

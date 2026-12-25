@@ -31,7 +31,7 @@ function enceinte(w, p) {
 }
 /** Envoie les blocs à construire.py : la table des états, puis tous les numéros, compressés. */
 async function envoyer(lieu) {
-	const [dessin, rayon] = { hautaccord: [hautaccord, 270.5], fauconniers: [fauconniers, RUINE + .5], lames: [lames, CERCLE + .5], macons: [macons, BOURG + .5], puisatiers: [puisatiers, HAMEAU + .5], cavaliers: [cavaliers, RELAIS + .5], horlogers: [horlogers, HEURES + .5], eclusiers: [eclusiers, PORT + .5], vigies: [vigies, GUETTEURS + .5], geometres: [geometres, TRACE + .5] }[lieu], w = dessin(), etats = STATES.map(s => s && [s.name, s.shape, s.d, s.h]);
+	const [dessin, rayon] = { hautaccord: [hautaccord, 270.5], fauconniers: [fauconniers, RUINE + .5], lames: [lames, CERCLE + .5], macons: [macons, BOURG + .5], puisatiers: [puisatiers, HAMEAU + .5], cavaliers: [cavaliers, RELAIS + .5], horlogers: [horlogers, HEURES + .5], eclusiers: [eclusiers, PORT + .5], vigies: [vigies, GUETTEURS + .5], geometres: [geometres, TRACE + .5], choristes: [choristes, PARVIS + .5] }[lieu], w = dessin(), etats = STATES.map(s => s && [s.name, s.shape, s.d, s.h]);
 	await fetch('/plan', { method: 'POST', body: JSON.stringify({ rayon, N, G, Y: YMAX, etats, lieux: LIEUX, lampes: LAMPES }) });
 	const flux = new Blob([w.a]).stream().pipeThrough(new CompressionStream('gzip')); await fetch('/blocs', { method: 'POST', body: await new Response(flux).blob() }); document.title = 'fini';
 }

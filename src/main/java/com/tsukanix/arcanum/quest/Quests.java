@@ -136,7 +136,7 @@ public final class Quests {
 			case FIRMIN -> passed(p, QuestStep.TABLE) ? ".end" : passed(p, QuestStep.HARBOUR) ? ".harbour" : passed(p, QuestStep.HIGH_TIDE) ? ".answer" : passed(p, QuestStep.FIRMIN) ? ".wait" : ".hello";
 			case ISARDE -> passed(p, QuestStep.WAGON) ? ".end" : passed(p, QuestStep.VIGIES) ? ".vigies" : passed(p, QuestStep.HORIZON) ? ".answer" : passed(p, QuestStep.ISARDE) ? ".wait" : ".hello";
 			case FERREOL -> passed(p, QuestStep.HALF_RULER) ? ".end" : passed(p, QuestStep.SLICED_FORT) ? ".ruler" : passed(p, QuestStep.SEESAW) ? ".knocked" : passed(p, QuestStep.FERREOL) ? ".wait" : ".hello";
-			case URSULE -> passed(p, QuestStep.MORTAR) ? ".petals" : passed(p, QuestStep.URSULE) ? ".wait" : ".hello";
+			case URSULE -> passed(p, QuestStep.CHILD_SCORE) ? ".end" : passed(p, QuestStep.OPERA) ? ".score" : passed(p, QuestStep.MORTAR) ? ".petals" : passed(p, QuestStep.URSULE) ? ".wait" : ".hello";
 			default -> passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
 		};
 	}
@@ -183,7 +183,10 @@ public final class Quests {
 				event(p, QuestStep.FERREOL);
 				tell(p, QuestStep.HALF_RULER, WorldOre.GIANT_BONE);
 			}
-			case URSULE -> event(p, QuestStep.URSULE);
+			case URSULE -> {
+				event(p, QuestStep.URSULE);
+				tell(p, QuestStep.CHILD_SCORE, WorldOre.CINDER_IRON);
+			}
 			case PASSANTE, TAULE -> { }
 		}
 	}

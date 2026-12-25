@@ -91,7 +91,9 @@ public enum QuestStep {
 
 	URSULE(Line.CENDREVAL),
 	CINDER_IRON(Line.CENDREVAL, p -> p.getInventory().contains(s -> s.is(WorldOre.CINDER_IRON.gem()))),
-	MORTAR(Line.CENDREVAL);
+	MORTAR(Line.CENDREVAL),
+	OPERA(Line.CENDREVAL, p -> false, Ruin.CHORISTES::exists),
+	CHILD_SCORE(Line.CENDREVAL, p -> false, Ruin.CHORISTES::exists);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {

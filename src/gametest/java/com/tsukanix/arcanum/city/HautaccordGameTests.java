@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.city;
 
 import com.tsukanix.arcanum.quest.GardenMortar;
 import com.tsukanix.arcanum.quest.GiantSeesaw;
+import com.tsukanix.arcanum.ruin.OldTune;
 import com.tsukanix.arcanum.ruin.SlidingCut;
 import com.tsukanix.arcanum.quest.LastVigil;
 import java.util.ArrayDeque;
@@ -85,6 +86,26 @@ public class HautaccordGameTests {
 			helper.assertTrue(Math.abs(p.getX() * 544.0 - p.getZ() * 352.0) / Math.hypot(352, 544) > 4.5, "Le refuge " + i + " est sur la ligne");
 		}
 		climb(helper, Ruin.CAVALIERS);
+	}
+
+	/** De la route au sommet de l'opéra, par les neuf places, sans jamais sauter plus d'une demi-marche entre elles. */
+	@GameTest
+	public void operaCanBeClimbed(GameTestHelper helper) {
+		climb(helper, Ruin.CHORISTES);
+		CityBlocks hall = Ruin.CHORISTES.blocks();
+		Set<BlockPos> seen = reach(hall, Ruin.CHORISTES.radius(), p -> false);
+		for (int i = 0; i < OldTune.PLACES; i++) {
+			BlockPos p = hall.spots.get("place_" + i).at();
+			helper.assertTrue(seen.contains(p), "On n'arrive pas à la place " + i);
+			helper.assertTrue(i == 0 || p.getY() == hall.spots.get("place_" + (i - 1)).at().getY() + 4, "Les places montent avec la mélodie");
+			for (int y = 1; y < 4; y++) {
+				helper.assertTrue(free(hall, p.above(y)), "On se cogne à la place " + i);
+			}
+		}
+		for (String name : new String[] {"coffre", "carnet", "perchoir"}) {
+			helper.assertTrue(!at(hall, hall.spots.get(name).at()).isAir(), "Il manque " + name);
+		}
+		helper.succeed();
 	}
 
 	/** La cour du Mortier : la culasse a son trou, les six carrés sont vides, et on court de l'un à l'autre sans sauter. */

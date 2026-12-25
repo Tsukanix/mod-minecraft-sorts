@@ -458,6 +458,8 @@ public final class Townsfolk {
 			case URSULE -> {
 				if (!Quests.passed(p, QuestStep.MORTAR)) {
 					topics.add(topic(key, "gun", Component.translatable(key + ".gun")));
+				} else if (Ruin.CHORISTES.exists()) {
+					topics.add(topic(key, "choir", Component.translatable(key + ".choir")));
 				}
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "sleep", Component.translatable(key + ".sleep")));
