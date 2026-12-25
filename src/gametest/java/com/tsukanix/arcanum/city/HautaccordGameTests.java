@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.city;
 
+import com.tsukanix.arcanum.quest.GardenMortar;
 import com.tsukanix.arcanum.quest.GiantSeesaw;
 import com.tsukanix.arcanum.ruin.SlidingCut;
 import com.tsukanix.arcanum.quest.LastVigil;
@@ -39,7 +40,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "firmin", "isarde", "isaut", "ambroise", "ferreol", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "firmin", "isarde", "isaut", "ambroise", "ferreol", "ursule", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -84,6 +85,37 @@ public class HautaccordGameTests {
 			helper.assertTrue(Math.abs(p.getX() * 544.0 - p.getZ() * 352.0) / Math.hypot(352, 544) > 4.5, "Le refuge " + i + " est sur la ligne");
 		}
 		climb(helper, Ruin.CAVALIERS);
+	}
+
+	/** La cour du Mortier : la culasse a son trou, les six carrés sont vides, et on court de l'un à l'autre sans sauter. */
+	@GameTest
+	public void mortarYardIsReady(GameTestHelper helper) {
+		var spots = CityBlocks.get().spots;
+		helper.assertTrue(at(spots.get("mortier").at()).isAir() && solid(spots.get("mortier").at().below()), "Il manque le trou de la culasse");
+		BlockPos mouth = spots.get("mortier_bouche").at();
+		for (int y = 0; y < 26; y++) {
+			helper.assertTrue(!solid(mouth.above(y)), "Quelque chose bouche le mortier");
+		}
+		Set<BlockPos> seen = new HashSet<>(Set.of(spots.get("carre_0").at()));
+		Deque<BlockPos> todo = new ArrayDeque<>(seen);
+		while (!todo.isEmpty()) {
+			BlockPos p = todo.poll();
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				BlockPos q = p.relative(d);
+				if (q.closerThan(spots.get("carre_1").at(), 20) && !solid(q) && !solid(q.above()) && solid(q.below()) && seen.add(q)) {
+					todo.add(q);
+				}
+			}
+		}
+		for (int i = 0; i < GardenMortar.BEDS; i++) {
+			BlockPos bed = spots.get("carre_" + i).at();
+			helper.assertTrue(seen.contains(bed), "On ne court pas jusqu'au carré " + i);
+			for (BlockPos p : BlockPos.betweenClosed(bed.offset(-1, 0, -1), bed.offset(1, 0, 1))) {
+				helper.assertTrue(at(p).isAir() && at(p.below()).is(net.minecraft.world.level.block.Blocks.MUD), "Le carré " + i + " n'est pas prêt en " + p.toShortString());
+			}
+		}
+		helper.assertTrue(seen.contains(spots.get("ursule").at()), "On ne va pas jusqu'à Ursule");
+		helper.succeed();
 	}
 
 	/** Le Mur des petits a ses sept niches, encore bouchées. */

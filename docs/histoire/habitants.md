@@ -128,6 +128,20 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Coupée en deux ? Dans la longueur ? … Alors elle mesure toujours pareil. »
 - *À la fin* : « J'ai enlevé le chapeau. Une marche trois quarts. Comme toi. »
 
+## Cendreval
+
+![Ursule devant sa pièce](../images/histoire/ursule.jpg)
+
+**Ursule Garde-à-Vous**, sergent à la retraite et jardinière de Cendreval. Elle commande ses poireaux, et ne sait pas dire merci. Phrases d'ordre, courtes.
+
+- *Première rencontre* : « Poireaux ! Alignement ! … Pas toi. Toi, repos. »
+- *Son canon* : « Il a tiré quarante ans sans rien toucher. On l'aimait bien. »
+- *Son monde* : « J'ai demandé pourquoi, une fois. Au capitaine. Il a demandé au général. Le général a dit : bonne question. »
+- *Ses rêves* : « La semaine dernière, j'ai rêvé d'une courgette. Énorme. Tu n'as rien entendu. »
+- *Après la salve* : « J'ai crié « à couvert ». Personne n'a ri de moi. Enfin, si. Moi. »
+- *Après la ruine* : « Une seule note ? … C'est ma fille qui… Non. Rien. Poireaux ! Regardez ailleurs ! »
+- *À la fin* : « J'ai planté un rang sans l'aligner. Exprès. C'est affreux. … Mer… Rompez. »
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.

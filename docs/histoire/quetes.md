@@ -229,3 +229,25 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 **Récompense** : trois Os de géant et la recette de la bibliothèque enchantée de Colossie.
 
 **Le moment marquant.** La cloche sonne, la rue se tait. Quatre secondes. Puis trois coups, lents, de l'autre côté de la grande porte que personne n'a jamais ouverte. Ferréol dira que c'était l'écho.
+
+## La quête de Cendreval : « À couvert » [Proposé, dans le jeu]
+
+![La dernière salve, au-dessus des six carrés](../images/histoire/mortier.jpg)
+
+**Ce qu'elle apprend.** À Cendreval, la guerre a duré si longtemps que plus personne n'en savait la cause. Les soldats sont devenus jardiniers sans changer de ton. Et le même air les attendait tous, des deux côtés.
+
+**Qui la donne.** Ursule Garde-à-Vous, sergent à la retraite, qui commande ses poireaux.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Ursule | cour du Mortier, à Cendreval | lui parler |
+| Trouver un Fer de cendre | sous les plaines et les prés | en avoir un |
+| Fleurir les six carrés | la cour | poser le Fer dans la culasse, puis attraper six sacs de graines |
+| Monter à l'opéra des Maîtres de chœur | la ruine, loin au sud de la ville | arriver en haut de la tour |
+| Raconter la partition | Ursule | lui parler |
+
+**Le jeu.** Le vieux mortier d'exercice tire des sacs de graines, très haut. Un cercle vert annonce le carré visé, un anneau se referme pour dire quand. Il faut faire l'inverse de ce que toute la rue a appris : courir **sous** ce qui tombe, et y rester. Le sac crève sur la tête, le carré fleurit. Chaque sac va un peu plus vite que le précédent. Un sac manqué ne coûte rien : elle en charge un autre. On ne se blesse jamais. À plusieurs, un seul dessous suffit.
+
+**Récompense** : trois Fers de cendre et la recette de la bibliothèque enchantée de Cendreval.
+
+**Le moment marquant.** Les six carrés sont rouges. La mèche se rallume toute seule. Neuf départs, le sifflement que toute la rue connaît, et un cri : « À COUVERT ! » Puis des pétales, sur toute la cour. Un silence. Quelqu'un rit, un tout petit rire, très mal rangé.

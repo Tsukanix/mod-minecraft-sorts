@@ -34,6 +34,7 @@ import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.quest.HighTide;
 import com.tsukanix.arcanum.quest.ColdHearth;
+import com.tsukanix.arcanum.quest.GardenMortar;
 import com.tsukanix.arcanum.quest.GiantSeesaw;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
@@ -2053,6 +2054,91 @@ final class StoryLab {
 			Arcanum.LOGGER.info("[labo] il dirait {}, puis {} ; fin {}, Os {} (attendu null et 3)", mood, Quests.mood(p, Townsfolk.Who.FERREOL), Quests.current(p, QuestStep.Line.COLOSSIE), p.getInventory().countItem(WorldOre.GIANT_BONE.gem()));
 			return null;
 		});
+	}
+
+	/** Le mortier du potager : la cour, la culasse réparée, un sac manqué exprès, six sacs reçus en courant avec les touches, puis la salve. */
+	static void mortar() throws Exception {
+		BlockPos b = server(s -> Hautaccord.spot("carre_1"));
+		BlockPos u = server(s -> Hautaccord.spot("ursule"));
+		int g = b.getY();
+		double x = b.getX() + 0.5;
+		double z = b.getZ() + 0.5;
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : List.of(new View("mortier_1_ursule", u.getX() + 1.6, u.getZ() + 3, 0.1, u.getX() + 0.5, u.getZ() + 0.5, 1.2), new View("mortier_2_rue", x + 15, z + 10, 2, x - 4, z - 6, 3),
+			new View("mortier_3_haut", x + 14, z + 24, 17, x - 2, z, 0), new View("mortier_4_cagna", x - 1, z + 3, 1, x - 14, z - 8, 3), new View("mortier_5_epouvantail", x + 7, z + 2, 0.5, x + 11.5, z - 6, 2))) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(400);
+			shot(v.name());
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().clearContent();
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.URSULE);
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.CINDER_IRON.gem(), 2));
+			Quests.check(p);
+			press(p, Hautaccord.spot("mortier").below());
+			Arcanum.LOGGER.info("[labo] quête {} (attendu MORTAR), pièce {} (attendu FIRING), Fer {} (attendu 1)", Quests.current(p, QuestStep.Line.CENDREVAL), GardenMortar.gun(), p.getInventory().countItem(WorldOre.CINDER_IRON.gem()));
+			return null;
+		});
+		BlastLab.look(x + 4, z + 9, g, x, z, g + 1);
+		land();
+		BlastLab.await(() -> server(s -> GardenMortar.aimed() >= 0), 15);
+		BlastLab.await(() -> server(s -> GardenMortar.aimed() < 0), 15); // le premier est manqué exprès
+		Arcanum.LOGGER.info("[labo] manqué : {} carré (attendu 0)", (Object) server(s -> GardenMortar.flowers()));
+		for (int n = 1, tries = 0; n <= 6 && tries < 10; n++, tries++) {
+			BlastLab.await(() -> server(s -> GardenMortar.aimed() >= 0), 15);
+			BlockPos to = server(s -> Hautaccord.spot("carre_" + GardenMortar.aimed()));
+			long from = System.currentTimeMillis();
+			long there = 0;
+			while (System.currentTimeMillis() - from < 7000 && server(s -> GardenMortar.aimed()) >= 0) {
+				double gap = BlastLab.client(() -> {
+					net.minecraft.client.player.LocalPlayer me = net.minecraft.client.Minecraft.getInstance().player;
+					double dx = to.getX() + 0.5 - me.getX();
+					double dz = to.getZ() + 0.5 - me.getZ();
+					me.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+					me.setXRot(12);
+					return me.horizontalCollision ? 99 + Math.hypot(dx, dz) : Math.hypot(dx, dz);
+				});
+				keys(gap > 1, gap > 99); // il saute quand il bute : la tranchée
+				if (gap <= 1 && there == 0) {
+					there = System.currentTimeMillis() - from;
+				}
+				if (gap % 99 > 4 && n % 2 == 0 && System.currentTimeMillis() - from > 500) {
+					shot("mortier_6_sac_" + n);
+				}
+				Thread.sleep(50);
+			}
+			keys(false, false);
+			Thread.sleep(150);
+			Arcanum.LOGGER.info("[labo] sac {} : arrivé en {} ms sans courir, {} carrés, vie {}", n, there, server(s -> GardenMortar.flowers()), server(s -> player(s).getHealth()));
+			if (server(s -> GardenMortar.flowers()) < n) {
+				n--;
+			}
+		}
+		server(s -> {
+			player(s).setGameMode(GameType.CREATIVE);
+			return null;
+		});
+		BlastLab.look(x + 12, z + 18, g + 5, x - 2, z - 2, g + 8);
+		Thread.sleep(6200);
+		shot("mortier_7_salve");
+		Thread.sleep(2100);
+		shot("mortier_7_salve_b");
+		Thread.sleep(2600);
+		shot("mortier_8_petales");
+		Thread.sleep(2500);
+		shot("mortier_8_petales_b");
+		Arcanum.LOGGER.info("[labo] mortier : {} ms par tick", (Object) server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0));
+		Thread.sleep(6000);
+		Arcanum.LOGGER.info("[labo] mortier franchi {} (attendu true)", (Object) server(s -> Quests.passed(player(s), QuestStep.MORTAR)));
 	}
 
 	/** La bascule, jouée pour de vrai avec les touches : l'escalier des livres, le plongeon, un saut manqué, puis les quatre crans. */

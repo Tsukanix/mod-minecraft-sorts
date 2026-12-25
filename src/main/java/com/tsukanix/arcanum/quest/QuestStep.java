@@ -87,11 +87,15 @@ public enum QuestStep {
 	GIANT_BONE(Line.COLOSSIE, p -> p.getInventory().contains(s -> s.is(WorldOre.GIANT_BONE.gem()))),
 	SEESAW(Line.COLOSSIE),
 	SLICED_FORT(Line.COLOSSIE, p -> false, Ruin.GEOMETRES::exists),
-	HALF_RULER(Line.COLOSSIE, p -> false, Ruin.GEOMETRES::exists);
+	HALF_RULER(Line.COLOSSIE, p -> false, Ruin.GEOMETRES::exists),
+
+	URSULE(Line.CENDREVAL),
+	CINDER_IRON(Line.CENDREVAL, p -> p.getInventory().contains(s -> s.is(WorldOre.CINDER_IRON.gem()))),
+	MORTAR(Line.CENDREVAL);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
-		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BRISES, BLANCVEILLE, ONDELUNE, MIDI, COLOSSIE;
+		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BRISES, BLANCVEILLE, ONDELUNE, MIDI, COLOSSIE, CENDREVAL;
 
 		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
 		public String id() {
