@@ -138,6 +138,15 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 - **Porte-chaînes** (26 points de vie). Sa chaîne file sur 10 blocs, prend (2 points) et ramène ; puis sa tête, un maillon géant, tombe : 5 points. Se cacher derrière un mur coupe la chaîne. Un sort pendant qu'il tire la casse, et il part à la renverse 3 secondes. Chains of Silence l'emmêle.
 - **L'Orphelin** (250 points de vie). Dix blocs de haut, une barque pour soulier et sa maison au bout d'une chaîne. En haut, il ne prend que 35 % des dégâts. Ses genoux écorchés prennent tout : après 45 points, il tombe assis (14, dans un cercle annoncé) et pleure 7,5 secondes, à 150 %. Rocher : 18 ; pied qui frappe : 20 ; marelle, trois cases et trois sauts : 16 chacun.
 
+### Dans le jeu : Marge
+
+![La Feuille folle, le Correcteur et le Chapitre manquant](../images/histoire/monstres-marge.jpg)
+
+- **Où.** Sur la terre où l'on trouve l'Encre dure : les forêts sombres, les jardins pâles et les marais, en surface.
+- **Feuille folle** (20 points de vie). Une nuée de pages : les coups passent au travers, 45 % des dégâts. Pour trancher, elle se plie en oiseau de papier et fonce sur une ligne annoncée : 5 points. Elle reste pliée 2 secondes et demie : c'est là qu'on la frappe. Un sort de vent la disperse.
+- **Correcteur** (24 points de vie). Il tire un trait rouge, long de 9 blocs : 4 points, et le dernier sort lancé est raturé, inutilisable 8 secondes. Sa gomme mange les 8 premiers points de chaque coup, puis elle sèche 2 secondes. Copper Swarm, qui frappe beaucoup et vite, passe à travers.
+- **Le Chapitre manquant** (250 points de vie). Il recopie le sort qu'il reçoit : son nom s'écrit dans sa barre de vie et ses pages prennent sa couleur. Le même sort une deuxième fois ne fait plus que 15 %, et il le rend en cinq cercles. Un autre sort fait tous ses dégâts. Trois sorts différents de suite et il déborde : sonné 7 secondes, il prend moitié plus.
+
 ### Les petits boss [Proposé]
 
 | Monde | Petit boss | Ce qu'il fait | Comment le battre |

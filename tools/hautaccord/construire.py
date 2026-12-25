@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 
 RACINE = Path(__file__).resolve().parents[2]
-LIEU = next((a for a in sys.argv[1:] if a in ('hautaccord', 'fauconniers', 'lames', 'macons', 'puisatiers', 'cavaliers', 'horlogers', 'eclusiers', 'vigies', 'geometres')), 'hautaccord')
+LIEU = next((a for a in sys.argv[1:] if a in ('hautaccord', 'fauconniers', 'lames', 'macons', 'puisatiers', 'cavaliers', 'horlogers', 'eclusiers', 'vigies', 'geometres', 'juges')), 'hautaccord')
 SORTIE = RACINE / 'src/main/resources/data/arcanum' / LIEU
-SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/liesse.js', 'hautaccord/lames.js', 'hautaccord/murval.js', 'hautaccord/macons.js', 'hautaccord/seve.js', 'hautaccord/ondelune.js', 'hautaccord/midi.js', 'hautaccord/puisatiers.js', 'hautaccord/eclusiers.js', 'hautaccord/vigies.js', 'hautaccord/brises.js', 'hautaccord/cavaliers.js', 'hautaccord/interieurs.js', 'hautaccord/blancveille.js', 'hautaccord/horlogers.js', 'hautaccord/colossie.js', 'hautaccord/geometres.js', 'hautaccord/plan.js']
+SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/liesse.js', 'hautaccord/lames.js', 'hautaccord/murval.js', 'hautaccord/macons.js', 'hautaccord/seve.js', 'hautaccord/ondelune.js', 'hautaccord/midi.js', 'hautaccord/puisatiers.js', 'hautaccord/eclusiers.js', 'hautaccord/vigies.js', 'hautaccord/brises.js', 'hautaccord/cavaliers.js', 'hautaccord/marge.js', 'hautaccord/juges.js', 'hautaccord/interieurs.js', 'hautaccord/blancveille.js', 'hautaccord/horlogers.js', 'hautaccord/colossie.js', 'hautaccord/geometres.js', 'hautaccord/plan.js']
 NAVIGATEURS = [r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/chromium']
 SENS = ['north', 'east', 'south', 'west']
 DX, DZ = [0, 1, 0, -1], [-1, 0, 1, 0]

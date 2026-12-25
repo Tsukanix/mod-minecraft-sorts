@@ -64,6 +64,9 @@ public final class CreatureRenderer<T extends WorldCreature> extends LivingEntit
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.PORTE_CHAINES, c -> new CreatureRenderer<>(c, "porte_chaines", 0.6F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.ORPHELIN, c -> new CreatureRenderer<>(c, "orphelin", 2.4F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.ROCHER, c -> new CreatureRenderer<>(c, "rocher", 0.9F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.FEUILLE_FOLLE, c -> new CreatureRenderer<>(c, "feuille_folle", 0.5F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.CORRECTEUR, c -> new CreatureRenderer<>(c, "correcteur", 0.5F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.CHAPITRE_MANQUANT, c -> new CreatureRenderer<>(c, "chapitre_manquant", 1.6F));
 		FloodLayer.init();
 	}
 

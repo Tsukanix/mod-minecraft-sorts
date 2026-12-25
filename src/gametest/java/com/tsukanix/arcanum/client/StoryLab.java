@@ -476,7 +476,7 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 18 || from == 24 ? 30 : from >= 12 ? 22 : 10 : from == 15 || from == 24 ? 14 : from == 18 ? 9 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 18 || from == 24 ? 30 : from == 27 ? 28 : from >= 12 ? 22 : 10 : from == 15 || from == 24 ? 14 : from == 18 ? 9 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
@@ -530,6 +530,13 @@ final class StoryLab {
 						shown[2].setYHeadRot(180);
 						shown[2].setYRot(180);
 						shown[0].hurtServer(s.overworld(), s.overworld().damageSources().mobAttack(shown[2]), 60);
+						return null;
+					});
+				}
+				if (from == 27 && which == 2 && (k == 5 || k == 9 || k == 18 || k == 20 || k == 22)) { // le Chapitre : un sort, le même encore, puis trois différents
+					String spell = k < 10 ? "ember" : k == 18 ? "rime" : k == 20 ? "gust" : "starfall";
+					server(s -> {
+						com.tsukanix.arcanum.creature.CreatureLab.read(shown[0], player(s), spell);
 						return null;
 					});
 				}
@@ -1450,6 +1457,109 @@ final class StoryLab {
 		shot(name);
 	}
 
+	/** La cour de la Grande Presse : ses vues, puis la page jouée en entier, une erreur comprise. */
+	static void page() throws Exception {
+		BlockPos o = server(s -> Hautaccord.spot("registre"));
+		BlockPos who = server(s -> Hautaccord.spot("colombe"));
+		double x = o.getX() + 0.5;
+		double z = o.getZ() + 0.5;
+		int y = o.getY();
+		int d = Integer.signum(who.getZ() - o.getZ()); // la cour s'éloigne de la rue de ce côté
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		BlockPos press = server(s -> Hautaccord.spot("presse"));
+		int e = Integer.signum(o.getX() - press.getX()); // vers la casse
+		List<View> views = List.of(new View("page_1_rue", x + e * 4, z - d * 22, y + 7, x, z, y + 4), new View("page_2_cour", x, z - d * 12, y + 2, x, z + d * 4, y + 3), new View("page_3_casse", x + e * 3, z - d * 4, y + 1.7, x + e * 10, z - d * 3, y + 1),
+			new View("page_4_presse", x - e * 1, z - d * 7, y + 2, x - e * 10, z - d * 4, y + 6), new View("page_5_haut", x + e * 14, z - d * 20, y + 20, x, z, y + 2));
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), v.y(), v.tx(), v.tz(), v.ty());
+			BlastLab.settle();
+			Thread.sleep(1200);
+			shot(v.name());
+		}
+		BlastLab.look(x + e * 0.5, z - d * 11, y + 2.2, x + e * 0.5, z, y);
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			p.getInventory().clearContent();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.HARD_INK.gem()));
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.COLOMBE);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {} (attendu FORGOTTEN)", Quests.current(p, QuestStep.Line.MARGE));
+			press(p, o);
+			return null;
+		});
+		boolean wrong = false;
+		for (int k = 0; k < 90; k++) {
+			Thread.sleep(700);
+			int[] st = server(s -> com.tsukanix.arcanum.quest.FadingPage.state());
+			if (k == 3) {
+				shot("page_6_regarde");
+			}
+			if (st[1] == 3) {
+				List<Integer> lost = server(s -> com.tsukanix.arcanum.quest.FadingPage.lost());
+				Arcanum.LOGGER.info("[labo] page {} : {} pupitre(s) vide(s), attendu {}", st[0], server(s -> {
+					int empty = 0;
+					for (int j = 0; j < com.tsukanix.arcanum.quest.FadingPage.DESKS; j++) {
+						empty += s.overworld().getBlockState(Hautaccord.spot("oubli_" + j)).isAir() ? 1 : 0;
+					}
+					return empty;
+				}), lost.size());
+				Thread.sleep(900);
+				shot("page_7_oubli_" + st[0] + "_" + lost.size());
+				if (!wrong) { // un caractère qui n'a jamais été là
+					wrong = true;
+					server(s -> {
+						ServerPlayer p = player(s);
+						for (int i = 0; i < com.tsukanix.arcanum.quest.FadingPage.THINGS && com.tsukanix.arcanum.quest.FadingPage.state()[1] == 3; i++) {
+							boolean there = false;
+							for (int j = 0; j < com.tsukanix.arcanum.quest.FadingPage.DESKS; j++) {
+								there |= p.level().getBlockState(Hautaccord.spot("oubli_" + j)).is(com.tsukanix.arcanum.quest.FadingPage.thing(i).getBlock());
+							}
+							if (!there && !lost.contains(i)) {
+								press(p, Hautaccord.spot("lettre_" + i));
+							}
+						}
+						Arcanum.LOGGER.info("[labo] après une erreur : étape {} (attendu 1)", com.tsukanix.arcanum.quest.FadingPage.state()[1]);
+						return null;
+					});
+					continue;
+				}
+				server(s -> {
+					press(player(s), Hautaccord.spot("lettre_" + lost.getFirst()));
+					return null;
+				});
+				Thread.sleep(200);
+				shot("page_8_presse_" + st[0] + "_" + lost.size());
+			}
+			if (st[1] == 5) {
+				break;
+			}
+		}
+		Thread.sleep(3500);
+		shot("page_9_disparue");
+		server(s -> {
+			press(player(s), Hautaccord.spot("lettre_" + com.tsukanix.arcanum.quest.FadingPage.THINGS));
+			return null;
+		});
+		Thread.sleep(1500);
+		shot("page_a_revenue");
+		Thread.sleep(4500);
+		shot("page_b_fin");
+		BlastLab.look(x + e * 1, z - d * 1.2, y + 0.4, who.getX() + 0.5, who.getZ() + 0.5, y + 1);
+		Thread.sleep(1500);
+		shot("page_c_colombe");
+		server(s -> {
+			Arcanum.LOGGER.info("[labo] fin : étape {} (attendu COURT)", Quests.current(player(s), QuestStep.Line.MARGE));
+			return null;
+		});
+	}
+
 	/** Le bourg des Horlogers : ses vues, la seconde passée immobile puis en marchant, le coffre, et la fin de la quête. */
 	static void stopped() throws Exception {
 		Ruin r = Ruin.HORLOGERS;
@@ -2136,5 +2246,67 @@ final class StoryLab {
 		land();
 		Thread.sleep(1150);
 		shot("bascule_7_bille");
+	}
+
+	/** Le tribunal des Juges : ses vues, une vague de lois hors du « sauf » puis dessus, le coffre. */
+	static void court() throws Exception {
+		Ruin r = Ruin.JUGES;
+		int g = server(s -> r.spot("entree").getY() - 1);
+		double x = r.x() + 0.5;
+		double z = r.z() + 0.5;
+		List<View> views = new ArrayList<>(List.of(new View("juges_1_loin", x + 125, z + 62, 58, x, z, 12), new View("juges_2_entree", x + 92, z, 3, x, z, 18), new View("juges_3_cercle", x + 72, z + 26, 14, x + 40, z + 34, 4),
+			new View("juges_4_allee", x + 60, z + 1, 2, x, z, 14), new View("juges_5_bancs", x + 44, z - 5, 4, x + 34, z + 16, 2), new View("juges_6_rayures", x + 20, z + 72, 40, x + 5, z + 30, 2), new View("juges_7_pied", x + 20, z - 6, 2, x, z, 20),
+			new View("juges_8_derriere", x - 90, z - 40, 36, x, z, 14), new View("juges_9_salle", x + 7, z - 3, 43.6, x - 7, z + 1, 42), new View("juges_a_gomme", x + 2, z + 1.5, 43.2, x - 1, z, 41.6), new View("juges_b_vue", x + 4, z, 43.6, x + 50, z, 2), new View("juges_c_bas", x + 5, z + 3, 3, x - 5, z - 3, 4),
+			new View("juges_d_dessus", x + 40, z + 1, 110, x, z, 0)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(500);
+			shot(v.name());
+		}
+		if (!only.isBlank() && !only.contains("epreuve")) {
+			return;
+		}
+		for (int k = 0; k < 2; k++) { // sur le mot « sauf », puis à côté
+			boolean safe = k == 0;
+			BlockPos pad = server(s -> r.spot("sauf_4"));
+			server(s -> {
+				ServerPlayer p = player(s);
+				p.getFoodData().setSaturation(0);
+				p.getFoodData().setFoodLevel(10);
+				p.setHealth(20);
+				p.setGameMode(GameType.SURVIVAL);
+				return null;
+			});
+			double at = pad.getZ() + 0.5 + (safe ? 0 : -4);
+			BlastLab.look(pad.getX() + 0.5, at, g + 1, pad.getX() - 14, z, g - 2);
+			server(s -> {
+				player(s).getAbilities().flying = false;
+				player(s).onUpdateAbilities();
+				return null;
+			});
+			for (int j = 0; j < 36; j++) {
+				Thread.sleep(300);
+				shot("juges_epreuve_" + k + "_" + (j < 10 ? "0" : "") + j);
+			}
+			Arcanum.LOGGER.info("[labo] {} : vie {}", safe ? "sur « sauf » (attendu 20)" : "à côté (attendu 8 ou 14)", server(s -> player(s).getHealth()));
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			p.getInventory().clearContent();
+			press(p, r.spot("coffre"));
+			press(p, r.spot("coffre"));
+			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} encres (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.SEALED_COURT).getItem()), p.getInventory().countItem(WorldOre.HARD_INK.gem()));
+			return null;
+		});
 	}
 }

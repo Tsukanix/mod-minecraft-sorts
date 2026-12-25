@@ -54,4 +54,9 @@ public final class WorldLands {
 	public static boolean giant(Holder<Biome> b) {
 		return b.is(BiomeTags.IS_HILL) || b.is(Biomes.WINDSWEPT_HILLS);
 	}
+
+	/** Marge : les bois sombres, les jardins pâles et leurs marais. */
+	public static boolean ink(Holder<Biome> b) {
+		return b.is(Biomes.DARK_FOREST) || b.is(Biomes.PALE_GARDEN) || b.is(Biomes.SWAMP);
+	}
 }

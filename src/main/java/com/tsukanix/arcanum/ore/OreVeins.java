@@ -59,7 +59,7 @@ public final class OreVeins {
 		new Bed(WorldOre.VIGIL_TEAR, WorldLands::vigil, 30, 110, 4, 0.8F, false),
 		new Bed(WorldOre.NOON_GLASS, WorldLands::noon, 30, 66, 4, 0.9F, false),
 		new Bed(WorldOre.GIANT_BONE, WorldLands::giant, 45, 110, 14, 0.3F, false),
-		new Bed(WorldOre.HARD_INK, b -> b.is(Biomes.DARK_FOREST) || b.is(Biomes.PALE_GARDEN) || b.is(Biomes.SWAMP), 10, 62, 4, 0.9F, false),
+		new Bed(WorldOre.HARD_INK, WorldLands::ink, 10, 62, 4, 0.9F, false),
 		new Bed(WorldOre.CINDER_IRON, b -> b.is(Biomes.PLAINS) || b.is(Biomes.SUNFLOWER_PLAINS) || b.is(Biomes.MEADOW), 2, 45, 4, 0.8F, false));
 
 	/** Un seul filon par tronçon : on essaie quelques places, et la première qui tient suffit. */

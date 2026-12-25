@@ -205,6 +205,13 @@ public final class SpellCaster {
 		Colosseum.shortenCooldown(player, spell, ticks);
 	}
 
+	/** Ce sort ne revient pas avant {@code ticks} : le trait rouge du Correcteur. */
+	public static void delay(ServerPlayer player, Spell spell, int ticks) {
+		if (cooldownLeft(player, spell) < ticks) {
+			setCooldown(player, spell.id(), ticks);
+		}
+	}
+
 	/** Pour la barre de mana du client (temps de recharge du sort choisi). */
 	public static void sendCooldown(ServerPlayer player, Identifier spellId, int ticks) {
 		if (ServerPlayNetworking.canSend(player, CooldownPayload.TYPE)) {

@@ -66,6 +66,7 @@ public final class Quests {
 		HighTide.init();
 		Horizon.init();
 		GiantSeesaw.init();
+		FadingPage.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY == 0 && Adventure.on(server)) {
 				List.copyOf(server.getPlayerList().getPlayers()).forEach(Quests::check);
@@ -135,6 +136,7 @@ public final class Quests {
 			case FIRMIN -> passed(p, QuestStep.TABLE) ? ".end" : passed(p, QuestStep.HARBOUR) ? ".harbour" : passed(p, QuestStep.HIGH_TIDE) ? ".answer" : passed(p, QuestStep.FIRMIN) ? ".wait" : ".hello";
 			case ISARDE -> passed(p, QuestStep.WAGON) ? ".end" : passed(p, QuestStep.VIGIES) ? ".vigies" : passed(p, QuestStep.HORIZON) ? ".answer" : passed(p, QuestStep.ISARDE) ? ".wait" : ".hello";
 			case FERREOL -> passed(p, QuestStep.HALF_RULER) ? ".end" : passed(p, QuestStep.SLICED_FORT) ? ".ruler" : passed(p, QuestStep.SEESAW) ? ".knocked" : passed(p, QuestStep.FERREOL) ? ".wait" : ".hello";
+			case COLOMBE -> passed(p, QuestStep.ERASER) ? ".end" : passed(p, QuestStep.COURT) ? ".court" : passed(p, QuestStep.FORGOTTEN) ? ".answer" : passed(p, QuestStep.COLOMBE) ? ".wait" : ".hello";
 			default -> passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
 		};
 	}
@@ -180,6 +182,10 @@ public final class Quests {
 			case FERREOL -> {
 				event(p, QuestStep.FERREOL);
 				tell(p, QuestStep.HALF_RULER, WorldOre.GIANT_BONE);
+			}
+			case COLOMBE -> {
+				event(p, QuestStep.COLOMBE);
+				tell(p, QuestStep.ERASER, WorldOre.HARD_INK);
 			}
 			case PASSANTE, TAULE -> { }
 		}

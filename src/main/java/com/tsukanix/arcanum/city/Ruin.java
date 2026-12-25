@@ -28,7 +28,9 @@ public enum Ruin {
 	/** Le mur des Vigies, au bout de la rue de Midi : quatre murs percés du même trou. */
 	VIGIES(640, 96, 96, 40),
 	/** Le fort des Géomètres, au bout de la rue de Colossie. */
-	GEOMETRES(-592, -272, 90, 40);
+	GEOMETRES(-592, -272, 90, 40),
+	/** Le tribunal des Juges, au bout de la rue de la Marge : un cercle de ville haché en lignes. */
+	JUGES(-640, 96, 96, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 

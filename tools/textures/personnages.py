@@ -473,5 +473,38 @@ def ferreol():                                                   # charpentier :
         s.dot(p, 'front', 0, 11, 0x8B8F92, 4)                    # des semelles un peu épaisses
     s.save('ferreol')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille, firmin, isarde, ferreol):
+def colombe():                                                  # copiste de la Marge : lunettes, cheveux roux relevés par une plume, tablier taché, manches de lustrine
+    s = Skin(True)
+    s.look(0xEBC9AE, 0x5B3A22, 0x8E4A24, 0xB4665A)
+    s.hair(0x9A4F25, 1, 4, 7)
+    s.fill('head2', 0xA3552A, 0, 99, ('top',), 6)                # la frange et les tempes
+    s.fill('head2', 0xA3552A, 0, 2, ('front',), 6)
+    s.dot('head2', 'front', 0, 2, 0x8A4420, 2); s.dot('head2', 'front', 6, 2, 0x8A4420, 2)
+    s.fill('head2', 0x9A4F25, 0, 5, ('right', 'left'), 6)
+    s.fill('head2', 0x8A4420, 0, 3, ('back',), 6)
+    s.dot('head2', 'back', 2, 0, 0xA85A2C, 4, 3)                 # le chignon
+    s.dot('head2', 'top', 5, 1, 0xF4EDDA, 1, 5); s.dot('head2', 'right', 2, 0, 0xF4EDDA, 3); s.dot('head2', 'right', 1, 1, 0x2A2433)   # la plume, plantée dedans
+    for x in (0, 4):                                             # les verres
+        s.dot('head2', 'front', x + 1, 3, 0xC9A24B, 2); s.dot('head2', 'front', x + 1, 5, 0xC9A24B, 2)
+        s.dot('head2', 'front', x if x else 0, 4, 0xC9A24B); s.dot('head2', 'front', x + 3, 4, 0xC9A24B)
+    s.dot('head', 'front', 6, 6, 0x2A2433)                       # une tache d'encre sur la joue
+    s.fill('body', 0x7A3B2E, fold=.07)                           # robe brique
+    s.fill('body', 0xF1E8D3, 0, 2, ('front', 'back'), 5)         # le col
+    s.dot('body', 'front', 3, 1, 0x2A2433, 2, 2)
+    s.fill('body2', 0xE9DDC0, 4, 12, ('front',), 6)              # le tablier, et ses lignes écrites
+    for y in (6, 8, 10):
+        s.dot('body2', 'front', 1, y, 0x4A3F4E, 5 - (y == 10) * 2)
+    s.dot('body2', 'front', 6, 9, 0x2A2433, 1, 2); s.fill('body2', 0x4B2E1C, 4, 5, ('right', 'left', 'back'), 4)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0x7A3B2E, 0, 6, noise=5)
+        s.fill(p, 0x2F2A38, 5, 10, ('right', 'front', 'left', 'back'), 5)   # la lustrine
+    s.hands(0xEBC9AE)
+    s.dot('rarm', 'front', 1, 11, 0x2A2433, 2)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x6A3227, 0, 8, noise=5, fold=.08)
+        s.fill(p, 0x3A2A20, 8, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)
+        s.fill(p + '2', 0x7A3B2E, 0, 7, ('right', 'front', 'left', 'back'), 6)
+    s.save('colombe')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille, firmin, isarde, ferreol, colombe):
     f()

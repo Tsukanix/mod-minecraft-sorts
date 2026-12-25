@@ -229,3 +229,23 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 **Récompense** : trois Os de géant et la recette de la bibliothèque enchantée de Colossie.
 
 **Le moment marquant.** La cloche sonne, la rue se tait. Quatre secondes. Puis trois coups, lents, de l'autre côté de la grande porte que personne n'a jamais ouverte. Ferréol dira que c'était l'écho.
+
+## La quête de la Marge : « La page qui s'efface » [Proposé, dans le jeu]
+
+**Qui la donne.** Colombe Sans-Rature, copiste. Elle a déjà écrit que tu arrivais.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Colombe | la cour de la Grande Presse, rue de la Marge | lui parler |
+| Trouver une Encre dure | forêts sombres, jardins pâles et marais | l'avoir sur soi |
+| Retenir la page | le registre, les six pupitres et la casse | réécrire tout ce qui s'est effacé |
+| Monter au tribunal des Juges | la ruine, au bout de la rue | arriver à la salle d'audience |
+| Dire ce qui restait sur le banc | Colombe | lui parler |
+
+**Le jeu.** Six pupitres, une chose sur chacun, tirées au hasard. On les regarde, la page tourne, on ne voit plus rien pendant deux secondes, et des choses ont disparu : une, puis deux, puis trois. Dans la casse, dix caractères, dont quatre de choses qui n'ont jamais été là. On touche le caractère de ce qui manque, la presse tombe, la chose revient, et Colombe la note. Une erreur, ou quarante-cinq secondes sans trouver : on remontre la page. Personne ne reste coincé, et l'encre ne se paie qu'une fois.
+
+**Ce que la Marge savait.** Ce que personne ne retient n'a pas eu lieu.
+
+**Le moment marquant.** Colombe relit la page finie et disparaît au milieu d'une phrase : elle a tout écrit, sauf elle. Dans la casse, depuis le début, il y a un caractère vierge. On le touche, elle revient : « Tiens. Ce n'est pas mon écriture. »
+
+**Récompense** : trois Encres dures et la recette de la bibliothèque enchantée de la Marge.
