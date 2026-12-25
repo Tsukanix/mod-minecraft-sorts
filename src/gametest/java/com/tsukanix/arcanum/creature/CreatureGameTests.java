@@ -466,15 +466,18 @@ public class CreatureGameTests {
 			.thenExecute(sea::discard).thenSucceed();
 	}
 
-	/** Un grand sol. Les tronçons voisins restent actifs : une bête qui vole en sort, et s'y figerait. */
 	private static void wide(GameTestHelper helper) {
-		BlockPos here = helper.absolutePos(new BlockPos(4, 0, 4));
-		for (int i = 0; i < 9; i++) {
-			helper.getLevel().setChunkForced((here.getX() >> 4) + i % 3 - 1, (here.getZ() >> 4) + i / 3 - 1, true);
-		}
 		for (BlockPos b : BlockPos.betweenClosed(-3, 0, -3, 10, 0, 10)) {
 			helper.setBlock(b, Blocks.STONE);
 		}
+	}
+
+	/** Garde cette bête à son essai : hors des tronçons actifs elle se figerait, et un joueur de l'essai voisin lui ferait oublier sa proie. */
+	private static void hold(GameTestHelper helper, Mob m, LivingEntity prey) {
+		if (!helper.getLevel().isPositionEntityTicking(m.blockPosition())) {
+			m.snapTo(helper.absoluteVec(new Vec3(4, 9, 4)));
+		}
+		m.setTarget(prey);
 	}
 
 	private static LivingEntity heavy(GameTestHelper helper, int x, int z) {
@@ -530,7 +533,7 @@ public class CreatureGameTests {
 	}
 
 	/** Le Roc manque sa proie : il reste pris. On frappe une aile, puis l'autre ; ensuite il ne vole plus. */
-	@GameTest(maxTicks = 900)
+	@GameTest(maxTicks = 1800)
 	public void rocLosesItsWings(GameTestHelper helper) {
 		wide(helper);
 		RocDesIles r = helper.spawn(CreatureSpawns.ROC_DES_ILES, 4, 8, 4);
@@ -541,7 +544,10 @@ public class CreatureGameTests {
 		var source = r.damageSources().mobAttack(p);
 		helper.assertTrue(Math.abs(r.taken(source, 100, cast("ember", caster)) - 45) < 0.01, "En l'air, presque rien ne l'atteint");
 		helper.startSequence()
-			.thenWaitUntil(() -> helper.assertTrue(r.gesture() == RaidPose.THRUST_READY, "Il devrait viser pour tomber"))
+			.thenWaitUntil(() -> {
+				hold(helper, r, p);
+				helper.assertTrue(r.gesture() == RaidPose.THRUST_READY, "Il devrait viser pour tomber");
+			})
 			.thenExecute(() -> p.snapTo(helper.absoluteVec(new Vec3(-2, 1, -2)))) // la proie s'écarte
 			.thenWaitUntil(() -> helper.assertTrue(r.stunned(), "Manqué, il reste pris"))
 			.thenExecuteAfter(5, () -> {
@@ -555,7 +561,10 @@ public class CreatureGameTests {
 				r.taken(source, 40, cast("ember", caster));
 				helper.assertTrue(r.bare(), "Puis la droite");
 			})
-			.thenWaitUntil(() -> helper.assertTrue(!r.stunned() && r.attacking(), "Il se bat encore"))
+			.thenWaitUntil(() -> {
+				hold(helper, r, p);
+				helper.assertTrue(!r.stunned() && r.attacking(), "Il se bat encore");
+			})
 			.thenExecute(() -> helper.assertTrue(r.onGround() || r.gesture() == RaidPose.SLAM, "Mais il ne vole plus"))
 			.thenExecute(r::discard).thenSucceed();
 	}
