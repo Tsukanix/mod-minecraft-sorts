@@ -93,11 +93,17 @@ public enum QuestStep {
 	HARD_INK(Line.MARGE, p -> p.getInventory().contains(s -> s.is(WorldOre.HARD_INK.gem()))),
 	FORGOTTEN(Line.MARGE),
 	COURT(Line.MARGE, p -> false, Ruin.JUGES::exists),
-	ERASER(Line.MARGE, p -> false, Ruin.JUGES::exists);
+	ERASER(Line.MARGE, p -> false, Ruin.JUGES::exists),
+
+	URSULE(Line.CENDREVAL),
+	CINDER_IRON(Line.CENDREVAL, p -> p.getInventory().contains(s -> s.is(WorldOre.CINDER_IRON.gem()))),
+	MORTAR(Line.CENDREVAL),
+	OPERA(Line.CENDREVAL, p -> false, Ruin.CHORISTES::exists),
+	CHILD_SCORE(Line.CENDREVAL, p -> false, Ruin.CHORISTES::exists);
 
 	/** Une suite d'étapes. Les quartiers ont la leur, à côté de la quête principale ; elle s'ouvre quand on entre dans le quartier. */
 	public enum Line {
-		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BRISES, BLANCVEILLE, ONDELUNE, MIDI, COLOSSIE, MARGE;
+		MAIN, BRASEANE, LIESSE, MURVAL, SEVE, BRISES, BLANCVEILLE, ONDELUNE, MIDI, COLOSSIE, MARGE, CENDREVAL;
 
 		/** Nom du quartier (tools/hautaccord) et de la clé de langue. */
 		public String id() {

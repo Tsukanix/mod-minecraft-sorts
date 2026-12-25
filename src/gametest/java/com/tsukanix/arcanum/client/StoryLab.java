@@ -34,6 +34,7 @@ import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.quest.HighTide;
 import com.tsukanix.arcanum.quest.ColdHearth;
+import com.tsukanix.arcanum.quest.GardenMortar;
 import com.tsukanix.arcanum.quest.GiantSeesaw;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
@@ -41,6 +42,7 @@ import com.tsukanix.arcanum.quest.LastVigil;
 import com.tsukanix.arcanum.quest.SlowBranch;
 import com.tsukanix.arcanum.quest.WindMail;
 import com.tsukanix.arcanum.quest.SmallWall;
+import com.tsukanix.arcanum.ruin.OldTune;
 import com.tsukanix.arcanum.ruin.SlidingCut;
 import com.tsukanix.arcanum.ruin.StoneMarch;
 import com.tsukanix.arcanum.ruin.StoppedHour;
@@ -458,7 +460,7 @@ final class StoryLab {
 		shot("betes_0_ensemble");
 		for (int i = 0; i < 3; i++) {
 			int which = i;
-			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? from == 24 ? 15 : 9 : from == 15 ? 3 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + (which == 2 && from == 24 ? 4.5 : 1.4));
+			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? from == 24 ? 15 : from == 27 ? 11 : 9 : from == 15 ? 3 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + (which == 2 && from == 24 ? 4.5 : 1.4));
 			server(s -> {
 				for (Mob m : shown) {
 					if (m != null) {
@@ -476,7 +478,7 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 18 || from == 24 ? 30 : from == 27 ? 28 : from >= 12 ? 22 : 10 : from == 15 || from == 24 ? 14 : from == 18 ? 9 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 18 || from == 24 || from >= 30 ? 30 : from == 27 ? 28 : from >= 12 ? 22 : 10 : from == 15 || from == 24 || from >= 30 ? 14 : from == 18 ? 9 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
@@ -537,6 +539,20 @@ final class StoryLab {
 					String spell = k < 10 ? "ember" : k == 18 ? "rime" : k == 20 ? "gust" : "starfall";
 					server(s -> {
 						com.tsukanix.arcanum.creature.CreatureLab.read(shown[0], player(s), spell);
+						return null;
+					});
+				}
+				if (from == 30 && which == 0 && k == 5) { // le Casque vide : le givre le rend cassant
+					server(s -> {
+						var rime = new com.tsukanix.arcanum.spell.SpellContext(SpellRegistry.get(Arcanum.id("rime")), player(s));
+						com.tsukanix.arcanum.combat.Combat.strike(rime, (net.minecraft.world.entity.LivingEntity) shown[0], scale -> shown[0].hurtServer(s.overworld(), s.overworld().damageSources().indirectMagic(player(s), player(s)), 1));
+						return null;
+					});
+				}
+				if (from == 30 && which == 2 && k >= 12) { // le Canon : ses boulets lui reviennent
+					server(s -> {
+						s.overworld().getEntitiesOfClass(com.tsukanix.arcanum.creature.Boulet.class, shown[0].getBoundingBox().inflate(30))
+							.forEach(b -> b.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1));
 						return null;
 					});
 				}
@@ -2308,5 +2324,228 @@ final class StoryLab {
 			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} encres (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.SEALED_COURT).getItem()), p.getInventory().countItem(WorldOre.HARD_INK.gem()));
 			return null;
 		});
+	}
+
+	/** L'opéra des Maîtres de chœur : ses vues, puis la montée avec les touches de place en place, un éclair reçu exprès, une chute, le coffre et la fin de la quête. */
+	static void opera() throws Exception {
+		Ruin r = Ruin.CHORISTES;
+		BlockPos o = server(s -> r.spot("orgue"));
+		int g = o.getY();
+		double x = o.getX() + 0.5;
+		double z = o.getZ() + 0.5;
+		List<View> views = new ArrayList<>(List.of(
+			new View("opera_1_route", x + 3, z - 82, 1.2, x, z, 34), new View("opera_2_haut", x + 70, z - 88, 78, x, z, 22), new View("opera_3_sudest", x + 62, z + 60, 26, x, z, 24),
+			new View("opera_4_porche", x + 1, z - 56, 1.5, x, z - 40, 13), new View("opera_5_salle", x + 1, z - 28, 4, x, z, 17), new View("opera_6_gradins", x - 29, z + 14, 7, x + 8, z - 6, 12),
+			new View("opera_7_vestiaire", x + 3, z - 4.5, 1.2, x - 3, z + 4, 1.8), new View("opera_8_places", x + 27, z + 3, 34, x + 2, z, 26), new View("opera_9_sommet", x + 5, z + 7.5, 45, x - 1, z - 6, 43.2),
+			new View("opera_a_pupitre", x + 0.4, z - 8.2, 43.4, x, z - 4.5, 44.1), new View("opera_b_cercle", x + 34, z - 66, 9, x + 20, z - 55, 1), new View("opera_c_cloche", x - 1, z - 73, 1.2, x - 9, z - 77, 3.5), new View("opera_d_dessous", x + 14, z + 22, 1.5, x - 2, z + 2, 22)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(500);
+			shot(v.name());
+		}
+		if (!only.isBlank() && !only.contains("epreuve")) {
+			return;
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.setHealth(20);
+			p.getFoodData().setFoodLevel(10);
+			p.getFoodData().setSaturation(0);
+			return null;
+		});
+		BlockPos[] at = new BlockPos[OldTune.PLACES];
+		for (int i = 0; i < at.length; i++) {
+			int n = i;
+			at[i] = server(s -> r.spot("place_" + n));
+		}
+		// un éclair reçu exprès, sur la place 2
+		BlastLab.look(at[2].getX() + 0.5, at[2].getZ() + 0.5, at[2].getY(), at[3].getX(), at[3].getZ(), at[3].getY());
+		land();
+		BlastLab.await(() -> server(s -> OldTune.before(2) == 6), 60);
+		shot("opera_e_annonce");
+		BlastLab.await(() -> server(s -> player(s).getHealth() < 20), 3);
+		shot("opera_f_eclair");
+		Arcanum.LOGGER.info("[labo] éclair : vie {} (attendu 11)", (Object) server(s -> player(s).getHealth()));
+		server(s -> {
+			player(s).setHealth(20);
+			return null;
+		});
+		// une chute, du bord de la place 3 : elle ramène à cette place
+		BlastLab.look(at[3].getX() + 0.5, at[3].getZ() + 0.5, at[3].getY(), at[3].getX() - 6, at[3].getZ() - 16, at[3].getY());
+		land();
+		Thread.sleep(400);
+		keys(true, true);
+		Thread.sleep(1500);
+		keys(false, false);
+		Thread.sleep(1500);
+		Arcanum.LOGGER.info("[labo] chute : vie {}, hauteur {} (attendu 19), si près de sa place : {}", server(s -> player(s).getHealth()), server(s -> Math.round(player(s).getY() - g)), server(s -> Math.round(player(s).position().distanceTo(Vec3.atBottomCenterOf(at[3])))));
+		server(s -> {
+			for (QuestStep q : new QuestStep[] {QuestStep.URSULE, QuestStep.CINDER_IRON, QuestStep.MORTAR}) {
+				Quests.reached(player(s), q);
+			}
+			player(s).setHealth(20);
+			return null;
+		});
+		// la montée entière, du pied de la rampe au sommet, sans sauter : on attend sur la passerelle quand la place suivante va être frappée
+		double a = 0.5;
+		BlastLab.look(x + Math.cos(a) * 11, z + Math.sin(a) * 11, g + 1, x, z + 11, g + 3);
+		land();
+		Thread.sleep(300);
+		long from = System.currentTimeMillis();
+		for (double t = 0.66; t <= 2.2; t += 0.16) {
+			walk(x + Math.cos(t) * 11.2, z + Math.sin(t) * 11.2, 0.9);
+		}
+		for (int i = 0; i < at.length; i++) {
+			int n = i;
+			double px = i == 0 ? x + Math.cos(2.2) * 11.2 : at[i - 1].getX() + 0.5;
+			double pz = i == 0 ? z + Math.sin(2.2) * 11.2 : at[i - 1].getZ() + 0.5;
+			double far = Math.hypot(at[i].getX() + 0.5 - px, at[i].getZ() + 0.5 - pz);
+			if (i > 0) { // au milieu de la passerelle, hors des deux cercles
+				walk(px + (at[i].getX() + 0.5 - px) * 5.6 / far, pz + (at[i].getZ() + 0.5 - pz) * 5.6 / far, 0.6);
+			}
+			BlastLab.await(() -> server(s -> OldTune.before(n) > 70 || OldTune.before(n) < 0), 30);
+			walk(at[i].getX() + 0.5, at[i].getZ() + 0.5, 0.8);
+			Arcanum.LOGGER.info("[labo] place {} : hauteur {} (attendu {}), vie {}, {} s", i, server(s -> Math.round(player(s).getY() - g)), at[n].getY() - g, server(s -> player(s).getHealth()), (System.currentTimeMillis() - from) / 1000);
+		}
+		shot("opera_g_montee");
+		walk(x, z + 7, 0.9);
+		walk(x, z + 1, 0.9);
+		Thread.sleep(1300);
+		BlastLab.client(() -> {
+			net.minecraft.client.Minecraft.getInstance().player.setXRot(-30);
+			return null;
+		});
+		Thread.sleep(400);
+		shot("opera_h_accord");
+		Arcanum.LOGGER.info("[labo] sommet : hauteur {} (attendu 43), étape {} (attendu CHILD_SCORE), {} ms par tick", server(s -> Math.round(player(s).getY() - g)), server(s -> Quests.current(player(s), QuestStep.Line.CENDREVAL)), server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0));
+		server(s -> {
+			ServerPlayer p = player(s);
+			String mood = Quests.mood(p, Townsfolk.Who.URSULE);
+			p.getInventory().clearContent();
+			press(p, r.spot("coffre"));
+			press(p, r.spot("coffre"));
+			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} Fer (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.TEMPEST_ORGAN).getItem()), p.getInventory().countItem(WorldOre.CINDER_IRON.gem()));
+			p.getInventory().clearContent();
+			Quests.talked(p, Townsfolk.Who.URSULE);
+			Quests.talked(p, Townsfolk.Who.URSULE);
+			Arcanum.LOGGER.info("[labo] elle dirait {}, puis {} ; fin {}, Fer {} (attendu null et 3)", mood, Quests.mood(p, Townsfolk.Who.URSULE), Quests.current(p, QuestStep.Line.CENDREVAL), p.getInventory().countItem(WorldOre.CINDER_IRON.gem()));
+			return null;
+		});
+	}
+
+	/** Marche jusque-là avec les touches, sans sauter. */
+	private static void walk(double x, double z, double near) throws Exception {
+		long from = System.currentTimeMillis();
+		while (System.currentTimeMillis() - from < 6000) {
+			double gap = BlastLab.client(() -> {
+				net.minecraft.client.player.LocalPlayer me = net.minecraft.client.Minecraft.getInstance().player;
+				double dx = x - me.getX();
+				double dz = z - me.getZ();
+				me.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+				me.setXRot(5);
+				return Math.hypot(dx, dz);
+			});
+			if (gap < near) {
+				break;
+			}
+			keys(true, false);
+			Thread.sleep(40);
+		}
+		keys(false, false);
+	}
+
+	/** Le mortier du potager : la cour, la culasse réparée, un sac manqué exprès, six sacs reçus en courant avec les touches, puis la salve. */
+	static void mortar() throws Exception {
+		BlockPos b = server(s -> Hautaccord.spot("carre_1"));
+		BlockPos u = server(s -> Hautaccord.spot("ursule"));
+		int g = b.getY();
+		double x = b.getX() + 0.5;
+		double z = b.getZ() + 0.5;
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : List.of(new View("mortier_1_ursule", u.getX() + 1.6, u.getZ() + 3, 0.1, u.getX() + 0.5, u.getZ() + 0.5, 1.2), new View("mortier_2_rue", x + 15, z + 10, 2, x - 4, z - 6, 3),
+			new View("mortier_3_haut", x + 14, z + 24, 17, x - 2, z, 0), new View("mortier_4_cagna", x - 1, z + 3, 1, x - 14, z - 8, 3), new View("mortier_5_epouvantail", x + 7, z + 2, 0.5, x + 11.5, z - 6, 2))) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			Thread.sleep(400);
+			shot(v.name());
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().clearContent();
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.URSULE);
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.CINDER_IRON.gem(), 2));
+			Quests.check(p);
+			press(p, Hautaccord.spot("mortier").below());
+			Arcanum.LOGGER.info("[labo] quête {} (attendu MORTAR), pièce {} (attendu FIRING), Fer {} (attendu 1)", Quests.current(p, QuestStep.Line.CENDREVAL), GardenMortar.gun(), p.getInventory().countItem(WorldOre.CINDER_IRON.gem()));
+			return null;
+		});
+		BlastLab.look(x + 4, z + 9, g, x, z, g + 1);
+		land();
+		BlastLab.await(() -> server(s -> GardenMortar.aimed() >= 0), 15);
+		BlastLab.await(() -> server(s -> GardenMortar.aimed() < 0), 15); // le premier est manqué exprès
+		Arcanum.LOGGER.info("[labo] manqué : {} carré (attendu 0)", (Object) server(s -> GardenMortar.flowers()));
+		for (int n = 1, tries = 0; n <= 6 && tries < 10; n++, tries++) {
+			BlastLab.await(() -> server(s -> GardenMortar.aimed() >= 0), 15);
+			BlockPos to = server(s -> Hautaccord.spot("carre_" + GardenMortar.aimed()));
+			long from = System.currentTimeMillis();
+			long there = 0;
+			while (System.currentTimeMillis() - from < 7000 && server(s -> GardenMortar.aimed()) >= 0) {
+				double gap = BlastLab.client(() -> {
+					net.minecraft.client.player.LocalPlayer me = net.minecraft.client.Minecraft.getInstance().player;
+					double dx = to.getX() + 0.5 - me.getX();
+					double dz = to.getZ() + 0.5 - me.getZ();
+					me.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+					me.setXRot(12);
+					return me.horizontalCollision ? 99 + Math.hypot(dx, dz) : Math.hypot(dx, dz);
+				});
+				keys(gap > 1, gap > 99); // il saute quand il bute : la tranchée
+				if (gap <= 1 && there == 0) {
+					there = System.currentTimeMillis() - from;
+				}
+				if (gap % 99 > 4 && n % 2 == 0 && System.currentTimeMillis() - from > 500) {
+					shot("mortier_6_sac_" + n);
+				}
+				Thread.sleep(50);
+			}
+			keys(false, false);
+			Thread.sleep(150);
+			Arcanum.LOGGER.info("[labo] sac {} : arrivé en {} ms sans courir, {} carrés, vie {}", n, there, server(s -> GardenMortar.flowers()), server(s -> player(s).getHealth()));
+			if (server(s -> GardenMortar.flowers()) < n) {
+				n--;
+			}
+		}
+		server(s -> {
+			player(s).setGameMode(GameType.CREATIVE);
+			return null;
+		});
+		BlastLab.look(x + 12, z + 18, g + 5, x - 2, z - 2, g + 8);
+		Thread.sleep(6200);
+		shot("mortier_7_salve");
+		Thread.sleep(2100);
+		shot("mortier_7_salve_b");
+		Thread.sleep(2600);
+		shot("mortier_8_petales");
+		Thread.sleep(2500);
+		shot("mortier_8_petales_b");
+		Arcanum.LOGGER.info("[labo] mortier : {} ms par tick", (Object) server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0));
+		Thread.sleep(6000);
+		Arcanum.LOGGER.info("[labo] mortier franchi {} (attendu true)", (Object) server(s -> Quests.passed(player(s), QuestStep.MORTAR)));
 	}
 }

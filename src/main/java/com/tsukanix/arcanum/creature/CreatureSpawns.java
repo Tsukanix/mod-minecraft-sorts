@@ -87,6 +87,12 @@ public final class CreatureSpawns {
 	public static final EntityType<Correcteur> CORRECTEUR = type("correcteur", EntityType.Builder.<Correcteur>of(Correcteur::new, MobCategory.MONSTER).sized(0.9F, 1.9F));
 	public static final EntityType<ChapitreManquant> CHAPITRE_MANQUANT = type("chapitre_manquant", EntityType.Builder.<ChapitreManquant>of(ChapitreManquant::new, MobCategory.MONSTER).sized(2.4F, 3.8F));
 
+	public static final EntityType<CasqueVide> CASQUE_VIDE = type("casque_vide", EntityType.Builder.<CasqueVide>of(CasqueVide::new, MobCategory.MONSTER).sized(1.2F, 2.1F));
+	public static final EntityType<GueuleDeTranchee> GUEULE_DE_TRANCHEE = type("gueule_de_tranchee", EntityType.Builder.<GueuleDeTranchee>of(GueuleDeTranchee::new, MobCategory.MONSTER).sized(1.8F, 1.6F));
+	public static final EntityType<CanonSourd> CANON_SOURD = type("canon_sourd", EntityType.Builder.<CanonSourd>of(CanonSourd::new, MobCategory.MONSTER).sized(2.4F, 3.6F));
+	/** Il ne vient jamais seul : le Canon sourd le tire. */
+	public static final EntityType<Boulet> BOULET = type("boulet", EntityType.Builder.<Boulet>of(Boulet::new, MobCategory.MONSTER).sized(1.6F, 1.6F));
+
 	/** Le pays d'un monde : où ses monstres viennent, les deux communs, le grand, et ce qu'on entend quand le grand arrive. */
 	private record Land(BiPredicate<ServerLevel, BlockPos> where, EntityType<? extends WorldCreature> first, EntityType<? extends WorldCreature> second,
 			EntityType<? extends MiniBoss> great, SoundEvent call, float pitch) {
@@ -102,7 +108,8 @@ public final class CreatureSpawns {
 		new Land((l, p) -> p.getY() > 50 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.vigil(l.getBiome(p)), LANTERNIER, DORT_SOUS_NEIGE, VEUVE_DE_GLACE, SoundEvents.PLAYER_HURT_FREEZE, 0.4F),
 		new Land((l, p) -> p.getY() > 50 && l.canSeeSky(p) && WorldLands.noon(l.getBiome(p)), SCARABEE_MIROIR, OEIL_ERRANT, SPHINX_AVEUGLE, SoundEvents.CAMEL_AMBIENT, 0.4F),
 		new Land((l, p) -> p.getY() > 60 && l.canSeeSky(p) && WorldLands.giant(l.getBiome(p)), MAIN_PERDUE, PORTE_CHAINES, ORPHELIN, SoundEvents.VILLAGER_HURT, 0.35F),
-		new Land((l, p) -> p.getY() > 50 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.ink(l.getBiome(p)), FEUILLE_FOLLE, CORRECTEUR, CHAPITRE_MANQUANT, SoundEvents.WARDEN_AMBIENT, 0.6F));
+		new Land((l, p) -> p.getY() > 50 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.ink(l.getBiome(p)), FEUILLE_FOLLE, CORRECTEUR, CHAPITRE_MANQUANT, SoundEvents.WARDEN_AMBIENT, 0.6F),
+		new Land((l, p) -> p.getY() > 50 && l.canSeeSky(p) && WorldLands.cinder(l.getBiome(p)), CASQUE_VIDE, GUEULE_DE_TRANCHEE, CANON_SOURD, SoundEvents.GENERIC_EXPLODE.value(), 0.3F));
 
 	/** Régions qui ont déjà eu leur petit boss aujourd'hui. */
 	private static final Set<Region> SEEN = new HashSet<>();
@@ -154,6 +161,10 @@ public final class CreatureSpawns {
 		FabricDefaultAttributeRegistry.register(FEUILLE_FOLLE, FeuilleFolle.attributes());
 		FabricDefaultAttributeRegistry.register(CORRECTEUR, Correcteur.attributes());
 		FabricDefaultAttributeRegistry.register(CHAPITRE_MANQUANT, ChapitreManquant.attributes());
+		FabricDefaultAttributeRegistry.register(CASQUE_VIDE, CasqueVide.attributes());
+		FabricDefaultAttributeRegistry.register(GUEULE_DE_TRANCHEE, GueuleDeTranchee.attributes());
+		FabricDefaultAttributeRegistry.register(CANON_SOURD, CanonSourd.attributes());
+		FabricDefaultAttributeRegistry.register(BOULET, Boulet.attributes());
 		Flood.init();
 	}
 
@@ -165,7 +176,8 @@ public final class CreatureSpawns {
 			LANTERNIER, DORT_SOUS_NEIGE, VEUVE_DE_GLACE,
 			SCARABEE_MIROIR, OEIL_ERRANT, SPHINX_AVEUGLE,
 			MAIN_PERDUE, PORTE_CHAINES, ORPHELIN,
-			FEUILLE_FOLLE, CORRECTEUR, CHAPITRE_MANQUANT);
+			FEUILLE_FOLLE, CORRECTEUR, CHAPITRE_MANQUANT,
+			CASQUE_VIDE, GUEULE_DE_TRANCHEE, CANON_SOURD);
 	}
 
 	/** Un monstre du jeu vient d'apparaître ici : un monstre d'un monde vient-il avec lui ? */

@@ -147,6 +147,15 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 - **Correcteur** (24 points de vie). Il tire un trait rouge, long de 9 blocs : 4 points, et le dernier sort lancé est raturé, inutilisable 8 secondes. Sa gomme mange les 8 premiers points de chaque coup, puis elle sèche 2 secondes. Copper Swarm, qui frappe beaucoup et vite, passe à travers.
 - **Le Chapitre manquant** (250 points de vie). Il recopie le sort qu'il reçoit : son nom s'écrit dans sa barre de vie et ses pages prennent sa couleur. Le même sort une deuxième fois ne fait plus que 15 %, et il le rend en cinq cercles. Un autre sort fait tous ses dégâts. Trois sorts différents de suite et il déborde : sonné 7 secondes, il prend moitié plus.
 
+### Dans le jeu : Cendreval
+
+![Le Casque vide, la Gueule de tranchée et le Canon sourd ; en bas, chacun annonce son coup](../images/histoire/monstres-cendreval.jpg)
+
+- **Où.** Les plaines et les prés, en plein air, au-dessus de la couche 50 : d'anciens champs de bataille où l'herbe a repoussé.
+- **Casque vide** (24 points de vie). Un casque géant qui marche sur des bottes, sans personne dedans. Visière fermée, il ne prend que 40 % des dégâts. Il l'ouvre pour souffler une ligne de cendre (5 points, 7 blocs) : là, tout passe, et on voit ce qu'il garde, un coquelicot. Ses gants frappent autour de lui : 6. Rime rend son fer cassant 6 secondes.
+- **Gueule de tranchée** (26 points de vie). Un périscope qui avance dans l'herbe, et une tranchée dessous. Enterrée, elle ne prend que 30 %. Elle s'ouvre sous sa proie dans un cercle annoncé, et se referme : 7. Ouverte, elle prend une fois et demie. Elle bâille à qui saute au-dessus d'elle ; Plunge lui reste en travers de la gorge 5 secondes.
+- **Le Canon sourd** (250 points de vie). Il marche, il vise, il n'entend rien. Son fer ne laisse passer que 40 %. Le grand boulet est lent, au bout d'un couloir annoncé : 24. Le frapper, le toucher d'un sort ou le parer le renvoie : le Canon prend 45, sonne comme une cloche et reste assommé 6,5 secondes, à 150 %. Un tir sur trois part vers le ciel : trois cercles, 14 chacun. De près, il écrase : 16.
+
 ### Les petits boss [Proposé]
 
 | Monde | Petit boss | Ce qu'il fait | Comment le battre |

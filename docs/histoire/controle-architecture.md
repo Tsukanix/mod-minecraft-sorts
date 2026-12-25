@@ -124,6 +124,21 @@ Les coutures de la porte de Colossie et de l'arène de Liesse ne se lisent pas e
 | Rien ne flotte, graine fixe, temps mesuré | Oui | Oui ; temps de création du monde avec toutes les ruines à remesurer |
 | Accord de Tsukanix | En attente | En attente |
 
+## Cendreval
+
+| Point | Cour du Mortier | Opéra des Maîtres de chœur |
+| --- | --- | --- |
+| Relief, point dominant, axe d'arrivée | Oui : le mortier et le mât à fanions ; la tranchée creuse le sol | Oui : la tour et son orgue, dans l'axe d'une route bordée de cloches fondues |
+| Silhouette reconnaissable | Oui : un tube penché vers six carrés | Oui de partout : neuf tuyaux en spirale sous un nuage en spirale |
+| Trois plans, pas de mur nu de plus de 7 x 6 | Oui | Oui dehors : pilastres, bandeau, deux rangs d'ouvertures ; le mur intérieur des gradins est plus nu |
+| Palette et matériaux du monde | Oui : tuf, brique de pierre, torchis, épicéa, fer | Oui, plus le bronze des canons |
+| Trois âges, une couture | Oui : murs faits d'autres murs, une couture de Fer de cendre sur la cagna | Oui : une couture sur le porche |
+| Objet de mémoire sans panneau | Oui : l'épouvantail en uniforme, et un coquelicot en pot dans la tranchée | Oui : la partition, sur son pupitre |
+| Intérieur au niveau de l'extérieur | Une pièce simple | Oui pour le vestiaire et la petite salle ; les étages de la tour sont fermés et vides |
+| Ruine : le sort se devine avant d'entrer | Sans objet | Oui : tuyaux, nuage qui tourne, neuf cercles noircis |
+| Rien ne flotte, graine fixe, temps mesuré | Oui ; 0,88 ms par tick pendant le jeu, serveur entier | Le nuage flotte exprès ; 1,87 ms par tick relevé au sommet, serveur entier : la part de l'essai n'a pas été isolée |
+| Accord de Tsukanix | En attente | En attente |
+
 ## Ce qui n'a pas été vu en jeu
 
 - Les quatre lieux par un vrai joueur, à pied, sans script.

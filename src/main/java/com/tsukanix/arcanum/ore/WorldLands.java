@@ -59,4 +59,9 @@ public final class WorldLands {
 	public static boolean ink(Holder<Biome> b) {
 		return b.is(Biomes.DARK_FOREST) || b.is(Biomes.PALE_GARDEN) || b.is(Biomes.SWAMP);
 	}
+
+	/** Cendreval : les plaines et les prés, d'anciens champs de bataille où l'herbe a repoussé. */
+	public static boolean cinder(Holder<Biome> b) {
+		return b.is(Biomes.PLAINS) || b.is(Biomes.SUNFLOWER_PLAINS) || b.is(Biomes.MEADOW);
+	}
 }

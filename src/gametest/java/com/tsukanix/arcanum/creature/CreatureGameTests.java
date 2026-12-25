@@ -862,4 +862,88 @@ public class CreatureGameTests {
 			})
 			.thenExecute(book::discard).thenSucceed();
 	}
+
+	/** Fermée, tout sonne sur elle ; la visière levée, tout entre ; givrée, elle casse pour un moment. */
+	@GameTest(maxTicks = 400)
+	public void emptyHelmOpens(GameTestHelper helper) {
+		floor(helper);
+		CasqueVide helm = helper.spawn(CreatureSpawns.CASQUE_VIDE, 1, 1, 3);
+		LivingEntity pig = prey(helper, 6, 3);
+		pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		pig.setHealth(900);
+		ServerPlayer p = player(helper, 1, 7);
+		p.setGameMode(GameType.SPECTATOR);
+		var source = helm.damageSources().mobAttack(pig);
+		helper.assertTrue(Math.abs(helm.taken(source, 10, cast("ember", p)) - 4) < 0.01, "Fermée, tout sonne dessus");
+		helm.setTarget(pig);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(helm.form() == CasqueVide.OPEN, "La visière devrait se lever"))
+			.thenExecute(() -> helper.assertTrue(helm.taken(source, 10, cast("ember", p)) == 10 && pig.getHealth() == 900, "Ouverte, tout entre, avant même le coup"))
+			.thenWaitUntil(() -> helper.assertTrue(pig.getHealth() < 900, "Sa cendre devrait toucher"))
+			.thenWaitUntil(() -> helper.assertTrue(helm.form() == CasqueVide.SHUT, "Elle se referme"))
+			.thenExecute(() -> helper.assertTrue(helm.taken(source, 4, cast("rime", p)) == 8 && helm.brittle() && helm.taken(source, 10, cast("ember", p)) == 10, "Le givre la rend cassante"))
+			.thenWaitUntil(() -> helper.assertTrue(!helm.brittle(), "Puis le fer dégèle"))
+			.thenExecute(helm::discard).thenSucceed();
+	}
+
+	/** Enfouie, la terre la protège ; elle s'ouvre avant de mordre ; Plunge lui reste en travers de la gorge. */
+	@GameTest(maxTicks = 500)
+	public void trenchChokes(GameTestHelper helper) {
+		floor(helper);
+		GueuleDeTranchee maw = helper.spawn(CreatureSpawns.GUEULE_DE_TRANCHEE, 1, 1, 3);
+		LivingEntity pig = prey(helper, 5, 3);
+		pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		pig.setHealth(900);
+		ServerPlayer p = player(helper, 1, 7);
+		p.setGameMode(GameType.SPECTATOR);
+		var source = maw.damageSources().mobAttack(pig);
+		helper.assertTrue(Math.abs(maw.taken(source, 10, cast("ember", p)) - 3) < 0.01 && maw.getBbHeight() < 1, "Enfouie, la terre la protège");
+		maw.setTarget(pig);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(maw.form() == GueuleDeTranchee.OPEN, "Elle devrait s'ouvrir"))
+			.thenExecute(() -> helper.assertTrue(pig.getHealth() == 900 && maw.taken(source, 10, cast("ember", p)) == 15, "Ouverte, on frappe au fond de la gorge"))
+			.thenWaitUntil(() -> helper.assertTrue(maw.form() == GueuleDeTranchee.CLENCHED && pig.getHealth() < 900, "Puis elle mord"))
+			.thenExecute(() -> helper.assertTrue(maw.getBbHeight() > 1, "Refermée, elle dépasse"))
+			.thenWaitUntil(() -> helper.assertTrue(maw.form() == GueuleDeTranchee.BURIED, "Puis elle s'enfouit"))
+			.thenExecute(() -> { // sa proie s'envole : elle bâille et attend
+				pig.setNoGravity(true);
+				pig.snapTo(pig.position().add(0, 6, 0));
+				pig.setOnGround(false);
+			})
+			.thenWaitUntil(() -> helper.assertTrue(maw.gesture() == RaidPose.SHIFT && maw.form() == GueuleDeTranchee.OPEN, "Elle devrait bâiller vers le ciel"))
+			.thenExecute(() -> helper.assertTrue(maw.taken(source, 10, cast("plunge", p)) == 20 && maw.stunned(), "Plunge l'étouffe"))
+			.thenExecute(maw::discard).thenSucceed();
+	}
+
+	/** Le fer du Canon ne craint rien ; son propre boulet, frappé en vol, lui revient, le blesse et l'assomme. */
+	@GameTest(maxTicks = 700)
+	public void cannonHearsItsShot(GameTestHelper helper) {
+		for (BlockPos b : BlockPos.betweenClosed(-3, 0, -3, 14, 0, 9)) {
+			helper.setBlock(b, Blocks.STONE);
+		}
+		CanonSourd cannon = helper.spawn(CreatureSpawns.CANON_SOURD, 1, 1, 1);
+		LivingEntity pig = prey(helper, 7, 7);
+		pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+		pig.setHealth(900);
+		ServerPlayer p = player(helper, 1, 7);
+		p.setGameMode(GameType.SPECTATOR);
+		var source = cannon.damageSources().indirectMagic(p, p);
+		helper.assertTrue(Math.abs(cannon.taken(source, 100, cast("rime", p)) - 40) < 0.01, "Le fer ne craint rien");
+		cannon.setTarget(pig);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(pig.getHealth() < 900, "Le premier boulet devrait toucher"))
+			.thenWaitUntil(() -> helper.assertTrue(shot(cannon) != null, "Il devrait tirer encore"))
+			.thenExecuteAfter(2, () -> {
+				Boulet b = shot(cannon);
+				b.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(p), 1);
+				helper.assertTrue(b.goesBack(), "Frappé, le boulet repart");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(cannon.stunned() && cannon.getHealth() <= 206, "Il lui revient : " + cannon.getHealth()))
+			.thenExecute(() -> helper.assertTrue(cannon.taken(source, 100, cast("rime", p)) == 150, "Assommé, tout porte"))
+			.thenExecute(cannon::discard).thenSucceed();
+	}
+
+	private static Boulet shot(CanonSourd by) {
+		return by.level().getEntitiesOfClass(Boulet.class, by.getBoundingBox().inflate(30), Mob::isAlive).stream().findFirst().orElse(null);
+	}
 }

@@ -506,5 +506,33 @@ def colombe():                                                  # copiste de la 
         s.fill(p + '2', 0x7A3B2E, 0, 7, ('right', 'front', 'left', 'back'), 6)
     s.save('colombe')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille, firmin, isarde, ferreol, colombe):
+def ursule():                                                    # sergent à la retraite : une capote usée, un chapeau de paille, un coquelicot
+    s = Skin(False)
+    s.look(0xC98F6E, 0x4A5A66, 0x8C8C8A, 0x8E4E40)
+    s.hair(0x9A9A98, 1, 3, 5)
+    s.dot('head', 'front', 5, 5, 0xA86A52, 1, 2)                 # une vieille cicatrice, sur la joue
+    s.fill('head2', 0xD8B65C, 0, 99, ('top',), 6)                # la paille
+    s.fill('head2', 0xD8B65C, 0, 2, ('right', 'front', 'left', 'back'), 6)
+    s.fill('head2', 0x5A6152, 2, 3, ('right', 'front', 'left', 'back'), 4)   # le ruban vient de l'uniforme
+    s.dot('head2', 'right', 5, 1, 0xC9302A, 2, 2); s.dot('head2', 'right', 5, 2, 0x2A1614)
+    s.fill('body', 0x6B7263, fold=.07)
+    s.dot('body', 'front', 3, 0, 0xE0D8C4, 2)
+    for y in (2, 4, 6):                                          # deux boutons d'origine, un en bois
+        s.dot('body', 'front', 2, y, 0xC9A64A if y != 4 else 0x7A4E2C); s.dot('body', 'front', 5, y, 0xC9A64A)
+    s.fill('body2', 0x7C5230, 7, 8, ('right', 'front', 'left', 'back'), 4)   # le ceinturon, et le sécateur à la place du pistolet
+    s.dot('body2', 'front', 3, 7, 0xC9A64A, 2); s.dot('body2', 'left', 1, 8, 0x9AA0A3, 1, 3); s.dot('body2', 'left', 2, 8, 0xB03A2E, 1, 3)
+    s.fill('body2', 0x5F6658, 8, 99, ('right', 'front', 'left', 'back'), 5)
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0x6B7263, fold=.07)
+        s.fill(p, 0x8A5A34, 8, 99, ('right', 'front', 'left', 'back', 'bottom'), 5)   # des gants de jardin
+        s.fill(p + '2', 0x5A6152, 0, 1, ('top', 'right', 'front', 'left', 'back'), 4)
+    for y in (3, 4, 5):                                          # les trois galons, sur la manche
+        s.dot('larm2', 'left', 1 if y != 4 else 1, y, 0xC9A64A, 2)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0x5A5046, fold=.07)
+        s.dot(p, 'front', 1, 4, 0x8A7356, 2, 2)                  # des genoux reprisés
+        s.fill(p, 0x3E4A35, 7, 99, ('right', 'front', 'left', 'back', 'bottom'), 5)   # des bottes en caoutchouc
+    s.save('ursule')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille, firmin, isarde, ferreol, colombe, ursule):
     f()

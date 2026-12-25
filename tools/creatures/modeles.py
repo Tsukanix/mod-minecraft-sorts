@@ -2162,11 +2162,270 @@ def chapitre_manquant():
     m.save()
 
 
+CINDER = Material("#4a4946", "metal", 0.16, 0.5)
+CINDER_DARK = Material("#2f2e2d", "metal", 0.16, 0.4)
+CINDER_LIGHT = Material("#6b6963", "metal", 0.14, 0.5)
+RUST = Material("#8a4a26", "stone", 0.24, 0.25)
+HOLLOW = Material("#0b0a0a", "stone", 0.05, 0)
+MUD = Material("#5b4634", "stone", 0.22, 0.2)
+MUD_DARK = Material("#3a2c21", "stone", 0.2, 0.15)
+PLANK = Material("#7a5534", "wood", 0.2, 0.35)
+PLANK_DARK = Material("#4a321e", "wood", 0.2, 0.25)
+SACKING = Material("#a08c62", "cloth", 0.18, 0.2)
+RAG = Material("#d8cdb2", "cloth", 0.14, 0.15)
+GUNMETAL = Material("#5a564c", "metal", 0.14, 0.45)
+CINDER_GLOW = "#ff8a3c"
+
+
+def rusted(seed, much=0.35):
+    """Des coulures de rouille, larges en haut, et quelques bosses de balles."""
+    r, runs = random.Random(seed), {}
+
+    def paint(face, x, y, w, h):
+        k = runs.setdefault((face, w, h, x // 2), (r.random() < much, r.random() * h))
+        if k[0] and y < k[1]:
+            return rgb("#8a4a26") if (x + y) % 3 else rgb("#6b371c")
+        d = runs.setdefault((face, w, h, "dent"), (r.randrange(max(1, w)), r.randrange(max(1, h))))
+        q = math.hypot(x - d[0], y - d[1])
+        return rgb("#1d1c1c") if q < 1.5 else rgb("#8f8c84") if q < 2.5 else None
+    return paint
+
+
+def casque_vide():
+    """Une armure qui monte la garde. Rien entre les bottes et la cuirasse ; sous la visière, le noir, et un coquelicot."""
+    m = Model("casque_vide", "helm", 256, 271)
+    p = rusted(1)
+
+    def visor(face, x, y, w, h):
+        if face not in ("front", "back"):
+            return p(face, x, y, w, h)
+        if h * 0.2 < y < h * 0.36 and w * 0.12 < x < w * 0.88 and abs(x - w / 2 + 0.5) > 1.5:
+            return rgb("#070707")                                                 # la fente, noire
+        if h * 0.52 < y < h * 0.9 and x % 5 == 2 and y % 5 < 2 and w * 0.2 < x < w * 0.8:
+            return rgb("#070707")
+        if min(x, y, w - 1 - x, h - 1 - y) < 2:
+            return rgb("#7d7a72")
+        return p(face, x, y, w, h)
+
+    def empty(face, x, y, w, h):
+        return rgb("#0b0a0a")
+
+    def cuirass(face, x, y, w, h):
+        if face in ("bottom", "top"):
+            return rgb("#0b0a0a") if min(x, y, w - 1 - x, h - 1 - y) > 1 else None
+        if face == "front" and abs(x - w / 2 + 0.5) < 1:
+            return rgb("#8f8c84")
+        return p(face, x, y, w, h)
+    m.bone("root")
+    for side, s in (("r", -1), ("l", 1)):
+        b = m.bone("boot_" + side, "root", (s * 5.5, 24, 0))
+        m.box(b, (-3.5, -9, -3), (7, 8, 7), CINDER, 0, cuirass)
+        m.box(b, (-4, -10, -3.5), (8, 2, 8), CINDER_LIGHT, 0, cuirass)
+        m.box(b, (-4, -3, -7), (8, 3, 12), CINDER_DARK, 0, p)
+    m.bone("body", "root", (0, 12, 0))
+    m.box("body", (-8, -8, -5), (16, 9, 10), CINDER, 0, cuirass)
+    m.box("body", (-9, 0, -6), (18, 2, 12), CINDER_DARK, 0, cuirass)
+    m.box("body", (-6, -5, -6), (5, 4, 2), RUST)                                   # une pièce, d'une autre armure
+    for s in (-1, 1):
+        m.box("body", (s * 11 - 4, -9, -5), (8, 5, 10), CINDER_LIGHT, 0, p)
+    m.bone("head", "body", (0, -8, 0))
+    m.box("head", (-17, -9, -17), (34, 2, 34), CINDER_LIGHT, 0, p)                 # le bord, trop large
+    m.box("head", (-12, -17, -12), (24, 9, 24), CINDER, 0, p)
+    m.box("head", (-9, -20, -9), (18, 3, 18), CINDER, 0, p)
+    m.box("head", (-1.5, -23, -11), (3, 4, 22), CINDER_DARK, 0, p)                 # l'arête, fendue
+    m.box("head", (5, -21, -7), (4, 2, 6), RUST)
+    m.box("head", (-12, -7, -11), (3, 9, 23), CINDER, 0, p)
+    m.box("head", (9, -7, -11), (3, 9, 23), CINDER, 0, p)
+    m.box("head", (-9, -7, 9), (18, 9, 3), CINDER, 0, p)
+    m.box("head", (-9, -7, -5), (18, 8, 14), HOLLOW, 0, empty)
+    m.bone("flower", "head", (0, 1, -8))
+    m.box("flower", (-0.5, -5, -0.5), (1, 6, 1), Material("#4f7f34", "cloth", 0.2, 0.1))
+    red = Material("#d8321f", "cloth", 0.1, 0.1, glow=True)
+    m.box("flower", (-2.5, -7, -1), (5, 2, 2), red)
+    m.box("flower", (-1, -8, -2.5), (2, 3, 5), red)
+    m.box("flower", (-0.5, -7.2, -3), (1, 1, 1), HOLLOW)
+    m.bone("visor", "head", (0, -7, -11))
+    m.box("visor", (-12, 0, -2), (24, 11, 3), CINDER, 0, visor)
+    m.box("visor", (-1, 1, -4), (2, 9, 2), CINDER_LIGHT)
+    for side, s in (("r", -1), ("l", 1)):
+        a = m.bone("arm_" + side, "body", (s * 13, -1, -2))
+        m.box(a, (-3.5, 0, -3.5), (7, 5, 7), CINDER_LIGHT, 0, cuirass)
+        m.box(a, (-3, 5, -4), (6, 6, 8), CINDER, 0, p)
+        for i in range(3):
+            m.box(a, (-3 + i * 2, 10, -4.5), (2, 4, 5), CINDER_DARK)
+    f = m.bone("form_2_frost", "head", (0, 0, 0))                                  # gelée : le givre a tout pris
+    ice = Material("#bfe6f5", "stone", 0.08, 0.5)
+    for at, size in (((-16, -11, -16), (14, 2, 12)), ((3, -11, -15), (12, 2, 9)), ((-8, -21.5, -4), (13, 2, 11)), ((-15, -8, -17), (3, 6, 2)), ((-6, -8, -17.5), (2, 9, 2)), ((5, -8, -17.5), (3, 7, 2)), ((13, -8, -16), (2, 5, 2)), ((14, -11, 0), (3, 3, 12))):
+        m.box(f, at, size, ice, 0.2)
+    m.save()
+
+
+def gueule_de_tranchee():
+    """Un piège à loup en bois et en boue : deux parois de tranchée pour mâchoires, des pieux pour dents, un caillebotis pour langue."""
+    m = Model("gueule_de_tranchee", "trench", 256, 272)
+    m.under = 0.85
+
+    def shore(face, x, y, w, h):
+        """Des planches clouées ; dedans, la boue luit un peu."""
+        if face == "top":
+            d = min(x, y, w - 1 - x, h - 1 - y)
+            if d < 3:
+                return rgb("#4a321e")
+            k = (x * 7 + y * 13 + x * y) % 23
+            return (rgb(CINDER_GLOW), True) if k == 0 and d > 7 else rgb("#2a1a14") if k < 9 else rgb("#4a2a20")
+        return rgb("#2f1e11") if y % 8 == 0 or x % 21 == 0 else None
+
+    def slats(face, x, y, w, h):
+        return rgb("#24170e") if face in ("top", "bottom") and y % 6 < 2 else None
+    m.bone("root")
+    m.bone("jaws", "root", (0, 23, 0))
+    m.box("jaws", (-4, -1, -16), (8, 3, 32), MUD_DARK, 0, lambda f, x, y, w, h: (rgb("#c8501c"), True) if f == "top" and (x * 5 + y * 3) % 11 == 0 else rgb("#140d0a") if f == "top" else None)
+    for side, s in (("r", -1), ("l", 1)):
+        j = m.bone("jaw_" + side, "jaws", (s * 3, 0, 0))
+        x0 = -21 if s < 0 else 0
+        m.box(j, (x0, -1, -18), (21, 3, 36), PLANK, 0, shore)
+        m.box(j, (x0, 1.5, -15), (20, 3, 30), MUD, 0)
+        for z in (-19, -7, 5, 16):
+            m.box(j, (x0, 0, z), (22, 3, 3), PLANK_DARK)
+        for i in range(6):                                                         # les dents : des pieux, en quinconce d'un côté à l'autre
+            z = -16.5 + i * 6 + (3 if s > 0 else 0)
+            if z < 17:
+                m.box(j, (s * 19 - 1.5, -10 - i % 2 * 2, z - 1.5), (3, 10 + i % 2 * 2, 3), PLANK_DARK)
+                m.box(j, (s * 19 - 0.5, -13 - i % 2 * 2, z - 0.5), (1, 4, 1), HEARTWOOD)
+        for i in range(4):                                                         # des sacs de sable, pour gencives
+            m.box(j, (s * 23 - 3, -3, -17 + i * 9), (6, 5, 8), SACKING)
+        for i in range(8):                                                         # le barbelé
+            m.box(j, (s * 23 - 0.5, -6 + i % 2, -18 + i * 4.5), (1, 1, 5), CINDER_LIGHT)
+    m.bone("tongue", "jaws", (0, -2, 15))
+    m.box("tongue", (-3.5, -1, -25), (7, 1, 26), PLANK, 0, slats)
+    m.box("tongue", (-4.5, -0.5, -25), (1, 2, 26), PLANK_DARK)
+    m.box("tongue", (3.5, -0.5, -25), (1, 2, 26), PLANK_DARK)
+    m.bone("mound", "root", (0, 24, 0))
+    m.box("mound", (-13, -3, -16), (26, 4, 32), MUD)
+    m.box("mound", (-9, -6, -12), (18, 4, 24), MUD_DARK)
+    m.box("mound", (-5, -8, -7), (10, 3, 14), MUD)
+    for i in range(5):
+        for s in (-1, 1):
+            m.box("mound", (s * 7 - 1, -9 - i % 2 * 2, -11 + i * 5), (2, 6, 2), HEARTWOOD if i % 2 else PLANK)
+    for x, z in ((-12, -14), (6, 9), (-11, 6)):
+        m.box("mound", (x, -6, z), (7, 4, 5), SACKING)
+    m.bone("scope", "root", (0, 22, 17))                                           # le périscope : on le voit glisser de loin
+    m.box("scope", (-1.5, -18, -1.5), (3, 19, 3), PLANK_DARK)
+    m.box("scope", (-2, -10, -2), (4, 2, 4), CINDER_LIGHT)
+    m.bone("lens", "scope", (0, -18, 0))
+    m.box("lens", (-3.5, -7, -4), (7, 7, 7), PLANK)
+    m.box("lens", (-4, -8, -4.5), (8, 1, 8), CINDER)
+    m.box("lens", (-2.5, -6, -5), (5, 5, 1), Material("#ffb45c", "stone", 0.05, 0, glow=True), 0,
+          lambda f, x, y, w, h: rgb("#141010") if f == "front" and math.hypot(x + 0.5 - w / 2, y + 0.5 - h / 2) < 2.2 else None)
+    m.save()
+
+
+def canon_sourd():
+    """Un canon levé sur les poutres de son affût. Ses roues ne servent plus que de boucliers ; il a des chiffons dans les oreilles."""
+    m = Model("canon_sourd", "cannon", 512, 273)
+    m.under = 0.75
+    p = rusted(4, 0.2)
+
+    def chalk(face, x, y, w, h):
+        """À la craie, sur le flanc : les jours, par paquets de cinq. Il y en a trop."""
+        if face in ("left", "right") and h * 0.2 < y < h * 0.8:
+            row, k = int((y - h * 0.2) // 11), (x + int((y - h * 0.2) // 11) * 3) % 15
+            v = (y - h * 0.2) % 11
+            if 5 < x < w - 5 and v < 8 and row < 3 and not (row == 2 and x > w * 0.6):
+                if k in (1, 4, 7, 10) or abs(k - 1 - v * 1.25) < 0.7 and k < 12:
+                    return rgb("#cfcabb")
+        return p(face, x, y, w, h)
+
+    def mouth(face, x, y, w, h):
+        if face != "front":
+            return p(face, x, y, w, h)
+        d = math.hypot(x + 0.5 - w / 2, y + 0.5 - h / 2) / (w / 2)
+        if d < 0.3:
+            return rgb("#ff8a3c") if d < 0.12 else rgb("#8a2f10"), True
+        if d < 0.68:
+            return rgb("#0c0a0a")
+        return rgb("#8f8a7a") if d < 0.76 else p(face, x, y, w, h)
+    m.bone("root")
+    m.bone("body", "root", (0, -2, 2))
+    for s in (-1, 1):
+        m.box("body", (s * 11.5 - 2.5, -10, -20), (5, 13, 44), PLANK, 0, lambda f, x, y, w, h: rgb("#2f1e11") if y % 13 == 0 else rgb("#8f8c84") if (x % 28, y % 13) in ((5, 6), (6, 6), (5, 7), (6, 7)) else None)
+        m.box("body", (s * 11.5 - 3, -11, -21), (6, 15, 4), CINDER)
+        m.box("body", (s * 11.5 - 3, -11, 20), (6, 15, 4), CINDER)
+    m.box("body", (-9, -4, -16), (18, 6, 7), PLANK_DARK)
+    m.box("body", (-9, -4, 10), (18, 6, 9), PLANK_DARK)
+    for i, (x, y) in enumerate(((-8, -9), (0, -10), (-4, -14))):                   # ce qu'on lui a mis sur le dos
+        m.box("body", (x, y + 1, 20 - i), (9, 5, 7), SACKING)
+    m.box("body", (13.5, -24, 14), (2, 26, 2), PLANK)
+    m.box("body", (12, -31, 14), (5, 8, 2), CINDER_LIGHT)                          # une pelle, jamais rendue
+    b = m.bone("barrel", "body", (0, -17, 0))
+    m.box(b, (-9, -9, -26), (18, 18, 42), GUNMETAL, 0, chalk)
+    m.box(b, (-7, -10.5, -26), (14, 21, 42), GUNMETAL, 0, p)
+    m.box(b, (-10.5, -7, -25), (21, 14, 41), GUNMETAL, 0, chalk)
+    m.box(b, (-11, -11, 10), (22, 22, 14), CINDER, 0, p)
+    m.box(b, (-8, -8, 24), (16, 16, 4), CINDER_DARK)
+    m.box(b, (-3, -3, 28), (6, 6, 5), CINDER_LIGHT)
+    m.box(b, (-11.5, -10, -10), (23, 20, 3), CINDER_LIGHT)
+    m.box(b, (-10, -11.5, -10), (20, 23, 3), CINDER_LIGHT)
+    m.box(b, (-8, -8, -34), (16, 16, 9), GUNMETAL, 0, p)
+    m.box(b, (-11, -11, -41), (22, 22, 8), CINDER, 0, mouth)
+    m.box(b, (-12.5, -8, -40), (25, 16, 5), CINDER)
+    m.box(b, (-8, -12.5, -40), (16, 25, 5), CINDER)
+    for s in (-1, 1):                                                              # deux anses, comme des sourcils inquiets
+        n = m.bone("brow_" + ("r" if s < 0 else "l"), b, (s * 5, -11, -22), (0, 0, s * 14))
+        m.box(n, (-3.5, -4, -2), (7, 2, 4), CINDER_LIGHT)
+        m.box(n, (-3.5, -3, -2), (2, 5, 4), CINDER_LIGHT)
+        m.box(n, (1.5, -3, -2), (2, 5, 4), CINDER_LIGHT)
+        m.box(b, (s * 12 - 3, -4, -4), (6, 8, 8), CINDER_DARK)                     # les tourillons : ses oreilles
+        g = m.bone("rag_" + ("r" if s < 0 else "l"), b, (s * 15, 0, 0))
+        m.box(g, (-2.5, -6, -6), (5, 12, 12), RAG)
+        m.box(g, (s * 2 - 1.5, -4, -4), (4, 8, 8), RAG, 0.3)
+        m.box(g, (s * 2 - 0.5, 3, -3), (1, 14, 5), RAG)
+    m.bone("fuse", b, (0, -11, 18), (-24, 0, 0))
+    m.box("fuse", (-1, -13, -1), (2, 14, 2), SACKING)
+    m.bone("spark", "fuse", (0, -13, 0))
+    m.box("spark", (-2.5, -4, -2.5), (5, 5, 5), EMBER, 0.2)
+    for side, s in (("r", -1), ("l", 1)):
+        w = m.bone("wheel_" + side, "body", (s * 17, 0, 4))
+        m.box(w, (-2.5, -3, -3), (5, 6, 6), CINDER_LIGHT)
+        for i in range(8):
+            if s < 0 and i in (0, 1) or s > 0 and i == 5:
+                continue                                                          # il en manque
+            n = m.bone(f"spoke_{side}{i}", w, (0, 0, 0), (i * 45, 0, 0))
+            m.box(n, (-1, -13, -1), (2, 11, 2), PLANK)
+            m.box(n, (-1.5, -15, -6), (3, 3, 12), PLANK_DARK)
+            m.box(n, (-2, -16, -6), (4, 1, 12), CINDER)
+    for i, (x, z) in enumerate(((-9, -14), (9, -14), (-9, 16), (9, 16))):
+        g = m.bone(f"leg_{i}", "root", (x, 0, z), (0, 0, 0))
+        m.box(g, (-4, -3, -4), (8, 14, 8), PLANK)
+        m.box(g, (-4.5, 6, -4.5), (9, 3, 9), CINDER)
+        q = m.bone(f"shin_{i}", g, (0, 10, 0))
+        m.box(q, (-3, 0, -3), (6, 11, 6), PLANK_DARK)
+        m.box(q, (-5, 10, -6), (10, 4, 11), CINDER_DARK, 0, p)
+    m.save()
+
+
+def boulet():
+    """Un boulet gros comme un tonneau, et rouge encore."""
+    m = Model("boulet", "shot", 128, 274)
+    p, hot = rusted(8, 0.15), cracks(9, 0.9, 2)
+
+    def skin(face, x, y, w, h):
+        return hot(face, x, y, w, h) or p(face, x, y, w, h)
+    m.bone("root")
+    m.bone("ball", "root", (0, 12, 0))
+    m.box("ball", (-9, -9, -9), (18, 18, 18), CINDER_DARK, 0, skin)
+    m.box("ball", (-11, -6, -6), (22, 12, 12), CINDER, 0, skin)
+    m.box("ball", (-6, -11, -6), (12, 22, 12), CINDER, 0, skin)
+    m.box("ball", (-6, -6, -11), (12, 12, 22), CINDER, 0, skin)
+    m.save()
+
+
 ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine,
        meduse_de_clocher, pecheur_de_voix, maree_debout, volevent, coupe_corde, roc_des_iles,
        lanternier, dort_sous_neige, veuve_de_glace, cierge, scarabee_miroir, oeil_errant, sphinx_aveugle,
        main_perdue, porte_chaines, orphelin, rocher,
-       feuille_folle, correcteur, chapitre_manquant]
+       feuille_folle, correcteur, chapitre_manquant,
+       casque_vide, gueule_de_tranchee, canon_sourd, boulet]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

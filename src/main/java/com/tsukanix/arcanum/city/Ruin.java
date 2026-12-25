@@ -30,7 +30,9 @@ public enum Ruin {
 	/** Le fort des Géomètres, au bout de la rue de Colossie. */
 	GEOMETRES(-592, -272, 90, 40),
 	/** Le tribunal des Juges, au bout de la rue de la Marge : un cercle de ville haché en lignes. */
-	JUGES(-640, 96, 96, 40);
+	JUGES(-640, 96, 96, 40),
+	/** L'opéra des Maîtres de chœur, au bout de la rue de Cendreval. */
+	CHORISTES(192, 624, 90, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 
