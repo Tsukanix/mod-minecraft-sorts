@@ -236,7 +236,7 @@ public class QuestGameTests {
 			}
 		}
 		helper.assertTrue(Quests.current(done, QuestStep.Line.MAIN, q -> true) == null, "L'histoire est finie");
-		done.removeAll(Set.of("dead_tower", "last_three", "page", "general"));
+		done.removeAll(Set.of("dead_tower", "last_three", "page", "general", "plant"));
 		helper.assertTrue(Quests.current(done, QuestStep.Line.MAIN, q -> true) == QuestStep.LAST_THREE, "On ne revient pas à la tour morte : " + Quests.current(done, QuestStep.Line.MAIN, q -> true));
 		done.remove("headquarters");
 		helper.assertTrue(Quests.current(done, QuestStep.Line.MAIN, q -> q != QuestStep.HEADQUARTERS) == QuestStep.LAST_THREE, "Sans quartier général, l'étape se saute");
