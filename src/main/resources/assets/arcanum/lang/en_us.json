@@ -1734,5 +1734,14 @@
   "message.arcanum.seesaw.bell": "The giants' bell. The whole street has gone quiet.",
   "message.arcanum.seesaw.knock.1": "Knock.",
   "message.arcanum.seesaw.knock.2": "Knock.",
-  "message.arcanum.seesaw.knock.3": "Someone is knocking, behind the great gate."
+  "message.arcanum.seesaw.knock.3": "Someone is knocking, behind the great gate.",
+  "npc.arcanum.ferreol.cut.ask": "Who were the Surveyors?",
+  "npc.arcanum.ferreol.cut": "Very precise people, out west. My great-uncle worked there. He used to say: measure twice, cut once. One day they were in a hurry. The stones come and go, over there. Don't try to outrun them. Wait for one to pass, and step on.",
+  "npc.arcanum.ferreol.ruler": "Cut in two? Lengthwise? … Then it still measures the same. It's only missing the side where you write your name.",
+  "npc.arcanum.ferreol.end": "I took the hat off. One step and three quarters. Same as you. … I wrote it low down, this time. At eye level.",
+  "message.arcanum.cut.moves": "The stone is about to slide. Stay in the middle.",
+  "message.arcanum.cut.fall": "The cut was wider than your step.",
+  "book.arcanum.geometres": "The Surveyors' notebook",
+  "book.arcanum.geometres.1": "Draw. Check. Cut.\n\nDraw. Check. Cut.\n\nDraw. Cut.",
+  "block.arcanum.split_ruler": "Split ruler"
 }

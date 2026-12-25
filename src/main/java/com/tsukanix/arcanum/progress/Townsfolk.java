@@ -418,6 +418,8 @@ public final class Townsfolk {
 			case FERREOL -> {
 				if (!Quests.passed(p, QuestStep.SEESAW)) {
 					topics.add(topic(key, "toy", Component.translatable(key + ".toy")));
+				} else if (Ruin.GEOMETRES.exists()) {
+					topics.add(topic(key, "cut", Component.translatable(key + ".cut")));
 				}
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "size", Component.translatable(key + ".size")));

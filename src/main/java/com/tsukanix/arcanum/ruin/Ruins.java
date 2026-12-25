@@ -47,7 +47,7 @@ public final class Ruins {
 
 	/** Déclare les objets de mémoire et branche les épreuves. */
 	public static void init() {
-		for (String id : new String[] {"falconer_perch", "oath_sword", "lookout_whistle", "child_watering_can", "undelivered_mailbag", "stopped_cup", "folded_blanket"}) {
+		for (String id : new String[] {"falconer_perch", "oath_sword", "lookout_whistle", "child_watering_can", "undelivered_mailbag", "stopped_cup", "folded_blanket", "split_ruler"}) {
 			ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id(id));
 			Registry.register(BuiltInRegistries.BLOCK, key, new Memento(BlockBehaviour.Properties.of().setId(key).strength(1.5F).noOcclusion().noLootTable()));
 		}
@@ -64,7 +64,8 @@ public final class Ruins {
 				return well;
 			}
 			InteractionResult storm = NoonStorm.use(p, (ServerLevel) level, hand, hit.getBlockPos());
-			return storm != InteractionResult.PASS ? storm : StoppedHour.use(p, (ServerLevel) level, hand, hit.getBlockPos());
+			InteractionResult hour = storm != InteractionResult.PASS ? storm : StoppedHour.use(p, (ServerLevel) level, hand, hit.getBlockPos());
+			return hour != InteractionResult.PASS ? hour : SlidingCut.use(p, (ServerLevel) level, hand, hit.getBlockPos());
 		});
 		FalconNest.init();
 		SwornBlades.init();
@@ -72,6 +73,7 @@ public final class Ruins {
 		BreathingWell.init();
 		NoonStorm.init();
 		StoppedHour.init();
+		SlidingCut.init();
 	}
 
 	/** Le coffre, le livre et l'objet de mémoire restent pour les suivants. */

@@ -22,7 +22,9 @@ public enum Ruin {
 	/** Le relais des Cavaliers d’orage, au bout de la rue des Hautes-Brises. */
 	CAVALIERS(-352, -544, 92, 40),
 	/** Le bourg des Horlogers, au bout de la rue de Blancveille. */
-	HORLOGERS(0, -656, 92, 40);
+	HORLOGERS(0, -656, 92, 40),
+	/** Le fort des Géomètres, au bout de la rue de Colossie. */
+	GEOMETRES(-592, -272, 90, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 

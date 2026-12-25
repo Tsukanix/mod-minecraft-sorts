@@ -1734,5 +1734,14 @@
   "message.arcanum.seesaw.bell": "La cloche des géants. Toute la rue s'est tue.",
   "message.arcanum.seesaw.knock.1": "Toc.",
   "message.arcanum.seesaw.knock.2": "Toc.",
-  "message.arcanum.seesaw.knock.3": "Quelqu'un frappe, derrière la grande porte."
+  "message.arcanum.seesaw.knock.3": "Quelqu'un frappe, derrière la grande porte.",
+  "npc.arcanum.ferreol.cut.ask": "Qui étaient les Géomètres ?",
+  "npc.arcanum.ferreol.cut": "Des gens très précis, à l'ouest. Mon grand-oncle y a travaillé. Il disait : on mesure deux fois, on coupe une fois. Eux, un jour, ils étaient pressés. Là-bas, les pierres vont et viennent. N'essaie pas d'aller plus vite qu'elles. Attends qu'elles passent, et monte.",
+  "npc.arcanum.ferreol.ruler": "Coupée en deux ? Dans la longueur ? … Alors elle mesure toujours pareil. Il lui manque juste le côté où on écrit son nom.",
+  "npc.arcanum.ferreol.end": "J'ai enlevé le chapeau. Une marche trois quarts. Comme toi. … Je l'ai notée en bas, cette fois. À hauteur d'yeux.",
+  "message.arcanum.cut.moves": "La pierre va glisser. Reste au milieu.",
+  "message.arcanum.cut.fall": "La coupe était plus large que ton pas.",
+  "book.arcanum.geometres": "Le carnet des Géomètres",
+  "book.arcanum.geometres.1": "Tracer. Vérifier. Couper.\n\nTracer. Vérifier. Couper.\n\nTracer. Couper.",
+  "block.arcanum.split_ruler": "Règle fendue"
 }

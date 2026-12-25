@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.tsukanix.arcanum.quest.SlowBranch;
+import com.tsukanix.arcanum.ruin.SlidingCut;
 import com.tsukanix.arcanum.quest.WindMail;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -83,6 +84,49 @@ public class HautaccordGameTests {
 			helper.assertTrue(Math.abs(p.getX() * 544.0 - p.getZ() * 352.0) / Math.hypot(352, 544) > 4.5, "Le refuge " + i + " est sur la ligne");
 		}
 		climb(helper, Ruin.CAVALIERS);
+	}
+
+	/** Du chemin au sommet du fort des Géomètres, en comptant sur les pierres qui glissent ; et sans elles, on n'y arrive pas. */
+	@GameTest
+	public void slicedFortCanBeClimbed(GameTestHelper helper) {
+		CityBlocks fort = Ruin.GEOMETRES.blocks();
+		for (int i = 0; i < 5; i++) {
+			BlockPos p = fort.spots.get("palier_" + i).at();
+			helper.assertTrue(free(fort, p) && free(fort, p.above()) && !free(fort, p.below()), "On ne tient pas sur le palier " + i + " : " + at(fort, p) + " sur " + at(fort, p.below()));
+		}
+		for (BlockPos p : BlockPos.betweenClosed(-6, 12, -10, 4, 31, 10)) {
+			if (SlidingCut.sweeps(p)) {
+				helper.assertTrue(at(fort, p).isAir() && free(fort, p.above()) && free(fort, p.above(2)), "Quelque chose gêne la pierre qui glisse en " + p.toShortString());
+			}
+		}
+		helper.assertTrue(!reach(fort, Ruin.GEOMETRES.radius(), p -> false).contains(fort.spots.get("sommet").at()), "On atteint le sommet sans passer la coupe");
+		helper.assertTrue(reach(fort, Ruin.GEOMETRES.radius(), SlidingCut::sweeps).contains(fort.spots.get("sommet").at()), "On n'atteint pas le sommet");
+		for (String name : new String[] {"coffre", "carnet", "perchoir"}) {
+			helper.assertTrue(!at(fort, fort.spots.get(name).at()).isAir(), "Il manque " + name);
+		}
+		helper.succeed();
+	}
+
+	/** Partout où l'on peut aller à pied depuis l'entrée ; « stone » : un bloc que le jeu pose là par moments. */
+	private static Set<BlockPos> reach(CityBlocks place, int radius, java.util.function.Predicate<BlockPos> stone) {
+		BlockPos start = place.spots.get("entree").at();
+		Set<BlockPos> seen = new HashSet<>(Set.of(start));
+		Deque<BlockPos> todo = new ArrayDeque<>(seen);
+		while (!todo.isEmpty()) {
+			BlockPos p = todo.poll();
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				for (int dy = 1; dy >= -3; dy--) {
+					BlockPos q = p.relative(d).above(dy);
+					if (Math.hypot(q.getX(), q.getZ()) < radius - 2 && free(place, q) && free(place, q.above()) && (dy < 1 || free(place, p.above(2))) && (!free(place, q.below()) || stone.test(q.below()))) {
+						if (seen.add(q)) {
+							todo.add(q);
+						}
+						break;
+					}
+				}
+			}
+		}
+		return seen;
 	}
 
 	/** La cour de la Bascule : le plongeoir donne sur le bout de la règle, rien ne gêne la bille jusqu'à la cloche, et les lampes attendent. */

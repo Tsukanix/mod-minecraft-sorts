@@ -50,7 +50,7 @@ La liste du §10 de [`PROMPT-ARCHITECTURE.md`](../PROMPT-ARCHITECTURE.md), rempl
 | Rien ne flotte, graine fixe, temps mesuré | Oui | Les pierres flottent exprès ; le monde se crée en 2,1 s avec les cinq ruines |
 | Accord de Tsukanix | En attente | En attente |
 
-Les coutures de Colossie et de l'arène de Liesse ne se lisent pas encore depuis la rue. Les autres mondes seront contrôlés avec leur quartier.
+Les coutures de la porte de Colossie et de l'arène de Liesse ne se lisent pas encore depuis la rue. Les autres mondes seront contrôlés avec leur quartier.
 
 ## Hautes-Brises
 
@@ -65,6 +65,21 @@ Les coutures de Colossie et de l'arène de Liesse ne se lisent pas encore depuis
 | Intérieur au niveau de l'extérieur | Oui au rez-de-chaussée | Oui pour la tour et la tourelle ; les maisons sont vides |
 | Ruine : le sort se devine avant d'entrer | Sans objet | Oui : une seule ligne, tout droit, à travers tout |
 | Rien ne flotte, graine fixe, temps mesuré | Oui | Oui ; temps de création du monde avec les cinq ruines à remesurer |
+| Accord de Tsukanix | En attente | En attente |
+
+## Colossie
+
+| Point | Cour de la Bascule | Fort des Géomètres |
+| --- | --- | --- |
+| Relief, point dominant, axe d'arrivée | Oui : la potence et sa cloche, dans l'axe de la rue | Oui : la tour, au bout d'un chemin qui est une règle |
+| Silhouette reconnaissable | Oui : une cloche, deux livres, une bille | Oui de haut et du sud ; de la route de l'est, le décalage se voit moins |
+| Trois plans, pas de mur nu de plus de 7 x 6 | Oui | Oui dehors : contreforts, bandeaux, fenêtres ; les murs intérieurs sont plus nus |
+| Palette et matériaux du monde | Oui : andésite, épicéa, calcite, os | Oui |
+| Trois âges, une couture | Oui : elle court sur la potence | Sans objet |
+| Objet de mémoire sans panneau | Oui : la petite porte, dans le livre | Oui : la règle d'écolier, fendue en long |
+| Intérieur au niveau de l'extérieur | Oui : une pièce dans le livre du dessous | Oui pour la tour ; les maisons et les tours d'angle sont vides |
+| Ruine : le sort se devine avant d'entrer | Sans objet | Oui : deux fentes droites, et un nuage tranché |
+| Rien ne flotte, graine fixe, temps mesuré | Oui | Le nuage flotte exprès ; quelques morceaux de maisons, aussi, au-dessus de la coupe |
 | Accord de Tsukanix | En attente | En attente |
 
 ## Ce qui n'a pas été vu en jeu
