@@ -71,7 +71,7 @@ public enum QuestStep {
 	SLOW_TOWN(Line.BLANCVEILLE, p -> false, Ruin.HORLOGERS::exists),
 	TOMORROW(Line.BLANCVEILLE, p -> false, Ruin.HORLOGERS::exists),
 
-	FIRMIN(Line.COLOSSIE),
+	FERREOL(Line.COLOSSIE),
 	GIANT_BONE(Line.COLOSSIE, p -> p.getInventory().contains(s -> s.is(WorldOre.GIANT_BONE.gem()))),
 	SEESAW(Line.COLOSSIE),
 	SLICED_FORT(Line.COLOSSIE, p -> false, () -> false),

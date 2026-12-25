@@ -65,7 +65,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Townsfolk {
 	public enum Who {
-		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, ISAUT, AMBROISE, FIRMIN;
+		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, ISAUT, AMBROISE, FERREOL;
 
 		final int x;
 		final int z;
@@ -415,7 +415,7 @@ public final class Townsfolk {
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "sleep", Component.translatable(key + ".sleep")));
 			}
-			case FIRMIN -> {
+			case FERREOL -> {
 				if (!Quests.passed(p, QuestStep.SEESAW)) {
 					topics.add(topic(key, "toy", Component.translatable(key + ".toy")));
 				}

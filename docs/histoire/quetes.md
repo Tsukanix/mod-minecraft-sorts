@@ -172,18 +172,18 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 
 **Ce qu'elle apprend.** Les géants de Colossie sont partis en laissant tout : les chaises, les livres, le jouet d'un enfant. Leurs descendants habitent dedans et gardent la soupe au chaud, au cas où. Ils savent faire une chose de géant sans être grands : tomber de haut, plusieurs fois, au bon moment.
 
-**Qui la donne.** Firmin Deux-Marches, charpentier. Il mesure tout et triche sur sa propre taille.
+**Qui la donne.** Ferréol Pied-à-Coulisse, charpentier. Il mesure tout et triche sur sa propre taille.
 
 | Étape | Où | Ce qui la valide |
 | --- | --- | --- |
-| Parler à Firmin | cour de la Bascule, à Colossie | lui parler |
+| Parler à Ferréol | cour de la Bascule, à Colossie | lui parler |
 | Trouver un Os de géant | sous les collines venteuses | en avoir un |
 | Sonner la cloche des géants | la cour | poser l'Os sous la règle, puis faire monter la bille jusqu'à la cloche |
 | Monter au fort des Géomètres | la ruine, à l'ouest de la ville | arriver en haut de la tour |
-| Raconter la règle | Firmin | lui parler |
+| Raconter la règle | Ferréol | lui parler |
 
 **Le jeu.** Une règle de géant, une bille à un bout, une cloche à vingt blocs du sol. On monte sur deux livres et on saute sur le bout levé : la bille s'envole. Elle retombe, et renvoie le sauteur en l'air. Qui saute juste avant qu'elle ne retombe gagne un cran, et une lampe s'allume sur la potence ; qui saute trop tôt ou trop tard garde le sien. Au quatrième cran, on est plus haut que les toits et la bille sonne la cloche. On ne se blesse jamais. À plusieurs, un seul bon saut suffit pour tous ceux qui sont sur la règle.
 
 **Récompense** : trois Os de géant et la recette de la bibliothèque enchantée de Colossie.
 
-**Le moment marquant.** La cloche sonne, la rue se tait. Quatre secondes. Puis trois coups, lents, de l'autre côté de la grande porte que personne n'a jamais ouverte. Firmin dira que c'était l'écho.
+**Le moment marquant.** La cloche sonne, la rue se tait. Quatre secondes. Puis trois coups, lents, de l'autre côté de la grande porte que personne n'a jamais ouverte. Ferréol dira que c'était l'écho.

@@ -130,7 +130,7 @@ public final class Quests {
 			case GARANCE -> passed(p, QuestStep.SEED) ? ".end" : passed(p, QuestStep.WELL) ? ".well" : passed(p, QuestStep.BRANCH) ? ".bloom" : passed(p, QuestStep.GARANCE) ? ".wait" : ".hello";
 			case ISAUT -> passed(p, QuestStep.LETTER) ? ".end" : passed(p, QuestStep.RELAY) ? ".relay" : passed(p, QuestStep.MAIL) ? ".mail" : passed(p, QuestStep.ISAUT) ? ".wait" : ".hello";
 			case AMBROISE -> passed(p, QuestStep.TOMORROW) ? ".end" : passed(p, QuestStep.SLOW_TOWN) ? ".cup" : passed(p, QuestStep.VIGIL) ? ".seated" : passed(p, QuestStep.AMBROISE) ? ".wait" : ".hello";
-			case FIRMIN -> passed(p, QuestStep.HALF_RULER) ? ".end" : passed(p, QuestStep.SLICED_FORT) ? ".ruler" : passed(p, QuestStep.SEESAW) ? ".knocked" : passed(p, QuestStep.FIRMIN) ? ".wait" : ".hello";
+			case FERREOL -> passed(p, QuestStep.HALF_RULER) ? ".end" : passed(p, QuestStep.SLICED_FORT) ? ".ruler" : passed(p, QuestStep.SEESAW) ? ".knocked" : passed(p, QuestStep.FERREOL) ? ".wait" : ".hello";
 			default -> passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
 		};
 	}
@@ -165,8 +165,8 @@ public final class Quests {
 				event(p, QuestStep.AMBROISE);
 				tell(p, QuestStep.TOMORROW, WorldOre.VIGIL_TEAR);
 			}
-			case FIRMIN -> {
-				event(p, QuestStep.FIRMIN);
+			case FERREOL -> {
+				event(p, QuestStep.FERREOL);
 				tell(p, QuestStep.HALF_RULER, WorldOre.GIANT_BONE);
 			}
 			case PASSANTE, TAULE -> { }

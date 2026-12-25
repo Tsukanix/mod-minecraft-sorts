@@ -381,7 +381,7 @@ def veille():                                                   # ceux de la rue
         s.a[..., 3] = np.where(s.a[..., 3] > 0, 205, 0)
         s.save(f'veille_{i}')
 
-def firmin():                                                   # charpentier : un chapeau trop haut, des favoris roux, un mètre autour du cou
+def ferreol():                                                   # charpentier : un chapeau trop haut, des favoris roux, un mètre autour du cou
     s = Skin(False)
     s.look(0xD9A583, 0x4B6B4A, 0xA5572B, 0x9A5A48)
     s.hair(0xA5572B, 1, 5, 6)
@@ -408,7 +408,7 @@ def firmin():                                                   # charpentier : 
         s.fill(p, 0x59605F, fold=.07)
         s.fill(p, 0x3F2F20, 8, 99, ('right', 'front', 'left', 'back', 'bottom'), 5)
         s.dot(p, 'front', 0, 11, 0x8B8F92, 4)                    # des semelles un peu épaisses
-    s.save('firmin')
+    s.save('ferreol')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille, firmin):
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille, ferreol):
     f()

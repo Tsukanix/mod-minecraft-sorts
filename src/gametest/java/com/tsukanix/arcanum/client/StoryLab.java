@@ -1316,7 +1316,7 @@ final class StoryLab {
 	/** La bascule, jouée pour de vrai avec les touches : l'escalier des livres, le plongeon, un saut manqué, puis les quatre crans. */
 	static void seesaw() throws Exception {
 		BlockPos b = server(s -> Hautaccord.spot("bascule"));
-		BlockPos f = server(s -> Hautaccord.spot("firmin"));
+		BlockPos f = server(s -> Hautaccord.spot("ferreol"));
 		int g = b.getY();
 		double x = b.getX() + 0.5;
 		double z = b.getZ() + 0.5;
@@ -1329,7 +1329,7 @@ final class StoryLab {
 		BlastLab.look(f.getX() - 0.8, f.getZ() + 2.8, g + 0.1, f.getX() + 0.5, f.getZ() + 0.5, g + 1.2);
 		BlastLab.settle();
 		Thread.sleep(1500);
-		shot("bascule_1_firmin");
+		shot("bascule_1_ferreol");
 		BlastLab.look(x + 1, z + 17, g + 1, x, z, g + 9);
 		BlastLab.settle();
 		shot("bascule_2_rue");
@@ -1342,7 +1342,7 @@ final class StoryLab {
 			p.getInventory().clearContent();
 			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(WorldOre.GIANT_BONE.gem(), 2));
 			Quests.check(p);
-			Quests.talked(p, Townsfolk.Who.FIRMIN);
+			Quests.talked(p, Townsfolk.Who.FERREOL);
 			Quests.check(p);
 			Arcanum.LOGGER.info("[labo] quête : {} (attendu SEESAW), règle {} (attendu FLAT)", Quests.current(p, QuestStep.Line.COLOSSIE), GiantSeesaw.board());
 			press(p, b);

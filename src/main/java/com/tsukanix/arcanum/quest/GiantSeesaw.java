@@ -214,7 +214,7 @@ public final class GiantSeesaw {
 			return InteractionResult.PASS;
 		}
 		QuestStep now = Quests.current(p, QuestStep.Line.COLOSSIE);
-		if (hand != InteractionHand.MAIN_HAND || board != Board.FLAT || now == QuestStep.FIRMIN) {
+		if (hand != InteractionHand.MAIN_HAND || board != Board.FLAT || now == QuestStep.FERREOL) {
 			return InteractionResult.SUCCESS_SERVER;
 		}
 		if (!p.getMainHandItem().is(WorldOre.GIANT_BONE.gem())) {

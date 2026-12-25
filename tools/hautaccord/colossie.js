@@ -1,6 +1,6 @@
 'use strict';
 // La cour de la Bascule, rue de Colossie : le jouet d'un enfant des géants, laissé dehors. Une règle posée sur un os, une bille à un bout,
-// une cloche tout en haut. Firmin le charpentier habite le livre du dessous. La règle et la bille bougent dans le jeu (quest/GiantSeesaw).
+// une cloche tout en haut. Ferréol le charpentier habite le livre du dessous. La règle et la bille bougent dans le jeu (quest/GiantSeesaw).
 neuf('=waxed_copper_bulb[lit=false]', '=hay_block', '=barrel[facing=east]', '=stonecutter[facing=south]', '=light[level=13]');
 function courDeLaBascule(w, p, used) {
 	const a = angle('colossie'), C = Math.cos(a), S = Math.sin(a), mx = Math.round(c + C * 122 - S * 24), mz = Math.round(c + S * 122 + C * 24), q = p.at(mx, G, mz), bois = B('stripped_spruce_wood'), pierre = B('polished_andesite'), planche = B('spruce_planks');
@@ -27,9 +27,9 @@ function courDeLaBascule(w, p, used) {
 	// le reste du jeu : un dé à coudre plein d'eau, un crayon par terre, deux billes oubliées
 	q.tube(-1, -12, 1.6, 2.9, 1, 3, (x, y, z) => B(y === 3 ? 'iron_block' : 'polished_andesite')); q.disc(-1, -12, 1.6, 1, 2, MC('water'));
 	q.line(9, 2, 16, 16, 2, 3, 1.1, (x, y, z) => z > 14 ? B('brown_wool') : z > 13 ? B('iron_block') : z < 5 ? B(z < 4 ? 'andesite' : 'calcite') : B('spruce_planks')); for (const [x, z, m, n] of [[12, -9, 'light_blue_wool', 'white_wool'], [14, -3, 'orange_wool', 'white_wool']]) q.ball(x, 2, z, 1.8, (X, y, Z) => B(mod(X + y + Z, 4) < 1 ? n : m));
-	// l'établi de Firmin, à sa taille à lui
+	// l'établi de Ferréol, à sa taille à lui
 	q.set(3, 1, 8, planche); q.set(4, 1, 8, planche); q.set(4, 2, 8, B('lantern', 'lamp')); q.set(5, 1, 8, MC('stonecutter[facing=south]')); crates(q, 7, 1, 9);
 	for (const [x, z] of [[-14, 3], [-8, 11], [2, -15]]) lampPost(q, x, 1, z, 'spruce_planks');
 	for (const [x, y, z] of [[0, 6, 2], [-6, 13, 2], [6, 12, 0]]) q.add(x, y, z, MC('light[level=13]'));
-	place('bascule', q, 0, 1, 2); place('firmin', q, 1, 1, 8, 0); place('colossie', p, c + C * 122, G + 1, c + S * 122); place('porte_geants', p, c + C * 170, G + 12, c + S * 170);
+	place('bascule', q, 0, 1, 2); place('ferreol', q, 1, 1, 8, 0); place('colossie', p, c + C * 122, G + 1, c + S * 122); place('porte_geants', p, c + C * 170, G + 12, c + S * 170);
 }
