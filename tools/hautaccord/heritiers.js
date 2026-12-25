@@ -4,7 +4,7 @@
 const CAMP = 36, SIEGE = 54, NOIR = 'dark_oak_planks', TRONC = 'dark_oak_wood';
 neuf('black_wool', '=chest[facing=south]', '=chest[facing=north]', '=barrel[facing=up]', '=iron_chain[axis=y]', '=dead_bush');
 /** La terre battue d'un camp, l'herbe autour. */
-function terre(w, R, clair) { for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++) { const d = Math.hypot(x, z), u = noise(x + 300, 1, z + 300, 5, 8) + (d - clair) * .06; if (d > R) continue; for (let y = G - 3; y < G; y++) w.set(c + x, y, c + z, B(y < G - 1 ? 'stone' : 'dirt')); w.set(c + x, G, c + z, B(u > .62 ? 'grass_block' : u > .42 ? 'coarse_dirt' : u > .3 ? 'gravel' : 'podzol')); if (u > .7 && speck(x, 8, z) < .25) w.set(c + x, G + 1, c + z, B('short_grass', 'plant')); } }
+function terre(w, R, clair) { for (let x = -R - 1; x <= R + 1; x++) for (let z = -R - 1; z <= R + 1; z++) { const d = Math.hypot(x, z), u = noise(x + 300, 1, z + 300, 5, 8) + (d - clair) * .06; if (d > R + 1) continue; for (let y = G - 3; y < G; y++) w.set(c + x, y, c + z, B(y < G - 1 ? 'stone' : 'dirt')); w.set(c + x, G, c + z, B(u > .62 ? 'grass_block' : u > .42 ? 'coarse_dirt' : u > .3 ? 'gravel' : 'podzol')); if (u > .7 && speck(x, 8, z) < .25) w.set(c + x, G + 1, c + z, B('short_grass', 'plant')); } }
 /** La cage : un socle de fer, douze barreaux, et tout ce qu'ils ont pris, ensemble. */
 function cageVolee(p, y, chaine = 0) {
 	p.disc(0, 0, 3.4, y, y, B('polished_blackstone')); p.disc(0, 0, 3.4, y + 6, y + 6, B('polished_blackstone')); p.disc(0, 0, 1.6, y + 7, y + 7, slab('polished_blackstone'));
@@ -57,7 +57,7 @@ function avantPoste(v) {
 function siege() {
 	const w = new World(N, YMAX, N), p = w.at(c, G, c), m = w.at(c, G + 1, c - 22), k = KIT.ondelune, tache = mix([[B('dark_prismarine'), 2], [B('tuff_bricks'), 3], [B('prismarine_bricks'), 1]], 3); terre(w, SIEGE, 40);
 	MONUMENT.ondelune(m);
-	// la vie d'avant, éteinte ; la couture n'est plus qu'une entaille
+	// la vie d'avant, éteinte
 	for (let i = 0; i < w.a.length; i++) { const s = STATES[w.a[i]]; if (s && /lantern|torch|froglight|candle/.test(s.name)) w.a[i] = 0; }
 	m.box(-16, -1, 1, 16, -1, 46, (x, y, z) => mod(x, 6) === 0 || mod(z, 7) === 5 ? B('polished_tuff') : tache(x + 40, y, z + 40)); m.box(-9, -1, -10, 9, -1, 0, tache); m.box(-3, 0, -2, 3, 1, 1, 0);
 	for (const s of [-1, 1]) for (let z = 10; z < 45; z += 7) for (let u = -2; u <= 2; u++) for (let y = 0; y < 8 - Math.max(0, Math.abs(u) - 0) ; y++) for (const x of [9, 10]) m.set(s * x, y, z + u, 0);
@@ -74,7 +74,7 @@ function siege() {
 	for (const y of [1, 12, 23]) { t.line(-9, y, -9, 0, y + 10, -9, 0, B('spruce_wood')); t.line(9, y, -9, 0, y + 10, -9, 0, B('spruce_wood')); t.line(-9, y, 9, -9, y + 10, 0, 0, B('spruce_wood')); t.line(-9, y, -9, -9, y + 10, 0, 0, B('spruce_wood')); }
 	t.box(-10, 44, -10, 10, 44, 10, (x, y, z) => Math.max(Math.abs(x), Math.abs(z)) === 10 ? B('stripped_dark_oak_wood') : B(mod(x + z * 2, 6) ? NOIR : 'spruce_planks')); t.shell(-10, 45, -10, 10, 45, 10, fence(NOIR)); t.hip(-7, 7, 45, -7, 7, NOIR); t.box(-7, 49, -7, 7, 60, 7, 0); t.box(-4, 48, -4, 4, 48, 4, B(NOIR)); cageVolee(t, 49);
 	for (const [x, z] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) t.line(x, 48, z, Math.sign(x) * 2, 55, Math.sign(z) * 2, 0, fence(NOIR)); for (const x of [-7, 7]) banner(t, x, 43, -11, 2, 17, 'black_wool', 'red_wool'); banner(t, 0, 43, -11, 2, 12, 'red_wool', 'black_wool'); for (const z of [-6, 5]) banner(t, -11, 43, z, 1, 15, 'red_wool', 'black_wool');
-	for (let z = 7; z <= 43; z += 9) { m.box(22, 0, z, 22, 28, z, B(TRONC)); m.box(26, 0, z, 26, 28, z, B(TRONC)); if (z < 43) for (const y of [1, 10, 19]) m.line(26, y, z + (y % 2 ? 0 : 9), 26, y + 8, z + (y % 2 ? 9 : 0), 0, B('spruce_wood')); banner(m, 27, 17, z + 4, 3, 9, z & 1 ? 'red_wool' : 'black_wool', z & 1 ? 'black_wool' : 'red_wool'); }
+	for (let z = 7; z <= 43; z += 9) { m.box(22, 0, z, 22, 28, z, B(TRONC)); m.box(26, 0, z, 26, 28, z, B(TRONC)); if (z < 43) for (const y of [1, 10, 19]) m.line(26, y, z + (y % 2 ? 0 : 9), 26, y + 8, z + (y % 2 ? 9 : 0), 0, B('spruce_wood')); if (z < 43) banner(m, 27, 17, z + 4, 3, 9, z & 1 ? 'red_wool' : 'black_wool', z & 1 ? 'black_wool' : 'red_wool'); }
 	for (const y of [9, 18, 27]) { m.box(21, y, 5, 27, y, 45, (x, b, z) => m.get(x, b, z) ? -1 : mod(x + z * 2, 6) ? slab(NOIR, 1) : slab('spruce_planks', 1)); for (let z = 5; z <= 45; z++) { m.set(27, y, z, B('stripped_dark_oak_wood')); m.set(27, y + 1, z, fence(NOIR)); } }
 	// dedans : la nef pour se battre, une cage pendue, la tribune du Notaire au fond
 	cageVolee(m.at(0, 0, 20), 10, 14);

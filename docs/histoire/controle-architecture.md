@@ -132,7 +132,7 @@ Les coutures de la porte de Colossie et de l'arène de Liesse ne se lisent pas e
 | Silhouette reconnaissable | Oui : trois planchers, un toit bas, une cage | Oui : une cathédrale à un seul clocher, l'autre remplacé par du bois |
 | Trois plans, pas de mur nu de plus de 7 x 6 | Oui | Non : le mur du chœur, derrière, est nu |
 | Palette et matériaux | Oui : bois sombre, noir et rouge, autour d'une seule vieille pierre | Oui : Ondelune dessous, bois sombre dessus |
-| Couture arrachée | Oui : une entaille dans la pierre | Une entaille seulement, peu visible |
+| Couture arrachée | Oui : une entaille dans la pierre | Non : elle n’est pas encore dessinée |
 | Ni objet de mémoire, ni fleur | Oui | Oui ; des fleurs du terrain poussent hors de la palissade |
 | La cage, seule lumière forte | Oui | Oui, avec une seconde cage dans la nef |
 | On marche de l'entrée au coffre | Oui, vérifié par un essai | Oui, vérifié par un essai |
