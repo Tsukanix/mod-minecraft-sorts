@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.raid;
 
+import com.tsukanix.arcanum.Guests;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -24,7 +25,7 @@ public final class RaidGameTests {
 	private static final int BEGIN = Raid.PAUSE_TICKS + 25;
 
 	private static List<ServerPlayer> players(GameTestHelper helper, int n) {
-		return IntStream.range(0, n).mapToObj(i -> ArenaGameTests.player(helper)).toList();
+		return IntStream.range(0, n).mapToObj(i -> Guests.leaving(helper, ArenaGameTests.player(helper))).toList();
 	}
 
 	private static void start(GameTestHelper helper, List<ServerPlayer> all, RaidOptions.Variant variant, RaidOptions.Difficulty difficulty) {

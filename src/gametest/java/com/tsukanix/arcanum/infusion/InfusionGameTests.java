@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.infusion;
 
+import com.tsukanix.arcanum.Guests;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.combat.Mark;
 import com.tsukanix.arcanum.combat.CombatRules;
@@ -41,7 +42,7 @@ public class InfusionGameTests {
 	}
 
 	private static ServerPlayer player(GameTestHelper helper) {
-		ServerPlayer p = helper.makeMockServerPlayerInLevel();
+		ServerPlayer p = Guests.invite(helper);
 		p.getInventory().clearContent();
 		p.setGameMode(GameType.SURVIVAL);
 		p.snapTo(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));

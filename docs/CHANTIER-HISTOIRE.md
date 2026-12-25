@@ -5,10 +5,8 @@
 
 ## Point de reprise
 
-Les six bases existent et Braséane se joue du début à la fin : Orsane, le Cœur de forge, le foyer froid, le nid des Fauconniers, la bibliothèque.
-La chambre forte se remplit. Les onze minerais et les douze bibliothèques existent. Liesse a ses trois monstres.
-Liesse se joue du début à la fin : Basile, l'Ambre de fête, la dernière manche, le cercle des Lames jurées.
-Ondelune a ses monstres, sa quête et sa ruine. Suite : les Hautes-Brises et Blancveille, faits en même temps chacun dans son dossier.
+L'histoire se joue en entier, du réveil dans la tour jusqu'à la Graine patiente : douze mondes, douze ruines, sept avant-postes, le quartier général, le Général et l'Arbre du monde.
+Reste la finition, listée dans « À améliorer ». Chaque joueur invité dans un essai passe par `Guests.invite` : il repart à la fin.
 Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/StoneMarch` + `macons.js` pour la ruine.
 
 - Ville : `tools/hautaccord` (dessin, `construire.py` en 10 s) puis `city/` (`CityGen` la pose, `Hautaccord` la garde et nomme ses lieux).
@@ -117,7 +115,11 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 ## À améliorer
 
 - Les applaudissements de l'arène sont faits de petits clics du jeu : le son n'a pas été écouté.
-- L'intérieur des maisons des dix autres quartiers est presque vide.
+- Les étages de Braséane et des Hautes-Brises, et ceux des ruines des Cavaliers, des Horlogers et des Porte-lumière, sont vides.
+- Coutures de Liesse, Colossie, Hautes-Brises et Haute-Sève : élargies, pas regardées dans le jeu. Celle du quartier général se voit mal, et le mur de son chœur est nu.
+- Chez les Rois-maçons, les trous des murs ressemblent à des brèches, pas à des soldats.
+- Les sept chapitres de la quête principale ne sont pas décrits en détail dans `docs/histoire/quetes.md`.
+- Fluidité jamais mesurée en plein écran, avec 4 Go de mémoire, ni à plusieurs.
 - `lateParryCountsAt100ms` a échoué une fois dans la suite complète (10 h 45), puis réussi trois fois seul. Cause inconnue.
 - Fréquence réelle des monstres de Braséane et du Haut-Fourneau : réglée par calcul, jamais comptée dans une vraie partie.
 
@@ -134,6 +136,7 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 | 24 décembre, 12:06 | Création d'un monde avec la ville et les trois ruines | 2,06 s |
 | 24 décembre, 12:10 | Labo `mesure`, vue 8 : toits et tour ; rue de Braséane ; 29 soldats | 2658 ; 2673 ; 1074 images/s (petite fenêtre du labo) ; tick 1,5 ms au plus |
 | 24 décembre, 10:54 | Création d'un monde avec la ville et la ruine | 2,03 s |
+| 24 décembre, 21:17 | Création d'un monde avec la ville, les douze ruines et les huit camps | 1,87 s |
 
 ## Journal
 
@@ -161,3 +164,7 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - 24 décembre, 15:18 : monstres de Midi, 3 essais, regardés attaquer (`betes:15`). Paupière de l'Œil fermée trop souvent : corrigée. Personne ne les a encore croisés dans une vraie partie.
 - 24 décembre, 16:02 : Midi. Dans le vrai jeu (`guet`) : la cloche fait fuir les visiteurs, l'attente fait avancer la quête. Au mur (`vigies`) : à l'ombre on ne prend rien du rayon, dans l'axe on descend à 4 sans mourir, le coffre donne un seul bâton. Défauts corrigés : la porte de la tour était tournée du mauvais côté, le rayon tuait au troisième coup. Reste : au loin, les trois silhouettes sont petites sans la longue-vue.
 - 24 décembre, 19:50 : Ondelune, Midi, Hautes-Brises, Blancveille, Colossie et la Marge réunis. Suite complète : 411 essais sur 411. L'essai du Roc des îles échouait une fois sur deux : la bête sortait de la zone active ou changeait de proie. C'était l'essai, pas la bête.
+- 24 décembre, 20:34 : Cendreval, le monde sans nom, la secte et la fin de l'histoire réunis. L'avant-poste du sud était à 227 blocs de la ruine des Porte-lumière : déplacé en 400, 1040.
+- 24 décembre, 20:52 : relecture (tutoiement, directions, objets perdus qu'un habitant redonne, quêtes à plusieurs) et 686 pièces meublées à l'étage, douze regardées dans le jeu.
+- 24 décembre, 21:17 : des matchs JcJ échouaient dans la suite (« Tous dans la loge »). Les nouveaux essais laissaient une cinquantaine de faux joueurs connectés, et tous entraient dans le match suivant. Corrigé dans les essais. À savoir : au-delà de 49 vrais joueurs dans un match, la loge déborde aussi.
+- 24 décembre, 21:17 : dans un monde neuf (`graine`), les douze ruines existent, un bâton de tier 3 ne se fabrique plus, la graine pousse.

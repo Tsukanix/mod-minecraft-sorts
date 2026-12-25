@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.world;
 
+import com.tsukanix.arcanum.Guests;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -16,7 +17,7 @@ public class SoftSaveGameTests {
 	@GameTest(maxTicks = 200, environment = "arcanum:soft_save")
 	public void everyoneIsSaved(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
-		List<ServerPlayer> all = IntStream.range(0, 4).mapToObj(i -> helper.makeMockServerPlayerInLevel()).toList();
+		List<ServerPlayer> all = IntStream.range(0, 4).mapToObj(i -> Guests.invite(helper)).toList();
 		Path dir = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
 		List<Path> files = all.stream().map(p -> dir.resolve(p.getUUID() + ".dat")).toList();
 		server.getPlayerList().saveAll();
