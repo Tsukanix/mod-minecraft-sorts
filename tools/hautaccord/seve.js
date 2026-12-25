@@ -1,4 +1,5 @@
 'use strict';
+neuf('oak_button'); const VERSX_ = [0, 1, 0, -1], VERSZ_ = [-1, 0, 1, 0];
 // La cour de l'arbre qui n'attend plus, rue de Haute-Sève : un vieil arbre nu, trois maisons-troncs autour, et aucune branche entre eux.
 // Garance attend sous l'arbre. Les branches poussent dans le jeu (quest/SlowBranch).
 /** À l'ouest de la rue. Les trois maisons sont à 15 blocs du tronc, assez près pour qu'une branche les atteigne. */
@@ -18,7 +19,11 @@ function courDeSeve(w, p, used) {
 		for (let r = 2.4; r < 11.4; r += .3) for (const u of [-1.4, -.7, 0, .7, 1.4]) for (let y = 4; y < 9; y++) q.set(X * r - Z * u, y, Z * r + X * u, 0); q.disc(Math.round(X * 5.5), Math.round(Z * 5.5), 1.5, 1, 3, 0);
 		place('branche_' + i, q, X * 11.6, 5, Z * 11.6);
 		{ const u = Math.round(X * 5.5), v = Math.round(Z * 5.5); q.disc(u, v, 2.3, 0, 0, B('podzol')); q.disc(u, v, 1.5, 0, 0, B('moss_block')); q.disc(u, v, .5, 0, 0, B('verdant_froglight')); } });
-	// la taille des enfants, marquée dans l'écorce de l'arbre ; un arrosoir, un banc
+	// la taille des enfants, marquée dans l'écorce : trois bandes pelées à côté de la couture, et une encoche par année. La plus haute est à deux blocs
+	// du sol, sauf la dernière : l'arbre a continué de grandir, l'enfant non
+	{ const b = vers + Math.PI / 2, d = cote(b), dx = VERSX_[d], dz = VERSZ_[d], tx = -dz, tz = dx, tronc = (e, y) => { for (let r = 6; r >= 0; r--) if (q.get(dx * r + tx * e, y, dz * r + tz * e)) return r; return -1; };
+		[[-1, 2], [0, 3], [1, 1]].forEach(([e, n]) => { const r = Math.max(tronc(e, 2), tronc(e, 3)); for (let y = 1; y <= 4; y++) { q.box(dx * r + tx * e, y, dz * r + tz * e, 0, y, 0, (x, h, z) => q.get(x, h, z) ? -1 : B('oak_wood')); for (let k = r + 1; k < 6; k++) q.set(dx * k + tx * e, y, dz * k + tz * e, 0); q.set(dx * r + tx * e, y, dz * r + tz * e, B('stripped_oak_wood')); if (y <= n) q.set(dx * (r + 1) + tx * e, y, dz * (r + 1) + tz * e, F('oak_button', d)); } }); place('tailles', q, dx * 6, 1, dz * 6); }
+	// un arrosoir, un banc
 	each(4, i => q.set(Math.round(Math.cos(vers + 2.6) * 6) , 1, Math.round(Math.sin(vers + 2.6) * 6) + i - 1, stair('oak_planks', 1)));
 	place('arbre', q, 0, 1, 0); place('garance', q, Math.cos(vers) * 7, 1, Math.sin(vers) * 7, 180); place('seve', p, c + C * 122, G + 1, c + S * 122);
 }

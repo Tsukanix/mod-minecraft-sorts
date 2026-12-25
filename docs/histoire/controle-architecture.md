@@ -176,3 +176,9 @@ Les deux autres dessins d'avant-poste (Midi, Blancveille) sont vérifiés par le
 - Les quatre lieux par un vrai joueur, à pied, sans script.
 - La nuit et la pluie, sauf l'arène de Liesse, vue de nuit.
 - Les images par seconde en plein écran, à plusieurs, et avec 4 Go. En petite fenêtre, vue 8 : plus de 900 dans les pires secondes, 1,6 ms par tick au plus.
+
+## Étages et coutures (24 décembre, soir)
+
+- 686 pièces à l’étage dans les maisons de la ville : chambre, atelier ou grenier, dans le style de chaque monde, avec une échelle. Douze regardées dans le jeu. Braséane et les Hautes-Brises gardent leurs étages comme avant.
+- Haute-Sève : les tailles des enfants sont marquées dans l’écorce. Coutures de Liesse, de Colossie, des Hautes-Brises et de Haute-Sève élargies. Construites, **pas encore regardées dans le jeu**.
+- Restent : les silhouettes de soldats des Rois-maçons, les maisons des Porte-lumière, la couture et le mur du chœur du quartier général.

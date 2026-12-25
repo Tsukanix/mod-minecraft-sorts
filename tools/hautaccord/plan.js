@@ -2,6 +2,7 @@
 // Le plan de la ville : sol, rues, canal, tour, monuments, maisons, enceinte. Repris de SCENES.hautaccord (tools/architecture/scenes.js).
 const secteur = a => mod(Math.round((a + TAU / 4) / TAU * 11), 11);
 function hautaccord() {
+	etages.actif = true; // les ruines gardent leurs maisons comme elles étaient
 	const w = new World(N, YMAX, N), p = w.at(0, 0, 0), used = new Uint8Array(N * N);
 	const mark = (x, z, r) => { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.hypot(a, b) <= r + 2) used[(z + b) * N + x + a] = 1; };
 	for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) { const dx = x - c, dz = z - c, d = Math.hypot(dx, dz); if (d > 271) continue; const a = Math.atan2(dz, dx), s = secteur(a), k = d < 84 ? 'nom' : RING[s], off = Math.sin(a + TAU / 4 - s / 11 * TAU) * d, K = KIT[k];
@@ -21,7 +22,7 @@ function hautaccord() {
 		for (let i = -2; i <= W + 1 && ok; i++) for (let j = -3; j <= D; j++) { const [u, v] = q.pos(i, j); if (used[v * N + u]) { ok = 0; break; } } if (!ok) continue; for (let i = -1; i <= W; i++) for (let j = -4; j <= D; j++) { const [u, v] = q.pos(i, j); used[v * N + u] = 1; }
 		const k = r < 82 ? 'nom' : feu ? 'braseane' : RING[secteur(a + (speck(x, 8, z) - .5) * .13)]; HOUSE[k](q, W, D, 1 + hash(x, 9, z) % 3, hash(x, 4, z) % 60); n++; }
 	enceinte(w, p); rueBraseane(w, p); areneLiesse(w, p); margelles(w); guetDeMidi(w, p); courDesMarees(w, p); courDesPages(w, p);
-	console.log('vues ' + JSON.stringify(Object.fromEntries(Object.entries(vues).map(([k, v]) => [k, v.slice(0, 3)])))); console.log('maisons : ' + n + ' ; pièces ' + JSON.stringify(comptes)); return w;
+	console.log('vues ' + JSON.stringify(Object.fromEntries(Object.entries(vues).map(([k, v]) => [k, v.slice(0, 3)])))); console.log('étages ' + JSON.stringify(Object.fromEntries(Object.entries(vuesHaut).map(([k, v]) => [k, v.slice(0, 2)])))); console.log('maisons : ' + n + ' ; pièces ' + JSON.stringify(comptes)); return w;
 }
 /** Trois portes de plus dans le socle de la tour, vers Braséane, Haute-Sève et Colossie ; l'escalier passe au-dessus d'elles. */
 function portes(p) { for (const k of ['braseane', 'seve', 'colossie']) { const a = angle(k), C = Math.cos(a), S = Math.sin(a); for (let i = 13.8; i < 35; i += .4) for (let j = -4; j <= 4; j += .4) for (let y = 5; y < 14; y++) { const f = Math.hypot(j, Math.max(0, y - 9)); const x = C * i - S * j, z = S * i + C * j; if (f <= 2.7) p.set(x, y, z, 0); else if (f <= 3.9 && p.get(Math.round(x), y, Math.round(z))) p.set(x, y, z, B('quartz_bricks')); } for (let i = 13; i < 34; i += .5) for (let j = -2; j <= 2; j += .5) if (Math.hypot(i, j) < 26.2) p.set(C * i - S * j, 4, S * i + C * j, B(KIT[k].post)); } }
