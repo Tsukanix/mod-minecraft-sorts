@@ -7,7 +7,7 @@ Les tests tournent dans un **vrai serveur Minecraft de test**, sans fenêtre, av
 ```
 
 Le résultat apparaît à la fin du log : `All N required tests passed :)` ou la liste des tests échoués.
-`.\gradlew.bat build` les lance aussi. **331 tests** (Colisée JcJ, Perce-soleil ; vague 16 : But cosmique ; vague 15, Foreuse titan, Singularité, métropole : banc d'essai et prégénération) (décembre 2026).
+`.\gradlew.bat build` les lance aussi. **438 tests** (histoire, quêtes, ruines, monstres ; Colisée JcJ, Perce-soleil ; vague 16 : But cosmique ; vague 15, Foreuse titan, Singularité, métropole : banc d'essai et prégénération) (décembre 2026).
 
 **Règle de l'équipe T :** on lance `build` en local et on pousse dès que tout passe. La CI GitHub les relance à chaque
 push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
@@ -28,6 +28,10 @@ push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
 | `src/gametest/java/.../spell/LotOneGameTests.java` | Premier lot des nouveaux sorts (Grappin runique, Mur levé, Mascaret, Orgue des tempêtes) : chiffres des fiches, terrain rendu, allié épargné, puis les trois derniers à la suite avec particules et ms par tick (`[lot 1]` dans le journal). Sa classe `Stage` (terrain à part, lanceur, cibles, tout rendu à la fin) sert de modèle aux lots suivants. |
 | `src/gametest/java/.../spell/UltimatesGameTests.java` | Ultimes des raids (Cohorte de pierre, Aube première, Baleine céleste) : chiffres des fiches, nettoyage, alliés épargnés, coupure pendant le lancement ; le raid qui les promet les donne. Mesures : `[ultimes]` dans le journal. |
 | `src/gametest/java/.../spell/LastUltimatesGameTests.java` | Colonne du zénith, Domaine du verdict : chiffres des fiches, parades (courir, s'abriter sous un toit, Égide, sceaux), coupure, nettoyage |
+| `src/gametest/java/.../quest/QuestGameTests.java` | Étapes de quête, seul et en groupe, objets perdus qu'un habitant redonne |
+| `src/gametest/java/.../ruin/CampGameTests.java` | Avant-postes et quartier général de la secte |
+| `src/gametest/java/.../creature/CreatureGameTests.java` | La crue, les 36 monstres des mondes |
+| `src/gametest/java/.../infusion/InfusionGameTests.java` | Table d'infusion, Bassin des souvenirs, bibliothèques, cadeaux des minerais |
 | `src/gametest/java/.../spell/WorldTreeGameTests.java` | Arbre du monde : dessin, soins, protection et sa fin, réparations, cultures, constructions épargnées, un seul arbre par endroit, retrait, ciel ouvert, petit arbre provisoire, temps par tick |
 
 - **Effets** (#37) : chaque test fumée vérifie que le sort affiche son cercle de lancement et qu'aucune entité d'effet (`arcanum.fx`) ne reste 60 ticks après sa fin. `fxScopeCleansUp` vérifie les plafonds et la fermeture ; `orphanFxEntityIsRemoved` vérifie le nettoyage après un arrêt brutal.
@@ -51,6 +55,13 @@ Sinon, le test `everySpellIsCovered` échoue et la CI devient rouge.
 Les joueurs de test (`GameTestSupport.player`) sont créés en créatif par Minecraft ; on leur retire les pouvoirs de construction du créatif (`instabuild`) pour que la mana se comporte comme pour un joueur normal. Les tests fumée de la Gueule du vide, du Cyclone et d'Annihilation visent droit vers le bas : leurs effets doivent rester dans la zone de leur test (les tests tournent en même temps, côte à côte).
 
 Pour tester un comportement précis (bloc gelé, dégâts infligés…), ajouter une méthode `@GameTest` dans un nouveau fichier de `src/gametest/java/com/tsukanix/arcanum/spell/` et le déclarer dans `src/gametest/resources/fabric.mod.json` (`fabric-gametest`). `EngineGameTests` sert d'exemple.
+
+## Joueurs invités et essais capricieux
+
+- Dans un nouvel essai, créer les joueurs avec `Guests.invite(helper)`. Un faux joueur oublié entre dans le match JcJ suivant et le fait échouer. `runBeforeTestEnd` ne suffit pas : il n'agit qu'à l'expiration du délai.
+- Un seul groupe : `JAVA_TOOL_OPTIONS="-Dfabric-api.gametest.filter=arcanum-gametest:*quest_game*"` devant la commande.
+- Un groupe peut occuper 7 à 8 minutes sans rien afficher : ce n'est pas un blocage.
+- Échecs déjà vus au milieu d'une suite, jamais seuls : `late_parry_counts_at100ms` et `tidal_bore_carries` (cause inconnue), `bridge_game_tests_match` (portable chargé).
 
 ## Limites
 

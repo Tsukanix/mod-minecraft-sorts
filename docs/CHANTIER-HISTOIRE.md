@@ -1,7 +1,7 @@
 # Le chantier de l'histoire
 
-> Mémoire du chantier. Branche locale `equipe-t/chantier-histoire`. Sauvegarde : étiquette locale `sauvegarde-avant-histoire`.
-> **[Tsukanix, 24 décembre]** Tout se fait en local : aucun push, aucun message sur GitHub. L'adresse d'envoi du dépôt local est désactivée.
+> Mémoire du chantier. Branche `equipe-t/chantier-histoire`. Sauvegarde : étiquette locale `sauvegarde-avant-histoire`.
+> **[Tsukanix, 25 décembre]** La branche est poussée sur GitHub. La fusion attend l'accord de Tsukanix. (Le 24 décembre, tout se faisait en local, sans push.)
 
 ## Point de reprise
 
@@ -80,7 +80,8 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 | Décision | Pourquoi |
 | --- | --- |
 | Plugin « minecraft-modding » chargé et utilisé | Il s'arrête à la 26.3 : en cas de désaccord, le code du dépôt (26.4.1) gagne |
-| Aucun push ni message sur l'issue 51 | Tsukanix veut tout en local ; cela passe avant le master prompt |
+| Aucun push ni message sur l'issue 51 le 24 décembre | Tsukanix voulait tout en local ; la branche est poussée depuis le 25 décembre, à sa demande |
+| World Tree n'est plus « bêta » (`SpellTiers.BETA` est vide) | Son lieu et son histoire sont dans le jeu ; Tsukanix doit encore le confirmer |
 | La touche G lance le sort de l'objet infusé | Le clic garde son usage normal sur une épée ou une pioche |
 | Infuser coûte 2, 5, 12 ou 25 niveaux selon le tier, et 1 à 4 minerais | Aucun chiffre n'était fixé |
 | La crue, les monstres des mondes et la ruine n'existent qu'en mode aventure | Une partie normale et le PVP ne changent pas |
@@ -102,7 +103,15 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - Raids d'Odon et de Sébille : récompense ajoutée par défaut, ou sorts renforcés ? En attendant, ils donnent Stasis et Cyclone, tels quels (tier 3).
 - Fabrication : dans une partie d'aventure qui a ses douze ruines, un bâton de tier 3 ou 4 ne se fabrique plus. Les éclats de serment servent encore au bâton maître, à l'armure du serment et à la table.
 
+- World Tree : confirmer qu'il est officiel.
+- Au-delà de 49 joueurs dans un match JcJ, la loge est trop petite : l'arène est à Thom, rien n'a été changé.
+
 ## À essayer par Tsukanix
+
+- La quête entière, du réveil à l'Arbre du monde : personne ne l'a encore jouée d'un bout à l'autre.
+- Le jeu à plusieurs, sur un serveur.
+- Une copie d'un monde créé avec une ancienne version. Attendu : pas de ville, et les anciennes façons d'obtenir les sorts restent.
+- Les combats complets contre Alaric Sansterre et le Haut-Fourneau.
 
 - Le nid des Fauconniers : sortir par la porte de Braséane, tout droit vers l'est. Images : `docs/images/histoire/`.
 - Le journal : nouveau monde en mode aventure, clic droit avec le grimoire. Accroupi, le grimoire se lit comme avant.

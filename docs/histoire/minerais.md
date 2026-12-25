@@ -4,7 +4,7 @@
 
 Chaque monde a laissé son minerai. Ces minerais servent à fabriquer des choses d'Arcanum, et surtout à mettre un sort dans n'importe quel objet.
 
-**[Tsukanix]** : Tsukanix l'a demandé. **[Proposé]** : Claude l'a inventé pour compléter, Tsukanix peut le changer. Rien n'est codé.
+**[Tsukanix]** : Tsukanix l'a demandé. **[Proposé]** : Claude l'a inventé pour compléter, Tsukanix peut le changer. Les minerais, la table, le Bassin et les bibliothèques sont dans le jeu depuis la version `0.3.0-histoire.1`. « Les autres usages des minerais » ne sont pas codés.
 
 ## Ce que Tsukanix a demandé
 

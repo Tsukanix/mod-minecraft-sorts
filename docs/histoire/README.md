@@ -1,7 +1,7 @@
 # L'histoire d'Arcanum
 
 > **TL;DR (EN)**: this folder is the **reference** for the mod's lore since 2026-12-24. The first draft is kept in [`../RECIT.md`](../RECIT.md) and [`../UNIVERS.md`](../UNIVERS.md).
-> Almost nothing here is coded yet: ask Tsukanix before coding any of it.
+> Most of it is playable since `0.3.0-histoire.1`, in a new adventure world. Ask Tsukanix before coding anything new.
 
 Cette version est la **référence** depuis le 24 décembre 2026. Toute nouvelle idée modifie ou complète ces fichiers.
 
@@ -31,18 +31,19 @@ Pour bâtir ces lieux, suivre le [master prompt d'architecture](../PROMPT-ARCHIT
 
 ## Ce qui est déjà dans le jeu
 
-En jeu, dans un nouveau monde en mode aventure :
+En jeu depuis la version `0.3.0-histoire.1`, **seulement dans un nouveau monde en mode aventure** :
 
-- Hautaccord, la Tour de l'Accord et leurs habitants ;
-- le journal de quêtes, avec les étapes dont le lieu existe déjà ;
-- le Bassin des souvenirs et la table d'infusion ;
-- la crue sur les monstres du fond ;
-- la chambre forte, qui se remplit avec les gardiens apaisés ;
-- les onze minerais des mondes et les douze bibliothèques enchantées ;
-- Liesse en entier : son quartier, l'Ambre de fête, ses trois monstres, le cercle des Lames jurées, la quête de Basile ;
-- Braséane en entier : son quartier, le Cœur de forge, sa bibliothèque, ses trois monstres, le nid des Fauconniers, la quête d'Orsane.
+- Hautaccord, la Tour de l'Accord, leurs habitants et la chambre forte ;
+- le journal de quêtes : la quête principale en sept chapitres, et une quête dans chacun des douze quartiers ;
+- les douze ruines, avec leur épreuve et leur sort ;
+- les Héritiers : sept avant-postes, le quartier général et son chef ;
+- les onze minerais, la table d'infusion, le Bassin des souvenirs et les douze bibliothèques enchantées ;
+- la crue sur les monstres du jeu, et les trois monstres de chaque monde ;
+- le grand rêve que donne chaque gardien, puis l'Arbre du monde, à la fin.
 
-Pas encore en jeu : les monstres, les ruines et les quêtes des autres mondes, la secte, la fin de l'histoire. Les boss, les raids et les livres actuels sont dans [`HISTOIRE.md`](../HISTOIRE.md).
+Un monde déjà commencé ne reçoit ni la ville, ni les ruines, ni les camps.
+
+Pas encore fait ou pas encore essayé : la liste est dans [`CHANTIER-HISTOIRE.md`](../CHANTIER-HISTOIRE.md). Les boss, les raids et les livres sont dans [`HISTOIRE.md`](../HISTOIRE.md).
 
 ## La première ébauche
 

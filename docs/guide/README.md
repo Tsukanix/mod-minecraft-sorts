@@ -1,7 +1,7 @@
 # Guide pour programmer Arcanum à la main
 
 Ce dossier explique **comment le code fonctionne** et **comment le modifier soi-même**, avec un logigramme pour chaque partie.
-Il décrit la version `0.2.0-pvp.19`. Quand le code et le guide se contredisent, c'est le code qui a raison : corrigez le guide dans la même modification.
+Il décrit la version `0.3.0-histoire.1`. Quand le code et le guide se contredisent, c'est le code qui a raison : corrigez le guide dans la même modification.
 
 ## Par où commencer
 
@@ -25,7 +25,7 @@ Il décrit la version `0.2.0-pvp.19`. Quand le code et le guide se contredisent,
 | [07 Raids](07-raids.md) | déroulement, étapes, cerveau d'un boss, les 11 raids | détaillé, puis général par raid |
 | [08 Client](08-client.md) | affichage, écrans, rendu | général |
 | [09 Colisée et cartes](09-colisee-et-cartes.md) | partie PVP, dégâts, cartes | général |
-| [10 Progression et monde](10-progression-et-monde.md) | aventure, reliques, lieux, métropole, sauvegarde | général |
+| [10 Progression et monde](10-progression-et-monde.md) | aventure, quêtes, Hautaccord, ruines, secte, infusion, monstres, sauvegarde | général |
 | [11 Recettes](11-recettes.md) | ajouter quelque chose, pas à pas | **pratique** |
 | [12 Tests et outils](12-tests-et-outils.md) | vérifier son travail, chercher une panne | pratique |
 | [13 Normes et glossaire](13-normes-et-glossaire.md) | règles d'écriture, vocabulaire, points à surveiller | référence |
@@ -52,5 +52,5 @@ Le guide ne répète pas ce qui est déjà écrit ailleurs :
 
 - chiffres et règles du combat : [`COMBAT.md`](../COMBAT.md), [`EQUILIBRAGE.md`](../EQUILIBRAGE.md) ;
 - intention et chiffres des sorts : [`FICHES-SORTS.md`](../FICHES-SORTS.md), [`PROMPT-SORTS.md`](../PROMPT-SORTS.md), et le journal des décisions dans [`DESIGN-SORTS.md`](../DESIGN-SORTS.md) ;
-- état du grand chantier et ce qui reste à essayer : [`GRAND-CHANTIER.md`](../GRAND-CHANTIER.md) ;
+- état du grand chantier et ce qui reste à essayer : [`GRAND-CHANTIER.md`](../GRAND-CHANTIER.md) ; chantier de l'histoire : [`CHANTIER-HISTOIRE.md`](../CHANTIER-HISTOIRE.md) ;
 - histoire de référence : [`histoire/`](../histoire/README.md) ; première ébauche : [`UNIVERS.md`](../UNIVERS.md), [`RECIT.md`](../RECIT.md) ; boss, raids et livres : [`HISTOIRE.md`](../HISTOIRE.md) ; musiques : [`MUSIQUES.md`](../MUSIQUES.md) ; tests : [`TESTS.md`](../TESTS.md) ; Royaume médiéval : [`MONDE-MEDIEVAL.md`](../MONDE-MEDIEVAL.md).

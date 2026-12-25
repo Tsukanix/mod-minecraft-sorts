@@ -154,7 +154,7 @@ Les mondes se touchent encore. Un nouveau monde peut donc apparaître avec son p
 
 ## Ce que cela changerait en jeu
 
-Rien n'est lancé, et chaque point attend l'accord de Tsukanix.
+La nouvelle ville est faite depuis la version `0.3.0-histoire.1`, dans un nouveau monde en mode aventure. Le changement de couleur du Quartier sans nom après la fin n'a pas été vérifié. Voir [`CHANTIER-HISTOIRE.md`](../CHANTIER-HISTOIRE.md).
 
 - La ville médiévale actuelle serait retirée, et remplacée par une ville avec des maisons, des rues et des places dans chacun des douze styles.
 - Le plan de la ville placerait les quartiers en anneau autour de la tour.

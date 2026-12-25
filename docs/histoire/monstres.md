@@ -4,7 +4,7 @@
 
 La crue rend les monstres du jeu plus forts en profondeur, et chaque monde a laissé trois monstres à lui.
 
-**[Tsukanix]** : Tsukanix l'a demandé. **[Proposé]** : Claude l'a inventé pour compléter, Tsukanix peut le changer. Rien n'est codé.
+**[Tsukanix]** : Tsukanix l'a demandé. **[Proposé]** : Claude l'a inventé pour compléter, Tsukanix peut le changer. Tout est dans le jeu depuis la version `0.3.0-histoire.1`, en mode aventure. Leur fréquence n'a pas encore été vérifiée dans une vraie partie.
 
 ## Les monstres touchés par la crue
 

@@ -1,9 +1,9 @@
 # Arcanum : mod de sorts pour Minecraft
 
-> **EN** : Arcanum is a Fabric mod for Minecraft Java 26.4.1 with 60 spells that you charge, cast, channel or steer,
+> **EN** : Arcanum is a Fabric mod for Minecraft Java 26.4.1 with 59 spells that you charge, cast, channel or steer,
 > and that reshape the world (craters, ice fields, cut mountains, black holes). Spells are cast with staves, split
 > into 4 tiers, and use mana. It has parries, dodges, combos and elemental reactions, 11 raids for 1 to 8 players with
-> 11 bosses, PVP maps with six modes, a full survival adventure with a bilingual story, mage armours, a recharge table,
+> 11 bosses, PVP maps with six modes, a full survival adventure (the city of Highaccord, twelve world quests, twelve ruins, a sect, world ores, spell infusion, 36 monsters), mage armours, a recharge table,
 > a training room and an optional "Medieval Realm" world with one huge city. Mechanics are inspired by the web game *Small Magic*;
 > names, visuals and sounds are our own. Quick start: Java 25, clone, `./gradlew runClient`.
 
@@ -11,8 +11,9 @@ Arcanum ajoute **59 sorts** qu'on **charge en maintenant**, qu'on **lance en rel
 **dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
 Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
-**État : en développement** (version `0.2.0-pvp`, décembre 2026). Jouable en solo et en multijoueur, vérifié par plus
-de 300 tests automatiques. Ce qui reste à faire et ce qui n'a pas encore été essayé en jeu : [`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md).
+**État : en développement** (version `0.3.0-histoire.1`, décembre 2026). Vérifié par 438 tests automatiques. L'histoire se joue du réveil à l'Arbre du monde, mais
+personne ne l'a encore jouée d'un bout à l'autre. Ce qui reste à faire et à essayer : [`docs/CHANTIER-HISTOIRE.md`](docs/CHANTIER-HISTOIRE.md) pour l'histoire,
+[`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md) pour le reste.
 
 ## En images
 
@@ -35,7 +36,11 @@ Les images viennent du jeu, prises par le laboratoire du projet.
 
 | Élément | En bref |
 |---|---|
-| **Mode aventure** | Un nouveau monde commence sans rien : on fabrique son premier bâton, on améliore les tiers 2 et 3, les raids donnent les ultimes, et la mana grandit de 60 à 100. Quatre personnages près du point d'apparition expliquent la suite. |
+| **Mode aventure** | Un nouveau monde commence dans la Tour de l'Accord, à **Hautaccord**, une ville indestructible, la même dans chaque partie. On fabrique ses bâtons de tiers 1 et 2 ; les tiers 3 et 4 se gagnent auprès des gardiens, dans les ruines, chez la secte et avec la graine. La mana grandit de 60 à 100. |
+| **Quêtes** | Sept chapitres et une quête par monde. Clic droit avec le grimoire : le journal. |
+| **Ruines et secte** | Douze ruines, chacune avec son épreuve et son sort ; sept avant-postes et le quartier général des Héritiers. |
+| **Minerais et infusion** | Un minerai par monde. La table d'infusion met un sort dans n'importe quel objet (touche **G**) ; le Bassin des souvenirs garde les sorts appris ; douze bibliothèques enchantées débloquent les tiers. |
+| **Monstres** | La crue renforce les monstres du jeu en profondeur (violet, puis rouge). Trois monstres par monde, dont un petit boss. |
 | **Raids** | 11 lieux à trouver dans le monde (la boussole des gardiens les montre), 11 boss, de 1 à 8 joueurs, trois difficultés, cinq variantes. |
 | **PVP** | Colisée et nouvelles cartes : chacun pour soi, duel, équipes, drapeau, colline, dernière équipe debout. Menu : touche **N**. |
 | **Combat** | Parade et garde (**V**), esquive (**C**), réactions entre éléments, suites de coups, zones de danger au sol. Règles : [`docs/COMBAT.md`](docs/COMBAT.md). |
@@ -48,7 +53,7 @@ Les images viennent du jeu, prises par le laboratoire du projet.
 | **Sanctuaires** | Petits autels d'améthyste générés dans le monde, avec un coffre de 1 à 4 bâtons. |
 | **Colisée** | `/arcanum colisee start [rayon] [vies]` : partie JcJ. 30 s de préparation sans dégâts, puis 3 vies chacun ; le dernier en vie gagne (10 min au plus). Équipement : 11 bâtons vierges (4 / 3 / 2 / 2 par tier) dont on choisit le sort une seule fois, armure d'archimage portée (vie doublée), 2 pommes d'or par vie, bâton impossible à jeter ; rendu au complet à chaque réapparition. Les affaires des joueurs leur sont rendues à la fin. La carte est cherchée par l'équipe J. |
 | **Armure d'archimage** | 4 pièces. Panoplie complète : double appui sur Sauter = saut très haut ; double appui sur une flèche = esquive de 50 blocs ; 5 s de recharge chacun, pas de dégâts de chute. |
-| **Royaume médiéval** | Pack de données à activer à la création du monde : montagnes plus hautes et **une** métropole d'environ 340 petits quartiers (~1 700 blocs de large) faite surtout de grands îlots de maisons accolées, avec peu de villageois, centrée sur l'origine ; on y apparaît. Elle est **entièrement générée pendant le chargement d'un monde neuf** (plus long à créer, fluide ensuite ; `city.pregenerate=false` pour couper). |
+| **Royaume médiéval** | (Sa métropole ne se génère plus quand Hautaccord existe : nouveau monde en mode aventure.) Pack de données à activer à la création du monde : montagnes plus hautes et **une** métropole d'environ 340 petits quartiers (~1 700 blocs de large) faite surtout de grands îlots de maisons accolées, avec peu de villageois, centrée sur l'origine ; on y apparaît. Elle est **entièrement générée pendant le chargement d'un monde neuf** (plus long à créer, fluide ensuite ; `city.pregenerate=false` pour couper). |
 | **Musiques** | Soleil volé (« Caelum Ruens »), Lune volée (« L'Astre de Givre ») et Foreuse titan (« Hélice de braise »), Singularité (« Horizon de verre »), pistes de Tsukanix ; But cosmique (chanson et voix synthétisées dans `tools/audio`), calées sur l'impact. |
 
 ### Les sorts par tier
@@ -70,6 +75,7 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 | Changer de sort sans relâcher (accroupi + molette, ou **R**) | Combo : Frimas, Floraison, Rempart de mana et Veilleurs continuent seuls pendant qu'on lance un autre sort. Les autres sorts de tier 1, la Faille, La piss à Mick, But cosmique, Soleil volé et Lune volée continuent dès qu'ils sont lancés. |
 | **N** | Menu PVP, Raid et musiques |
 | **V** · **C** | Parade et garde · esquive |
+| **G** | Lancer le sort de l'objet infusé en main |
 | **Q** | Capacité du sort actif (souffle du colosse, pilier de glace de la Lune volée) |
 | **R** | Écran des sorts du bâton maître |
 
@@ -126,7 +132,7 @@ Pas de mappings Yarn : depuis la 26.1, Minecraft est livré avec ses noms offici
 ```bash
 git clone https://github.com/Tsukanix/mod-minecraft-sorts.git
 cd mod-minecraft-sorts
-./gradlew build          # compile ET lance les 331 tests automatiques (Windows : .\gradlew.bat build)
+./gradlew build          # compile ET lance les 438 tests automatiques (Windows : .\gradlew.bat build)
 ./gradlew runClient      # Minecraft avec le mod (créez un monde créatif plat pour tester)
 ./gradlew runGameTest    # seulement les tests
 ```
@@ -190,6 +196,7 @@ intérieur, neuf ou modifié. Remplir sa liste de contrôle (§10) dans la pull 
 |---|---|
 | [`docs/guide/`](docs/guide/README.md) | **Guide pour programmer à la main** : architecture, logigrammes de chaque système et de chaque sort, recettes, normes |
 | [`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md) | État du grand chantier, ce qui reste à faire et à essayer |
+| [`docs/CHANTIER-HISTOIRE.md`](docs/CHANTIER-HISTOIRE.md) | État du chantier de l'histoire : ce qui est en jeu, décisions, mesures, ce qui reste à essayer |
 | [`docs/COMBAT.md`](docs/COMBAT.md), [`docs/EQUILIBRAGE.md`](docs/EQUILIBRAGE.md) | Règles et chiffres du combat |
 | [`docs/FICHES-SORTS.md`](docs/FICHES-SORTS.md) | Fiches des nouveaux sorts |
 | [`docs/histoire/`](docs/histoire/README.md) | **L'histoire du mod** (référence) : le récit, les mondes, le monde actuel, les minerais, les monstres, les règles, l'origine de chaque sort. Première ébauche : [`docs/RECIT.md`](docs/RECIT.md), [`docs/UNIVERS.md`](docs/UNIVERS.md) |
