@@ -34,7 +34,7 @@ Tout ce fichier est **[Proposé]**. Il suit [`recit.md`](recit.md), [`mondes.md`
 | 7. Le dernier geste | Entrer dans la plaine noire | gagner le raid du Général | Tibalt |
 |  | Planter la graine | l'arbre pousse | Ysaure |
 
-Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine, tant que ces lieux ne sont pas dans le jeu.
+Dans le jeu : l'étape du chapitre 4 accepte n'importe quelle ruine, et celle du chapitre 5 se passe chez Alaric Sansterre. Un monde créé avant ces lieux saute l'étape sans bruit. Une étape ajoutée au jeu ne ramène jamais en arrière quelqu'un qui a déjà franchi une étape plus loin.
 
 ### Ce que le joueur comprend, et quand
 
