@@ -2420,12 +2420,200 @@ def boulet():
     m.save()
 
 
+CHALK = Material("#f1efe9", "stone", 0.04, 0.12)
+CHALK_GREY = Material("#cfcdc9", "stone", 0.06, 0.15)
+LINEN = Material("#e9e6de", "cloth", 0.06, 0.1)
+LINEN_SHADE = Material("#c9c6c0", "cloth", 0.08, 0.1)
+ASH_WOOD = Material("#cbbfae", "wood", 0.12, 0.2)
+ASH_WOOD_DARK = Material("#a2968a", "wood", 0.14, 0.2)
+GEODE = Material("#8d63c9", "stone", 0.16, 0.4)
+LAVENDER = "#b38ef0"
+INK = ("#ff7a2e", "#8fdcff", "#bff2d8", "#ffe14d", "#2f7be0", "#ff7fb0", "#b79cff", "#5a2a86", "#d23b3b", "#c08a4a")   # une couleur par élément
+
+
+def sans_visage():
+    """Un manteau sur un cintre, et un portrait que personne n'a fini. Le cadre prend la couleur du dernier sort reçu."""
+    m = Model("sans_visage", "coat", 192, 105)
+    m.under = 0.8
+
+    def seams(face, x, y, w, h):
+        """Une couture au milieu, et des boutons qui ne ferment rien."""
+        if face == "front" and abs(x - w // 2) < 1:
+            return rgb("#a9a6a4")
+        if face == "front" and w > 14 and y % 14 == 6 and w // 2 + 2 < x < w // 2 + 6:
+            return rgb(LAVENDER)
+        return rgb("#bdbab6") if y > h - 3 and h > 12 else rgb("#d9d6d0") if (x + y // 9) % 11 == 0 else None
+
+    def sketch(face, x, y, w, h):
+        """Trois traits de crayon : là, il y aurait eu des yeux."""
+        if face != "front":
+            return None
+        u, v = x / w - 0.5, y / h
+        if abs(u) < 0.03 or abs(v - 0.42) < 0.02 or abs(v - 0.74) < 0.015 and abs(u) < 0.22:
+            return rgb("#b9b3bd")
+        return rgb("#fbfaf7")
+
+    def smear(colour, seed):
+        r = random.Random(seed)
+        edge = [r.random() for _ in range(64)]
+
+        def paint(face, x, y, w, h):
+            if face not in ("front", "back"):
+                return rgb(colour), True
+            if abs(x / w - 0.5) < 0.05 + 0.02 * edge[y % 64] or abs(y / h - 0.4) < 0.03:
+                return rgb("#fbfaf7")
+            return rgb(colour), True
+        return paint
+    m.bone("root")
+    m.bone("coat", "root", (0, -2, 0))
+    m.box("coat", (-7, 0, -3), (14, 8, 6), LINEN, 0, seams)
+    m.box("coat", (-6, 7, -3), (12, 6, 6), LINEN, -0.1, seams)
+    m.box("coat", (-6, -2, -2), (12, 3, 4), LINEN_SHADE)                          # le col relevé, vide
+    for side, s in (("r", -1), ("l", 1)):                                         # le cintre dépasse des épaules
+        n = m.bone("hanger_" + side, "coat", (0, -3, 0), (0, 0, s * 14))
+        m.box(n, (-9 if s < 0 else 0, -1, -1), (9, 2, 2), ASH_WOOD)
+    m.box("coat", (-0.5, -8, -0.5), (1, 6, 1), CHAIN_LIGHT)
+    for i, (y, w, d) in enumerate(((12, 13, 7), (18, 15, 9))):                    # les pans, qui ne touchent pas le sol
+        n = m.bone(f"skirt_{i}", "coat" if i == 0 else "skirt_0", (0, 12 if i == 0 else 6, 0))
+        m.box(n, (-w / 2, 0, -d / 2), (w, 7, d), LINEN, 0, seams)
+    for i in range(4):                                                            # l'ourlet s'effiloche
+        n = m.bone(f"hem_{i}", "skirt_1", (-5.6 + i * 3.7, 6, (-3, 2.5, -2, 3)[i]), (0, 0, 0))
+        m.box(n, (-1.5, 0, -0.5), (3, (4, 3, 5, 3)[i], 1), LINEN_SHADE)
+    m.bone("head", "coat", (0, -7, 0))
+    m.box("head", (-5, -16, -0.5), (10, 14, 1), CHALK, 0, sketch)
+    for x, y, w, h in ((-5, -19, 10, 3), (-5, -2, 10, 3), (-8, -15, 3, 12), (5, -15, 3, 12), (-7, -17, 3, 3), (4, -17, 3, 3), (-7, -4, 3, 3), (4, -4, 3, 3)):
+        m.box("head", (x, y, -1.5), (w, h, 3), CHALK_GREY)
+    m.box("head", (-1.5, -21, -1), (3, 3, 2), GEODE)
+    for i, colour in enumerate(INK):
+        n = m.bone(f"form_{i + 1}_face", "head", (0, 0, 0))
+        m.box(n, (-4, -15, -1), (8, 12, 2), CHALK, 0, smear(colour, i))
+    for side, s in (("r", -1), ("l", 1)):
+        a = m.bone("arm_" + side, "coat", (s * 8, 1, 0), (0, 0, s * -4))
+        m.box(a, (-2, -1, -2), (4, 11, 4), LINEN, 0)
+        f = m.bone("fore_" + side, a, (0, 9, 0), (-8, 0, 0))
+        m.box(f, (-2.5, 0, -2.5), (5, 9, 5), LINEN_SHADE)
+        h = m.bone("hand_" + side, f, (0, 9, 0))
+        m.box(h, (-1.5, -1, -1), (3, 4, 2), CHALK)
+        for i in range(3):
+            m.box(h, (-1.5 + i * 1.1, 2, -0.5), (1, (5, 6, 4)[i], 1), CHALK)
+    m.save()
+
+
+def brume_oubli():
+    """Une nappe de brume, et ce que les gens ont perdu dedans : une clé, un soulier, une cuillère, une lettre, une poupée."""
+    m = Model("brume_oubli", "fog", 256, 106)
+    m.under = 0.92
+    r = random.Random(106)
+    mist = Material("#f3f3f6", "skin", 0.03, 0)
+    mist_shade = Material("#d9dae3", "skin", 0.04, 0)
+    m.bone("root")
+    for i in range(11):
+        a, d = i * 2.4, 0 if i == 0 else 7 + (i * 5) % 9
+        w, h = 11 + (i * 7) % 7, 6 + (i * 5) % 5
+        n = m.bone(f"puff_{i}", "root", (round(math.cos(a) * d, 1), 19 - (i * 3) % 8, round(math.sin(a) * d, 1)), (0, r.randrange(90), 0))
+        m.box(n, (-w / 2, -h / 2, -w / 2), (w, h, w), mist if i % 3 else mist_shade)
+        m.box(n, (-w / 2 + 2, -h / 2 - 2, -w / 2 + 2), (w - 4, h + 3, w - 4), mist)
+
+    def letter(face, x, y, w, h):
+        if face in ("front", "back"):
+            if abs(y - abs(x - w / 2) * -0.8 - h * 0.6) < 1:
+                return rgb("#b9b3bd")
+            if (x - w / 2) ** 2 + (y - h * 0.6) ** 2 < 5:
+                return rgb(LAVENDER), True
+        return None
+    things = [m.bone(f"thing_{i}", "root", (0, 6, 0)) for i in range(5)]
+    k = things[0]                                                                 # une clé
+    for x, y, w, h in ((-3, -9, 6, 2), (-3, -4, 6, 2), (-3, -8, 2, 5), (1, -8, 2, 5), (-1, -3, 2, 11), (1, 4, 3, 2), (1, 7, 2, 1)):
+        m.box(k, (x, y, -1), (w, h, 2), GEODE)
+    k = things[1]                                                                 # un soulier d'enfant
+    m.box(k, (-2.5, 0, -6), (5, 3, 10), LEATHER)
+    m.box(k, (-2.5, -5, 0), (5, 6, 4), LEATHER)
+    m.box(k, (-3, 3, -6), (6, 1, 11), DARK_LEATHER)
+    k = things[2]                                                                 # une cuillère
+    m.box(k, (-2.5, -8, -1), (5, 7, 2), CHAIN_LIGHT)
+    m.box(k, (-0.5, -2, -0.5), (1, 11, 1), CHAIN_LIGHT)
+    k = things[3]                                                                 # une lettre jamais ouverte
+    m.box(k, (-6, -4, -0.5), (12, 8, 1), CHALK, 0, letter)
+    k = things[4]                                                                 # une poupée de chiffon
+    m.box(k, (-2.5, -9, -2), (5, 5, 4), LINEN)
+    m.box(k, (-2, -4, -1.5), (4, 6, 3), Material("#b7798c", "cloth", 0.12, 0.1))
+    m.box(k, (-5, -4, -1), (3, 2, 2), LINEN)
+    m.box(k, (2, -4, -1), (3, 2, 2), LINEN)
+    m.box(k, (-2, 2, -1), (1, 5, 2), LINEN)
+    m.box(k, (1, 2, -1), (1, 5, 2), LINEN)
+    m.save()
+
+
+def grand_blanc():
+    """Un chevalet qui marche. La toile est vierge ; chaque sort y laisse une tache de sa couleur, trois places."""
+    m = Model("grand_blanc", "easel", 320, 107)
+    m.under = 0.8
+
+    def canvas(face, x, y, w, h):
+        """Du blanc sur du blanc : on voit les coups de brosse, et rien d'autre."""
+        if face == "back":
+            return rgb("#a2968a") if min(x, y, w - 1 - x, h - 1 - y) < 5 or abs(x - y * w / h) < 3 else rgb("#d6d0c4")
+        if face != "front":
+            return rgb("#d6d0c4")
+        k = (x * 3 + y * 7 + (x // 13) * 31 + (y // 17) * 17) % 23
+        return rgb("#e9e8ee") if k < 3 else rgb("#fffefa") if k < 12 else rgb("#f6f5f2")
+
+    def bristles(face, x, y, w, h):
+        return rgb("#ffffff") if y > h * 0.45 + (x * 5) % 4 else None
+    m.bone("root")
+    m.bone("frame", "root", (0, -28, 2))                                          # tout pend de la charnière du haut
+    for side, s in (("r", -1), ("l", 1)):
+        g = m.bone("leg_" + side, "frame", (s * 5, -2, 0), (-4, 0, s * -13))
+        m.box(g, (-2, 0, -2), (4, 28, 4), ASH_WOOD)
+        q = m.bone("shin_" + side, g, (0, 27, 0))
+        m.box(q, (-1.5, -1, -1.5), (3, 26, 3), ASH_WOOD_DARK)
+        m.box(q, (-2.5, -3, -2.5), (5, 4, 5), CHAIN_LIGHT)                        # la vis du genou
+        m.box(q, (-2, 24, -2), (4, 2, 4), GEODE)
+    g = m.bone("leg_b", "frame", (0, -2, 3), (24, 0, 0))
+    m.box(g, (-2, 0, -1), (4, 28, 4), ASH_WOOD_DARK)
+    q = m.bone("shin_b", g, (0, 27, 0))
+    m.box(q, (-1.5, -1, -0.5), (3, 31, 3), ASH_WOOD_DARK)
+    m.bone("board", "frame", (0, 26, -4), (-5, 0, 0))                             # la toile tourne autour de sa tablette
+    m.box("board", (-20, -38, -1), (40, 38, 2), LINEN, 0, canvas)
+    m.box("board", (-22, 0, -5), (44, 3, 8), ASH_WOOD)                            # la tablette, ses pots, ses brosses
+    m.box("board", (-3, -44, -2), (6, 6, 5), ASH_WOOD_DARK)
+    m.box("board", (-1.5, -50, -1), (3, 7, 3), ASH_WOOD)
+    m.box("board", (-17, -5, -5), (5, 5, 4), CHAIN_LIGHT)
+    m.box("board", (12, -4, -5), (6, 4, 4), CHALK_GREY)
+    m.box("board", (-15, -11, -4), (1, 7, 1), ASH_WOOD_DARK)
+    for place, (px, py) in enumerate(((-9, -27), (8, -19), (-5, -9))):
+        for i, colour in enumerate(INK):
+            n = m.bone(f"spot_{place}_{i}", "board", (px, py, -1), (0, 0, (8, -14, 5)[place]))
+            wet = Material(colour, "skin", 0.08, 0.2, glow=True)
+            for x, y, w, h, z in ((-6, -5, 12, 9, 1), (-8, -3, 16, 5, 1), (-3, -7, 6, 13, 1), (-9, 3, 2, 2, 1), (7, -8, 3, 3, 1), (-4, 5, 2, (7, 4, 5)[place], 1), (2, 4, 2, (4, 8, 3)[place], 1)):
+                m.box(n, (x, y, -0.6 - (0.1 if h == 13 else 0.05 if w == 16 else 0)), (w, h, z), wet)
+    for side, s in (("r", -1), ("l", 1)):                                         # des bras de mannequin de peintre
+        a = m.bone("arm_" + side, "board", (s * 22, -30, 1), (0, 0, s * -10))
+        m.box(a, (-2.5, -2.5, -2.5), (5, 5, 5), CHAIN_LIGHT)
+        m.box(a, (-1.5, 2, -1.5), (3, 13, 3), ASH_WOOD)
+        f = m.bone("fore_" + side, a, (0, 16, 0), (-35, 0, 0))
+        m.box(f, (-2, -2, -2), (4, 4, 4), ASH_WOOD_DARK)
+        m.box(f, (-1.5, 1, -1.5), (3, 13, 3), ASH_WOOD)
+        m.box(f, (-2, 13, -2), (4, 4, 4), CHALK)
+    m.bone("brush", "fore_r", (0, 15, 0), (-60, 0, 0))                            # une brosse de peintre en bâtiment
+    m.box("brush", (-1, -8, -1), (2, 14, 2), ASH_WOOD_DARK)
+    m.box("brush", (-5, 6, -1.5), (10, 4, 3), CHAIN_LIGHT)
+    m.box("brush", (-5, 10, -1.5), (10, 8, 3), ASH_WOOD, 0, bristles)
+    m.bone("bucket", "fore_l", (0, 16, 0), (35, 0, 0))
+    m.box("bucket", (-4.5, 0, -0.5), (9, 1, 1), CHAIN_IRON)
+    m.box("bucket", (-5, 1, -0.5), (1, 5, 1), CHAIN_IRON)
+    m.box("bucket", (4, 1, -0.5), (1, 5, 1), CHAIN_IRON)
+    m.box("bucket", (-5, 6, -5), (10, 9, 10), CHAIN_LIGHT, 0, lambda face, x, y, w, h: rgb("#ffffff") if face == "top" and min(x, y, w - 1 - x, h - 1 - y) > 1 or face == "front" and x // 4 % 3 == 1 and y < h * 0.7 else None)
+    m.save()
+
+
 ALL = [crue, scorion, souffleur, haut_fourneau, cabotin, porte_fanfare, taureau_finale, marche_mur, belier_de_tuf, porte_qui_marche, grimpe_lierre, cerf_racine, vieille_souche, racine,
        meduse_de_clocher, pecheur_de_voix, maree_debout, volevent, coupe_corde, roc_des_iles,
        lanternier, dort_sous_neige, veuve_de_glace, cierge, scarabee_miroir, oeil_errant, sphinx_aveugle,
        main_perdue, porte_chaines, orphelin, rocher,
        feuille_folle, correcteur, chapitre_manquant,
-       casque_vide, gueule_de_tranchee, canon_sourd, boulet]
+       casque_vide, gueule_de_tranchee, canon_sourd, boulet,
+       sans_visage, brume_oubli, grand_blanc]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

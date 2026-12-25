@@ -156,6 +156,15 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 - **Gueule de tranchée** (26 points de vie). Un périscope qui avance dans l'herbe, et une tranchée dessous. Enterrée, elle ne prend que 30 %. Elle s'ouvre sous sa proie dans un cercle annoncé, et se referme : 7. Ouverte, elle prend une fois et demie. Elle bâille à qui saute au-dessus d'elle ; Plunge lui reste en travers de la gorge 5 secondes.
 - **Le Canon sourd** (250 points de vie). Il marche, il vise, il n'entend rien. Son fer ne laisse passer que 40 %. Le grand boulet est lent, au bout d'un couloir annoncé : 24. Le frapper, le toucher d'un sort ou le parer le renvoie : le Canon prend 45, sonne comme une cloche et reste assommé 6,5 secondes, à 150 %. Un tir sur trois part vers le ciel : trois cercles, 14 chacun. De près, il écrase : 16.
 
+### Dans le jeu : Le monde sans nom
+
+![Le Sans-visage, la Brume d'oubli et le Grand Blanc ; en bas, il a volé les couleurs, puis on les lui rend](../images/histoire/monstres-sans-nom.jpg)
+
+- **Où.** Sous la couche 50, près des géodes d'améthyste.
+- **Sans-visage** (24 points de vie). Un manteau sur un cintre, et un portrait vide à la place de la tête. Le dernier sort reçu s'y peint : le même ne fait plus que 20 % des dégâts. Un autre sort fait 160 % et l'arrête net. Ses manches s'allongent sur 5 blocs, dans un couloir annoncé : 5 points et 1,5 seconde d'aveuglement.
+- **Brume d'oubli** (22 points de vie). Une nappe où tournent des objets perdus. À 5 blocs, la vie et la mana s'effacent de l'écran. Étalée, elle ne prend que 45 % des dégâts ; elle se resserre avant de frapper (4 points, cercle annoncé), et là, tout porte. Un First Dawn levé à moins de 24 blocs la soulève 5 secondes : elle prend le double.
+- **Le Grand Blanc** (250 points de vie). Un chevalet qui marche. À 28 blocs, les couleurs s'en vont, sauf le rouge du danger, et la musique avec. Chaque élément nouveau laisse une tache sur sa toile et rend un peu de couleur ; un élément déjà là ne fait que 20 %. À trois couleurs, il s'étale 7,5 secondes, à 150 %, puis se repeint en blanc. Toile qui tombe : 20 ; trois éclaboussures : 14 ; grand coup de chiffon autour de lui, qui efface la dernière tache : 16.
+
 ### Les petits boss [Proposé]
 
 | Monde | Petit boss | Ce qu'il fait | Comment le battre |

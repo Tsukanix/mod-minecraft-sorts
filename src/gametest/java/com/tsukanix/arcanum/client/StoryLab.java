@@ -35,6 +35,7 @@ import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.quest.HighTide;
 import com.tsukanix.arcanum.quest.ColdHearth;
 import com.tsukanix.arcanum.quest.GardenMortar;
+import com.tsukanix.arcanum.quest.ByHeart;
 import com.tsukanix.arcanum.quest.GiantSeesaw;
 import com.tsukanix.arcanum.quest.LastRound;
 import com.tsukanix.arcanum.quest.QuestStep;
@@ -44,6 +45,7 @@ import com.tsukanix.arcanum.quest.WindMail;
 import com.tsukanix.arcanum.quest.SmallWall;
 import com.tsukanix.arcanum.ruin.OldTune;
 import com.tsukanix.arcanum.ruin.SlidingCut;
+import com.tsukanix.arcanum.ruin.TurningShadows;
 import com.tsukanix.arcanum.ruin.StoneMarch;
 import com.tsukanix.arcanum.ruin.StoppedHour;
 import com.tsukanix.arcanum.quest.Quests;
@@ -456,6 +458,12 @@ final class StoryLab {
 		if (from == 24) { // l'Orphelin fait dix blocs : on recule
 			BlastLab.look(1.5, 13, floor + 2.5, 1.5, -6, floor + 3.6);
 		}
+		if (from == 33) { // les couleurs s'effacent près du Grand Blanc : on voit bien lesquelles
+			server(s -> {
+				com.tsukanix.arcanum.creature.CreatureLab.stain(shown[0], s.overworld(), player(s), "ember");
+				return null;
+			});
+		}
 		Thread.sleep(1500);
 		shot("betes_0_ensemble");
 		for (int i = 0; i < 3; i++) {
@@ -562,6 +570,15 @@ final class StoryLab {
 						s.overworld().getEntities(CreatureSpawns.CIERGE, c -> true).stream().limit(lit).forEach(c -> c.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1));
 						return null;
 					});
+				}
+				if (from == 33) { // le Sans-visage change de couleur ; la Brume est levée par l'aube ; la toile prend trois couleurs
+					String spell = which == 0 && k == 2 ? "ember" : which == 0 && k == 4 ? "rime" : which == 2 && k == 9 ? "ember" : which == 2 && k == 12 ? "bloom" : which == 2 && k == 15 ? "golden_stream" : which == 1 && k == 9 ? "first_dawn" : "";
+					if (!spell.isEmpty()) {
+						server(s -> {
+							com.tsukanix.arcanum.creature.CreatureLab.stain(shown[0], s.overworld(), player(s), spell);
+							return null;
+						});
+					}
 				}
 				shot("betes_" + (1 + which) + "_" + k);
 			}
@@ -2547,5 +2564,179 @@ final class StoryLab {
 		Arcanum.LOGGER.info("[labo] mortier : {} ms par tick", (Object) server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0));
 		Thread.sleep(6000);
 		Arcanum.LOGGER.info("[labo] mortier franchi {} (attendu true)", (Object) server(s -> Quests.passed(player(s), QuestStep.MORTAR)));
+	}
+
+	/** La ville des Porte-lumière : ses vues, une brûlure, la traversée, le sommet et la fin de la quête. */
+	static void shadows() throws Exception {
+		Ruin r = Ruin.PORTEURS;
+		BlockPos o = server(s -> r.spot("centre"));
+		int g = o.getY();
+		double x = o.getX() + 0.5;
+		double z = o.getZ() + 0.5;
+		List<View> views = new ArrayList<>(List.of(
+			new View("ombres_1_loin", x + 30, z - 150, 45, x, z, 22), new View("ombres_2_haut", x + 60, z - 95, 95, x, z, 5), new View("ombres_3_entree", x + 1, z - 94, 2, x, z, 26),
+			new View("ombres_4_rue", x + 3, z - 74, 3, x - 1, z - 40, 4), new View("ombres_5_place", x + 6, z - 47, 4, x, z, 14), new View("ombres_6_dessus", x + 1, z - 44, 44, x, z - 12, 0),
+			new View("ombres_7_mains", x - 0.5, z - 17, 5, x - 0.5, z - 12.4, 0), new View("ombres_8_escalier", x + 6.5, z - 1, 12, x + 3, z + 6, 12), new View("ombres_9_sommet", x + 1, z - 7, 53, x, z + 6, 51),
+			new View("ombres_a_vue", x + 7, z - 6, 57, x + 30, z - 60, 5), new View("ombres_b_maisons", x + 50, z - 48, 6, x + 66, z - 32, 9)));
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		views.removeIf(v -> !only.isBlank() && Arrays.stream(only.split(",")).noneMatch(v.name()::startsWith));
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		for (View v : views) {
+			BlastLab.look(v.x(), v.z(), g + v.y(), v.tx(), v.tz(), g + v.ty());
+			BlastLab.settle();
+			if (Math.hypot(v.x() - x, v.z() - z) < 80) {
+				BlastLab.await(() -> server(s -> TurningShadows.clock() % 200 > 60 && TurningShadows.clock() % 200 < 150), 12);
+			}
+			shot(v.name());
+		}
+		if (!only.isBlank() && !only.contains("epreuve")) {
+			return;
+		}
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.setHealth(20);
+			return null;
+		});
+		BlastLab.look(x, z - 47, g, x, z, g + 5);
+		land();
+		Thread.sleep(500);
+		BlastLab.await(() -> server(s -> TurningShadows.clock() % 200 == 20), 12);
+		server(s -> {
+			player(s).teleportTo(x + 22, g, z - 24);
+			return null;
+		});
+		Thread.sleep(2300);
+		Arcanum.LOGGER.info("[labo] au soleil : vie {} (attendu 16), distance {} (attendu 47)", server(s -> player(s).getHealth()), server(s -> Math.round(Math.hypot(player(s).getX() - x, player(s).getZ() - z))));
+		// tout près de sa pierre, du côté de l'ombre, pendant une vague entière
+		for (int i = 0; i < 60; i++) {
+			server(s -> {
+				BlockPos q = r.spot("pierre_0");
+				double a = TurningShadows.angle(TurningShadows.clock());
+				player(s).teleportTo(q.getX() + 0.5 + Math.cos(a) * 5, g, q.getZ() + 0.5 + Math.sin(a) * 5);
+				return null;
+			});
+			Thread.sleep(100);
+		}
+		Arcanum.LOGGER.info("[labo] à l'ombre : vie {} (attendu 16 ou plus), distance {}", server(s -> player(s).getHealth()), server(s -> Math.round(Math.hypot(player(s).getX() - x, player(s).getZ() - z))));
+		shot("ombres_c_dedans");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			for (QuestStep q : new QuestStep[] {QuestStep.ODILON, QuestStep.AMETHYST, QuestStep.BY_HEART}) {
+				Quests.reached(p, q);
+			}
+			BlockPos top = r.spot("sommet");
+			p.teleportTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+			return null;
+		});
+		Thread.sleep(1800);
+		Arcanum.LOGGER.info("[labo] ombres : {} ms par tick, étape {} (attendu SMOKED_GLASSES)", server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0), server(s -> Quests.current(player(s), QuestStep.Line.NOM)));
+		server(s -> {
+			ServerPlayer p = player(s);
+			String mood = Quests.mood(p, Townsfolk.Who.ODILON);
+			p.getInventory().clearContent();
+			press(p, r.spot("coffre"));
+			press(p, r.spot("coffre"));
+			Arcanum.LOGGER.info("[labo] coffre : {} bâton (attendu 1), {} éclats (attendu 4)", p.getInventory().countItem(ModItems.staff(Spells.ZENITH_COLUMN).getItem()), p.getInventory().countItem(net.minecraft.world.item.Items.AMETHYST_SHARD));
+			p.getInventory().clearContent();
+			Quests.talked(p, Townsfolk.Who.ODILON);
+			Quests.talked(p, Townsfolk.Who.ODILON);
+			Arcanum.LOGGER.info("[labo] il dirait {}, puis {} ; fin {}, éclats {} (attendu null et 3)", mood, Quests.mood(p, Townsfolk.Who.ODILON), Quests.current(p, QuestStep.Line.NOM), p.getInventory().countItem(net.minecraft.world.item.Items.AMETHYST_SHARD));
+			return null;
+		});
+	}
+
+	/** La maison par cœur, jouée pour de vrai : trois traversées, une fois à côté, puis le clou. */
+	static void byHeart() throws Exception {
+		BlockPos b = server(s -> Hautaccord.spot("carreaux"));
+		BlockPos f = server(s -> Hautaccord.spot("odilon"));
+		int g = b.getY();
+		double x = b.getX() + 7;
+		double z = b.getZ() + 7;
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		BlastLab.look(f.getX() + 0.2, f.getZ() - 2.6, g + 0.2, f.getX() + 0.5, f.getZ() + 0.5, g + 1.3);
+		BlastLab.settle();
+		Thread.sleep(1500);
+		shot("coeur_1_odilon");
+		BlastLab.look(x, z - 30, g + 1, x, z, g + 7);
+		BlastLab.settle();
+		shot("coeur_2_rue");
+		BlastLab.look(x - 20, z - 20, g + 16, x, z, g + 3);
+		BlastLab.settle();
+		shot("coeur_3_haut");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().clearContent();
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD, 1));
+			p.teleportTo(x - 4, g, z - 11);
+			Quests.check(p);
+			Quests.talked(p, Townsfolk.Who.ODILON);
+			Quests.check(p);
+			Arcanum.LOGGER.info("[labo] quête : {} (attendu BY_HEART)", Quests.current(p, QuestStep.Line.NOM));
+			press(p, Hautaccord.spot("borne_blanche"));
+			return null;
+		});
+		for (int k = 0; k < 3; k++) {
+			boolean back = k == 1;
+			BlastLab.look(x + 1, back ? z + 8.5 : z - 9.5, g + (k == 0 ? 0 : 0.1), x, z, g + 0.5);
+			land();
+			Thread.sleep(k == 0 ? 4300 : 5500);
+			shot("coeur_4_pas_" + k);
+			BlastLab.await(() -> server(s -> ByHeart.next() != null), 20);
+			if (k == 0) { // d'abord à côté
+				Thread.sleep(300);
+				server(s -> {
+					player(s).teleportTo(x + 5, g, z - 6);
+					return null;
+				});
+				Thread.sleep(350);
+				BlastLab.look(x + 1, z - 11, g + 2, x + 5, z - 6, g);
+				shot("coeur_5_commode");
+				Arcanum.LOGGER.info("[labo] cogné : {} (attendu 11), vie {} (attendu 20)", server(s -> ByHeart.bumps()), server(s -> player(s).getHealth()));
+				Thread.sleep(900);
+			}
+			int[] steps = {0};
+			while (server(s -> ByHeart.next() != null)) {
+				server(s -> {
+					Vec3 at = ByHeart.next();
+					player(s).teleportTo(at.x, at.y, at.z);
+					return null;
+				});
+				Thread.sleep(120);
+				if (++steps[0] > 60) {
+					break;
+				}
+			}
+			Arcanum.LOGGER.info("[labo] traversée {} : {} carreaux", k, steps[0]);
+		}
+		server(s -> {
+			player(s).setGameMode(GameType.CREATIVE);
+			return null;
+		});
+		BlastLab.look(x, z - 6.6, g + 4.5, x, z + 3, g + 1);
+		Thread.sleep(1200);
+		shot("coeur_6_maison");
+		BlastLab.look(x - 1.5, z + 3, g + 0.4, x + 0.5, z + 9, g + 2);
+		Thread.sleep(3200);
+		shot("coeur_7_clou");
+		Arcanum.LOGGER.info("[labo] par cœur : {} ms par tick", (Object) server(s -> Math.round(s.getAverageTickTimeNanos() / 1e4) / 100.0));
+		BlastLab.await(() -> server(s -> ByHeart.crossing() < 0), 30);
+		Thread.sleep(800);
+		BlastLab.look(x - 5, z - 14, g + 4, x, z + 3, g + 3);
+		Thread.sleep(500);
+		shot("coeur_8_apres");
+		Arcanum.LOGGER.info("[labo] étape {} (attendu null)", (Object) server(s -> Quests.current(player(s), QuestStep.Line.NOM)));
 	}
 }

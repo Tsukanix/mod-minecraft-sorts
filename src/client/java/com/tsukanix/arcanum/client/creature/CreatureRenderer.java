@@ -71,7 +71,11 @@ public final class CreatureRenderer<T extends WorldCreature> extends LivingEntit
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.GUEULE_DE_TRANCHEE, c -> new CreatureRenderer<>(c, "gueule_de_tranchee", 0.1F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.CANON_SOURD, c -> new CreatureRenderer<>(c, "canon_sourd", 1.7F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.BOULET, c -> new CreatureRenderer<>(c, "boulet", 0.8F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.SANS_VISAGE, c -> new CreatureRenderer<>(c, "sans_visage", 0.5F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.BRUME_OUBLI, c -> new CreatureRenderer<>(c, "brume_oubli", 0));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.GRAND_BLANC, c -> new CreatureRenderer<>(c, "grand_blanc", 1.3F));
 		FloodLayer.init();
+		Oblivion.init();
 	}
 
 	@Override

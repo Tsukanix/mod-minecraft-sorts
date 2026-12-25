@@ -65,7 +65,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Townsfolk {
 	public enum Who {
-		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, ISAUT, AMBROISE, FIRMIN, ISARDE, FERREOL, COLOMBE, URSULE;
+		MAUD(4, 5), TIBALT(-6, 4), ANSELME(6, -5), PASSANTE(-3, -17), ORSANE, TAULE, BASILE, GERSENDE, GARANCE, ISAUT, AMBROISE, FIRMIN, ISARDE, FERREOL, COLOMBE, URSULE, ODILON;
 
 		final int x;
 		final int z;
@@ -94,6 +94,8 @@ public final class Townsfolk {
 	/** Rayon où l'on cherche la rue. */
 	private static final int STREET = 24;
 	private static final int WIDTH = 300;
+	/** Ceux qui ont quitté leur place un moment : un visiteur joue leur rôle. */
+	private static final Set<Who> AWAY = java.util.EnumSet.noneOf(Who.class);
 
 	private Townsfolk() {
 	}
@@ -152,6 +154,9 @@ public final class Townsfolk {
 	/** À Hautaccord, chacun a sa place : on ne s'occupe que de ceux qui ont un joueur près d'eux. */
 	private static void city(ServerLevel level, boolean settle) {
 		for (Who w : Who.values()) {
+			if (AWAY.contains(w)) {
+				continue;
+			}
 			BlockPos at = Hautaccord.spot(w.id());
 			List<ServerPlayer> near = level.players().stream().filter(p -> p.distanceToSqr(Vec3.atBottomCenterOf(at)) < NEAR * NEAR).toList();
 			if (near.isEmpty() || !level.isLoaded(at)) {
@@ -262,6 +267,16 @@ public final class Townsfolk {
 
 	private static boolean free(ServerLevel level, BlockPos p) {
 		return level.getFluidState(p).isEmpty() && level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+	}
+
+	/** Cet habitant s'en va de sa place, ou y revient. */
+	public static void away(ServerLevel level, Who who, boolean gone) {
+		if (gone) {
+			AWAY.add(who);
+			level.getEntitiesOfClass(Mannequin.class, new AABB(Hautaccord.spot(who.id())).inflate(4), m -> who(m) == who).forEach(Entity::discard);
+		} else if (AWAY.remove(who)) {
+			place(level, who, Hautaccord.spot(who.id()));
+		}
 	}
 
 	/** Un habitant en visite ailleurs dans la ville : il ne parle pas, il marche où on le mène. */
@@ -480,6 +495,15 @@ public final class Townsfolk {
 				}
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "sleep", Component.translatable(key + ".sleep")));
+			}
+			case ODILON -> {
+				if (!Quests.passed(p, QuestStep.BY_HEART)) {
+					topics.add(topic(key, "house", Component.translatable(key + ".house")));
+				} else if (Ruin.PORTEURS.exists()) {
+					topics.add(topic(key, "light", Component.translatable(key + ".light")));
+				}
+				topics.add(topic(key, "world", Component.translatable(key + ".world")));
+				topics.add(topic(key, "knot", Component.translatable(key + ".knot")));
 			}
 			case PASSANTE -> topics.add(topic(key, "after", Component.translatable(key + ".after")));
 		}

@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.client.raid;
 
+import com.tsukanix.arcanum.creature.GrandBlanc;
 import com.tsukanix.arcanum.raid.RaidPose;
 
 import net.minecraft.client.model.geom.ModelPart;
@@ -52,6 +53,9 @@ final class CreatureAnimator {
 			case "trench" -> trench(m, s);
 			case "cannon" -> cannon(m, s);
 			case "shot" -> ball(m, s);
+			case "coat" -> coat(m, s);
+			case "fog" -> fog(m, s);
+			case "easel" -> easel(m, s);
 			default -> {
 				return false;
 			}
@@ -877,6 +881,96 @@ final class CreatureAnimator {
 	/** Un rocher qui tourne en l'air. */
 	private static void ball(RaidModel m, RaidRenderState s) {
 		turn(m, "ball", s.ageInTicks * 0.35F, 0, s.ageInTicks * 0.13F);
+	}
+
+	/** Sans-visage : il glisse, penche la tête comme pour se rappeler, puis tend les mains vers un visage. */
+	private static void coat(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2);
+		float ask = ready(s, RaidPose.THRUST_READY);
+		float grab = s.gesture == RaidPose.THRUST ? 1 - RaidAnimator.ease((s.gestureTime - 8) / 10) : 0;
+		float reach = Math.max(ask * 0.75F, grab);
+		m.bone("coat").y += Mth.sin(t * 0.09F) * 0.8F - 1.5F * grab;
+		turn(m, "coat", 0.12F * amount - 0.12F * ask + 0.5F * grab, 0, Mth.sin(t * 0.05F) * 0.03F);
+		turn(m, "head", s.xRot * Mth.DEG_TO_RAD * 0.4F - 0.4F * grab, s.yRot * Mth.DEG_TO_RAD * 0.7F, Mth.sin(t * 0.045F) * 0.16F + 0.3F * ask);
+		turn(m, "skirt_0", 0.18F * amount + 0.35F * grab + Mth.sin(t * 0.11F) * 0.05F, 0, 0);
+		turn(m, "skirt_1", 0.22F * amount + 0.4F * grab + Mth.sin(t * 0.11F - 0.8F) * 0.08F, 0, 0);
+		for (int i = 0; i < 4; i++) {
+			turn(m, "hem_" + i, Mth.sin(t * 0.17F + i * 1.7F) * 0.25F + 0.4F * amount, 0, 0);
+		}
+		for (int side = -1; side <= 1; side += 2) {
+			String name = side < 0 ? "r" : "l";
+			turn(m, "arm_" + name, -1.55F * reach + Mth.sin(t * 0.07F + side) * 0.06F, side * 0.22F * reach, side * 0.05F);
+			turn(m, "fore_" + name, 0.05F * reach - 0.15F * (1 - reach), 0, 0);
+			turn(m, "hand_" + name, -0.5F * ask + Mth.sin(t * 0.2F + side) * 0.1F, 0, side * 0.15F * reach);
+		}
+	}
+
+	/** Brume d'oubli : les objets tournent dedans ; serrée, tout se ramasse ; levée par l'aube, tout tombe par terre. */
+	private static void fog(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float call = ready(s, RaidPose.CALL);
+		float in = s.gesture == RaidPose.SLAM ? RaidAnimator.ease(s.gestureTime / 4) * (1 - RaidAnimator.ease((s.gestureTime - s.gestureLength + 12) / 12)) : 0;
+		float down = down(s);
+		float wide = 1 + 0.45F * call - 0.6F * in;
+		for (int i = 0; i < 11; i++) {
+			ModelPart p = m.bone("puff_" + i);
+			float size = (1 + 0.08F * Mth.sin(t * 0.06F + i * 1.3F) - 0.25F * call + 0.1F * in) * (1 - 0.85F * down);
+			p.x *= wide;
+			p.z *= wide;
+			p.y += Mth.sin(t * 0.05F + i * 2.1F) * 1.2F - 9 * in * (i % 3) / 2F + 4 * down;
+			p.yRot += t * (i % 2 == 0 ? 0.008F : -0.006F);
+			p.xScale = p.zScale = size;
+			p.yScale = size * (1 - 0.25F * call + 0.5F * in);
+		}
+		for (int i = 0; i < 5; i++) {
+			ModelPart p = m.bone("thing_" + i);
+			float a = t * (0.03F + 0.12F * call) + i * TAU / 5;
+			float far = (13 - 6 * in + 5 * call) * (1 - 0.35F * down);
+			p.x += Mth.cos(a) * far;
+			p.z += Mth.sin(a) * far;
+			p.y += (Mth.sin(t * 0.08F + i * 1.9F) * 3 + (i % 2) * 4 - 6 * call) * (1 - down) + 15 * down;
+			p.yRot += -a + t * 0.02F;
+			p.xRot += Mth.sin(t * 0.05F + i) * 0.4F * (1 - down) + 1.5F * down;
+			p.zRot += Mth.cos(t * 0.04F + i * 2) * 0.4F * (1 - down);
+		}
+	}
+
+	/** Le Grand Blanc : trois jambes de bois, et une toile qu'il penche comme un visage. Pleine de couleurs, il s'écroule sur le dos. */
+	private static void easel(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float walk = s.walkAnimationPos * 0.7F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2);
+		float lean = ready(s, RaidPose.SLAM_READY);
+		float flop = s.gesture == RaidPose.SLAM ? RaidAnimator.ease(s.gestureTime / 3) * (1 - RaidAnimator.ease((s.gestureTime - s.gestureLength + 14) / 14)) : 0;
+		float dip = ready(s, RaidPose.AIM);
+		float fling = s.gesture == RaidPose.SHOOT && s.gestureTime < 40 ? Mth.sin(Mth.PI * (s.gestureTime % 12) / 12) : 0;
+		float sweep = ready(s, RaidPose.CALL);
+		float wipe = s.gesture == RaidPose.SHIFT ? 1 - RaidAnimator.ease(s.gestureTime / s.gestureLength) : 0;
+		float down = down(s);
+		ModelPart frame = m.bone("frame");
+		frame.y += -Mth.abs(Mth.sin(walk)) * 2 * amount + 34 * down + 10 * flop - 2 * sweep;
+		frame.zRot += Mth.sin(walk) * 0.07F * amount;
+		frame.xRot += -0.18F * lean + 0.55F * flop - 0.25F * down;
+		ModelPart board = m.bone("board");
+		board.xRot += -0.12F * lean + 0.95F * flop - 0.95F * down + Mth.sin(t * 0.05F) * 0.02F;
+		board.yRot += s.yRot * Mth.DEG_TO_RAD * 0.25F * (1 - down) + 0.5F * Mth.sin(t * 0.5F) * 0.3F * sweep;
+		board.zRot += Mth.sin(t * 0.04F) * 0.05F * (1 - down) + 0.12F * down;
+		turn(m, "leg_r", Mth.sin(walk) * 0.35F * amount - 0.5F * flop + 0.9F * down, 0, 0.9F * down);
+		turn(m, "leg_l", -Mth.sin(walk) * 0.35F * amount - 0.5F * flop + 0.7F * down, 0, -0.9F * down);
+		turn(m, "leg_b", -Mth.cos(walk) * 0.2F * amount + 0.25F * lean - 0.35F * flop + 0.9F * down, 0, 0);
+		turn(m, "shin_r", 0.4F * amount * Math.max(0, -Mth.sin(walk + 0.8F)) + 0.2F * down, 0, 0);
+		turn(m, "shin_l", 0.4F * amount * Math.max(0, Mth.sin(walk + 0.8F)) - 0.3F * down, 0, 0);
+		turn(m, "arm_r", -0.5F * dip - 2.4F * fling - 1.1F * sweep - 0.8F * flop + Mth.sin(walk) * 0.3F * amount + 0.3F * down, 0, 0.1F + 1.2F * sweep * (0.6F + 0.4F * Mth.sin(t * 0.5F)) + 1.5F * wipe + 0.5F * lean + 0.8F * down);
+		turn(m, "fore_r", -0.4F * dip + 0.3F * fling, 0, 0);
+		turn(m, "arm_l", -0.9F * dip - 0.5F * sweep - 0.8F * flop - Mth.sin(walk) * 0.3F * amount + 0.2F * down, 0, -0.1F - 0.9F * sweep - 1.2F * wipe - 0.5F * lean - 0.9F * down);
+		turn(m, "bucket", 0.12F * Mth.sin(t * 0.1F) + 0.3F * amount * Mth.sin(walk + 1), 0, 0);
+		for (int place = 0; place < GrandBlanc.SPOTS; place++) {
+			int e = GrandBlanc.spot(s.form, place) - 1;
+			for (int i = 0; i < 10; i++) {
+				m.bone("spot_" + place + "_" + i).visible = i == e;
+			}
+		}
 	}
 
 	/** Une racine : elle boit, par à-coups. */

@@ -156,6 +156,19 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Une seule note ? … C'est ma fille qui… Non. Rien. Poireaux ! Regardez ailleurs ! »
 - *À la fin* : « J'ai planté un rang sans l'aligner. Exprès. C'est affreux. … Mer… Rompez. »
 
+## Le Quartier sans nom
+
+![Odilon devant son seuil](../images/histoire/odilon.jpg)
+
+**Odilon Presque**, habitant du Quartier sans nom. Il oublie tout et fait semblant que non. Il se présente à chaque fois, et ses pantoufles ne sont pas de la même paire.
+
+- *Première rencontre* : « Bonjour ! On se connaît ? … Non, ne dis rien. Si. Dis. »
+- *Son nœud au mouchoir* : « J'en ai eu jusqu'à onze. À onze, on ne peut plus se moucher. »
+- *Son monde* : « C'est ici qu'on met ceux qui ne savent plus. Tout le monde est très poli. On se présente tous les matins. »
+- *Après la maison* : « Deux bols. Il y avait bien deux bols. … J'habitais seul, pourtant. Je crois. »
+- *Après la ruine* : « Alors il y en a eu un qui a eu peur. Un seul, sur toute la ville. Je suis content pour lui. »
+- *À la fin* : « J'ai fait un deuxième nœud. Celui-là, je sais pour quoi : c'est toi. »
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.

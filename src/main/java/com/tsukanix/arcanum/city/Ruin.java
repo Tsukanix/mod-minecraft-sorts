@@ -32,7 +32,9 @@ public enum Ruin {
 	/** Le tribunal des Juges, au bout de la rue de la Marge : un cercle de ville haché en lignes. */
 	JUGES(-640, 96, 96, 40),
 	/** L'opéra des Maîtres de chœur, au bout de la rue de Cendreval. */
-	CHORISTES(192, 624, 90, 40);
+	CHORISTES(192, 624, 90, 40),
+	/** La ville des Porte-lumière, tout droit au sud, derrière le mur d'Odilon : entre deux rues, au bout d'aucune. */
+	PORTEURS(0, 880, 96, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 

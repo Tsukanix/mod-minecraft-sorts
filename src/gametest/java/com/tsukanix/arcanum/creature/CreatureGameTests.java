@@ -764,6 +764,88 @@ public class CreatureGameTests {
 			.thenExecute(hauler::discard).thenSucceed();
 	}
 
+	/** Le même sort deux fois ne lui fait presque rien ; un autre le surprend. Son cadre montre lequel il connaît. */
+	@GameTest(maxTicks = 400)
+	public void facelessForgets(GameTestHelper helper) {
+		floor(helper);
+		SansVisage it = helper.spawn(CreatureSpawns.SANS_VISAGE, 1, 1, 3);
+		LivingEntity p = heavy(helper, 5, 3);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = it.damageSources().mobAttack(p);
+		SpellContext first = cast("ember", caster);
+		helper.assertTrue(it.taken(source, 10, first) == 10 && it.taken(source, 10, first) == 10, "Tous les coups d'un même lancement comptent pareil");
+		int ember = it.form();
+		helper.assertTrue(ember > 0 && Math.abs(it.taken(source, 10, cast("ember", caster)) - 2) < 0.01, "Il se rappelle ce sort-là");
+		helper.assertTrue(it.taken(source, 10, cast("rime", caster)) == 16 && it.form() != ember, "Un autre sort le surprend, et son cadre change");
+		helper.assertTrue(it.taken(source, 10, cast("ember", caster)) == 16, "En alternant, chaque sort porte");
+		it.setTarget(p);
+		helper.succeedWhen(() -> {
+			hold(helper, it, p);
+			helper.assertTrue(p.getHealth() < 900, "Ses mains devraient trouver un visage");
+		});
+	}
+
+	/** Étalée, on la traverse ; serrée, on la touche ; l'aube la lève, et on se rappelle tout. */
+	@GameTest(maxTicks = 500)
+	public void mistLifts(GameTestHelper helper) {
+		floor(helper);
+		BrumeOubli mist = helper.spawn(CreatureSpawns.BRUME_OUBLI, 2, 1, 3);
+		LivingEntity p = heavy(helper, 4, 3);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = mist.damageSources().mobAttack(p);
+		helper.assertTrue(mist.clouds() && Math.abs(mist.taken(source, 10, cast("rime", caster)) - 4.5) < 0.01, "Étalée, les coups la traversent");
+		mist.setTarget(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> {
+				hold(helper, mist, p);
+				helper.assertTrue(p.getHealth() < 900 && mist.form() == BrumeOubli.TIGHT, "Elle devrait se serrer sur sa proie");
+			})
+			.thenExecute(() -> helper.assertTrue(mist.taken(source, 10, cast("rime", caster)) == 10, "Serrée, on la touche"))
+			.thenExecute(mist::lift)
+			.thenExecute(() -> helper.assertTrue(!mist.clouds() && mist.taken(source, 10, cast("rime", caster)) == 20, "Levée par l'aube, elle ne cache plus rien"))
+			.thenWaitUntil(() -> helper.assertTrue(mist.clouds() && !mist.stunned(), "Elle finit par retomber"))
+			.thenExecute(mist::discard).thenSucceed();
+	}
+
+	/** Une couleur ne prend qu'une fois ; à la troisième, il s'écroule ; puis il repasse une couche de blanc. */
+	@GameTest(maxTicks = 900)
+	public void blankTakesColours(GameTestHelper helper) {
+		wide(helper);
+		GrandBlanc it = helper.spawn(CreatureSpawns.GRAND_BLANC, 2, 1, 3);
+		LivingEntity p = heavy(helper, 6, 3);
+		ServerPlayer caster = player(helper, 1, 1);
+		caster.setGameMode(GameType.SPECTATOR);
+		var source = it.damageSources().mobAttack(p);
+		it.setTarget(p);
+		helper.startSequence()
+			.thenWaitUntil(() -> {
+				hold(helper, it, p);
+				helper.assertTrue(p.getHealth() < 900, "Il devrait frapper sa proie");
+			})
+			.thenExecute(() -> {
+				helper.assertTrue(it.taken(source, 10, cast("ember", caster)) == 10 && it.colours() == 1, "Première tache");
+				helper.assertTrue(Math.abs(it.taken(source, 10, cast("rune_mill", caster)) - 2) < 0.01 && it.colours() == 1, "Le feu y est déjà");
+				helper.assertTrue(it.taken(source, 10, cast("rime", caster)) == 10 && it.colours() == 2 && !it.stunned(), "Deuxième tache");
+				it.taken(source, 10, cast("wind_crescent", caster));
+				helper.assertTrue(it.colours() == 3 && it.stunned() && it.taken(source, 10, cast("ember", caster)) == 15, "Trois couleurs : il s'écroule, et tout porte");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(!it.stunned() && it.colours() == 0, "Puis il repasse une couche"))
+			.thenExecute(it::discard).thenSucceed();
+	}
+
+	/** Une géode se sent de loin ; sans elle, le monde sans nom n'a personne ici. */
+	@GameTest
+	public void geodeIsFound(GameTestHelper helper) {
+		BlockPos at = helper.absolutePos(new BlockPos(3, 3, 3));
+		for (BlockPos b : BlockPos.betweenClosed(1, 1, 1, 6, 6, 6)) {
+			helper.setBlock(b, Blocks.SMOOTH_BASALT);
+		}
+		helper.assertTrue(CreatureSpawns.geodeNear(helper.getLevel(), at.offset(9, -4, 7)), "La géode est à portée");
+		helper.succeed();
+	}
+
 	/** En haut, les coups glissent ; dans les genoux, il finit par tomber assis, et pleure ; puis il se relève. */
 	@GameTest(maxTicks = 900)
 	public void orphanFalls(GameTestHelper helper) {

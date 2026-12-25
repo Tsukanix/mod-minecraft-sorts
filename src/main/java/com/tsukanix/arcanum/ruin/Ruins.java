@@ -48,14 +48,14 @@ public final class Ruins {
 		InteractionResult use(ServerPlayer player, ServerLevel level, InteractionHand hand, BlockPos pos);
 	}
 
-	private static final List<Use> TRIALS = List.of(FalconNest::use, SwornBlades::use, StoneMarch::use, BreathingWell::use, HarbourWave::use, NoonStorm::use, StoppedHour::use, ReturnedRay::use, SlidingCut::use, WrittenLaw::use, OldTune::use);
+	private static final List<Use> TRIALS = List.of(FalconNest::use, SwornBlades::use, StoneMarch::use, BreathingWell::use, HarbourWave::use, NoonStorm::use, StoppedHour::use, ReturnedRay::use, SlidingCut::use, WrittenLaw::use, OldTune::use, TurningShadows::use);
 
 	private Ruins() {
 	}
 
 	/** Déclare les objets de mémoire et branche les épreuves. */
 	public static void init() {
-		for (String id : new String[] {"falconer_perch", "oath_sword", "lookout_whistle", "child_watering_can", "undelivered_mailbag", "stopped_cup", "folded_blanket", "table_for_two", "watch_glass", "split_ruler", "worn_eraser", "child_score"}) {
+		for (String id : new String[] {"falconer_perch", "oath_sword", "lookout_whistle", "child_watering_can", "undelivered_mailbag", "stopped_cup", "folded_blanket", "table_for_two", "watch_glass", "split_ruler", "worn_eraser", "child_score", "bare_nail", "smoked_glasses"}) {
 			ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Arcanum.id(id));
 			Registry.register(BuiltInRegistries.BLOCK, key, new Memento(BlockBehaviour.Properties.of().setId(key).strength(1.5F).noOcclusion().noLootTable()));
 		}
@@ -81,6 +81,7 @@ public final class Ruins {
 		SlidingCut.init();
 		WrittenLaw.init();
 		OldTune.init();
+		TurningShadows.init();
 	}
 
 	/** Le coffre, le livre et l'objet de mémoire restent pour les suivants. */

@@ -227,12 +227,15 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ### La ville des Porte-lumière (Zenith Column, tier 4, style du monde sans nom)
 
+![La ville fondue autour de sa colonne](../images/histoire/porteurs.jpg)
+
 - **Qui.** Des gens qui ne savaient plus de quel monde ils venaient. Ils se souvenaient seulement de sa lumière.
 - **Leur rêve.** La revoir.
 - **La chute.** Elle est venue de plus près que dans leur souvenir.
 - **Ce qu'on voit en arrivant.** Une ville blanche à moitié fondue. Les ombres de ses habitants sont restées sur le sol, toutes tournées vers le centre.
 - **Le chemin.** On suit les ombres, qui raccourcissent à mesure qu'on approche.
 - **L'épreuve.** La lumière revient par vagues. On ne peut avancer que dans l'ombre de quelque chose, et les ombres tournent.
+- **Dans le jeu.** À 880 blocs, tout droit au sud, entre deux rues. La colonne est encore là : une tour de cire blanche, avec du feu dedans. Tout ce qui regardait le centre a fondu suivant un seul grand cône. Seize ombres d'habitants entourent la place de verre, la tête vers le dehors. Sur la place, un point de lumière tourne dans le ciel par vagues de huit secondes, et les ombres de dix-huit pierres tournent avec lui. L'ombre de chaque pierre finit par toucher la pierre suivante, puis la tour : on attend, et on passe. Au soleil, on perd 2 de vie, puis on est ramené au dernier abri. Entre deux vagues, une seconde et demie de noir.
 - **L'objet de mémoire.** Une paire de lunettes noircies à la bougie, pour une seule personne.
 - **Le moment marquant.** Au pied de la tour, les ombres n'ont plus de longueur. L'une d'elles tient la main d'une autre.
 - **Le livre** :

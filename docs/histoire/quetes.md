@@ -271,3 +271,25 @@ Le chapitre 5 perd son étape de quartier général, et le 4 son étape de ruine
 **Récompense** : trois Fers de cendre et la recette de la bibliothèque enchantée de Cendreval.
 
 **Le moment marquant.** Les six carrés sont rouges. La mèche se rallume toute seule. Neuf départs, le sifflement que toute la rue connaît, et un cri : « À COUVERT ! » Puis des pétales, sur toute la cour. Un silence. Quelqu'un rit, un tout petit rire, très mal rangé.
+
+## La quête du Quartier sans nom : « La maison par cœur » [Proposé, dans le jeu]
+
+![La maison d'Odilon, le temps de la revoir](../images/histoire/maison-par-coeur.jpg)
+
+**Ce qu'elle apprend.** Le Quartier sans nom accueille ceux qui ne savent plus d'où ils viennent. On y oublie presque tout, sauf ce qu'on a aimé. Elle ne dit rien d'Ysaure : on peut la faire dès le début.
+
+**Qui la donne.** Odilon Presque, habitant. Il a un nœud à son mouchoir et ne sait plus pourquoi.
+
+| Étape | Où | Ce qui la valide |
+| --- | --- | --- |
+| Parler à Odilon | rues blanches, tout droit au sud de la Tour de l'Accord | lui parler |
+| Trouver un éclat d'améthyste | géodes, sous terre | l'avoir sur soi |
+| Traverser la maison par cœur | la maison d'Odilon | poser l'éclat sur la borne, puis réussir trois traversées |
+| Monter à la ville des Porte-lumière | la ruine, tout droit au sud, derrière le mur au clou | arriver en haut de la tour |
+| Raconter les lunettes | Odilon | lui parler |
+
+**Le jeu.** Il ne reste de la maison qu'un pignon et un sol blanc. Odilon la traverse sans y penser, et ses pas s'allument en violet. Puis tout s'éteint, et on refait son chemin de mémoire. À côté du chemin, on se cogne à un meuble qui n'est plus là : il apparaît un instant et nous repousse, sans blesser. Au troisième meuble, Odilon refait le chemin dans sa tête ; on peut aussi le lui demander en touchant la borne. Trois traversées, de huit à seize carreaux environ, jamais les mêmes. À plusieurs, les pas de chacun comptent.
+
+**Récompense** : trois éclats d'améthyste et la recette de la bibliothèque enchantée du monde sans nom.
+
+**Le moment marquant.** La maison revient en couleurs : le tapis, le lit trop petit, deux bols. Odilon se tourne vers un clou, sans tableau. « Je ne sais plus ce qu'il y avait. Mais j'ai planté le clou. C'est que j'y tenais. » Puis les couleurs s'en vont une par une. Le clou reste.
