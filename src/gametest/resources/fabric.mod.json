@@ -41,7 +41,7 @@
 			"com.tsukanix.arcanum.quest.QuestGameTests",
 			"com.tsukanix.arcanum.creature.CreatureGameTests",
 			"com.tsukanix.arcanum.infusion.InfusionGameTests", "com.tsukanix.arcanum.ruin.CampGameTests",
-			"com.tsukanix.arcanum.world.SoftSaveGameTests",
+			"com.tsukanix.arcanum.world.SoftSaveGameTests", "com.tsukanix.arcanum.world.TestMapGameTests",
 			"com.tsukanix.arcanum.network.TickPayloadGameTests",
 			"com.tsukanix.arcanum.world.MedievalRealmGameTests",
 			"com.tsukanix.arcanum.world.CityGenBench"

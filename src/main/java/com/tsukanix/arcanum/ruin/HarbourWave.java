@@ -105,7 +105,7 @@ public final class HarbourWave {
 	}
 
 	private static Vec3 way(Ruin r) {
-		return new Vec3(-r.x(), 0, -r.z()).normalize();
+		return r.ahead();
 	}
 
 	/** Où en est la crête, ou -1 si la mer dort. */

@@ -15,6 +15,8 @@ import java.util.Set;
 
 import com.tsukanix.arcanum.quest.SlowBranch;
 import com.tsukanix.arcanum.quest.WindMail;
+import com.tsukanix.arcanum.raid.Raids;
+import com.tsukanix.arcanum.world.TestMap;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -619,6 +621,50 @@ public class HautaccordGameTests {
 			helper.assertTrue(Math.hypot(c.x(), c.z()) > 950 && c.x() % 16 == 0 && c.z() % 16 == 0, c + " est mal placé");
 		}
 		helper.succeed();
+	}
+
+	/** Dans la map de test, la ville, les ruines et les camps sont serrés, mais aucun tronçon n'appartient à deux lieux, et tout est à moins de 520 blocs. */
+	@GameTest(environment = "arcanum:test_map")
+	public void testMapStandsApart(GameTestHelper helper) {
+		Hautaccord.compact(true);
+		try {
+			java.util.Map<Long, String> owner = new java.util.HashMap<>();
+			claim(helper, owner, "ville", 0, 0, Hautaccord.RADIUS);
+			claim(helper, owner, "place", TestMap.X, TestMap.Z, TestMap.RADIUS);
+			for (Ruin r : Ruin.values()) {
+				claim(helper, owner, r.id(), r.x(), r.z(), r.radius());
+				helper.assertTrue(r.ahead().dot(new Vec3(-r.x(), 0, -r.z())) != 0, "Sens perdu pour " + r);
+			}
+			for (Camp c : Camp.values()) {
+				claim(helper, owner, c.id(), c.x(), c.z(), c.radius());
+				helper.assertTrue(Math.hypot(c.x() - TestMap.X, c.z() - TestMap.Z) > c.radius() + 60, c + " : ses gardes voient la place");
+			}
+			for (String raid : Raids.ids()) {
+				BlockPos at = com.tsukanix.arcanum.world.RaidSite.nearest(helper.getLevel(), raid, BlockPos.ZERO);
+				helper.assertTrue(at != null, "Pas de lieu pour le raid " + raid);
+				claim(helper, owner, raid, at.getX(), at.getZ(), com.tsukanix.arcanum.world.RaidSites.of(raid).radius());
+				helper.assertTrue(Math.hypot(at.getX() - TestMap.X, at.getZ() - TestMap.Z) < 120, raid + " est trop loin de la place");
+			}
+		} finally {
+			Hautaccord.compact(false);
+		}
+		helper.assertTrue(Ruin.LAMES.x() == 496 && Ruin.LAMES.z() == 432 && Camp.EST.x() == 976, "Une vraie partie garde ses places");
+		helper.succeed();
+	}
+
+	private static void claim(GameTestHelper helper, java.util.Map<Long, String> owner, String name, int x, int z, int radius) {
+		helper.assertTrue(name.equals("place") || Raids.ids().contains(name) || (x & 15) == 0 && (z & 15) == 0, name + " : centre pas au coin d'un tronçon"); // sinon le décor et ses lieux nommés se décalent
+		helper.assertTrue(Math.hypot(x - TestMap.X, z - TestMap.Z) < 520, name + " est trop loin de la place");
+		for (int cx = x - radius >> 4; cx <= x + radius >> 4; cx++) {
+			for (int cz = z - radius >> 4; cz <= z + radius >> 4; cz++) {
+				double dx = Math.clamp(0, cx * 16 - x, cx * 16 + 15 - x);
+				double dz = Math.clamp(0, cz * 16 - z, cz * 16 + 15 - z);
+				if (dx * dx + dz * dz <= radius * radius) {
+					String other = owner.put(net.minecraft.world.level.ChunkPos.pack(cx, cz), name);
+					helper.assertTrue(other == null || other.equals(name), name + " touche " + other);
+				}
+			}
+		}
 	}
 
 	/** Chaque camp, tourné comme dans le monde : on marche de l'entrée au coffre et au sommet, et chaque garde a sa place. */

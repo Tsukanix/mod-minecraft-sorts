@@ -180,6 +180,101 @@ final class StoryLab {
 		}
 	}
 
+	/** La map de test : la place, un vrai clic sur chaque panneau qui mène quelque part, puis tout vu du ciel. */
+	static void testMap() throws Exception {
+		int g = com.tsukanix.arcanum.world.TestMap.GROUND;
+		int x = com.tsukanix.arcanum.world.TestMap.X;
+		int z = com.tsukanix.arcanum.world.TestMap.Z;
+		Arcanum.LOGGER.info("[labo] apparu en {}", (Object) server(s -> player(s).position().toString()));
+		BlastLab.settle();
+		shot("essai_1_arrivee");
+		BlastLab.look(x + 0.5, z + 2, g + 1, x - 6, z - 13, g + 2);
+		Thread.sleep(500);
+		shot("essai_2_panneaux");
+		BlastLab.look(x + 0.5, z + 5, g + 1, x + 0.5, z + 13, g + 2);
+		Thread.sleep(500);
+		shot("essai_2b_outils_modes");
+		BlastLab.look(x + 30, z + 40, g + 34, x, z, g);
+		BlastLab.settle();
+		shot("essai_3_place");
+		List<BlockPos> signs = server(s -> {
+			List<BlockPos> out = new ArrayList<>();
+			for (BlockPos p : BlockPos.betweenClosed(x - 20, g, z - 20, x + 20, g + 6, z + 20)) {
+				if (s.overworld().getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.SignBlockEntity) {
+					out.add(p.immutable());
+				}
+			}
+			return out;
+		});
+		int moved = 0;
+		for (BlockPos sign : signs) {
+			double far = server(s -> {
+				ServerPlayer p = player(s);
+				p.connection.teleport(x + 0.5, g + 1, z + 0.5, 180, 0);
+				var text = ((net.minecraft.world.level.block.entity.SignBlockEntity) s.overworld().getBlockEntity(sign)).getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false).get(1);
+				if (!(text.getStyle().getClickEvent() instanceof net.minecraft.network.chat.ClickEvent.RunCommand run) || !run.command().startsWith("tp ")) {
+					return -1.0;
+				}
+				Direction front = s.overworld().getBlockState(sign).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+				s.overworld().getBlockState(sign).useWithoutItem(s.overworld(), p, new BlockHitResult(Vec3.atCenterOf(sign), front, sign, false));
+				return p.position().distanceTo(new Vec3(x + 0.5, g + 1, z + 0.5));
+			});
+			if (far == 0) {
+				Arcanum.LOGGER.error("[labo] ERROR le panneau {} ne mène nulle part", sign);
+			}
+			moved += far > 0 ? 1 : 0;
+		}
+		Arcanum.LOGGER.info("[labo] {} panneaux, dont {} mènent quelque part", signs.size(), moved);
+		for (String raid : List.of("colosseum", "citadel", "forge", "world_trees", "cathedral", "sky_isles", "necropolis", "sand_temple", "bridge", "library", "battlefield")) {
+			boolean seal = server(s -> {
+				BlockPos at = com.tsukanix.arcanum.world.RaidSite.nearest(s.overworld(), raid, BlockPos.ZERO);
+				for (BlockPos p : BlockPos.betweenClosed(at.offset(-22, 0, -22), at.offset(22, 45, 22))) {
+					if (raid.equals(com.tsukanix.arcanum.world.RaidSeal.at(s.overworld().getBlockState(p)))) {
+						return true;
+					}
+				}
+				return false;
+			});
+			if (!seal) {
+				Arcanum.LOGGER.error("[labo] ERROR pas de sceau pour {}", raid);
+			}
+		}
+		int chests = 0;
+		List<BlockPos> spots = new ArrayList<>();
+		for (Ruin r : Ruin.values()) {
+			spots.add(r.spot("coffre"));
+		}
+		for (com.tsukanix.arcanum.city.Camp c : com.tsukanix.arcanum.city.Camp.values()) {
+			spots.add(c.spot("coffre"));
+		}
+		for (BlockPos at : spots) {
+			String found = server(s -> s.overworld().getBlockState(at).toString());
+			if (found.contains("chest") || found.contains("barrel")) {
+				chests++;
+			} else {
+				Arcanum.LOGGER.error("[labo] ERROR pas de coffre en {} : {}", at, found);
+			}
+		}
+		Arcanum.LOGGER.info("[labo] {} coffres à leur place sur {}", chests, spots.size());
+		BlastLab.command("gamemode spectator " + server(s -> player(s).getScoreboardName()));
+		BlastLab.look(x, z + 150, g + 110, x, z - 20, g);
+		BlastLab.settle();
+		shot("essai_4_raids");
+		BlastLab.look(x, z + 60, g + 300, x, z - 60, g);
+		BlastLab.settle();
+		shot("essai_5_ciel");
+		for (Ruin r : Ruin.values()) {
+			BlastLab.look(r.x() + 0.5, r.z() + r.radius() + 40, g + 60, r.x() + 0.5, r.z() + 0.5, g + 15);
+			BlastLab.settle();
+			shot("essai_ruine_" + r.id());
+		}
+		for (com.tsukanix.arcanum.city.Camp c : com.tsukanix.arcanum.city.Camp.values()) {
+			BlastLab.look(c.x() + 0.5, c.z() + c.radius() + 25, g + 35, c.x() + 0.5, c.z() + 0.5, g + 12);
+			BlastLab.settle();
+			shot("essai_" + c.id());
+		}
+	}
+
 	/** Tous les blocs autour de la place de Braséane, sans leurs réglages : une porte ouverte est la même porte. */
 	private static Block[] picture() throws Exception {
 		return server(s -> {
