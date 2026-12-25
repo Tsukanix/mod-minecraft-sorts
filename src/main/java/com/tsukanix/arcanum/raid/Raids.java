@@ -279,6 +279,7 @@ public final class Raids {
 				raid.map().release(server);
 			}
 		}
+		RaidRewards.tick(server); // après les retours
 	}
 
 	/** Victoire : les récompenses, et la fin de la course pour l'autre équipe. */

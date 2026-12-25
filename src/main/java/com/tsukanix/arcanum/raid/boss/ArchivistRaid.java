@@ -39,7 +39,7 @@ public final class ArchivistRaid {
 				r -> r.spawn("index_swarm", MagmaRaid.center(r), 700, true, 1.6, Index::new))),
 		raid -> new BossStage(raid, Component.translatable("raid.arcanum.archivist"), Component.translatable("raid.arcanum.archivist.last"),
 			r -> r.spawn("archivist", MagmaRaid.center(r), 4200, true, 1.5, ArchivistBrain::new)),
-		ArchivistRaid::wave, "sealed_court", RaidScore.Tracks.of("library", 12, 3));
+		ArchivistRaid::wave, "annihilation", RaidScore.Tracks.of("library", 12, 3));
 
 	private ArchivistRaid() {
 	}

@@ -172,7 +172,7 @@ public final class BlastLab implements ClientModInitializer {
 			String[] p = job.trim().split(":");
 			boolean blast = p[0].equals("bench") || p[0].equals("calm") || p[0].equals("wave") || p[0].equals("goal");
 			boolean city = p[0].equals("city");
-			boolean story = p[0].equals("ville") || p[0].equals("garde") || p[0].equals("foyer") || p[0].equals("infusion") || p[0].equals("ruine") || p[0].equals("lames") || p[0].equals("manche") || p[0].equals("macons") || p[0].equals("mesure") || p[0].equals("niches") || p[0].equals("branches") || p[0].equals("lettres") || p[0].equals("relais") || p[0].equals("puits") || p[0].equals("maree") || p[0].equals("guet") || p[0].equals("page") || p[0].equals("juges") || p[0].equals("vigies") || p[0].equals("ecluses") || p[0].equals("coffre") || p[0].equals("minerais") || p[0].equals("betes") || p[0].equals("veillee") || p[0].equals("bourg") || p[0].equals("bascule") || p[0].equals("fort"); // Hautaccord n'existe que dans un monde neuf qui la demande
+			boolean story = p[0].equals("ville") || p[0].equals("garde") || p[0].equals("foyer") || p[0].equals("infusion") || p[0].equals("ruine") || p[0].equals("lames") || p[0].equals("manche") || p[0].equals("macons") || p[0].equals("mesure") || p[0].equals("niches") || p[0].equals("branches") || p[0].equals("lettres") || p[0].equals("relais") || p[0].equals("puits") || p[0].equals("maree") || p[0].equals("guet") || p[0].equals("page") || p[0].equals("juges") || p[0].equals("vigies") || p[0].equals("graine") || p[0].equals("ecluses") || p[0].equals("coffre") || p[0].equals("minerais") || p[0].equals("betes") || p[0].equals("veillee") || p[0].equals("bourg") || p[0].equals("bascule") || p[0].equals("fort"); // Hautaccord n'existe que dans un monde neuf qui la demande
 			if (open == null || blast || city || story || open.equals("blast")) {
 				com.tsukanix.arcanum.city.Hautaccord.wanted = story;
 				SEED = (city || story) && p.length > 1 ? Long.parseLong(p[1]) : HOME_SEED;
@@ -204,6 +204,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "manche" -> StoryLab.round();
 				case "macons" -> StoryLab.masons();
 				case "puits" -> StoryLab.well();
+				case "graine" -> StoryLab.seed();
 				case "vigies" -> StoryLab.watchers();
 				case "guet" -> StoryLab.watch();
 				case "page" -> StoryLab.page();

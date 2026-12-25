@@ -24,7 +24,7 @@ public final class SiegeRaid {
 			new PointStage(raid, Component.translatable("raid.arcanum.siege.court"), Vec3.atBottomCenterOf(raid.map().plan.stage()), 12, 20 * 90, 20 * 16, SiegeRaid::wave),
 			new EngineStage(raid)),
 		raid -> new BossStage(raid, Component.translatable("raid.arcanum.siege"), Component.translatable("raid.arcanum.siege.last"), SiegeRaid::boss),
-		SiegeRaid::wave, "stone_cohort", RaidScore.Tracks.of("citadel", 11, 3));
+		SiegeRaid::wave, "stasis", RaidScore.Tracks.of("citadel", 11, 3));
 
 	/** Les quatre engins de la carte (x, z) : deux dans le camp, deux dans la haute cour. */
 	static final int[][] ENGINES = {{-68, -44}, {-68, 44}, {48, -48}, {52, 52}};

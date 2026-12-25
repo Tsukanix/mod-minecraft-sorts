@@ -87,6 +87,8 @@ public class QuestGameTests {
 			at(helper, p, QuestStep.GENERAL);
 			Progress.won(p, "battlefield");
 			Quests.check(p);
+			at(helper, p, QuestStep.PLANT);
+			Quests.event(p, QuestStep.PLANT);
 			at(helper, p, null);
 		} finally {
 			Adventure.set(server, before);

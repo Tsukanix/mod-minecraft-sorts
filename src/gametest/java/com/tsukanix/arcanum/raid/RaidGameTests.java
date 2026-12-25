@@ -817,22 +817,29 @@ public final class RaidGameTests {
 					ultimates.add(s.spell().id().getPath());
 				}
 			}
+			helper.assertTrue(com.tsukanix.arcanum.infusion.Memories.spells(a).stream().map(s -> s.id().getPath()).toList().containsAll(ultimates), "Un sort reçu n'est pas dans le Bassin");
+			var late = dropped(a); // le sac déborde après onze raids : le reste tombe à ses pieds, chez lui
+			late.stream().filter(s -> s.getItem() instanceof com.tsukanix.arcanum.item.SpellStaffItem).forEach(s -> ultimates.add(((com.tsukanix.arcanum.item.SpellStaffItem) s.getItem()).spell().id().getPath()));
 			List<String> lost = com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().filter(s -> com.tsukanix.arcanum.spell.SpellTiers.of(s.spell()) == 4).map(s -> s.spell().id().getPath())
 				.filter(s -> !ultimates.contains(s)).toList();
 			int got = a.getInventory().countItem(com.tsukanix.arcanum.progress.Relics.OATH_SHARD);
 			com.tsukanix.arcanum.Arcanum.LOGGER.info("[aventure] {} éclats gagnés, {} pour tous les bâtons de tier 3", got, need);
-			// La façon de gagner l'Arbre du monde n'est pas encore décidée (Tsukanix) : la liste redevient vide le jour où elle l'est.
-			helper.assertTrue(lost.equals(List.of("world_tree")), "Ultimes jamais reçus : " + lost);
+			// L'Arbre du monde vient de la graine plantée ; les ruines gardent les quatre autres (ici, sans la ville, les gardiens les donnent encore).
+			helper.assertTrue(com.tsukanix.arcanum.progress.SpellSources.ruins() ? Set.copyOf(lost).equals(Set.of("world_tree", "stone_cohort", "zenith_column", "tempest_organ", "sealed_court")) : lost.equals(List.of("world_tree")), "Ultimes jamais reçus : " + lost);
 			var given = List.of(1, 2, 3).stream().map(com.tsukanix.arcanum.progress.Tomes::tome).toList(); // par Maud et Anselme : essai des gens de Hautaccord
 			for (var relic : com.tsukanix.arcanum.progress.Relics.items()) {
 				if (given.contains(relic) || relic == com.tsukanix.arcanum.progress.GuardianCompass.ITEM) { // la boussole se fabrique
 					continue;
 				}
-				helper.assertTrue(a.getInventory().countItem(relic) > 0, "Pas reçu : " + relic);
+				helper.assertTrue(a.getInventory().countItem(relic) > 0 || late.stream().anyMatch(s -> s.is(relic)), "Pas reçu : " + relic);
 			}
 			com.tsukanix.arcanum.progress.Adventure.set(server, false);
 			end(server, all);
 		}).thenSucceed();
+	}
+
+	private static List<net.minecraft.world.item.ItemStack> dropped(ServerPlayer p) {
+		return p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(8)).stream().map(e -> e.getItem()).toList();
 	}
 
 	private static net.minecraft.world.level.block.state.BlockState sealOf(String raid) {

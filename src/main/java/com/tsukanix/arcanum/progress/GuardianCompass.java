@@ -4,6 +4,8 @@ import java.util.function.Consumer;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.quest.QuestStep;
+import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.raid.Raids;
 import com.tsukanix.arcanum.world.RaidSite;
 
@@ -65,16 +67,22 @@ public final class GuardianCompass extends Item {
 		return Raids.ids().stream().filter(id -> !won.contains(id)).findFirst().orElse(null);
 	}
 
+	/** Le lieu qu'elle montre : le prochain gardien ; après le dernier, la plaine noire tant que la graine n'y est pas. */
+	private static @Nullable String goal(ServerPlayer p) {
+		String next = nextRaid(p);
+		return next == null && Quests.current(p) == QuestStep.PLANT ? "battlefield" : next;
+	}
+
 	/** Le chemin à plat jusqu'à son lieu, ou null. */
 	private static @Nullable Vec3 way(ServerLevel level, ServerPlayer p) {
-		String next = nextRaid(p);
+		String next = goal(p);
 		BlockPos at = next == null ? null : RaidSite.nearest(level, next, p.blockPosition());
 		return at == null ? null : new Vec3(at.getX() + 0.5 - p.getX(), 0, at.getZ() + 0.5 - p.getZ());
 	}
 
 	/** Où est le prochain gardien, en une phrase (boussole, et Tibalt). */
 	public static Component next(ServerLevel level, ServerPlayer p) {
-		String next = nextRaid(p);
+		String next = goal(p);
 		if (next == null) {
 			return Component.translatable("message.arcanum.compass.done").withStyle(ChatFormatting.GOLD);
 		}

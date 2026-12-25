@@ -61,6 +61,7 @@ public final class Quests {
 		LastRound.init();
 		SmallWall.init();
 		SlowBranch.init();
+		LastSeed.init();
 		WindMail.init();
 		LastVigil.init();
 		HighTide.init();
@@ -267,7 +268,7 @@ public final class Quests {
 			if (now.guardians() > 0) {
 				text.append("\n\n").append(Component.translatable("quest.arcanum.guardians", Progress.of(p).raids().size(), now.guardians()).withStyle(ChatFormatting.AQUA));
 			}
-			if (now.guardians() > 0 || now == QuestStep.GENERAL) {
+			if (now.guardians() > 0 || now == QuestStep.GENERAL || now == QuestStep.PLANT) {
 				text.append("\n").append(GuardianCompass.next(p.level(), p));
 			}
 		}

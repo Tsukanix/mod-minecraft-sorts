@@ -34,6 +34,7 @@ public enum QuestStep {
 	LAST_THREE(6, 10),
 	PAGE(6),
 	GENERAL(7, p -> Progress.of(p).raids().contains("battlefield")),
+	PLANT(7),
 
 	ORSANE(Line.BRASEANE),
 	HEART(Line.BRASEANE, p -> p.getInventory().contains(s -> s.is(WorldOre.FORGE_HEART.gem()))),

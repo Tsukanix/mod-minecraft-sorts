@@ -1903,6 +1903,46 @@ final class StoryLab {
 		shot("maree_8_pleine");
 	}
 
+	/** Le dernier geste : la graine posée loin de tout, l'arbre qui monte, le bâton reçu. */
+	static void seed() throws Exception {
+		BlockPos stone = server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return com.tsukanix.arcanum.world.RaidSite.nearest(s.overworld(), "battlefield", BlockPos.ZERO);
+		});
+		Arcanum.LOGGER.info("[labo] pierre du Général (attendu : une place) : {}", stone);
+		server(s -> {
+			for (String name : List.of("cyclone_staff", "starfall_staff")) {
+				var recipe = (net.minecraft.world.item.crafting.ShapedRecipe) s.getRecipeManager().getRecipes().stream().filter(r -> r.id().identifier().equals(Arcanum.id(name))).findFirst().orElseThrow().value();
+				List<ItemStack> grid = new ArrayList<>();
+				recipe.getIngredients().forEach(i -> grid.add(i.map(n -> new ItemStack(n.items().findFirst().orElseThrow())).orElse(ItemStack.EMPTY)));
+				var input = net.minecraft.world.item.crafting.CraftingInput.of(recipe.getWidth(), recipe.getHeight(), grid);
+				Arcanum.LOGGER.info("[labo] {} se fabrique : {} (attendu : faux au tier 3, vrai au tier 2) ; douze ruines : {}", name, recipe.matches(input, s.overworld()), com.tsukanix.arcanum.progress.SpellSources.ruins());
+			}
+			return null;
+		});
+		int x = stone.getX() + 45;
+		int z = stone.getZ();
+		BlastLab.command("time set noon");
+		BlastLab.look(x + 90, z + 40, 130, x, z, 110);
+		BlastLab.settle();
+		Thread.sleep(3000);
+		server(s -> {
+			ServerPlayer p = player(s);
+			BlockPos foot = s.overworld().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+			p.setGameMode(GameType.CREATIVE); // un spectateur ne pose rien
+			p.getAbilities().flying = true;
+			p.onUpdateAbilities();
+			var was = com.tsukanix.arcanum.quest.LastSeed.plant(p, foot);
+			Arcanum.LOGGER.info("[labo] graine posée en {} : {} ; bâton : {} (attendu 1)", foot, was, p.getInventory().countItem(ModItems.spellStaffs().stream().filter(i -> i.spell().id().getPath().equals("world_tree")).findFirst().orElseThrow()));
+			return null;
+		});
+		for (int i = 0; i < 14; i++) {
+			Thread.sleep(1500);
+			shot("graine_" + (char) ('a' + i));
+		}
+	}
+
 	/** Le mur des Vigies : ses vues, un tour de rayon dans l'axe puis à l'ombre, le coffre. */
 	static void watchers() throws Exception {
 		Ruin r = Ruin.VIGIES;

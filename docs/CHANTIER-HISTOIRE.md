@@ -101,7 +101,8 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 
 ## À trancher par Tsukanix
 
-- Raids d'Odon et de Sébille : récompense ajoutée par défaut, ou sorts renforcés ?
+- Raids d'Odon et de Sébille : récompense ajoutée par défaut, ou sorts renforcés ? En attendant, ils donnent Stasis et Cyclone, tels quels (tier 3).
+- Fabrication : dans une partie d'aventure qui a ses douze ruines, un bâton de tier 3 ou 4 ne se fabrique plus. Les éclats de serment servent encore au bâton maître, à l'armure du serment et à la table.
 
 ## À essayer par Tsukanix
 
