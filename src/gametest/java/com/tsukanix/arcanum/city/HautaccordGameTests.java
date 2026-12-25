@@ -667,6 +667,16 @@ public class HautaccordGameTests {
 		}
 	}
 
+	/** Chaque ruine a son propre Garde-sort, au bon endroit, et plus de coffre qu'on croirait vide. */
+	@GameTest
+	public void everyRuinHasItsKeeper(GameTestHelper helper) {
+		for (Ruin r : Ruin.values()) {
+			var state = at(r.blocks(), r.blocks().spots.get("coffre").at());
+			helper.assertTrue(state.is(com.tsukanix.arcanum.ruin.SpellKeeper.BLOCK) && state.getValue(com.tsukanix.arcanum.ruin.SpellKeeper.RUIN) == r, r + " : au lieu du Garde-sort, " + state);
+		}
+		helper.succeed();
+	}
+
 	/** Chaque camp, tourné comme dans le monde : on marche de l'entrée au coffre et au sommet, et chaque garde a sa place. */
 	@GameTest(maxTicks = 400)
 	public void campsCanBeClimbed(GameTestHelper helper) {

@@ -2,7 +2,7 @@
 // Le puits des Puisatiers (docs/histoire/ruines.md) : un hameau de Haute-Sève dont tous les arbres penchent vers un trou. Une racine géante
 // descend en spirale contre la paroi, et la tour, creusée dans le plus vieux tronc, se tient au bord. L'axe i pointe vers Hautaccord.
 const HAMEAU = 96, PVERS = Math.atan2(-432, 496), TROU = 22, GUEULE = 27, BUTTE = 9, FOND = -7, CIME = 33; // rayon ; direction de la ville ; rayon du trou ; son centre sur l'axe ; hauteur du bord ; bas de la racine ; plancher du sommet
-neuf('=chest[facing=south]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=light[level=9]', '=arcanum:child_watering_can', '=black_concrete', '=rooted_dirt', '=hanging_roots', '=dirt');
+neuf('=arcanum:spell_keeper[ruin=puisatiers]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=light[level=9]', '=arcanum:child_watering_can', '=black_concrete', '=rooted_dirt', '=hanging_roots', '=dirt');
 function puisatiers() {
 	const w = new World(N, YMAX, N), p = w.at(0, 0, 0), k = KIT.seve, C = Math.cos(PVERS), S = Math.sin(PVERS), axe = (x, z) => [x * C + z * S, -x * S + z * C], sur = (i, j) => [Math.round(c + C * i - S * j), Math.round(c + S * i + C * j)];
 	const used = new Uint8Array(N * N), hx = C * GUEULE, hz = S * GUEULE, gueule = (x, z) => Math.hypot(x - hx, z - hz);
@@ -48,7 +48,7 @@ function tourPuits(p) {
 	// en haut : le cercle des puisatiers, et ce qui reste de la ramure
 	const Y = CIME + 1; p.box(-12, Y, -12, 12, Y + 3, 12, 0); p.tube(0, 0, 7.4, 9.2, CIME, Y, (x, y, z) => y < Y || (x + z) % 3 ? bois : 0);
 	each(7, i => { const a = PVERS + .45 + i * TAU / 7, l = 5 + i % 3 * 2; p.line(Math.cos(a) * 8, CIME, Math.sin(a) * 8, Math.cos(a) * (8 + l), Y + 5 + i % 2 * 3, Math.sin(a) * (8 + l), .8, bois); if (i % 2) p.ball(Math.cos(a) * (9 + l), Y + 6 + i % 2 * 3, Math.sin(a) * (9 + l), 2.2, (x, y, z) => speck(x, y, z) < .6 ? B('azalea_leaves') : -1); });
-	const f = PVERS + Math.PI, x0 = Math.round(Math.cos(f) * 5), z0 = Math.round(Math.sin(f) * 5); p.set(x0, Y, z0, MC('chest[facing=south]')); const lx = Math.round(x0 - Math.sin(f) * 3), lz = Math.round(z0 + Math.cos(f) * 3); p.set(lx, Y, lz, MC('lectern[facing=south,has_book=true]'));
+	const f = PVERS + Math.PI, x0 = Math.round(Math.cos(f) * 5), z0 = Math.round(Math.sin(f) * 5); p.set(x0, Y, z0, MC('arcanum:spell_keeper[ruin=puisatiers]')); const lx = Math.round(x0 - Math.sin(f) * 3), lz = Math.round(z0 + Math.cos(f) * 3); p.set(lx, Y, lz, MC('lectern[facing=south,has_book=true]'));
 	place('coffre', p, x0, Y, z0); place('carnet', p, lx, Y, lz); place('sommet', p, Math.round(Math.cos(PVERS + 2.2) * 5), Y, Math.round(Math.sin(PVERS + 2.2) * 5), Math.atan2(-C, S) * 180 / Math.PI);
 }
 /** La racine : un tour et demi contre la paroi, du bord jusqu'au pied de la tour. De loin en loin, une racine pendante où se tenir. */

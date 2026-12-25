@@ -16,7 +16,7 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 - **L'épreuve.** Le ciel siffle : une ombre ronde se pose au sol, et un faucon de cuivre s'y écrase peu après. Il faut avancer d'abri en abri, sous ce qu'il reste des toits de cuivre.
 - **L'objet de mémoire.** Un gant de fauconnier posé sur un perchoir vide, à côté d'une gamelle encore pleine.
 - **Le moment marquant.** En haut, le toit a disparu. On comprend que chaque cratère de la ville est aligné sur cette fenêtre.
-- **Au sommet.** Le coffre de la tour garde la rune de Falcon Shell.
+- **Au sommet.** Le Garde-sort de la tour garde la rune de Falcon Shell.
 - **Le livre, « Carnet de volière »** (moins de 60 mots) :
 
 > Jour 1 : il a touché la cible. Du premier coup !
@@ -34,7 +34,7 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 - **L'épreuve.** Dans le cercle, une lame part vers quiconque tient quelque chose dans la main. Les mains vides, on traverse sans que rien ne bouge.
 - **L'objet de mémoire.** Une petite épée d'enfant, en bois, plantée en haut de la tour, un ruban rouge au manche.
 - **Le moment marquant.** On avance les mains vides au milieu des lames, et elles se tournent sur notre passage sans partir.
-- **Au sommet.** Le coffre de la tour garde la rune de Blade Dome.
+- **Au sommet.** Le Garde-sort de la tour garde la rune de Blade Dome.
 - **Le livre, « Le serment »** (moins de 60 mots) :
 
 > Je jure de ne jamais lever ma lame sur un ami.
@@ -52,7 +52,7 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ## Les autres
 
-Toutes sont dans le jeu, chacune au bout de la rue de son monde. En haut de chaque tour, le coffre garde la rune du sort.
+Toutes sont dans le jeu, chacune au bout de la rue de son monde. En haut de chaque tour, le **Garde-sort** garde la rune du sort : un socle de pierre noire où flottent le bâton et quatre minerais. Il se vide pour le joueur qui les prend, et reste plein pour les autres.
 
 ### Les fossés des Rois-maçons (Stone Cohort, tier 4, style de Murval)
 

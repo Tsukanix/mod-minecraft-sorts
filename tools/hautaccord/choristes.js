@@ -2,7 +2,7 @@
 // L'opéra des Maîtres de chœur (docs/histoire/ruines.md) : une salle de Cendreval bâtie autour de son orgue. Neuf tuyaux coulés dans le bronze des
 // canons montent en spirale autour de la tour, dans l'ordre de la mélodie, et le nuage tourne encore au-dessus. La ville est au nord.
 const PARVIS = 90, FAITE = 42, ECARTE = 17; // rayon ; plancher du sommet ; distance des tuyaux à la tour
-neuf('=chest[facing=north]', '=lectern[facing=north,has_book=true]', '=light[level=14]', '=light[level=10]', '=arcanum:child_score', '=lightning_rod', '=chiseled_tuff_bricks', '=note_block', '=soul_lantern', '=black_wool', '=target', '=barrel[facing=up]', '=smithing_table', '=dead_bush');
+neuf('=arcanum:spell_keeper[ruin=choristes]', '=lectern[facing=north,has_book=true]', '=light[level=14]', '=light[level=10]', '=arcanum:child_score', '=lightning_rod', '=chiseled_tuff_bricks', '=note_block', '=soul_lantern', '=black_wool', '=target', '=barrel[facing=up]', '=smithing_table', '=dead_bush');
 /** Où est la place numéro i, et à quelle hauteur : quatre blocs de plus à chaque note. */
 const tuyau = i => { const a = (130 + i * 40) * Math.PI / 180; return [Math.cos(a) * ECARTE, 6 + i * 4, Math.sin(a) * ECARTE, a]; };
 function choristes() {
@@ -65,7 +65,7 @@ function tourOpera(p) {
 	// en haut : la petite salle, ses sièges mêlés, et le pupitre du chef
 	p.disc(0, 0, 10.4, E, E, (x, y, z) => { const d = Math.hypot(x, z); return d > 9.4 ? pierre : Math.abs(d - 4) < .6 ? fer : B((x + z) & 1 ? 'spruce_planks' : 'dark_oak_planks'); }); p.tube(0, 0, 8.4, 9.7, E - 1, E - 1, B('stripped_spruce_wood')); p.disc(0, 0, 10.4, Y, Y + 5, 0); p.tube(0, 0, 9.5, 10.4, Y, Y, wall('stone_bricks'));
 	for (let z = 2; z <= 6; z += 2) for (let x = -6; x <= 6; x++) { if (Math.abs(x) < 1 || Math.hypot(x, z) > 7.6) continue; p.set(x, Y, z, stair(speck(x, 11, z) < .5 ? 'stone_bricks' : 'bricks', 2)); }
-	p.box(-1, Y, -5, 1, Y, -4, B('dark_oak_planks')); p.set(0, Y + 1, -5, MC('arcanum:child_score')); p.set(3, Y, -6, MC('lectern[facing=north,has_book=true]')); p.set(-3, Y, -6, MC('chest[facing=north]')); p.set(-1, Y + 1, -5, B('lantern', 'lamp')); p.set(5, Y, -5, MC('note_block')); p.set(-5, Y, -5, MC('note_block'));
+	p.box(-1, Y, -5, 1, Y, -4, B('dark_oak_planks')); p.set(0, Y + 1, -5, MC('arcanum:child_score')); p.set(3, Y, -6, MC('lectern[facing=north,has_book=true]')); p.set(-3, Y, -6, MC('arcanum:spell_keeper[ruin=choristes]')); p.set(-1, Y + 1, -5, B('lantern', 'lamp')); p.set(5, Y, -5, MC('note_block')); p.set(-5, Y, -5, MC('note_block'));
 	each(8, i => { const a = (i + .5) * TAU / 8, X = Math.cos(a) * 8.8, Z = Math.sin(a) * 8.8; if (i === 1) return; for (let y = Y; y < Y + 8; y++) p.set(X, y, Z, B(y === Y + 7 ? 'stripped_spruce_wood' : 'spruce_wood')); });
 	for (let i = 0; i <= 11; i++) anneau(p, Math.max(-1, 11.4 - i - 1.9), 11.4 - i, (x, z, a, d) => { const e = Math.abs(mod(a - .75 + Math.PI, TAU) - Math.PI); if (e < .75 + noise(x + 90, i, z + 90, 3, 5) * .5) { if (Math.abs(mod(a * 16 / TAU, 1) - .5) < .12) p.set(x, Y + 8 + i, z, B('basalt')); return; } p.set(x, Y + 8 + i, z, B('spruce_planks')); }); p.box(0, Y + 18, 0, 0, Y + 23, 0, B('spruce_wood')); p.set(0, Y + 24, 0, MC('lightning_rod'));
 	p.set(0, Y + 6, 0, B('lantern', 'hang')); p.box(0, Y + 7, 0, 0, Y + 17, 0, B('iron_chain', 'chain')); p.add(0, Y + 3, 0, MC('light[level=14]'));
