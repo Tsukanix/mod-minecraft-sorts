@@ -5,13 +5,14 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Les ruines des factions (docs/histoire/ruines.md) : au même endroit dans chaque partie, comme la ville. Pour en ajouter une : son dessin
  * dans tools/hautaccord, une ligne ici, et son épreuve dans le paquet {@code ruin}.
  */
-public enum Ruin {
+public enum Ruin implements StringRepresentable {
 	/** Le nid des Fauconniers, au bout de la rue de Braséane. */
 	FAUCONNIERS(592, -272, 88, 40, 144, 552),
 	/** Le cercle des Lames jurées, au bout de la rue de Liesse. */
@@ -61,6 +62,12 @@ public enum Ruin {
 	/** Nom du dossier de son dessin et de ses clés de langue. */
 	public String id() {
 		return name().toLowerCase(Locale.ROOT);
+	}
+
+	/** Son nom dans l'état du Garde-sort, donc dans les mondes enregistrés. */
+	@Override
+	public String getSerializedName() {
+		return id();
 	}
 
 	public int x() {

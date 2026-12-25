@@ -68,6 +68,7 @@ Un carré noir et violet signale une texture ou un modèle introuvable. Un texte
 | `camps`, `secte` | les camps des Héritiers, leurs membres |
 | `graine`, `journal` | la fin de l'histoire dans un monde neuf, le journal de quêtes |
 | `mesure` | images par seconde et durée des ticks dans la ville |
+| `gardesort` | le Garde-sort des douze ruines, avant et après la récompense, dans la map de test |
 | `infusion`, `coffre` | la table d'infusion, la chambre forte |
 | `minerais` | chaque minerai dans son pays |
 | `monstres`, `betes:N` | les monstres de Braséane ; trois monstres à partir du numéro N |

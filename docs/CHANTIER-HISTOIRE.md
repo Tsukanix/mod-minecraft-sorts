@@ -89,8 +89,8 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 | Les monstres de Braséane viennent près de la lave, sous la couche 0 | C'est le terrain du Cœur de forge |
 | Scorion 16 points de vie, Souffleur 22 | Faciles avec un sort de tier 1 ou 2 |
 | Le nid des Fauconniers est toujours en 592, -272 | Même place dans chaque partie, comme la ville, tout droit après la porte de Braséane |
-| Le coffre d'une tour sert chaque joueur une fois | À plusieurs, personne n'arrive trop tard |
-| On peut casser les murs de la ruine, pas le coffre, le livre ni le perchoir | Un donjon se fouille ; le souvenir reste pour les suivants |
+| Le Garde-sort d'une tour sert chaque joueur une fois | À plusieurs, personne n'arrive trop tard |
+| On peut casser les murs de la ruine, pas le Garde-sort, le livre ni le perchoir | Un donjon se fouille ; le souvenir reste pour les suivants |
 | Un masque qui rit ment, un masque qui pleure frappe (Cabotin) | On apprend à le lire, sans texte |
 | Pierre-plume : seuls les sorts que l'on vise portent plus loin | Les autres ont une longueur fixe dans leur dessin |
 | Os de géant : 2 points aux monstres tout proches, jamais aux joueurs ni aux bêtes | Agrandir chaque sort demanderait de tous les réécrire |

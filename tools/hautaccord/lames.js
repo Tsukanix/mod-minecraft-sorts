@@ -2,7 +2,7 @@
 // Le cercle des Lames jurées (docs/histoire/ruines.md) : un bourg de Liesse coupé net par un cercle parfait. Dehors, tout est debout.
 // Dedans, plus rien ne dépasse le genou, sauf la tour. La rue arrive de Hautaccord, en biais.
 const CERCLE = 80, TRAIT = 43, ETAGE = 27; // rayon du lieu ; rayon du cercle de lames ; hauteur du dernier étage de la tour
-neuf('=chest[facing=west]', '=lectern[facing=west,has_book=true]', '=light[level=10]', '=arcanum:oath_sword', '=light_gray_concrete', '=iron_block', '=oak_trapdoor[facing=north,half=bottom,open=true]');
+neuf('=arcanum:spell_keeper[ruin=lames]', '=lectern[facing=west,has_book=true]', '=light[level=10]', '=arcanum:oath_sword', '=light_gray_concrete', '=iron_block', '=oak_trapdoor[facing=north,half=bottom,open=true]');
 const VERS = Math.atan2(-432, -496); // la direction de Hautaccord
 function lames() {
 	const w = new World(N, YMAX, N), p = w.at(0, 0, 0), k = KIT.liesse, C = Math.cos(VERS), S = Math.sin(VERS), axe = (x, z) => [x * C + z * S, -x * S + z * C], sur = (i, j) => [Math.round(c + C * i - S * j), Math.round(c + S * i + C * j)];
@@ -44,6 +44,6 @@ function tourLames(p) {
 	const m = ETAGE * 2, pas = .84, r0 = 6; for (let i = 0; i < m; i++) { const a0 = VERS + 1.2 + (i - m) * pas / r0; for (let t = 0; t < pas * 1.35; t += .15) for (let r = 3; r < R - 1.7; r += .3) { const a = a0 + t / r0, x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r), y = (i >> 1) + 1; p.box(x, y + 1, z, x, Math.min(ETAGE, y + 4), z, 0); p.set(x, y, z, slab('cut_sandstone', i & 1)); } if (i % 8 === 0) { const x = Math.round(Math.cos(a0) * 3), z = Math.round(Math.sin(a0) * 3), y = (i >> 1) + 4; if (!p.get(x, y, z)) p.set(x, y, z, MC('light[level=10]')); } }
 	// en haut : un petit gradin en rond, une seule place, et le ciel
 	p.tube(0, 0, R - 1, R, ETAGE + 1, ETAGE + 1, wall('sandstone')); each(12, i => { const a = VERS + (i + .5) / 12 * TAU, x = Math.round(Math.cos(a) * (R - .6)), z = Math.round(Math.sin(a) * (R - .6)); if (i % 3) p.box(x, ETAGE + 1, z, x, ETAGE + 5, z, B('cut_sandstone')); }); p.tube(0, 0, R - 1.2, R + .4, ETAGE + 6, ETAGE + 6, (x, y, z) => { const v = mod((Math.atan2(z, x) - VERS) / TAU * 12 - .5, 3); return v > .8 && v < 2.2 ? B('orange_terracotta') : 0; });
-	const Y = ETAGE + 1, f = VERS + Math.PI, x0 = Math.round(Math.cos(f) * 5), z0 = Math.round(Math.sin(f) * 5); p.box(x0 - 1, ETAGE, z0 - 1, x0 + 1, ETAGE, z0 + 1, B('chiseled_sandstone')); p.set(x0, Y, z0, MC('chest[facing=west]')); p.set(x0 + 1, Y, z0 - 2, MC('lectern[facing=west,has_book=true]')); p.set(x0 - 2, Y, z0 + 1, MC('arcanum:oath_sword'));
+	const Y = ETAGE + 1, f = VERS + Math.PI, x0 = Math.round(Math.cos(f) * 5), z0 = Math.round(Math.sin(f) * 5); p.box(x0 - 1, ETAGE, z0 - 1, x0 + 1, ETAGE, z0 + 1, B('chiseled_sandstone')); p.set(x0, Y, z0, MC('arcanum:spell_keeper[ruin=lames]')); p.set(x0 + 1, Y, z0 - 2, MC('lectern[facing=west,has_book=true]')); p.set(x0 - 2, Y, z0 + 1, MC('arcanum:oath_sword'));
 	place('coffre', p, x0, Y, z0); place('carnet', p, x0 + 1, Y, z0 - 2); place('perchoir', p, x0 - 2, Y, z0 + 1); place('sommet', p, 1, Y, 0, 90);
 }

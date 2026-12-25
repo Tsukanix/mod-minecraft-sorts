@@ -7,13 +7,11 @@ import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.combat.Danger;
 import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.FxScope;
-import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.Quests;
-import com.tsukanix.arcanum.spell.Spells;
 
 import org.joml.Matrix4f;
 
@@ -28,7 +26,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -140,7 +137,7 @@ public final class FalconNest {
 		return DIVES.size();
 	}
 
-	/** Le coffre, le carnet : ce que le joueur touche en haut de la tour. */
+	/** Le Garde-sort, le carnet : ce que le joueur touche en haut de la tour. */
 	static InteractionResult use(ServerPlayer p, ServerLevel level, InteractionHand hand, BlockPos pos) {
 		Ruin r = Ruin.FAUCONNIERS;
 		if (!r.holds(pos)) {
@@ -148,7 +145,7 @@ public final class FalconNest {
 		}
 		if (pos.equals(r.spot("coffre"))) {
 			if (hand == InteractionHand.MAIN_HAND) {
-				Ruins.open(p, r, Spells.FALCON_SHELL, new ItemStack(WorldOre.FORGE_HEART.gem(), 4));
+				Ruins.open(p, r);
 			}
 			return InteractionResult.SUCCESS_SERVER;
 		}

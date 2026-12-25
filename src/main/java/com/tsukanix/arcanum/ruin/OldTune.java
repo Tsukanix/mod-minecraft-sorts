@@ -11,12 +11,10 @@ import com.tsukanix.arcanum.combat.Danger;
 import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.fx.Lightning;
 import com.tsukanix.arcanum.fx.MagicCircle;
-import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.Quests;
-import com.tsukanix.arcanum.spell.Spells;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -32,7 +30,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -304,7 +301,7 @@ public final class OldTune {
 		return clock % CYCLE;
 	}
 
-	/** Le coffre et le dernier livret. */
+	/** Le Garde-sort et le dernier livret. */
 	static InteractionResult use(ServerPlayer p, ServerLevel level, InteractionHand hand, BlockPos pos) {
 		Ruin r = Ruin.CHORISTES;
 		if (!r.holds(pos)) {
@@ -313,7 +310,7 @@ public final class OldTune {
 		boolean main = hand == InteractionHand.MAIN_HAND;
 		if (pos.equals(r.spot("coffre"))) {
 			if (main) {
-				Ruins.open(p, r, Spells.TEMPEST_ORGAN, new ItemStack(WorldOre.CINDER_IRON.gem(), 4));
+				Ruins.open(p, r);
 			}
 			return InteractionResult.SUCCESS_SERVER;
 		}

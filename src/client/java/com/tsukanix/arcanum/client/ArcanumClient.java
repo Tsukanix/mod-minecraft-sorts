@@ -12,6 +12,7 @@ import com.tsukanix.arcanum.client.input.StaffInput;
 import com.tsukanix.arcanum.client.particle.ArcanumParticle;
 import com.tsukanix.arcanum.client.pvp.PvpClient;
 import com.tsukanix.arcanum.client.raid.RaidCreatureRenderer;
+import com.tsukanix.arcanum.client.ruin.KeeperRenderer;
 import com.tsukanix.arcanum.client.scope.Scope;
 import com.tsukanix.arcanum.client.scope.SunbeamRenderer;
 import com.tsukanix.arcanum.client.screen.BlankStaffScreen;
@@ -51,5 +52,6 @@ public class ArcanumClient implements ClientModInitializer {
 		SummonRenderer.init(); // créatures des sorts
 		CreatureRenderer.init(); // monstres des mondes
 		InfusionScreen.register(); // chantier de l'histoire
+		KeeperRenderer.init(); // le Garde-sort des ruines
 	}
 }

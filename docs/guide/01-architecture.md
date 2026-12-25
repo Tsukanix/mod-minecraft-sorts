@@ -95,7 +95,7 @@ Chaque dossier contient un `package-info.java` qui dit à quoi il sert, sauf `ar
 | `ore` | minerais des mondes et leurs terrains | [`WorldOre`](../../src/main/java/com/tsukanix/arcanum/ore/WorldOre.java) |
 | `infusion` | sort dans un objet, Bassin des souvenirs, bibliothèques | [`Infusion`](../../src/main/java/com/tsukanix/arcanum/infusion/Infusion.java) |
 | `creature` | la crue et les monstres venus des mondes | [`WorldCreature`](../../src/main/java/com/tsukanix/arcanum/creature/WorldCreature.java) |
-| `ruin` | épreuve et coffre de chaque ruine | [`Ruins`](../../src/main/java/com/tsukanix/arcanum/ruin/Ruins.java) |
+| `ruin` | épreuve et Garde-sort de chaque ruine | [`Ruins`](../../src/main/java/com/tsukanix/arcanum/ruin/Ruins.java) |
 | `progress` | aventure, succès, reliques, livres, personnages | [`Adventure`](../../src/main/java/com/tsukanix/arcanum/progress/Adventure.java) |
 | `world` | lieux de raid, sanctuaires, métropole, sauvegarde | [`RaidSites`](../../src/main/java/com/tsukanix/arcanum/world/RaidSites.java) |
 | `effect`, `mixin` | effets d'état, crochets dans Minecraft | [`LivingEntityMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/LivingEntityMixin.java) |

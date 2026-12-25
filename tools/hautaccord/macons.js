@@ -2,7 +2,7 @@
 // Les fossés des Rois-maçons (docs/histoire/ruines.md) : une ville entière de Murval. Une armée de pierre l'a traversée tout droit, de part
 // en part : derrière elle, chaque mur porte la forme des soldats. Elle s'est arrêtée dans la dernière rue. L'axe i pointe vers Hautaccord.
 const BOURG = 104, DONJON = 36, MVERS = Math.atan2(544, -352), RUE = 11, RANGS = 9; // rayon ; hauteur du dernier étage ; direction de la ville ; demi-largeur de la rue ; du soldat du milieu au dernier
-neuf('=chest[facing=south]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=arcanum:lookout_whistle');
+neuf('=arcanum:spell_keeper[ruin=macons]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=arcanum:lookout_whistle');
 function macons() {
 	const w = new World(N, YMAX, N), p = w.at(0, 0, 0), k = KIT.murval, C = Math.cos(MVERS), S = Math.sin(MVERS), axe = (x, z) => [x * C + z * S, -x * S + z * C], sur = (i, j) => [Math.round(c + C * i - S * j), Math.round(c + S * i + C * j)];
 	const used = new Uint8Array(N * N);
@@ -43,7 +43,7 @@ function tourMacons(p) {
 	// en haut : des créneaux, et rien entre l'armée et ceux qui l'ont levée
 	p.shell(-R - 1, E, -R - 1, R + 1, E, R + 1, B('stone_bricks')); p.shell(-R - 1, E + 1, -R - 1, R + 1, E + 1, R + 1, k.wall); p.shell(-R - 1, E + 2, -R - 1, R + 1, E + 2, R + 1, (x, y, z) => ((x + z) % 4 + 4) % 4 < 2 ? k.wall(x + 40, y, z + 40) : 0);
 	const Y = E + 1; for (const [x, z] of [[-R, -R], [R, -R], [-R, R], [R, R]]) p.box(x, Y, z, x, Y + 3, z, B('polished_andesite'));
-	const f = MVERS + Math.PI, x0 = Math.round(Math.cos(f) * 9), z0 = Math.round(Math.sin(f) * 9); p.box(x0 - 1, E, z0 - 1, x0 + 1, E, z0 + 1, B('polished_andesite')); p.set(x0, Y, z0, MC('chest[facing=south]')); p.set(x0 + 3, Y, z0, MC('lectern[facing=south,has_book=true]'));
+	const f = MVERS + Math.PI, x0 = Math.round(Math.cos(f) * 9), z0 = Math.round(Math.sin(f) * 9); p.box(x0 - 1, E, z0 - 1, x0 + 1, E, z0 + 1, B('polished_andesite')); p.set(x0, Y, z0, MC('arcanum:spell_keeper[ruin=macons]')); p.set(x0 + 3, Y, z0, MC('lectern[facing=south,has_book=true]'));
 	p.set(x0 - 3, Y, z0, B('stripped_dark_oak_wood')); p.set(x0 - 3, Y + 1, z0, MC('arcanum:lookout_whistle'));
 	place('coffre', p, x0, Y, z0); place('carnet', p, x0 + 3, Y, z0); place('perchoir', p, x0 - 3, Y + 1, z0); place('sommet', p, Math.round(C * 9), Y, Math.round(S * 9), Math.atan2(-C, S) * 180 / Math.PI);
 }

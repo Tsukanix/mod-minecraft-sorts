@@ -4,7 +4,7 @@
 // raccourcissent en approchant. Hautaccord est au nord : on arrive de là. Autour de la tour, la place de verre, où la lumière revient
 // (ruin/TurningShadows) : les pierres debout y sont rangées pour que l'ombre de chacune aille toucher la suivante.
 const LUEUR = 96, VERRE = 45, FLAMBEAU = 50; // rayon ; bord de la place ; plancher du sommet
-neuf('=chest[facing=north]', '=lectern[facing=north,has_book=true]', '=light[level=13]', '=light[level=15]', '=arcanum:smoked_glasses', '=ochre_froglight[axis=y]', '=white_stained_glass', '=gray_concrete', '=light_gray_concrete', '=black_concrete');
+neuf('=arcanum:spell_keeper[ruin=porteurs]', '=lectern[facing=north,has_book=true]', '=light[level=13]', '=light[level=15]', '=arcanum:smoked_glasses', '=ochre_froglight[axis=y]', '=white_stained_glass', '=gray_concrete', '=light_gray_concrete', '=black_concrete');
 /** Le cône : au-dessus de cette hauteur, tout a fondu. */
 const fonte = (x, z) => { const d = Math.hypot(x, z); return (d - 41) * .55 + (noise(x + 300, 7, z + 300, 5, 4) - .5) * 3; };
 /** Les pierres debout de la place : six files de trois, du bord vers la tour, en tournant. */
@@ -68,7 +68,7 @@ function flambeau(t) {
 	// devant la porte, les ombres n'ont plus de longueur ; l'une tient la main de l'autre
 	const noir = MC('gray_concrete'); t.disc(-3, -13, 1.2, 0, 0, noir); t.disc(1, -13, 1.2, 0, 0, noir); t.set(-1, 0, -13, noir);
 	// en haut
-	const Y = E + 1; t.set(-6, Y, 3, MC('chest[facing=north]')); t.set(6, Y, 3, MC('lectern[facing=north,has_book=true]')); t.set(0, Y, 6, lisse); t.set(0, Y + 1, 6, MC('arcanum:smoked_glasses'));
+	const Y = E + 1; t.set(-6, Y, 3, MC('arcanum:spell_keeper[ruin=porteurs]')); t.set(6, Y, 3, MC('lectern[facing=north,has_book=true]')); t.set(0, Y, 6, lisse); t.set(0, Y + 1, 6, MC('arcanum:smoked_glasses'));
 	for (const [x, y, z] of [[6, 5, 2], [-6, 10, -2], [2, 16, 6], [-2, 24, -6], [6, 32, 2], [-6, 40, 0], [0, 47, 6], [5, Y + 4, 5], [-5, Y + 4, -5], [0, 5, -14], [0, 5, 14]]) if (!t.get(x, y, z)) t.set(x, y, z, MC('light[level=13]'));
 	place('coffre', t, -6, Y, 3); place('carnet', t, 6, Y, 3); place('perchoir', t, 0, Y + 1, 6); place('sommet', t, 5, Y, 5, 180);
 }

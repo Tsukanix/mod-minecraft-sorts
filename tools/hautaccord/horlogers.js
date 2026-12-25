@@ -3,7 +3,7 @@
 // vide à midi, par où l'on entre. Le temps s'est arrêté pendant qu'il s'écroulait : la première maison est entière, la onzième est en l'air, et
 // faire le tour du cadran, c'est regarder la même chute image par image. La ville est au sud : midi est vers z croissant.
 const HEURES = 92, BEFFROI = 34, MIDI = Math.PI / 2; // rayon ; plancher du sommet ; l'angle de midi, et les heures tournent comme une montre
-neuf('=chest[facing=north]', '=lectern[facing=north,has_book=true]', '=light[level=12]', '=light[level=9]', '=arcanum:stopped_cup', '=arcanum:folded_blanket', '=snow_block', '=ochre_froglight', '=blue_carpet', '=gray_carpet', '=light_gray_carpet');
+neuf('=arcanum:spell_keeper[ruin=horlogers]', '=lectern[facing=north,has_book=true]', '=light[level=12]', '=light[level=9]', '=arcanum:stopped_cup', '=arcanum:folded_blanket', '=snow_block', '=ochre_froglight', '=blue_carpet', '=gray_carpet', '=light_gray_carpet');
 /**
  * Fige l'écroulement de ce qui dépasse « bas » : la maçonnerie est découpée en morceaux d'à peu près quatre blocs, et chacun reste où il en
  * était. e : où en est la chute, de 0 (rien n'a bougé) à 1.
@@ -64,7 +64,7 @@ function beffroi(w, p) {
 	for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU, h = [5, 4, 5, 5, 5, 4, 2, 5][i]; p.box(Math.cos(a) * 8.8, E + 1, Math.sin(a) * 8.8, Math.cos(a) * 8.8, E + h, Math.sin(a) * 8.8, B('polished_deepslate')); }
 	anneau(p, 8, 9.2, (x, z, a) => { if (x < -4 && Math.abs(z) < 6) for (let y = 1; y <= 4 - (hash(x, 3, z) % 2); y++) p.set(x, E + y, z, y > 1 && y < 4 && Math.abs(z) < 2 ? B('blue_ice') : k.wall); });
 	p.disc(-4, -2, 3.3, E + 1, E + 1, (x, y, z) => Math.hypot(x + 4, z + 2) > 2.4 ? MC('light_gray_carpet') : MC('gray_carpet')); for (const [x, z, b] of [[6, 1, F('barrel', 3)], [6, 2, B('bookshelf')], [6, 3, B('bookshelf')], [6, 0, B('polished_deepslate')]]) p.set(x, E + 1, z, b); p.set(6, E + 2, 0, MC('candle[candles=1,lit=true]')); p.set(6, E + 2, 2, B('bookshelf')); p.set(3, E + 4, 3, MC('light[level=12]')); p.set(-3, E + 4, 2, MC('light[level=9]'));
-	const Y = E + 1; p.set(0, Y, 7, MC('chest[facing=north]')); p.set(4, Y, 6, MC('lectern[facing=north,has_book=true]'));
+	const Y = E + 1; p.set(0, Y, 7, MC('arcanum:spell_keeper[ruin=horlogers]')); p.set(4, Y, 6, MC('lectern[facing=north,has_book=true]'));
 	// une chaise vide, une couverture pliée, une bougie ; et la tasse, à un doigt du sol
 	p.set(-4, Y, -2, stair('spruce_planks', 3)); p.set(-4, Y, -3, MC('arcanum:folded_blanket')); p.set(-4, Y, -1, B('polished_deepslate')); p.set(-4, Y + 1, -1, MC('candle[candles=1,lit=true]')); p.set(-3, Y, -2, MC('arcanum:stopped_cup')); p.set(-6, Y, 2, B('blue_bed/foot', 'face', 2)); p.set(-6, Y, 3, B('blue_bed/head', 'face', 2));
 	place('coffre', p, 0, Y, 7); place('carnet', p, 4, Y, 6); place('perchoir', p, -3, Y, -2); place('bougie', p, -4, Y + 1, -1); place('sommet', p, 1, Y, -3, 0);

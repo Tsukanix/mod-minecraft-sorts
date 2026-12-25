@@ -7,12 +7,10 @@ import com.mojang.math.Transformation;
 
 import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.combat.Danger;
-import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.Quests;
-import com.tsukanix.arcanum.spell.Spells;
 
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
@@ -36,7 +34,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -230,7 +227,7 @@ public final class WrittenLaw {
 		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch);
 	}
 
-	/** Le coffre, le livre des articles, et la gomme sur le banc de l'accusé. */
+	/** Le Garde-sort, le livre des articles, et la gomme sur le banc de l'accusé. */
 	static InteractionResult use(ServerPlayer p, ServerLevel level, InteractionHand hand, BlockPos pos) {
 		Ruin r = Ruin.JUGES;
 		if (!r.holds(pos)) {
@@ -239,7 +236,7 @@ public final class WrittenLaw {
 		boolean main = hand == InteractionHand.MAIN_HAND;
 		if (pos.equals(r.spot("coffre"))) {
 			if (main) {
-				Ruins.open(p, r, Spells.SEALED_COURT, new ItemStack(WorldOre.HARD_INK.gem(), 4));
+				Ruins.open(p, r);
 			}
 			return InteractionResult.SUCCESS_SERVER;
 		}

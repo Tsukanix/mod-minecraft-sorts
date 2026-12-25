@@ -4,12 +4,10 @@ import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.combat.Danger;
 import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.fx.SpectralBlade;
-import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.Quests;
-import com.tsukanix.arcanum.spell.Spells;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -23,7 +21,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -157,7 +154,7 @@ public final class SwornBlades {
 		return BLADES.size();
 	}
 
-	/** Le coffre et le serment. */
+	/** Le Garde-sort et le serment. */
 	static InteractionResult use(ServerPlayer p, ServerLevel level, InteractionHand hand, BlockPos pos) {
 		Ruin r = Ruin.LAMES;
 		if (!r.holds(pos)) {
@@ -165,7 +162,7 @@ public final class SwornBlades {
 		}
 		if (pos.equals(r.spot("coffre"))) {
 			if (hand == InteractionHand.MAIN_HAND) {
-				Ruins.open(p, r, Spells.BLADE_DOME, new ItemStack(WorldOre.FEAST_AMBER.gem(), 4));
+				Ruins.open(p, r);
 			}
 			return InteractionResult.SUCCESS_SERVER;
 		}
