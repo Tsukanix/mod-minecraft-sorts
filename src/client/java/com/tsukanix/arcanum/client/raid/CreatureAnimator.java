@@ -45,6 +45,10 @@ final class CreatureAnimator {
 			case "hauler" -> hauler(m, s);
 			case "child" -> child(m, s);
 			case "ball" -> ball(m, s);
+			case "helm" -> helm(m, s);
+			case "trench" -> trench(m, s);
+			case "cannon" -> cannon(m, s);
+			case "shot" -> ball(m, s);
 			default -> {
 				return false;
 			}
@@ -644,6 +648,108 @@ final class CreatureAnimator {
 		turn(m, "shin_r", 0.35F * amount * Math.max(0, Mth.sin(walk + 1)) + 1.1F * rage + 0.35F * fall * (1 - sit) + 0.1F * sit, 0, 0);
 		turn(m, "leg_l", Mth.sin(walk) * 0.5F * amount - 1.5F * sit - 0.5F * (hops ? 1 : ask) + 0.25F * wobble, -0.25F * sit, 0);
 		turn(m, "shin_l", 0.35F * amount * Math.max(0, -Mth.sin(walk + 1)) + 1.5F * (hops ? 1 : ask) + 0.35F * fall * (1 - sit) + 0.1F * sit, 0, 0);
+	}
+
+	/** Casque vide : il marche au pas, tout d'un bloc ; la visière se lève, et il n'y a personne. */
+	private static void helm(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float walk = s.walkAnimationPos * 0.9F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2.6F);
+		float open = s.gesture == RaidPose.CALL ? RaidAnimator.ease(s.gestureTime / s.gestureLength / 0.5F)
+			: s.gesture == RaidPose.SHOOT ? 1 - RaidAnimator.ease((s.gestureTime - s.gestureLength + 5) / 4) : 0;
+		float lean = s.gesture == RaidPose.CALL ? RaidAnimator.ease(s.gestureTime / s.gestureLength) : 0;
+		float blow = s.gesture == RaidPose.SHOOT ? 1 - RaidAnimator.ease((s.gestureTime - 12) / 10) : 0;
+		float lift = ready(s, RaidPose.SLAM_READY);
+		float smash = hit(s, RaidPose.SLAM);
+		float shiver = s.form == 2 ? Mth.sin(t * 2.1F) * 0.03F : 0;
+		ModelPart body = m.bone("body");
+		body.y += -Mth.abs(Mth.sin(walk)) * 1.2F * amount + Mth.sin(t * 0.07F) * 0.4F + 2 * smash;
+		body.zRot += Mth.sin(walk) * 0.08F * amount + shiver;
+		body.xRot += -0.18F * lean + 0.3F * blow - 0.2F * lift + 0.35F * smash;
+		turn(m, "head", -0.2F * lean + 0.2F * blow + 0.15F * smash + s.xRot * Mth.DEG_TO_RAD * 0.3F, s.yRot * Mth.DEG_TO_RAD * 0.5F, -Mth.sin(walk) * 0.05F * amount + shiver);
+		turn(m, "visor", -2.0F * open - 0.05F * Mth.abs(Mth.sin(walk * 2)) * amount, 0, 0);
+		turn(m, "flower", 0.1F * Mth.sin(t * 0.09F) + 0.3F * blow * Mth.sin(t * 1.1F), 0, 0.12F * Mth.sin(t * 0.07F));
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side < 0 ? "r" : "l";
+			float step = side * Mth.sin(walk);
+			ModelPart boot = m.bone("boot_" + n);
+			boot.y -= Math.max(0, step) * 3.5F * amount;
+			boot.z += side * Mth.cos(walk) * 4 * amount;
+			boot.xRot += Math.max(0, step) * -0.3F * amount;
+			turn(m, "arm_" + n, -step * 0.4F * amount - 2.4F * lift - 0.9F * smash - 0.3F * blow, 0, side * (-0.1F - 0.15F * lift + 0.35F * lean));
+			m.bone("arm_" + n).y += -7 * lift + 7 * smash + Mth.sin(t * 0.08F + side) * 0.5F;
+		}
+	}
+
+	/** Gueule de tranchée : sous terre, un dos de boue et son périscope ; ouverte à plat ; puis refermée d'un coup. */
+	private static void trench(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		boolean wide = s.gesture == RaidPose.CALL || s.gesture == RaidPose.SHIFT || s.gesture == RaidPose.STUNNED;
+		float out;
+		float shut;
+		if (s.gesture == RaidPose.SLAM_READY || s.gesture == RaidPose.CALL) {
+			out = RaidAnimator.ease(s.gestureTime / 9);
+			shut = 1 - RaidAnimator.ease((s.gestureTime - 2) / 9);
+		} else if (s.gesture == RaidPose.SLAM) {
+			out = 1 - RaidAnimator.ease((s.gestureTime - s.gestureLength + 10) / 10);
+			shut = RaidAnimator.ease(s.gestureTime / 2);
+		} else if (wide) {
+			out = 1 - RaidAnimator.ease((s.gestureTime - s.gestureLength + 8) / 8);
+			shut = 0;
+		} else {
+			out = 0;
+			shut = 1;
+		}
+		float gag = s.gesture == RaidPose.STUNNED ? Mth.sin(t * 0.9F) : 0;
+		float chew = s.gesture == RaidPose.SLAM && s.gestureTime > 6 ? Mth.sin(t * 0.55F) * 0.07F : 0;
+		m.bone("jaws").visible = out > 0.02F;
+		m.bone("jaws").y += 26 * (1 - out);
+		turn(m, "jaw_r", 0, 0, 1.36F * shut + 0.12F * (1 - shut) + chew + 0.14F * gag * out);
+		turn(m, "jaw_l", 0, 0, -1.36F * shut - 0.12F * (1 - shut) - chew + 0.14F * gag * out);
+		turn(m, "tongue", -0.12F * (1 - shut) - 0.12F * Mth.sin(t * 0.2F) * (1 - shut) - 0.5F * Math.abs(gag), 0, 0.1F * Mth.sin(t * 0.13F) * (1 - shut));
+		ModelPart mound = m.bone("mound");
+		mound.y += 6 * out + Mth.sin(t * 0.3F) * 0.4F;
+		mound.visible = out < 0.9F;
+		ModelPart scope = m.bone("scope");
+		scope.y += 3 * out + Mth.sin(t * 0.11F) * 1.2F + 5 * (s.gesture == RaidPose.SLAM ? 1 : 0);
+		turn(m, "scope", 0.35F * shut * out, 0, 0.3F * gag);
+		turn(m, "lens", 0, wide ? 0 : s.yRot * Mth.DEG_TO_RAD * 0.8F + Mth.sin(t * 0.05F) * 0.5F, 0);
+		m.bone("lens").xRot += s.gesture == RaidPose.CALL || s.gesture == RaidPose.SHIFT ? -0.9F : 0;
+	}
+
+	/** Le Canon sourd : quatre pas lourds ; la mèche brûle, il recule sous son propre tir ; son boulet revenu, il s'assoit. */
+	private static void cannon(RaidModel m, RaidRenderState s) {
+		float t = s.ageInTicks;
+		float walk = s.walkAnimationPos * 0.6F;
+		float amount = Math.min(1, s.walkAnimationSpeed * 2.4F);
+		float aim = s.gesture == RaidPose.AIM ? RaidAnimator.ease(s.gestureTime / s.gestureLength) : s.gesture == RaidPose.SHOOT && s.gestureTime < 14 ? 1 : 0;
+		float kick = s.gesture == RaidPose.SHOOT ? RaidAnimator.ease((s.gestureTime - 14) / 2) * (1 - RaidAnimator.ease((s.gestureTime - 18) / 18)) : 0;
+		boolean sky = s.gesture == RaidPose.THRUST;
+		float up = ready(s, RaidPose.THRUST_READY) + (sky ? 1 - RaidAnimator.ease((s.gestureTime - s.gestureLength + 9) / 9) : 0);
+		float pump = sky && s.gestureTime < 27 ? 1 - RaidAnimator.ease((s.gestureTime % 9) / 6) : 0;
+		float rear = ready(s, RaidPose.SLAM_READY);
+		float slam = hit(s, RaidPose.SLAM);
+		float down = down(s);
+		ModelPart body = m.bone("body");
+		body.y += -Mth.abs(Mth.sin(walk)) * 1.6F * amount + 9 * down + 3 * kick + 2 * pump;
+		body.z += 9 * kick;
+		body.zRot += Mth.sin(walk) * 0.05F * amount + 0.06F * down * Mth.sin(t * 0.35F);
+		body.xRot += -0.42F * rear + 0.12F * slam - 0.16F * kick - 0.24F * down;
+		turn(m, "barrel", s.xRot * Mth.DEG_TO_RAD * 0.4F * (1 - down) - 1.05F * up + 0.25F * pump - 0.12F * kick + 0.42F * down + 0.3F * rear + Mth.sin(t * 0.05F) * 0.02F + (aim > 0 ? Mth.sin(t * 1.6F) * 0.012F * aim : 0), 0,
+			0.05F * down * Mth.sin(t * 1.2F) * Math.max(0, 1 - s.gestureTime / 60));
+		m.bone("spark").visible = aim > 0 || s.gesture == RaidPose.THRUST_READY;
+		m.bone("fuse").yScale = 1 - 0.75F * (s.gesture == RaidPose.SHOOT || sky ? 1 - RaidAnimator.ease((s.gestureTime - 30) / 14) : aim);
+		turn(m, "rag_r", 0.2F * Mth.sin(t * 0.1F), 0, 0.12F * Mth.sin(t * 0.08F) + 0.4F * kick);
+		turn(m, "rag_l", 0.2F * Mth.sin(t * 0.1F + 1), 0, 0.12F * Mth.sin(t * 0.08F + 1) - 0.4F * kick);
+		turn(m, "wheel_r", walk * 0.25F, 0, 0);
+		turn(m, "wheel_l", walk * 0.25F, 0, 0);
+		for (int i = 0; i < 4; i++) {
+			boolean front = i < 2;
+			float step = Mth.sin(walk + (i == 0 || i == 3 ? 0 : Mth.PI));
+			float bend = Math.max(0, Mth.cos(walk + (i == 0 || i == 3 ? 0 : Mth.PI)));
+			turn(m, "leg_" + i, step * 0.42F * amount + (front ? -0.85F * rear - 0.5F * down + 0.25F * kick : 0.42F * rear - 0.7F * down + 0.35F * kick), 0, 0);
+			turn(m, "shin_" + i, bend * 0.5F * amount + (front ? 1.1F * rear + 0.7F * down : 0.9F * down), 0, 0);
+		}
 	}
 
 	/** Un rocher qui tourne en l'air. */

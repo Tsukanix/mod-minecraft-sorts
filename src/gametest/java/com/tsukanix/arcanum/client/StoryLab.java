@@ -458,7 +458,7 @@ final class StoryLab {
 		shot("betes_0_ensemble");
 		for (int i = 0; i < 3; i++) {
 			int which = i;
-			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? from == 24 ? 15 : 9 : from == 15 ? 3 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + (which == 2 && from == 24 ? 4.5 : 1.4));
+			BlastLab.look(which == 2 ? 2 : 0.5, which == 2 ? from == 24 ? 15 : from == 27 ? 11 : 9 : from == 15 ? 3 : 5, floor + (which == 2 ? 4 : 1), which == 2 ? 2 : 0.5, -3, floor + (which == 2 && from == 24 ? 4.5 : 1.4));
 			server(s -> {
 				for (Mob m : shown) {
 					if (m != null) {
@@ -476,7 +476,7 @@ final class StoryLab {
 				shown[0].setTarget(prey);
 				return null;
 			});
-			for (int k = 0; k < (which == 2 ? from == 18 || from == 24 ? 30 : from >= 12 ? 22 : 10 : from == 15 || from == 24 ? 14 : from == 18 ? 9 : 6); k++) {
+			for (int k = 0; k < (which == 2 ? from == 18 || from >= 24 ? 30 : from >= 12 ? 22 : 10 : from == 15 || from >= 24 ? 14 : from == 18 ? 9 : 6); k++) {
 				Thread.sleep(450);
 				if (from == 12 && which == 2 && k == 0) { // sa proie juste devant : elle retombe dessus d'abord
 					server(s -> {
@@ -530,6 +530,20 @@ final class StoryLab {
 						shown[2].setYHeadRot(180);
 						shown[2].setYRot(180);
 						shown[0].hurtServer(s.overworld(), s.overworld().damageSources().mobAttack(shown[2]), 60);
+						return null;
+					});
+				}
+				if (from == 27 && which == 0 && k == 5) { // le Casque vide : le givre le rend cassant
+					server(s -> {
+						var rime = new com.tsukanix.arcanum.spell.SpellContext(SpellRegistry.get(Arcanum.id("rime")), player(s));
+						com.tsukanix.arcanum.combat.Combat.strike(rime, (net.minecraft.world.entity.LivingEntity) shown[0], scale -> shown[0].hurtServer(s.overworld(), s.overworld().damageSources().indirectMagic(player(s), player(s)), 1));
+						return null;
+					});
+				}
+				if (from == 27 && which == 2 && k >= 12) { // le Canon : ses boulets lui reviennent
+					server(s -> {
+						s.overworld().getEntitiesOfClass(com.tsukanix.arcanum.creature.Boulet.class, shown[0].getBoundingBox().inflate(30))
+							.forEach(b -> b.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1));
 						return null;
 					});
 				}
