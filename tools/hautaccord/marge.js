@@ -1,6 +1,6 @@
 'use strict';
-// La cour de la Grande Presse, rue de la Marge : six pupitres d'écolier, chacun avec une chose posée dessus ; à gauche la presse sous son dôme,
-// à droite la casse, où chaque chose a son caractère. Au fond, l'imprimerie. Ce qui s'oublie et se réécrit bouge dans le jeu (quest/FadingPage).
+// La cour de la Grande Presse, rue de la Marge : six pupitres d'écolier, chacun avec une chose posée dessus ; d'un côté la presse sous son dôme,
+// de l'autre la casse, où chaque chose a son caractère. Au fond, l'imprimerie. Ce qui s'oublie et se réécrit bouge dans le jeu (quest/FadingPage).
 const CASSE = ['=cake', '=pumpkin', '=bell[attachment=floor,facing=north]', '=potted_poppy', '=lantern', '=melon', '=decorated_pot', '=hay_block', '=red_wool', '=potted_cactus', '=white_concrete'];
 neuf(...CASSE, '=lectern[facing=south,has_book=true]', '=brown_carpet', '=white_carpet', '=iron_block', '=light[level=12]', '=candle[candles=3,lit=true]', '=barrel[facing=up]', '=ladder[facing=south]', '=lightning_rod');
 /** Son crayon : l'axe z s'éloigne de la rue. Origine au milieu de la cour, à la hauteur du pavé. */
@@ -14,7 +14,7 @@ function courDesPages(w, p) {
 	// les six pupitres : un tabouret, une table, une chose
 	[-4, 0, 4].forEach((x, i) => [-5, -1].forEach((z, j) => { const n = j * 3 + i; q.set(x, 1, z, chene); for (const s of [-1, 1]) q.set(x + s, 1, z, stair('dark_oak_planks', s > 0 ? 3 : 1, 1)); q.set(x, 1, z - 2, stair('spruce_planks', 2)); q.set(x, 2, z, MC(CASSE[n].slice(1))); place('oubli_' + n, q, x, 2, z); }));
 	// le registre et le tapis de la copiste
-	q.box(-1, 1, 3, 3, 1, 5, MC('brown_carpet')); q.set(0, 1, 3, MC('lectern[facing=south,has_book=true]')); q.set(3, 1, 5, MC('barrel[facing=up]')); q.set(3, 2, 5, MC('candle[candles=3,lit=true]')); q.set(-1, 1, 5, livres); q.set(-1, 2, 5, MC('white_carpet'));
+	q.box(-1, 1, 3, 3, 1, 4, MC('brown_carpet')); q.set(0, 1, 3, MC('lectern[facing=south,has_book=true]')); q.set(3, 1, 5, MC('barrel[facing=up]')); q.set(3, 2, 5, MC('candle[candles=3,lit=true]')); q.set(-1, 1, 5, livres); q.set(-1, 2, 5, MC('white_carpet'));
 	place('registre', q, 0, 1, 3); place('colombe', q, 1, 1, 5); place('eleve', q, 0, 1, 1, 0);
 	// la casse : un comptoir sous un auvent, onze caractères, le dernier est vierge
 	for (let z = -6; z <= 6; z++) { q.set(9, 1, z, z % 2 ? chene : B('spruce_planks')); q.box(12, 1, z, 12, 4, z, Math.abs(z) % 4 === 2 ? bois : livres); for (let x = 7; x <= 13; x++) q.set(x, x < 9 ? 5 : x < 11 ? 5 : 6, z, x === 7 ? slab('dark_oak_planks') : x === 8 ? slab('dark_oak_planks', 1) : x === 9 ? slab('dark_oak_planks', 1) : x === 10 ? chene : x === 11 ? slab('dark_oak_planks') : x === 12 ? slab('dark_oak_planks', 1) : slab('dark_oak_planks')); q.set(12, 5, z, chene); }

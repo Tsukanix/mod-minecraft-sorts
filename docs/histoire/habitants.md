@@ -117,6 +117,20 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Un drapeau blanc. … Même moi, je l'aurais lu, au deuxième jour. »
 - *À la fin* : « J'ai mis de l'eau à chauffer il y a trois jours. Elle est prête. »
 
+## Marge
+
+![Colombe dans la cour de la Grande Presse](../images/histoire/page.jpg)
+
+**Colombe Sans-Rature**, copiste de la Marge. Elle note tout à voix haute, même ce que tu es en train de faire. Elle s'est oubliée.
+
+- *Première rencontre* : « “Quelqu'un entra. Il avait l'air perdu.” Ne bouge pas, j'écris “perdu”. »
+- *Ce qu'elle écrit* : « Tout. Hier, un chat a éternué. Page 40 312. Si je l'oublie, il n'a pas éternué. »
+- *Son monde* : « Ceux qui vivaient seuls racontaient leur journée à leur porte. Il y avait toujours quelqu'un derrière, avec un crayon. »
+- *Et elle ?* « “Elle sembla surprise par la question.” … Je n'ai pas eu le temps. Il y avait le chat. »
+- *Après la page* : « Il y a mon nom dedans. J'ai compté les lettres deux fois. »
+- *Après la ruine* : « Une gomme. … Quelqu'un a essayé d'effacer une loi. Une seule, à la main. »
+- *À la fin* : « “On s'assit. On ne nota rien.” … C'est très difficile. Je m'entraîne. »
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.

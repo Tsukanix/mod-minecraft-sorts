@@ -191,7 +191,7 @@ public final class FadingPage {
 		BlockPos at = spot("oubli_" + desk);
 		BlockState want = there ? thing(DESK[desk]) : Blocks.AIR.defaultBlockState();
 		if (l.getBlockState(at) != want) {
-			l.setBlock(at, want, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			Hautaccord.work(() -> l.setBlock(at, want, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
 		}
 	}
 
@@ -201,6 +201,10 @@ public final class FadingPage {
 
 	/** Le plateau de la presse tombe de deux blocs, ou remonte. */
 	private static void press(ServerLevel l, boolean down) {
+		Hautaccord.work(() -> plate(l, down));
+	}
+
+	private static void plate(ServerLevel l, boolean down) {
 		BlockPos up = spot("presse");
 		for (int x = -1; x <= 1; x++) {
 			for (int z = -1; z <= 1; z++) {

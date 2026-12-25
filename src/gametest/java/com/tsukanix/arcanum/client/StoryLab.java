@@ -1824,6 +1824,13 @@ final class StoryLab {
 			}
 			if (st[1] == 3) {
 				List<Integer> lost = server(s -> com.tsukanix.arcanum.quest.FadingPage.lost());
+				Arcanum.LOGGER.info("[labo] page {} : {} pupitre(s) vide(s), attendu {}", st[0], server(s -> {
+					int empty = 0;
+					for (int j = 0; j < com.tsukanix.arcanum.quest.FadingPage.DESKS; j++) {
+						empty += s.overworld().getBlockState(Hautaccord.spot("oubli_" + j)).isAir() ? 1 : 0;
+					}
+					return empty;
+				}), lost.size());
 				Thread.sleep(900);
 				shot("page_7_oubli_" + st[0] + "_" + lost.size());
 				if (!wrong) { // un caractère qui n'a jamais été là

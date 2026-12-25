@@ -448,6 +448,10 @@ def colombe():                                                  # copiste de la 
     s = Skin(True)
     s.look(0xEBC9AE, 0x5B3A22, 0x8E4A24, 0xB4665A)
     s.hair(0x9A4F25, 1, 4, 7)
+    s.fill('head2', 0xA3552A, 0, 99, ('top',), 6)                # la frange et les tempes
+    s.fill('head2', 0xA3552A, 0, 2, ('front',), 6)
+    s.dot('head2', 'front', 0, 2, 0x8A4420, 2); s.dot('head2', 'front', 6, 2, 0x8A4420, 2)
+    s.fill('head2', 0x9A4F25, 0, 5, ('right', 'left'), 6)
     s.fill('head2', 0x8A4420, 0, 3, ('back',), 6)
     s.dot('head2', 'back', 2, 0, 0xA85A2C, 4, 3)                 # le chignon
     s.dot('head2', 'top', 5, 1, 0xF4EDDA, 1, 5); s.dot('head2', 'right', 2, 0, 0xF4EDDA, 3); s.dot('head2', 'right', 1, 1, 0x2A2433)   # la plume, plantée dedans
