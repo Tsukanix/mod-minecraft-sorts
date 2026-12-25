@@ -66,7 +66,11 @@ Seulement en mode aventure, et seulement dans un monde créé après cet ajout.
 | Porte-cage | 24 | un coup au sol, 6 dégâts ; les siens, à 7 blocs, ne prennent que 30 % des dégâts | casser la cage (14 dégâts) : il reste sonné 5 secondes |
 | Notaire | 140 | Thunder Lance, 8 dégâts, puis Starfall, 9 dégâts ; trois étoiles après la moitié | il alterne toujours les deux |
 
+![La garnison d'un avant-poste](../images/histoire/heritiers-avant-poste.jpg)
+
 **Les sept avant-postes.** (976, -176), (800, 640), (176, 1024), (-720, 752), (-1008, 208), (-832, -592), (-96, -1040). Trois dessins, tournés vers la ville : une tour de Murval, une tour ronde de Midi, un bout de nef de Blancveille. Six Héritiers dans chacun. Ils ne reviennent jamais.
+
+![La cathédrale occupée](../images/histoire/heritiers-quartier-general.jpg)
 
 **Le quartier général.** En (704, -832) : une cathédrale d'Ondelune, un clocher cassé, dix Héritiers dont Alaric Sansterre. Battu, il parle, s'en va, et chacun autour reçoit sa liste. Son coffre ne s'ouvre qu'après.
 
