@@ -122,7 +122,7 @@ Les coutures de la porte de Colossie et de l'arène de Liesse ne se lisent pas e
 | Objet de mémoire sans panneau | Oui : l'épouvantail en uniforme, et un coquelicot en pot dans la tranchée | Oui : la partition, sur son pupitre |
 | Intérieur au niveau de l'extérieur | Une pièce simple | Oui pour le vestiaire et la petite salle ; les étages de la tour sont fermés et vides |
 | Ruine : le sort se devine avant d'entrer | Sans objet | Oui : tuyaux, nuage qui tourne, neuf cercles noircis |
-| Rien ne flotte, graine fixe, temps mesuré | Oui | Le nuage flotte exprès |
+| Rien ne flotte, graine fixe, temps mesuré | Oui ; 0,88 ms par tick pendant le jeu | Le nuage flotte exprès ; 1,87 ms par tick relevé au sommet, au-dessus de la cible de 1 ms, à revoir |
 | Accord de Tsukanix | En attente | En attente |
 
 ## Ce qui n'a pas été vu en jeu

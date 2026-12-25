@@ -202,12 +202,16 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ### L'opéra des Maîtres de chœur (Tempest Organ, tier 4, style de Cendreval)
 
+![L'opéra, ses neuf tuyaux en spirale et le nuage](../images/histoire/choristes.jpg)
+
 - **Qui.** Des soldats de Cendreval qui chantaient pour couvrir le bruit des canons.
 - **Leur rêve.** Un air si fort que la guerre s'arrêterait pour l'écouter.
 - **La chute.** Elle s'est arrêtée. L'air, non.
 - **Ce qu'on voit en arrivant.** Neuf cercles noircis par la foudre, et toutes les cloches de la ville fondues, comme de la cire.
 - **Le chemin.** Neuf places, dans l'ordre de la mélodie.
 - **L'épreuve.** La foudre joue l'air ancien, place après place. Celui qui a écouté la première fois sait où ne pas être la seconde.
+- **Dans le jeu.** Une salle ronde, bâtie autour de son orgue. Neuf tuyaux coulés dans le bronze des canons montent en spirale autour de la tour, de quatre blocs à chaque note ; le dessus de chacun est une place, et des passerelles vont de l'une à l'autre sans qu'il faille sauter. L'air passe une première fois doucement : la place s'allume en bleu, sa note sonne, d'autant plus aiguë que la place est haute. Un silence. Puis le même air, au même rythme, en éclairs : 9 points à qui est sur la note. L'ordre ne change jamais. Entre deux places, la passerelle est toujours sûre. Qui tombe perd 4 et se retrouve à sa dernière place. Au sommet, les neuf tuyaux sonnent ensemble, une fois.
+- **Au pied de la tour.** Le vestiaire : des lances et des fusils, rangés à deux par deux.
 - **L'objet de mémoire.** Une partition d'enfant, avec une seule note, très appliquée.
 - **Le moment marquant.** Au centre, les sièges des deux armées, mélangés. Ils étaient venus écouter ensemble.
 - **Le livre** :
