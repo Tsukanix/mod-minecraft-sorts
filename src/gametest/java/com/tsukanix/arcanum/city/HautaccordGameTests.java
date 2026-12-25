@@ -463,4 +463,57 @@ public class HautaccordGameTests {
 	public void courtCanBeClimbed(GameTestHelper helper) {
 		climb(helper, Ruin.JUGES);
 	}
+
+	/** Les camps des Héritiers sont loin de la ville ou à l'écart de chaque ruine, et jamais l'un près de l'autre. */
+	@GameTest
+	public void campsStandApart(GameTestHelper helper) {
+		for (Camp c : Camp.values()) {
+			for (Ruin r : Ruin.values()) {
+				helper.assertTrue(Math.hypot(c.x() - r.x(), c.z() - r.z()) > 300, c + " est trop près de " + r);
+			}
+			for (Camp o : Camp.values()) {
+				helper.assertTrue(c == o || Math.hypot(c.x() - o.x(), c.z() - o.z()) > 300, c + " est trop près de " + o);
+			}
+			helper.assertTrue(Math.hypot(c.x(), c.z()) > 950 && c.x() % 16 == 0 && c.z() % 16 == 0, c + " est mal placé");
+		}
+		helper.succeed();
+	}
+
+	/** Chaque camp, tourné comme dans le monde : on marche de l'entrée au coffre et au sommet, et chaque garde a sa place. */
+	@GameTest(maxTicks = 400)
+	public void campsCanBeClimbed(GameTestHelper helper) {
+		for (Camp c : Camp.values()) {
+			CityBlocks city = c.blocks();
+			BlockPos start = city.spots.get("entree").at();
+			Set<BlockPos> seen = new HashSet<>(Set.of(start));
+			Deque<BlockPos> todo = new ArrayDeque<>(seen);
+			while (!todo.isEmpty()) {
+				BlockPos p = todo.poll();
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					for (int dy = 1; dy >= -3; dy--) {
+						BlockPos q = p.relative(d).above(dy);
+						if (Math.hypot(q.getX(), q.getZ()) < c.radius() - 2 && free(city, q) && free(city, q.above()) && (dy < 1 || free(city, p.above(2))) && !free(city, q.below())) {
+							if (seen.add(q)) {
+								todo.add(q);
+							}
+							break;
+						}
+					}
+				}
+			}
+			BlockPos highest = seen.stream().max(java.util.Comparator.comparingInt(BlockPos::getY)).orElseThrow();
+			helper.assertTrue(seen.contains(city.spots.get("sommet").at()), c + " : on n'atteint pas le sommet, on s'arrête en " + highest + ", but " + city.spots.get("sommet").at());
+			BlockPos chest = city.spots.get("coffre").at();
+			helper.assertTrue(at(city, chest).is(net.minecraft.world.level.block.Blocks.CHEST) && Direction.Plane.HORIZONTAL.stream().anyMatch(d -> seen.contains(chest.relative(d))), c + " : coffre absent ou hors d'atteinte");
+			for (String rank : new String[] {"ramasseur_", "recitant_", "porte_cage_"}) {
+				helper.assertTrue(c.count(rank) > 0, c + " n'a pas de " + rank);
+				for (int i = 0; i < c.count(rank); i++) {
+					BlockPos post = city.spots.get(rank + i).at();
+					helper.assertTrue(free(city, post) && free(city, post.above()) && !free(city, post.below()), c + " : " + rank + i + " n'a pas sa place en " + post + " : " + at(city, post.below()) + " / " + at(city, post));
+				}
+			}
+			helper.assertTrue(city.states.length < 127, c + " a trop d'états : " + city.states.length);
+		}
+		helper.succeed();
+	}
 }

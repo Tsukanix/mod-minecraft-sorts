@@ -1,5 +1,8 @@
 package com.tsukanix.arcanum.creature;
 
+import com.tsukanix.arcanum.ruin.Camps;
+
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -10,6 +13,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -17,6 +22,9 @@ import net.minecraft.world.phys.Vec3;
  * frapper un les prévient tous, et une cage de minerais tout près le protège ({@link PorteCage}).
  */
 public abstract class Heir extends WorldCreature {
+	/** Le camp qu'il garde ({@link Camps}), ou rien. */
+	private String camp = "";
+
 	protected Heir(EntityType<? extends Heir> type, Level level) {
 		super(type, level);
 	}
@@ -25,6 +33,33 @@ public abstract class Heir extends WorldCreature {
 	protected void registerGoals() {
 		super.registerGoals();
 		targetSelector.addGoal(0, new HurtByTargetGoal(this, Heir.class).setAlertOthers());
+	}
+
+	/** Il tient ce camp : il ne s'en éloigne pas, ne disparaît pas, et s'il tombe personne ne le remplace. */
+	public final void guard(String id, BlockPos home, int radius) {
+		camp = id;
+		setHomeTo(home, radius);
+		setPersistenceRequired();
+	}
+
+	@Override
+	public void remove(RemovalReason reason) {
+		if (!isRemoved() && reason.shouldDestroy() && !camp.isEmpty() && level() instanceof ServerLevel server) {
+			Camps.fell(server, camp, this);
+		}
+		super.remove(reason);
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput out) {
+		super.addAdditionalSaveData(out);
+		out.putString("camp", camp);
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput in) {
+		super.readAdditionalSaveData(in);
+		camp = in.getStringOr("camp", "");
 	}
 
 	/** Reste entre {@code near} et {@code far} blocs de sa cible. */

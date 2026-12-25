@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.ToIntFunction;
 
 import com.mojang.serialization.Codec;
 import com.tsukanix.arcanum.Arcanum;
@@ -99,17 +98,20 @@ public final class Hautaccord {
 			Arcanum.LOGGER.info("Hautaccord : la ville est posée en 0, {}, 0", known);
 		}
 		ground = known == null ? NONE : known;
-		sites = known == null ? List.of() : sites(level, known, r -> measure(level, r));
+		sites = known == null ? List.of() : sites(level, known);
 	}
 
-	/** La ville, puis chaque ruine que ce monde a reçue le jour de sa création. */
-	private static List<CityGen.Site> sites(ServerLevel level, int city, ToIntFunction<Ruin> measure) {
+	/** La ville, puis chaque ruine et chaque camp que ce monde a reçus le jour de sa création. */
+	private static List<CityGen.Site> sites(ServerLevel level, int city) {
 		List<CityGen.Site> out = new ArrayList<>(List.of(new CityGen.Site(CityBlocks.get(), 0, 0, RADIUS, SLOPE, city, true)));
 		Map<String, Integer> known = level.getAttachedOrElse(RUINS, Map.of());
 		if (known.isEmpty() && !level.getServer().getWorldData().overworldData().isInitialized()) {
 			known = new HashMap<>();
 			for (Ruin r : Ruin.values()) {
-				known.put(r.id(), measure.applyAsInt(r));
+				known.put(r.id(), measure(level, r.x(), r.z(), r.radius()));
+			}
+			for (Camp c : Camp.values()) {
+				known.put(c.id(), measure(level, c.x(), c.z(), c.radius()));
 			}
 			level.setAttached(RUINS, Map.copyOf(known));
 		}
@@ -119,16 +121,22 @@ public final class Hautaccord {
 				out.add(r.site());
 			}
 		}
+		for (Camp c : Camp.values()) {
+			c.ground(known.get(c.id()));
+			if (c.exists()) {
+				out.add(c.site());
+			}
+		}
 		return List.copyOf(out);
 	}
 
-	/** Le sol d'une ruine : la hauteur moyenne autour d'elle, jamais dans l'eau. */
-	private static int measure(ServerLevel level, Ruin r) {
+	/** Le sol d'une ruine ou d'un camp : la hauteur moyenne autour d'elle, jamais dans l'eau. */
+	private static int measure(ServerLevel level, int x, int z, int radius) {
 		ChunkGenerator generator = level.getChunkSource().getGenerator();
 		int sum = 0;
 		for (int i = 0; i < 12; i++) {
 			double a = i * Math.PI / 6;
-			sum += generator.getFirstOccupiedHeight(r.x() + (int) (Math.cos(a) * r.radius()), r.z() + (int) (Math.sin(a) * r.radius()), Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
+			sum += generator.getFirstOccupiedHeight(x + (int) (Math.cos(a) * radius), z + (int) (Math.sin(a) * radius), Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
 		}
 		return Math.clamp(sum / 12, 65, 120);
 	}

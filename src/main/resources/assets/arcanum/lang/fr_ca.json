@@ -1959,5 +1959,10 @@
   "message.arcanum.recitant.3": "« Répéter trois fois. Brûle, brûle, br… »",
   "message.arcanum.heirs.chief.first": "« Tu fais exactement mon travail. On te dit merci, c'est la seule différence. »",
   "message.arcanum.heirs.chief.half": "« Ils ont eu douze vies pour partager. Douze ! »",
-  "message.arcanum.heirs.chief.last": "« Alors porte-les, toi. Et dis-moi, dans cent ans, si tu te souviens encore de mon nom. »"
+  "message.arcanum.heirs.chief.last": "« Alors porte-les, toi. Et dis-moi, dans cent ans, si tu te souviens encore de mon nom. »",
+  "message.arcanum.heirs.empty": "Le camp est vide. Personne ne reviendra.",
+  "message.arcanum.heirs.taken": "Tu as déjà vidé ce coffre.",
+  "message.arcanum.heirs.chest": "Entre deux objets volés, un sort que personne n'utilisait : %s",
+  "book.arcanum.heirs.rules": "Les trois règles",
+  "book.arcanum.heirs.rules.1": "Règle un : on ne garde rien pour soi.\n\nRègle deux : on donne tout au Notaire.\n\nRègle trois : on ne demande pas ce que garde le Notaire."
 }

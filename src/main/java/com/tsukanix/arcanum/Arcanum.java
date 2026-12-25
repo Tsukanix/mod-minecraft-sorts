@@ -25,6 +25,7 @@ import com.tsukanix.arcanum.spell.Ramparts;
 import com.tsukanix.arcanum.spell.SpellBudget;
 import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellControls;
+import com.tsukanix.arcanum.ruin.Camps;
 import com.tsukanix.arcanum.ruin.Ruins;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.Spells;
@@ -111,6 +112,7 @@ public class Arcanum implements ModInitializer {
 		CreatureSpawns.init(); // monstres des mondes, et la crue
 		Heirs.init(); // les gens de la secte
 		Ruins.init(); // ruines des factions
+		Camps.init(); // camps des Héritiers
 		Raids.init(); // grand chantier : mode Raid
 		Colosseum.init(); // vague 13 : bâtons vierges, parties
 		Sanctuary.init(); // vague 13 : sanctuaires de sorts

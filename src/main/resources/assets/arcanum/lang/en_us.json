@@ -1959,5 +1959,10 @@
   "message.arcanum.recitant.3": "\"Repeat three times. Burn, burn, bu…\"",
   "message.arcanum.heirs.chief.first": "\"You do exactly my job. They thank you for it, that is the only difference.\"",
   "message.arcanum.heirs.chief.half": "\"They had twelve lives to share. Twelve!\"",
-  "message.arcanum.heirs.chief.last": "\"Then you carry them. And tell me, in a hundred years, whether you still remember my name.\""
+  "message.arcanum.heirs.chief.last": "\"Then you carry them. And tell me, in a hundred years, whether you still remember my name.\"",
+  "message.arcanum.heirs.empty": "The camp is empty. No one will come back.",
+  "message.arcanum.heirs.taken": "You already emptied this chest.",
+  "message.arcanum.heirs.chest": "Between two stolen things, a spell no one was using: %s",
+  "book.arcanum.heirs.rules": "The Three Rules",
+  "book.arcanum.heirs.rules.1": "Rule one: we keep nothing for ourselves.\n\nRule two: we give everything to the Notary.\n\nRule three: we do not ask what the Notary keeps."
 }
