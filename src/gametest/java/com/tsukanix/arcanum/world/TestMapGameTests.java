@@ -7,12 +7,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 
 /** La map de test : le type de monde existe, chaque raid y a son lieu, et la place d'arrivée porte tous ses panneaux. */
 public class TestMapGameTests {
-	@GameTest
+	@GameTest(environment = "arcanum:test_map")
 	public void presetAndRaids(GameTestHelper helper) {
 		helper.assertTrue(helper.getLevel().getServer().registryAccess().lookupOrThrow(Registries.WORLD_PRESET).containsKey(TestMap.PRESET.identifier()), "Le type de monde manque");
 		for (String raid : Raids.ids()) {
@@ -28,7 +29,7 @@ public class TestMapGameTests {
 	}
 
 	/** Bâtie très haut, loin des autres essais, puis retirée. */
-	@GameTest
+	@GameTest(environment = "arcanum:test_map")
 	public void arrivalPlace(GameTestHelper helper) {
 		BlockPos mid = helper.absolutePos(BlockPos.ZERO).atY(250);
 		try {
@@ -43,8 +44,9 @@ public class TestMapGameTests {
 			helper.assertTrue(signs == TestMap.panels().size() + 6, "Panneaux posés : " + signs);
 			helper.assertTrue(helper.getLevel().getBlockState(mid.above()).isAir(), "On ne tient pas debout au milieu");
 		} finally {
+			// sans prévenir les voisins : un panneau dont le mur part tomberait en objet, au milieu d'un autre essai
 			for (BlockPos p : BlockPos.betweenClosed(mid.offset(-TestMap.RADIUS, 0, -TestMap.RADIUS), mid.offset(TestMap.RADIUS, 6, TestMap.RADIUS))) {
-				helper.getLevel().setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+				helper.getLevel().setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
 			}
 		}
 		helper.succeed();

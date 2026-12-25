@@ -624,7 +624,7 @@ public class HautaccordGameTests {
 	}
 
 	/** Dans la map de test, la ville, les ruines et les camps sont serrés, mais aucun tronçon n'appartient à deux lieux, et tout est à moins de 520 blocs. */
-	@GameTest
+	@GameTest(environment = "arcanum:test_map")
 	public void testMapStandsApart(GameTestHelper helper) {
 		Hautaccord.compact(true);
 		try {
