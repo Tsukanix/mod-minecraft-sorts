@@ -31,6 +31,7 @@
 		"ServerLevelMixin",
 		"ServerPlayerGameModeMixin",
 		"ServerPlayerMixin",
+		"ShapedRecipeMixin",
 		"SpawnPlacementsMixin",
 		"TrackedEntityMixin"
 	],

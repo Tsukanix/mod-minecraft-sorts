@@ -23,7 +23,7 @@ public final class RootRaid {
 			new SequenceStage(raid, Component.translatable("raid.arcanum.root.lanterns"), MagmaRaid.feet(WorldTreesPlan.LANTERNS), SoundEvents.NOTE_BLOCK_FLUTE.value())),
 		raid -> new BossStage(raid, Component.translatable("raid.arcanum.root"), Component.translatable("raid.arcanum.root.last"),
 			r -> r.spawn("rootheart", MagmaRaid.center(r), 2600, true, 2.6, RootBrain::new)),
-		RootRaid::wave, "zenith_column", RaidScore.Tracks.of("world_trees", 12, 3));
+		RootRaid::wave, "", RaidScore.Tracks.of("world_trees", 12, 3));
 
 	private RootRaid() {
 	}

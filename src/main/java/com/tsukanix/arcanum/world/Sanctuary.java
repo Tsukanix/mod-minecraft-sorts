@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.SpellStaffItem;
 import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.progress.SpellSources;
 import com.tsukanix.arcanum.progress.Tomes;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
@@ -44,6 +45,9 @@ public final class Sanctuary {
 	static final int[] TIER_WEIGHTS = { 0, 50, 30, 15, 5 };
 	/** En aventure : jamais de tier 4, il se gagne en raid ; le tier 3 est très rare. */
 	static final int[] ADVENTURE_WEIGHTS = { 0, 35, 57, 8, 0 };
+
+	/** En aventure avec les ruines : les sorts majeurs viennent des gardiens et des ruines. */
+	static final int[] SEALED_WEIGHTS = { 0, 38, 62, 0, 0 };
 
 	private Sanctuary() {
 	}
@@ -140,7 +144,7 @@ public final class Sanctuary {
 			box.setItem(slots.remove(random.nextInt(slots.size())), new ItemStack(Tomes.tome(1 + random.nextInt(3)))); // histoire : livres 1 à 3
 			for (int i = 0; i < count; i++) {
 				int slot = slots.remove(random.nextInt(slots.size()));
-				box.setItem(slot, new ItemStack(pickStaff(random, Adventure.on(level.getServer()) ? ADVENTURE_WEIGHTS : TIER_WEIGHTS)));
+				box.setItem(slot, new ItemStack(pickStaff(random, SpellSources.sealed(level.getServer()) ? SEALED_WEIGHTS : Adventure.on(level.getServer()) ? ADVENTURE_WEIGHTS : TIER_WEIGHTS)));
 			}
 		}
 		return chest;

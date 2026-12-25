@@ -27,7 +27,7 @@ public final class CantorRaid {
 			new SequenceStage(raid, Component.translatable("raid.arcanum.cantor.bells"), MagmaRaid.feet(CathedralPlan.BELLS), SoundEvents.BELL_BLOCK)),
 		raid -> new BossStage(raid, Component.translatable("raid.arcanum.cantor"), Component.translatable("raid.arcanum.cantor.last"),
 			r -> r.spawn("cantor", MagmaRaid.center(r).add(0, CantorBrain.HOVER, 0), 2800, true, 2.3, CantorBrain::new)),
-		CantorRaid::wave, "tempest_organ", RaidScore.Tracks.of("cathedral", 12, 3));
+		CantorRaid::wave, "cyclone", RaidScore.Tracks.of("cathedral", 12, 3));
 
 	private CantorRaid() {
 	}
