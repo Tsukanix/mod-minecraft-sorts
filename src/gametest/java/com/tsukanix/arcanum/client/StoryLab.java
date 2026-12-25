@@ -279,7 +279,7 @@ final class StoryLab {
 		}
 		for (BlockPos at : spots) {
 			String found = server(s -> s.overworld().getBlockState(at).toString());
-			if (found.contains("chest") || found.contains("barrel")) {
+			if (found.contains("chest") || found.contains("barrel") || found.contains("spell_keeper")) {
 				chests++;
 			} else {
 				Arcanum.LOGGER.error("[labo] ERROR pas de coffre en {} : {}", at, found);
