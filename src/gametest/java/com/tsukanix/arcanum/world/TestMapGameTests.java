@@ -35,7 +35,8 @@ public class TestMapGameTests {
 			TestMap.build(helper.getLevel(), mid);
 			int signs = 0;
 			for (BlockPos p : BlockPos.betweenClosed(mid.offset(-TestMap.RADIUS, 0, -TestMap.RADIUS), mid.offset(TestMap.RADIUS, 6, TestMap.RADIUS))) {
-				if (helper.getLevel().getBlockEntity(p) instanceof SignBlockEntity) {
+				if (helper.getLevel().getBlockEntity(p) instanceof SignBlockEntity sign) {
+					helper.assertTrue(sign.saveCustomOnly(helper.getLevel().registryAccess()).getBooleanOr("allow_op_features", false), "Ce panneau ne lancera pas sa commande : " + p);
 					signs++;
 				}
 			}

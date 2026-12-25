@@ -185,12 +185,15 @@ final class StoryLab {
 		int g = com.tsukanix.arcanum.world.TestMap.GROUND;
 		int x = com.tsukanix.arcanum.world.TestMap.X;
 		int z = com.tsukanix.arcanum.world.TestMap.Z;
-		Arcanum.LOGGER.info("[labo] apparu en {}", server(s -> player(s).position().toString()));
+		Arcanum.LOGGER.info("[labo] apparu en {}", (Object) server(s -> player(s).position().toString()));
 		BlastLab.settle();
 		shot("essai_1_arrivee");
 		BlastLab.look(x + 0.5, z + 2, g + 1, x - 6, z - 13, g + 2);
 		Thread.sleep(500);
 		shot("essai_2_panneaux");
+		BlastLab.look(x + 0.5, z + 5, g + 1, x + 0.5, z + 13, g + 2);
+		Thread.sleep(500);
+		shot("essai_2b_outils_modes");
 		BlastLab.look(x + 30, z + 40, g + 34, x, z, g);
 		BlastLab.settle();
 		shot("essai_3_place");
@@ -208,7 +211,7 @@ final class StoryLab {
 			double far = server(s -> {
 				ServerPlayer p = player(s);
 				p.connection.teleport(x + 0.5, g + 1, z + 0.5, 180, 0);
-				var text = ((net.minecraft.world.level.block.entity.SignBlockEntity) s.overworld().getBlockEntity(sign)).getText(true).getMessage(1, false);
+				var text = ((net.minecraft.world.level.block.entity.SignBlockEntity) s.overworld().getBlockEntity(sign)).getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false).get(1);
 				if (!(text.getStyle().getClickEvent() instanceof net.minecraft.network.chat.ClickEvent.RunCommand run) || !run.command().startsWith("tp ")) {
 					return -1.0;
 				}

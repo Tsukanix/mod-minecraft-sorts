@@ -146,6 +146,12 @@ public final class CityGen {
 		int i = 0;
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
+				int street = cells[i + city.ground];
+				if (street != CityBlocks.OUTSIDE && city.states[street].is(Blocks.AIR)
+						&& Mth.length(chunk.getPos().getMinBlockX() + x - site.x, chunk.getPos().getMinBlockZ() + z - site.z) >= site.radius) {
+					i += city.height; // le dessin des ruines finit par un anneau d'air : le poser creuserait un fossé autour d'elles
+					continue;
+				}
 				for (int y = 0; y < city.height; y++, i++) {
 					if (cells[i] != CityBlocks.OUTSIDE && (y >= city.ground - 3 || deep || !city.states[cells[i]].is(Blocks.AIR))) { // plus bas, ce sont les fondations
 						set(level, p.set(chunk.getPos().getMinBlockX() + x, base + y, chunk.getPos().getMinBlockZ() + z), city.states[cells[i]]);

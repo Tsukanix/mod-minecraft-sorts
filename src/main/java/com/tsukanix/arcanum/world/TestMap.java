@@ -23,6 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -31,6 +32,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -38,12 +41,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.level.storage.TagValueInput;
 
 /**
  * La map de test (demande de Tsukanix, 25 décembre 2026) : un type de monde, « Arcanum : map de test », tout plat, où chaque lieu du mod
@@ -179,7 +184,7 @@ public final class TestMap {
 	private static void sign(ServerLevel level, BlockPos at, Direction front, Panel panel, boolean title) {
 		level.setBlock(at, block("birch_wall_sign").setValue(BlockStateProperties.HORIZONTAL_FACING, front), Block.UPDATE_CLIENTS);
 		if (level.getBlockEntity(at) instanceof SignBlockEntity sign) {
-			SignText text = new SignText();
+			List<Component> lines = new ArrayList<>(SignText.EMPTY.getMessages(false));
 			for (int line = 1; line <= 2; line++) {
 				MutableComponent words = Component.translatable(key(panel.key(), line));
 				if (title) {
@@ -187,10 +192,14 @@ public final class TestMap {
 				} else if (line == 1) { // une seule ligne porte la commande : elle ne part qu'une fois
 					words.withStyle(s -> s.withClickEvent(new ClickEvent.RunCommand(panel.command())));
 				}
-				text = text.setMessage(line, words);
+				lines.set(line, words);
 			}
-			sign.setText(text, true);
+			sign.setText(new SignText(List.copyOf(lines), List.copyOf(lines), DyeColor.BLACK, false), SignTextSlot.FRONT);
 			sign.setWaxed(true);
+			// sans cette marque, le jeu ignore la commande du panneau ; elle ne se pose que par les données
+			CompoundTag data = sign.saveCustomOnly(level.registryAccess());
+			data.putBoolean("allow_op_features", true);
+			sign.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
 		}
 	}
 
