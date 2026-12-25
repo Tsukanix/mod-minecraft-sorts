@@ -473,5 +473,27 @@ def ferreol():                                                   # charpentier :
         s.dot(p, 'front', 0, 11, 0x8B8F92, 4)                    # des semelles un peu épaisses
     s.save('ferreol')
 
-for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille, firmin, isarde, ferreol):
+def odilon():                                                  # un vieux monsieur tout blanc, sauf un mouchoir violet, avec des nœuds
+    s = Skin(False)
+    s.look(0xE3B79A, 0x7D93B8, 0xE9E6E0, 0xB0705F)
+    s.hair(0xEDEAE4, 0, 6, 6)
+    s.fill('head', 0xE3B79A, 0, 99, ('top',), 3)                 # le dessus du crâne est nu
+    s.fill('head2', 0xF4F2EC, 3, 7, ('right', 'left', 'back'), 7, .1)
+    s.dot('head', 'front', 0, 6, 0xEDEAE4, 8, 2); s.dot('head', 'front', 1, 5, 0xEDEAE4); s.dot('head', 'front', 6, 5, 0xEDEAE4); s.dot('head', 'front', 3, 6, 0xB0705F, 2)   # une barbe courte
+    s.dot('head', 'front', 0, 5, 0xE79C8C); s.dot('head', 'front', 7, 5, 0xE79C8C)
+    s.fill('body', 0xEFEDE7, fold=.08)
+    s.fill('body2', 0xD9D6CF, 0, 99, ('right', 'left', 'back'), 4, .06)   # un gilet, boutonné de travers
+    s.fill('body2', 0xD9D6CF, 0, 99, ('front',), 4, .06)
+    for y in (2, 5, 8):
+        s.dot('body2', 'front', 4 if y != 5 else 3, y, 0x8F8B84)
+    s.dot('body2', 'front', 5, 3, 0x8E62C6, 2, 3); s.dot('body2', 'front', 5, 5, 0xB48AE6); s.dot('body2', 'front', 6, 6, 0x8E62C6)   # le mouchoir et son nœud
+    for p in ('rarm', 'larm'):
+        s.fill(p, 0xEFEDE7, fold=.07)
+        s.hands(0xE3B79A)
+    for p in ('rleg', 'lleg'):
+        s.fill(p, 0xC9C6C0, fold=.07)
+        s.fill(p, 0x9B8F86 if p == 'rleg' else 0x7F8C9A, 9, 99, ('right', 'front', 'left', 'back', 'bottom'), 4)   # deux pantoufles, pas la même paire
+    s.save('odilon')
+
+for f in (maud, tibalt, anselme, passante, orsane, taule, basile, gersende, garance, isaut, ambroise, veille, firmin, isarde, ferreol, odilon):
     f()

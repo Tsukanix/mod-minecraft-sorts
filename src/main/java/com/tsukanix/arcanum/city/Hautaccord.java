@@ -221,6 +221,12 @@ public final class Hautaccord {
 		return x * x + z * z < CENTRE * CENTRE ? null : QUARTERS.get(Math.floorMod((int) Math.round(Math.atan2(x, -z) / (Math.PI * 2) * QUARTERS.size()), QUARTERS.size()));
 	}
 
+	/** Ce joueur est-il dans les rues blanches du Quartier sans nom, hors de la tour ? */
+	public static boolean nameless(Player p) {
+		double far = Math.hypot(p.getX() - 0.5, p.getZ() - 0.5);
+		return far > 36 && far < CENTRE && guards(p.level(), p.blockPosition());
+	}
+
 	private static boolean overworld(LevelAccessor level) {
 		return level instanceof Level l && l.dimension() == Level.OVERWORLD;
 	}

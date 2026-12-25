@@ -110,6 +110,21 @@ Les coutures de la porte de Colossie et de l'arène de Liesse ne se lisent pas e
 | Rien ne flotte, graine fixe, temps mesuré | Oui | Le nuage flotte exprès ; quelques morceaux de maisons, aussi, au-dessus de la coupe |
 | Accord de Tsukanix | En attente | En attente |
 
+## Le monde sans nom
+
+| Point | Maison par cœur | Ville des Porte-lumière |
+| --- | --- | --- |
+| Relief, point dominant, axe d'arrivée | Oui : le pignon, dans l'axe du seuil et de la tour | Oui : la tour, trois fois plus haute que les maisons, au bout de la rue |
+| Silhouette reconnaissable | Oui : une maison dont il ne reste qu'un mur | Oui : une bougie au fond d'un entonnoir |
+| Trois plans, pas de mur nu de plus de 7 x 6 | Exception du monde sans nom : murs lisses, voulus | Exception, pareil |
+| Palette et matériaux du monde | Oui : béton blanc, quartz lisse, calcite | Oui, plus le verre de la fonte, le gris des ombres et le feu de la colonne |
+| Trois âges, une couture | Sans objet : la couture est le cercle d'améthyste du quartier | Sans objet |
+| Objet de mémoire sans panneau | Oui : un clou, et le mur plus clair dessous | Oui : une paire de lunettes noircies |
+| Intérieur au niveau de l'extérieur | Oui, le temps du jeu | Oui pour la tour ; les maisons sont vides |
+| Ruine : le sort se devine avant d'entrer | Sans objet | Oui : tout est fondu en rond autour d'une colonne de feu |
+| Rien ne flotte, graine fixe, temps mesuré | Oui | Oui |
+| Accord de Tsukanix | En attente | En attente |
+
 ## Ce qui n'a pas été vu en jeu
 
 - Les quatre lieux par un vrai joueur, à pied, sans script.

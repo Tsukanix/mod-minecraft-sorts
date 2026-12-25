@@ -28,7 +28,9 @@ public enum Ruin {
 	/** Le mur des Vigies, au bout de la rue de Midi : quatre murs percés du même trou. */
 	VIGIES(640, 96, 96, 40),
 	/** Le fort des Géomètres, au bout de la rue de Colossie. */
-	GEOMETRES(-592, -272, 90, 40);
+	GEOMETRES(-592, -272, 90, 40),
+	/** La ville des Porte-lumière, tout droit au sud, derrière le mur d'Odilon : entre deux rues, au bout d'aucune. */
+	PORTEURS(0, 880, 96, 40);
 
 	private static final int NONE = Integer.MIN_VALUE;
 

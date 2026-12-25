@@ -66,6 +66,7 @@ public final class Quests {
 		HighTide.init();
 		Horizon.init();
 		GiantSeesaw.init();
+		ByHeart.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY == 0 && Adventure.on(server)) {
 				List.copyOf(server.getPlayerList().getPlayers()).forEach(Quests::check);
@@ -98,7 +99,7 @@ public final class Quests {
 		if (ArenaMaps.is(p.level())) {
 			return;
 		}
-		String quarter = Hautaccord.quarter(p);
+		String quarter = Hautaccord.nameless(p) ? QuestStep.Line.NOM.id() : Hautaccord.quarter(p);
 		for (QuestStep.Line line : QuestStep.Line.values()) {
 			if (line.id().equals(quarter) && !open(p, line)) {
 				Set<String> done = new HashSet<>(done(p));
@@ -135,6 +136,7 @@ public final class Quests {
 			case FIRMIN -> passed(p, QuestStep.TABLE) ? ".end" : passed(p, QuestStep.HARBOUR) ? ".harbour" : passed(p, QuestStep.HIGH_TIDE) ? ".answer" : passed(p, QuestStep.FIRMIN) ? ".wait" : ".hello";
 			case ISARDE -> passed(p, QuestStep.WAGON) ? ".end" : passed(p, QuestStep.VIGIES) ? ".vigies" : passed(p, QuestStep.HORIZON) ? ".answer" : passed(p, QuestStep.ISARDE) ? ".wait" : ".hello";
 			case FERREOL -> passed(p, QuestStep.HALF_RULER) ? ".end" : passed(p, QuestStep.SLICED_FORT) ? ".ruler" : passed(p, QuestStep.SEESAW) ? ".knocked" : passed(p, QuestStep.FERREOL) ? ".wait" : ".hello";
+			case ODILON -> passed(p, QuestStep.SMOKED_GLASSES) ? ".end" : passed(p, QuestStep.WHITE_TOWN) ? ".glasses" : passed(p, QuestStep.BY_HEART) ? ".bowls" : passed(p, QuestStep.ODILON) ? ".wait" : ".hello";
 			default -> passed(p, QuestStep.HEARTH) ? ".again" : ".hello";
 		};
 	}
@@ -181,15 +183,23 @@ public final class Quests {
 				event(p, QuestStep.FERREOL);
 				tell(p, QuestStep.HALF_RULER, WorldOre.GIANT_BONE);
 			}
+			case ODILON -> {
+				event(p, QuestStep.ODILON);
+				tell(p, QuestStep.SMOKED_GLASSES, net.minecraft.world.item.Items.AMETHYST_SHARD);
+			}
 			case PASSANTE, TAULE -> { }
 		}
 	}
 
 	/** Il raconte la ruine à celui du quartier, qui lui apprend à bâtir la bibliothèque de son monde. */
 	private static void tell(ServerPlayer p, QuestStep step, WorldOre ore) {
+		tell(p, step, ore.gem());
+	}
+
+	private static void tell(ServerPlayer p, QuestStep step, Item gem) {
 		if (Adventure.on(p.level().getServer()) && current(p, step.line()) == step) {
 			mark(p, step); // chacun raconte pour soi : la récompense aussi
-			p.getInventory().placeItemBackInInventory(new ItemStack(ore.gem(), 3), Prediction.SERVER_ONLY);
+			p.getInventory().placeItemBackInInventory(new ItemStack(gem, 3), Prediction.SERVER_ONLY);
 			p.level().getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Arcanum.id("library_" + step.line().id()))).ifPresent(r -> p.awardRecipes(List.of(r)));
 		}
 	}

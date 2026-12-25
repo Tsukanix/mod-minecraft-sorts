@@ -1,7 +1,9 @@
 package com.tsukanix.arcanum.city;
 
+import com.tsukanix.arcanum.quest.ByHeart;
 import com.tsukanix.arcanum.quest.GiantSeesaw;
 import com.tsukanix.arcanum.ruin.SlidingCut;
+import com.tsukanix.arcanum.ruin.TurningShadows;
 import com.tsukanix.arcanum.quest.LastVigil;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -39,7 +41,7 @@ public class HautaccordGameTests {
 	@GameTest
 	public void wholeCity(GameTestHelper helper) {
 		helper.assertTrue(CityGen.count() > 900, "Il manque un morceau de la ville");
-		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "firmin", "isarde", "isaut", "ambroise", "ferreol", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
+		for (String name : new String[] {"apparition", "maud", "anselme", "tibalt", "passante", "orsane", "taule", "basile", "gersende", "garance", "firmin", "isarde", "isaut", "ambroise", "ferreol", "odilon", "perchoir_0", "perchoir_1", "perchoir_2", "perchoir_3", "foyer_devant", "dortoir", "accord"}) {
 			BlockPos p = CityBlocks.get().spots.get(name).at();
 			helper.assertTrue(!solid(p) && !solid(p.above()) && solid(p.below()), "On ne tient pas debout à la place " + name + " : " + at(p) + " sur " + at(p.below()));
 		}
@@ -394,6 +396,93 @@ public class HautaccordGameTests {
 			}
 		}
 		return seen;
+	}
+
+	/** La tour des Porte-lumière se monte à pied, du chemin au sommet. */
+	@GameTest
+	public void whiteTowerCanBeClimbed(GameTestHelper helper) {
+		climb(helper, Ruin.PORTEURS);
+	}
+
+	/** La place de verre se traverse d'ombre en ombre, au pas, sans jamais voir la lumière ; mais pas en courant tout droit. */
+	@GameTest
+	public void shadowsLeadToTheTower(GameTestHelper helper) {
+		CityBlocks town = Ruin.PORTEURS.blocks();
+		List<BlockPos> stones = new java.util.ArrayList<>();
+		for (int i = 0; i < TurningShadows.STONES; i++) {
+			stones.add(town.spots.get("pierre_" + i).at());
+		}
+		for (int file = 0; file < 6; file++) { // chaque file mène au but à elle seule
+			List<BlockPos> three = stones.subList(file * 3, file * 3 + 3);
+			Set<BlockPos> here = new HashSet<>();
+			int done = -1;
+			for (int t = 0; t < 1400 && done < 0; t += 5) { // un bloc tous les 5 ticks : 4 blocs par seconde, le pas de marche
+				Set<BlockPos> next = new HashSet<>();
+				BlockPos first = three.getFirst();
+				for (int x = -3; x <= 3; x++) {
+					for (int z = -3; z <= 3; z++) {
+						here.add(first.offset(x, 0, z)); // il a rejoint la première pierre
+					}
+				}
+				for (BlockPos p : here) {
+					for (int k = 0; k < 5; k++) {
+						BlockPos q = k == 4 ? p : p.relative(Direction.from2DDataValue(k));
+						double angle = TurningShadows.angle(t);
+						if (!free(town, q) || !free(town, q.above())) {
+							continue;
+						}
+						if (TurningShadows.lit(t) && three.stream().noneMatch(s -> TurningShadows.shades(q.getX() - s.getX(), q.getZ() - s.getZ(), angle))) {
+							continue;
+						}
+						if (Math.hypot(q.getX(), q.getZ()) < TurningShadows.INNER) {
+							done = t;
+						}
+						next.add(q);
+					}
+				}
+				here = next;
+			}
+			helper.assertTrue(done > 0, "La file " + file + " ne mène pas à la tour");
+		}
+		double run = (TurningShadows.OUTER - TurningShadows.INNER) / 5.6 * 20;
+		helper.assertTrue(run > TurningShadows.DARK + TurningShadows.LIMIT + 8, "On traverse la place en courant");
+		helper.succeed();
+	}
+
+	/** La maison d'Odilon : un sol plat, rien dessus, une borne, un clou ; et ses chemins se marchent, de plus en plus longs. */
+	@GameTest
+	public void houseByHeartIsReady(GameTestHelper helper) {
+		BlockPos o = CityBlocks.get().spots.get("carreaux").at();
+		for (int x = 0; x < 2 * ByHeart.SIDE; x++) {
+			for (int z = -2; z < 2 * ByHeart.SIDE + 2; z++) {
+				helper.assertTrue(!solid(o.offset(x, 0, z)) && !solid(o.offset(x, 1, z)) || z == -1 || z < 0 && x > 9, "Quelque chose gêne en " + x + ", " + z);
+				helper.assertTrue(solid(o.offset(x, -1, z)), "Il n'y a pas de sol en " + x + ", " + z);
+			}
+		}
+		helper.assertTrue(!solid(o.offset(6, 0, -1)) && !solid(o.offset(7, 0, -1)), "Le seuil est bouché");
+		helper.assertTrue(solid(CityBlocks.get().spots.get("borne_blanche").at()), "Il manque la borne");
+		helper.assertTrue(!at(CityBlocks.get().spots.get("clou").at()).isAir(), "Il manque le clou");
+		helper.assertTrue(ByHeart.pieces() > 20, "La maison est vide");
+		net.minecraft.util.RandomSource r = net.minecraft.util.RandomSource.create(5);
+		int[] total = new int[ByHeart.ROUNDS];
+		for (int n = 0; n < 200; n++) {
+			int from = ByHeart.SIDE / 2;
+			for (int i = 0; i < ByHeart.ROUNDS; i++) {
+				List<int[]> way = ByHeart.route(i, from, r);
+				Set<Integer> seen = new HashSet<>();
+				for (int k = 0; k < way.size(); k++) {
+					int[] t = way.get(k);
+					helper.assertTrue(seen.add(t[0] * 100 + t[1]) && t[0] >= 0 && t[0] < ByHeart.SIDE && t[1] >= 0 && t[1] < ByHeart.SIDE, "Le chemin se croise ou sort");
+					helper.assertTrue(k == 0 || Math.abs(t[0] - way.get(k - 1)[0]) + Math.abs(t[1] - way.get(k - 1)[1]) == 1, "Le chemin saute un carreau");
+				}
+				helper.assertTrue(way.getFirst()[0] == from, "Il ne part pas de là où il s'est arrêté");
+				from = way.getLast()[0];
+				total[i] += way.size();
+			}
+			helper.assertTrue(from == ByHeart.SIDE / 2, "Le dernier chemin ne finit pas devant le clou");
+		}
+		helper.assertTrue(total[0] < total[1] && total[1] < total[2], "Les chemins ne s'allongent pas");
+		helper.succeed();
 	}
 
 	/** La cour de la Bascule : le plongeoir donne sur le bout de la règle, rien ne gêne la bille jusqu'à la cloche, et les lampes attendent. */
