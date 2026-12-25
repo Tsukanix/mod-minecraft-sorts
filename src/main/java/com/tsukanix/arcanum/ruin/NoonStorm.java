@@ -107,7 +107,7 @@ final class NoonStorm {
 
 	/** Vers Hautaccord. */
 	private static Vec3 ahead(Ruin r) {
-		return new Vec3(-r.x(), 0, -r.z()).normalize();
+		return r.ahead();
 	}
 
 	/** Un point au-dessus du verre. */

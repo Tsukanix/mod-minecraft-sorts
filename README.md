@@ -208,6 +208,7 @@ intérieur, neuf ou modifié. Remplir sa liste de contrôle (§10) dans la pull 
 | [`docs/PROMPT-EQUILIBRAGE.md`](docs/PROMPT-EQUILIBRAGE.md) | Phase équilibrage et gameplay : tiers, recharge, sanctuaires, Colisée |
 | [`docs/PROMPT-OPTIMISATION.md`](docs/PROMPT-OPTIMISATION.md) | Règles de performance (budget de blocs, plafonds d'effets) |
 | [`docs/TESTS.md`](docs/TESTS.md) | Tests automatiques : quoi, comment en ajouter |
+| [`docs/MAP-DE-TEST.md`](docs/MAP-DE-TEST.md) | **Map de test** : un type de monde plat, avec tous les lieux du mod près du point d'apparition |
 | [`docs/MONDE-MEDIEVAL.md`](docs/MONDE-MEDIEVAL.md) | Pack « Royaume médiéval » |
 | [`docs/PROMPT-OPTIMISATION-CITE.md`](docs/PROMPT-OPTIMISATION-CITE.md) | Prompt : rendre fluide la génération de la métropole |
 | [`docs/PROMPT-ANIMATIONS.md`](docs/PROMPT-ANIMATIONS.md), [`docs/PROMPT-SPECTACLE.md`](docs/PROMPT-SPECTACLE.md) | Cercles magiques, effets visuels |

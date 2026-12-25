@@ -45,6 +45,8 @@ public final class ArcanumCommands {
 				.then(com.tsukanix.arcanum.progress.Adventure.build("aventure"))
 				.then(com.tsukanix.arcanum.arena.Training.build("training"))
 				.then(com.tsukanix.arcanum.arena.Training.build("entrainement"))
+				.then(com.tsukanix.arcanum.world.TestMap.build("testmap"))
+				.then(com.tsukanix.arcanum.world.TestMap.build("essai"))
 				.then(op("cast")
 					.then(Commands.argument("spell", IdentifierArgument.id())
 						.suggests(SUGGEST_SPELLS)

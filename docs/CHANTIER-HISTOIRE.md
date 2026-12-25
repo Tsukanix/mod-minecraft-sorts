@@ -17,6 +17,7 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 - Une ruine : son dessin comme `tools/hautaccord/fauconniers.js` (`construire.py fauconniers`), une ligne dans `city/Ruin`, son épreuve dans `ruin/`. Labo `ruine`.
 - Labo `manche` (la dernière manche) et `lames` (le cercle ; `ARCANUM_LAB_VUES=epreuve` pour l'épreuve seule).
 - Labo `coffre` (chambre forte), `minerais` (chaque minerai dans son pays), `betes:N` (trois monstres à partir du numéro N de `CreatureSpawns.all()` ; Liesse est 3).
+- **Map de test** : [`MAP-DE-TEST.md`](MAP-DE-TEST.md), tous les lieux près du point d'apparition. Labo `essai`.
 - Poser un bloc dans la ville, même dans un essai : `Hautaccord.work(...)`, sinon la protection l'annule sans rien dire.
 
 **[Tsukanix, 24 décembre]** Usage : 90 % au plus sur 5 heures, 80 % sur la semaine ; une heure avant la remise à zéro, multiplier les agents s'il reste de la marge.

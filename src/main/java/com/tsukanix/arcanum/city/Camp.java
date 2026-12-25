@@ -12,15 +12,15 @@ import net.minecraft.world.level.block.Rotation;
  * dessins tournés, et un quartier général. Très loin de la ville, hors du chemin des ruines.
  */
 public enum Camp {
-	EST(976, -176, "avant_poste_0", Rotation.CLOCKWISE_90),
-	SUD_EST(800, 640, "avant_poste_1", Rotation.CLOCKWISE_90),
-	SUD(400, 1040, "avant_poste_2", Rotation.CLOCKWISE_180),
-	SUD_OUEST(-720, 752, "avant_poste_0", Rotation.CLOCKWISE_180),
-	OUEST(-1008, 208, "avant_poste_1", Rotation.COUNTERCLOCKWISE_90),
-	NORD_OUEST(-832, -592, "avant_poste_2", Rotation.COUNTERCLOCKWISE_90),
-	NORD(-96, -1040, "avant_poste_0", Rotation.NONE),
+	EST(976, -176, "avant_poste_0", Rotation.CLOCKWISE_90, -368, 376),
+	SUD_EST(800, 640, "avant_poste_1", Rotation.CLOCKWISE_90, -80, 840),
+	SUD(400, 1040, "avant_poste_2", Rotation.CLOCKWISE_180, -432, 440),
+	SUD_OUEST(-720, 752, "avant_poste_0", Rotation.CLOCKWISE_180, 16, 856),
+	OUEST(-1008, 208, "avant_poste_1", Rotation.COUNTERCLOCKWISE_90, 368, 696),
+	NORD_OUEST(-832, -592, "avant_poste_2", Rotation.COUNTERCLOCKWISE_90, -448, 328),
+	NORD(-96, -1040, "avant_poste_0", Rotation.NONE, -368, 696),
 	/** La cathédrale occupée, derrière les fossés des Rois-maçons. */
-	SIEGE(704, -832, "siege", Rotation.CLOCKWISE_180);
+	SIEGE(704, -832, "siege", Rotation.CLOCKWISE_180, -480, 536);
 
 	private static final int NONE = Integer.MIN_VALUE;
 	private static final int SLOPE = 30;
@@ -29,15 +29,19 @@ public enum Camp {
 	private final int z;
 	private final String drawing;
 	private final Rotation turn;
+	private final int nearX;
+	private final int nearZ;
 	private volatile int ground = NONE;
 	private @Nullable CityBlocks blocks;
 
-	/** Le centre tombe au coin d'un tronçon : des multiples de 16. */
-	Camp(int x, int z, String drawing, Rotation turn) {
+	/** Le centre tombe au coin d'un tronçon : des multiples de 16. {@code nearX}, {@code nearZ} : sa place dans la map de test. */
+	Camp(int x, int z, String drawing, Rotation turn, int nearX, int nearZ) {
 		this.x = x;
 		this.z = z;
 		this.drawing = drawing;
 		this.turn = turn;
+		this.nearX = nearX;
+		this.nearZ = nearZ;
 	}
 
 	/** Son nom dans la sauvegarde. */
@@ -51,11 +55,11 @@ public enum Camp {
 	}
 
 	public int x() {
-		return x;
+		return Hautaccord.compact() ? nearX : x;
 	}
 
 	public int z() {
-		return z;
+		return Hautaccord.compact() ? nearZ : z;
 	}
 
 	public int radius() {
@@ -79,12 +83,17 @@ public enum Camp {
 	}
 
 	CityGen.Site site() {
-		return new CityGen.Site(blocks(), x, z, radius(), SLOPE, ground, false);
+		return new CityGen.Site(blocks(), x(), z(), radius(), Hautaccord.compact() ? 0 : SLOPE, ground, false);
 	}
 
 	/** Un lieu nommé de ce camp, dans ce monde. */
 	public BlockPos spot(String name) {
-		return blocks().spots.get(name).at().offset(x, ground, z);
+		return blocks().spots.get(name).at().offset(x(), ground, z());
+	}
+
+	/** Vers où l'on regarde à cet endroit, en degrés. */
+	public float yaw(String name) {
+		return blocks().spots.get(name).yaw();
 	}
 
 	/** Combien de lieux de ce camp commencent ainsi. */
@@ -94,8 +103,8 @@ public enum Camp {
 
 	/** Ce point est-il dans le camp ? */
 	public boolean holds(BlockPos p) {
-		int dx = p.getX() - x;
-		int dz = p.getZ() - z;
+		int dx = p.getX() - x();
+		int dz = p.getZ() - z();
 		return exists() && dx * dx + dz * dz <= radius() * radius() && p.getY() > ground - 14;
 	}
 }

@@ -8,6 +8,8 @@ import java.util.Map;
 import com.mojang.serialization.Codec;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.world.TestMap;
+import com.tsukanix.arcanum.world.TestMapSource;
 
 import org.jspecify.annotations.Nullable;
 
@@ -65,6 +67,8 @@ public final class Hautaccord {
 	public static boolean wanted;
 	/** Sol des rues dans la partie en cours. Lu par les fils qui créent le terrain. */
 	private static volatile int ground = NONE;
+	/** La map de test ({@link TestMap}) : les mêmes lieux, serrés près de l'arrivée. */
+	private static volatile boolean compact;
 	/** Le mod lui-même travaille sur la ville : il a le droit. Seulement sur le fil du serveur. */
 	private static int working;
 
@@ -83,6 +87,7 @@ public final class Hautaccord {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ground = NONE;
 			sites = List.of();
+			compact = false;
 		});
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> player.isCreative() || !guards(level, pos));
 		UseItemCallback.EVENT.register((player, level, hand) -> player.getItemInHand(hand).getItem() instanceof BucketItem && !player.isCreative() && guards(level, player.blockPosition())
@@ -91,7 +96,12 @@ public final class Hautaccord {
 
 	/** Avant le premier tronçon : ce monde a-t-il la ville, et à quelle hauteur ? */
 	private static void load(MinecraftServer server, ServerLevel level) {
+		compact = level.getChunkSource().getGenerator() instanceof TestMapSource;
 		Integer known = level.getAttached(GROUND);
+		if (known == null && compact) {
+			known = TestMap.GROUND;
+			level.setAttached(GROUND, known);
+		}
 		if (known == null && (Adventure.byDefault || wanted) && !server.getWorldData().overworldData().isInitialized() && level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator generator) {
 			known = measure(level, generator, level.getChunkSource().randomState());
 			level.setAttached(GROUND, known);
@@ -103,15 +113,15 @@ public final class Hautaccord {
 
 	/** La ville, puis chaque ruine et chaque camp que ce monde a reçus le jour de sa création. */
 	private static List<CityGen.Site> sites(ServerLevel level, int city) {
-		List<CityGen.Site> out = new ArrayList<>(List.of(new CityGen.Site(CityBlocks.get(), 0, 0, RADIUS, SLOPE, city, true)));
+		List<CityGen.Site> out = new ArrayList<>(List.of(new CityGen.Site(CityBlocks.get(), 0, 0, RADIUS, compact ? 0 : SLOPE, city, true)));
 		Map<String, Integer> known = level.getAttachedOrElse(RUINS, Map.of());
 		if (known.isEmpty() && !level.getServer().getWorldData().overworldData().isInitialized()) {
 			known = new HashMap<>();
 			for (Ruin r : Ruin.values()) {
-				known.put(r.id(), measure(level, r.x(), r.z(), r.radius()));
+				known.put(r.id(), compact ? city : measure(level, r.x(), r.z(), r.radius()));
 			}
 			for (Camp c : Camp.values()) {
-				known.put(c.id(), measure(level, c.x(), c.z(), c.radius()));
+				known.put(c.id(), compact ? city : measure(level, c.x(), c.z(), c.radius()));
 			}
 			level.setAttached(RUINS, Map.copyOf(known));
 		}
@@ -164,7 +174,7 @@ public final class Hautaccord {
 	/** Monde neuf : on s'éveille au milieu du cercle, dans le hall de la tour. */
 	private static void spawn(MinecraftServer server) {
 		ServerLevel level = server.overworld();
-		if (!exists() || level.getGameTime() > 20) {
+		if (!exists() || compact || level.getGameTime() > 20) {
 			return;
 		}
 		if (level.getGameRules().get(GameRules.RESPAWN_RADIUS) == 10) {
@@ -178,6 +188,16 @@ public final class Hautaccord {
 	/** Ce monde a-t-il la ville ? */
 	public static boolean exists() {
 		return ground != NONE;
+	}
+
+	/** Ce monde est-il la map de test, où tout est serré près de l'arrivée ? */
+	public static boolean compact() {
+		return compact;
+	}
+
+	/** Pour les tests : lit les places de la map de test sans créer de monde. Toujours remis à faux ensuite. */
+	static void compact(boolean on) {
+		compact = on;
 	}
 
 	/** La hauteur du sol des rues (le bloc sur lequel on marche). */
@@ -241,6 +261,9 @@ public final class Hautaccord {
 
 	/** Une structure du jeu a-t-elle le droit de commencer dans ce tronçon ? */
 	public static boolean reserved(int chunkX, int chunkZ) {
+		if (compact) {
+			return true; // la map de test ne reçoit que les lieux du mod
+		}
 		int x = chunkX * 16 + 8;
 		int z = chunkZ * 16 + 8;
 		return inside(x, z, CLEAR - RADIUS) || sites.stream().anyMatch(s -> Mth.length(x - s.x(), z - s.z()) < s.radius() + s.slope() + 60);

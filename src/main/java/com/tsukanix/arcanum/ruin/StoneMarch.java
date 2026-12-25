@@ -92,7 +92,7 @@ public final class StoneMarch {
 
 	/** Vers Hautaccord. */
 	private static Vec3 ahead(Ruin r) {
-		return new Vec3(-r.x(), 0, -r.z()).normalize();
+		return r.ahead();
 	}
 
 	private static float yaw(Vec3 way) {
