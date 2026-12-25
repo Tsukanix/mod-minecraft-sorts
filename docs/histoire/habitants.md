@@ -117,6 +117,8 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Un drapeau blanc. … Même moi, je l'aurais lu, au deuxième jour. »
 - *À la fin* : « J'ai mis de l'eau à chauffer il y a trois jours. Elle est prête. »
 
+## Colossie
+
 ![Ferréol dans la cour de la Bascule](../images/histoire/ferreol.jpg)
 
 **Ferréol Pied-à-Coulisse**, charpentier de Colossie. Il mesure tout, les portes, les poutres et les gens, et triche sur sa propre taille. Il parle en marches.

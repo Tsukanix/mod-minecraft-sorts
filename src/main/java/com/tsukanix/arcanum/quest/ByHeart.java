@@ -158,8 +158,8 @@ public final class ByHeart {
 		if (odilon != null) {
 			odilon.discard();
 			odilon = null;
-			Townsfolk.away(world, Townsfolk.Who.ODILON, false);
 		}
+		Townsfolk.away(world, Townsfolk.Who.ODILON, false); // même si son double n'a pas pu entrer
 		MINE.clear();
 		IN.clear();
 		SORE.clear();

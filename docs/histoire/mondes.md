@@ -138,12 +138,15 @@ Les factions descendaient de ces peuples. Leurs villes détruites reprennent don
 | Liesse | Blade Dome |
 | Murval | Stone Cohort |
 | Braséane | Falcon Shell |
-| Haute-Sève | Zenith Column |
-| Ondelune | Tidal Bore, Tempest Organ |
+| Haute-Sève | Void Maw |
+| Blancveille | Slow Hour |
+| Ondelune | Tidal Bore |
 | Hautes-Brises | Thunder Dragon |
-| Midi | Sunpiercer, Slow Hour |
-| Colossie | Void Maw |
-| Marge | Rift, Sealed Court |
+| Midi | Sunpiercer |
+| Colossie | Rift |
+| Marge | Sealed Court |
+| Cendreval | Tempest Organ |
+| Le monde sans nom | Zenith Column |
 
 ## Ajouter un monde plus tard
 

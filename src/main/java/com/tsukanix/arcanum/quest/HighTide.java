@@ -323,6 +323,10 @@ public final class HighTide {
 			if (LOOK[i] == null && !is.isAir() && !is.is(Blocks.WATER)) {
 				LOOK[i] = is;
 			}
+			if (LOOK[i] == null) { // un arrêt brutal pendant la marée : il est resté en haut, ou la mer l'a pris
+				BlockState up = l.getBlockState(spot("etage_" + i));
+				LOOK[i] = up.isAir() || up.is(Blocks.WATER) ? Blocks.BARREL.defaultBlockState() : up;
+			}
 		}
 		low(l);
 		ready = true;
@@ -467,10 +471,11 @@ public final class HighTide {
 		for (ServerPlayer p : l.players()) {
 			if (near(p)) {
 				p.sendSystemMessage(Component.translatable("message.arcanum.tide.again", saved, GOODS).withStyle(ChatFormatting.GOLD));
-				if (p.getUUID().equals(giver)) {
-					p.getInventory().placeItemBackInInventory(new ItemStack(WorldOre.TIDE_PEARL.gem()), Prediction.SERVER_ONLY);
-				}
 			}
+		}
+		ServerPlayer owner = giver == null ? null : l.getServer().getPlayerList().getPlayer(giver);
+		if (owner != null && owner.isAlive()) { // même parti plus loin : la perle est à lui
+			owner.getInventory().placeItemBackInInventory(new ItemStack(WorldOre.TIDE_PEARL.gem()), Prediction.SERVER_ONLY);
 		}
 		phase = Phase.EBBING;
 	}

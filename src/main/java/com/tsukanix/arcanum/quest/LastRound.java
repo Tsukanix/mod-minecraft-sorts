@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * La dernière manche, dans l'arène de Liesse. On pose un Ambre de fête au centre ; les quatre cloches jouent un air, on le répète. Trois
@@ -195,7 +196,7 @@ public final class LastRound {
 			}
 		}
 		win(level);
-		Quests.event(p, QuestStep.LAST_ROUND);
+		Quests.around(level, Vec3.atCenterOf(Hautaccord.spot("centre")), QuestStep.LAST_ROUND); // le dernier sonneur a peut-être déjà fini la sienne
 	}
 
 	/** Le dernier point est marqué : quelqu'un, là-haut, applaudit. */

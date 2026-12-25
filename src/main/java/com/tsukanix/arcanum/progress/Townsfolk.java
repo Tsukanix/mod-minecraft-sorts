@@ -20,6 +20,7 @@ import com.tsukanix.arcanum.raid.Raids;
 
 import org.jspecify.annotations.Nullable;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
@@ -52,6 +53,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -101,6 +103,7 @@ public final class Townsfolk {
 	}
 
 	static void init() {
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> AWAY.clear());
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 10 == 0 && Adventure.on(server)) {
 				tick(server);
@@ -384,6 +387,8 @@ public final class Townsfolk {
 			}
 			case TIBALT -> {
 				topics.add(topic(key, "next", GuardianCompass.next(p.level(), p)));
+				again(p, "tibalt", QuestStep.PAGE, Tomes.tome(11));
+				again(p, "tibalt", QuestStep.PLANT, Relics.SEED);
 				topics.add(topic(key, "seal", Component.translatable(key + ".seal")));
 				topics.add(topic(key, "arena", Component.translatable(key + ".arena")));
 			}
@@ -398,6 +403,7 @@ public final class Townsfolk {
 					topics.add(topic(key, "heirs", Component.translatable(key + ".heirs")));
 				}
 				gift(p, "anselme", new ItemStack(Tomes.tome(2)), new ItemStack(Tomes.tome(3)));
+				again(p, "anselme", QuestStep.ACCORD, Tomes.tome(2));
 			}
 			case ORSANE -> {
 				if (!Quests.passed(p, QuestStep.HEARTH)) {
@@ -542,11 +548,21 @@ public final class Townsfolk {
 		return topics.isEmpty() ? new NoticeDialog(common, bye) : new MultiActionDialog(common, topics, Optional.of(bye), 1);
 	}
 
+	/** Cet objet est la clé de l'étape en cours, et le joueur ne l'a pas : on le lui redonne. Perdu, il fermerait l'histoire. */
+	private static void again(ServerPlayer p, String from, QuestStep step, Item key) {
+		if (Quests.current(p) == step && !p.getInventory().contains(s -> s.is(key))) {
+			give(p, from, new ItemStack(key));
+		}
+	}
+
 	/** Un cadeau, une seule fois par joueur. */
 	private static void gift(ServerPlayer p, String from, ItemStack... items) {
-		if (!p.addTag(TAG + ".gift." + from)) {
-			return;
+		if (p.addTag(TAG + ".gift." + from)) {
+			give(p, from, items);
 		}
+	}
+
+	private static void give(ServerPlayer p, String from, ItemStack... items) {
 		for (ItemStack item : items) {
 			p.sendSystemMessage(Component.translatable("npc.arcanum.gift", Component.translatable("npc.arcanum." + from + ".tag"), Component.translatable(item.getItem().getDescriptionId())).withStyle(ChatFormatting.GREEN));
 			if (!p.getInventory().add(item)) {

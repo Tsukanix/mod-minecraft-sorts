@@ -7,6 +7,7 @@ import com.mojang.serialization.JsonOps;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Progress;
+import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.progress.Tomes;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.raid.Raids;
@@ -18,6 +19,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -99,6 +101,115 @@ public class QuestGameTests {
 				server.getPlayerList().remove(q);
 			}
 		}
+		helper.succeed();
+	}
+
+	/** Une épreuve gagnée par quelqu'un qui l'avait déjà finie compte quand même pour ceux qui sont là, et pour eux seuls. */
+	@GameTest
+	public void trialCountsForEveryoneAround(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		boolean before = Adventure.on(server);
+		ServerPlayer done = helper.makeMockServerPlayerInLevel();
+		ServerPlayer near = helper.makeMockServerPlayerInLevel();
+		ServerPlayer far = helper.makeMockServerPlayerInLevel();
+		try {
+			Adventure.set(server, true);
+			for (ServerPlayer q : new ServerPlayer[] {done, near, far}) {
+				q.getInventory().clearContent();
+			}
+			Vec3 at = helper.absoluteVec(Vec3.ZERO);
+			near.snapTo(at.add(0, 0, Quests.TOGETHER + 9));
+			far.snapTo(at.add(0, 0, Quests.TOGETHER + 9));
+			done.snapTo(at);
+			Quests.talked(done, Townsfolk.Who.MAUD);
+			near.snapTo(at);
+			at(helper, near, QuestStep.MAUD);
+			Quests.event(done, QuestStep.MAUD); // le geste de celui qui a fini ne fait avancer personne
+			at(helper, near, QuestStep.MAUD);
+			Quests.around(helper.getLevel(), at, QuestStep.MAUD);
+			at(helper, near, QuestStep.STAFF);
+			at(helper, done, QuestStep.STAFF);
+			at(helper, far, QuestStep.MAUD);
+		} finally {
+			Adventure.set(server, before);
+			for (ServerPlayer q : new ServerPlayer[] {done, near, far}) {
+				server.getPlayerList().remove(q);
+			}
+		}
+		helper.succeed();
+	}
+
+	private static void has(GameTestHelper helper, ServerPlayer p, Item item, int count) {
+		int n = p.getInventory().countItem(item);
+		helper.assertTrue(n == count, "Attendu " + count + " " + item + ", trouvé " + n);
+	}
+
+	/** Un livre ou la graine perdus ne ferment pas l'histoire : on les redonne, à la bonne étape et une seule fois. */
+	@GameTest
+	public void lostKeysComeBack(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		boolean before = Adventure.on(server);
+		ServerPlayer p = helper.makeMockServerPlayerInLevel();
+		try {
+			Adventure.set(server, true);
+			p.snapTo(helper.absoluteVec(Vec3.ZERO));
+			p.getInventory().clearContent();
+			Quests.talked(p, Townsfolk.Who.MAUD);
+			p.getInventory().add(new ItemStack(ModItems.spellStaffs().getFirst()));
+			Quests.check(p);
+			Townsfolk.dialog(p, Townsfolk.Who.ANSELME);
+			Quests.talked(p, Townsfolk.Who.ANSELME);
+			at(helper, p, QuestStep.ACCORD);
+			has(helper, p, Tomes.tome(2), 1);
+			Townsfolk.dialog(p, Townsfolk.Who.ANSELME);
+			has(helper, p, Tomes.tome(2), 1);
+			p.getInventory().clearContent();
+			Townsfolk.dialog(p, Townsfolk.Who.ANSELME);
+			has(helper, p, Tomes.tome(2), 1);
+			has(helper, p, Tomes.tome(3), 0);
+			Quests.read(p, Tomes.tome(2));
+			Quests.basin(p);
+			Quests.infused(p);
+			Quests.talked(p, Townsfolk.Who.TIBALT);
+			Townsfolk.dialog(p, Townsfolk.Who.TIBALT);
+			has(helper, p, Tomes.tome(11), 0); // trop tôt
+			for (String raid : Raids.ids()) {
+				if (!raid.equals("battlefield")) {
+					Progress.won(p, raid);
+				}
+			}
+			Quests.check(p);
+			at(helper, p, QuestStep.PAGE);
+			Townsfolk.dialog(p, Townsfolk.Who.TIBALT);
+			Townsfolk.dialog(p, Townsfolk.Who.TIBALT);
+			has(helper, p, Tomes.tome(11), 1);
+			Quests.read(p, Tomes.tome(11));
+			Progress.won(p, "battlefield");
+			Quests.check(p);
+			at(helper, p, QuestStep.PLANT);
+			Townsfolk.dialog(p, Townsfolk.Who.TIBALT);
+			Townsfolk.dialog(p, Townsfolk.Who.TIBALT);
+			has(helper, p, Relics.SEED, 1);
+		} finally {
+			Adventure.set(server, before);
+			server.getPlayerList().remove(p);
+		}
+		helper.succeed();
+	}
+
+	/** Chaque minerai a une épreuve qui sait dire où le retrouver, et c'est l'étape juste avant elle. */
+	@GameTest
+	public void everyTrialKnowsItsOre(GameTestHelper helper) {
+		int n = 0;
+		for (QuestStep s : QuestStep.values()) {
+			QuestStep ore = s.ore();
+			if (ore != null) {
+				n++;
+				helper.assertTrue(ore.line() == s.line() && ore.ordinal() == s.ordinal() - 1 && ore.ore() == null, "Mauvais minerai pour " + s);
+			}
+		}
+		helper.assertTrue(n == QuestStep.Line.values().length - 1, "Un minerai par quartier, trouvé " + n);
+		helper.assertTrue(Language.getInstance().has("quest.arcanum.lost"), "Texte manquant");
 		helper.succeed();
 	}
 

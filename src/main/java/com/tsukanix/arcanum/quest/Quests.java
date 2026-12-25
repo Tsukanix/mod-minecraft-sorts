@@ -31,12 +31,14 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.Dialog;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * La quête principale, en mode aventure. Chacun a sa progression, gardée avec lui ; quand quelqu'un franchit une étape, ceux qui en
@@ -258,6 +260,15 @@ public final class Quests {
 		}
 	}
 
+	/** L'épreuve est gagnée ici : elle compte pour tous ceux qui sont autour, qui que soit celui qui a fait le dernier geste. */
+	static void around(ServerLevel level, Vec3 at, QuestStep step) {
+		for (ServerPlayer p : List.copyOf(level.players())) {
+			if (p.position().distanceTo(at) <= TOGETHER) {
+				event(p, step);
+			}
+		}
+	}
+
 	private static void finish(ServerPlayer p, QuestStep step) {
 		List<ServerPlayer> together = new ArrayList<>(List.of(p));
 		for (ServerPlayer q : p.level().players()) {
@@ -304,6 +315,10 @@ public final class Quests {
 			QuestStep side = line == QuestStep.Line.MAIN || !open(p, line) ? null : current(p, line);
 			if (side != null) {
 				text.append("\n\n").append(Component.translatable("quest.arcanum.line." + line.id()).withStyle(ChatFormatting.LIGHT_PURPLE)).append("\n").append(side.title().copy().withStyle(ChatFormatting.GOLD)).append("\n").append(side.text());
+				QuestStep ore = side.ore();
+				if (ore != null && !ore.met(p)) { // perdu, ou trouvé par un autre
+					text.append("\n").append(Component.translatable("quest.arcanum.lost", ore.text()).withStyle(ChatFormatting.GRAY));
+				}
 			}
 		}
 		List<ActionButton> buttons = new ArrayList<>();

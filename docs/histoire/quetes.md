@@ -11,6 +11,7 @@ Tout ce fichier est **[Proposé]**. Il suit [`recit.md`](recit.md), [`mondes.md`
 - Une étape se valide en faisant la chose, jamais en cliquant « terminé ».
 - Une quête n'apparaît que si son lieu existe dans le jeu. Tant qu'un monde n'est pas bâti, personne n'en parle comme d'un endroit à visiter.
 - À plusieurs, chacun a sa progression. Quand une étape est réussie, tous les joueurs à moins de 48 blocs qui en étaient à la même étape avancent aussi.
+- Rien de perdu ne bloque l'histoire. Tant qu'un minerai manque, l'étape suivante rappelle où le trouver. Anselme redonne « L'Accord ». Tibalt redonne la page d'Ephraïm et la Graine patiente.
 - Une réplique a trois phrases au plus, un livre 60 mots au plus.
 
 ## La quête principale
@@ -186,7 +187,7 @@ Dans le jeu : l'étape du chapitre 4 accepte n'importe quelle ruine, et celle du
 
 **Récompense** : trois Perles de marée et la recette de la bibliothèque enchantée d'Ondelune.
 
-**Le moment marquant.** La mer arrive juste sous le balcon. Firmin joue cinq notes. De l'autre côté de la ville, un clocher les lui rend
+**Le moment marquant.** La mer arrive juste sous le balcon. Firmin joue cinq notes. De l'autre côté de la ville, un clocher les lui rend.
 
 ## La quête de Midi : « Le point à l'horizon » [Proposé, dans le jeu]
 
@@ -206,7 +207,7 @@ Dans le jeu : l'étape du chapitre 4 accepte n'importe quelle ruine, et celle du
 
 **Le moment marquant.** Ils sont tous à la table. Isarde dit : « Je vous attendais. » Pour une fois, c'est le bon jour.
 
-**Récompense** : trois Verres de Midi et la recette de la bibliothèque enchantée de Midi..
+**Récompense** : trois Verres de Midi et la recette de la bibliothèque enchantée de Midi.
 
 ## La quête de Colossie : « On sonne » [Proposé, dans le jeu]
 

@@ -52,7 +52,7 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ## Les autres
 
-Écrites, mais pas encore dans le jeu. Chacune sort avec son monde, dans l'ordre du chantier. En haut de chaque tour, le coffre garde la rune du sort.
+Toutes sont dans le jeu, chacune au bout de la rue de son monde. En haut de chaque tour, le coffre garde la rune du sort.
 
 ### Les fossés des Rois-maçons (Stone Cohort, tier 4, style de Murval)
 

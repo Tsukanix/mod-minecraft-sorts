@@ -19,6 +19,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Les étapes de la quête principale, dans l'ordre (docs/histoire/quetes.md). Une étape n'entre ici que si son lieu existe déjà dans le
  * jeu. On garde en mémoire les noms des étapes, jamais leur rang : en ajouter une au milieu ne casse aucune partie.
@@ -183,6 +185,14 @@ public enum QuestStep {
 	/** La suite dont elle fait partie. */
 	public Line line() {
 		return line;
+	}
+
+	/** Le minerai que cette épreuve demande : l'étape d'avant, celle qui dit où le trouver. Null pour les autres étapes. */
+	public @Nullable QuestStep ore() {
+		return switch (this) {
+			case HEARTH, LAST_ROUND, NICHE, BRANCH, MAIL, VIGIL, HIGH_TIDE, HORIZON, SEESAW, FORGOTTEN, MORTAR, BY_HEART -> values()[ordinal() - 1];
+			default -> null;
+		};
 	}
 
 	/** Peut-on la vivre dans cette partie ? */
