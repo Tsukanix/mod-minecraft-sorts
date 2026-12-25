@@ -99,7 +99,7 @@ def decor(n, forme, d, h):
     if forme == 'face':
         return {'anvil': f'anvil[facing={SENS[d]}]', 'barrel': f'barrel[facing={SENS[d]}]', 'ladder': f'ladder[facing={SENS[d]}]', 'grindstone': f'grindstone[face=floor,facing={SENS[d]}]', 'lectern': f'lectern[facing={SENS[d]}]',
                 'chiseled_bookshelf': f'chiseled_bookshelf[facing={SENS[d]},slot_0_occupied=true,slot_1_occupied=true,slot_3_occupied=true,slot_4_occupied=true]', 'stonecutter': f'stonecutter[facing={SENS[d]}]',
-                'loom': f'loom[facing={SENS[d]}]', 'campfire': f'campfire[facing={SENS[d]},lit=true]'}.get(n, f'{n}[facing={SENS[d]}]')
+                'loom': f'loom[facing={SENS[d]}]', 'oak_button': f'oak_button[face=wall,facing={SENS[d]},powered=false]', 'campfire': f'campfire[facing={SENS[d]},lit=true]'}.get(n, f'{n}[facing={SENS[d]}]')
     if forme == 'slab':
         return ('moss_block' if h else 'moss_carpet') if n == 'moss_block' else f"{coupe(n)}_slab[type={'top' if h else 'bottom'}]"
     if forme in ('legs', 'bust'): return 'air'
