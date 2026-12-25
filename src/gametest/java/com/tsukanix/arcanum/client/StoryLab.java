@@ -239,6 +239,23 @@ final class StoryLab {
 				Arcanum.LOGGER.error("[labo] ERROR pas de sceau pour {}", raid);
 			}
 		}
+		int chests = 0;
+		List<BlockPos> spots = new ArrayList<>();
+		for (Ruin r : Ruin.values()) {
+			spots.add(r.spot("coffre"));
+		}
+		for (com.tsukanix.arcanum.city.Camp c : com.tsukanix.arcanum.city.Camp.values()) {
+			spots.add(c.spot("coffre"));
+		}
+		for (BlockPos at : spots) {
+			String found = server(s -> s.overworld().getBlockState(at).toString());
+			if (found.contains("chest") || found.contains("barrel")) {
+				chests++;
+			} else {
+				Arcanum.LOGGER.error("[labo] ERROR pas de coffre en {} : {}", at, found);
+			}
+		}
+		Arcanum.LOGGER.info("[labo] {} coffres à leur place sur {}", chests, spots.size());
 		BlastLab.command("gamemode spectator " + server(s -> player(s).getScoreboardName()));
 		BlastLab.look(x, z + 150, g + 110, x, z - 20, g);
 		BlastLab.settle();
