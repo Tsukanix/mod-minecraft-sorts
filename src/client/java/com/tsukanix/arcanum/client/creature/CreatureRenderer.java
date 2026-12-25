@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.tsukanix.arcanum.client.raid.RaidModel;
 import com.tsukanix.arcanum.client.raid.RaidRenderState;
 import com.tsukanix.arcanum.creature.CreatureSpawns;
+import com.tsukanix.arcanum.creature.Heirs;
 import com.tsukanix.arcanum.creature.WorldCreature;
 
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -67,6 +68,10 @@ public final class CreatureRenderer<T extends WorldCreature> extends LivingEntit
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.FEUILLE_FOLLE, c -> new CreatureRenderer<>(c, "feuille_folle", 0.5F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.CORRECTEUR, c -> new CreatureRenderer<>(c, "correcteur", 0.5F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.CHAPITRE_MANQUANT, c -> new CreatureRenderer<>(c, "chapitre_manquant", 1.6F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Heirs.RAMASSEUR, c -> new CreatureRenderer<>(c, "ramasseur", 0.6F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Heirs.RECITANT, c -> new CreatureRenderer<>(c, "recitant", 0.5F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Heirs.PORTE_CAGE, c -> new CreatureRenderer<>(c, "porte_cage", 0.8F));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Heirs.NOTAIRE, c -> new CreatureRenderer<>(c, "notaire", 0.6F));
 		FloodLayer.init();
 	}
 

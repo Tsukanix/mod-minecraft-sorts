@@ -1946,5 +1946,18 @@
   "message.arcanum.juges.eraser": "An eraser, worn down to nothing. Under it, a line almost rubbed out. Almost.",
   "block.arcanum.worn_eraser": "Worn Eraser",
   "book.arcanum.juges": "The Book of Articles",
-  "book.arcanum.juges.1": "Article one: no one is above the law.\n\nWe were very proud of it.\n\nGuilty, this morning: the baker, his sister, the cat, the public, the clerk. And, at the very bottom: the judge."
+  "book.arcanum.juges.1": "Article one: no one is above the law.\n\nWe were very proud of it.\n\nGuilty, this morning: the baker, his sister, the cat, the public, the clerk. And, at the very bottom: the judge.",
+  "entity.arcanum.ramasseur": "Gatherer",
+  "entity.arcanum.recitant": "Reciter",
+  "entity.arcanum.porte_cage": "Cage-bearer",
+  "entity.arcanum.notaire": "Notary",
+  "message.arcanum.heirs.says": "<%s> %s",
+  "message.arcanum.heirs.stolen": "A Gatherer took from you: %s ×%s. He still carries it.",
+  "message.arcanum.recitant.0": "\"May the fire… the fire of the oven…\"",
+  "message.arcanum.recitant.1": "\"Article one. Ignite.\"",
+  "message.arcanum.recitant.2": "\"Wait, I lost my line. Ah. Fire!\"",
+  "message.arcanum.recitant.3": "\"Repeat three times. Burn, burn, bu…\"",
+  "message.arcanum.heirs.chief.first": "\"You do exactly my job. They thank you for it, that is the only difference.\"",
+  "message.arcanum.heirs.chief.half": "\"They had twelve lives to share. Twelve!\"",
+  "message.arcanum.heirs.chief.last": "\"Then you carry them. And tell me, in a hundred years, whether you still remember my name.\""
 }

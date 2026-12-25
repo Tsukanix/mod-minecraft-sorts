@@ -862,4 +862,109 @@ public class CreatureGameTests {
 			})
 			.thenExecute(book::discard).thenSucceed();
 	}
+
+	/** Les quatre rangs de la secte ont leur liste : ils ne décalent pas les monstres des mondes, et n'ont guère de vie. */
+	@GameTest
+	public void heirsStandApart(GameTestHelper helper) {
+		floor(helper);
+		helper.assertTrue(Heirs.all().size() == 4 && Heirs.all().stream().noneMatch(CreatureSpawns.all()::contains), "La secte est mêlée aux monstres des mondes");
+		for (EntityType<? extends Heir> type : Heirs.all()) {
+			Heir e = helper.spawn(type, 3, 1, 3);
+			helper.assertTrue(e.getMaxHealth() <= (type == Heirs.NOTAIRE ? 140 : 24), "Trop solide : " + e.model());
+			e.discard();
+		}
+		helper.succeed();
+	}
+
+	/** Chaque rang prévient, puis blesse une proie qui ne bouge pas. */
+	@GameTest(maxTicks = 300)
+	public void heirsWarnThenStrike(GameTestHelper helper) {
+		floor(helper);
+		LivingEntity p = prey(helper, 6, 3);
+		p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400);
+		p.setHealth(400);
+		int[] rank = {0};
+		Heir[] now = {null};
+		boolean[] warned = {false};
+		helper.onEachTick(() -> {
+			if (rank[0] >= Heirs.all().size()) {
+				return;
+			}
+			if (now[0] == null) {
+				now[0] = helper.spawn(Heirs.all().get(rank[0]), Heirs.all().get(rank[0]) == Heirs.PORTE_CAGE ? 4 : 1, 1, 3);
+				now[0].rest = 100;
+				warned[0] = false;
+				p.setHealth(400);
+			}
+			now[0].setTarget(p);
+			warned[0] |= now[0].preparing();
+			if (p.getHealth() < 400) {
+				helper.assertTrue(warned[0], "Aucune annonce : " + now[0].model());
+				now[0].discard();
+				now[0] = null;
+				p.clearFire();
+				rank[0]++;
+			}
+		});
+		helper.succeedWhen(() -> helper.assertTrue(rank[0] == 4, "N'a pas frappé : " + (now[0] == null ? "" : now[0].model())));
+	}
+
+	/** Le Ramasseur prend au fond du sac, et rend tout quand on le bat. */
+	@GameTest(maxTicks = 60)
+	public void heirGathererGivesBack(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer p = player(helper, 2, 2);
+		p.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 5));
+		p.getInventory().setItem(20, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+		Ramasseur r = helper.spawn(Heirs.RAMASSEUR, 4, 1, 4);
+		r.setNoAi(true);
+		r.steal(p);
+		helper.assertTrue(r.loaded() && p.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 0 && p.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == 5, "Il prend au fond du sac, jamais dans la main");
+		r.hurtServer(helper.getLevel(), p.damageSources().indirectMagic(p, p), 100);
+		helper.succeedWhen(() -> helper.assertItemEntityCountIs(net.minecraft.world.item.Items.DIAMOND, new BlockPos(4, 1, 4), 4, 3));
+	}
+
+	/** Un coup coupe la lecture du Récitant. */
+	@GameTest(maxTicks = 100)
+	public void heirReciterLosesHisLine(GameTestHelper helper) {
+		floor(helper);
+		LivingEntity p = prey(helper, 6, 3);
+		Recitant r = helper.spawn(Heirs.RECITANT, 1, 1, 3);
+		r.rest = 100;
+		r.setTarget(p);
+		helper.succeedWhen(() -> {
+			if (r.preparing()) {
+				r.hurtServer(helper.getLevel(), r.damageSources().generic(), 1);
+			}
+			helper.assertTrue(r.stunned(), "Il devrait perdre sa ligne");
+		});
+	}
+
+	/** La cage protège les autres et son porteur ; cassée, elle ne protège plus personne et il reste sonné. */
+	@GameTest
+	public void heirCageShelters(GameTestHelper helper) {
+		floor(helper);
+		PorteCage cage = helper.spawn(Heirs.PORTE_CAGE, 2, 1, 2);
+		Ramasseur one = helper.spawn(Heirs.RAMASSEUR, 4, 1, 4);
+		Ramasseur two = helper.spawn(Heirs.RAMASSEUR, 5, 1, 2);
+		var hit = one.damageSources().generic();
+		one.hurtServer(helper.getLevel(), hit, 10);
+		helper.assertTrue(Math.abs(one.getMaxHealth() - one.getHealth() - 10 * PorteCage.LEFT) < 0.01F, "À l'abri de la cage : " + one.getHealth());
+		cage.hurtServer(helper.getLevel(), hit, PorteCage.CAGE + 1);
+		helper.assertTrue(!cage.lit() && cage.stunned() && cage.getHealth() > cage.getMaxHealth() - 1, "La cage prend le coup, casse et le sonne : " + cage.getHealth());
+		two.hurtServer(helper.getLevel(), hit, 10);
+		helper.assertTrue(two.getHealth() == two.getMaxHealth() - 10, "Plus de cage, plus d'abri : " + two.getHealth());
+		helper.succeed();
+	}
+
+	/** On ne tue pas le Notaire : il parle, puis il n'est plus là. */
+	@GameTest(maxTicks = 120)
+	public void heirNotaryLeaves(GameTestHelper helper) {
+		floor(helper);
+		Notaire n = helper.spawn(Heirs.NOTAIRE, 3, 1, 3);
+		n.hurtServer(helper.getLevel(), n.damageSources().generic(), 1000);
+		helper.assertTrue(n.isAlive() && n.beaten(), "Il devrait se rendre, pas mourir");
+		n.hurtServer(helper.getLevel(), n.damageSources().generic(), 1000);
+		helper.succeedWhen(() -> helper.assertTrue(n.isRemoved() && n.getHealth() > 0, "Il s'en va"));
+	}
 }

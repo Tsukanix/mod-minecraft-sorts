@@ -2309,4 +2309,60 @@ final class StoryLab {
 			return null;
 		});
 	}
+
+	/** Les gens de la secte : tous ensemble, puis chacun devant une proie. */
+	static void heirs() throws Exception {
+		int floor = -44;
+		server(s -> {
+			for (BlockPos p : BlockPos.betweenClosed(-18, floor - 1, -18, 18, floor + 9, 18)) {
+				boolean wall = p.getY() < floor || Math.abs(p.getX()) == 18 || Math.abs(p.getZ()) == 18;
+				boolean glow = !wall && p.getY() == floor + 4 && p.getX() % 5 == 0 && p.getZ() % 5 == 0;
+				s.overworld().setBlock(p, (glow ? Blocks.LIGHT : p.getY() < floor ? Blocks.STONE_BRICKS : wall || p.getY() == floor + 9 ? Blocks.SMOOTH_SANDSTONE : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
+			s.getGameRules().set(GameRules.SPAWN_MOBS, false, s);
+			player(s).setGameMode(GameType.CREATIVE);
+			return null;
+		});
+		List<Mob> shown = new ArrayList<>();
+		var all = com.tsukanix.arcanum.creature.Heirs.all();
+		for (int turn = 0; turn < 2; turn++) {
+			int side = turn;
+			BlastLab.look(0.5, 3.4, floor + 0.6, 0.5, -6, floor + 1.2);
+			BlastLab.settle();
+			server(s -> {
+				shown.forEach(Mob::discard);
+				shown.clear();
+				for (int i = 0; i < all.size(); i++) {
+					Mob m = pose(s.overworld(), all.get(i), -4 + i * 3, floor, -2);
+					float yaw = side == 0 ? 0 : 145;
+					m.setYRot(yaw);
+					m.setYHeadRot(yaw);
+					m.setYBodyRot(yaw);
+					shown.add(m);
+				}
+				return null;
+			});
+			Thread.sleep(1500);
+			shot("secte_0_ensemble_" + turn);
+		}
+		for (int i = 0; i < all.size(); i++) {
+			int which = i;
+			server(s -> {
+				shown.forEach(Mob::discard);
+				shown.clear();
+				Mob prey = pose(s.overworld(), EntityTypes.SHEEP, 4, floor, -3);
+				prey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+				prey.setHealth(900);
+				Mob m = all.get(which).spawn(s.overworld(), new BlockPos(which == 2 ? 1 : -3, floor, -3), EntitySpawnReason.COMMAND);
+				m.setTarget(prey);
+				shown.add(prey);
+				shown.add(m);
+				return null;
+			});
+			for (int k = 0; k < (which == 3 ? 14 : 8); k++) {
+				Thread.sleep(600);
+				shot("secte_" + (1 + which) + "_" + (k < 10 ? "0" : "") + k);
+			}
+		}
+	}
 }

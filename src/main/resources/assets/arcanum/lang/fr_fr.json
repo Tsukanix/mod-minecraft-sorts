@@ -1946,5 +1946,18 @@
   "message.arcanum.juges.eraser": "Une gomme, usée jusqu'au bout. Dessous, une ligne presque effacée. Presque.",
   "block.arcanum.worn_eraser": "Gomme usée",
   "book.arcanum.juges": "Le livre des articles",
-  "book.arcanum.juges.1": "Article premier : nul n'est au-dessus de la loi.\n\nNous en étions très fiers.\n\nCoupables, ce matin : le boulanger, sa sœur, le chat, le public, le greffier. Et, tout en bas : le juge."
+  "book.arcanum.juges.1": "Article premier : nul n'est au-dessus de la loi.\n\nNous en étions très fiers.\n\nCoupables, ce matin : le boulanger, sa sœur, le chat, le public, le greffier. Et, tout en bas : le juge.",
+  "entity.arcanum.ramasseur": "Ramasseur",
+  "entity.arcanum.recitant": "Récitant",
+  "entity.arcanum.porte_cage": "Porte-cage",
+  "entity.arcanum.notaire": "Notaire",
+  "message.arcanum.heirs.says": "<%s> %s",
+  "message.arcanum.heirs.stolen": "Un Ramasseur t'a pris : %s ×%s. Il l'a encore sur lui.",
+  "message.arcanum.recitant.0": "« Que le feu… que le feu du four… »",
+  "message.arcanum.recitant.1": "« Article premier. Allumer. »",
+  "message.arcanum.recitant.2": "« Attends, j'ai perdu ma ligne. Ah. Feu ! »",
+  "message.arcanum.recitant.3": "« Répéter trois fois. Brûle, brûle, br… »",
+  "message.arcanum.heirs.chief.first": "« Tu fais exactement mon travail. On te dit merci, c'est la seule différence. »",
+  "message.arcanum.heirs.chief.half": "« Ils ont eu douze vies pour partager. Douze ! »",
+  "message.arcanum.heirs.chief.last": "« Alors porte-les, toi. Et dis-moi, dans cent ans, si tu te souviens encore de mon nom. »"
 }
