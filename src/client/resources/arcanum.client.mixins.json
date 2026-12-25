@@ -5,6 +5,7 @@
 	"client": [
 		"CameraMixin",
 		"FirstPersonHandsMixin",
+		"GameRendererMixin",
 		"LivingEntityRendererMixin",
 		"MouseHandlerMixin",
 		"SoundManagerMixin"

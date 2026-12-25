@@ -40,6 +40,7 @@ public final class CreatureSpawns {
 	private static final int DAYS = 5;
 	private static final int REGION = 512;
 	private static final int LAVA = 8;
+	private static final int GEODE = 16;
 
 	public static final EntityType<Scorion> SCORION = type("scorion", EntityType.Builder.<Scorion>of(Scorion::new, MobCategory.MONSTER).sized(1.1F, 0.75F));
 	public static final EntityType<Souffleur> SOUFFLEUR = type("souffleur", EntityType.Builder.<Souffleur>of(Souffleur::new, MobCategory.MONSTER).sized(0.9F, 1.4F));
@@ -83,6 +84,10 @@ public final class CreatureSpawns {
 	/** Il ne vient jamais seul : c'est la balle de l'Orphelin. */
 	public static final EntityType<Rocher> ROCHER = type("rocher", EntityType.Builder.<Rocher>of(Rocher::new, MobCategory.MONSTER).sized(1.8F, 1.8F));
 
+	public static final EntityType<SansVisage> SANS_VISAGE = type("sans_visage", EntityType.Builder.<SansVisage>of(SansVisage::new, MobCategory.MONSTER).sized(0.8F, 2.5F));
+	public static final EntityType<BrumeOubli> BRUME_OUBLI = type("brume_oubli", EntityType.Builder.<BrumeOubli>of(BrumeOubli::new, MobCategory.MONSTER).sized(1.6F, 1.5F));
+	public static final EntityType<GrandBlanc> GRAND_BLANC = type("grand_blanc", EntityType.Builder.<GrandBlanc>of(GrandBlanc::new, MobCategory.MONSTER).sized(2.2F, 3.9F));
+
 	/** Le pays d'un monde : où ses monstres viennent, les deux communs, le grand, et ce qu'on entend quand le grand arrive. */
 	private record Land(BiPredicate<ServerLevel, BlockPos> where, EntityType<? extends WorldCreature> first, EntityType<? extends WorldCreature> second,
 			EntityType<? extends MiniBoss> great, SoundEvent call, float pitch) {
@@ -97,7 +102,8 @@ public final class CreatureSpawns {
 		new Land((l, p) -> p.getY() > 75 && l.canSeeSky(p) && WorldLands.wind(l.getBiome(p)), VOLEVENT, COUPE_CORDE, ROC_DES_ILES, SoundEvents.PHANTOM_AMBIENT, 0.3F),
 		new Land((l, p) -> p.getY() > 50 && l.getBrightness(LightLayer.SKY, p) > 3 && WorldLands.vigil(l.getBiome(p)), LANTERNIER, DORT_SOUS_NEIGE, VEUVE_DE_GLACE, SoundEvents.PLAYER_HURT_FREEZE, 0.4F),
 		new Land((l, p) -> p.getY() > 50 && l.canSeeSky(p) && WorldLands.noon(l.getBiome(p)), SCARABEE_MIROIR, OEIL_ERRANT, SPHINX_AVEUGLE, SoundEvents.CAMEL_AMBIENT, 0.4F),
-		new Land((l, p) -> p.getY() > 60 && l.canSeeSky(p) && WorldLands.giant(l.getBiome(p)), MAIN_PERDUE, PORTE_CHAINES, ORPHELIN, SoundEvents.VILLAGER_HURT, 0.35F));
+		new Land((l, p) -> p.getY() > 60 && l.canSeeSky(p) && WorldLands.giant(l.getBiome(p)), MAIN_PERDUE, PORTE_CHAINES, ORPHELIN, SoundEvents.VILLAGER_HURT, 0.35F),
+		new Land((l, p) -> p.getY() < 50 && geodeNear(l, p), SANS_VISAGE, BRUME_OUBLI, GRAND_BLANC, SoundEvents.AMETHYST_BLOCK_CHIME, 0.4F));
 
 	/** Régions qui ont déjà eu leur petit boss aujourd'hui. */
 	private static final Set<Region> SEEN = new HashSet<>();
@@ -146,6 +152,9 @@ public final class CreatureSpawns {
 		FabricDefaultAttributeRegistry.register(PORTE_CHAINES, PorteChaines.attributes());
 		FabricDefaultAttributeRegistry.register(ORPHELIN, Orphelin.attributes());
 		FabricDefaultAttributeRegistry.register(ROCHER, Rocher.attributes());
+		FabricDefaultAttributeRegistry.register(SANS_VISAGE, SansVisage.attributes());
+		FabricDefaultAttributeRegistry.register(BRUME_OUBLI, BrumeOubli.attributes());
+		FabricDefaultAttributeRegistry.register(GRAND_BLANC, GrandBlanc.attributes());
 		Flood.init();
 	}
 
@@ -156,7 +165,8 @@ public final class CreatureSpawns {
 			VOLEVENT, COUPE_CORDE, ROC_DES_ILES,
 			LANTERNIER, DORT_SOUS_NEIGE, VEUVE_DE_GLACE,
 			SCARABEE_MIROIR, OEIL_ERRANT, SPHINX_AVEUGLE,
-			MAIN_PERDUE, PORTE_CHAINES, ORPHELIN);
+			MAIN_PERDUE, PORTE_CHAINES, ORPHELIN,
+			SANS_VISAGE, BRUME_OUBLI, GRAND_BLANC);
 	}
 
 	/** Un monstre du jeu vient d'apparaître ici : un monstre d'un monde vient-il avec lui ? */
@@ -204,6 +214,25 @@ public final class CreatureSpawns {
 			for (int x = -LAVA; x <= LAVA; x += 2) {
 				for (int z = -LAVA; z <= LAVA; z += 2) {
 					if (level.isLoaded(at.setWithOffset(p, x, y, z)) && level.getBlockState(at).is(Blocks.LAVA)) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Y a-t-il une géode d'améthyste tout près ? Sa coque de basalte lisse est large de douze blocs : un point sur quatre la trouve. */
+	static boolean geodeNear(ServerLevel level, BlockPos p) {
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int x = -GEODE; x <= GEODE; x += 4) {
+			for (int z = -GEODE; z <= GEODE; z += 4) {
+				if (!level.isLoaded(at.setWithOffset(p, x, 0, z))) {
+					continue;
+				}
+				for (int y = -GEODE; y <= GEODE; y += 2) {
+					var state = level.getBlockState(at.setWithOffset(p, x, y, z));
+					if (state.is(Blocks.SMOOTH_BASALT) || state.is(Blocks.AMETHYST_BLOCK)) {
 						return true;
 					}
 				}

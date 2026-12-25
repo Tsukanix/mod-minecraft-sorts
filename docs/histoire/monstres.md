@@ -138,6 +138,15 @@ Le premier craint surtout un sort de tier 1, le second un sort de tier 2. Les ar
 - **Porte-chaînes** (26 points de vie). Sa chaîne file sur 10 blocs, prend (2 points) et ramène ; puis sa tête, un maillon géant, tombe : 5 points. Se cacher derrière un mur coupe la chaîne. Un sort pendant qu'il tire la casse, et il part à la renverse 3 secondes. Chains of Silence l'emmêle.
 - **L'Orphelin** (250 points de vie). Dix blocs de haut, une barque pour soulier et sa maison au bout d'une chaîne. En haut, il ne prend que 35 % des dégâts. Ses genoux écorchés prennent tout : après 45 points, il tombe assis (14, dans un cercle annoncé) et pleure 7,5 secondes, à 150 %. Rocher : 18 ; pied qui frappe : 20 ; marelle, trois cases et trois sauts : 16 chacun.
 
+### Dans le jeu : Le monde sans nom
+
+![Le Sans-visage, la Brume d'oubli et le Grand Blanc ; en bas, il a volé les couleurs, puis on les lui rend](../images/histoire/monstres-sans-nom.jpg)
+
+- **Où.** Sous la couche 50, près des géodes d'améthyste.
+- **Sans-visage** (24 points de vie). Un manteau sur un cintre, et un portrait vide à la place de la tête. Le dernier sort reçu s'y peint : le même ne fait plus que 20 % des dégâts. Un autre sort fait 160 % et l'arrête net. Ses manches s'allongent sur 5 blocs, dans un couloir annoncé : 5 points et 1,5 seconde d'aveuglement.
+- **Brume d'oubli** (22 points de vie). Une nappe où tournent des objets perdus. À 5 blocs, la vie et la mana s'effacent de l'écran. Étalée, elle ne prend que 45 % des dégâts ; elle se resserre avant de frapper (4 points, cercle annoncé), et là, tout porte. Un First Dawn levé à moins de 24 blocs la soulève 5 secondes : elle prend le double.
+- **Le Grand Blanc** (250 points de vie). Un chevalet qui marche. À 28 blocs, les couleurs s'en vont, sauf le rouge du danger, et la musique avec. Chaque élément nouveau laisse une tache sur sa toile et rend un peu de couleur ; un élément déjà là ne fait que 20 %. À trois couleurs, il s'étale 7,5 secondes, à 150 %, puis se repeint en blanc. Toile qui tombe : 20 ; trois éclaboussures : 14 ; grand coup de chiffon autour de lui, qui efface la dernière tache : 16.
+
 ### Les petits boss [Proposé]
 
 | Monde | Petit boss | Ce qu'il fait | Comment le battre |
