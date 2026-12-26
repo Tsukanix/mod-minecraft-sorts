@@ -85,5 +85,9 @@ function siege() {
 	// la cour : la palissade ouvre au nord, comme la façade
 	palissade(p.at(0, 0, 0, 2), 50, 11); tente(p.at(22, 0, -34, 0), 1); tente(p.at(-20, 0, -38, 0), 3); tente(p.at(-34, 0, 4, 1), 2); tente(p.at(36, 0, -14, 3), 5); butin(p.at(10, 0, -40), 3); butin(p.at(-30, 0, -24), 9);
 	place('entree', p, 0, 1, -51, 0); place('coffre', m, 0, 10, 44); place('sommet', m, 0, 10, 42); place('cage', t, 0, 52, 0);
-	[['notaire_0', 0, 0, 33], ['ramasseur_0', -6, 0, -14], ['ramasseur_1', 7, 0, -10], ['ramasseur_2', 5, 10, 39], ['ramasseur_3', 13, 0, 20], ['recitant_0', -5, 0, 24], ['recitant_1', 5, 0, 23], ['recitant_2', -12, 0, 31], ['porte_cage_0', -3, 0, 14], ['porte_cage_1', 3, 0, 30]].forEach(([n, x, y, z]) => place(n, m, x, y, z, 180)); return w;
+	[['notaire_0', 0, 0, 33], ['ramasseur_0', -6, 0, -14], ['ramasseur_1', 7, 0, -10], ['ramasseur_2', 5, 10, 39], ['ramasseur_3', 13, 0, 20], ['recitant_0', -5, 0, 24], ['recitant_1', 5, 0, 23], ['recitant_2', -12, 0, 31], ['porte_cage_0', -3, 0, 14], ['porte_cage_1', 3, 0, 30]].forEach(([n, x, y, z]) => place(n, m, x, y, z, 180));
+	// la mer d'Ondelune est passée ici aussi, il y a longtemps : du corail blanchi au pied des murs et dans la nef, une dernière cuvette à l’ouest
+	const gens = Object.values(LIEUX).map(([x, , z]) => [x, z]), nef = (x, z) => Math.abs(x) < 7 && z > -24 && z < 25, flanc = (x, z) => Math.max(Math.abs(x) - 19, -24 - z, z - 27, 0), camp = (x, z) => /wool|dark_oak|barrel/.test((STATES[w.get(c + x, G + 1, c + z)] || {}).name || '');
+	fondDeMer(w, SIEGE - 4, { haut: (x, z) => Math.hypot(x, z) > SIEGE - 6 ? null : 0, libre: (x, z) => nef(x, z) || gens.some(([a, b]) => Math.hypot(x - a, z - b) < 2.5) || camp(x, z),
+		cuvette: (x, z) => x < -21 && x > -34 && z > -4 && z < 30 ? .42 : 0, recif: (x, z) => { const d = flanc(x, z); return d > 9 ? 0 : nef(x, z) ? .36 : .5 - d * .03; }, mur: () => .8, sel: 6 }); return w;
 }

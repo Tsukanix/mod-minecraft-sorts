@@ -312,6 +312,48 @@ public class HautaccordGameTests {
 		climb(helper, Ruin.ECLUSIERS);
 	}
 
+	/** Le fond de la mer, au port et dans la cathédrale occupée : aucune cuvette ne fuit, aucun corail vivant n'est au sec, aucune éponge sèche ne boit une cuvette. */
+	@GameTest(maxTicks = 200)
+	public void seaBedHolds(GameTestHelper helper) {
+		for (CityBlocks city : List.of(Ruin.ECLUSIERS.blocks(), Camp.SIEGE.blocks())) {
+			java.util.Map<Long, int[]> chunks = new java.util.HashMap<>();
+			java.util.function.Function<BlockPos, BlockState> look = p -> {
+				int[] cells = chunks.computeIfAbsent(net.minecraft.world.level.ChunkPos.pack(p.getX() >> 4, p.getZ() >> 4), k -> {
+					int[] c = city.chunk(p.getX() >> 4, p.getZ() >> 4);
+					return c == null ? new int[256 * city.height] : c;
+				});
+				int cell = cells[((p.getX() & 15) * 16 + (p.getZ() & 15)) * city.height + p.getY() + city.ground];
+				return cell == CityBlocks.OUTSIDE ? Blocks.AIR.defaultBlockState() : city.states[cell];
+			};
+			int water = 0;
+			int alive = 0;
+			for (BlockPos p : BlockPos.betweenClosed(-96, -4, -96, 95, 30, 95)) {
+				BlockState state = look.apply(p);
+				if (state.isAir()) {
+					continue;
+				}
+				boolean wet = !state.getFluidState().isEmpty();
+				boolean coral = state.is(Blocks.TUBE_CORAL_BLOCK) || state.is(Blocks.BRAIN_CORAL_BLOCK);
+				if (!wet && !coral && !state.is(Blocks.SPONGE)) {
+					continue;
+				}
+				boolean touches = false;
+				for (Direction d : Direction.values()) {
+					BlockState beside = look.apply(p.relative(d));
+					boolean fluid = !beside.getFluidState().isEmpty();
+					touches |= fluid;
+					helper.assertTrue(!wet || d == Direction.UP || fluid || beside.isSolidRender(), "L'eau fuit en " + p + " vers " + d + " : " + beside);
+				}
+				helper.assertTrue(!coral || touches, "Un corail vivant est au sec en " + p);
+				helper.assertTrue(!state.is(Blocks.SPONGE) || !touches, "Une éponge boit la cuvette en " + p);
+				water += wet ? 1 : 0;
+				alive += coral ? 1 : 0;
+			}
+			helper.assertTrue(water > 100 && alive > 50, "Il ne reste rien de la mer : " + water + " eaux, " + alive + " coraux");
+		}
+		helper.succeed();
+	}
+
 	/** La cour de Firmin tient l'eau : aucun trou dans ses murs, ses six meubles sont en bas, et l'on descend à pied jusqu'à eux. */
 	@GameTest
 	public void courtHoldsWater(GameTestHelper helper) {

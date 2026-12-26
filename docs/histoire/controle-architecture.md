@@ -60,7 +60,7 @@ La liste du §10 de [`PROMPT-ARCHITECTURE.md`](../PROMPT-ARCHITECTURE.md), rempl
 | Palette et matériaux du monde | Oui | Oui |
 | Objet de mémoire sans panneau | Oui : les six meubles en bas | Oui : la table mise pour deux |
 | Intérieur au niveau de l'extérieur | Sans objet | Rez-de-chaussée et tour seulement |
-| Ruine : le sort se devine avant d'entrer | Sans objet | Oui : ligne de sel, écluses ouvertes vers la ville, bateaux sur les toits |
+| Ruine : le sort se devine avant d'entrer | Sans objet | Oui : ligne de sel, écluses ouvertes vers la ville, bateaux sur les toits, corail et éponges |
 | Rien ne flotte, graine fixe, temps mesuré | Oui | Oui, sauf les bouts de passerelle, tenus d'un seul côté |
 | Accord de Tsukanix | En attente | En attente |
 

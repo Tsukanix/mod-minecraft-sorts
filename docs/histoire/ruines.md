@@ -98,6 +98,10 @@ Toutes sont dans le jeu, chacune au bout de la rue de son monde. En haut de chaq
 - **Leur rêve.** La rappeler, une seule fois, pour lui dire au revoir.
 - **La chute.** Elle est venue. Elle ne savait pas que la ville avait été rebâtie plus bas.
 - **Ce qu'on voit en arrivant.** Un port très loin de la mer, des bateaux posés sur les toits.
+- **Le fond de la mer est resté.** Des cuvettes d'eau où le corail bleu et rose vit encore, du corail blanchi et des éponges au pied des murs, du sable et une éponge sèche dans les barques. Le canal vide derrière la tour est devenu un récif.
+
+![Le canal devenu récif, image calculée hors du jeu](../images/histoire/eclusiers-fond-de-mer.jpg)
+
 - **Le chemin.** Par les galeries, à la hauteur où l'eau montait le soir. Deux barques servent de ponts. Au milieu, il faut traverser la rue.
 - **L'épreuve.** Une cloche sonne, puis une vague traverse la rue. Il faut être monté avant le troisième coup.
 - **Dans le jeu.** Trois coups en quatre secondes, puis la vague descend toute la rue. Elle fait 6 de dégâts, jamais la mort, et ramène vers l'entrée. Entre deux vagues, dix secondes et demie de calme. Derrière la tour, quatre écluses géantes, toutes ouvertes vers la ville.
