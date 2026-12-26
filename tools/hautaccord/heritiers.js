@@ -89,5 +89,5 @@ function siege() {
 	// la mer d'Ondelune est passée ici aussi, il y a longtemps : du corail blanchi au pied des murs et dans la nef, une dernière cuvette à l’ouest
 	const gens = Object.values(LIEUX).map(([x, , z]) => [x, z]), nef = (x, z) => Math.abs(x) < 7 && z > -24 && z < 25, flanc = (x, z) => Math.max(Math.abs(x) - 19, -24 - z, z - 27, 0), camp = (x, z) => /wool|dark_oak|barrel/.test((STATES[w.get(c + x, G + 1, c + z)] || {}).name || '');
 	fondDeMer(w, SIEGE - 4, { haut: (x, z) => Math.hypot(x, z) > SIEGE - 6 ? null : 0, libre: (x, z) => nef(x, z) || gens.some(([a, b]) => Math.hypot(x - a, z - b) < 2.5) || camp(x, z),
-		cuvette: (x, z) => x < -21 && x > -34 && z > -4 && z < 30 ? .42 : 0, recif: (x, z) => { const d = flanc(x, z); return d > 9 ? 0 : nef(x, z) ? .36 : .5 - d * .03; }, mur: () => .8, sel: 6 }); return w;
+		cuvette: (x, z) => x < -21 && x > -34 && z > -4 && z < 30 ? .42 : 0, recif: (x, z) => { const d = flanc(x, z); return d > 9 ? 0 : nef(x, z) ? .36 : .5 - d * .03; }, mur: () => .8, sel: 6, sobre: true }); return w;
 }
