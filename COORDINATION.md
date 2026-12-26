@@ -8,6 +8,9 @@
 > **Lore / histoire (2026-12-24)**: before adding or changing a spell, a mode, a map or any in-game text, read [`docs/histoire/`](docs/histoire/README.md).
 > Avant d'ajouter ou de changer un sort, un mode, une carte ou un texte du jeu, lire [`docs/histoire/`](docs/histoire/README.md) : le socle de l'histoire et la règle pour ajouter un sort en une ligne.
 
+> **Rules and roadmap (2026-12-26)**: before coding, read [`docs/REGLES-DEVELOPPEMENT.md`](docs/REGLES-DEVELOPPEMENT.md). The plan up to 2.0 is in [`docs/futur/`](docs/futur/README.md); it is not a permission to code.
+> Avant de coder, lire les [règles de développement](docs/REGLES-DEVELOPPEMENT.md), demandées par Tsukanix. Le plan jusqu'à la 2.0 est dans [`docs/futur/`](docs/futur/README.md) ; il ne donne pas la permission de coder.
+
 > **État au 21 décembre 2026 (vague 15).** L'équipe J (Thom) ne travaille pas sur le projet en ce moment ; elle cherche
 > une carte de Colisée. L'équipe T teste en local et pousse directement sur `main` quand les 95 tests passent.
 > Le fil de coordination est l'issue #51. Les tableaux ci-dessous décrivent le partage d'origine.

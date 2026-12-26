@@ -19,7 +19,10 @@ Cette version est la **référence** depuis le 24 décembre 2026. Toute nouvelle
 | [`monstres.md`](monstres.md) | les monstres touchés par la crue, trois monstres par monde, les petits boss |
 | [`regles.md`](regles.md) | ce qui ne change jamais, comment ajouter un sort, l'histoire selon les modes |
 | [`origines.md`](origines.md) | qui a imaginé chaque sort |
+| [`chapitre-2.md`](chapitre-2.md) | **après la 1.0** : arrêter la crue, les portails, les autres mondes. Rien n'est codé |
 | [`a-developper.md`](a-developper.md) | le grand rêve de chaque sage, l'Arbre du monde, les questions ouvertes |
+
+Avant de coder, lire les [règles de développement](../REGLES-DEVELOPPEMENT.md). La suite prévue est dans [le futur d'Arcanum](../futur/README.md).
 
 Pour bâtir ces lieux, suivre le [master prompt d'architecture](../PROMPT-ARCHITECTURE.md), avec ses images de référence.
 
