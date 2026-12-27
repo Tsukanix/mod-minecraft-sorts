@@ -9,9 +9,15 @@ import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.block.RechargeTable;
 import com.tsukanix.arcanum.gear.ArchmageArmor;
 import com.tsukanix.arcanum.gear.MageArmor;
+import com.tsukanix.arcanum.infusion.Infusion;
+import com.tsukanix.arcanum.infusion.InfusionTable;
+import com.tsukanix.arcanum.infusion.MemoryBasin;
+import com.tsukanix.arcanum.infusion.WorldShelf;
+import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
+import com.tsukanix.arcanum.weapon.ModWeapons;
 
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
@@ -60,7 +66,10 @@ public final class ModItems {
 		MageArmor.registerItems();
 		ArchmageArmor.registerItems(); // vague 13
 		RechargeTable.init(); // vague 13
+		WorldOre.init(); // chantier de l'histoire
+		Infusion.init();
 		Relics.registerItems();
+		ModWeapons.registerItems(); // 1.0 : les armes
 		Colosseum.registerItems(); // vague 13 : bâtons vierges
 
 		ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Arcanum.id("arcanum"));
@@ -75,14 +84,26 @@ public final class ModItems {
 				}
 				ArchmageArmor.items().forEach(output::accept);
 				output.accept(RechargeTable.SMALL_ITEM);
+				output.accept(InfusionTable.ITEM);
+				output.accept(MemoryBasin.ITEM);
+				WorldShelf.all().forEach(output::accept);
+				for (WorldOre ore : WorldOre.values()) {
+					ore.all().forEach(output::accept);
+				}
 				output.accept(RechargeTable.ITEM);
 				Relics.items().forEach(output::accept);
+				ModWeapons.all().forEach(output::accept);
 				Colosseum.items().forEach(output::accept);
 			})
 			.build());
 	}
 
 	/** Tous les bâtons de sort, dans l'ordre du registre des sorts. */
+	public static ItemStack staff(Spell spell) {
+		return SPELL_STAFFS.stream().filter(s -> s.spell() == spell).findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
+	}
+
+	/** Tous les bâtons de sort, un par sort. */
 	public static List<SpellStaffItem> spellStaffs() {
 		return Collections.unmodifiableList(SPELL_STAFFS);
 	}

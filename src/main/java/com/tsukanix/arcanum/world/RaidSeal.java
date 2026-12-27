@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.Colosseum;
+import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.progress.Feats;
@@ -104,7 +105,7 @@ public final class RaidSeal extends Block {
 			p.sendSystemMessage(Component.translatable("message.arcanum.seal.difficulty", name, Component.translatable("raid.arcanum.difficulty." + difficulty(next).id())), true);
 			return;
 		}
-		if (raid(state).equals("battlefield") && !RAIDS.stream().filter(r -> !r.equals("battlefield")).allMatch(r -> Feats.has((ServerPlayer) p, "raid_" + r))) {
+		if (raid(state).equals("battlefield") && !Hautaccord.compact() && !RAIDS.stream().filter(r -> !r.equals("battlefield")).allMatch(r -> Feats.has((ServerPlayer) p, "raid_" + r))) {
 			p.sendSystemMessage(Component.translatable("message.arcanum.seal.last").withStyle(ChatFormatting.RED)); // le dernier raid s'ouvre après les dix autres
 			return;
 		}

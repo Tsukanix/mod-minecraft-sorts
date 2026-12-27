@@ -49,9 +49,9 @@ La refonte a fondu deux sorts récents dans deux anciens. Dans l'histoire, ce so
 
 **[Tsukanix]** On ne les trouve jamais dans une ruine ni chez la secte. Ce sont ceux des grands rêves : Cosmic Goal, Stasis, Titan Drill, World Tree, Cyclone, Star Sigils, Sky Whale, Stolen Moon, Stolen Sun, Spectral Colossus, Annihilation et Singularity.
 
-**[Tsukanix]** Les raids font partie de l'histoire : chacun de ces sorts se gagne auprès du sage qui l'a rêvé. Six raids donnent déjà le bon sort dans la dernière version ; cinq sont à accorder.
+**[Tsukanix]** Les raids font partie de l'histoire : chacun de ces sorts se gagne auprès du sage qui l'a rêvé. C'est le cas dans le jeu depuis la version `0.3.0-histoire.1`.
 
-| Gardien | Donné dans la dernière version | Selon l'histoire |
+| Gardien | Donné avant | Selon l'histoire, et maintenant dans le jeu |
 | --- | --- | --- |
 | Odon | Stone Cohort | Stasis |
 | Liriane | Zenith Column | sa relique, la Graine patiente, qui deviendra World Tree |
@@ -59,7 +59,7 @@ La refonte a fondu deux sorts récents dans deux anciens. Dans l'histoire, ce so
 | Ephraïm | Sealed Court | Annihilation |
 | Le Général | Annihilation et Singularity | Singularity, puis World Tree quand la graine germe |
 
-Corvin donne déjà Star Sigils. Il donnera aussi Sky Whale, qui se fabrique dans la dernière version.
+Corvin donne Star Sigils et Sky Whale. Dans un monde créé avant les ruines, l'ancien sort est donné en plus du nouveau.
 
 **Note, à décider plus tard [Tsukanix] :** Stasis (Odon) et Cyclone (Sébille) sont de tier 3, donc moins forts que les récompenses des autres raids. Il faudra soit modifier la puissance de ces deux sorts, soit donner des récompenses supplémentaires dans ces deux raids.
 
@@ -87,7 +87,7 @@ Corvin donne déjà Star Sigils. Il donnera aussi Sky Whale, qui se fabrique dan
 
 ## Ce que cela changerait en jeu
 
-Rien de cette liste n'est lancé. Chaque point attend l'accord de Tsukanix avant d'être codé.
+Tout est fait depuis la version `0.3.0-histoire.1`, dans un nouveau monde en mode aventure. Un monde déjà commencé garde ses anciennes sources de sorts.
 
 - Douze ruines à construire : huit pour le tier 3, quatre pour le tier 4.
 - Les avant-postes et quartiers généraux de la secte, avec leurs soldats et leurs chefs.

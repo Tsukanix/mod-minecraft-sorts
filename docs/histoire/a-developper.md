@@ -40,12 +40,13 @@ Ce que Tsukanix a demandé :
 L'histoire actuelle laisse ces questions ouvertes. Elles sont classées par ce qu'elles changeraient le plus, et chacune a une piste de Claude pour démarrer.
 
 1. **Pourquoi les univers sont-ils entrés en collision ?** Le récit dit que personne ne le sait.
-   - Piste : un rêve trop grand, fait au même instant dans plusieurs mondes, les a attirés l'un vers l'autre.
+   - Première piste : un rêve trop grand, fait au même instant dans plusieurs mondes, les a attirés l'un vers l'autre.
+   - **[Tsukanix, 26 décembre]** Une entité a provoqué la crue, et on l'affronte à la fin du chapitre 2. **[Proposé]** Son nom, « Celui qui écoute », et ses raisons : [`chapitre-2.md`](chapitre-2.md).
 2. **D'où vient chaque sage ?** Une première version des douze mondes est écrite dans [`mondes.md`](mondes.md).
    - Reste à décider : les noms des mondes, et d'où venait vraiment Ysaure.
 3. **Quand reçoit-on l'Arbre du monde ?** Dans le récit, la graine de Liriane ne germe qu'à la toute fin.
-   - Piste : le sort se gagne après le Général des cendres, comme récompense de toute l'histoire.
+   - Dans le jeu : après le Général des cendres, on pose la Graine patiente dans la plaine noire (24 à 110 blocs de sa pierre). L'arbre pousse, et le bâton arrive.
 4. **Qui est le joueur ?** Son bâton s'éveille « dans une main très ordinaire », sans autre raison.
    - Piste : il est le premier à être né après la collision. Aucun univers n'est le sien, donc toutes les runes l'écoutent.
 5. **Que se passe-t-il après la fin ?** Ysaure rentre chez elle, et les mondes se touchent toujours.
-   - Piste : une déchirure s'ouvre sur un univers inconnu, ce qui laisse la place à de nouveaux sorts et à de nouveaux raids.
+   - **[Tsukanix, 26 décembre]** C'est le chapitre 2 : vaincre le Général donne la recette d'un portail, et on part dans les autres mondes pour arrêter la crue ([`chapitre-2.md`](chapitre-2.md)).

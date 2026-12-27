@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.function.BiConsumer;
 
 import com.tsukanix.arcanum.ArcanumConfig;
+import com.tsukanix.arcanum.city.Hautaccord;
 
 import org.jspecify.annotations.Nullable;
 
@@ -72,6 +73,9 @@ public final class SpellWorldEdits {
 		// isLoaded : ne jamais forcer le chargement / la génération d'un chunk (gel du serveur).
 		if (!level.isInWorldBounds(pos) || !level.isLoaded(pos) || !caster.mayBuild() || !level.mayInteract(caster, pos)) {
 			return false;
+		}
+		if (Hautaccord.guards(level, pos)) {
+			return false; // Hautaccord : les sorts s'y voient, mais n'abîment rien
 		}
 		if (Wards.protects(level, pos)) {
 			return false; // vague 10 : dans une bulle d'Égide, aucun sort ne touche aux blocs

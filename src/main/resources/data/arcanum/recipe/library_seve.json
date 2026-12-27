@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:moss_block",
+    "C": "minecraft:flowering_azalea",
+    "H": "arcanum:sapstone",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:patient_seed"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_seve"
+  }
+}

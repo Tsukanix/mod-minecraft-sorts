@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:prismarine",
+    "C": "minecraft:blue_stained_glass",
+    "H": "arcanum:tide_pearl",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:silver_mouth"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_ondelune"
+  }
+}

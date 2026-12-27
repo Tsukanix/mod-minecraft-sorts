@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:stone_bricks",
+    "C": "minecraft:dark_oak_log",
+    "H": "arcanum:watchstone",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:vault_nail"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_murval"
+  }
+}

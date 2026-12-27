@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:noon_glass_block"
+  ],
+  "result": {
+    "id": "arcanum:noon_glass",
+    "count": 9
+  }
+}

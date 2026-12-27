@@ -7,9 +7,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.client.combat.CombatInput;
 import com.tsukanix.arcanum.client.input.StaffInput;
+import com.tsukanix.arcanum.client.map.MapScreen;
 import com.tsukanix.arcanum.client.pvp.ArcanumMenuScreen;
 import com.tsukanix.arcanum.client.pvp.PvpClient;
 import com.tsukanix.arcanum.client.pvp.SpellChoiceScreen;
+import com.tsukanix.arcanum.client.skill.SkillScreen;
+import com.tsukanix.arcanum.client.weapon.WeaponInput;
 import com.tsukanix.arcanum.network.SelectSpellPayload;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.Loadout;
@@ -70,8 +73,12 @@ public final class SpellSelectScreen extends Screen {
 		KeyMapping.Category category = KeyMapping.Category.register(Arcanum.id("main"));
 		openKey = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.arcanum.spell_wheel", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, category));
+		StaffInput.register(category);
 		CombatInput.init(category);
 		ArcanumMenuScreen.register(category);
+		WeaponInput.register(category); // 1.0 : armes, arbres, carte et journal
+		SkillScreen.register(category);
+		MapScreen.register(category);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (openKey.consumeClick()) {
 				if (mc.gui.screen() == null && PvpClient.choosing()) {

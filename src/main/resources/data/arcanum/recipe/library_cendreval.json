@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:tuff",
+    "C": "minecraft:iron_block",
+    "H": "arcanum:cinder_iron",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:cracked_helm"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_cendreval"
+  }
+}

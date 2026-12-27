@@ -9,6 +9,8 @@ import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.arena.PvpCommands;
 import com.tsukanix.arcanum.arena.Training;
 import com.tsukanix.arcanum.mana.ManaData;
+import com.tsukanix.arcanum.quest.Quests;
+import com.tsukanix.arcanum.skill.Skills;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -21,16 +23,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Le mode aventure : on commence sans rien, la mana part de 60, les sorts se fabriquent, se trouvent et se gagnent. Actif dans
+ * Le mode aventure : on commence sans rien, la mana part de 60 et monte avec le niveau global ({@link Skills#mana}), les sorts se fabriquent, se trouvent et se gagnent. Actif dans
  * un nouveau monde ; un monde déjà commencé garde l'ancien mode (bâton maître offert, 100 de mana), utile pour tester.
  * {@code /arcanum adventure on|off} change de mode.
  */
 public final class Adventure {
-	/** Mana du début, gain par raid gagné, et nombre de raids qui comptent. */
-	static final float FIRST_MANA = 60;
-	static final float MANA_PER_RAID = 10;
-	static final int MANA_RAIDS = 4;
-
 	/** Les tests et le laboratoire tournent dans des mondes neufs, en mode test. */
 	public static boolean byDefault = true;
 
@@ -44,6 +41,7 @@ public final class Adventure {
 		Progress.init();
 		Feats.init();
 		Townsfolk.init();
+		Quests.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			ServerLevel world = server.overworld();
 			if (!world.hasAttached(DATA)) {
@@ -64,10 +62,11 @@ public final class Adventure {
 
 	/** Mana maximale de ce joueur en ce moment. En JcJ et à l'entraînement, tout le monde a la même. */
 	public static float maxMana(ServerPlayer p) {
-		if (!on(p.level().getServer()) || Colosseum.fights(p) || Training.has(p)) {
+		if (Colosseum.fights(p) || Training.has(p)) {
 			return ManaData.DEFAULT_MAX;
 		}
-		return FIRST_MANA + MANA_PER_RAID * Math.min(MANA_RAIDS, Progress.of(p).raids().size());
+		float learned = Skills.of(p).mana();
+		return on(p.level().getServer()) ? learned : Math.max(ManaData.DEFAULT_MAX, learned); // hors de l'aventure, on part de 100
 	}
 
 	/** Commande {@code /arcanum <name> on|off}. */

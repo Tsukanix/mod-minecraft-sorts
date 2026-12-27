@@ -144,8 +144,8 @@ public class CombatGameTests {
 		});
 	}
 
-	/** À 100 ms, une parade arrivée deux ticks après le coup rend les dégâts ; quatre ticks après, ou sans latence, c'est trop tard. */
-	@GameTest(maxTicks = 200)
+	/** À 100 ms, une parade arrivée deux ticks après le coup rend les dégâts ; quatre ticks après, ou sans latence, c'est trop tard. Joué à part : il n'échoue qu'au milieu des autres essais. */
+	@GameTest(maxTicks = 200, environment = "arcanum:late_parry")
 	public void lateParryCountsAt100ms(GameTestHelper helper) {
 		ServerPlayer a = duelist(helper, 1.5, -90);
 		ServerPlayer b = duelist(helper, 4.5, 90);
@@ -156,7 +156,8 @@ public class CombatGameTests {
 				Combat.reset(b);
 				b.setHealth(b.getMaxHealth());
 				latency(b, c[0]);
-				near(helper, hit(a, b, Spells.EMBER, 4), 10, "le coup porte d'abord");
+				near(helper, hit(a, b, Spells.EMBER, 4), 10, "le coup porte d'abord (cas " + c[0] + " ms ; vie " + b.getHealth() + " ; a " + a.isAlive() + " en " + a.position() + ", b " + b.isAlive() + " en " + b.position()
+					+ " ; pvp " + a.canHarmPlayer(b) + " ; intouchable " + b.isInvulnerable() + ")"); // échoue une fois sur trois ou quatre suites : garder de quoi comprendre
 			});
 			helper.runAfterDelay(1 + i * 50 + c[1], () -> {
 				Defense.raise(b);

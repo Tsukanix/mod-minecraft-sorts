@@ -78,14 +78,19 @@ public class UltimatesGameTests {
 		s.helper.assertFalse(SpellCaster.isActive(s.caster), "Le sort continue");
 	}
 
-	/** Un ultime promis par un raid existe, est de tier 4, et a son bâton : la récompense le donne. */
+	/** Chaque sort promis par un raid, une ruine ou la graine existe, est de tier 3 ou 4 et a son bâton ; et aucun de ces sorts n'est introuvable. */
 	@GameTest
-	public void raidsGiveUltimates(GameTestHelper helper) {
-		for (String id : List.of("citadel", "world_trees", "sand_temple", "bridge", "library")) {
-			String ultimate = Raids.def(id).ultimate().split(",")[0];
+	public void storyGivesEveryGreatSpell(GameTestHelper helper) {
+		var told = com.tsukanix.arcanum.progress.SpellSources.told();
+		for (int tier = 3; tier <= 4; tier++) {
+			for (Spell spell : SpellTiers.spells(tier)) {
+				helper.assertTrue(told.contains(spell.id().getPath()), "Introuvable en aventure : " + spell.id());
+			}
+		}
+		for (String ultimate : told) {
 			Spell spell = SpellRegistry.get(Arcanum.id(ultimate));
-			helper.assertTrue(spell != null, "Raid " + id + " : le sort " + ultimate + " n'existe pas");
-			helper.assertTrue(SpellTiers.of(spell) == 4, ultimate + " doit être de tier 4");
+			helper.assertTrue(spell != null, "Le sort " + ultimate + " n'existe pas");
+			helper.assertTrue(SpellTiers.of(spell) >= 3, ultimate + " doit être de tier 3 ou 4");
 			helper.assertTrue(ModItems.spellStaffs().stream().anyMatch(i -> i.spell() == spell), ultimate + " n'a pas de bâton");
 		}
 		helper.succeed();

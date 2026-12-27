@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "X": "#minecraft:stone_tool_materials",
+    "#": "minecraft:stick",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "  X",
+    " X ",
+    "#S "
+  ],
+  "result": {
+    "id": "arcanum:stone_katana"
+  }
+}

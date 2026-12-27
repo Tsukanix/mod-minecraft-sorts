@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.ArcanumConfig;
+import com.tsukanix.arcanum.city.Hautaccord;
 
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -128,7 +129,7 @@ public final class BulkEdits {
 			byte g = gate.get(key);
 			if (g == 0) {
 				probe.set(x, level.getSeaLevel(), z);
-				boolean ok = ArcanumConfig.terrain() && level.isLoaded(probe) && caster.mayBuild() && level.mayInteract(caster, probe)
+				boolean ok = ArcanumConfig.terrain() && !Hautaccord.near(level, x, z) && level.isLoaded(probe) && caster.mayBuild() && level.mayInteract(caster, probe)
 					&& PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, caster, probe.immutable(),
 						Blocks.STONE.defaultBlockState(), null);
 				g = ok ? (byte) 1 : (byte) 2;

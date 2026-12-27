@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:polished_blackstone",
+    "C": "minecraft:copper_block",
+    "H": "arcanum:forge_heart",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:ildric_tongs"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_braseane"
+  }
+}

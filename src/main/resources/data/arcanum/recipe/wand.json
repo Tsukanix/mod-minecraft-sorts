@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "#": "minecraft:stick",
+    "G": "minecraft:gold_nugget"
+  },
+  "pattern": [
+    "  A",
+    " # ",
+    "G  "
+  ],
+  "result": {
+    "id": "arcanum:wand"
+  }
+}

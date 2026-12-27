@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:sandstone",
+    "C": "minecraft:red_banner",
+    "H": "arcanum:feast_amber",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:garance_ribbon"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_liesse"
+  }
+}

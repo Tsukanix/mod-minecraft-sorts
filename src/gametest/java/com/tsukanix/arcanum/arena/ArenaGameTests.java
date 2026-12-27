@@ -162,8 +162,11 @@ public class ArenaGameTests {
 		var raid = root.getChild("raid");
 		helper.assertTrue(raid.getChild("join").canUse(source) && raid.getChild("leave").canUse(source), "raid join et leave sont pour tous");
 		helper.assertFalse(raid.getChild("start").canUse(source) || raid.getChild("stop").canUse(source), "raid start et stop sont pour l'hôte");
+		var skills = root.getChild("skills");
+		var follow = root.getChild("follow"); // chacun choisit ses quêtes et oublie ses propres compétences, rien d'autre
+		helper.assertTrue(skills.getChild("forget").canUse(source) && !skills.getChild("set").canUse(source), "skills forget est pour tous, set pour l'hôte");
 		for (var child : root.getChildren()) {
-			helper.assertTrue(child == pvp || child == raid || child.getName().equals("colisee") || !child.canUse(source), "/arcanum " + child.getName() + " doit rester aux opérateurs");
+			helper.assertTrue(child == pvp || child == raid || child == skills || child == follow || child.getName().equals("colisee") || !child.canUse(source), "/arcanum " + child.getName() + " doit rester aux opérateurs");
 		}
 		helper.assertFalse(root.getChild("colisee").getChild("start").canUse(source) || root.getChild("colisee").getChild("kit").canUse(source), "colisee start et kit");
 		server.getPlayerList().remove(p);

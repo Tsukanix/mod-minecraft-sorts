@@ -1,7 +1,7 @@
 package com.tsukanix.arcanum.client.combat;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.tsukanix.arcanum.client.input.StaffInput;
+import com.tsukanix.arcanum.client.weapon.WeaponInput;
 import com.tsukanix.arcanum.combat.CombatInputPayload;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -10,7 +10,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
-/** Touches de défense, bâton en main (Options → Contrôles) : V = parade puis garde, C = esquive. */
+/** Touches de défense, bâton ou arme en main (Options → Contrôles) : V = parade puis garde, C = esquive. */
 public final class CombatInput {
 	private static KeyMapping guard;
 	private static KeyMapping dodge;
@@ -28,7 +28,7 @@ public final class CombatInput {
 	}
 
 	private static void tick(Minecraft mc) {
-		boolean active = StaffInput.holdsStaff(mc.player) && mc.gui.screen() == null;
+		boolean active = WeaponInput.guards(mc.player) && mc.gui.screen() == null;
 		boolean down = active && guard.isDown();
 		if (down != guarding) {
 			guarding = down;

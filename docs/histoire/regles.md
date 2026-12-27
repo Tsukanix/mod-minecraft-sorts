@@ -19,6 +19,8 @@
 
 **[Tsukanix]** Plusieurs siècles séparent la seconde crue du présent. Les sorts de tier 3 et 4 hors de l'histoire principale se trouvent dans les ruines des factions effondrées et chez la secte. Ceux de l'histoire principale n'y sont jamais.
 
+**[Tsukanix]** La campagne actuelle est le **chapitre 1**. Au chapitre 2, on part dans les autres mondes pour battre l'entité qui a provoqué la crue. Voir [`chapitre-2.md`](chapitre-2.md).
+
 Pour changer un de ces points, il faut l'accord de Tsukanix.
 
 ## La règle des deux âges **[Tsukanix pour la règle, Gardé pour les noms]**
