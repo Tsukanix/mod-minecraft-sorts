@@ -199,6 +199,8 @@ intérieur, neuf ou modifié. Remplir sa liste de contrôle (§10) dans la pull 
 | [`docs/CHANTIER-HISTOIRE.md`](docs/CHANTIER-HISTOIRE.md) | État du chantier de l'histoire : ce qui est en jeu, décisions, mesures, ce qui reste à essayer |
 | [`docs/COMBAT.md`](docs/COMBAT.md), [`docs/EQUILIBRAGE.md`](docs/EQUILIBRAGE.md) | Règles et chiffres du combat |
 | [`docs/FICHES-SORTS.md`](docs/FICHES-SORTS.md) | Fiches des nouveaux sorts |
+| [`docs/REGLES-DEVELOPPEMENT.md`](docs/REGLES-DEVELOPPEMENT.md) | **Règles de développement**, à lire avant de coder : histoire, plan, jeu, technique, liste de contrôle |
+| [`docs/futur/`](docs/futur/README.md) | **Le futur du mod** : feuille de route jusqu'à la 2.0, armes et arbres, métiers, carte, mods existants |
 | [`docs/histoire/`](docs/histoire/README.md) | **L'histoire du mod** (référence) : le récit, les mondes, le monde actuel, les minerais, les monstres, les règles, l'origine de chaque sort. Première ébauche : [`docs/RECIT.md`](docs/RECIT.md), [`docs/UNIVERS.md`](docs/UNIVERS.md) |
 | [`docs/HISTOIRE.md`](docs/HISTOIRE.md), [`docs/MUSIQUES.md`](docs/MUSIQUES.md) | Boss, raids, progression et livres en jeu ; musiques |
 | [`docs/PROMPT-ARCHITECTURE.md`](docs/PROMPT-ARCHITECTURE.md) | **Master prompt d'architecture**, obligatoire pour tout ce qui se construit : style, chiffres, images des douze mondes, liste de contrôle |
