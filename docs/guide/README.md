@@ -1,7 +1,7 @@
 # Guide pour programmer Arcanum à la main
 
 Ce dossier explique **comment le code fonctionne** et **comment le modifier soi-même**, avec un logigramme pour chaque partie.
-Il décrit la version `0.3.0-histoire.1`. Quand le code et le guide se contredisent, c'est le code qui a raison : corrigez le guide dans la même modification.
+Il décrit la version `1.0.0-beta.1`. Quand le code et le guide se contredisent, c'est le code qui a raison : corrigez le guide dans la même modification.
 
 ## Par où commencer
 
@@ -29,6 +29,7 @@ Il décrit la version `0.3.0-histoire.1`. Quand le code et le guide se contredis
 | [11 Recettes](11-recettes.md) | ajouter quelque chose, pas à pas | **pratique** |
 | [12 Tests et outils](12-tests-et-outils.md) | vérifier son travail, chercher une panne | pratique |
 | [13 Normes et glossaire](13-normes-et-glossaire.md) | règles d'écriture, vocabulaire, points à surveiller | référence |
+| [14 Armes, métiers et carte](14-armes-metiers-et-carte.md) | arbres de compétences, suites de coups, métiers, mana, repères | **détaillé** |
 | [`sorts/`](sorts/README.md) | un logigramme pour chacun des sorts | un par sort |
 
 ## Lire les logigrammes

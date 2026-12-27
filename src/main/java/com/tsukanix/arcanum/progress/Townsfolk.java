@@ -88,6 +88,11 @@ public final class Townsfolk {
 		public String id() {
 			return name().toLowerCase(Locale.ROOT);
 		}
+
+		/** N'existe-t-il qu'à Hautaccord ? */
+		public boolean cityOnly() {
+			return cityOnly;
+		}
 	}
 
 	private static final String TAG = "arcanum.townsfolk";
@@ -402,6 +407,9 @@ public final class Townsfolk {
 				} else if (Quests.current(p) == QuestStep.HEADQUARTERS) {
 					topics.add(topic(key, "heirs", Component.translatable(key + ".heirs")));
 				}
+				if (!Hautaccord.exists()) {
+					topics.add(untangle()); // un monde sans ville n'a pas d'Odilon
+				}
 				gift(p, "anselme", new ItemStack(Tomes.tome(2)), new ItemStack(Tomes.tome(3)));
 				again(p, "anselme", QuestStep.ACCORD, Tomes.tome(2));
 			}
@@ -515,12 +523,26 @@ public final class Townsfolk {
 				}
 				topics.add(topic(key, "world", Component.translatable(key + ".world")));
 				topics.add(topic(key, "knot", Component.translatable(key + ".knot")));
+				topics.add(untangle());
 			}
 			case PASSANTE -> topics.add(topic(key, "after", Component.translatable(key + ".after")));
 		}
 		int won = Progress.of(p).raids().size();
 		String mood = who == Who.PASSANTE ? "" : who.cityOnly ? Quests.mood(p, who) : won == 0 ? ".hello" : won < Raids.ids().size() ? ".again" : ".end";
 		return window(name(who, who == Who.PASSANTE), Component.translatable(who == Who.PASSANTE ? key + ".hello" : key + mood), topics);
+	}
+
+	/** Oublier ses compétences pour choisir autrement, après avoir demandé si l'on est sûr. */
+	private static ActionButton untangle() {
+		Component ask = Component.translatable("npc.arcanum.untangle.ask");
+		return open(ask, window(ask, Component.translatable("npc.arcanum.untangle"), List.of(
+			button(Component.translatable("npc.arcanum.untangle.yes"), new ClickEvent.RunCommand("arcanum skills forget")))));
+	}
+
+	/** Celui qui fait oublier : Odilon à Hautaccord, Anselme dans un monde sans ville. */
+	public static boolean untangler(ServerPlayer p, double range) {
+		Who keeper = Hautaccord.exists() ? Who.ODILON : Who.ANSELME;
+		return !p.level().getEntitiesOfClass(Mannequin.class, p.getBoundingBox().inflate(range), m -> who(m) == keeper).isEmpty();
 	}
 
 	private static ActionButton topic(String key, String topic, Component answer) {
@@ -535,6 +557,11 @@ public final class Townsfolk {
 	/** Un bouton qui ouvre cette fenêtre. */
 	public static ActionButton open(Component label, Dialog next) {
 		return button(label, new ClickEvent.ShowDialog(Holder.direct(next)));
+	}
+
+	/** Un bouton qui lance cette commande du mod. */
+	public static ActionButton command(Component label, String command) {
+		return button(label, new ClickEvent.RunCommand(command));
 	}
 
 	private static ActionButton button(Component label, @Nullable ClickEvent click) {

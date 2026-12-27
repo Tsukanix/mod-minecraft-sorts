@@ -74,3 +74,25 @@ La liste suit la dernière version : les 58 sorts de la refonte, plus World Tree
 | Tempest Organ | souvenir | Les Maîtres de chœur : un air ancien, joué par la foudre devant toute la ville |
 | First Dawn | rêve | Liriane Aube : le matin d'après la maladie ; ceux qu'elle a guéris se le sont appris entre eux |
 | World Tree | rêve | Liriane Aube : un arbre assez grand pour soigner un monde, resté en graine jusqu'au dernier jour |
+
+## Les sortilèges d'arme (1.0, liste ouverte)
+
+Ils n'ont pas de bâton et ne s'infusent pas : c'est l'arme qui les apprend à la main, à force. **[Proposé]** Les quinze origines ci-dessous.
+
+| Sortilège | Arme | Né de | Origine |
+| --- | --- | --- | --- |
+| Returning Edge | épée | souvenir | Le peuple : une maîtresse d'armes qui voulait que chaque coup lui revienne, comme ses élèves |
+| Split Echo | hache | souvenir | Le peuple : un bûcheron seul dans sa vallée, et la montagne qui frappait après lui |
+| Far Point | lance | idée | Le peuple : une sentinelle qui voyait venir l'ennemi trop tôt, et n'avait pas le bras assez long |
+| Heavy Sky | masse | rêve | Le peuple : un forgeron qui rêvait que son enclume tombait vers le haut |
+| Drowned Anchor | trident | cauchemar | Le peuple : un équipage, et l'ancre qui n'a jamais voulu remonter seule |
+| Echo Arrow | arc | idée | Le peuple : une chasseuse qui n'avait plus qu'une flèche, et trois loups |
+| Buried Star | arbalète | souvenir | Le peuple : des mineurs qui avaient trouvé une étoile, et l'ont remise en terre |
+| Falling Gate | épée à deux mains | souvenir | Le peuple : le garde qui a fermé la porte derrière les autres, sans passer |
+| Silent Draw | katana | rêve | Le peuple : un duel si rapide que les deux ont salué avant de savoir qui avait perdu |
+| Pinned Shadow | dague | cauchemar | Le peuple : une voleuse que son ombre voulait dénoncer |
+| Quake Line | hache à deux mains | idée | Le peuple : un puisatier impatient, qui fendait la terre pour voir où était l'eau |
+| Swallow Flight | arc court | souvenir | Le peuple : un enfant qui apprenait à tirer sous un nid d'hirondelles, et n'en a jamais touché une |
+| Star Road | arc long | rêve | Le peuple : une guetteuse qui tirait vers le ciel pour que son frère retrouve la maison |
+| Skipping Spark | baguette | rêve | Le peuple : une apprentie qui faisait des ricochets, et a manqué d'eau |
+| Full Return | bouclier | cauchemar | Le peuple : un vétéran qui rêvait, chaque nuit, de tous les coups qu'il avait arrêtés |

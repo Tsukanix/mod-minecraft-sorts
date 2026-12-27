@@ -2,7 +2,7 @@
 
 [← Le futur d’Arcanum](README.md)
 
-**[Tsukanix]** : Tsukanix l’a décidé. **[Proposé]** : Claude l’a proposé, Tsukanix ne s’est pas encore prononcé. **Rien n’est codé.**
+**[Tsukanix]** : Tsukanix l’a décidé. **[Proposé]** : Claude l’a proposé, Tsukanix ne s’est pas encore prononcé. **Codé le 27 décembre 2026**, avec les propositions de cette page comme base : [guide](../guide/14-armes-metiers-et-carte.md). Restent à faire : les gestes animés propres à chaque arme.
 
 ## Ce que Tsukanix a décidé
 

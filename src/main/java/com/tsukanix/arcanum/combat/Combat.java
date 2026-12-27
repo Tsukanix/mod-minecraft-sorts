@@ -16,6 +16,7 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellTiers;
 import com.tsukanix.arcanum.spell.impl.ClearRainSpell;
 import com.tsukanix.arcanum.spell.impl.SealedCourtSpell;
+import com.tsukanix.arcanum.weapon.Chains;
 
 import org.jspecify.annotations.Nullable;
 
@@ -103,7 +104,7 @@ public final class Combat {
 		Reaction reaction = reaction(s, element);
 		float chain = chain(s, rules, ctx);
 		float scale = chain * (reaction == null ? 1 : 1 + rules.reaction()) * (s.now() < s.openUntil ? 1 + rules.openingBonus() : 1)
-			* Relics.quenched(ctx.caster(), !s.chain.containsKey(ctx), s.has(Mark.WET) || s.has(Mark.CHILLED));
+			* Chains.runic(ctx.caster()) * Relics.quenched(ctx.caster(), !s.chain.containsKey(ctx), s.has(Mark.WET) || s.has(Mark.CHILLED));
 
 		float before = target.getHealth() + target.getAbsorptionAmount();
 		if (!during(ctx, () -> blow.deal(scale))) {

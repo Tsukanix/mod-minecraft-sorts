@@ -11,7 +11,7 @@ Arcanum ajoute **59 sorts** qu'on **charge en maintenant**, qu'on **lance en rel
 **dirige du regard**. Ils **transforment le décor** : cratères, champs de glace, montagnes tranchées, trous noirs.
 Les mécaniques s'inspirent du jeu web *Small Magic* ; les noms, les visuels et les sons sont les nôtres.
 
-**État : en développement** (version `0.3.0-histoire.1`, décembre 2026). Vérifié par 438 tests automatiques. L'histoire se joue du réveil à l'Arbre du monde, mais
+**État : en développement** (version `1.0.0-beta.1`, décembre 2026). Vérifié par 438 tests automatiques. L'histoire se joue du réveil à l'Arbre du monde, mais
 personne ne l'a encore jouée d'un bout à l'autre. Ce qui reste à faire et à essayer : [`docs/CHANTIER-HISTOIRE.md`](docs/CHANTIER-HISTOIRE.md) pour l'histoire,
 [`docs/GRAND-CHANTIER.md`](docs/GRAND-CHANTIER.md) pour le reste.
 
@@ -36,11 +36,14 @@ Les images viennent du jeu, prises par le laboratoire du projet.
 
 | Élément | En bref |
 |---|---|
-| **Mode aventure** | Un nouveau monde commence dans la Tour de l'Accord, à **Hautaccord**, une ville indestructible, la même dans chaque partie. On fabrique ses bâtons de tiers 1 et 2 ; les tiers 3 et 4 se gagnent auprès des gardiens, dans les ruines, chez la secte et avec la graine. La mana grandit de 60 à 100. |
+| **Mode aventure** | Un nouveau monde commence dans la Tour de l'Accord, à **Hautaccord**, une ville indestructible, la même dans chaque partie. On fabrique ses bâtons de tiers 1 et 2 ; les tiers 3 et 4 se gagnent auprès des gardiens, dans les ruines, chez la secte et avec la graine. La mana grandit de 60 à 200, avec le niveau global. |
 | **Quêtes** | Sept chapitres et une quête par monde. Clic droit avec le grimoire : le journal. |
 | **Ruines et secte** | Douze ruines, chacune avec son épreuve et son sort ; sept avant-postes et le quartier général des Héritiers. |
 | **Minerais et infusion** | Un minerai par monde. La table d'infusion met un sort dans n'importe quel objet (touche **G**) ; le Bassin des souvenirs garde les sorts appris ; douze bibliothèques enchantées débloquent les tiers. |
 | **Monstres** | La crue renforce les monstres du jeu en profondeur (violet, puis rouge). Trois monstres par monde, dont un petit boss. |
+| **Armes et arbres** | Épée et hache à deux mains, katana, dague, arc court, arc long, baguette magique. Chaque arme et le bouclier ont une suite de coups, une attaque spéciale (**X**), un sortilège et un arbre de compétences (**K**). |
+| **Métiers** | Mineur, bûcheron, terrassier, fermier, pêcheur, forgeron : on progresse en répétant le geste. |
+| **Carte** | **M** : le terrain déjà vu, des repères à nommer et à partager. Une barre en haut de l'écran mène aux quêtes suivies. |
 | **Raids** | 11 lieux à trouver dans le monde (la boussole des gardiens les montre), 11 boss, de 1 à 8 joueurs, trois difficultés, cinq variantes. |
 | **PVP** | Colisée et nouvelles cartes : chacun pour soi, duel, équipes, drapeau, colline, dernière équipe debout. Menu : touche **N**. |
 | **Combat** | Parade et garde (**V**), esquive (**C**), réactions entre éléments, suites de coups, zones de danger au sol. Règles : [`docs/COMBAT.md`](docs/COMBAT.md). |

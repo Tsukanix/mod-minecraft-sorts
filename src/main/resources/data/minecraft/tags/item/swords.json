@@ -1,0 +1,25 @@
+{
+  "values": [
+    "arcanum:wooden_greatsword",
+    "arcanum:wooden_katana",
+    "arcanum:wooden_dagger",
+    "arcanum:stone_greatsword",
+    "arcanum:stone_katana",
+    "arcanum:stone_dagger",
+    "arcanum:copper_greatsword",
+    "arcanum:copper_katana",
+    "arcanum:copper_dagger",
+    "arcanum:golden_greatsword",
+    "arcanum:golden_katana",
+    "arcanum:golden_dagger",
+    "arcanum:iron_greatsword",
+    "arcanum:iron_katana",
+    "arcanum:iron_dagger",
+    "arcanum:diamond_greatsword",
+    "arcanum:diamond_katana",
+    "arcanum:diamond_dagger",
+    "arcanum:netherite_greatsword",
+    "arcanum:netherite_katana",
+    "arcanum:netherite_dagger"
+  ]
+}

@@ -5,9 +5,12 @@
 	"mixins": [
 		"AbstractArrowAccessor",
 		"BlockItemMixin",
+		"AnvilMenuMixin",
 		"ChunkGeneratorMixin",
 		"ConsumableMixin",
 		"EntityMixin",
+		"FarmBlockMixin",
+		"FishingHookMixin",
 		"FlowingFluidMixin",
 		"FloodMixin",
 		"ItemStackMixin",

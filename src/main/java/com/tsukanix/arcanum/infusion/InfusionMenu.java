@@ -4,12 +4,14 @@ import java.util.List;
 
 import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.item.SpellStaffItem;
+import com.tsukanix.arcanum.job.Smith;
 import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.SpellTiers;
+import com.tsukanix.arcanum.weapon.WandItem;
 
 import org.jspecify.annotations.Nullable;
 
@@ -48,7 +50,7 @@ public final class InfusionMenu extends AbstractContainerMenu {
 
 	/** Ce qui manque pour infuser, dans l'ordre où on le demande. */
 	public enum Problem {
-		NONE, OBJECT, SPELL, SHELVES, ORE, WRONG_ORE, LEVELS
+		NONE, OBJECT, SPELL, WAND, SHELVES, ORE, WRONG_ORE, LEVELS
 	}
 
 	private final Container inputs = new SimpleContainer(INPUTS) {
@@ -131,6 +133,11 @@ public final class InfusionMenu extends AbstractContainerMenu {
 		return LEVELS[SpellTiers.of(spell)];
 	}
 
+	/** Ce que ce joueur paie vraiment : un forgeron habile paie moins. */
+	public int cost(Spell spell) {
+		return Smith.infusion(player, levels(spell));
+	}
+
 	/** Ce qui manque encore ; calculé pareil des deux côtés. */
 	public Problem problem() {
 		Spell spell = spell();
@@ -139,6 +146,8 @@ public final class InfusionMenu extends AbstractContainerMenu {
 			return Problem.OBJECT;
 		} else if (spell == null) {
 			return Problem.SPELL;
+		} else if (!WandItem.bears(inputs.getItem(OBJECT), spell)) {
+			return Problem.WAND;
 		} else if (opening.shelves() < WorldShelf.needed(SpellTiers.of(spell))) {
 			return Problem.SHELVES;
 		} else if (Infusion.unique(spell) && !ore.isEmpty() && !worldOf(ore).equals(SpellWorlds.of(spell))) {
@@ -146,7 +155,7 @@ public final class InfusionMenu extends AbstractContainerMenu {
 		} else if (ore.getCount() < ores(spell)) {
 			return Problem.ORE;
 		}
-		return player.hasInfiniteMaterials() || player.experienceLevel >= levels(spell) ? Problem.NONE : Problem.LEVELS;
+		return player.hasInfiniteMaterials() || player.experienceLevel >= cost(spell) ? Problem.NONE : Problem.LEVELS;
 	}
 
 	private static String worldOf(ItemStack ore) {
@@ -184,11 +193,13 @@ public final class InfusionMenu extends AbstractContainerMenu {
 			Infusion.strip(plain); // l'ancien objet redevient ordinaire
 			inputs.setItem(SOURCE, plain);
 		}
-		inputs.removeItem(ORE, ores(spell));
-		inputs.setItem(OBJECT, object);
 		if (!p.hasInfiniteMaterials()) {
-			p.giveExperienceLevels(-levels(spell));
+			p.giveExperienceLevels(-cost(spell));
 		}
+		if (!Smith.infused(p, SpellTiers.of(spell))) {
+			inputs.removeItem(ORE, ores(spell));
+		}
+		inputs.setItem(OBJECT, object);
 		access.execute((level, pos) -> {
 			((ServerLevel) level).sendParticles(SoftParticles.ENCHANT, pos.getX() + 0.5, pos.getY() + 1.4, pos.getZ() + 0.5, 80, 0.4, 0.5, 0.4, 0.8);
 			((ServerLevel) level).sendParticles(SoftParticles.END_ROD, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 14, 0.2, 0.2, 0.2, 0.06);

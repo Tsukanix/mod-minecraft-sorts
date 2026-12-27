@@ -2,7 +2,6 @@ package com.tsukanix.arcanum.combat;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.fx.ScreenFx;
-import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
@@ -14,6 +13,9 @@ import com.tsukanix.arcanum.spell.SpellContext;
 import com.tsukanix.arcanum.spell.SpellTiers;
 import com.tsukanix.arcanum.spell.impl.BladeDomeSpell;
 import com.tsukanix.arcanum.spell.impl.SlowHourSpell;
+import com.tsukanix.arcanum.weapon.Arms;
+import com.tsukanix.arcanum.weapon.Chains;
+import com.tsukanix.arcanum.weapon.Specials;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -30,7 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Défense active, bâton en main (docs/COMBAT.md) :
+ * Défense active, bâton ou arme en main (docs/COMBAT.md) :
  * <ul>
  * <li><b>parade</b> : appuyer juste avant le coup l'annule et en renvoie une part (un tier 4 est seulement réduit) ;</li>
  * <li><b>garde</b> : garder la touche appuyée réduit les coups de face, jusqu'à ce que la garde se brise ;</li>
@@ -63,7 +65,7 @@ public final class Defense {
 	// ------------------------------------------------------------------ touches
 
 	private static boolean able(ServerPlayer p, CombatState s) {
-		return p.isAlive() && !p.isSpectator() && StaffItem.isStaff(p.getMainHandItem()) && s.now() >= s.staggerUntil && s.now() >= s.openUntil;
+		return p.isAlive() && !p.isSpectator() && Arms.guards(p) && s.now() >= s.staggerUntil && s.now() >= s.openUntil;
 	}
 
 	/** Touche de garde appuyée : parade d'abord, puis garde tant qu'elle reste appuyée. */
@@ -211,6 +213,12 @@ public final class Defense {
 			stopped = true;
 			return 0;
 		}
+		if (e instanceof ServerPlayer p && tier < 4 && Specials.absorbs(p, from, damage)) {
+			s.denied = attack;
+			s.deniedUntil = s.now() + DENY_TICKS;
+			stopped = true;
+			return 0;
+		}
 		float pass = tier >= 4 ? rules.parryUltimate() : 0;
 		if (s.denied == attack && s.now() < s.deniedUntil) {
 			stopped = pass == 0;
@@ -224,7 +232,7 @@ public final class Defense {
 			return damage * pass;
 		}
 		if (s.guarding && faces(e, source)) {
-			float absorbed = damage * (1 - rules.guardTaken());
+			float absorbed = damage * (1 - (e instanceof ServerPlayer p ? Chains.guardTaken(p, rules.guardTaken()) : rules.guardTaken()));
 			s.guardUsed += absorbed;
 			s.guardAt = s.now();
 			boolean broken = s.guardUsed >= e.getMaxHealth() * rules.guardMeter();
@@ -311,6 +319,7 @@ public final class Defense {
 			Mana.refund(p, PARRY_MANA);
 			Relics.parried(p);
 			Feats.grant(p, "parry");
+			Chains.parried(p, from);
 			if (from instanceof RaidCreature c && c.brain() != null) {
 				c.brain().parried(p);
 			}
@@ -348,6 +357,7 @@ public final class Defense {
 		Combat.sound(level, at, "entity.player.attack.sweep", 0.9F, 1.8F);
 		if (e instanceof ServerPlayer p) {
 			Mana.refund(p, DODGE_MANA);
+			Chains.dodged(p, from);
 			s.dodgeReadyAt = Math.min(s.dodgeReadyAt, s.now() + 10); // esquive parfaite : la suivante revient vite
 			sync(p, s);
 		}
@@ -374,7 +384,7 @@ public final class Defense {
 		if (e.onGround()) {
 			s.airDodged = false;
 		}
-		if (s.guarding && (!e.isAlive() || !StaffItem.isStaff(e.getMainHandItem()))) {
+		if (s.guarding && (!e.isAlive() || !(e instanceof Player p) || !Arms.guards(p))) {
 			lower(e, s);
 		}
 		if (s.guardUsed > 0 && s.now() - s.guardAt > GUARD_REST) {

@@ -10,12 +10,13 @@ import java.util.UUID;
 import com.tsukanix.arcanum.arena.ArenaMaps;
 import com.tsukanix.arcanum.infusion.Memories;
 import com.tsukanix.arcanum.item.ModItems;
-import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Feats;
 import com.tsukanix.arcanum.progress.Progress;
 import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.progress.SpellSources;
 import com.tsukanix.arcanum.progress.Tomes;
+import com.tsukanix.arcanum.skill.Skills;
+import com.tsukanix.arcanum.skill.Tree;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -29,6 +30,11 @@ import net.minecraft.world.item.ItemStack;
 final class RaidRewards {
 	/** Ces sorts dorment maintenant dans les ruines ; une partie créée avant elles les gagne toujours ici. */
 	private static final Map<String, String> FORMER = Map.of("citadel", "stone_cohort", "world_trees", "zenith_column", "cathedral", "tempest_organ", "library", "sealed_court", "battlefield", "annihilation");
+
+	/** Expérience d'une victoire pour l'arbre de l'arme du joueur : la première fois, les suivantes, et par difficulté au-dessus. */
+	private static final int FIRST_XP = 600;
+	private static final int AGAIN_XP = 200;
+	private static final int HARDER_XP = 100;
 
 	/** Récompenses gardées pour un joueur au sac plein, jusqu'à son retour. */
 	private static final Map<UUID, List<ItemStack>> LATE = new HashMap<>();
@@ -53,8 +59,13 @@ final class RaidRewards {
 		if (relic != null && Progress.relic(p, def.id(), raid.options().difficulty().id())) {
 			item(p, new ItemStack(relic));
 		}
-		float mana = Adventure.maxMana(p);
 		boolean first = Progress.won(p, def.id());
+		Tree tree = Skills.favourite(p);
+		if (tree != null) {
+			int xp = (first ? FIRST_XP : AGAIN_XP) + HARDER_XP * difficulty;
+			Skills.award(p, tree, xp);
+			p.sendSystemMessage(Component.translatable("message.arcanum.raid.xp", xp, tree.title()).withStyle(ChatFormatting.AQUA));
+		}
 		Feats.raid(p, def.id(), raid.options().difficulty().id());
 		if (first) {
 			var book = Tomes.ofRaid(def.id());
@@ -65,9 +76,6 @@ final class RaidRewards {
 				item(p, new ItemStack(s));
 				Memories.learn(p, s.spell()); // le gardien grave aussi son sort dans le Bassin
 			});
-			if (Adventure.maxMana(p) > mana) {
-				p.sendSystemMessage(Component.translatable("message.arcanum.raid.mana", Math.round(Adventure.maxMana(p))).withStyle(ChatFormatting.AQUA));
-			}
 		}
 	}
 

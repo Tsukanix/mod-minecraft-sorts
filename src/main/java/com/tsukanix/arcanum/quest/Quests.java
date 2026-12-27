@@ -11,6 +11,7 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.ArenaMaps;
 import com.tsukanix.arcanum.city.Camp;
 import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.map.Followed;
 import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.GuardianCompass;
@@ -126,6 +127,11 @@ public final class Quests {
 				now = current(p, line);
 			}
 		}
+	}
+
+	/** Cette suite a-t-elle commencé pour ce joueur ? */
+	public static boolean started(ServerPlayer p, QuestStep.Line line) {
+		return open(p, line);
 	}
 
 	/** Cette suite a-t-elle commencé ? Celle d'un quartier s'ouvre quand on y entre. */
@@ -293,7 +299,7 @@ public final class Quests {
 
 	// ------------------------------------------------------------------ le journal
 
-	/** Le journal de ce joueur : son chapitre, son étape, et deux boutons au plus. */
+	/** Le journal de ce joueur : son chapitre, son étape, les quêtes à suivre, et ce qu’il a déjà appris. */
 	public static Dialog journal(ServerPlayer p) {
 		QuestStep now = current(p);
 		MutableComponent text = Component.empty();
@@ -322,6 +328,12 @@ public final class Quests {
 			}
 		}
 		List<ActionButton> buttons = new ArrayList<>();
+		for (QuestStep.Line line : QuestStep.Line.values()) { // les cases : ce que la barre du haut montre
+			if (open(p, line) && current(p, line) != null) {
+				Component name = line == QuestStep.Line.MAIN ? Component.translatable("quest.arcanum.main") : Component.translatable("quest.arcanum.line." + line.id());
+				buttons.add(Townsfolk.command(Component.literal(Followed.is(p, line) ? "☑ " : "☐ ").append(Component.translatable("quest.arcanum.follow", name)), "arcanum follow " + line.id()));
+			}
+		}
 		int learned = now == null ? QuestStep.CHAPTERS : now.chapter() - 1;
 		if (learned > 0) {
 			MutableComponent all = Component.empty();

@@ -27,6 +27,7 @@ flowchart TD
 | accroupi + molette, **R** | [`StaffInput`](../../src/client/java/com/tsukanix/arcanum/client/input/StaffInput.java), [`SpellSelectScreen`](../../src/client/java/com/tsukanix/arcanum/client/screen/SpellSelectScreen.java) | [`SelectSpellPayload`](../../src/main/java/com/tsukanix/arcanum/network/SelectSpellPayload.java) |
 | **V**, **C** | [`CombatInput`](../../src/client/java/com/tsukanix/arcanum/client/combat/CombatInput.java) | [`CombatInputPayload`](../../src/main/java/com/tsukanix/arcanum/combat/CombatInputPayload.java) |
 | **N** | [`PvpClient`](../../src/client/java/com/tsukanix/arcanum/client/pvp/PvpClient.java), [`ArcanumMenuScreen`](../../src/client/java/com/tsukanix/arcanum/client/pvp/ArcanumMenuScreen.java) | [`MenuActionPayload`](../../src/main/java/com/tsukanix/arcanum/arena/MenuActionPayload.java) |
+| **X**, **K**, **M**, **J** | [page 14](14-armes-metiers-et-carte.md) | `ArmsInputPayload`, `SkillPayload`, `MapActionPayload` |
 | double appui avec l'armure d'archimage | [`ArchmageInput`](../../src/client/java/com/tsukanix/arcanum/client/input/ArchmageInput.java) | [`ArmorMovePayload`](../../src/main/java/com/tsukanix/arcanum/gear/ArmorMovePayload.java) |
 
 > Dans `CastInputPayload.Action`, une nouvelle action s'ajoute **à la fin** : le numéro de la ligne est ce qui voyage sur le réseau.

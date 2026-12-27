@@ -12,7 +12,9 @@ import com.tsukanix.arcanum.fx.SpellMusic;
 import com.tsukanix.arcanum.gear.ArchmageArmor;
 import com.tsukanix.arcanum.gear.MageArmor;
 import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.job.Jobs;
 import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.map.Maps;
 import com.tsukanix.arcanum.network.ArcanumNetwork;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.progress.Adventure;
@@ -20,6 +22,7 @@ import com.tsukanix.arcanum.raid.Raids;
 import com.tsukanix.arcanum.spell.BulkEdits;
 import com.tsukanix.arcanum.spell.EntityHold;
 import com.tsukanix.arcanum.spell.FallGuard;
+import com.tsukanix.arcanum.skill.Skills;
 import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.Ramparts;
 import com.tsukanix.arcanum.spell.SpellBudget;
@@ -41,6 +44,7 @@ import com.tsukanix.arcanum.spell.impl.StolenMoonSpell;
 import com.tsukanix.arcanum.spell.impl.StolenSunSpell;
 import com.tsukanix.arcanum.spell.impl.StoneCohortSpell;
 import com.tsukanix.arcanum.summon.Summon;
+import com.tsukanix.arcanum.weapon.Arms;
 import com.tsukanix.arcanum.world.MedievalRealm;
 import com.tsukanix.arcanum.world.RaidSites;
 import com.tsukanix.arcanum.world.Sanctuary;
@@ -110,6 +114,10 @@ public class Arcanum implements ModInitializer {
 		MageArmor.init();
 		Hautaccord.init(); // la ville de l'histoire, dans les mondes neufs
 		Adventure.init(); // grand chantier : progression
+		Skills.init(); // 1.0 : arbres de compétences, niveau global et mana
+		Arms.init(); // 1.0 : suites, attaques spéciales et sortilèges d'arme
+		Jobs.init(); // 1.0 : métiers des outils
+		Maps.init(); // 1.0 : carte, repères et quêtes suivies
 		CreatureSpawns.init(); // monstres des mondes, et la crue
 		Heirs.init(); // les gens de la secte
 		Ruins.init(); // ruines des factions

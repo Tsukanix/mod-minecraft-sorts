@@ -68,7 +68,7 @@ public final class GuardianCompass extends Item {
 	}
 
 	/** Le lieu qu'elle montre : le prochain gardien ; après le dernier, la plaine noire tant que la graine n'y est pas. */
-	private static @Nullable String goal(ServerPlayer p) {
+	public static @Nullable String goal(ServerPlayer p) {
 		String next = nextRaid(p);
 		return next == null && Quests.current(p) == QuestStep.PLANT ? "battlefield" : next;
 	}

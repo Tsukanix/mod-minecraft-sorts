@@ -4,13 +4,19 @@
 > Les chiffres sont dans `CombatRules`, avec **un jeu par mode** : monde, PVP, Raid. Changer un mode ne change jamais l'autre.
 > Le serveur décide de tout ; le client ne fait qu'afficher.
 
-## Les touches (bâton en main, réglables dans Options → Contrôles)
+## Les touches (bâton ou arme en main, réglables dans Options → Contrôles)
 
 | Touche | Action |
 |---|---|
 | **V**, juste avant un coup | **Parade** : le coup est annulé et une part repart vers l'attaquant |
 | **V**, maintenue | **Garde** : les coups de face sont réduits, jusqu'à ce que la garde se brise |
 | **C** | **Esquive** dans la direction des touches de marche (en arrière sans touche), une fois aussi en l'air |
+
+| **X** | **Attaque spéciale** de l'arme ou pouvoir de l'outil ; accroupi, le **sortilège de l'arme** |
+| **Attaque**, en bloquant au bouclier | **Coup de bouclier** |
+
+Une arme garde moins bien qu'un bâton : 65 % des dégâts passent avec une arme à une main, 75 % avec un katana, une dague ou un arc, 50 % avec une arme à deux
+mains (35 % avec Lame-rempart). Les suites de coups et les arbres : [guide, page 14](guide/14-armes-metiers-et-carte.md).
 
 On ne peut ni parer ni garder pendant qu'on prépare un sort. Lancer un sort baisse la garde.
 

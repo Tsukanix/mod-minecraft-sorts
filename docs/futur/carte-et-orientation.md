@@ -2,7 +2,7 @@
 
 [← Le futur d’Arcanum](README.md)
 
-**[Tsukanix]** : Tsukanix l’a décidé. **[Proposé]** : Claude l’a proposé, Tsukanix ne s’est pas encore prononcé. **Rien n’est codé.**
+**[Tsukanix]** : Tsukanix l’a décidé. **[Proposé]** : Claude l’a proposé, Tsukanix ne s’est pas encore prononcé. **Codé le 27 décembre 2026** : [guide](../guide/14-armes-metiers-et-carte.md).
 
 **[Tsukanix]** : la touche M ouvre une carte où l’on pose des repères. Une barre en haut de l’écran montre les quêtes choisies dans le journal et les points temporaires, sans ouvrir de menu.
 

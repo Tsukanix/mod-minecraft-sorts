@@ -18,6 +18,7 @@ import com.tsukanix.arcanum.client.scope.SunbeamRenderer;
 import com.tsukanix.arcanum.client.screen.BlankStaffScreen;
 import com.tsukanix.arcanum.client.screen.SpellSelectScreen;
 import com.tsukanix.arcanum.client.summon.SummonRenderer;
+import com.tsukanix.arcanum.client.weapon.ChainHud;
 import com.tsukanix.arcanum.network.TickPayload;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -46,6 +47,7 @@ public class ArcanumClient implements ClientModInitializer {
 		ScreenFxClient.init();
 		BlastRenderer.init(); // champignon du Soleil volé
 		SpellSelectScreen.register();
+		ChainHud.init(); // 1.0 : la suite de l'arme en main
 		CombatHud.init(); // grand chantier : combat
 		DangerRenderer.init();
 		RaidCreatureRenderer.init(); // mode Raid

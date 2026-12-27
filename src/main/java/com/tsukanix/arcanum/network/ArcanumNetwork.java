@@ -12,6 +12,8 @@ import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellRegistry;
+import com.tsukanix.arcanum.weapon.Chains;
+import com.tsukanix.arcanum.weapon.Fusions;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
@@ -90,6 +92,12 @@ public final class ArcanumNetwork {
 					if (dedicated != null && player.getCooldowns().isOnCooldown(ModItems.staff(dedicated))) {
 						player.sendSystemMessage(Component.translatable("item.arcanum.staff.cooldown").withStyle(ChatFormatting.GOLD), true);
 						return;
+					}
+					if (dedicated != null && Infusion.of(stack) != null) {
+						if (Fusions.press(player, stack, dedicated)) {
+							return; // juste après l'attaque spéciale : le sort prend la forme de l'arme
+						}
+						Chains.runicPress(player);
 					}
 					Item held = stack.getItem();
 					if (dedicated != null) {

@@ -7,7 +7,7 @@ import java.util.Locale;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.client.fx.ScreenFxClient;
-import com.tsukanix.arcanum.client.input.StaffInput;
+import com.tsukanix.arcanum.client.weapon.WeaponInput;
 import com.tsukanix.arcanum.combat.CombatHitPayload;
 import com.tsukanix.arcanum.combat.CombatStatePayload;
 import com.tsukanix.arcanum.combat.Reaction;
@@ -162,7 +162,7 @@ public final class CombatHud {
 		counter(g, font, cx, cy);
 		word(g, font, cx, cy);
 		feed(g, font, cy);
-		if (StaffInput.holdsStaff(mc.player)) {
+		if (WeaponInput.guards(mc.player)) {
 			defense(g, cx, cy);
 		}
 	}

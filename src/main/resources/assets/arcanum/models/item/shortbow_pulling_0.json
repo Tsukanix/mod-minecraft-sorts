@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "arcanum:item/shortbow_pulling_0"
+  }
+}

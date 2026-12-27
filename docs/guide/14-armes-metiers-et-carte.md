@@ -1,0 +1,135 @@
+# 14 Armes, métiers et carte
+
+[← Guide](README.md) · précédent : [13 Normes et glossaire](13-normes-et-glossaire.md)
+
+Le contenu de la 1.0 : un arbre de compétences par arme et par métier, les armes nouvelles, la mana qui grandit, la carte et la barre du haut.
+Le plan d'origine est dans [`futur/`](../futur/README.md). Tous les chiffres sont des constantes nommées en haut de chaque classe.
+
+| Paquet | Rôle |
+|---|---|
+| [`skill`](../../src/main/java/com/tsukanix/arcanum/skill) | les 21 arbres, l'expérience, les points, la mana maximale |
+| [`weapon`](../../src/main/java/com/tsukanix/arcanum/weapon) | les armes, les suites de coups, les attaques spéciales, les fusions, les sortilèges |
+| [`job`](../../src/main/java/com/tsukanix/arcanum/job) | les six métiers, et la mémoire des blocs posés |
+| [`map`](../../src/main/java/com/tsukanix/arcanum/map) | les repères et les quêtes suivies |
+
+## Les touches
+
+| Touche | Action | Classe client |
+|---|---|---|
+| **K** | arbres de compétences | `client/skill/SkillScreen` |
+| **X** | attaque spéciale, ou pouvoir de l'outil ; accroupi : sortilège de l'arme, ou pouvoir « une fois par jour » | `client/weapon/WeaponInput` |
+| attaque, bouclier levé | coup de bouclier | `client/weapon/WeaponInput` |
+| attaque, baguette en main | trait gratuit | `client/weapon/WeaponInput` |
+| **G** | sort infusé, comme avant ; au bon moment, dernier coup ou fusion | `client/input/StaffInput` |
+| **M**, **J** | carte, journal des quêtes | `client/map/MapScreen` |
+
+Le client n'envoie que l'intention (`ArmsInputPayload`, `SkillPayload`, `MapActionPayload`). Le serveur revérifie l'arme, la compétence, la mana et la recharge.
+
+## Un arbre
+
+```mermaid
+flowchart BT
+  c1["TRUNK1 : suite de coups"] --> c2["TRUNK2 : élément"] --> c3["TRUNK3 : attaque spéciale"]
+  c3 --> l1["LEFT1"] --> l2["LEFT2"] --> l3["LEFT3"] --> l4["LEFT4"]
+  c3 --> r1["RIGHT1"] --> r2["RIGHT2"] --> r3["RIGHT3"] --> r4["RIGHT4"]
+  l2 -.-> m1["LEFT_MANA, facultatif"]
+  r3 -.-> m2["RIGHT_MANA, facultatif"]
+  l4 --> s["SUMMIT : le sortilège"]
+  r4 --> s
+```
+
+- Dix niveaux, donc dix points pour quatorze places. Une seule branche finie suffit pour le sommet.
+- `Skills` garde l'expérience et les choix par **nom**, jamais par rang : ajouter un arbre ou une place n'abîme pas une sauvegarde.
+- Odilon rend tous les points sans toucher à l'expérience.
+- Forgeron : trois places attendent la suite de l'histoire. `Tree.offers` les cache.
+
+## D'un coup à l'expérience
+
+```mermaid
+flowchart TD
+  a(["Un coup touche"]) --> b{"Ennemi, hors PVP et entraînement ?"}
+  b -->|"non"| z(["Rien"])
+  b -->|"oui"| c["Chains.credit : à quelle arme revient ce coup ?"]
+  c --> d["Skills.award : l'expérience attend"]
+  d --> e["Une demi-seconde plus tard, Skills.flush note tout"]
+  e --> f{"Nouveau niveau ?"}
+  f -->|"oui"| g["Message, un point, mana recalculée"]
+  f -->|"non"| h(["Fin"])
+```
+
+## La suite de coups
+
+```mermaid
+flowchart TD
+  a(["Coup d'arme"]) --> b{"Arme prête, et dans le temps ?"}
+  b -->|"non"| r["La suite repart à un"]
+  b -->|"oui"| c{"Dernier coup ?"}
+  c -->|"non"| s["Finishers.step : le geste de l'arme"]
+  c -->|"oui"| d["Finishers.last : coup final, avec l'élément du sort infusé"]
+  d --> m{"LEFT4 et sa condition ?"}
+  m -->|"oui"| n["La suite repart, un peu plus forte"]
+  m -->|"non"| o(["Fin"])
+```
+
+Les points sous le viseur (`ChainHud`) montrent où l'on en est. Le dernier clignote quand **G** en ferait un dernier coup runique.
+
+## L'arme donne la forme, l'élément donne l'effet
+
+Un `Gesture` décrit un geste : qui, quel arbre, quel sort infusé. `strike` frappe, puis `Elements` ajoute l'effet de l'élément. On n'écrit donc jamais un mélange à la main.
+
+| Pour changer… | Ouvrir |
+|---|---|
+| la longueur ou le temps d'une suite | `Chains.length`, `Chains.window` |
+| le dernier coup d'une arme | `Finishers` |
+| une attaque spéciale | `Specials.go` |
+| une fusion (attaque spéciale puis **G**) | `Fusions` |
+| ce que fait un élément | `Elements` |
+| un sortilège d'arme | `WeaponSpells` |
+
+## La mana
+
+`Skills.mana()` : 60 au départ, +1 par niveau jusqu'à 40, puis +1 tous les 4 niveaux, +3 par option, 200 au plus. Un ancien monde garde la mana gagnée par ses raids
+(`kept`) : la plus haute des deux compte. Au Colisée, tout le monde a 100, et `Skills.active` éteint les arbres.
+
+## Les métiers
+
+```mermaid
+flowchart TD
+  a(["Bloc cassé"]) --> b{"Outil d'un métier, hors créatif ?"}
+  b -->|"non"| z(["Rien"])
+  b -->|"oui"| c{"Placed : posé par un joueur ?"}
+  c -->|"oui"| d["Aucune expérience, aucun geste large sur lui"]
+  c -->|"non"| e["Expérience du métier"]
+  e --> f{"Premier bloc du geste, pas accroupi ?"}
+  f -->|"oui"| g["Filon, arbre entier, 3 x 3 ou récolte large"]
+  f -->|"non"| z
+```
+
+Chaque bloc de plus passe par `gameMode.destroyBlock` : usure, butin et protections restent ceux du jeu. **Accroupi, on casse un seul bloc.**
+Un arbre dont une bûche a été posée par un joueur ne tombe pas : c'est peut-être une maison.
+
+## La carte et la barre
+
+- **Le terrain est dessiné par le client** (`MapTiles`), à partir des tronçons qu'il a reçus : deux par tick, en carreaux de 256 blocs gardés dans
+  `arcanum/cartes/<monde>/`. La carte ne montre donc que ce que le joueur a vu.
+- **Les repères sont au serveur** (`Markers`) : point à rejoindre (effacé à l'arrivée), repère nommé, trouvaille, chêne, ville, ruine visitée.
+- **La barre du haut** (`GoalBar`) montre les quêtes suivies, trois au plus, et les repères qui guident. Un losange plein est un lieu exact, un losange creux une zone.
+  Jamais un joueur, jamais dans une arène. Elle fait descendre la barre des boss.
+- Une nouvelle étape de quête déclare son lieu dans `QuestPlaces`.
+
+## Ajouter une arme
+
+1. Une ligne dans `Tree`, avec sa façon de se jouer et sa couleur.
+2. L'objet dans `ModWeapons`, et son dessin dans [`tools/textures/armes.py`](../../tools/textures/armes.py), qui écrit aussi modèle, recette et étiquettes.
+3. Sa suite (`Chains.length`, `Finishers`), son attaque spéciale (`Specials`), sa fusion (`Fusions`) et son sortilège (`WeaponSpells`).
+4. Les textes `skill.arcanum.<arbre>.*` dans les trois langues, et la ligne d'origine dans [`origines.md`](../histoire/origines.md).
+5. Une ligne dans `WeaponGameTests`.
+
+## Essayer
+
+`/arcanum skills set <arbre> <niveau>` donne un niveau (opérateur). `/arcanum skills forget` rend les points, chez Odilon.
+
+## Ce qui n'existe pas encore
+
+- Pas d'animation du corps propre à chaque arme : on voit le geste de Minecraft, avec nos croissants de lumière et nos particules.
+- Les armes nouvelles n'entrent pas au Colisée, qui a son propre équipement.

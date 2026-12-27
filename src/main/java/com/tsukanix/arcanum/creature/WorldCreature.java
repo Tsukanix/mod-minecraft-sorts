@@ -5,6 +5,7 @@ import java.util.function.IntConsumer;
 
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.Mark;
+import com.tsukanix.arcanum.infusion.Infusion;
 import com.tsukanix.arcanum.raid.RaidPose;
 import com.tsukanix.arcanum.spell.SpellContext;
 
@@ -41,6 +42,7 @@ public abstract class WorldCreature extends Monster {
 	private static final EntityDataAccessor<Integer> POSE_LENGTH = SynchedEntityData.defineId(WorldCreature.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(WorldCreature.class, EntityDataSerializers.INT);
 
+	/** Une arme sans magie. Une arme infusée le blesse comme un sort. */
 	private static final float WEAPON = 0.5F;
 	private static final float WEAK = 2;
 
@@ -273,7 +275,10 @@ public abstract class WorldCreature extends Monster {
 		if (cast != null) {
 			return cast.spell().id().getPath().equals(weakness()) ? damage * WEAK : damage;
 		}
-		return source.getEntity() instanceof Player && !source.is(DamageTypes.INDIRECT_MAGIC) ? damage * WEAPON : damage;
+		if (!(source.getEntity() instanceof Player p) || source.is(DamageTypes.INDIRECT_MAGIC)) {
+			return damage;
+		}
+		return Infusion.of(p.getMainHandItem()) != null ? damage : damage * WEAPON;
 	}
 
 	@Override

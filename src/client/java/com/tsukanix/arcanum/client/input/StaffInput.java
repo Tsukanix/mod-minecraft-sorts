@@ -13,6 +13,7 @@ import com.tsukanix.arcanum.network.SelectSpellPayload;
 import com.tsukanix.arcanum.network.SpellControlsPayload;
 import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.SpellControls;
+import com.tsukanix.arcanum.weapon.Arms;
 
 import org.jspecify.annotations.Nullable;
 
@@ -55,7 +56,13 @@ public final class StaffInput {
 
 	/** La touche qui lance ce que ce joueur tient, ou null s'il ne tient rien de magique. */
 	private static @Nullable KeyMapping trigger(Minecraft mc, LocalPlayer player) {
-		return holdsStaff(player) ? mc.options.keyUse : player != null && Infusion.of(player.getMainHandItem()) != null ? infused : null;
+		if (holdsStaff(player)) {
+			return mc.options.keyUse;
+		}
+		if (player == null || Infusion.of(player.getMainHandItem()) == null) {
+			return null;
+		}
+		return Arms.castsOnUse(player.getMainHandItem()) ? mc.options.keyUse : infused; // la baguette se lance comme un bâton
 	}
 
 	/** Ce joueur tient-il un bâton d'Arcanum en main principale ? */

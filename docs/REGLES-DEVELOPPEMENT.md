@@ -82,7 +82,7 @@ Le détail est dans [`futur/carte-et-orientation.md`](futur/carte-et-orientation
 | O2 | On doit pouvoir s'orienter sans ouvrir de menu | [Tsukanix] |
 | O3 | Toute nouvelle étape de quête déclare son lieu, ou une zone si le lieu est à découvrir | [Proposé] |
 | O4 | La barre ne montre jamais un adversaire en PVP | [Proposé] |
-| O5 | Une nouvelle touche se vérifie avec celles du mod (N, R, V, C, G, Q, M) et celles de Minecraft, et reste modifiable | [Proposé] |
+| O5 | Une nouvelle touche se vérifie avec celles du mod (N, R, V, C, G, Q, M, K, J, X) et celles de Minecraft, et reste modifiable | [Proposé] |
 
 ## 6. Le chapitre 2 et les autres mondes
 

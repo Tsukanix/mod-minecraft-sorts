@@ -1,10 +1,10 @@
 # Le futur d’Arcanum
 
-> **TL;DR (EN)**: roadmap after `0.3.0`. Chapter 1 ships as 1.0 with weapon skill trees, jobs, a map and all weapons; chapter 2 (other worlds) comes after. **Nothing here is coded, and nothing may be coded without Tsukanix's approval.** Rules: [`../REGLES-DEVELOPPEMENT.md`](../REGLES-DEVELOPPEMENT.md).
+> **TL;DR (EN)**: roadmap after `0.3.0`. Chapter 1 ships as 1.0 with weapon skill trees, jobs, a map and all weapons; chapter 2 (other worlds) comes after. **The 1.0 content (weapons, trees, jobs, map) is coded, see [`../guide/14-armes-metiers-et-carte.md`](../guide/14-armes-metiers-et-carte.md); chapter 2 is not, and needs Tsukanix's approval.** Rules: [`../REGLES-DEVELOPPEMENT.md`](../REGLES-DEVELOPPEMENT.md).
 
 Le plan tient en deux chapitres. Le chapitre 1 est l’histoire actuelle, enrichie d’armes magiques, d’arbres de compétences et de métiers. Le chapitre 2 envoie le joueur dans les autres mondes, un par un, pour arrêter la crue.
 
-**[Tsukanix]** : Tsukanix l’a décidé. **[Proposé]** : Claude l’a proposé, Tsukanix ne s’est pas encore prononcé. **Rien n’est codé.**
+**[Tsukanix]** : Tsukanix l’a décidé. **[Proposé]** : Claude l’a proposé, Tsukanix ne s’est pas encore prononcé. **Codé le 27 décembre 2026, à la demande de Tsukanix : les armes, les arbres, les métiers, la mana, la carte et la barre du haut** ([guide](../guide/14-armes-metiers-et-carte.md)), en une seule fois au lieu des étapes 0.4 à 0.6. Le chapitre 2 n’est pas codé.
 
 | Fichier | Ce qu’on y trouve |
 | --- | --- |

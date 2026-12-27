@@ -82,11 +82,12 @@ public final class InfusionScreen extends AbstractContainerScreen<InfusionMenu> 
 		Spell spell = menu.spell();
 		infuse.active = problem == InfusionMenu.Problem.NONE;
 		infuse.setMessage(switch (problem) {
-			case NONE -> Component.translatable("screen.arcanum.infusion.go", InfusionMenu.levels(spell));
+			case NONE -> Component.translatable("screen.arcanum.infusion.go", menu.cost(spell));
 			case SHELVES -> Component.translatable("screen.arcanum.infusion.shelves", menu.shelves(), WorldShelf.needed(SpellTiers.of(spell)));
+			case WAND -> Component.translatable("screen.arcanum.infusion.wand");
 			case ORE -> Component.translatable("screen.arcanum.infusion.ore", InfusionMenu.ores(spell));
 			case WRONG_ORE -> Component.translatable("screen.arcanum.infusion.wrong_ore", Component.translatable("world.arcanum." + SpellWorlds.of(spell)));
-			case LEVELS -> Component.translatable("screen.arcanum.infusion.levels", InfusionMenu.levels(spell));
+			case LEVELS -> Component.translatable("screen.arcanum.infusion.levels", menu.cost(spell));
 			case OBJECT -> Component.translatable("screen.arcanum.infusion.object");
 			case SPELL -> Component.translatable("screen.arcanum.infusion.spell");
 		});
@@ -135,7 +136,7 @@ public final class InfusionScreen extends AbstractContainerScreen<InfusionMenu> 
 	private void tooltip(GuiGraphicsExtractor g, Spell s) {
 		int tier = SpellTiers.of(s);
 		List<Component> lines = new ArrayList<>(List.of(s.displayName(), Component.translatable("item.arcanum.tier." + tier).withStyle(ChatFormatting.LIGHT_PURPLE)));
-		lines.add(Component.translatable("screen.arcanum.infusion.cost", InfusionMenu.ores(s), InfusionMenu.levels(s)).withStyle(ChatFormatting.GOLD));
+		lines.add(Component.translatable("screen.arcanum.infusion.cost", InfusionMenu.ores(s), menu.cost(s)).withStyle(ChatFormatting.GOLD));
 		if (WorldShelf.needed(tier) > 0) {
 			lines.add(Component.translatable("screen.arcanum.infusion.shelves", menu.shelves(), WorldShelf.needed(tier)).withStyle(ChatFormatting.AQUA));
 		}
