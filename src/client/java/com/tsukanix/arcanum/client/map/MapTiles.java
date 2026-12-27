@@ -30,14 +30,17 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * Le terrain de la carte, en carreaux de 256 blocs. Chaque tick dessine un ou deux tronçons déjà chargés autour du joueur : la carte ne
+ * Le terrain de la carte, en carreaux de 256 blocs. Chaque tick dessine cinq tronçons déjà chargés autour du joueur : la carte ne
  * montre que ce qu'il a vu. Les carreaux se gardent en images dans {@code arcanum/cartes/<monde>/<dimension>}.
  */
 final class MapTiles {
 	/** Côté d'un carreau, en blocs et en pixels. */
 	static final int SIZE = 256;
 	private static final int CHUNK = 16;
-	private static final int PER_TICK = 2;
+	/** Tronçons lointains dessinés par tick : le tour complet prend environ huit secondes. */
+	private static final int FAR_PER_TICK = 4;
+	/** Côté du carré redessiné sans cesse autour du joueur, en tronçons. */
+	private static final int NEAR = 5;
 	/** On redessine les tronçons jusqu'à cette distance, en tronçons. */
 	private static final int RANGE = 12;
 	private static final int SAVE_EVERY = 40;
@@ -97,17 +100,21 @@ final class MapTiles {
 		int side = RANGE * 2 + 1;
 		int cx = mc.player.chunkPosition().x();
 		int cz = mc.player.chunkPosition().z();
-		for (int i = 0; i < PER_TICK; i++) {
-			// Une fois sur deux tout près du joueur, l'autre plus loin : ce qu'il change se voit vite.
-			step++;
-			int reach = i == 0 ? 5 : side;
-			int n = step % (reach * reach);
-			draw(mc.level, cx + n % reach - reach / 2, cz + n / reach - reach / 2, mc.player.getBlockY());
+		step++;
+		around(mc, cx, cz, NEAR, step); // tout près du joueur : ce qu'il change se voit vite
+		for (int i = 0; i < FAR_PER_TICK; i++) {
+			around(mc, cx, cz, side, step * FAR_PER_TICK + i);
 		}
 		if (clock % SAVE_EVERY == 0) {
 			TILES.values().stream().filter(t -> t != null && t.unsaved).findFirst().ifPresent(MapTiles::save);
 			trim();
 		}
+	}
+
+	/** Dessine le n-ième tronçon d'un carré de {@code side} tronçons centré sur le joueur ; n avance de 1 en 1 pour n'en sauter aucun. */
+	private static void around(Minecraft mc, int cx, int cz, int side, int n) {
+		int i = Math.floorMod(n, side * side);
+		draw(mc.level, cx + i % side - side / 2, cz + i / side - side / 2, mc.player.getBlockY());
 	}
 
 	private static Path file(int tx, int tz) {

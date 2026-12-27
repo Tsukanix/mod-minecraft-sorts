@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component;
 
 /** Les arbres de compétences (touche K) : la liste à gauche, l'arbre choisi à droite. Un clic sur une place ouverte la prend. */
 public final class SkillScreen extends Screen {
-	private static final int LIST = 112;
+	private static final int LIST = 132;
 	private static final int ROW = 12;
 	private static final int COLUMN = 30;
 	private static final int LINE = 24;
@@ -128,6 +128,11 @@ public final class SkillScreen extends Screen {
 
 	private void list(GuiGraphicsExtractor g, Skills mine) {
 		Tree hover = row(mouseX(), mouseY());
+		// La liste est plus longue que la fenêtre : les flèches disent de quel côté rouler.
+		if (rows < Tree.values().length) {
+			g.text(font, "▲", left + LIST - 28, top + 27, scroll > 0 ? GOLD : 0xFF4A4658, true);
+			g.text(font, "▼", left + LIST - 17, top + 27, scroll < Tree.values().length - rows ? GOLD : 0xFF4A4658, true);
+		}
 		for (int i = 0; i < rows; i++) {
 			Tree t = Tree.values()[scroll + i];
 			int y = top + 38 + i * ROW;

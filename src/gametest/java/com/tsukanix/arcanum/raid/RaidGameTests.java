@@ -112,7 +112,7 @@ public final class RaidGameTests {
 				com.tsukanix.arcanum.progress.Adventure.set(server, true);
 				float mana = com.tsukanix.arcanum.progress.Adventure.maxMana(a);
 				com.tsukanix.arcanum.progress.Adventure.set(server, false);
-				helper.assertTrue(mana == 70, "En aventure, la mana monte de 10 par raid : " + mana);
+				helper.assertTrue(mana == 60, "Un raid ne donne plus de mana, elle vient des arbres : " + mana);
 				helper.assertTrue(raid[0].level().getEntities(RaidCreature.TYPE, c -> true).isEmpty(), "Plus aucune créature");
 				end(server, all);
 			})
@@ -811,7 +811,7 @@ public final class RaidGameTests {
 		}).thenExecute(() -> {
 			helper.getLevel().removeBlock(pos, false);
 			helper.assertTrue(done.equals(Raids.ids()) && done.size() == 11, "Les onze raids dans l'ordre : " + done);
-			helper.assertTrue(com.tsukanix.arcanum.progress.Adventure.maxMana(a) == 100, "La mana finit à 100");
+			helper.assertTrue(com.tsukanix.arcanum.progress.Adventure.maxMana(a) == 60, "Les raids seuls ne donnent plus de mana");
 			Set<String> ultimates = new HashSet<>();
 			for (int i = 0; i < a.getInventory().getContainerSize(); i++) {
 				if (a.getInventory().getItem(i).getItem() instanceof com.tsukanix.arcanum.item.SpellStaffItem s) {
