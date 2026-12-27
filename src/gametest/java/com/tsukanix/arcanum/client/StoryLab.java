@@ -181,6 +181,36 @@ final class StoryLab {
 	}
 
 	/** La map de test : la place, un vrai clic sur chaque panneau qui mène quelque part, puis tout vu du ciel. */
+	static void keepers() throws Exception {
+		BlastLab.command("time set noon");
+		for (Ruin r : Ruin.values()) {
+			BlockPos at = server(s -> r.spot("coffre"));
+			BlockPos top = server(s -> r.spot("sommet"));
+			server(s -> {
+				player(s).setGameMode(GameType.CREATIVE);
+				return null;
+			});
+			double dx = top.getX() - at.getX();
+			double dz = top.getZ() - at.getZ();
+			double far = Math.max(1, Math.hypot(dx, dz));
+			double x = at.getX() + 0.5 + dx / far * 2.4;
+			double z = at.getZ() + 0.5 + dz / far * 2.4;
+			BlastLab.look(x, z, at.getY(), at.getX() + 0.5, at.getZ() + 0.5, at.getY() + 0.9);
+			BlastLab.settle();
+			shot("garde_" + r.id() + "_plein");
+			server(s -> {
+				ServerPlayer p = player(s);
+				press(p, at);
+				var gift = com.tsukanix.arcanum.ruin.Ruins.gift(r);
+				Arcanum.LOGGER.info("[labo] {} : {} ; {} bâton(s), {} minerais", r, s.overworld().getBlockState(at), p.getInventory().countItem(ModItems.staff(gift.spell()).getItem()), p.getInventory().countItem(gift.gem()));
+				p.getInventory().clearContent();
+				return null;
+			});
+			Thread.sleep(1500);
+			shot("garde_" + r.id() + "_vide");
+		}
+	}
+
 	static void testMap() throws Exception {
 		int g = com.tsukanix.arcanum.world.TestMap.GROUND;
 		int x = com.tsukanix.arcanum.world.TestMap.X;
@@ -249,7 +279,7 @@ final class StoryLab {
 		}
 		for (BlockPos at : spots) {
 			String found = server(s -> s.overworld().getBlockState(at).toString());
-			if (found.contains("chest") || found.contains("barrel")) {
+			if (found.contains("chest") || found.contains("barrel") || found.contains("spell_keeper")) {
 				chests++;
 			} else {
 				Arcanum.LOGGER.error("[labo] ERROR pas de coffre en {} : {}", at, found);

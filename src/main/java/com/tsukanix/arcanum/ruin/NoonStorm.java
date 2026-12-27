@@ -5,14 +5,12 @@ import com.tsukanix.arcanum.combat.Danger;
 import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.fx.Lightning;
-import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.Quests;
-import com.tsukanix.arcanum.spell.Spells;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -28,7 +26,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix4f;
@@ -229,7 +226,7 @@ final class NoonStorm {
 		return i > FROM && i < TO + 2 && Math.abs(z * way.x - x * way.z) < half && up > -1.5 && up < 8;
 	}
 
-	/** Le coffre, le carnet de route et le sac de lettres. */
+	/** Le Garde-sort, le carnet de route et le sac de lettres. */
 	static InteractionResult use(ServerPlayer p, ServerLevel level, InteractionHand hand, BlockPos pos) {
 		Ruin r = Ruin.CAVALIERS;
 		if (!r.holds(pos)) {
@@ -238,7 +235,7 @@ final class NoonStorm {
 		boolean main = hand == InteractionHand.MAIN_HAND;
 		if (pos.equals(r.spot("coffre"))) {
 			if (main) {
-				Ruins.open(p, r, Spells.THUNDER_DRAGON, new ItemStack(WorldOre.PLUMESTONE.gem(), 4));
+				Ruins.open(p, r);
 			}
 			return InteractionResult.SUCCESS_SERVER;
 		}

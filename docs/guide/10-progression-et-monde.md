@@ -83,7 +83,8 @@ Un monde déjà commencé ne reçoit jamais la ville ni les ruines.
 |---|---|
 | [`Hautaccord`](../../src/main/java/com/tsukanix/arcanum/city/Hautaccord.java) | où est la ville, ses lieux nommés, ses interdits |
 | [`Ruin`](../../src/main/java/com/tsukanix/arcanum/city/Ruin.java) | la place de chaque ruine |
-| [`Ruins`](../../src/main/java/com/tsukanix/arcanum/ruin/Ruins.java) | le coffre de la tour, une fois par joueur |
+| [`Ruins`](../../src/main/java/com/tsukanix/arcanum/ruin/Ruins.java) | ce que chaque ruine garde (`gift`), donné une fois par joueur (`open`) |
+| [`SpellKeeper`](../../src/main/java/com/tsukanix/arcanum/ruin/SpellKeeper.java) | le Garde-sort, le bloc en haut de la tour. [`KeeperRenderer`](../../src/client/java/com/tsukanix/arcanum/client/ruin/KeeperRenderer.java) y montre la récompense tant que ce joueur ne l'a pas prise |
 
 | Monde | Le jeu de sa quête | Sa ruine | L'épreuve | Le sort gardé |
 |---|---|---|---|---|

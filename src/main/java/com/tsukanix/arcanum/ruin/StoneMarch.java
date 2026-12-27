@@ -6,13 +6,11 @@ import java.util.List;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.combat.Danger;
-import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.Quests;
-import com.tsukanix.arcanum.spell.Spells;
 import com.tsukanix.arcanum.summon.Summon;
 import com.tsukanix.arcanum.summon.SummonPose;
 
@@ -29,7 +27,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -196,7 +193,7 @@ public final class StoneMarch {
 		return (int) MEN.stream().filter(m -> !m.isRemoved()).count();
 	}
 
-	/** Le coffre et le livre des ordres. */
+	/** Le Garde-sort et le livre des ordres. */
 	static InteractionResult use(ServerPlayer p, ServerLevel level, InteractionHand hand, BlockPos pos) {
 		Ruin r = Ruin.MACONS;
 		if (!r.holds(pos)) {
@@ -204,7 +201,7 @@ public final class StoneMarch {
 		}
 		if (pos.equals(r.spot("coffre"))) {
 			if (hand == InteractionHand.MAIN_HAND) {
-				Ruins.open(p, r, Spells.STONE_COHORT, new ItemStack(WorldOre.WATCHSTONE.gem(), 4));
+				Ruins.open(p, r);
 			}
 			return InteractionResult.SUCCESS_SERVER;
 		}

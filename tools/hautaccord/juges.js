@@ -2,7 +2,7 @@
 // Le tribunal des Juges (docs/histoire/ruines.md) : une petite ville de la Marge, intacte jusqu'à un cercle tracé au couteau. Dedans, tout est
 // haché en lignes droites, comme une page qu'on a rayée : les maisons, les bancs, la tour. L'axe x pointe vers Hautaccord ; on arrive par là.
 const PRETOIRE = 96, SCEAU = 63, AUDIENCE = 40, LIGNES = 10, LIGNE_0 = 14, SAUF = [-3, 3, 0, -4, 2, 4, -2, -4, 3, 0]; // rayon ; le cercle ; le plancher du sommet ; les lignes de loi, depuis la tour ; où le mot « sauf » est écrit
-neuf('=chest[facing=east]', '=lectern[facing=east,has_book=true]', '=light[level=12]', '=light[level=9]', '=arcanum:worn_eraser', '=white_carpet', '=red_concrete', '=black_concrete', '=barrel[facing=up]', '=candle[candles=3,lit=true]', '=podzol', '=iron_block');
+neuf('=arcanum:spell_keeper[ruin=juges]', '=lectern[facing=east,has_book=true]', '=light[level=12]', '=light[level=9]', '=arcanum:worn_eraser', '=white_carpet', '=red_concrete', '=black_concrete', '=barrel[facing=up]', '=candle[candles=3,lit=true]', '=podzol', '=iron_block');
 function juges() {
 	const w = new World(N, YMAX, N), p = w.at(0, 0, 0), k = KIT.marge, used = new Uint8Array(N * N), chene = B('dark_oak_planks'), bois = B('dark_oak_wood'), livres = B('bookshelf'), quartz = B('smooth_quartz'), nuit = B('crying_obsidian');
 	const allee = (x, z) => x > 0 && Math.abs(z) < 7;
@@ -65,7 +65,7 @@ function salleDuJuge(p, Y) {
 	p.box(-1, Y, -5, 1, Y + 2, -3, 0); p.box(-2, Y, 0, 2, Y, 0, 0);
 	p.box(-6, Y, 6, 6, Y, 8, (x, y, z) => Math.hypot(x, z) < 9 ? bois : -1); for (let x = -5; x <= 5; x++) p.set(x, Y, 5, Math.abs(x) > 2 ? stair('dark_oak_planks', 0) : -1);
 	p.box(-1, Y + 1, 8, 1, Y + 4, 8, livres); p.set(0, Y + 1, 7, stair('dark_oak_planks', 0)); for (const s of [-1, 1]) p.set(s, Y + 1, 7, chene); p.set(1, Y + 4, 8, 0); p.set(1, Y + 3, 8, stair('dark_oak_planks', 1)); p.set(0, Y + 4, 8, stair('dark_oak_planks', 1)); p.set(1, Y + 2, 7, quartz); // le dossier est tranché en biais, la lame est restée
-	p.set(-4, Y + 1, 7, MC('chest[facing=east]')); p.set(4, Y + 1, 7, MC('lectern[facing=east,has_book=true]')); p.set(-6, Y, -4, chene); p.box(-7, Y, -3, -7, Y, 1, stair('dark_oak_planks', 3)); p.box(7, Y, -3, 7, Y, 1, stair('dark_oak_planks', 1));
+	p.set(-4, Y + 1, 7, MC('arcanum:spell_keeper[ruin=juges]')); p.set(4, Y + 1, 7, MC('lectern[facing=east,has_book=true]')); p.set(-6, Y, -4, chene); p.box(-7, Y, -3, -7, Y, 1, stair('dark_oak_planks', 3)); p.box(7, Y, -3, 7, Y, 1, stair('dark_oak_planks', 1));
 	p.set(0, Y, 1, chene); p.set(-1, Y, 1, chene); p.set(1, Y, 1, chene); p.set(0, Y + 1, 1, MC('arcanum:worn_eraser')); p.set(-1, Y, 2, 0);
 	for (const [x, z] of [[-6, 5], [6, 5]]) { p.set(x, Y, z, bois); p.set(x, Y + 1, z, MC('candle[candles=3,lit=true]')); } for (const [x, z] of [[-4, -2], [4, 2], [0, 5]]) if (!p.get(x, Y + 4, z)) p.set(x, Y + 4, z, MC('light[level=12]'));
 	place('coffre', p, -4, Y + 1, 7); place('carnet', p, 4, Y + 1, 7); place('sommet', p, 0, Y, -6, 270); place('perchoir', p, 0, Y + 1, 1);

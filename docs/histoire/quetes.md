@@ -27,7 +27,7 @@ Tout ce fichier est **[Proposé]**. Il suit [`recit.md`](recit.md), [`mondes.md`
 |  | Trouver le livre « L'Accord » | le lire | Anselme |
 | 3. Les premiers gardiens | Écouter la cloche de Tibalt | lui parler | Anselme |
 |  | Apaiser un premier gardien, puis trois autres | gagner ces raids | Tibalt |
-| 4. Les tours mortes | Entrer dans une ruine et atteindre sa tour | ouvrir le coffre de la tour | Anselme |
+| 4. Les tours mortes | Entrer dans une ruine et atteindre sa tour | toucher le Garde-sort de la tour | Anselme |
 | 5. La voix | Apaiser trois autres gardiens | gagner ces raids | Tibalt |
 |  | Fouiller un quartier général | battre son chef | Anselme |
 | 6. La page arrachée | Apaiser les trois derniers gardiens | gagner ces raids | Tibalt |

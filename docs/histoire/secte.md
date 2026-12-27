@@ -72,7 +72,7 @@ Seulement en mode aventure, et seulement dans un monde créé après cet ajout.
 
 ![La cathédrale occupée](../images/histoire/heritiers-quartier-general.jpg)
 
-**Le quartier général.** En (704, -832) : une cathédrale d'Ondelune, un clocher cassé, dix Héritiers dont Alaric Sansterre. Battu, il parle, s'en va, et chacun autour reçoit sa liste. Son coffre ne s'ouvre qu'après.
+**Le quartier général.** En (704, -832) : une cathédrale d'Ondelune, un clocher cassé, dix Héritiers dont Alaric Sansterre. Battu, il parle, s'en va, et chacun autour reçoit sa liste. Son coffre ne s'ouvre qu'après. La mer d'Ondelune y a laissé du corail blanchi, des éponges et une dernière cuvette vivante, contre le mur ouest.
 
 **Les coffres.** Une fois par joueur, un sort au hasard, plutôt un qu'il ne connaît pas. Avant-poste : tier 1 (50 %), 2 (35 %), 3 (15 %). Quartier général : tier 2, 3, 4, mêmes chances. Jamais un des douze grands rêves. Le premier coffre donne aussi le livre des trois règles.
 

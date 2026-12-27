@@ -10,12 +10,10 @@ import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.combat.Danger;
 import com.tsukanix.arcanum.fx.FxModel;
 import com.tsukanix.arcanum.fx.FxScope;
-import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.Quests;
-import com.tsukanix.arcanum.spell.Spells;
 
 import org.joml.Matrix4f;
 
@@ -33,7 +31,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -221,7 +218,7 @@ public final class HarbourWave {
 		}
 	}
 
-	/** Le coffre et le registre des portes. */
+	/** Le Garde-sort et le registre des portes. */
 	static InteractionResult use(ServerPlayer p, ServerLevel level, InteractionHand hand, BlockPos pos) {
 		Ruin r = Ruin.ECLUSIERS;
 		if (!r.holds(pos)) {
@@ -230,7 +227,7 @@ public final class HarbourWave {
 		boolean main = hand == InteractionHand.MAIN_HAND;
 		if (pos.equals(r.spot("coffre"))) {
 			if (main) {
-				Ruins.open(p, r, Spells.TIDAL_BORE, new ItemStack(WorldOre.TIDE_PEARL.gem(), 4));
+				Ruins.open(p, r);
 			}
 			return InteractionResult.SUCCESS_SERVER;
 		}

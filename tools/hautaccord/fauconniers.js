@@ -2,7 +2,7 @@
 // Le nid des Fauconniers (docs/histoire/ruines.md) : un bourg de Braséane frappé par ses propres faucons. La rue vient de l'ouest,
 // du côté de Hautaccord, et monte vers la volière au centre. Un seul geste, répété : un cratère rond, de plus en plus près de la tour.
 const RUINE = 88, HAUT = 36; // rayon du lieu ; hauteur du dernier étage de la volière au-dessus de son sol
-neuf('=tuff', '=light_gray_concrete_powder', '=light[level=10]', '=arcanum:falconer_perch', '=waxed_oxidized_copper_chest[facing=west]', '=lectern[facing=west,has_book=true]', '=short_dry_grass', '=vine', '=waxed_copper_lantern[hanging=true]', '=soul_lantern', '=iron_chain[axis=y]');
+neuf('=tuff', '=light_gray_concrete_powder', '=light[level=10]', '=arcanum:falconer_perch', '=arcanum:spell_keeper[ruin=fauconniers]', '=lectern[facing=west,has_book=true]', '=short_dry_grass', '=vine', '=waxed_copper_lantern[hanging=true]', '=soul_lantern', '=iron_chain[axis=y]');
 /** Le terrain monte doucement jusqu'au pied de la tour. */
 const colline = (x, z) => G + Math.round(9 * soft(Math.max(0, Math.min(1, 1 - (Math.hypot(x, z) - 14) / 62))) + (Math.hypot(x, z) < 70 && Math.abs(z) > 6 ? (noise(x + 300, 0, z + 300, 15, 4) - .5) * 2.4 : 0));
 /** Où ils sont tombés : [x, z, rayon], du premier au dernier. La rue d'abord, puis le bourg, en rond, toujours plus serré. */
@@ -69,6 +69,6 @@ function sommet(p, chute, y) {
 	for (let x = -15; x <= 15; x++) for (let z = -15; z <= 15; z++) for (let k = 1; k < 12; k++) if (k > 2.5 + (x + 13) * .32 + (noise(x + 40, 0, z + 40, 4, 9) - .5) * 5) p.set(x, k, z, 0); // le mur tombe en biais, du côté d'où ils viennent
 	chute(-13, y + 7, 0, 8); // le dernier est entré par la fenêtre
 	p.disc(0, 0, 9.4, 0, 0, (x, a, z) => p.get(x, 0, z) ? -1 : 0); for (const z of [-4, 4]) { p.box(-12, 1, z, -11, z < 0 ? 4 : 2, z, B('copper_block')); } p.box(-15, 1, -3, -10, 9, 3, 0); p.box(-15, 0, -3, -13, 0, 3, 0); p.box(-12, 1, -3, -12, 1, 3, slab('polished_blackstone_bricks')); // l'appui de la fenêtre
-	p.set(6, 1, 0, MC('waxed_oxidized_copper_chest[facing=west]')); p.set(5, 1, 3, MC('lectern[facing=west,has_book=true]')); p.set(5, 1, -3, MC('arcanum:falconer_perch')); p.box(7, 1, -1, 7, 2, 1, B('polished_blackstone_bricks')); p.set(7, 3, 0, MC('waxed_copper_bulb[lit=true]'));
+	p.set(6, 1, 0, MC('arcanum:spell_keeper[ruin=fauconniers]')); p.set(5, 1, 3, MC('lectern[facing=west,has_book=true]')); p.set(5, 1, -3, MC('arcanum:falconer_perch')); p.box(7, 1, -1, 7, 2, 1, B('polished_blackstone_bricks')); p.set(7, 3, 0, MC('waxed_copper_bulb[lit=true]'));
 	place('coffre', p, 6, 1, 0); place('carnet', p, 5, 1, 3); place('perchoir', p, 5, 1, -3); place('sommet', p, 1, 1, -1, 90);
 }
