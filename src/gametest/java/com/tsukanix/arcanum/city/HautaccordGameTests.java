@@ -15,6 +15,8 @@ import java.util.Set;
 
 import com.tsukanix.arcanum.quest.SlowBranch;
 import com.tsukanix.arcanum.quest.WindMail;
+import com.tsukanix.arcanum.raid.Raids;
+import com.tsukanix.arcanum.world.TestMap;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -308,6 +310,48 @@ public class HautaccordGameTests {
 	@GameTest(maxTicks = 200)
 	public void harbourCanBeClimbed(GameTestHelper helper) {
 		climb(helper, Ruin.ECLUSIERS);
+	}
+
+	/** Le fond de la mer, au port et dans la cathédrale occupée : aucune cuvette ne fuit, aucun corail vivant n'est au sec, aucune éponge sèche ne boit une cuvette. */
+	@GameTest(maxTicks = 200)
+	public void seaBedHolds(GameTestHelper helper) {
+		for (CityBlocks city : List.of(Ruin.ECLUSIERS.blocks(), Camp.SIEGE.blocks())) {
+			java.util.Map<Long, int[]> chunks = new java.util.HashMap<>();
+			java.util.function.Function<BlockPos, BlockState> look = p -> {
+				int[] cells = chunks.computeIfAbsent(net.minecraft.world.level.ChunkPos.pack(p.getX() >> 4, p.getZ() >> 4), k -> {
+					int[] c = city.chunk(p.getX() >> 4, p.getZ() >> 4);
+					return c == null ? new int[256 * city.height] : c;
+				});
+				int cell = cells[((p.getX() & 15) * 16 + (p.getZ() & 15)) * city.height + p.getY() + city.ground];
+				return cell == CityBlocks.OUTSIDE ? Blocks.AIR.defaultBlockState() : city.states[cell];
+			};
+			int water = 0;
+			int alive = 0;
+			for (BlockPos p : BlockPos.betweenClosed(-96, -4, -96, 95, 30, 95)) {
+				BlockState state = look.apply(p);
+				if (state.isAir()) {
+					continue;
+				}
+				boolean wet = !state.getFluidState().isEmpty();
+				boolean coral = state.is(Blocks.TUBE_CORAL_BLOCK) || state.is(Blocks.BRAIN_CORAL_BLOCK);
+				if (!wet && !coral && !state.is(Blocks.SPONGE)) {
+					continue;
+				}
+				boolean touches = false;
+				for (Direction d : Direction.values()) {
+					BlockState beside = look.apply(p.relative(d));
+					boolean fluid = !beside.getFluidState().isEmpty();
+					touches |= fluid;
+					helper.assertTrue(!wet || d == Direction.UP || fluid || beside.isSolidRender(), "L'eau fuit en " + p + " vers " + d + " : " + beside);
+				}
+				helper.assertTrue(!coral || touches, "Un corail vivant est au sec en " + p);
+				helper.assertTrue(!state.is(Blocks.SPONGE) || !touches, "Une éponge boit la cuvette en " + p);
+				water += wet ? 1 : 0;
+				alive += coral ? 1 : 0;
+			}
+			helper.assertTrue(water > 100 && alive > 50, "Il ne reste rien de la mer : " + water + " eaux, " + alive + " coraux");
+		}
+		helper.succeed();
 	}
 
 	/** La cour de Firmin tient l'eau : aucun trou dans ses murs, ses six meubles sont en bas, et l'on descend à pied jusqu'à eux. */
@@ -617,6 +661,60 @@ public class HautaccordGameTests {
 				helper.assertTrue(c == o || Math.hypot(c.x() - o.x(), c.z() - o.z()) > 300, c + " est trop près de " + o);
 			}
 			helper.assertTrue(Math.hypot(c.x(), c.z()) > 950 && c.x() % 16 == 0 && c.z() % 16 == 0, c + " est mal placé");
+		}
+		helper.succeed();
+	}
+
+	/** Dans la map de test, la ville, les ruines et les camps sont serrés, mais aucun tronçon n'appartient à deux lieux, et tout est à moins de 520 blocs. */
+	@GameTest(environment = "arcanum:test_map")
+	public void testMapStandsApart(GameTestHelper helper) {
+		Hautaccord.compact(true);
+		try {
+			java.util.Map<Long, String> owner = new java.util.HashMap<>();
+			claim(helper, owner, "ville", 0, 0, Hautaccord.RADIUS);
+			claim(helper, owner, "place", TestMap.X, TestMap.Z, TestMap.RADIUS);
+			for (Ruin r : Ruin.values()) {
+				claim(helper, owner, r.id(), r.x(), r.z(), r.radius());
+				helper.assertTrue(r.ahead().dot(new Vec3(-r.x(), 0, -r.z())) != 0, "Sens perdu pour " + r);
+			}
+			for (Camp c : Camp.values()) {
+				claim(helper, owner, c.id(), c.x(), c.z(), c.radius());
+				helper.assertTrue(Math.hypot(c.x() - TestMap.X, c.z() - TestMap.Z) > c.radius() + 60, c + " : ses gardes voient la place");
+			}
+			for (String raid : Raids.ids()) {
+				BlockPos at = com.tsukanix.arcanum.world.RaidSite.nearest(helper.getLevel(), raid, BlockPos.ZERO);
+				helper.assertTrue(at != null, "Pas de lieu pour le raid " + raid);
+				claim(helper, owner, raid, at.getX(), at.getZ(), com.tsukanix.arcanum.world.RaidSites.of(raid).radius());
+				helper.assertTrue(Math.hypot(at.getX() - TestMap.X, at.getZ() - TestMap.Z) < 120, raid + " est trop loin de la place");
+			}
+		} finally {
+			Hautaccord.compact(false);
+		}
+		helper.assertTrue(Ruin.LAMES.x() == 496 && Ruin.LAMES.z() == 432 && Camp.EST.x() == 976, "Une vraie partie garde ses places");
+		helper.succeed();
+	}
+
+	private static void claim(GameTestHelper helper, java.util.Map<Long, String> owner, String name, int x, int z, int radius) {
+		helper.assertTrue(name.equals("place") || Raids.ids().contains(name) || (x & 15) == 0 && (z & 15) == 0, name + " : centre pas au coin d'un tronçon"); // sinon le décor et ses lieux nommés se décalent
+		helper.assertTrue(Math.hypot(x - TestMap.X, z - TestMap.Z) < 520, name + " est trop loin de la place");
+		for (int cx = x - radius >> 4; cx <= x + radius >> 4; cx++) {
+			for (int cz = z - radius >> 4; cz <= z + radius >> 4; cz++) {
+				double dx = Math.clamp(0, cx * 16 - x, cx * 16 + 15 - x);
+				double dz = Math.clamp(0, cz * 16 - z, cz * 16 + 15 - z);
+				if (dx * dx + dz * dz <= radius * radius) {
+					String other = owner.put(net.minecraft.world.level.ChunkPos.pack(cx, cz), name);
+					helper.assertTrue(other == null || other.equals(name), name + " touche " + other);
+				}
+			}
+		}
+	}
+
+	/** Chaque ruine a son propre Garde-sort, au bon endroit, et plus de coffre qu'on croirait vide. */
+	@GameTest
+	public void everyRuinHasItsKeeper(GameTestHelper helper) {
+		for (Ruin r : Ruin.values()) {
+			var state = at(r.blocks(), r.blocks().spots.get("coffre").at());
+			helper.assertTrue(state.is(com.tsukanix.arcanum.ruin.SpellKeeper.BLOCK) && state.getValue(com.tsukanix.arcanum.ruin.SpellKeeper.RUIN) == r, r + " : au lieu du Garde-sort, " + state);
 		}
 		helper.succeed();
 	}

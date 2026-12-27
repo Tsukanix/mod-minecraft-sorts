@@ -45,6 +45,7 @@ import com.tsukanix.arcanum.world.MedievalRealm;
 import com.tsukanix.arcanum.world.RaidSites;
 import com.tsukanix.arcanum.world.Sanctuary;
 import com.tsukanix.arcanum.world.SoftSave;
+import com.tsukanix.arcanum.world.TestMap;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -118,6 +119,7 @@ public class Arcanum implements ModInitializer {
 		Sanctuary.init(); // vague 13 : sanctuaires de sorts
 		SoftSave.init(); // sauvegarde automatique sans à-coup à plusieurs
 		MedievalRealm.init(); // monde « Royaume médiéval » (pack de données optionnel)
+		TestMap.init(); // type de monde « map de test » : tout près de l'arrivée
 
 		LOGGER.info("Arcanum chargé : {} sort(s) enregistré(s).", SpellRegistry.all().size());
 	}

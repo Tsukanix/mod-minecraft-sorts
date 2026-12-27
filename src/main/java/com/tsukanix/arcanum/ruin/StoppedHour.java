@@ -9,12 +9,10 @@ import java.util.UUID;
 import com.mojang.math.Transformation;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Ruin;
-import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.Townsfolk;
 import com.tsukanix.arcanum.quest.QuestStep;
 import com.tsukanix.arcanum.quest.Quests;
-import com.tsukanix.arcanum.spell.Spells;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -34,7 +32,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -264,7 +261,7 @@ public final class StoppedHour {
 		return clock % CYCLE;
 	}
 
-	/** Le coffre et le dernier registre. */
+	/** Le Garde-sort et le dernier registre. */
 	static InteractionResult use(ServerPlayer p, ServerLevel level, InteractionHand hand, BlockPos pos) {
 		Ruin r = Ruin.HORLOGERS;
 		if (!r.holds(pos)) {
@@ -273,7 +270,7 @@ public final class StoppedHour {
 		boolean main = hand == InteractionHand.MAIN_HAND;
 		if (pos.equals(r.spot("coffre"))) {
 			if (main) {
-				Ruins.open(p, r, Spells.SLOW_HOUR, new ItemStack(WorldOre.VIGIL_TEAR.gem(), 4));
+				Ruins.open(p, r);
 			}
 			return InteractionResult.SUCCESS_SERVER;
 		}

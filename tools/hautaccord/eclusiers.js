@@ -2,7 +2,7 @@
 // Le port des Éclusiers (docs/histoire/ruines.md) : un port d'Ondelune très loin de la mer. Derrière la tour, quatre écluses montent vers le
 // large, toutes ouvertes dans le même sens. Devant, la rue droite que la vague a prise, et prend encore. L'axe i pointe vers Hautaccord.
 const PORT = 96, EVERS = Math.atan2(-656, 192), QUAI = 5, HALL = 5, CLOCHER_PORT = 38, RUELLE = 9, PORTES = [-20, -38, -56, -74]; // rayon ; direction de la ville ; hauteur des galeries, de la porte de la tour, du clocher ; demi-largeur de la rue ; les écluses
-neuf('=chest[facing=south]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=light[level=9]', '=arcanum:table_for_two', '=sand', '=dead_brain_coral_block', '=dead_tube_coral_block', '=white_concrete', '=gravel');
+neuf('=arcanum:spell_keeper[ruin=eclusiers]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=light[level=9]', '=arcanum:table_for_two', '=sand', '=dead_brain_coral_block', '=dead_tube_coral_block', '=white_concrete', '=gravel');
 function eclusiers() {
 	const w = new World(N, YMAX, N), p = w.at(0, 0, 0), k = KIT.ondelune, C = Math.cos(EVERS), S = Math.sin(EVERS), axe = (x, z) => [x * C + z * S, -x * S + z * C], sur = (i, j) => [Math.round(c + C * i - S * j), Math.round(c + S * i + C * j)];
 	const used = new Uint8Array(N * N), lisse = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, bief = i => i > -20 ? 0 : 2 * Math.min(4, Math.floor((-i - 20) / 18) + 1); // chaque écluse monte de deux
@@ -22,9 +22,15 @@ function eclusiers() {
 	const mur = /calcite|diorite|tuff|prismarine/; for (let x = -PORT; x <= PORT; x++) for (let z = -PORT; z <= PORT; z++) { const d = Math.hypot(x, z); if (d > 90 || d < 16) continue; const [i, j] = axe(x, z), h = G + haut(x, z), s = STATES[w.get(c + x, h + 4, c + z)]; if (s && !s.shape && mur.test(s.name)) w.set(c + x, h + 4, c + z, MC('white_concrete'));
 		if (i > 8 && Math.abs(j) < 19 && noise(x + 300, 4, z + 300, 4, 5) > .56) for (let y = 1; y < 4; y++) w.set(c + x, h + y, c + z, 0); const g = STATES[w.get(c + x, h, c + z)]; if (g && g.name === 'grass_block' && !w.get(c + x, h + 1, c + z) && speck(x, 8, z) < .25) w.set(c + x, h + 1, c + z, B('short_grass', 'plant')); }
 	// des bateaux où il ne devrait pas y en avoir
-	let b = 0; for (const [q, W, D, x, z] of toits) { if (hash(x, 6, z) % 4) continue; let y = 40; while (y > 4 && !q.get(W >> 1, y, D >> 1)) y--; coque((t, l) => q.pos(Math.round((W >> 1) + t), Math.round((D >> 1) + l)), w, q.oy + y, 5, hash(x, 7, z) & 1); b++; }
+	const barques = []; let b = 0; for (const [q, W, D, x, z] of toits) { if (hash(x, 6, z) % 4) continue; let y = 40; while (y > 4 && !q.get(W >> 1, y, D >> 1)) y--; coque((t, l) => q.pos(Math.round((W >> 1) + t), Math.round((D >> 1) + l)), w, q.oy + y, 5, hash(x, 7, z) & 1); barques.push([q, W, D, y]); b++; }
 	ecluses(w, sur, bief); galeries(w, p, sur); tourEclusiers(p.at(c, G, c));
 	const deg = Math.atan2(C, -S) * 180 / Math.PI; for (const [nom, i] of [['entree', 91], ['seuil', 88], ['vague', 12], ['large', 86]]) place(nom, p, ...(([x, z]) => [x, G + 1, z])(sur(i, 0)), deg);
+	// 4. le fond de la mer est resté : des cuvettes vivantes, du corail blanchi, des éponges jusque sur les toits
+	const passage = (i, l) => i > 0 && l < 5.5 || l < 10.6 && (i > 43 && i < 58 || i > 76) && i > 0, garde = Object.entries(LIEUX).filter(([n]) => n !== 'large').map(([, [x, , z]]) => [x, z]);
+	fondDeMer(w, PORT - 4, { haut: (x, z) => Math.hypot(x, z) > PORT - 6 ? null : haut(x, z), libre: (x, z) => { const [i, j] = axe(x, z); return passage(i, Math.abs(j)) || garde.some(([a, b]) => Math.hypot(x - a, z - b) < 3.6); },
+		cuvette: (x, z) => { const [i, j] = axe(x, z), l = Math.abs(j), d = Math.hypot(x, z); return d < 13 || d > 84 ? 0 : i < -13 ? (l < 7.5 ? .56 : .3) : l < 20 ? .4 : .33; },
+		recif: (x, z) => { const [i, j] = axe(x, z), l = Math.abs(j); return i < -13 && l < 13 ? .62 : l < 24 ? .56 : .4; }, mur: (x, z) => { const [i, j] = axe(x, z), l = Math.abs(j); return l < 24 ? 1 : .75; } });
+	for (const [q, W, D, y] of barques) cale((t, l) => q.pos(Math.round((W >> 1) + t), Math.round((D >> 1) + l)), w, q.oy + y, 5, W + D + y);
 	console.log('maisons : ' + n + ' ; bateaux ' + b); return w;
 }
 /** Une barque de bois : sa place vient de {@code ou(le long, en travers)}. Le mât est couché ou debout. */
@@ -79,5 +85,5 @@ function tourEclusiers(p) {
 	const Y = E + 1; for (let r = 0; r < 4; r++) { const u = p.at(0, 0, 0, r); u.box(-R, Y, -R, -R + 2, Y + 8, -R + 2, mur); u.box(-R + 3, Y, -R, R - 3, Y, -R, wall('prismarine_bricks')); for (const [e, h] of [[3, 6], [4, 7], [5, 8], [6, 8], [7, 8], [8, 8]]) for (const s of [-1, 1]) u.box(s * (R - e), Y + h, -R, s * (R - e), Y + 8, -R + 1, B('prismarine_bricks')); }
 	p.shell(-R - 1, Y + 9, -R - 1, R + 1, Y + 9, R + 1, B('polished_tuff')); p.box(-R, Y + 9, -R, R, Y + 9, R, B('dark_prismarine')); p.hip(-R - 1, R + 1, Y + 10, -R - 1, R + 1, (x, a) => a % 4 === 3 ? 'weathered_cut_copper' : 'oxidized_cut_copper', { steep: 3 });
 	p.box(0, Y + 7, 0, 0, Y + 8, 0, B('gold_block', 'chain')); p.disc(0, 0, 1.6, Y + 6, Y + 6, B('gold_block')); p.disc(0, 0, 2.2, Y + 5, Y + 5, B('gold_block')); p.disc(0, 0, 2.7, Y + 4, Y + 4, (x, y, z) => Math.hypot(x, z) > 1.4 ? B('gold_block') : 0); place('cloche', p, 0, Y + 4, 0);
-	const x0 = -4, z0 = 5; p.set(x0, Y, z0, MC('chest[facing=south]')); p.set(4, Y, 5, MC('lectern[facing=south,has_book=true]')); place('coffre', p, x0, Y, z0); place('carnet', p, 4, Y, 5); const f = EVERS + Math.PI; place('sommet', p, Math.round(Math.cos(f) * 5), Y, Math.round(Math.sin(f) * 5), Math.atan2(-Math.cos(f), Math.sin(f)) * 180 / Math.PI);
+	const x0 = -4, z0 = 5; p.set(x0, Y, z0, MC('arcanum:spell_keeper[ruin=eclusiers]')); p.set(4, Y, 5, MC('lectern[facing=south,has_book=true]')); place('coffre', p, x0, Y, z0); place('carnet', p, 4, Y, 5); const f = EVERS + Math.PI; place('sommet', p, Math.round(Math.cos(f) * 5), Y, Math.round(Math.sin(f) * 5), Math.atan2(-Math.cos(f), Math.sin(f)) * 180 / Math.PI);
 }

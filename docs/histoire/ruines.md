@@ -16,7 +16,7 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 - **L'épreuve.** Le ciel siffle : une ombre ronde se pose au sol, et un faucon de cuivre s'y écrase peu après. Il faut avancer d'abri en abri, sous ce qu'il reste des toits de cuivre.
 - **L'objet de mémoire.** Un gant de fauconnier posé sur un perchoir vide, à côté d'une gamelle encore pleine.
 - **Le moment marquant.** En haut, le toit a disparu. On comprend que chaque cratère de la ville est aligné sur cette fenêtre.
-- **Au sommet.** Le coffre de la tour garde la rune de Falcon Shell.
+- **Au sommet.** Le Garde-sort de la tour garde la rune de Falcon Shell.
 - **Le livre, « Carnet de volière »** (moins de 60 mots) :
 
 > Jour 1 : il a touché la cible. Du premier coup !
@@ -34,7 +34,7 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 - **L'épreuve.** Dans le cercle, une lame part vers quiconque tient quelque chose dans la main. Les mains vides, on traverse sans que rien ne bouge.
 - **L'objet de mémoire.** Une petite épée d'enfant, en bois, plantée en haut de la tour, un ruban rouge au manche.
 - **Le moment marquant.** On avance les mains vides au milieu des lames, et elles se tournent sur notre passage sans partir.
-- **Au sommet.** Le coffre de la tour garde la rune de Blade Dome.
+- **Au sommet.** Le Garde-sort de la tour garde la rune de Blade Dome.
 - **Le livre, « Le serment »** (moins de 60 mots) :
 
 > Je jure de ne jamais lever ma lame sur un ami.
@@ -52,7 +52,7 @@ Chaque fiche répond aux mêmes questions : qui, le rêve, la chute, le chemin, 
 
 ## Les autres
 
-Toutes sont dans le jeu, chacune au bout de la rue de son monde. En haut de chaque tour, le coffre garde la rune du sort.
+Toutes sont dans le jeu, chacune au bout de la rue de son monde. En haut de chaque tour, le **Garde-sort** garde la rune du sort : un socle de pierre noire où flottent le bâton et quatre minerais. Il se vide pour le joueur qui les prend, et reste plein pour les autres.
 
 ### Les fossés des Rois-maçons (Stone Cohort, tier 4, style de Murval)
 
@@ -98,6 +98,10 @@ Toutes sont dans le jeu, chacune au bout de la rue de son monde. En haut de chaq
 - **Leur rêve.** La rappeler, une seule fois, pour lui dire au revoir.
 - **La chute.** Elle est venue. Elle ne savait pas que la ville avait été rebâtie plus bas.
 - **Ce qu'on voit en arrivant.** Un port très loin de la mer, des bateaux posés sur les toits.
+- **Le fond de la mer est resté.** Des cuvettes d'eau où le corail bleu et rose vit encore, du corail blanchi et des éponges au pied des murs, du sable et une éponge sèche dans les barques. Le canal vide derrière la tour est devenu un récif.
+
+![Le canal devenu récif, image calculée hors du jeu](../images/histoire/eclusiers-fond-de-mer.jpg)
+
 - **Le chemin.** Par les galeries, à la hauteur où l'eau montait le soir. Deux barques servent de ponts. Au milieu, il faut traverser la rue.
 - **L'épreuve.** Une cloche sonne, puis une vague traverse la rue. Il faut être monté avant le troisième coup.
 - **Dans le jeu.** Trois coups en quatre secondes, puis la vague descend toute la rue. Elle fait 6 de dégâts, jamais la mort, et ramène vers l'entrée. Entre deux vagues, dix secondes et demie de calme. Derrière la tour, quatre écluses géantes, toutes ouvertes vers la ville.

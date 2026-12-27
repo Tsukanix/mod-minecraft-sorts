@@ -30,6 +30,7 @@ push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
 | `src/gametest/java/.../spell/LastUltimatesGameTests.java` | Colonne du zénith, Domaine du verdict : chiffres des fiches, parades (courir, s'abriter sous un toit, Égide, sceaux), coupure, nettoyage |
 | `src/gametest/java/.../quest/QuestGameTests.java` | Étapes de quête, seul et en groupe, objets perdus qu'un habitant redonne |
 | `src/gametest/java/.../ruin/CampGameTests.java` | Avant-postes et quartier général de la secte |
+| `src/gametest/java/.../world/TestMapGameTests.java` | Map de test : type de monde, place d'arrivée, panneaux, textes. L'écart entre les lieux est dans `HautaccordGameTests` |
 | `src/gametest/java/.../creature/CreatureGameTests.java` | La crue, les 36 monstres des mondes |
 | `src/gametest/java/.../infusion/InfusionGameTests.java` | Table d'infusion, Bassin des souvenirs, bibliothèques, cadeaux des minerais |
 | `src/gametest/java/.../spell/WorldTreeGameTests.java` | Arbre du monde : dessin, soins, protection et sa fin, réparations, cultures, constructions épargnées, un seul arbre par endroit, retrait, ciel ouvert, petit arbre provisoire, temps par tick |

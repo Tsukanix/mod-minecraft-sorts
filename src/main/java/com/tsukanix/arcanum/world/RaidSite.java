@@ -22,6 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -62,6 +63,9 @@ public final class RaidSite extends Structure {
 
 	/** Le lieu de ce raid le plus proche, null s'il est trop loin ou si le raid n'en a pas. */
 	public static @Nullable BlockPos nearest(ServerLevel level, String raid, BlockPos from) {
+		if (Hautaccord.compact() && level.dimension() == Level.OVERWORLD) {
+			return TestMap.raid(raid);
+		}
 		return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, Arcanum.id("raid_" + raid)))
 			.map(s -> level.findNearestMapStructure(HolderSet.direct(List.of(s)), from, 8, false)).orElse(null);
 	}

@@ -2,7 +2,7 @@
 // Le mur des Vigies (docs/histoire/ruines.md) : quatre murs épais entre la ville et la tour, percés du même trou rond, à la même hauteur. Tout au
 // bout, un grand miroir cassé, et la charrette sur laquelle on a tiré. Le rayon passe encore, dans un sens, puis dans l'autre. L'axe i pointe vers Hautaccord.
 const GUETTEURS = 96, VISEE = Math.atan2(-96, -640), OEIL = 4.6, OEIL_Y = 5, VIGIE = 44, MURS = [68, 52, 36, 20]; // rayon ; direction de la ville ; le trou, sa hauteur ; la tour ; le bord intérieur des murs
-neuf('=chest[facing=south]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=arcanum:watch_glass', '=glowstone', '=orange_stained_glass', '=yellow_stained_glass', '=decorated_pot', '=yellow_carpet', '=orange_carpet', '=coarse_dirt', '=dead_bush', '=iron_block', '=white_stained_glass', '=barrel[facing=up]');
+neuf('=arcanum:spell_keeper[ruin=vigies]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=arcanum:watch_glass', '=glowstone', '=orange_stained_glass', '=yellow_stained_glass', '=decorated_pot', '=yellow_carpet', '=orange_carpet', '=coarse_dirt', '=dead_bush', '=iron_block', '=white_stained_glass', '=barrel[facing=up]');
 function vigies() {
 	const w = new World(N, YMAX, N), p = w.at(0, 0, 0), k = KIT.midi, C = Math.cos(VISEE), S = Math.sin(VISEE), axe = (x, z) => [x * C + z * S, -x * S + z * C], sur = (i, j) => [Math.round(c + C * i - S * j), Math.round(c + S * i + C * j)];
 	const T = B('orange_terracotta'), D = B('cut_sandstone'), O = B('gold_block'), used = new Uint8Array(N * N), lisse = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
@@ -78,6 +78,6 @@ function sommetVigies(p, Y, R) {
 	p.box(0, Y + 9, 0, 0, Y + 11, 0, O); for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) { const d = Math.hypot(x, y); if (d < 5.3 && !(x > 0 && y > 1 && x + y > 4)) p.set(x, Y + 16 + y, 0, d < 2.2 ? 0 : d < 4.2 ? O : T); }
 	p.box(-1, Y, -R - 1, 1, Y, -R, 0); p.box(-1, Y - 1, -R - 1, 1, Y - 1, -R - 1, 0); p.set(0, Y - 1, -R - 1, slab('cut_sandstone')); // le petit trou descend jusqu'au sol : on voit tout en bas
 	// le garde-fou de l'escalier ; la longue-vue du mauvais côté ; le coffre et le registre
-	p.box(-1, Y, -5, 1, Y, -3, 0); p.set(0, Y, -7, MC('arcanum:watch_glass')); p.set(3, Y, -7, stair('spruce_planks', 1)); p.set(-3, Y, -7, MC('decorated_pot')); p.set(-7, Y, 7, MC('chest[facing=south]')); p.set(7, Y, 7, MC('lectern[facing=south,has_book=true]')); for (const [x, z] of [[-6, -6], [6, 6]]) p.set(x, Y + 6, z, MC('light[level=12]'));
+	p.box(-1, Y, -5, 1, Y, -3, 0); p.set(0, Y, -7, MC('arcanum:watch_glass')); p.set(3, Y, -7, stair('spruce_planks', 1)); p.set(-3, Y, -7, MC('decorated_pot')); p.set(-7, Y, 7, MC('arcanum:spell_keeper[ruin=vigies]')); p.set(7, Y, 7, MC('lectern[facing=south,has_book=true]')); for (const [x, z] of [[-6, -6], [6, 6]]) p.set(x, Y + 6, z, MC('light[level=12]'));
 	place('coffre', p, -7, Y, 7); place('carnet', p, 7, Y, 7); place('sommet', p, 2, Y, -7, Math.atan2(-Math.cos(VISEE), Math.sin(VISEE)) * 180 / Math.PI + 180); place('perchoir', p, 0, Y, -7);
 }

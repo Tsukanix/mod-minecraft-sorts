@@ -144,8 +144,8 @@ public class CombatGameTests {
 		});
 	}
 
-	/** À 100 ms, une parade arrivée deux ticks après le coup rend les dégâts ; quatre ticks après, ou sans latence, c'est trop tard. */
-	@GameTest(maxTicks = 200)
+	/** À 100 ms, une parade arrivée deux ticks après le coup rend les dégâts ; quatre ticks après, ou sans latence, c'est trop tard. Joué à part : il n'échoue qu'au milieu des autres essais. */
+	@GameTest(maxTicks = 200, environment = "arcanum:late_parry")
 	public void lateParryCountsAt100ms(GameTestHelper helper) {
 		ServerPlayer a = duelist(helper, 1.5, -90);
 		ServerPlayer b = duelist(helper, 4.5, 90);

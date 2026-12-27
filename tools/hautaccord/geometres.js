@@ -3,7 +3,7 @@
 // deux coupes parallèles et penchées le séparent en trois morceaux, qui ont glissé l'un contre l'autre. Rien n'est cassé : tout est coupé, les
 // murs, les maisons, les arbres, la règle du chemin et le nuage au-dessus. La ville est à l'est ; on entre par le sud.
 const TRACE = 90, COUPOLE = 41, PENTE = .3, ECART = 1.6, GLISSE = [0, 6, -5]; // rayon ; plancher du sommet ; pente des coupes ; demi-largeur ; glissement de chaque morceau vers le sud
-neuf('=chest[facing=south]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=light[level=14]', '=arcanum:split_ruler', '=stonecutter[facing=south]', '=white_carpet', '=gray_carpet', '=barrel[facing=up]');
+neuf('=arcanum:spell_keeper[ruin=geometres]', '=lectern[facing=south,has_book=true]', '=light[level=12]', '=light[level=14]', '=arcanum:split_ruler', '=stonecutter[facing=south]', '=white_carpet', '=gray_carpet', '=barrel[facing=up]');
 /** Où passent les deux coupes à cette hauteur : à l'est, puis à l'ouest. */
 const coupes = y => [5 + PENTE * (Math.max(y, 0) - 22), -5 + PENTE * (Math.max(y, 0) - 22)];
 /** Le morceau de cette case : 0 à l'est, 1 au milieu, 2 à l'ouest, -1 dans une coupe. */
@@ -79,7 +79,7 @@ function escalierFort(p) {
 	for (let z = -16; z <= 6; z++) p.set(-6, 28, z, z >= 3 && z <= 6 ? 0 : garde); p.box(-6, 27, 3, -6, 27, 6, pierre); p.box(-11, 27, 5, -7, 27, 6, sol);
 	// en haut : le bord de la coupe, la table à dessin, et ce qu'on y a laissé
 	for (let z = -16; z <= 6; z++) { let x = 2; while (morceau(x, E) !== 2) x--; p.set(x, Y, z, garde); }
-	p.box(-6, Y, -13, -3, Y, -13, B('spruce_planks')); for (const x of [-6, -3]) p.set(x, Y, -13, B('stripped_spruce_wood')); p.set(-5, Y + 1, -13, MC('arcanum:split_ruler')); p.set(-3, Y + 1, -13, B('lantern', 'lamp')); p.set(-6, Y + 1, -13, MC('white_carpet')); p.set(-1, Y, -13, MC('chest[facing=south]')); p.set(-9, Y, -13, MC('lectern[facing=south,has_book=true]'));
+	p.box(-6, Y, -13, -3, Y, -13, B('spruce_planks')); for (const x of [-6, -3]) p.set(x, Y, -13, B('stripped_spruce_wood')); p.set(-5, Y + 1, -13, MC('arcanum:split_ruler')); p.set(-3, Y + 1, -13, B('lantern', 'lamp')); p.set(-6, Y + 1, -13, MC('white_carpet')); p.set(-1, Y, -13, MC('arcanum:spell_keeper[ruin=geometres]')); p.set(-9, Y, -13, MC('lectern[facing=south,has_book=true]'));
 	p.box(-6, E, -3, -2, E, 1, B('bone_block')); p.box(-5, E, -2, -3, E, 0, B('andesite')); // le dernier tracé, au sol
 	for (const [x, y, z] of [[8, 5, 0], [6, 17, -8], [-3, 17, 12], [2, 31, 0], [-8, 31, -8], [-8, 31, 3], [-4, Y + 4, -8], [2, 17, 0]]) p.add(x, y, z, MC('light[level=14]')); for (const [x, y, z] of [[5, 1, -10], [8, 1, -10], [6, 14, -10], [-5, 14, 16], [3, 28, 12], [-8, 28, -14]]) { p.set(x, y, z, MC('barrel[facing=up]')); p.set(x, y + 1, z, B('lantern', 'lamp')); }
 	place('coffre', p, -1, Y, -13); place('carnet', p, -9, Y, -13); place('perchoir', p, -5, Y + 1, -13); place('sommet', p, -4, Y, -10, 180); place('palier_0', p, 7, 1, 9); place('palier_1', p, 6, 14, -8); place('palier_2', p, -1, 14, 7); place('palier_3', p, 1, 28, -3); place('palier_4', p, -7, 28, 5); place('glisse', p, 0, 0, 0);
