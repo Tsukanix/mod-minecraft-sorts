@@ -2,7 +2,10 @@ package com.tsukanix.arcanum;
 
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.block.WorldTreeBlocks;
+import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.combat.Combat;
+import com.tsukanix.arcanum.creature.CreatureSpawns;
+import com.tsukanix.arcanum.creature.Heirs;
 import com.tsukanix.arcanum.effect.ArcanumEffects;
 import com.tsukanix.arcanum.fx.Fx;
 import com.tsukanix.arcanum.fx.SpellMusic;
@@ -22,6 +25,8 @@ import com.tsukanix.arcanum.spell.Ramparts;
 import com.tsukanix.arcanum.spell.SpellBudget;
 import com.tsukanix.arcanum.spell.SpellCaster;
 import com.tsukanix.arcanum.spell.SpellControls;
+import com.tsukanix.arcanum.ruin.Camps;
+import com.tsukanix.arcanum.ruin.Ruins;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.Spells;
 import com.tsukanix.arcanum.spell.TempBlocks;
@@ -40,6 +45,7 @@ import com.tsukanix.arcanum.world.MedievalRealm;
 import com.tsukanix.arcanum.world.RaidSites;
 import com.tsukanix.arcanum.world.Sanctuary;
 import com.tsukanix.arcanum.world.SoftSave;
+import com.tsukanix.arcanum.world.TestMap;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -102,12 +108,18 @@ public class Arcanum implements ModInitializer {
 		ArcanumNetwork.init();
 		ArchmageArmor.init(); // vague 13 : saut et esquive
 		MageArmor.init();
+		Hautaccord.init(); // la ville de l'histoire, dans les mondes neufs
 		Adventure.init(); // grand chantier : progression
+		CreatureSpawns.init(); // monstres des mondes, et la crue
+		Heirs.init(); // les gens de la secte
+		Ruins.init(); // ruines des factions
+		Camps.init(); // camps des Héritiers
 		Raids.init(); // grand chantier : mode Raid
 		Colosseum.init(); // vague 13 : bâtons vierges, parties
 		Sanctuary.init(); // vague 13 : sanctuaires de sorts
 		SoftSave.init(); // sauvegarde automatique sans à-coup à plusieurs
 		MedievalRealm.init(); // monde « Royaume médiéval » (pack de données optionnel)
+		TestMap.init(); // type de monde « map de test » : tout près de l'arrivée
 
 		LOGGER.info("Arcanum chargé : {} sort(s) enregistré(s).", SpellRegistry.all().size());
 	}

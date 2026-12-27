@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:sapstone_block"
+  ],
+  "result": {
+    "id": "arcanum:sapstone",
+    "count": 9
+  }
+}

@@ -8,6 +8,9 @@
 > **Lore / histoire (2026-12-24)**: before adding or changing a spell, a mode, a map or any in-game text, read [`docs/histoire/`](docs/histoire/README.md).
 > Avant d'ajouter ou de changer un sort, un mode, une carte ou un texte du jeu, lire [`docs/histoire/`](docs/histoire/README.md) : le socle de l'histoire et la règle pour ajouter un sort en une ligne.
 
+> **Rules and roadmap (2026-12-26)**: before coding, read [`docs/REGLES-DEVELOPPEMENT.md`](docs/REGLES-DEVELOPPEMENT.md). The plan up to 2.0 is in [`docs/futur/`](docs/futur/README.md); it is not a permission to code.
+> Avant de coder, lire les [règles de développement](docs/REGLES-DEVELOPPEMENT.md), demandées par Tsukanix. Le plan jusqu'à la 2.0 est dans [`docs/futur/`](docs/futur/README.md) ; il ne donne pas la permission de coder.
+
 > **État au 21 décembre 2026 (vague 15).** L'équipe J (Thom) ne travaille pas sur le projet en ce moment ; elle cherche
 > une carte de Colisée. L'équipe T teste en local et pousse directement sur `main` quand les 95 tests passent.
 > Le fil de coordination est l'issue #51. Les tableaux ci-dessous décrivent le partage d'origine.
@@ -93,4 +96,7 @@ Ce qui ne dépend pas du moteur, ou qui s'y branche par l'API des sorts.
 | 2026-12-24 | L'univers du mod se construit sur [`docs/RECIT.md`](docs/RECIT.md), avec les règles de [`docs/UNIVERS.md`](docs/UNIVERS.md). Les 30 sorts d'avant le grand chantier passent en premier, animation comprise | Tsukanix |
 | 2026-12-24 | L'histoire de référence est maintenant dans [`docs/histoire/`](docs/histoire/README.md). `RECIT.md` et `UNIVERS.md` restent comme première ébauche. Rien de cette histoire ne se code sans l'accord de Tsukanix | Tsukanix |
 | 2026-12-24 | Un nouveau sort est « bêta ». Il devient officiel, et perd ce terme, quand ses structures et son histoire sont dans le mod : [`docs/histoire/regles.md`](docs/histoire/regles.md) | Tsukanix |
+| 2026-12-24 | Nouveaux concepts, codés depuis sur `equipe-t/chantier-histoire` : [minerais, table d'infusion et Bassin des souvenirs](docs/histoire/minerais.md), [monstres de la crue et des mondes](docs/histoire/monstres.md), [Hautaccord indestructible](docs/histoire/mondes.md) | Tsukanix |
 | 2026-12-24 | On suit toujours, pour toute architecture, le [master prompt d'architecture](docs/PROMPT-ARCHITECTURE.md). Le style et les chiffres sont proposés par Claude, Tsukanix peut les changer | Tsukanix |
+| 2026-12-25 | L'histoire est dans le jeu, version `0.3.0-histoire.1`, branche `equipe-t/chantier-histoire` : [`docs/CHANTIER-HISTOIRE.md`](docs/CHANTIER-HISTOIRE.md). `arena/`, la partie Colisée de `ArcanumCommands`, `LivingEntityMixin` et `SpellContext.damage` n'ont pas changé ; `SpellContext` a un constructeur public et `aimHit` porte plus loin avec la Pierre-plume. La fusion attend l'accord de Tsukanix | Tsukanix |
+| 2026-12-26 | Dans les ruines d'Ondelune, le fond de la mer est resté : corail et éponges ([master prompt §5](docs/PROMPT-ARCHITECTURE.md)). La carte de raid de la Cathédrale (`arena/`) n'a pas changé | Tsukanix |

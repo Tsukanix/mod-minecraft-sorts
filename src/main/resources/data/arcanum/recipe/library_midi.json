@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:terracotta",
+    "C": "minecraft:gold_block",
+    "H": "arcanum:noon_glass",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:golden_lid"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_midi"
+  }
+}

@@ -9,6 +9,7 @@ import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.arena.PvpCommands;
 import com.tsukanix.arcanum.arena.Training;
 import com.tsukanix.arcanum.mana.ManaData;
+import com.tsukanix.arcanum.quest.Quests;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -44,6 +45,7 @@ public final class Adventure {
 		Progress.init();
 		Feats.init();
 		Townsfolk.init();
+		Quests.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			ServerLevel world = server.overworld();
 			if (!world.hasAttached(DATA)) {

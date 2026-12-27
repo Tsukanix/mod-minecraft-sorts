@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "arcanum:block/library_blancveille_top",
+    "side": "arcanum:block/library_blancveille_side"
+  }
+}

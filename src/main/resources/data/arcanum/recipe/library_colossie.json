@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:chiseled_stone_bricks",
+    "C": "minecraft:iron_chain",
+    "H": "arcanum:giant_bone",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:broken_link"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_colossie"
+  }
+}

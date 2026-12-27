@@ -85,6 +85,7 @@ public class Summon extends LivingEntity {
 	private static final double[][] BACK = { { 2.9, 0 }, { 1.5, 0.75 }, { 1.5, -0.75 }, { 0.2, 0.75 }, { 0.2, -0.75 }, { -1.1, 0.75 }, { -1.1, -0.75 }, { -2.6, 0 } };
 
 	private @Nullable SpellContext spell;
+	private boolean statue;
 	private boolean over;
 	/** Dernier tick où le sort s'est occupé d'elle : sans lui, elle disparaît. */
 	private int tended;
@@ -123,6 +124,21 @@ public class Summon extends LivingEntity {
 		entityData.set(DELAY, delay);
 		entityData.set(CASTER, spell.caster().getId());
 		return this;
+	}
+
+	/** Une statue de ruine : personne ne la commande ni ne la blesse. À appeler avant de l'ajouter au monde, puis {@link #tend()}. */
+	public Summon statue(double scale, int form, int color, int delay) {
+		statue = true;
+		getAttribute(Attributes.SCALE).setBaseValue(scale);
+		entityData.set(FORM, form);
+		entityData.set(COLOR, color);
+		entityData.set(DELAY, delay);
+		return this;
+	}
+
+	/** Quelqu'un s'occupe encore d'elle : sans cela, elle disparaît en cinq ticks. */
+	public void tend() {
+		tended = tickCount;
 	}
 
 	/** Appelé quand un adversaire la détruit (elle a déjà disparu). */
@@ -276,7 +292,7 @@ public class Summon extends LivingEntity {
 
 	@Override
 	public void tick() {
-		if (!level().isClientSide() && (spell == null || !spell.caster().isAlive() || spell.caster().level() != level() || tickCount - tended > 5)) {
+		if (!level().isClientSide() && (tickCount - tended > 5 || !statue && (spell == null || !spell.caster().isAlive() || spell.caster().level() != level()))) {
 			vanish(); // son sort est fini, ou a été coupé
 			return;
 		}

@@ -4,6 +4,8 @@ import java.util.function.Consumer;
 
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
+import com.tsukanix.arcanum.quest.QuestStep;
+import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.raid.Raids;
 import com.tsukanix.arcanum.world.RaidSite;
 
@@ -65,16 +67,22 @@ public final class GuardianCompass extends Item {
 		return Raids.ids().stream().filter(id -> !won.contains(id)).findFirst().orElse(null);
 	}
 
+	/** Le lieu qu'elle montre : le prochain gardien ; après le dernier, la plaine noire tant que la graine n'y est pas. */
+	private static @Nullable String goal(ServerPlayer p) {
+		String next = nextRaid(p);
+		return next == null && Quests.current(p) == QuestStep.PLANT ? "battlefield" : next;
+	}
+
 	/** Le chemin à plat jusqu'à son lieu, ou null. */
 	private static @Nullable Vec3 way(ServerLevel level, ServerPlayer p) {
-		String next = nextRaid(p);
+		String next = goal(p);
 		BlockPos at = next == null ? null : RaidSite.nearest(level, next, p.blockPosition());
 		return at == null ? null : new Vec3(at.getX() + 0.5 - p.getX(), 0, at.getZ() + 0.5 - p.getZ());
 	}
 
 	/** Où est le prochain gardien, en une phrase (boussole, et Tibalt). */
-	static Component next(ServerLevel level, ServerPlayer p) {
-		String next = nextRaid(p);
+	public static Component next(ServerLevel level, ServerPlayer p) {
+		String next = goal(p);
 		if (next == null) {
 			return Component.translatable("message.arcanum.compass.done").withStyle(ChatFormatting.GOLD);
 		}
@@ -85,6 +93,14 @@ public final class GuardianCompass extends Item {
 		int wind = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-way.x, way.z)) / 45), 8);
 		return Component.translatable("message.arcanum.compass.found", Component.translatable("raid.arcanum.name." + next).withStyle(ChatFormatting.GOLD),
 			Component.translatable("raid.arcanum.place." + next), (int) (Math.round(way.length() / 10) * 10), Component.translatable("message.arcanum.wind." + WINDS[wind]));
+	}
+
+	/** Où est ce lieu, vu d'ici, en une phrase. */
+	public static Component toward(ServerPlayer p, Component name, int x, int z) {
+		double dx = x - p.getX();
+		double dz = z - p.getZ();
+		int wind = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45), 8);
+		return Component.translatable("message.arcanum.compass.place", name.copy().withStyle(ChatFormatting.GOLD), (int) (Math.round(Math.hypot(dx, dz) / 10) * 10), Component.translatable("message.arcanum.wind." + WINDS[wind]));
 	}
 
 	private static void point(ServerLevel level, ServerPlayer p) {

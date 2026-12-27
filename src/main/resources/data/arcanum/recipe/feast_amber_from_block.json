@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:feast_amber_block"
+  ],
+  "result": {
+    "id": "arcanum:feast_amber",
+    "count": 9
+  }
+}

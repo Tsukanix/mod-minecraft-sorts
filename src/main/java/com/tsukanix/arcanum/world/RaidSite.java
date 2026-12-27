@@ -8,6 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.city.Hautaccord;
 
 import org.jspecify.annotations.Nullable;
 
@@ -21,6 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -61,6 +63,9 @@ public final class RaidSite extends Structure {
 
 	/** Le lieu de ce raid le plus proche, null s'il est trop loin ou si le raid n'en a pas. */
 	public static @Nullable BlockPos nearest(ServerLevel level, String raid, BlockPos from) {
+		if (Hautaccord.compact() && level.dimension() == Level.OVERWORLD) {
+			return TestMap.raid(raid);
+		}
 		return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, Arcanum.id("raid_" + raid)))
 			.map(s -> level.findNearestMapStructure(HolderSet.direct(List.of(s)), from, 8, false)).orElse(null);
 	}
@@ -72,7 +77,7 @@ public final class RaidSite extends Structure {
 		ChunkPos chunk = context.chunkPos();
 		int x = chunk.getMiddleBlockX();
 		int z = chunk.getMiddleBlockZ();
-		if (shape == null) {
+		if (shape == null || Hautaccord.reserved(chunk.x(), chunk.z())) {
 			return Optional.empty();
 		}
 		int mean = getMeanFirstOccupiedHeight(context, x - r, 2 * r, z - r, 2 * r);

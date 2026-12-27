@@ -305,6 +305,8 @@ public final class Combat {
 		Relics.noted(ctx.caster(), ctx.spell());
 		SealedCourtSpell.noted(ctx.caster());
 		ClearRainSpell.noted(ctx);
+		com.tsukanix.arcanum.creature.SphinxAveugle.cast(ctx.caster());
+		com.tsukanix.arcanum.creature.Correcteur.noted(ctx.caster(), ctx.spell());
 		if (SpellTiers.of(ctx.spell()) >= 4) {
 			CombatState s = CombatState.of(ctx.caster());
 			s.openUntil = s.now() + CombatRules.of(ctx.caster()).openingTicks();

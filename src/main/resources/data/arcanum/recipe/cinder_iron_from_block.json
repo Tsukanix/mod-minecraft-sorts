@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:cinder_iron_block"
+  ],
+  "result": {
+    "id": "arcanum:cinder_iron",
+    "count": 9
+  }
+}

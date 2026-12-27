@@ -313,6 +313,13 @@ Le paquet `arena` appartient à l'équipe J : parlez-lui-en d'abord.
 
 Le plan doit toujours rendre la même réponse pour la même position. Pas de `Math.random()` : sinon la réparation « corrige » la carte sans fin.
 
+## Ajouter un monstre d'un monde
+
+1. Sa classe dans `creature`, sur le modèle de `Cabotin`.
+2. Son modèle et son animation : `tools/creatures/modeles.py`, puis `CreatureRenderer` et `CreatureAnimator`.
+3. Une ligne dans `CreatureSpawns` : son pays et sa fréquence. Il n'apparaît qu'en mode aventure.
+4. Son butin, son nom dans les trois langues, un test dans `CreatureGameTests`.
+
 ## Ajouter un test
 
 Un test est une méthode `@GameTest` dans `src/gametest/java`. Une **nouvelle classe** se déclare aussi dans `src/gametest/resources/fabric.mod.json`, sinon elle ne tourne jamais.

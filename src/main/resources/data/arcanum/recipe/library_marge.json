@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:book",
+    "C": "minecraft:candle",
+    "H": "arcanum:hard_ink",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:torn_page"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_marge"
+  }
+}

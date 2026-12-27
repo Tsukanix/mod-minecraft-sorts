@@ -1,0 +1,180 @@
+package com.tsukanix.arcanum.client.infusion;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.infusion.InfusionMenu;
+import com.tsukanix.arcanum.infusion.InfusionTable;
+import com.tsukanix.arcanum.infusion.SpellWorlds;
+import com.tsukanix.arcanum.infusion.WorldShelf;
+import com.tsukanix.arcanum.particle.SpellColors;
+import com.tsukanix.arcanum.spell.Spell;
+import com.tsukanix.arcanum.spell.SpellTiers;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.Inventory;
+
+/** L'écran de la table : trois places à gauche, les sorts du Bassin à droite, et un bouton qui dit ce qui manque. */
+public final class InfusionScreen extends AbstractContainerScreen<InfusionMenu> {
+	private static final Identifier BACKGROUND = Arcanum.id("textures/gui/infusion_table.png");
+	private static final int WIDTH = 200;
+	private static final int HEIGHT = 192;
+	private static final int LIST_X = 41;
+	private static final int LIST_Y = 22;
+	private static final int LIST_W = 144;
+	private static final int ROW = 14;
+	private static final int ROWS = 4;
+
+	private static final String[] ROMAN = {"", "I", "II", "III", "IV"};
+
+	private int top;
+	private Button infuse;
+
+	private InfusionScreen(InfusionMenu menu, Inventory inventory, Component title) {
+		super(menu, inventory, title, WIDTH, HEIGHT);
+		inventoryLabelX = InfusionMenu.INVENTORY_X;
+		inventoryLabelY = InfusionMenu.INVENTORY_Y - 11;
+	}
+
+	/** Associe la table à son écran et à sa rune. */
+	public static void register() {
+		Identifier id = Arcanum.id("infusion_table"); // ces registres suivent les noms des menus et des blocs
+		MenuScreens.ScreenConstructor<InfusionMenu, InfusionScreen> screen = InfusionScreen::new;
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, id, screen);
+		BlockEntityRendererProvider<InfusionTable.Rune, RuneRenderer.State> rune = context -> new RuneRenderer();
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id, rune);
+	}
+
+	@Override
+	protected void init() {
+		super.init();
+		infuse = addRenderableWidget(Button.builder(Component.empty(), b -> click(InfusionMenu.INFUSE)).pos(leftPos + LIST_X - 1, topPos + 80).size(LIST_W + 8, 16).build());
+	}
+
+	private void click(int button) {
+		if (menu.clickMenuButton(minecraft.player, button)) {
+			minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
+		}
+	}
+
+	/** Les sorts montrés : celui de la source s'il y en a une, sinon tout ce que prête le Bassin. */
+	private List<Spell> shown() {
+		return menu.getSlot(InfusionMenu.SOURCE).hasItem() && menu.spell() != null ? List.of(menu.spell()) : menu.lent();
+	}
+
+	@Override
+	protected void containerTick() {
+		super.containerTick();
+		InfusionMenu.Problem problem = menu.problem();
+		Spell spell = menu.spell();
+		infuse.active = problem == InfusionMenu.Problem.NONE;
+		infuse.setMessage(switch (problem) {
+			case NONE -> Component.translatable("screen.arcanum.infusion.go", InfusionMenu.levels(spell));
+			case SHELVES -> Component.translatable("screen.arcanum.infusion.shelves", menu.shelves(), WorldShelf.needed(SpellTiers.of(spell)));
+			case ORE -> Component.translatable("screen.arcanum.infusion.ore", InfusionMenu.ores(spell));
+			case WRONG_ORE -> Component.translatable("screen.arcanum.infusion.wrong_ore", Component.translatable("world.arcanum." + SpellWorlds.of(spell)));
+			case LEVELS -> Component.translatable("screen.arcanum.infusion.levels", InfusionMenu.levels(spell));
+			case OBJECT -> Component.translatable("screen.arcanum.infusion.object");
+			case SPELL -> Component.translatable("screen.arcanum.infusion.spell");
+		});
+		top = Math.clamp(top, 0, Math.max(0, shown().size() - ROWS));
+	}
+
+	@Override
+	public void extractContents(GuiGraphicsExtractor g) {
+		g.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0F, 0F, WIDTH, HEIGHT, 256, 256);
+		list(g);
+		super.extractContents(g);
+	}
+
+	private void list(GuiGraphicsExtractor g) {
+		List<Spell> spells = shown();
+		int x = leftPos + LIST_X;
+		if (spells.isEmpty()) {
+			int y = topPos + LIST_Y + 6;
+			for (FormattedCharSequence line : font.split(Component.translatable(menu.basin() ? "screen.arcanum.infusion.empty" : "screen.arcanum.infusion.no_basin"), LIST_W - 8)) {
+				g.text(font, line, x + 4, y, 0xFF9A8CC0, false);
+				y += 10;
+			}
+			return;
+		}
+		for (int i = 0; i < ROWS && top + i < spells.size(); i++) {
+			Spell s = spells.get(top + i);
+			int y = topPos + LIST_Y + i * ROW;
+			boolean on = s == menu.spell();
+			boolean hover = row(mouseX(), mouseY()) == top + i;
+			g.fill(x, y, x + LIST_W, y + ROW - 1, on ? 0xFF5A3FA0 : hover ? 0xFF3A2C66 : 0xFF241A40);
+			g.text(font, s.displayName(), x + 4, y + 3, 0xFF000000 | SpellColors.of(s.id().getPath()), true);
+			String tier = ROMAN[SpellTiers.of(s)];
+			g.text(font, tier, x + LIST_W - 4 - font.width(tier), y + 3, 0xFFB8A8E0, false);
+			if (hover) {
+				tooltip(g, s);
+			}
+		}
+		if (spells.size() > ROWS) {
+			int track = ROWS * ROW - 1;
+			int size = Math.max(8, track * ROWS / spells.size());
+			int y = topPos + LIST_Y + (track - size) * top / (spells.size() - ROWS);
+			g.fill(x + LIST_W + 2, y, x + LIST_W + 5, y + size, 0xFF8A6AE0);
+		}
+	}
+
+	private void tooltip(GuiGraphicsExtractor g, Spell s) {
+		int tier = SpellTiers.of(s);
+		List<Component> lines = new ArrayList<>(List.of(s.displayName(), Component.translatable("item.arcanum.tier." + tier).withStyle(ChatFormatting.LIGHT_PURPLE)));
+		lines.add(Component.translatable("screen.arcanum.infusion.cost", InfusionMenu.ores(s), InfusionMenu.levels(s)).withStyle(ChatFormatting.GOLD));
+		if (WorldShelf.needed(tier) > 0) {
+			lines.add(Component.translatable("screen.arcanum.infusion.shelves", menu.shelves(), WorldShelf.needed(tier)).withStyle(ChatFormatting.AQUA));
+		}
+		if (!SpellWorlds.of(s).isEmpty()) {
+			lines.add(Component.translatable("screen.arcanum.infusion.wrong_ore", Component.translatable("world.arcanum." + SpellWorlds.of(s))).withStyle(ChatFormatting.AQUA));
+		}
+		g.setComponentTooltipForNextFrame(font, lines, mouseX(), mouseY());
+	}
+
+	private int mouseX() {
+		return (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+	}
+
+	private int mouseY() {
+		return (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+	}
+
+	/** Rang du sort sous la souris, ou -1. */
+	private int row(double x, double y) {
+		int i = Math.floorDiv((int) y - topPos - LIST_Y, ROW);
+		return x >= leftPos + LIST_X && x < leftPos + LIST_X + LIST_W && i >= 0 && i < ROWS && top + i < shown().size() ? top + i : -1;
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+		int row = row(event.x(), event.y());
+		if (row >= 0 && !menu.getSlot(InfusionMenu.SOURCE).hasItem()) {
+			click(row);
+			return true;
+		}
+		return super.mouseClicked(event, twice);
+	}
+
+	@Override
+	public boolean mouseScrolled(double x, double y, double dx, double dy) {
+		if (shown().size() > ROWS && x >= leftPos + LIST_X && y < topPos + LIST_Y + ROWS * ROW) {
+			top = Math.clamp(top - (int) Math.signum(dy), 0, shown().size() - ROWS);
+			return true;
+		}
+		return super.mouseScrolled(x, y, dx, dy);
+	}
+}

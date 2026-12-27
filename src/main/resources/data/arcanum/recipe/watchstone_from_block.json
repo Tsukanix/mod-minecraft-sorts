@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:watchstone_block"
+  ],
+  "result": {
+    "id": "arcanum:watchstone",
+    "count": 9
+  }
+}

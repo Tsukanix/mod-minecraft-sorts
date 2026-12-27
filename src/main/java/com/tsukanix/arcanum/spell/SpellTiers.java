@@ -47,7 +47,7 @@ public final class SpellTiers {
 	 * Sorts « bêta » (règle de Tsukanix, docs/histoire/regles.md) : leur histoire ou leurs structures ne sont pas encore
 	 * dans le mod. Pour rendre un sort officiel, retirer son nom d'ici : le terme disparaît partout dans le jeu.
 	 */
-	public static final Set<String> BETA = Set.of("world_tree");
+	public static final Set<String> BETA = Set.of();
 
 	/** Lancements d'un bâton neuf, par tier (1 à 4). */
 	private static final int[] CHARGES = { 0, 20, 14, 8, 3 };

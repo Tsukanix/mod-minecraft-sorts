@@ -70,6 +70,7 @@ public final class SpellSelectScreen extends Screen {
 		KeyMapping.Category category = KeyMapping.Category.register(Arcanum.id("main"));
 		openKey = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.arcanum.spell_wheel", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, category));
+		StaffInput.register(category);
 		CombatInput.init(category);
 		ArcanumMenuScreen.register(category);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {

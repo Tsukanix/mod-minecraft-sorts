@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:blue_ice",
+    "C": "minecraft:soul_lantern",
+    "H": "arcanum:vigil_tear",
+    "B": "minecraft:bookshelf",
+    "T": "arcanum:pit_key"
+  },
+  "pattern": [
+    "PCP",
+    "HBH",
+    "PTP"
+  ],
+  "result": {
+    "id": "arcanum:library_blancveille"
+  }
+}

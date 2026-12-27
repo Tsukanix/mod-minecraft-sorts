@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.item;
 
+import com.tsukanix.arcanum.infusion.Infusion;
 import com.tsukanix.arcanum.spell.Spell;
 
 import net.minecraft.world.item.Item;
@@ -20,8 +21,8 @@ public class StaffItem extends Item {
 		return stack.getItem() instanceof StaffItem;
 	}
 
-	/** Le sort d'un bâton dédié, ou null pour le bâton maître (et tout autre objet). */
+	/** Le sort d'un bâton dédié ou d'un objet infusé, ou null pour le bâton maître (et tout autre objet). */
 	public static Spell spellOf(ItemStack stack) {
-		return stack.getItem() instanceof SpellStaffItem staff ? staff.spell() : null;
+		return stack.getItem() instanceof SpellStaffItem staff ? staff.spell() : Infusion.spellOf(stack);
 	}
 }

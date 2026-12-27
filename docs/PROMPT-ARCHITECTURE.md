@@ -248,6 +248,11 @@ La colonne « couture » donne le minerai du monde et le bloc du jeu qui le remp
 - **Monument** : la cathédrale aux deux clochers.
 - **Objet de mémoire** : une barque attachée à un balcon du deuxième étage.
 - **Interdit** : du mobilier précieux au rez-de-chaussée, un toit plat.
+- **En ruine, le fond de la mer est resté [Tsukanix]** : du corail et des éponges, comme si l'eau était passée par là. Les chiffres qui suivent sont [Proposé].
+  - Deux coraux seulement : `tube_coral_block` (bleu) et `brain_coral_block` (rose), avec leurs branches. L'éponge est l'accent.
+  - Vivants dans les cuvettes d'eau, blanchis partout ailleurs : dans le jeu, un corail qui ne touche pas l'eau meurt.
+  - Par plaques, serrés sous la ligne de sel (4 blocs), rares jusqu'à 14 blocs, puis seulement dans les barques des toits.
+  - Rien ne dépasse du sol sur le chemin du joueur. Outil : `fondDeMer()` dans `tools/hautaccord/fonddemer.js`.
 
 ### Hautes-Brises, le monde sans sol
 

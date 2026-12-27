@@ -67,7 +67,8 @@ public final class StaffCharges {
 
 	/** Améliore ce bâton d'un cran ; faux si c'est impossible (déjà au plus, ou rien à gagner). */
 	public static boolean upgrade(ItemStack stack, boolean haste) {
-		if (!(stack.getItem() instanceof SpellStaffItem s) || upgrades(stack) >= UPGRADES || (haste ? cooldownFor(s.spell()) <= 0 : unlimited(stack))) {
+		Spell spell = StaffItem.spellOf(stack);
+		if (spell == null || upgrades(stack) >= UPGRADES || (haste ? cooldownFor(spell) <= 0 : unlimited(stack))) {
 			return false;
 		}
 		DataComponentType<Integer> kind = haste ? HASTE : RESERVE;
@@ -80,7 +81,8 @@ public final class StaffCharges {
 
 	/** Vague 14 : bâton d'un sort de tier 1, lancements illimités. */
 	public static boolean unlimited(ItemStack stack) {
-		return stack.getItem() instanceof SpellStaffItem s && SpellTiers.unlimited(SpellTiers.of(s.spell()));
+		Spell spell = StaffItem.spellOf(stack);
+		return spell != null && SpellTiers.unlimited(SpellTiers.of(spell));
 	}
 
 	/** Lancements restants, jamais plus qu'un bâton plein. */
@@ -90,8 +92,9 @@ public final class StaffCharges {
 
 	/** Lancements de ce bâton une fois plein (jamais 0 : on divise par lui). */
 	public static int max(ItemStack stack) {
-		if (stack.getItem() instanceof SpellStaffItem s) {
-			return Math.max(1, maxFor(s.spell()) + stack.getOrDefault(RESERVE, 0));
+		Spell spell = StaffItem.spellOf(stack);
+		if (spell != null) {
+			return Math.max(1, maxFor(spell) + stack.getOrDefault(RESERVE, 0));
 		}
 		return Math.max(1, stack.getOrDefault(MAX, DEFAULT));
 	}

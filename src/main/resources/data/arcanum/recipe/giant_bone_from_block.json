@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "arcanum:giant_bone_block"
+  ],
+  "result": {
+    "id": "arcanum:giant_bone",
+    "count": 9
+  }
+}
