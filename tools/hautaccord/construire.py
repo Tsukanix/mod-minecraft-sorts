@@ -13,7 +13,7 @@ import numpy as np
 RACINE = Path(__file__).resolve().parents[2]
 LIEU = next((a for a in sys.argv[1:] if a in ('hautaccord', 'fauconniers', 'lames', 'macons', 'puisatiers', 'cavaliers', 'horlogers', 'eclusiers', 'vigies', 'geometres', 'juges', 'choristes', 'porteurs', 'avant_poste_0', 'avant_poste_1', 'avant_poste_2', 'siege')), 'hautaccord')
 SORTIE = RACINE / 'src/main/resources/data/arcanum' / LIEU
-SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/liesse.js', 'hautaccord/lames.js', 'hautaccord/murval.js', 'hautaccord/macons.js', 'hautaccord/seve.js', 'hautaccord/ondelune.js', 'hautaccord/midi.js', 'hautaccord/puisatiers.js', 'hautaccord/eclusiers.js', 'hautaccord/vigies.js', 'hautaccord/brises.js', 'hautaccord/cavaliers.js', 'hautaccord/marge.js', 'hautaccord/juges.js', 'hautaccord/interieurs.js', 'hautaccord/blancveille.js', 'hautaccord/horlogers.js', 'hautaccord/colossie.js', 'hautaccord/geometres.js', 'hautaccord/cendreval.js', 'hautaccord/choristes.js', 'hautaccord/nom.js', 'hautaccord/porteurs.js', 'hautaccord/heritiers.js', 'hautaccord/plan.js']
+SCRIPTS = ['architecture/moteur.js', 'architecture/batir.js', 'architecture/scenes.js', 'hautaccord/ville.js', 'hautaccord/braseane.js', 'hautaccord/fauconniers.js', 'hautaccord/liesse.js', 'hautaccord/lames.js', 'hautaccord/murval.js', 'hautaccord/macons.js', 'hautaccord/seve.js', 'hautaccord/ondelune.js', 'hautaccord/midi.js', 'hautaccord/puisatiers.js', 'hautaccord/fonddemer.js', 'hautaccord/eclusiers.js', 'hautaccord/vigies.js', 'hautaccord/brises.js', 'hautaccord/cavaliers.js', 'hautaccord/marge.js', 'hautaccord/juges.js', 'hautaccord/interieurs.js', 'hautaccord/blancveille.js', 'hautaccord/horlogers.js', 'hautaccord/colossie.js', 'hautaccord/geometres.js', 'hautaccord/cendreval.js', 'hautaccord/choristes.js', 'hautaccord/nom.js', 'hautaccord/porteurs.js', 'hautaccord/heritiers.js', 'hautaccord/plan.js']
 NAVIGATEURS = [r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Google\Chrome\Application\chrome.exe', '/usr/bin/chromium']
 SENS = ['north', 'east', 'south', 'west']
 DX, DZ = [0, 1, 0, -1], [-1, 0, 1, 0]
@@ -151,7 +151,7 @@ def traduire(plan, a):
             s = decor(*etats[i])
             lut[i] = -1 if s is None else num(s)
     out = lut[a]
-    plein_lut = np.array([s is not None and s[1] == 'cube' and not s[0].startswith('=') and 'glass' not in s[0] and s[0] != 'water' and s[0] != 'lava' and not s[0].endswith('leaves') for s in etats])
+    plein_lut = np.array([s is not None and s[1] == 'cube' and (not s[0].startswith('=') or s[0].endswith(('_coral_block', 'sponge'))) and 'glass' not in s[0] and s[0] != 'water' and s[0] != 'lava' and not s[0].endswith('leaves') for s in etats])
     plein = plein_lut[a]
     # les vitres éclairées : de vrais vitrages dans la tour et à Braséane, des vitres qui brillent ailleurs
     vitre = np.isin(a, np.nonzero(noms == 'lit_glass')[0])

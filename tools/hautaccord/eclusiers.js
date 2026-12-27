@@ -22,9 +22,15 @@ function eclusiers() {
 	const mur = /calcite|diorite|tuff|prismarine/; for (let x = -PORT; x <= PORT; x++) for (let z = -PORT; z <= PORT; z++) { const d = Math.hypot(x, z); if (d > 90 || d < 16) continue; const [i, j] = axe(x, z), h = G + haut(x, z), s = STATES[w.get(c + x, h + 4, c + z)]; if (s && !s.shape && mur.test(s.name)) w.set(c + x, h + 4, c + z, MC('white_concrete'));
 		if (i > 8 && Math.abs(j) < 19 && noise(x + 300, 4, z + 300, 4, 5) > .56) for (let y = 1; y < 4; y++) w.set(c + x, h + y, c + z, 0); const g = STATES[w.get(c + x, h, c + z)]; if (g && g.name === 'grass_block' && !w.get(c + x, h + 1, c + z) && speck(x, 8, z) < .25) w.set(c + x, h + 1, c + z, B('short_grass', 'plant')); }
 	// des bateaux où il ne devrait pas y en avoir
-	let b = 0; for (const [q, W, D, x, z] of toits) { if (hash(x, 6, z) % 4) continue; let y = 40; while (y > 4 && !q.get(W >> 1, y, D >> 1)) y--; coque((t, l) => q.pos(Math.round((W >> 1) + t), Math.round((D >> 1) + l)), w, q.oy + y, 5, hash(x, 7, z) & 1); b++; }
+	const barques = []; let b = 0; for (const [q, W, D, x, z] of toits) { if (hash(x, 6, z) % 4) continue; let y = 40; while (y > 4 && !q.get(W >> 1, y, D >> 1)) y--; coque((t, l) => q.pos(Math.round((W >> 1) + t), Math.round((D >> 1) + l)), w, q.oy + y, 5, hash(x, 7, z) & 1); barques.push([q, W, D, y]); b++; }
 	ecluses(w, sur, bief); galeries(w, p, sur); tourEclusiers(p.at(c, G, c));
 	const deg = Math.atan2(C, -S) * 180 / Math.PI; for (const [nom, i] of [['entree', 91], ['seuil', 88], ['vague', 12], ['large', 86]]) place(nom, p, ...(([x, z]) => [x, G + 1, z])(sur(i, 0)), deg);
+	// 4. le fond de la mer est resté : des cuvettes vivantes, du corail blanchi, des éponges jusque sur les toits
+	const passage = (i, l) => i > 0 && l < 5.5 || l < 10.6 && (i > 43 && i < 58 || i > 76) && i > 0, garde = Object.entries(LIEUX).filter(([n]) => n !== 'large').map(([, [x, , z]]) => [x, z]);
+	fondDeMer(w, PORT - 4, { haut: (x, z) => Math.hypot(x, z) > PORT - 6 ? null : haut(x, z), libre: (x, z) => { const [i, j] = axe(x, z); return passage(i, Math.abs(j)) || garde.some(([a, b]) => Math.hypot(x - a, z - b) < 3.6); },
+		cuvette: (x, z) => { const [i, j] = axe(x, z), l = Math.abs(j), d = Math.hypot(x, z); return d < 13 || d > 84 ? 0 : i < -13 ? (l < 7.5 ? .56 : .3) : l < 20 ? .4 : .33; },
+		recif: (x, z) => { const [i, j] = axe(x, z), l = Math.abs(j); return i < -13 && l < 13 ? .62 : l < 24 ? .56 : .4; }, mur: (x, z) => { const [i, j] = axe(x, z), l = Math.abs(j); return l < 24 ? 1 : .75; } });
+	for (const [q, W, D, y] of barques) cale((t, l) => q.pos(Math.round((W >> 1) + t), Math.round((D >> 1) + l)), w, q.oy + y, 5, W + D + y);
 	console.log('maisons : ' + n + ' ; bateaux ' + b); return w;
 }
 /** Une barque de bois : sa place vient de {@code ou(le long, en travers)}. Le mât est couché ou debout. */
