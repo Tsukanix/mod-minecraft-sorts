@@ -294,7 +294,7 @@ public class RaidBotGameTests {
 		p.setYRot((float) Math.toDegrees(Math.atan2(-aim.x, aim.z)));
 		p.setYHeadRot(p.getYRot());
 		p.setXRot((float) -Math.toDegrees(Math.asin(aim.y)));
-		b.goal = goal(raid, p, chief);
+		b.goal = goal(raid, p, chief, b.sword);
 		if (b.held < 0 && b.wait <= 0) {
 			boolean cut = rank >= 2 && chief != null && chief.brain() != null && chief.brain().interruptible() && open.contains(chief);
 			b.urgent = b.sword ? null : p.getHealth() < 9 && now >= b.healAt ? Map.entry("bloom", 50) : cut ? Map.entry("watchers", 40) : null;
@@ -409,7 +409,7 @@ public class RaidBotGameTests {
 		return null;
 	}
 
-	private static @org.jspecify.annotations.Nullable Vec3 goal(Raid raid, ServerPlayer p, @org.jspecify.annotations.Nullable RaidCreature chief) {
+	private static @org.jspecify.annotations.Nullable Vec3 goal(Raid raid, ServerPlayer p, @org.jspecify.annotations.Nullable RaidCreature chief, boolean sword) {
 		if (chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.WardenBrain w && "gaze".equals(w.current())) {
 			Vec3 best = null;
 			for (net.minecraft.core.BlockPos at : SandTemplePlan.PILLARS) {
@@ -435,7 +435,8 @@ public class RaidBotGameTests {
 		// Le Roi, à la fin : se mettre derrière lui pour le pousser dans sa tombe.
 		if (chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain k && k.phase() == 2) {
 			Vec3 out = chief.position().subtract(Vec3.atBottomCenterOf(raid.map().plan.stage())).multiply(1, 0, 1);
-			return chief.position().add(out.length() < 0.5 ? new Vec3(6, 0, 0) : out.normalize().scale(6));
+			double off = sword ? 1.8 : 6; // à l'épée, il doit rester à portée de bras
+			return chief.position().add(out.length() < 0.5 ? new Vec3(off, 0, 0) : out.normalize().scale(off));
 		}
 		List<ServerPlayer> up = raid.standing();
 		for (ServerPlayer o : raid.players()) {

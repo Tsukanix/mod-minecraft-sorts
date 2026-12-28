@@ -21,6 +21,7 @@ public final class RaidWeakPointGameTests {
 	/** Un gardien immobile, qui peut préparer une attaque sans fin. */
 	private static final class Still extends RaidBrain {
 		boolean armoured;
+		boolean pushed;
 
 		Still(RaidCreature body, Raid raid) {
 			super(body, raid);
@@ -33,6 +34,11 @@ public final class RaidWeakPointGameTests {
 		@Override
 		protected boolean exposed() {
 			return !armoured;
+		}
+
+		@Override
+		protected boolean usefulAtFloor() {
+			return pushed;
 		}
 
 		void prepare() {
@@ -100,6 +106,17 @@ public final class RaidWeakPointGameTests {
 				look(p, at.add(Vec3.directionFromRotation(0, c[0].yBodyRot).scale(2)), at);
 				helper.assertTrue(c[0].weak() == WeakPoint.HIDDEN, "Sous l'armure, pas de cristal");
 				near(helper, BLOW, hit(c[0], p), "Cristal caché");
+				brain[0].armoured = false;
+				c[0].floor(1); // à son palier : la frapper ne sert plus à rien
+			})
+			.thenExecuteAfter(2, () -> {
+				helper.assertTrue(c[0].weak() == WeakPoint.HIDDEN, "À son palier, le cristal se cache");
+				brain[0].pushed = true;
+			})
+			.thenExecuteAfter(2, () -> {
+				helper.assertTrue(c[0].weak() == WeakPoint.SHOWN, "Sauf s'il faut encore la pousser, comme le Roi vers sa fosse");
+				c[0].floor(0);
+				brain[0].armoured = true;
 				brain[0].prepare();
 			})
 			.thenExecuteAfter(2, () -> {

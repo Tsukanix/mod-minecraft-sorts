@@ -153,6 +153,11 @@ public abstract class RaidBrain {
 		return true;
 	}
 
+	/** Arrivée à un palier de vie, la frapper sert-il encore à autre chose (la pousser, par exemple) ? Sinon son point faible se cache. */
+	protected boolean usefulAtFloor() {
+		return false;
+	}
+
 	/** Un joueur vient de parer un de ses coups. */
 	public void parried(ServerPlayer p) {
 	}

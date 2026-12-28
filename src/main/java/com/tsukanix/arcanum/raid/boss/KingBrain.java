@@ -512,6 +512,12 @@ public final class KingBrain extends RaidBrain {
 		shoved |= weak;
 	}
 
+	/** Au bord de sa fosse, il garde sa vie de palier, mais il faut encore le pousser. */
+	@Override
+	protected boolean usefulAtFloor() {
+		return phase == 2 && pits < 3;
+	}
+
 	/** Un coup de FORCE, de FOUDRE ou de VENT le fait glisser ; les autres coups le font reculer un peu. */
 	@Override
 	public float taken(Vec3 from) {

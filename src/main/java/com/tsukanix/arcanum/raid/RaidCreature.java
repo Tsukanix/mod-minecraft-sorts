@@ -271,7 +271,7 @@ public final class RaidCreature extends Monster {
 
 	private void showWeak() {
 		boolean cut = brain.interruptible();
-		weak(WeakPoint.of(model()).isEmpty() || untouchable || isDeadOrDying() ? WeakPoint.HIDDEN : cut ? WeakPoint.CUT : brain.exposed() && !atFloor() ? WeakPoint.SHOWN : WeakPoint.HIDDEN);
+		weak(WeakPoint.of(model()).isEmpty() || untouchable || isDeadOrDying() ? WeakPoint.HIDDEN : cut ? WeakPoint.CUT : brain.exposed() && (!atFloor() || brain.usefulAtFloor()) ? WeakPoint.SHOWN : WeakPoint.HIDDEN);
 	}
 
 	/** Le point faible que ce coup a visé, ou null. Une flèche vise par sa course, tout le reste par le regard du joueur. */
