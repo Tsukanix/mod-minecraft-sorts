@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
 
 /** La lanterne à la ceinture d'un joueur ({@link BeltLayer}). */
 @Mixin(AvatarRenderer.class)
-public abstract class AvatarRendererMixin {
+public abstract class BeltLanternMixin {
 	@Unique
 	private BlockModelResolver arcanum$blocks;
 
