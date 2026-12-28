@@ -51,7 +51,8 @@ public class CitizenGameTests {
 					continue;
 				}
 				helper.assertTrue(Citizen.stands(level, c.blockPosition()), "Il ne tient pas debout en " + c.blockPosition().subtract(home));
-				helper.assertTrue(level.noCollision(c, c.getBoundingBox().deflate(0.01).setMinY(c.getY() + 1.01)), "La tête dans un mur en " + c.position().subtract(Vec3.atLowerCornerOf(home)));
+				// un pied peut mordre dans une marche, jamais la tête ; un enfant est plus bas que la marche
+				helper.assertTrue(c.isBaby() || level.noCollision(c, c.getBoundingBox().deflate(0.01).setMinY(c.getY() + 1.01)), "La tête dans un mur en " + c.position().subtract(Vec3.atLowerCornerOf(home)));
 				walked[0] += c.position().distanceTo(from.get(i));
 				from.set(i, c.position());
 			}

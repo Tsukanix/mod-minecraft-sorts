@@ -140,7 +140,8 @@ public class TownsfolkGameTests {
 		ServerLevel level = helper.getLevel();
 		BlockPos home = helper.absolutePos(BlockPos.ZERO).above(60);
 		// Un tronçon à peine chargé accepte un personnage mais ne le montre pas encore : on les garde tous chargés, et on attend.
-		List<ChunkPos> around = ChunkPos.rangeClosed(ChunkPos.containing(home), 2).toList();
+		List<ChunkPos> around = ChunkPos.rangeClosed(ChunkPos.containing(home), 2)
+			.filter(c -> !level.getForceLoadedChunks().contains(c.pack())).toList(); // ceux des essais voisins sont déjà gardés : les relâcher les figerait
 		around.forEach(c -> level.setChunkForced(c.x(), c.z(), true));
 		for (BlockPos q : BlockPos.betweenClosed(home.offset(-8, -1, -19), home.offset(8, -1, 8))) {
 			level.setBlockAndUpdate(q, Blocks.STONE.defaultBlockState());
