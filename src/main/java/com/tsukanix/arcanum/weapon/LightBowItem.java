@@ -24,9 +24,14 @@ public final class LightBowItem extends BowItem {
 		this.power = power;
 	}
 
-	/** Combien de fois plus vite il se bande (pour le dessin de la corde). */
-	public float draw() {
-		return draw;
+	/** Est-ce un de nos arcs ? */
+	public static boolean is(ItemStack stack) {
+		return stack.getItem() instanceof LightBowItem;
+	}
+
+	/** En combien de ticks cet arc est bandé ; {@code usual} pour tout autre objet. */
+	public static float drawTicks(ItemStack stack, float usual) {
+		return stack.getItem() instanceof LightBowItem bow ? usual / bow.draw : usual;
 	}
 
 	@Override

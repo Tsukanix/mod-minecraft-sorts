@@ -94,6 +94,36 @@ flowchart TD
 
 Les points sous le viseur (`ChainHud`) montrent où l'on en est. Le dernier clignote quand **G** en ferait un dernier coup runique.
 
+## Le mouvement de chaque coup
+
+Chaque type de coup a son mouvement (`Stroke`) : l'arme elle-même va de gauche à droite, monte, pique ou s'abat. On le voit dans la main, et sur le corps des autres joueurs.
+
+```mermaid
+flowchart TD
+  a(["Clic qui frappe"]) --> b["MinecraftAttackMixin, puis StrokePlayer.attack"]
+  b --> c{"Suite en cours, arme prête ?"}
+  c -->|"oui"| d["Strokes.next : le coup suivant, ou le dernier"]
+  c -->|"non"| e["Strokes.free : les coups simples alternent"]
+  d --> f["StrokePlayer.start : le mouvement part tout de suite"]
+  e --> f
+  f --> g["StrokePayload au serveur, qui vérifie l'arme"]
+  g --> h["Les joueurs autour voient le même mouvement"]
+  s(["Attaque spéciale, sortilège, bouclier, baguette"]) --> t["Strokes.play : le serveur choisit et montre à tous"]
+```
+
+- **Un mouvement ne change aucun dégât.** Le coup touche au moment du clic, comme avant : l'élan est donc très court.
+- Les coups sont nommés dans `Stroke`, rangés par arme dans `Strokes.of`, et dessinés dans `client/weapon/Motions`.
+- `Motions` décrit l'arme une seule fois, vue par celui qui la tient. `StrokePlayer` en tire la première personne, puis le bras et l'arme du corps.
+- Dans un `Pose` : `yaw` 0 pointe devant et 90 à droite, `pitch` 90 vers le ciel, `roll` donne le côté du tranchant. `arc` oriente le tranchant tout seul.
+- Un coup se presse si l'arme frappe plus vite. Un geste `held()` garde sa durée.
+- Casser un bloc garde le geste de Minecraft.
+- Pour les regarder un par un : `ARCANUM_LAB=coups:katana`, et `ARCANUM_LAB=arcs` pour les arcs.
+
+### Les arcs
+
+L'arc court et l'arc long reprennent la tenue, la corde, le tremblement et le zoom de l'arc de Minecraft, au rythme où ils se bandent (`LightBowItem.drawTicks`).
+Une image d'arc vise **en haut à gauche**, la corde en bas à droite. Dans l'autre sens, l'arc est tenu à l'envers.
+
 ## L'arme donne la forme, l'élément donne l'effet
 
 Un `Gesture` décrit un geste : qui, quel arbre, quel sort infusé. `strike` frappe, puis `Elements` ajoute l'effet de l'élément. On n'écrit donc jamais un mélange à la main.
@@ -103,6 +133,7 @@ Un `Gesture` décrit un geste : qui, quel arbre, quel sort infusé. `strike` fra
 | la longueur ou le temps d'une suite | `Chains.length`, `Chains.window` |
 | le dernier coup d'une arme | `Finishers` |
 | une attaque spéciale | `Specials.go` |
+| le mouvement d'un coup | `client/weapon/Motions` |
 | une fusion (attaque spéciale puis **G**) | `Fusions` |
 | ce que fait un élément | `Elements` |
 | un sortilège d'arme | `WeaponSpells` |
@@ -142,7 +173,7 @@ Un arbre dont une bûche a été posée par un joueur ne tombe pas : c'est peut-
 
 1. Une ligne dans `Tree`, avec sa façon de se jouer et sa couleur.
 2. L'objet dans `ModWeapons`, et son dessin dans [`tools/textures/armes.py`](../../tools/textures/armes.py), qui écrit aussi modèle, recette et étiquettes.
-3. Sa suite (`Chains.length`, `Finishers`), son attaque spéciale (`Specials`), sa fusion (`Fusions`) et son sortilège (`WeaponSpells`).
+3. Sa suite (`Chains.length`, `Finishers`), son attaque spéciale (`Specials`), sa fusion (`Fusions`) et son sortilège (`WeaponSpells`). Ses mouvements : `Stroke`, `Strokes.of`, `Motions`.
 4. Les textes `skill.arcanum.<arbre>.*` dans les trois langues, et la ligne d'origine dans [`origines.md`](../histoire/origines.md).
 5. Son objet, son fond et ses douze icônes dans `skill_icons.json`.
 6. Une ligne dans `WeaponGameTests`.
@@ -153,5 +184,4 @@ Un arbre dont une bûche a été posée par un joueur ne tombe pas : c'est peut-
 
 ## Ce qui n'existe pas encore
 
-- Pas d'animation du corps propre à chaque arme : on voit le geste de Minecraft, avec nos croissants de lumière et nos particules.
 - Les armes nouvelles n'entrent pas au Colisée, qui a son propre équipement.

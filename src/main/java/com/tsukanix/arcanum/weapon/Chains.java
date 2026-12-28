@@ -42,7 +42,7 @@ public final class Chains {
 	private static final int RANGED_WINDOW = 70;
 	private static final int WAND_WINDOW = 25;
 	/** Un clic trop pressé, avant que l'arme soit prête, casse la suite. */
-	private static final float READY = 0.8F;
+	public static final float READY = 0.8F;
 	private static final int MAX_FLOW = 3;
 	private static final float FLOW = 0.1F;
 
@@ -174,6 +174,11 @@ public final class Chains {
 			case WAND -> WAND_WINDOW;
 			default -> Math.round(p.getCurrentItemAttackStrengthDelay()) + WINDOW;
 		};
+	}
+
+	/** Le prochain coup de cette arme suivrait-il encore les autres ? */
+	static boolean follows(ServerPlayer p, ArmsState s, Tree tree) {
+		return s.tree == tree && s.step > 0 && ArmsState.now() - s.hitAt <= window(p, tree);
 	}
 
 	/** Un coup de plus. Rend vrai si c'est le dernier de la suite. */
@@ -484,7 +489,7 @@ public final class Chains {
 			now = ArmsPayload.NOTHING;
 		} else {
 			int length = length(p, tree);
-			boolean on = s.tree == tree && s.step > 0 && ArmsState.now() - s.hitAt <= window(p, tree);
+			boolean on = follows(p, s, tree);
 			boolean runic = on && s.step == length - 1 && Skills.has(p, tree, Node.RIGHT1) && Infusion.of(p.getMainHandItem()) != null;
 			now = new ArmsPayload(on ? s.step : 0, length, s.flow, runic, ArmsState.left(s.specialReady.getOrDefault(tree, 0L)), ArmsState.left(s.spellReady.getOrDefault(tree, 0L)));
 		}

@@ -3,10 +3,16 @@
 	"package": "com.tsukanix.arcanum.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"AvatarRendererMixin",
+		"BowHandsMixin",
+		"BowViewMixin",
 		"CameraMixin",
 		"FirstPersonHandsMixin",
 		"GameRendererMixin",
+		"HumanoidModelMixin",
+		"ItemInHandLayerMixin",
 		"LivingEntityRendererMixin",
+		"MinecraftAttackMixin",
 		"MouseHandlerMixin",
 		"SoundManagerMixin"
 	],
