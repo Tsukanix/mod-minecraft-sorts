@@ -304,7 +304,8 @@ public class RaidBotGameTests {
 		}
 		walk(b, choose(b, target, now));
 		// Il ne sait pas contourner un mur : après 4 s trop loin ou sans vue, on le pose près de sa cible, comme s'il avait fait le tour.
-		b.far = b.goal != null || b.sword && !open.contains(target) ? 0 : Math.hypot(p.getX() - target.getX(), p.getZ() - target.getZ()) > (b.sword ? 8 : 20) + target.getBbWidth() / 2 || !p.hasLineOfSight(target) ? b.far + 1 : 0;
+		boolean pit = chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain && p.getY() < chief.getY() - 1.5; // tombé dans la fosse : ses marches se sautent, il ne saute pas
+		b.far = pit ? b.far + 1 : b.goal != null || b.sword && !open.contains(target) ? 0 : Math.hypot(p.getX() - target.getX(), p.getZ() - target.getZ()) > (b.sword ? 8 : 20) + target.getBbWidth() / 2 || !p.hasLineOfSight(target) ? b.far + 1 : 0;
 		if (b.far > 80) {
 			b.far = 0;
 			Vec3 spot = place(raid, p, target, b.sword ? 1 : 7);

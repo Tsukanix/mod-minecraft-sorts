@@ -45,7 +45,7 @@ En raid, une petite équipe est ménagée (`Raid.SMALL_CREW`) : seul, on reçoit
 deux « seconds souffles » par essai : le coup fatal le laisse debout, protégé 3 s. En Normal, chaque essai perdu
 laisse le gardien blessé : 10 % de vie et de force en moins (rien en Héroïque ni en Mythique). La vie d'un boss suit aussi l'équipe : la moitié de sa vie de base par joueur, donc la même part de travail pour chacun. La mana y revient deux fois plus vite. Rien de cela en PVP.
 
-En raid, un gardien porte un **point faible** : un cristal rose, à viser. Une arme y fait 60 % de dégâts en plus, un sort 15 %. Quand il clignote en doré, trois coups d'arme (deux pour une arme lente) y coupent l'attaque, comme trois sorts de force ou de foudre. Détails : [guide 07](guide/07-raids.md#le-point-faible).
+En raid, un gardien porte un **point faible** : un cristal rose, à viser. Une arme y fait 40 % de dégâts en plus, un sort 15 %. Quand il clignote en doré, trois coups d'arme (deux pour une arme lente) y coupent l'attaque, comme trois sorts de force ou de foudre. Détails : [guide 07](guide/07-raids.md#le-point-faible).
 
 Au Colisée, les plafonds d'`ArenaDamage` passent toujours après : une réaction n'enlève jamais plus que le maximum du sort.
 

@@ -23,7 +23,7 @@ public record WeakPoint(String bone, float x, float y, float z, float size, bool
 	public static final int CUT = 2;
 
 	/** Dégâts d'un coup d'arme, puis d'un sort, qui touche un point faible. */
-	public static final float WEAPON = 1.6F;
+	public static final float WEAPON = 1.4F;
 	public static final float SPELL = 1.15F;
 	/** Marge autour du cristal : le corps bouge pendant ses gestes. En blocs. */
 	private static final double MARGIN = 0.3;
