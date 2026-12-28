@@ -2904,5 +2904,11 @@
   "item.arcanum.steel_arrow": "Steel Arrow",
   "item.arcanum.steel_arrow.desc": "Deals more damage.",
   "item.arcanum.force_arrow": "Force Arrow",
-  "item.arcanum.force_arrow.desc": "Lifts its target off the ground."
+  "item.arcanum.force_arrow.desc": "Lifts its target off the ground.",
+  "key.arcanum.lantern": "Lantern: hang on belt, take back",
+  "item.arcanum.lantern.gift": "When carried, it gives: %s",
+  "item.arcanum.lantern.key": "%s: hang it on your belt",
+  "message.arcanum.lantern.none": "Hold a lantern to hang it on your belt.",
+  "message.arcanum.lantern.arena": "No lantern on your belt here.",
+  "message.arcanum.lantern.carried": "This lantern holds a spell: it is carried, not placed."
 }

@@ -78,6 +78,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code arcs} : nos arcs et celui de Minecraft, au repos puis de plus en plus bandés ;</li>
  * <li>{@code arbres} : l'écran des compétences, arbre par arbre, puis dans une petite fenêtre ;</li>
  * <li>{@code passants} : les villageois de Hautaccord, quartier par quartier, puis images par seconde et durée des ticks avec et sans eux ;</li>
+ * <li>{@code lanternes} : une galerie noire, la lumière de chaque élément, la lanterne à la ceinture ({@link LanternLab}) ;</li>
  * <li>{@code souvenirs} : le bâton des souvenirs, Bassin vide puis plein, écran de choix et vrai clic droit ;</li>
  * <li>{@code journal} : le journal de quêtes au départ, au milieu et à la fin ({@link StoryLab}).</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
@@ -253,6 +254,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "arbres" -> ArmsLab.trees();
 				case "coups" -> ArmsLab.strokes(p.length > 1 ? p[1] : "");
 				case "arcs" -> ArmsLab.bows();
+				case "lanternes" -> LanternLab.run();
 				case "city" -> SpellLab.city(String.valueOf(SEED));
 				case "air" -> SpellLab.air(p[1]);
 				case "raid" -> SpellLab.raid(p[1]);

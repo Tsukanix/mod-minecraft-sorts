@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.client.combat.CombatInput;
 import com.tsukanix.arcanum.client.input.StaffInput;
+import com.tsukanix.arcanum.client.lantern.LanternClient;
 import com.tsukanix.arcanum.client.map.MapScreen;
 import com.tsukanix.arcanum.client.pvp.ArcanumMenuScreen;
 import com.tsukanix.arcanum.client.pvp.PvpClient;
@@ -80,6 +81,7 @@ public final class SpellSelectScreen extends Screen {
 		WeaponInput.register(category); // 1.0 : armes, arbres, carte et journal
 		SkillScreen.register(category);
 		MapScreen.register(category);
+		LanternClient.register(category);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (openKey.consumeClick()) {
 				if (mc.gui.screen() == null && PvpClient.choosing()) {

@@ -63,6 +63,13 @@ Un exemple : Rift vient de Marge, donc il faut de l'Encre dure. Pour un sort de 
 - Si l'objet est détruit, le sort n'est pas oublié : il reste dans le Bassin des souvenirs, et on peut l'infuser de nouveau.
 - Au Colisée, les objets infusés sont désactivés, comme les reliques.
 
+### Les lanternes
+
+- **[Tsukanix]** Une lanterne ordinaire peut être portée, et elle éclaire autour du joueur.
+- **[Tsukanix]** N'importe quel sort peut être infusé dans une lanterne. Elle donne alors une lumière selon l'élément du sort, et un bienfait.
+- **[Proposé]** On la tient en main ou on l'accroche à la ceinture. Les bienfaits et les couleurs sont dans le [guide](../guide/14-armes-metiers-et-carte.md#les-lanternes).
+- **[Proposé]** Une lanterne infusée ne se pose pas, pour ne pas perdre son sort.
+
 ### Passer un sort d'un objet à un autre
 
 - **[Tsukanix]** Le bâton est consommé par l'infusion.
