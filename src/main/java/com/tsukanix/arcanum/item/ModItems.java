@@ -7,6 +7,7 @@ import java.util.List;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.block.RechargeTable;
+import com.tsukanix.arcanum.creature.SpawnEggs;
 import com.tsukanix.arcanum.gear.ArchmageArmor;
 import com.tsukanix.arcanum.gear.MageArmor;
 import com.tsukanix.arcanum.infusion.Infusion;
@@ -74,6 +75,7 @@ public final class ModItems {
 		Infusion.init();
 		Relics.registerItems();
 		ModWeapons.registerItems(); // 1.0 : les armes
+		SpawnEggs.init();
 		Colosseum.registerItems(); // vague 13 : bâtons vierges
 
 		ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Arcanum.id("arcanum"));
@@ -99,6 +101,7 @@ public final class ModItems {
 				Relics.items().forEach(output::accept);
 				ModWeapons.all().forEach(output::accept);
 				Colosseum.items().forEach(output::accept);
+				SpawnEggs.all().values().forEach(output::accept);
 			})
 			.build());
 	}

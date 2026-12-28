@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcanum:item/taureau_finale_spawn_egg"
+  }
+}

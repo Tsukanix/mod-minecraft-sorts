@@ -245,6 +245,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "journal" -> StoryLab.journal();
 				case "armes" -> ArmsLab.run();
 				case "arbres" -> ArmsLab.trees();
+				case "oeufs" -> EggLab.run();
 				case "city" -> SpellLab.city(String.valueOf(SEED));
 				case "air" -> SpellLab.air(p[1]);
 				case "raid" -> SpellLab.raid(p[1]);
