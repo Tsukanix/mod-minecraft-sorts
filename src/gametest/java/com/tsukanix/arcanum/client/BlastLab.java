@@ -73,6 +73,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code creature:jailer} : une créature de raid seule, de côté, de près et pendant un coup ;</li>
  * <li>{@code essai} : la map de test, sa place d'arrivée, ses panneaux et ses lieux vus du ciel ;</li>
  * <li>{@code armes} : arbres, carte, barre du haut et chaque arme en main ({@link ArmsLab}) ;</li>
+ * <li>{@code arbres} : l'écran des compétences, arbre par arbre, puis dans une petite fenêtre ;</li>
  * <li>{@code journal} : le journal de quêtes au départ, au milieu et à la fin ({@link StoryLab}).</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
@@ -240,6 +241,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "monstres" -> StoryLab.creatures();
 				case "journal" -> StoryLab.journal();
 				case "armes" -> ArmsLab.run();
+				case "arbres" -> ArmsLab.trees();
 				case "city" -> SpellLab.city(String.valueOf(SEED));
 				case "air" -> SpellLab.air(p[1]);
 				case "raid" -> SpellLab.raid(p[1]);

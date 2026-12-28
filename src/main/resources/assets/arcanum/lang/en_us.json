@@ -2774,6 +2774,8 @@
   "key.arcanum.journal": "Quest journal",
   "screen.arcanum.skills": "Skill trees",
   "screen.arcanum.skills.global": "Global level %s",
+  "screen.arcanum.skills.weapons": "Weapons",
+  "screen.arcanum.skills.jobs": "Jobs",
   "screen.arcanum.skills.mana": "Mana %s",
   "screen.arcanum.skills.points": "Points: %s",
   "screen.arcanum.skills.level": "Level %s   %s / %s",

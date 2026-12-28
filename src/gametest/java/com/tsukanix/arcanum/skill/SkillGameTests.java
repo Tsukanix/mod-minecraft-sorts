@@ -1,18 +1,23 @@
 package com.tsukanix.arcanum.skill;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.tsukanix.arcanum.Guests;
 import com.tsukanix.arcanum.mana.Mana;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Set;
 
 /** Les arbres : niveaux, points, ordre des compétences, oubli et mana. */
 public class SkillGameTests {
@@ -93,5 +98,44 @@ public class SkillGameTests {
 		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withEntity(p), "arcanum skills set sword 3");
 		helper.assertTrue(Skills.of(p).level(Tree.SWORD) == 3, "La commande /arcanum skills set n'existe pas");
 		helper.succeed();
+	}
+
+	/** Chaque compétence proposée a sa propre icône, faite d'objets et de dessins qui existent. */
+	@GameTest
+	public void everySkillHasAnIcon(GameTestHelper helper) {
+		JsonObject all;
+		try (var in = new InputStreamReader(SkillGameTests.class.getResourceAsStream("/assets/arcanum/skill_icons.json"), StandardCharsets.UTF_8)) {
+			all = JsonParser.parseReader(in).getAsJsonObject();
+		} catch (IOException e) {
+			throw new IllegalStateException(e);
+		}
+		icon(helper, "mana", all.getAsJsonArray("mana"));
+		for (Tree t : Tree.values()) {
+			JsonObject tree = all.getAsJsonObject("trees").getAsJsonObject(t.id());
+			helper.assertTrue(tree != null && item(tree.get("item").getAsString()), "Arbre sans objet : " + t);
+			Set<String> seen = new HashSet<>();
+			for (Node n : Node.values()) {
+				if (t.offers(n) && !n.mana()) {
+					JsonArray layers = tree.getAsJsonObject("nodes").getAsJsonArray(n.id());
+					helper.assertTrue(layers != null && !layers.isEmpty(), "Compétence sans icône : " + t + " " + n);
+					icon(helper, t + " " + n, layers);
+					helper.assertTrue(seen.add(layers.toString()), "Deux compétences avec la même icône : " + t + " " + n);
+				}
+			}
+		}
+		helper.succeed();
+	}
+
+	private static void icon(GameTestHelper helper, String who, JsonArray layers) {
+		for (var e : layers) {
+			String what = e.getAsString().replaceFirst("@(tl|tr|bl|br|c)$", "");
+			String drawing = what.startsWith("*") ? "move_" : what.startsWith("+") ? "sign_" : null;
+			boolean there = drawing == null ? item(what) : SkillGameTests.class.getResource("/assets/arcanum/textures/gui/sprites/skill/" + drawing + what.substring(1) + ".png") != null;
+			helper.assertTrue(there, "Image inconnue pour " + who + " : " + e);
+		}
+	}
+
+	private static boolean item(String id) {
+		return BuiltInRegistries.ITEM.containsKey(Identifier.parse(id));
 	}
 }

@@ -43,6 +43,27 @@ flowchart BT
 - Odilon rend tous les points sans toucher à l'expérience.
 - Forgeron : trois places attendent la suite de l'histoire. `Tree.offers` les cache.
 
+### Le menu et les icônes
+
+Le menu reprend l'inventaire et l'écran des progrès de Minecraft, avec les images du jeu : un pack de ressources le change donc aussi.
+L'arbre pousse de gauche à droite. Cadre doré : compétence apprise. Halo vert qui bat : un clic la prend. Icône éteinte : pas encore.
+
+![L'arbre de l'épée](../images/menu-competences.png)
+
+Chaque icône est une pile de couches, écrite dans [`skill_icons.json`](../../src/main/resources/assets/arcanum/skill_icons.json) et dessinée par
+`client/skill/SkillIcons`. On change une icône sans toucher au Java.
+
+| Couche | Exemple | Sens |
+|---|---|---|
+| un objet | `minecraft:bow` | l'objet du jeu ou du mod, dans toute la case |
+| un geste | `*slash3` | un dessin de 16 x 16 : trois coupes, une charge, un cercle au sol |
+| une pastille | `+shield` | un petit signe, en bas à droite s'il n'y a pas de coin |
+| un coin | `+shield@tl`, `minecraft:arrow@tr` | `tl`, `tr`, `bl`, `br` ou `c` ; un objet y est plus petit |
+
+Une pastille garde le même sens dans tous les arbres : bouclier = parer ou protéger, flèche verte en rond = la suite repart, losange violet = sort lancé en dernier
+coup, cristal de couleurs = élément, horloge = dure plus longtemps, goutte = rend de la mana, éclair = plus vite, dé = de temps en temps, soleil = une fois par jour.
+Les dessins sont dans [`tools/textures/competences.py`](../../tools/textures/competences.py). `SkillGameTests.everySkillHasAnIcon` vérifie qu'il n'en manque aucun.
+
 ## D'un coup à l'expérience
 
 ```mermaid
@@ -123,7 +144,8 @@ Un arbre dont une bûche a été posée par un joueur ne tombe pas : c'est peut-
 2. L'objet dans `ModWeapons`, et son dessin dans [`tools/textures/armes.py`](../../tools/textures/armes.py), qui écrit aussi modèle, recette et étiquettes.
 3. Sa suite (`Chains.length`, `Finishers`), son attaque spéciale (`Specials`), sa fusion (`Fusions`) et son sortilège (`WeaponSpells`).
 4. Les textes `skill.arcanum.<arbre>.*` dans les trois langues, et la ligne d'origine dans [`origines.md`](../histoire/origines.md).
-5. Une ligne dans `WeaponGameTests`.
+5. Son objet, son fond et ses douze icônes dans `skill_icons.json`.
+6. Une ligne dans `WeaponGameTests`.
 
 ## Essayer
 

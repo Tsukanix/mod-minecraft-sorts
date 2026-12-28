@@ -7,6 +7,7 @@ import static com.tsukanix.arcanum.client.BlastLab.shot;
 
 import java.util.Locale;
 
+import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.map.Markers;
 import com.tsukanix.arcanum.progress.Adventure;
@@ -17,6 +18,8 @@ import com.tsukanix.arcanum.weapon.ModWeapons;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -76,6 +79,65 @@ final class ArmsLab {
 		fight(new ItemStack(Items.IRON_SWORD), "iron_sword");
 		chain();
 		fight(new ItemStack(Items.TRIDENT), "trident");
+	}
+
+	/** Les vingt et un arbres, un par un, à des niveaux différents ; puis une petite fenêtre, où tout doit encore tenir. */
+	static void trees() throws Exception {
+		server(s -> {
+			ServerPlayer p = player(s);
+			Adventure.set(s, true);
+			for (Tree t : Tree.values()) {
+				int level = t == Tree.SWORD || t == Tree.MINER ? Tree.MAX_LEVEL : 2 + t.ordinal() % 9;
+				Skills.setLevel(p, t, level);
+				for (int i = 0; i < Math.min(level - 1, LEFT.length); i++) {
+					Skills.take(p, t, LEFT[i]);
+				}
+			}
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+			return null;
+		});
+		for (int i = 0; i < 60 && client(() -> MC.gui.screen() != null); i++) {
+			Thread.sleep(1000); // le terrain se charge
+		}
+		Thread.sleep(1500);
+		press("key.arcanum.skills", 100);
+		for (Tree t : Tree.values()) {
+			Thread.sleep(400);
+			shot("arbres_" + t.id());
+			client(() -> MC.gui.screen().mouseScrolled(0, 0, 0, -1));
+		}
+		// Une info-bulle sur une compétence, une autre sur une case, puis un vrai clic qui prend une place.
+		mouse(253, 178);
+		Thread.sleep(300);
+		shot("arbres_infobulle");
+		mouse(105, 102);
+		Thread.sleep(1500);
+		shot("arbres_infobulle_case");
+		client(() -> MC.gui.screen().mouseClicked(new MouseButtonEvent(253, 178, new MouseButtonInfo(0, 0)), false));
+		Thread.sleep(1000);
+		boolean taken = server(s -> Skills.of(player(s)).taken(Tree.SWORD).contains(Node.RIGHT1));
+		Arcanum.LOGGER.info("[labo] clic sur Estoc runique : {} (attendu true)", taken);
+		shot("arbres_clic");
+		client(() -> {
+			MC.getWindow().setWindowed(1280, 960);
+			return null;
+		});
+		Thread.sleep(1500);
+		shot("arbres_petite_fenetre");
+		client(() -> {
+			MC.gui.setScreen(null);
+			return null;
+		});
+	}
+
+	/** Pose la souris à cet endroit de l'interface. */
+	private static void mouse(double x, double y) throws Exception {
+		var fx = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");
+		var fy = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos");
+		fx.setAccessible(true);
+		fy.setAccessible(true);
+		fx.setDouble(MC.mouseHandler, x * MC.getWindow().getGuiScale());
+		fy.setDouble(MC.mouseHandler, y * MC.getWindow().getGuiScale());
 	}
 
 	/** Une vraie attaque spéciale puis un sortilège, devant deux zombies. */
