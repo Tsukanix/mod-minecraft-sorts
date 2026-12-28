@@ -253,6 +253,7 @@ La colonne « couture » donne le minerai du monde et le bloc du jeu qui le remp
   - Vivants dans les cuvettes d'eau, blanchis partout ailleurs : dans le jeu, un corail qui ne touche pas l'eau meurt.
   - Par plaques, serrés sous la ligne de sel (4 blocs), rares jusqu'à 14 blocs, puis seulement dans les barques des toits.
   - Rien ne dépasse du sol sur le chemin du joueur. Outil : `fondDeMer()` dans `tools/hautaccord/fonddemer.js`.
+  - Dans la carte de raid et de PVP, la Cathédrale engloutie, la même règle s'applique aux nefs (`seabed()` dans `CathedralPlan`) : jusqu'à la marque des eaux, 11 blocs au-dessus du sol. L'éponge y est toujours mouillée, car une éponge sèche boirait la marée. Le sol du cœur reste net, pour lire les attaques.
 
 ### Hautes-Brises, le monde sans sol
 

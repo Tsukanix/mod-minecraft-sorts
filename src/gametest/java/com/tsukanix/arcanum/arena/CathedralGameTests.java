@@ -63,6 +63,48 @@ public final class CathedralGameTests {
 		helper.succeed();
 	}
 
+	/** La mer est passée dans les nefs : corail blanchi et éponges mouillées, autant à l'est qu'à l'ouest, sans toucher au sol du cœur. */
+	@GameTest
+	public void seabed(GameTestHelper helper) {
+		ArenaPlan plan = plan();
+		int[] coral = new int[2];
+		int[] sponge = new int[2];
+		int fans = 0;
+		int cryptSponge = 0;
+		for (int x = -83; x <= 83; x++) {
+			for (int z = -65; z <= 65; z++) {
+				for (int h = -13; h <= 60; h++) {
+					BlockState s = plan.at(x, CathedralPlan.FLOOR + h, z);
+					BlockPos p = new BlockPos(x, CathedralPlan.FLOOR + h, z);
+					helper.assertFalse(s.is(Blocks.SPONGE), "Une éponge sèche boirait la marée : " + p.toShortString());
+					boolean bleached = s.is(Blocks.DEAD_TUBE_CORAL_BLOCK) || s.is(Blocks.DEAD_BRAIN_CORAL_BLOCK);
+					boolean soft = s.is(Blocks.DEAD_TUBE_CORAL_FAN) || s.is(Blocks.DEAD_BRAIN_CORAL_FAN);
+					boolean wet = s.is(Blocks.WET_SPONGE);
+					if (!bleached && !soft && !wet) {
+						continue;
+					}
+					helper.assertTrue(h <= 10, "Au-dessus de la marque des eaux : " + p.toShortString());
+					helper.assertFalse(h == -1 && Math.max(Math.abs(x), Math.abs(z)) <= CathedralPlan.STAGE, "Le sol du cœur reste net : " + p.toShortString());
+					helper.assertFalse(soft && !s.getFluidState().isEmpty(), "Un corail blanchi au sec ne porte pas d'eau : " + p.toShortString());
+					int half = x < 0 ? 0 : 1;
+					coral[half] += bleached ? 1 : 0;
+					sponge[half] += wet && h >= -1 ? 1 : 0;
+					fans += soft ? 1 : 0;
+					cryptSponge += wet && h < -1 ? 1 : 0;
+				}
+			}
+		}
+		Arcanum.LOGGER.info("[cathedrale] fond de mer : corail blanchi {}, éponges {} (ouest, est), {} éventails, {} éponges dans les cryptes", Arrays.toString(coral), Arrays.toString(sponge), fans,
+			cryptSponge);
+		for (int half = 0; half < 2; half++) {
+			helper.assertTrue(coral[half] > 200 && sponge[half] > 100, "Trop peu de corail ou d'éponges : " + Arrays.toString(coral) + " et " + Arrays.toString(sponge));
+		}
+		helper.assertTrue(Math.abs(coral[0] - coral[1]) < coral[0] / 4 && Math.abs(sponge[0] - sponge[1]) < sponge[0] / 4, "Pareil des deux côtés : " + Arrays.toString(coral) + " et "
+			+ Arrays.toString(sponge));
+		helper.assertTrue(fans > 50 && cryptSponge > 50, "Des éventails et des éponges noyées : " + fans + " et " + cryptSponge);
+		helper.succeed();
+	}
+
 	/** Points d'apparition, bases, loge, cœur, vannes, cloches et vitraux : sur un sol plein, dégagés, loin du bord. */
 	@GameTest
 	public void places(GameTestHelper helper) {
