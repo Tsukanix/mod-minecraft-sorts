@@ -71,6 +71,7 @@ Un carré noir et violet signale une texture ou un modèle introuvable. Un texte
 | `gardesort` | le Garde-sort des douze ruines, avant et après la récompense, dans la map de test |
 | `infusion`, `coffre` | la table d'infusion, la chambre forte |
 | `minerais` | chaque minerai dans son pays |
+| `faiblesses` | chaque gardien de raid avec son point faible, puis sa boîte de coups en vert |
 | `monstres`, `betes:N` | les monstres de Braséane ; trois monstres à partir du numéro N |
 
 `ARCANUM_LAB_VUES` garde seulement les vues dont le nom commence ainsi.

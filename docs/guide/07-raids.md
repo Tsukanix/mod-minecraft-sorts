@@ -110,7 +110,39 @@ sequenceDiagram
     Note over B: repos : le moment de frapper
 ```
 
-Un boss ne perd pas plus de 4 % de sa vie par coup, ni 12 % par lancement : un ultime ne le termine pas d'un coup. Trois coups de force ou de foudre coupent une attaque interruptible.
+Un boss ne perd pas plus de 4 % de sa vie par coup, ni 12 % par lancement : un ultime ne le termine pas d'un coup. Trois coups de force ou de foudre coupent une attaque interruptible, et trois coups d'arme sur son point faible aussi.
+
+## Le point faible
+
+Presque chaque gardien porte un cristal rose ([`WeakPoint`](../../src/main/java/com/tsukanix/arcanum/raid/WeakPoint.java)). Il existe pour que l'épée vaille le bâton : on le touche en visant, et une arme y gagne plus qu'un sort. Le serveur décide de tout ; le client dessine seulement le cristal sur le bon os ([`RaidCreatureRenderer`](../../src/client/java/com/tsukanix/arcanum/client/raid/RaidCreatureRenderer.java)).
+
+```mermaid
+flowchart TD
+    a(["RaidCreature.hurtServer"]) --> b{"Le cristal se montre ?"}
+    b -->|"non : armure, palier, intouchable"| n["Dégâts normaux"]
+    b -->|"oui"| c{"Le regard, ou la flèche, passe par le cristal, du bon côté ?"}
+    c -->|"non"| n
+    c -->|"oui"| d{"Arme ou magie ?"}
+    d -->|"arme"| e["Dégâts × WEAPON"]
+    d -->|"sort ou baguette"| f["Dégâts × SPELL"]
+    e --> g{"Cristal doré : l'attaque peut être coupée ?"}
+    g -->|"oui"| h["1 coup compté, 2 pour une arme lente ; à 3, l'attaque s'arrête"]
+    g -->|"non"| i(["Étincelles et tintement"])
+    f --> i
+    h --> i
+    n --> j(["Plafond de 4 % par coup"])
+    i --> j
+```
+
+| Ce que voit le joueur | Sens |
+|---|---|
+| Cristal rose qui bat lentement | point faible ouvert |
+| Cristal doré qui clignote | l'attaque en cours peut être coupée |
+| Pas de cristal | armure ou palier : il faut d'abord faire ce que demande le combat |
+
+Un « coup d'arme » compte s'il est donné presque à fond (80 % de sa force) : cliquer vite ne coupe rien. Le cristal d'Odon est dans son dos, celui du nid d'orage sur ses quatre côtés.
+
+La **boîte de coups** de chaque corps est dans `RaidCreature.getDefaultDimensions`, et `makeBoundingBox` décale les trois corps qui ne sont pas autour de leurs pieds : le Léviathan (vers la tête), la Chantre (vers le bas de sa robe) et le Titan (un mur). Pour un nouveau boss : mesurer son modèle, donner sa boîte, puis ajouter son point faible dans `WeakPoint`. Le test `boxesHoldTheirCrystals` vérifie que le cristal est bien sur la boîte, et `ARCANUM_LAB=faiblesses` photographie tous les cristaux et toutes les boîtes.
 
 ## Les paliers et les parades
 
@@ -118,15 +150,15 @@ Un boss s'arrête à un palier de vie (`body.floor`) : il ne descend pas plus ba
 
 | Boss | Paliers (vie) | Ce qui ouvre la garde |
 |---|---|---|
-| Le Champion | 70 %, 40 %, 10 % | le faire charger dans un mur : il est sonné 3 s ; couper son appel à la foule |
+| Le Champion | 70 %, 40 %, 10 % | de près, il pique au lieu de tourner autour ; le faire charger dans un mur : il est sonné 3 s ; couper son appel à la foule |
 | Odon Brack | 3 roues à 8 % de vie chacune, puis 35 % | le dos : ×1,3, contre ×0,35 de face (×0,65 si l'on est seul) ; il répare deux roues au plus |
-| Ildric Vane | 65 %, 30 % | 5 marques d'eau, de givre ou de bassin le refroidissent 10 s ; 6 coups, ou un seul d'acier ou de force, brisent l'armure 12 s |
+| Ildric Vane | 65 %, 30 % | 5 marques d'eau, de givre ou de bassin le refroidissent 10 s ; 6 coups (un coup d'arme sur le cristal compte 3), ou un seul sort d'acier ou de force, brisent l'armure 12 s |
 | Liriane Aube | 66 %, 33 % | fermée, elle ne prend que 12 % ; racines coupées, son cœur prend ×2 pendant 20 s |
 | Sébille Morn | 66 %, 33 % | couper sa note ; briser les vitraux à la fin |
-| Le Léviathan | 68 %, 36 %, puis 3 chaînes | après un plongeon, il reste essoufflé 5 s : ×1,6 |
-| Hector Lys | 66 %, 33 %, puis 3 chutes dans la fosse | un mort tombé à moins de 7 blocs d'un brasero allumé ne se relève pas |
-| Nadir Sol | 66 %, 33 %, puis 3 regards | chaque œil crevé coûte 0,8 % de vie ; le regard final se renvoie par une parade ou près d'un miroir |
-| Brume Oster | 76 %, 3 sceaux de 12 %, 12 %, puis 2 chaînes | la main reste 6 s au sol ; les deux chaînes cèdent à moins de 8 s d'écart (15 s à deux ou trois, sans limite seul) |
+| Le Léviathan | 68 %, 36 %, puis 3 chaînes | après un plongeon, il reste essoufflé 5 s, la tête à portée d'épée : ×1,6 ; les raies d'orage descendent souffler 2 s après leur foudre |
+| Hector Lys | 66 %, 33 %, puis 3 chutes dans la fosse | un mort tombé à moins de 7 blocs d'un brasero allumé ne se relève pas ; un coup d'arme sur son cristal le pousse autant qu'un sort de force |
+| Nadir Sol | 66 %, 33 %, puis 3 regards | chaque œil crevé coûte 0,8 % de vie, et un œil allumé descend à hauteur d'épée ; le regard final se renvoie par une parade ou près d'un miroir |
+| Brume Oster | 76 %, 3 sceaux de 12 %, 12 %, puis 2 chaînes | la main reste 6 s au sol ; frapper une main ou un sceau ouvert gêne aussi son cri ; les deux chaînes cèdent à moins de 8 s d'écart (15 s à deux ou trois, sans limite seul) |
 | Ephraïm Quill | 66 %, 33 % | l'eau efface les flaques d'encre ; chaque ultime relu a sa parade |
 | Le Général | 78 %, 52 %, 12 % | un ultime ou une lueur au sol lui rend un souvenir : il est affaibli 8 s |
 

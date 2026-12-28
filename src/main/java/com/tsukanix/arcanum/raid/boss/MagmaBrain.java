@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -40,6 +41,8 @@ public final class MagmaBrain extends RaidBrain {
 	private static final int BARE = 3;
 
 	private static final int MARKS = 5;
+	/** Ce qu'il faut pour briser l'armure froide. */
+	private static final int CRACKS = 6;
 	private static final int COLD_TICKS = 200;
 	private static final int BARE_TICKS = 240;
 	private static final float LAVA_PHASE = 0.65F;
@@ -100,11 +103,24 @@ public final class MagmaBrain extends RaidBrain {
 		if (body.form() == HOT && (element == Element.WATER || element == Element.FROST) && age - markedAt >= 8) {
 			chill();
 		} else if (body.form() == COLD) {
-			cracks += element == Element.FORCE || element == Element.STEEL ? 6 : 1; // sans ces éléments, il faut insister
-			if (cracks >= 6) {
+			cracks += element == Element.FORCE || element == Element.STEEL ? CRACKS : 1; // sans ces éléments, il faut insister
+			if (cracks >= CRACKS) {
 				shatter();
 			}
 		}
+	}
+
+	/** Une arme est de l'acier : sur sa fêlure, elle brise l'armure froide presque aussi bien qu'un sort. */
+	@Override
+	protected void blow(Entity by, boolean weak) {
+		if (body.form() == COLD && (cracks += weak ? 3 : 1) >= CRACKS) {
+			shatter();
+		}
+	}
+
+	@Override
+	protected boolean exposed() {
+		return body.form() != HOT;
 	}
 
 	private void chill() {

@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -141,6 +142,15 @@ public abstract class RaidBrain {
 
 	/** Un sort de cet élément vient de la toucher, même si l'armure arrête presque tout. */
 	protected void struck(Element element) {
+	}
+
+	/** Un vrai coup d'arme vient de la toucher, même si l'armure arrête presque tout. {@code weak} : sur son point faible. */
+	protected void blow(Entity by, boolean weak) {
+	}
+
+	/** Son point faible se montre-t-il en ce moment ? Il se montre toujours pendant une attaque qu'on peut couper. */
+	protected boolean exposed() {
+		return true;
 	}
 
 	/** Un joueur vient de parer un de ses coups. */

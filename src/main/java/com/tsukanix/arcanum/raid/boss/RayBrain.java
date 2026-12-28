@@ -15,10 +15,13 @@ import net.minecraft.world.phys.Vec3;
 
 /** Une raie de nuage : elle tourne au-dessus de sa cible, puis fonce tout droit (ou lance la foudre, si elle est d'orage). */
 final class RayBrain extends RaidBrain {
+	private static final int BREATHER = 45;
 	private final boolean storm;
 	private final double side;
 	private Vec3 aim = Vec3.ZERO;
 	private boolean bitten;
+	/** Sa foudre est partie : elle descend souffler, à portée d'une épée. */
+	private boolean spent;
 
 	RayBrain(RaidCreature body, Raid raid, boolean storm) {
 		super(body, raid);
@@ -43,9 +46,11 @@ final class RayBrain extends RaidBrain {
 			return;
 		}
 		double a = side + age * 0.045;
-		fly(target.position().add(Math.cos(a) * 7, 3.6 + Math.sin(age * 0.08 + side) * 0.7, Math.sin(a) * 7), 0.55);
+		boolean low = spent && rest < BREATHER;
+		double r = low ? 2.4 : 7;
+		fly(target.position().add(Math.cos(a) * r, (low ? 0.8 : 3.6) + Math.sin(age * 0.08 + side) * (low ? 0.2 : 0.7), Math.sin(a) * r), 0.55);
 		face(yawTo(target.position()));
-		if (rest > 50 && body.distanceToSqr(target) < 14 * 14) {
+		if (rest > (spent ? BREATHER + 20 : 50) && body.distanceToSqr(target) < 14 * 14) {
 			start(storm ? new Move("bolt", 34, this::bolt) : new Move("dive", 40, this::dive));
 		}
 	}
@@ -80,6 +85,7 @@ final class RayBrain extends RaidBrain {
 		body.launch(body.getDeltaMovement().scale(0.8));
 		ServerPlayer p = nearest();
 		if (t == 0 && p != null) {
+			spent = true;
 			body.gesture(RaidPose.AIM, 26);
 			drop(new Vec3(p.getX(), Mth.floor(p.getY()), p.getZ()), 2.2, 6, 26, at -> {
 				LeviathanBrain.lightning(level, at);

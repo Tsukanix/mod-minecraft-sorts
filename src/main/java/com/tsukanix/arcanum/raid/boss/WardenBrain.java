@@ -44,6 +44,8 @@ public final class WardenBrain extends RaidBrain {
 	private static final float THIRD = 0.33F;
 	/** Vie minimale en dernière phase, selon le nombre de regards renvoyés. */
 	private static final float[] STARE_FLOORS = { 0.22F, 0.11F, 0.02F, 0 };
+	/** Un œil qui brille descend regarder de près : à portée d'une épée. */
+	private static final double LOW = 1.2;
 	private static final int GAZE = 60;
 	private static final int WEAR = 2;
 	private static final int PILLAR_BACK = 20 * 24;
@@ -128,7 +130,7 @@ public final class WardenBrain extends RaidBrain {
 		protected void always() {
 			double a = n * 2.4 + age * 0.012 * (n % 2 == 0 ? 1 : -1);
 			double r = 5.5 + n % 3 * 1.6;
-			Vec3 to = MagmaRaid.center(raid).add(Math.cos(a) * r, 2.2 + n % 4 * 1.3 + Math.sin(age * 0.06 + n) * 0.4, Math.sin(a) * r);
+			Vec3 to = MagmaRaid.center(raid).add(Math.cos(a) * r, (body.form() == 1 ? LOW + n % 2 * 0.5 : 2.2 + n % 4 * 1.3) + Math.sin(age * 0.06 + n) * 0.4, Math.sin(a) * r);
 			Vec3 v = to.subtract(body.position()).scale(0.15);
 			body.launch(v.length() > 0.8 ? v.normalize().scale(0.8) : v);
 			ServerPlayer p = nearest();
@@ -239,6 +241,11 @@ public final class WardenBrain extends RaidBrain {
 			return returned >= 3 ? 1 : 0.4F;
 		}
 		return Math.max(0.45F, 1 - open() * 0.06F);
+	}
+
+	@Override
+	protected boolean exposed() {
+		return phase < 2 || returned >= 3;
 	}
 
 	// ------------------------------------------------------------------ choisir

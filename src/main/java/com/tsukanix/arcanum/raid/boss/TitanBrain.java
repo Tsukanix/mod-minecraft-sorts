@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import com.tsukanix.arcanum.arena.ArenaFalls;
 import com.tsukanix.arcanum.arena.BridgePlan;
 import com.tsukanix.arcanum.combat.Danger;
+import com.tsukanix.arcanum.combat.Element;
 import com.tsukanix.arcanum.particle.ArcanumParticles;
 import com.tsukanix.arcanum.particle.ParticleShapes;
 import com.tsukanix.arcanum.raid.Raid;
@@ -21,6 +22,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -73,7 +75,7 @@ public final class TitanBrain extends RaidBrain {
 	}
 
 	/** Une main, un sceau ou une chaîne : tient sa place, et ne craint les coups que quand {@code open}. */
-	private static final class Part extends RaidBrain {
+	private final class Part extends RaidBrain {
 		private Vec3 place;
 		private boolean open;
 
@@ -87,6 +89,26 @@ public final class TitanBrain extends RaidBrain {
 		@Override
 		public float taken(Vec3 from) {
 			return open ? 1 : 0;
+		}
+
+		@Override
+		protected boolean exposed() {
+			return open;
+		}
+
+		/** Elle sent un coup d'arme jusque dans sa voix : là où sa tête est trop haute, sa main ou un sceau suffit. */
+		@Override
+		protected void blow(Entity by, boolean weak) {
+			if (open) {
+				TitanBrain.this.body.hinder(by, 1);
+			}
+		}
+
+		@Override
+		protected void struck(Element element) {
+			if (open && (element == Element.FORCE || element == Element.STORM)) {
+				TitanBrain.this.body.hinder(null, 1);
+			}
 		}
 
 		@Override

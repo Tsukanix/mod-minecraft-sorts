@@ -53,6 +53,7 @@ public final class CantorBrain extends RaidBrain {
 		home = MagmaRaid.center(raid);
 		goal = body.position();
 		body.setNoGravity(true);
+		body.noPhysics = true; // sa robe descend jusqu'au sol, et sa boîte avec : les bancs ne doivent pas l'arrêter
 		body.floor(SECOND);
 	}
 

@@ -122,7 +122,8 @@ public final class Arms {
 		}
 	}
 
-	static @Nullable Tree scope() {
+	/** L'arme à qui revient le coup que le mod donne en ce moment ; null pour un vrai clic, une flèche ou un sort. */
+	public static @Nullable Tree scope() {
 		return scope;
 	}
 

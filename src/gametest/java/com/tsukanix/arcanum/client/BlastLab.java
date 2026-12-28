@@ -69,6 +69,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code air:cathedral} : l'eau au plus haut, et les colonnes de bulles vues de dessous et de dessus ;</li>
  * <li>{@code crowd:carte} : huit faux joueurs se battent sans arrêt, images par seconde et durée des ticks ({@link CrowdLab}) ;</li>
  * <li>{@code armor} : les armures de mage, portées, de face et de dos ;</li>
+ * <li>{@code faiblesses} : chaque gardien avec son point faible, puis sa boîte de coups ;</li>
  * <li>{@code creature:jailer} : une créature de raid seule, de côté, de près et pendant un coup ;</li>
  * <li>{@code essai} : la map de test, sa place d'arrivée, ses panneaux et ses lieux vus du ciel ;</li>
  * <li>{@code armes} : arbres, carte, barre du haut et chaque arme en main ({@link ArmsLab}) ;</li>
@@ -246,6 +247,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "map" -> SpellLab.map(p[1]);
 				case "site" -> SpellLab.site(p[1]);
 				case "creature" -> SpellLab.creature(p[1]);
+				case "faiblesses" -> SpellLab.weakPoints();
 				case "spell" -> SpellLab.spells(p[1], p.length > 2 ? p[2] : "tout");
 				default -> throw new IllegalArgumentException(job);
 			}

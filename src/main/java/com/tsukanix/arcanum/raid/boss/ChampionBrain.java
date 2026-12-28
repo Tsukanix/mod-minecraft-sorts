@@ -122,11 +122,12 @@ public final class ChampionBrain extends RaidBrain {
 		}
 		switch (weapon()) {
 			case LANCE -> {
-				if (rest < wait + 8 || d < 5) {
-					circle(target, 11);
+				boolean close = d < 5; // collé à elle, on reçoit l'estoc : elle ne tourne plus sans fin hors de portée d'une épée
+				if (rest < (close ? wait : wait + 8)) {
+					circle(target, close ? 4 : 11);
 				} else {
 					aim(target);
-					start(d < 9 && attacks % 2 == 1 ? new Move("lance_thrust", 40, this::lanceThrust) : new Move("lance_charge", 90, this::charge));
+					start(close && attacks % 3 != 2 || d < 9 && attacks % 2 == 1 ? new Move("lance_thrust", 40, this::lanceThrust) : new Move("lance_charge", 90, this::charge));
 				}
 			}
 			case BLADES -> {

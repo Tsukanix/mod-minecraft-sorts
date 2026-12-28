@@ -13,4 +13,6 @@ public final class RaidRenderState extends LivingEntityRenderState {
 	public float gestureTime;
 	public float gestureLength = 1;
 	public float death;
+	/** Ce que montre son point faible (voir {@code WeakPoint}). */
+	public int weak;
 }
