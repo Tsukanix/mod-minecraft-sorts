@@ -11,6 +11,7 @@ import java.util.UUID;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.SpellTiers;
@@ -58,6 +59,14 @@ public record Memories(Set<Identifier> learned, Map<Identifier, Long> bound) {
 		return SpellRegistry.all().stream().filter(s -> learned.contains(s.id())).sorted(Comparator.comparingInt(SpellTiers::of)).toList();
 	}
 
+	/** Donne au bâton des souvenirs (et au client) la liste à jour, sans changer le sort choisi. */
+	public static void share(ServerPlayer p) {
+		Identifier chosen = p.getAttachedOrCreate(Loadout.MEMORY).selectedId();
+		Loadout now = new Loadout(spells(p).stream().map(Spell::id).toList(), 0);
+		p.removeAttached(Loadout.MEMORY); // retirer puis remettre : force l'envoi au client
+		p.setAttached(Loadout.MEMORY, chosen == null ? now : now.select(chosen));
+	}
+
 	/** Apprend un sort. Vrai s'il ne le connaissait pas. */
 	public static boolean learn(ServerPlayer p, Spell spell) {
 		MinecraftServer server = p.level().getServer();
@@ -68,6 +77,7 @@ public record Memories(Set<Identifier> learned, Map<Identifier, Long> bound) {
 		Set<Identifier> learned = new HashSet<>(m.learned);
 		learned.add(spell.id());
 		save(server, p.getUUID(), new Memories(Set.copyOf(learned), m.bound));
+		share(p);
 		p.sendSystemMessage(Component.translatable("message.arcanum.basin.learned", spell.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
 		return true;
 	}

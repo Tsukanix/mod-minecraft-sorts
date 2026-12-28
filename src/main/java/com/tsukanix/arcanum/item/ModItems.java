@@ -32,8 +32,10 @@ import net.minecraft.world.item.ItemStack;
 /** Objets du mod (bâtons, armures, tables, reliques) et onglet créatif. Un bâton par sort, créé à partir du registre des sorts. */
 public final class ModItems {
 	private static final List<SpellStaffItem> SPELL_STAFFS = new ArrayList<>();
-	/** Bâton maître : tous les sorts (touche R), sans limite de lancements. */
+	/** Bâton maître : tous les sorts (touche R), sans limite de lancements. Créatif seulement : il n'a pas de recette. */
 	public static StaffItem STAFF;
+	/** Bâton des souvenirs : comme le bâton maître, mais seulement les sorts appris dans le Bassin par celui qui le tient. */
+	public static StaffItem MEMORY_STAFF;
 
 	private ModItems() {
 	}
@@ -46,6 +48,8 @@ public final class ModItems {
 		StaffCharges.init();
 		ResourceKey<Item> staffKey = ResourceKey.create(Registries.ITEM, Arcanum.id("staff"));
 		STAFF = Registry.register(BuiltInRegistries.ITEM, staffKey, new StaffItem(new Item.Properties().setId(staffKey).stacksTo(1)));
+		ResourceKey<Item> memoryKey = ResourceKey.create(Registries.ITEM, Arcanum.id("memory_staff"));
+		MEMORY_STAFF = Registry.register(BuiltInRegistries.ITEM, memoryKey, new MemoryStaffItem(new Item.Properties().setId(memoryKey).stacksTo(1)));
 
 		for (Spell spell : SpellRegistry.all()) {
 			if (spell.id().getPath().equals("test")) {
@@ -78,6 +82,7 @@ public final class ModItems {
 			.icon(() -> new ItemStack(STAFF))
 			.displayItems((parameters, output) -> {
 				output.accept(STAFF);
+				output.accept(MEMORY_STAFF);
 				SPELL_STAFFS.forEach(output::accept);
 				for (var set : MageArmor.values()) {
 					set.items().forEach(output::accept);

@@ -70,9 +70,9 @@ public final class StaffInput {
 		return player != null && StaffItem.isStaff(player.getMainHandItem());
 	}
 
-	/** Vague 11 : bâton à plusieurs sorts en main (maître ou Colisée ; choix : touche R, molette) ; un bâton dédié garde son sort. */
+	/** Vague 11 : bâton à plusieurs sorts en main (maître, souvenirs ou Colisée ; choix : touche R, molette) ; un bâton dédié garde son sort. */
 	public static boolean holdsMasterStaff(LocalPlayer player) {
-		return player != null && (player.getMainHandItem().is(ModItems.STAFF)
+		return player != null && (player.getMainHandItem().is(ModItems.STAFF) || player.getMainHandItem().is(ModItems.MEMORY_STAFF)
 			|| player.getMainHandItem().is(Colosseum.PVP_STAFF));
 	}
 
@@ -131,7 +131,7 @@ public final class StaffInput {
 		if (delta == 0 || mc.gui.screen() != null || !holdsMasterStaff(player) || !player.isShiftKeyDown()) {
 			return false;
 		}
-		Identifier next = Loadout.of(player).offset(delta > 0 ? -1 : 1);
+		Identifier next = Loadout.held(player).offset(delta > 0 ? -1 : 1);
 		if (next != null && mc.getConnection() != null && ClientPlayNetworking.canSend(SelectSpellPayload.TYPE)) {
 			ClientPlayNetworking.send(new SelectSpellPayload(next));
 		}

@@ -88,7 +88,7 @@ public final class ManaHud {
 			return;
 		}
 		ManaData mana = player.getAttachedOrElse(Mana.DATA, ManaData.DEFAULT);
-		Loadout loadout = player.getAttached(Loadout.DATA);
+		Loadout loadout = player.getAttached(Loadout.source(player.getMainHandItem()));
 		// Vague 11 : avec un bâton dédié, c'est son sort qui compte.
 		Spell held = StaffItem.spellOf(player.getMainHandItem());
 		Spell spell = held != null ? held : loadout == null ? null : loadout.selectedSpell();

@@ -20,8 +20,8 @@ GUIDE = [  # (titre fr, page fr), (titre en, page en)
      ("The Compass", "Recipe: 3 amethyst shards, a compass, a lapis.\n\nRight-click: it points to the next guardian.\n\nThere, a seal: side = difficulty, top = start.")),
     (("Les gardiens", "De 1 à 8 joueurs. Si tu tombes, un ami te relève en restant 3 s près de toi.\n\nChaque gardien donne une relique, un sort ultime et 10 de mana.\n\nMenu : %1$s"),
      ("The Guardians", "1 to 8 players. If you fall, a friend raises you by standing close for 3 s.\n\nEach guardian gives a relic, an ultimate spell and 10 mana.\n\nMenu: %1$s")),
-    (("Après", "Les éclats de serment servent au bâton maître, qui garde tous les gestes.\n\nHéroïque et mythique donnent plus d'éclats.\n\nEt douze livres racontent pourquoi tout cela est arrivé."),
-     ("Afterwards", "Oath shards make the master staff, which keeps every gesture.\n\nHeroic and mythic give more shards.\n\nAnd twelve books tell why all this happened.")),
+    (("Après", "Les éclats de serment servent au bâton des souvenirs, qui refait tous les gestes gardés dans ton Bassin.\n\nHéroïque et mythique donnent plus d'éclats.\n\nEt douze livres racontent pourquoi tout cela est arrivé."),
+     ("Afterwards", "Oath shards make the Staff of Memories, which repeats every gesture kept in your Basin.\n\nHeroic and mythic give more shards.\n\nAnd twelve books tell why all this happened.")),
 ]
 
 
