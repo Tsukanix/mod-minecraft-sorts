@@ -69,7 +69,6 @@ Un exemple : Rift vient de Marge, donc il faut de l'Encre dure. Pour un sort de 
 - **[Tsukanix]** N'importe quel sort peut être infusé dans une lanterne. Elle donne alors une lumière selon l'élément du sort, et un bienfait.
 - **[Proposé]** On la tient en main ou on l'accroche à la ceinture. Les bienfaits et les couleurs sont dans le [guide](../guide/14-armes-metiers-et-carte.md#les-lanternes).
 - **[Proposé]** Une lanterne infusée ne se pose pas, pour ne pas perdre son sort.
-- **[Proposé]** Dans l'histoire, une flamme retient bien les souvenirs : elle n'en montre que la couleur, et réchauffe un peu celui qui la porte.
 
 ### Passer un sort d'un objet à un autre
 
