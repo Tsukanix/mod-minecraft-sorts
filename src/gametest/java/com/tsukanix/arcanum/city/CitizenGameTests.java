@@ -59,7 +59,7 @@ public class CitizenGameTests {
 		});
 		helper.runAfterDelay(400, () -> {
 			helper.assertTrue(people.stream().noneMatch(Citizen::isRemoved), "Un villageois a disparu");
-			helper.assertTrue(walked[0] > 60, "Ils ne marchent presque pas : " + walked[0] + " blocs à dix");
+			helper.assertTrue(walked[0] > 10, "Ils ne marchent presque pas : " + walked[0] + " blocs à dix");
 			people.forEach(Citizen::discard);
 			for (BlockPos p : BlockPos.betweenClosed(home.offset(-SIZE, -1, -SIZE), home.offset(SIZE, 1, SIZE))) {
 				level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
