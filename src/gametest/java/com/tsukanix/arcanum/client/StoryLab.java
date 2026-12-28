@@ -9,11 +9,14 @@ import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 import com.tsukanix.arcanum.network.SelectSpellPayload;
 import com.tsukanix.arcanum.infusion.WorldShelf;
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.city.Citizen;
+import com.tsukanix.arcanum.city.Citizens;
 import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.city.Vault;
@@ -180,6 +183,78 @@ final class StoryLab {
 			BlastLab.settle();
 			shot("ville_" + v.name());
 			Arcanum.LOGGER.info("[labo] {} : {}", v.name(), BlastLab.fps(1));
+		}
+	}
+
+	/** Les villageois : une vue par quartier, avec le plus proche ; puis la même rue vide, peuplée, et pleine. {@code ARCANUM_LAB_VUES} : quartiers, ou {@code mesure}. */
+	static void citizens() throws Exception {
+		int ground = server(s -> Hautaccord.ground());
+		server(s -> {
+			Adventure.set(s, true);
+			player(s).setGameMode(GameType.SPECTATOR);
+			return null;
+		});
+		BlastLab.command("time set noon");
+		String only = System.getenv().getOrDefault("ARCANUM_LAB_VUES", "");
+		for (String quarter : List.of("murval", "blancveille", "braseane", "midi", "liesse", "cendreval", "ondelune", "seve", "marge", "colossie", "brises", "centre")) {
+			if (!only.isBlank() && !List.of(only.split(",")).contains(quarter)) {
+				continue;
+			}
+			BlockPos p = quarter.equals("centre") ? Hautaccord.spot("passante").offset(6, 0, -6) : Hautaccord.spot("quartier_" + quarter);
+			BlastLab.look(p.getX() + 0.5, p.getZ() + 0.5, ground + 5, 0.5, 0.5, ground + 5);
+			BlastLab.settle();
+			Thread.sleep(8000); // le temps qu'ils arrivent, deux par seconde
+			String tell = server(s -> {
+				ServerPlayer me = player(s);
+				List<Citizen> all = Citizens.here().stream().filter(c -> c.distanceTo(me) < 64).sorted(Comparator.comparingDouble(c -> c.distanceToSqr(me))).toList();
+				return all.size() + " villageois, dont " + all.stream().filter(Citizen::walking).count() + " en marche ; le plus proche à " + (all.isEmpty() ? "-" : (int) all.getFirst().distanceTo(me));
+			});
+			Arcanum.LOGGER.info("[labo] passants, {} : {}", quarter, tell);
+			double[] near = server(s -> Citizens.here().stream().min(Comparator.comparingDouble(c -> c.distanceToSqr(player(s)))).map(c -> new double[] {c.getX(), c.getY(), c.getZ()}).orElse(null));
+			if (near == null) {
+				continue;
+			}
+			double dx = p.getX() - near[0];
+			double dz = p.getZ() - near[2];
+			double far = Math.max(1, Math.hypot(dx, dz));
+			BlastLab.look(near[0] + dx / far * 5, near[2] + dz / far * 5, near[1] + 0.8, near[0], near[2], near[1] + 1);
+			Thread.sleep(1200);
+			long steps = client(() -> java.util.stream.StreamSupport.stream(MC.level.entitiesForRendering().spliterator(), false).filter(e -> e instanceof Citizen c && c.walkAnimation.speed() > 0.1F).count());
+			Arcanum.LOGGER.info("[labo] passants, {} : {} bougent les jambes à l'écran", quarter, steps);
+			shot("passants_" + quarter);
+		}
+		if (!only.isBlank() && !only.contains("mesure")) {
+			return;
+		}
+		BlockPos p = Hautaccord.spot("quartier_midi");
+		BlastLab.look(p.getX() + 0.5, p.getZ() + 0.5, ground + 5, 0.5, 0.5, ground + 5);
+		BlastLab.settle();
+		for (int round = 0; round < 2; round++) {
+			for (int n : new int[] {0, Citizens.BY_DAY, Citizens.MOST}) {
+				Citizens.paused = n == 0;
+				Thread.sleep(n == 0 ? 3000 : 14_000);
+				server(s -> {
+					for (int i = 0; i < 4000 && n == Citizens.MOST && Citizens.here().size() < n; i++) {
+						int x = p.getX() - (int) (Math.random() * 50); // devant la caméra
+						int z = p.getZ() - 20 + (int) (Math.random() * 40);
+						BlockPos at = new BlockPos(x, ground + 1, z);
+						if (Citizen.stands(s.overworld(), at)) {
+							Citizens.spawn(s.overworld(), at);
+						}
+					}
+					return null;
+				});
+				Thread.sleep(1500);
+				BlastLab.TICKS.clear();
+				BlastLab.ticking = true;
+				String fps = BlastLab.fps(8);
+				BlastLab.ticking = false;
+				int here = server(s -> Citizens.here().size());
+				Arcanum.LOGGER.info("[labo] passants, {} dans la rue de Midi : {} ; ticks {}", here, fps, BlastLab.ticks(0, BlastLab.TICKS.size()));
+				if (n == Citizens.MOST) {
+					shot("passants_maximum_" + round);
+				}
+			}
 		}
 	}
 

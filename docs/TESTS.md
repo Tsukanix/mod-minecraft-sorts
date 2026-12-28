@@ -30,6 +30,7 @@ push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
 | `src/gametest/java/.../spell/LastUltimatesGameTests.java` | Colonne du zénith, Domaine du verdict : chiffres des fiches, parades (courir, s'abriter sous un toit, Égide, sceaux), coupure, nettoyage |
 | `src/gametest/java/.../raid/RaidWeakPointGameTests.java` | Points faibles des gardiens : gain d'une arme, bon côté, cristal caché, coupure au troisième coup, cristal posé sur la boîte de chaque corps, armure froide brisée à l'arme |
 | `src/gametest/java/.../quest/QuestGameTests.java` | Étapes de quête, seul et en groupe, objets perdus qu'un habitant redonne |
+| `src/gametest/java/.../city/CitizenGameTests.java` | Villageois de Hautaccord : ils marchent sans tomber ni passer un mur, ne se blessent pas, ne vendent rien, ne sont pas sauvegardés, et chaque quartier a ses phrases |
 | `src/gametest/java/.../ruin/CampGameTests.java` | Avant-postes et quartier général de la secte |
 | `src/gametest/java/.../world/TestMapGameTests.java` | Map de test : type de monde, place d'arrivée, panneaux, textes. L'écart entre les lieux est dans `HautaccordGameTests` |
 | `src/gametest/java/.../creature/CreatureGameTests.java` | La crue, les 36 monstres des mondes |

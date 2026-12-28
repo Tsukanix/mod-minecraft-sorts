@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.client.creature;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.tsukanix.arcanum.city.Citizen;
 import com.tsukanix.arcanum.client.raid.RaidModel;
 import com.tsukanix.arcanum.client.raid.RaidRenderState;
 import com.tsukanix.arcanum.creature.CreatureSpawns;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -35,6 +37,7 @@ public final class CreatureRenderer<T extends WorldCreature> extends LivingEntit
 
 	/** Associe chaque monstre à son rendu, et la crue à tous les monstres. */
 	public static void init() {
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Citizen.TYPE, VillagerRenderer::new); // les passants de Hautaccord
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.SCORION, c -> new CreatureRenderer<>(c, "scorion", 0.6F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.SOUFFLEUR, c -> new CreatureRenderer<>(c, "souffleur", 0.5F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, CreatureSpawns.HAUT_FOURNEAU, c -> new CreatureRenderer<>(c, "haut_fourneau", 1.4F));
