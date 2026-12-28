@@ -67,7 +67,7 @@ public final class ModWeapons {
 
 	private static void melee(Tree tree, Matter m, float damage, float speed) {
 		Item.Properties p = new Item.Properties().sword(m.material, damage, speed);
-		register(m.id + "_" + tree.id(), tree, Item::new, m.fireproof ? p.fireResistant() : p);
+		register(m.id + "_" + tree.id(), tree, tree == Tree.DAGGER ? DaggerItem::new : Item::new, m.fireproof ? p.fireResistant() : p);
 	}
 
 	private static Item ranged(String id, Tree tree, Function<Item.Properties, Item> make, Item.Properties p) {

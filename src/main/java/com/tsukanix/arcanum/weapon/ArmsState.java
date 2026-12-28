@@ -54,6 +54,13 @@ final class ArmsState {
 	int momentum;
 	long momentumUntil;
 
+	// Deux dagues
+	/** Le prochain coup revient à l'autre main, si elle ne tarde pas. */
+	boolean offNext;
+	long twinAt = -1000;
+	/** Le coup en cours est celui de l'autre main. */
+	boolean offBlow;
+
 	// Trident planté, carreaux plantés
 	@Nullable Vec3 planted;
 	long plantedUntil;

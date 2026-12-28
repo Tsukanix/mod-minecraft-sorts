@@ -253,7 +253,7 @@ public final class Chains {
 			s.momentum = Math.min(MOMENTUM_MAX, s.momentum + 1);
 			s.momentumUntil = ArmsState.now() + MOMENTUM_TICKS + (Skills.has(p, tree, Node.LEFT1) ? MOMENTUM_TICKS : 0);
 		}
-		float bonus = extra;
+		float bonus = extra * Twin.part(p);
 		// Le coup du jeu n'est pas encore réglé : la suite du geste attend la fin du tick.
 		Arms.later(p, 0, () -> {
 			if (bonus > 0 && target.isAlive()) {
@@ -401,7 +401,8 @@ public final class Chains {
 		return switch (tree) {
 			case GREATSWORD -> Skills.has(p, tree, Node.LEFT2) ? 0.35F : usual;
 			case GREATAXE -> usual;
-			case BOW, CROSSBOW, SHORTBOW, LONGBOW, KATANA, DAGGER -> 0.75F;
+			case BOW, CROSSBOW, SHORTBOW, LONGBOW, KATANA -> 0.75F;
+			case DAGGER -> Twin.daggers(p) ? Twin.GUARD : 0.75F;
 			default -> 0.65F;
 		};
 	}
@@ -446,6 +447,7 @@ public final class Chains {
 		}
 		if (ArmsState.now() % SYNC_EVERY == 0) {
 			momentum(p, s, tree);
+			Twin.tick(p);
 			sync(p, s, up ? Tree.SHIELD : tree);
 		}
 	}

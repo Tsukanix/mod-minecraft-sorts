@@ -121,6 +121,32 @@ flowchart TD
 - Casser un bloc garde le geste de Minecraft.
 - Pour les regarder un par un : `ARCANUM_LAB=coups:katana`, et `ARCANUM_LAB=arcs` pour les arcs.
 
+### Deux dagues
+
+Une dague dans chaque main : le même clic frappe avec l'une, puis avec l'autre (`Twin`). Aucune compétence n'est demandée. Avec une seule dague, rien ne change.
+
+```mermaid
+flowchart TD
+  a(["Clic qui touche"]) --> b{"Une dague dans chaque main ?"}
+  b -->|"non"| z(["Coup normal"])
+  b -->|"oui"| c{"À l'autre main, moins de 30 ticks après ?"}
+  c -->|"non"| d["Main principale : coup entier"]
+  c -->|"oui"| e["Twin.offHand : la deuxième dague passe dans la main qui frappe"]
+  e --> f["Demi-force, avec ses enchantements et son usure"] --> g["Les dagues reprennent leur place"]
+```
+
+| Réglage (`Twin`) | Valeur |
+|---|---|
+| `OFF_PART`, force de la deuxième main | la moitié |
+| `SPEED`, vitesse d'attaque | +35 % |
+| `GUARD`, dégâts qui traversent la garde | 85 %, au lieu de 75 % |
+
+- Chaque coup d'une arme prête touche : l'immunité laissée par une main n'efface pas le coup de l'autre.
+- La suite, l'élément et **G** restent ceux de la dague principale. Le bonus dans le dos est aussi divisé par deux pour l'autre main.
+- Le prix : ni bouclier ni totem, une garde plus faible, et deux armes qui s'usent.
+- Le client devine la main avec la même règle, seulement pour le mouvement. Le serveur décide des dégâts.
+- Pour le regarder : `ARCANUM_LAB=coups:twin`.
+
 ### Les arcs
 
 L'arc court et l'arc long reprennent la tenue, la corde, le tremblement et le zoom de l'arc de Minecraft, au rythme où ils se bandent (`LightBowItem.drawTicks`).
@@ -136,6 +162,7 @@ Un `Gesture` décrit un geste : qui, quel arbre, quel sort infusé. `strike` fra
 | le dernier coup d'une arme | `Finishers` |
 | une attaque spéciale | `Specials.go` |
 | le mouvement d'un coup | `client/weapon/Motions` |
+| les deux dagues | `Twin` |
 | une fusion (attaque spéciale puis **G**) | `Fusions` |
 | ce que fait un élément | `Elements` |
 | un sortilège d'arme | `WeaponSpells` |

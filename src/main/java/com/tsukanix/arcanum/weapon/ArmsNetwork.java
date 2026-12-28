@@ -16,7 +16,7 @@ final class ArmsNetwork {
 		PayloadTypeRegistry.clientboundPlay().register(ArmsPayload.TYPE, ArmsPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(StrokePayload.TYPE, StrokePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(StrokePayload.TYPE, StrokePayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(StrokePayload.TYPE, (payload, context) -> Strokes.click(context.player(), payload.stroke()));
+		ServerPlayNetworking.registerGlobalReceiver(StrokePayload.TYPE, (payload, context) -> Strokes.click(context.player(), payload.stroke(), payload.off()));
 		ServerPlayNetworking.registerGlobalReceiver(ArmsInputPayload.TYPE, (payload, context) -> {
 			ServerPlayer p = context.player();
 			switch (payload.action()) {
