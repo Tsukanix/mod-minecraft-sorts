@@ -318,6 +318,12 @@ final class StoryLab {
 			BlastLab.settle();
 			shot("places_" + id);
 		}
+		netherForge();
+	}
+
+	/** Le lieu de la Forge dans le Nether : son sceau est là, et on peut l'approcher. */
+	static void netherForge() throws Exception {
+		BlastLab.command("gamemode spectator " + server(s -> player(s).getScoreboardName()));
 		BlockPos forge = server(s -> com.tsukanix.arcanum.world.RaidSite.nearest(s.getLevel(Level.NETHER), "forge", BlockPos.ZERO));
 		if (forge == null) {
 			Arcanum.LOGGER.error("[labo] ERROR pas de Forge dans le Nether");

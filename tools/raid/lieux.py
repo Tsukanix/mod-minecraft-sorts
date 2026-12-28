@@ -22,6 +22,7 @@ SITES = {
 }
 
 # Les mêmes lieux ailleurs que dans le monde de départ : raid : (écart moyen, écart minimal ; biomes). Plus serrés : une place sur plusieurs n'a pas de sol assez grand.
+# Ils se posent à la toute dernière étape : sinon les coulées des deltas de basalte recouvrent le sceau.
 NETHER = {
     "forge": (12, 5, ["nether_wastes", "basalt_deltas", "crimson_forest"]),
 }
@@ -45,6 +46,6 @@ for i, (raid, (spacing, separation, biomes)) in enumerate(NETHER.items()):
     name = f"raid_{raid}_nether"
     write(f"tags/worldgen/biome/has_structure/{name}.json", {"values": ["minecraft:" + b for b in biomes]})
     write(f"worldgen/structure/{name}.json", {"type": "arcanum:raid_site", "raid": raid, "cave": True, "biomes": f"#arcanum:has_structure/{name}",
-          "spawn_overrides": {}, "step": "surface_structures", "terrain_adaptation": "beard_thin"})
+          "spawn_overrides": {}, "step": "top_layer_modification", "terrain_adaptation": "beard_thin"})
     write(f"worldgen/structure_set/{name}.json", {"placement": {"type": "minecraft:random_spread", "salt": 72118341 + 7919 * i,
           "spacing": spacing, "separation": separation}, "structures": [{"structure": f"arcanum:{name}", "weight": 1}]})

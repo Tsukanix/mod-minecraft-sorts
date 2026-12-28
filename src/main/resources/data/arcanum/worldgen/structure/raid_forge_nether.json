@@ -4,6 +4,6 @@
   "cave": true,
   "biomes": "#arcanum:has_structure/raid_forge_nether",
   "spawn_overrides": {},
-  "step": "surface_structures",
+  "step": "top_layer_modification",
   "terrain_adaptation": "beard_thin"
 }
