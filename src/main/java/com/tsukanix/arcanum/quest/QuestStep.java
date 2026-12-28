@@ -232,7 +232,7 @@ public enum QuestStep {
 	private static boolean holdsStaff(ServerPlayer p) {
 		for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
 			ItemStack s = p.getInventory().getItem(i);
-			if (s.getItem() instanceof SpellStaffItem || s.is(ModItems.STAFF)) {
+			if (s.getItem() instanceof SpellStaffItem || s.is(ModItems.STAFF) || s.is(ModItems.MEMORY_STAFF)) {
 				return true;
 			}
 		}

@@ -4,6 +4,7 @@ import com.tsukanix.arcanum.arena.ArenaMaps;
 import com.tsukanix.arcanum.arena.Colosseum;
 import com.tsukanix.arcanum.fx.BlastCloud;
 import com.tsukanix.arcanum.infusion.Infusion;
+import com.tsukanix.arcanum.infusion.Memories;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.StaffCharges;
 import com.tsukanix.arcanum.item.StaffItem;
@@ -42,7 +43,7 @@ public final class ArcanumNetwork {
 			return null;
 		}
 		Spell dedicated = StaffItem.spellOf(player.getMainHandItem());
-		return dedicated != null ? dedicated : Loadout.of(player).selectedSpell();
+		return dedicated != null ? dedicated : Loadout.held(player).selectedSpell();
 	}
 
 	/** Déclare tous les paquets du mod et ce que le serveur fait de ceux du client. */
@@ -71,22 +72,25 @@ public final class ArcanumNetwork {
 					if (!holdsStaff(player)) {
 						return;
 					}
-					// Vague 11 : un bâton dédié lance toujours son sort et use un de ses lancements ; le bâton maître lance
-					// le sort choisi (touche R), sans limite.
+					// Vague 11 : un bâton dédié lance toujours son sort et use un de ses lancements ; le bâton maître et
+					// celui des souvenirs lancent le sort choisi (touche R), sans limite.
 					ItemStack stack = player.getMainHandItem();
 					if (stack.is(Colosseum.PVP_STAFF) && !Colosseum.staffReady(player)) {
 						return;
 					}
 					Spell dedicated = StaffItem.spellOf(stack);
-					Spell spell = dedicated != null ? dedicated : Loadout.of(player).selectedSpell();
+					Spell spell = dedicated != null ? dedicated : Loadout.held(player).selectedSpell();
 					if (spell == null) {
+						if (stack.is(ModItems.MEMORY_STAFF)) {
+							player.sendOverlayMessage(Component.translatable("item.arcanum.memory_staff.empty").withStyle(ChatFormatting.GRAY));
+						}
 						return;
 					}
 					if (dedicated != null && !StaffCharges.unlimited(stack) && StaffCharges.left(stack) <= 0) {
 						player.sendSystemMessage(Component.translatable("item.arcanum.staff.empty").withStyle(ChatFormatting.RED), true);
 						return;
 					}
-					// Vague 12 : un bâton dédié a un temps de recharge (pas le bâton maître). C'est celui de Minecraft
+					// Vague 12 : un bâton dédié a un temps de recharge (pas le bâton maître ni celui des souvenirs). C'est celui de Minecraft
 					// (ItemCooldowns) : il s'affiche sur l'objet dans la barre d'inventaire, comme pour une perle de l'End. Un objet
 					// infusé partage la recharge du bâton de son sort : son usage normal, lui, n'est jamais bloqué.
 					if (dedicated != null && player.getCooldowns().isOnCooldown(ModItems.staff(dedicated))) {
@@ -144,24 +148,29 @@ public final class ArcanumNetwork {
 			ServerPlayer player = context.player();
 			if (SpellCaster.canCombo(player, SpellRegistry.get(payload.spellId()))) {
 				SpellCaster.switchAway(player);
-				player.setAttached(Loadout.DATA, Loadout.of(player).select(payload.spellId()));
+				// Un sort absent de la liste est ignoré : un client modifié ne choisit donc jamais un sort qu'il n'a pas appris.
+				player.setAttached(Loadout.source(player.getMainHandItem()), Loadout.held(player).select(payload.spellId()));
 			}
 		});
 
 		// v0.1 : l'équipement est recalculé à chaque connexion (tous les sorts connus).
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-			handler.player.setAttached(Loadout.DATA, Loadout.defaultLoadout()));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			handler.player.setAttached(Loadout.DATA, Loadout.defaultLoadout());
+			Memories.share(handler.player);
+		});
 		// Après une réapparition (mort, retour de l'End), le joueur est un nouvel objet : on renvoie l'équipement
 		// au client, sinon l'écran des sorts (R) reste vide jusqu'à la reconnexion.
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			Loadout old = oldPlayer.getAttached(Loadout.DATA);
 			newPlayer.setAttached(Loadout.DATA, old != null && !old.slots().isEmpty() ? old : Loadout.defaultLoadout());
+			Memories.share(newPlayer);
 		});
 		// Changement de dimension : le client recrée son joueur, on renvoie aussi l'équipement.
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> {
 			Loadout current = Loadout.of(player);
 			player.removeAttached(Loadout.DATA); // retirer puis remettre : force l'envoi au client
 			player.setAttached(Loadout.DATA, current);
+			Memories.share(player);
 		});
 	}
 }

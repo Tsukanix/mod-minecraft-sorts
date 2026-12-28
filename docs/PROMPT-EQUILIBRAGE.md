@@ -22,7 +22,7 @@
 
 | Élément | État | Fichiers |
 |---|---|---|
-| **Bâton maître** (`arcanum:staff`) | Tous les sorts, choix avec la touche R ou Maj + molette, **sans limite** de lancements. Reçu à la première connexion. | `item/StaffItem.java`, `item/ModItems.java` |
+| **Bâton maître** (`arcanum:staff`) | Tous les sorts, choix avec la touche R ou Maj + molette, **sans limite** de lancements. Créatif seulement depuis le 2026-12-28 ; en survie, le bâton des souvenirs (`arcanum:memory_staff`) lance de la même façon les sorts appris dans le Bassin. | `item/StaffItem.java`, `item/ModItems.java` |
 | **Bâton de sort** (`arcanum:<sort>_staff`, un par sort) | Remplace les anciens livres. Lance toujours son sort (pas de choix). Chaque bâton a sa propre texture (`tools/textures/hd/batons.ps1`). | `item/SpellStaffItem.java` |
 | **Lancements par bâton** | **10 pour tous les sorts.** Un lancement réussi en retire 1 (aussi en créatif). À 0, le bâton refuse de lancer (« Bâton épuisé ») mais reste dans l'inventaire. On voit le nombre dans l'info-bulle et par une barre sous l'objet. | `item/StaffCharges.java` (composants `arcanum:charges` et `arcanum:max_charges`) |
 | **Recharge provisoire** | `/arcanum recharge` remet à plein le bâton en main (outil de test, à remplacer par la table). | `ArcanumCommands.java` |
@@ -57,7 +57,7 @@
 
 **Garde-fous :**
 - La puissance spectaculaire est voulue (vagues 5 à 10 : « chaque sort doit être spectaculaire », « baucoup de déga »). L'équilibrage passe d'abord par la **rareté** (lancements, tiers, structures), pas par un affaiblissement visuel.
-- Le **bâton maître** reste illimité : c'est l'outil de test et de création. Décision à prendre : faut-il le retirer du jeu en survie (recette, première connexion) une fois le calibrage fait ?
+- Le **bâton maître** reste illimité : c'est l'outil de test et de création. Décision du 2026-12-28 (Tsukanix) : il est retiré de la survie, le bâton des souvenirs prend sa recette.
 
 ---
 

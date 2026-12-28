@@ -9,6 +9,7 @@ import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.item.StaffCharges;
 import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.ore.WorldOre;
+import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.SpellTiers;
@@ -57,6 +58,30 @@ public class InfusionGameTests {
 
 	private static boolean out(ServerPlayer p) {
 		return Memories.of(p.level().getServer(), p.getUUID()).bound().containsKey(big().id());
+	}
+
+	/** Le bâton des souvenirs : les sorts du Bassin de celui qui le tient, aucun autre, et son choix à part de celui du bâton maître. */
+	@GameTest
+	public void memoryStaffFollowsTheBasin(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		Spell small = SpellRegistry.all().stream().filter(s -> s.id().getPath().equals("ember")).findFirst().orElseThrow();
+		Spell unknown = SpellRegistry.all().stream().filter(s -> s.id().getPath().equals("rift")).findFirst().orElseThrow();
+		p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MEMORY_STAFF));
+		helper.assertTrue(StaffItem.isStaff(p.getMainHandItem()) && Loadout.held(p).selectedSpell() == null, "Un Bassin vide ne prête rien");
+		Memories.learn(p, big());
+		helper.assertTrue(Loadout.held(p).selectedSpell() == big(), "Un sort appris arrive tout de suite dans le bâton");
+		Memories.learn(p, small);
+		helper.assertTrue(Loadout.held(p).slots().equals(Memories.spells(p).stream().map(Spell::id).toList()), "Le bâton a exactement les sorts du Bassin");
+		helper.assertTrue(Loadout.held(p).selectedSpell() == big(), "Apprendre un sort ne change pas le sort choisi");
+		helper.assertTrue(Loadout.held(p).select(unknown.id()).selectedSpell() == big(), "Un sort jamais appris ne se choisit pas");
+		infused(p, new ItemStack(Items.IRON_SWORD));
+		helper.assertTrue(Loadout.held(p).slots().contains(big().id()), "Un souvenir placé dans un objet reste dans le bâton");
+		ServerPlayer friend = player(helper);
+		friend.setItemInHand(InteractionHand.MAIN_HAND, p.getMainHandItem().copy());
+		helper.assertTrue(Loadout.held(friend).slots().isEmpty(), "Prêté, le bâton suit la mémoire de l'autre joueur");
+		p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STAFF));
+		helper.assertTrue(Loadout.held(p).slots().contains(unknown.id()), "Le bâton maître garde tous les sorts");
+		helper.succeed();
 	}
 
 	private static void back(GameTestHelper helper, ServerPlayer p, String how) {

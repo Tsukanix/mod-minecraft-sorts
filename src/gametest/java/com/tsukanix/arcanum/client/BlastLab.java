@@ -75,6 +75,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code armes} : arbres, carte, barre du haut et chaque arme en main ({@link ArmsLab}) ;</li>
  * <li>{@code arbres} : l'écran des compétences, arbre par arbre, puis dans une petite fenêtre ;</li>
  * <li>{@code lanternes} : une galerie noire, la lumière de chaque élément, la lanterne à la ceinture ({@link LanternLab}) ;</li>
+ * <li>{@code souvenirs} : le bâton des souvenirs, Bassin vide puis plein, écran de choix et vrai clic droit ;</li>
  * <li>{@code journal} : le journal de quêtes au départ, au milieu et à la fin ({@link StoryLab}).</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
@@ -209,6 +210,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "foyer" -> StoryLab.hearth();
 				case "garde" -> StoryLab.guard();
 				case "infusion" -> StoryLab.infusion();
+				case "souvenirs" -> StoryLab.memoryStaff();
 				case "ruine" -> StoryLab.nest();
 				case "lames" -> StoryLab.blades();
 				case "manche" -> StoryLab.round();

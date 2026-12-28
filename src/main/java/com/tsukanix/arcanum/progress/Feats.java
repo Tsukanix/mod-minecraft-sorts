@@ -41,7 +41,7 @@ public final class Feats {
 			}
 			if (s.getItem() instanceof SpellStaffItem staff) {
 				grant(p, "tier_" + SpellTiers.of(staff.spell()));
-			} else if (s.is(ModItems.STAFF)) {
+			} else if (s.is(ModItems.MEMORY_STAFF)) {
 				grant(p, "master_staff");
 			} else if (s.is(GuardianCompass.ITEM)) {
 				grant(p, "compass");
