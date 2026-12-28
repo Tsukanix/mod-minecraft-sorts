@@ -11,6 +11,7 @@ Le plan d'origine est dans [`futur/`](../futur/README.md). Tous les chiffres son
 | [`weapon`](../../src/main/java/com/tsukanix/arcanum/weapon) | les armes, les suites de coups, les attaques spéciales, les fusions, les sortilèges |
 | [`job`](../../src/main/java/com/tsukanix/arcanum/job) | les six métiers, et la mémoire des blocs posés |
 | [`map`](../../src/main/java/com/tsukanix/arcanum/map) | les repères et les quêtes suivies |
+| [`lantern`](../../src/main/java/com/tsukanix/arcanum/lantern) | les lanternes portées, leur lumière et leur bienfait |
 
 ## Les touches
 
@@ -22,6 +23,7 @@ Le plan d'origine est dans [`futur/`](../futur/README.md). Tous les chiffres son
 | attaque, baguette en main | trait gratuit | `client/weapon/WeaponInput` |
 | **G** | sort infusé, comme avant ; au bon moment, dernier coup ou fusion | `client/input/StaffInput` |
 | **M**, **J** | carte, journal des quêtes | `client/map/MapScreen` |
+| **B** | lanterne : l'accrocher à la ceinture, la reprendre | `client/lantern/LanternClient` |
 
 Le client n'envoie que l'intention (`ArmsInputPayload`, `SkillPayload`, `MapActionPayload`). Le serveur revérifie l'arme, la compétence, la mana et la recharge.
 
@@ -94,6 +96,62 @@ flowchart TD
 
 Les points sous le viseur (`ChainHud`) montrent où l'on en est. Le dernier clignote quand **G** en ferait un dernier coup runique.
 
+## Le mouvement de chaque coup
+
+Chaque type de coup a son mouvement (`Stroke`) : l'arme elle-même va de gauche à droite, monte, pique ou s'abat. On le voit dans la main, et sur le corps des autres joueurs.
+
+```mermaid
+flowchart TD
+  a(["Clic qui frappe"]) --> b["MinecraftAttackMixin, puis StrokePlayer.attack"]
+  b --> c{"Suite en cours, arme prête ?"}
+  c -->|"oui"| d["Strokes.next : le coup suivant, ou le dernier"]
+  c -->|"non"| e["Strokes.free : les coups simples alternent"]
+  d --> f["StrokePlayer.start : le mouvement part tout de suite"]
+  e --> f
+  f --> g["StrokePayload au serveur, qui vérifie l'arme"]
+  g --> h["Les joueurs autour voient le même mouvement"]
+  s(["Attaque spéciale, sortilège, bouclier, baguette"]) --> t["Strokes.play : le serveur choisit et montre à tous"]
+```
+
+- **Un mouvement ne change aucun dégât.** Le coup touche au moment du clic, comme avant : l'élan est donc très court.
+- Les coups sont nommés dans `Stroke`, rangés par arme dans `Strokes.of`, et dessinés dans `client/weapon/Motions`.
+- `Motions` décrit l'arme une seule fois, vue par celui qui la tient. `StrokePlayer` en tire la première personne, puis le bras et l'arme du corps.
+- Dans un `Pose` : `yaw` 0 pointe devant et 90 à droite, `pitch` 90 vers le ciel, `roll` donne le côté du tranchant. `arc` oriente le tranchant tout seul.
+- Un coup se presse si l'arme frappe plus vite. Un geste `held()` garde sa durée.
+- Casser un bloc garde le geste de Minecraft.
+- Pour les regarder un par un : `ARCANUM_LAB=coups:katana`, et `ARCANUM_LAB=arcs` pour les arcs.
+
+### Deux dagues
+
+Une dague dans chaque main : le même clic frappe avec l'une, puis avec l'autre (`Twin`). Aucune compétence n'est demandée. Avec une seule dague, rien ne change.
+
+```mermaid
+flowchart TD
+  a(["Clic qui touche"]) --> b{"Une dague dans chaque main ?"}
+  b -->|"non"| z(["Coup normal"])
+  b -->|"oui"| c{"À l'autre main, moins de 30 ticks après ?"}
+  c -->|"non"| d["Main principale : coup entier"]
+  c -->|"oui"| e["Twin.offHand : la deuxième dague passe dans la main qui frappe"]
+  e --> f["Demi-force, avec ses enchantements et son usure"] --> g["Les dagues reprennent leur place"]
+```
+
+| Réglage (`Twin`) | Valeur |
+|---|---|
+| `OFF_PART`, force de la deuxième main | la moitié |
+| `SPEED`, vitesse d'attaque | +35 % |
+| `GUARD`, dégâts qui traversent la garde | 85 %, au lieu de 75 % |
+
+- Chaque coup d'une arme prête touche : l'immunité laissée par une main n'efface pas le coup de l'autre.
+- La suite, l'élément et **G** restent ceux de la dague principale. Le bonus dans le dos est aussi divisé par deux pour l'autre main.
+- Le prix : ni bouclier ni totem, une garde plus faible, et deux armes qui s'usent.
+- Le client devine la main avec la même règle, seulement pour le mouvement. Le serveur décide des dégâts.
+- Pour le regarder : `ARCANUM_LAB=coups:twin`.
+
+### Les arcs
+
+L'arc court et l'arc long reprennent la tenue, la corde, le tremblement et le zoom de l'arc de Minecraft, au rythme où ils se bandent (`LightBowItem.drawTicks`).
+Une image d'arc vise **en haut à gauche**, la corde en bas à droite. Dans l'autre sens, l'arc est tenu à l'envers.
+
 ## L'arme donne la forme, l'élément donne l'effet
 
 Un `Gesture` décrit un geste : qui, quel arbre, quel sort infusé. `strike` frappe, puis `Elements` ajoute l'effet de l'élément. On n'écrit donc jamais un mélange à la main.
@@ -103,9 +161,34 @@ Un `Gesture` décrit un geste : qui, quel arbre, quel sort infusé. `strike` fra
 | la longueur ou le temps d'une suite | `Chains.length`, `Chains.window` |
 | le dernier coup d'une arme | `Finishers` |
 | une attaque spéciale | `Specials.go` |
+| le mouvement d'un coup | `client/weapon/Motions` |
+| les deux dagues | `Twin` |
 | une fusion (attaque spéciale puis **G**) | `Fusions` |
 | ce que fait un élément | `Elements` |
 | un sortilège d'arme | `WeaponSpells` |
+
+## Les flèches élémentaires
+
+À la table d'infusion, une flèche et un bâton donnent une flèche élémentaire. Le bâton est détruit, et c'est tout le prix : ni minerai, ni niveaux, ni bibliothèques.
+
+```mermaid
+flowchart TD
+  a(["Table : flèche et bâton de sort"]) --> b{"Même élément qu'avant ?"}
+  b -->|"oui"| z(["Refusé : le bâton serait gâché"])
+  b -->|"non"| c["InfusionMenu.fletch : bâton détruit, sort appris"]
+  c --> d["ElementArrowItem de cet élément"]
+  d --> e["Tir : ProjectileWeaponItemMixin, aucune flèche dépensée"]
+  e --> f["ElementArrow vole : sa copie ne se ramasse pas"]
+  f --> g{"Touche une créature ?"}
+  g -->|"oui"| h["Dégâts d'une flèche, puis Elements.touch et la marque de l'élément"]
+  g -->|"non"| i(["Elle reste plantée, puis disparaît"])
+```
+
+- Une flèche par [`Element`](../../src/main/java/com/tsukanix/arcanum/combat/Element.java), donc dix. Le tier du bâton ne change rien.
+- Avec l'arc, l'arc court, l'arc long et l'arbalète. Le jeu prend d'abord la flèche de l'autre main, puis la première de l'inventaire.
+- Avec un autre bâton, une flèche élémentaire change d'élément.
+- L'effet est celui des armes (`Elements`) : un changement là change aussi les flèches.
+- Textures et modèles : [`tools/textures/fleches.py`](../../tools/textures/fleches.py).
 
 ## La mana
 
@@ -138,11 +221,49 @@ Un arbre dont une bûche a été posée par un joueur ne tombe pas : c'est peut-
   Jamais un joueur, jamais dans une arène. Elle fait descendre la barre des boss.
 - Une nouvelle étape de quête déclare son lieu dans `QuestPlaces`.
 
+## Les lanternes
+
+Toute lanterne du jeu éclaire celui qui la porte : en main, dans l'autre main ou à la ceinture (**B**). Un sort infusé change la couleur de la lumière et
+donne un bienfait. Une seule lanterne compte à la fois ; l'infusée passe avant l'ordinaire.
+
+```mermaid
+flowchart TD
+  a(["Une fois par seconde, pour chaque joueur"]) --> b{"Lanterne infusée portée ?"}
+  b -->|"non"| z["Retirer le bienfait de la lanterne d'avant"]
+  b -->|"oui"| c{"Infusion.ready : hors PVP, souvenir encore vivant ?"}
+  c -->|"non"| z
+  c -->|"oui"| d["Glow.of : l'élément du sort choisit la couleur et le bienfait"]
+  d --> e["Redonner l'effet, s'il est l'heure"]
+```
+
+| Élément | Lumière | Bienfait, toujours au premier niveau |
+|---|---|---|
+| Feu | orange | résistance au feu |
+| Givre | bleu pâle | deux cœurs de protection, refaits toutes les 30 secondes |
+| Vent | vert d'eau | vitesse |
+| Foudre | jaune | célérité |
+| Eau | bleu | respiration sous l'eau |
+| Vie | verte | un demi-cœur toutes les 8 secondes |
+| Étoile | blanc bleuté | vision nocturne |
+| Vide | violette | chute lente |
+| Acier | blanche | résistance |
+| Force | dorée | force |
+
+La portée est de 13 blocs, 10 pour la lanterne des âmes, et monte jusqu'à 19 avec un grand sort. Tout se règle dans `Glow` et en haut de `Lanterns`.
+
+**Pourquoi c'est léger.** La lumière n'existe que chez le client : aucun bloc ne change, aucun tronçon n'est reconstruit, les monstres apparaissent comme avant.
+`LanternLights` écrit huit lanternes au plus à la suite des réglages que le jeu envoie déjà à la carte graphique à chaque image, et complète le nuanceur du
+terrain au chargement. Deux limites : cette lumière traverse les murs, et un pack de ressources ou un mod qui remplace le nuanceur du terrain peut l'éteindre au
+sol (le journal le dit). Les créatures, les coffres et la main restent éclairés, sans la couleur.
+
+Une lanterne infusée ne se pose pas : posée, elle perdrait son sort. Celle de la ceinture tombe à la mort, sauf avec `keepInventory`. La touche **B** ne fait rien
+sur une carte de raid ou du Colisée, où l'équipement est prêté.
+
 ## Ajouter une arme
 
 1. Une ligne dans `Tree`, avec sa façon de se jouer et sa couleur.
 2. L'objet dans `ModWeapons`, et son dessin dans [`tools/textures/armes.py`](../../tools/textures/armes.py), qui écrit aussi modèle, recette et étiquettes.
-3. Sa suite (`Chains.length`, `Finishers`), son attaque spéciale (`Specials`), sa fusion (`Fusions`) et son sortilège (`WeaponSpells`).
+3. Sa suite (`Chains.length`, `Finishers`), son attaque spéciale (`Specials`), sa fusion (`Fusions`) et son sortilège (`WeaponSpells`). Ses mouvements : `Stroke`, `Strokes.of`, `Motions`.
 4. Les textes `skill.arcanum.<arbre>.*` dans les trois langues, et la ligne d'origine dans [`origines.md`](../histoire/origines.md).
 5. Son objet, son fond et ses douze icônes dans `skill_icons.json`.
 6. Une ligne dans `WeaponGameTests`.
@@ -153,5 +274,4 @@ Un arbre dont une bûche a été posée par un joueur ne tombe pas : c'est peut-
 
 ## Ce qui n'existe pas encore
 
-- Pas d'animation du corps propre à chaque arme : on voit le geste de Minecraft, avec nos croissants de lumière et nos particules.
 - Les armes nouvelles n'entrent pas au Colisée, qui a son propre équipement.

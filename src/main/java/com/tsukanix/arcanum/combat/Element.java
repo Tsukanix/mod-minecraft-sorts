@@ -8,23 +8,26 @@ import org.jspecify.annotations.Nullable;
 
 /** L'élément d'un sort : il décide du bruit de l'impact, de la marque laissée sur la cible et des réactions ({@link Reaction}). */
 public enum Element {
-	FIRE("item.firecharge.use", 1.1F),
-	FROST("block.glass.break", 1.2F),
-	WIND("entity.breeze.wind_burst", 1.1F),
-	STORM("entity.lightning_bolt.impact", 1.5F),
-	WATER("entity.generic.splash", 1.0F),
-	LIFE("block.amethyst_block.hit", 1.3F),
-	STAR("block.amethyst_block.break", 0.9F),
-	VOID("entity.warden.attack_impact", 0.8F),
-	STEEL("entity.player.attack.crit", 0.9F),
-	FORCE("entity.player.attack.knockback", 0.7F);
+	FIRE("item.firecharge.use", 1.1F, 0xFF7A1A),
+	FROST("block.glass.break", 1.2F, 0x9FE7FF),
+	WIND("entity.breeze.wind_burst", 1.1F, 0xBFF0D8),
+	STORM("entity.lightning_bolt.impact", 1.5F, 0xFFE23A),
+	WATER("entity.generic.splash", 1.0F, 0x2F8BFF),
+	LIFE("block.amethyst_block.hit", 1.3F, 0x6BD66B),
+	STAR("block.amethyst_block.break", 0.9F, 0xB8C4FF),
+	VOID("entity.warden.attack_impact", 0.8F, 0x8A3FE0),
+	STEEL("entity.player.attack.crit", 0.9F, 0xC2CAD4),
+	FORCE("entity.player.attack.knockback", 0.7F, 0xC9935A);
 
 	final String sound;
 	final float pitch;
+	/** Sa couleur, pour ce qui porte un élément sans porter un sort (flèches élémentaires). */
+	public final int color;
 
-	Element(String sound, float pitch) {
+	Element(String sound, float pitch, int color) {
 		this.sound = sound;
 		this.pitch = pitch;
+		this.color = color;
 	}
 
 	private static final Map<String, Element> SPELLS = Map.ofEntries(

@@ -9,6 +9,7 @@ import com.tsukanix.arcanum.client.creature.CreatureRenderer;
 import com.tsukanix.arcanum.client.infusion.InfusionScreen;
 import com.tsukanix.arcanum.client.input.ArchmageInput;
 import com.tsukanix.arcanum.client.input.StaffInput;
+import com.tsukanix.arcanum.client.lantern.LanternClient;
 import com.tsukanix.arcanum.client.particle.ArcanumParticle;
 import com.tsukanix.arcanum.client.pvp.PvpClient;
 import com.tsukanix.arcanum.client.raid.RaidCreatureRenderer;
@@ -19,6 +20,8 @@ import com.tsukanix.arcanum.client.screen.BlankStaffScreen;
 import com.tsukanix.arcanum.client.screen.SpellSelectScreen;
 import com.tsukanix.arcanum.client.summon.SummonRenderer;
 import com.tsukanix.arcanum.client.weapon.ChainHud;
+import com.tsukanix.arcanum.client.weapon.StrokePlayer;
+import com.tsukanix.arcanum.client.weapon.ElementArrowRenderer;
 import com.tsukanix.arcanum.network.TickPayload;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -48,12 +51,15 @@ public class ArcanumClient implements ClientModInitializer {
 		BlastRenderer.init(); // champignon du Soleil volé
 		SpellSelectScreen.register();
 		ChainHud.init(); // 1.0 : la suite de l'arme en main
+		StrokePlayer.init(); // le mouvement de chaque coup d'arme
+		ElementArrowRenderer.init();
 		CombatHud.init(); // grand chantier : combat
 		DangerRenderer.init();
 		RaidCreatureRenderer.init(); // mode Raid
 		SummonRenderer.init(); // créatures des sorts
 		CreatureRenderer.init(); // monstres des mondes
 		InfusionScreen.register(); // chantier de l'histoire
+		LanternClient.init(); // lanternes portées
 		KeeperRenderer.init(); // le Garde-sort des ruines
 	}
 }

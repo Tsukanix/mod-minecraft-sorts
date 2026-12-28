@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcanum:item/scarabee_miroir_spawn_egg"
+  }
+}

@@ -72,8 +72,14 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code faiblesses} : chaque gardien avec son point faible, puis sa boîte de coups ;</li>
  * <li>{@code creature:jailer} : une créature de raid seule, de côté, de près et pendant un coup ;</li>
  * <li>{@code essai} : la map de test, sa place d'arrivée, ses panneaux et ses lieux vus du ciel ;</li>
+ * <li>{@code fleches} : fusion à la table, puis les flèches élémentaires en inventaire et en vol ;</li>
  * <li>{@code armes} : arbres, carte, barre du haut et chaque arme en main ({@link ArmsLab}) ;</li>
+ * <li>{@code coups:twin} : la suite à deux dagues, puis de vrais clics ;</li>
+ * <li>{@code coups} ou {@code coups:katana+wand} : le mouvement de chaque coup, arrêté à quatre instants, dans la vue puis sur le corps ;</li>
+ * <li>{@code arcs} : nos arcs et celui de Minecraft, au repos puis de plus en plus bandés ;</li>
  * <li>{@code arbres} : l'écran des compétences, arbre par arbre, puis dans une petite fenêtre ;</li>
+ * <li>{@code passants} : les villageois de Hautaccord, quartier par quartier, puis images par seconde et durée des ticks avec et sans eux ;</li>
+ * <li>{@code lanternes} : une galerie noire, la lumière de chaque élément, la lanterne à la ceinture ({@link LanternLab}) ;</li>
  * <li>{@code souvenirs} : le bâton des souvenirs, Bassin vide puis plein, écran de choix et vrai clic droit ;</li>
  * <li>{@code journal} : le journal de quêtes au départ, au milieu et à la fin ({@link StoryLab}).</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
@@ -179,7 +185,7 @@ public final class BlastLab implements ClientModInitializer {
 			String[] p = job.trim().split(":");
 			boolean blast = p[0].equals("bench") || p[0].equals("calm") || p[0].equals("wave") || p[0].equals("goal");
 			boolean city = p[0].equals("city");
-			boolean story = p[0].equals("ville") || p[0].equals("garde") || p[0].equals("pose") || p[0].equals("foyer") || p[0].equals("infusion") || p[0].equals("ruine") || p[0].equals("lames") || p[0].equals("manche") || p[0].equals("macons") || p[0].equals("mesure") || p[0].equals("niches") || p[0].equals("branches") || p[0].equals("lettres") || p[0].equals("relais") || p[0].equals("puits") || p[0].equals("maree") || p[0].equals("guet") || p[0].equals("page") || p[0].equals("juges") || p[0].equals("vigies") || p[0].equals("graine") || p[0].equals("ecluses") || p[0].equals("coffre") || p[0].equals("minerais") || p[0].equals("betes") || p[0].equals("veillee") || p[0].equals("bourg") || p[0].equals("bascule") || p[0].equals("fort") || p[0].equals("mortier") || p[0].equals("opera") || p[0].equals("parcoeur") || p[0].equals("ombres") || p[0].equals("secte") || p[0].equals("camps") || p[0].equals("essai") || p[0].equals("gardesort"); // Hautaccord n'existe que dans un monde neuf qui la demande
+			boolean story = p[0].equals("ville") || p[0].equals("passants") || p[0].equals("garde") || p[0].equals("pose") || p[0].equals("foyer") || p[0].equals("infusion") || p[0].equals("ruine") || p[0].equals("lames") || p[0].equals("manche") || p[0].equals("macons") || p[0].equals("mesure") || p[0].equals("niches") || p[0].equals("branches") || p[0].equals("lettres") || p[0].equals("relais") || p[0].equals("puits") || p[0].equals("maree") || p[0].equals("guet") || p[0].equals("page") || p[0].equals("juges") || p[0].equals("vigies") || p[0].equals("graine") || p[0].equals("ecluses") || p[0].equals("coffre") || p[0].equals("minerais") || p[0].equals("betes") || p[0].equals("veillee") || p[0].equals("bourg") || p[0].equals("bascule") || p[0].equals("fort") || p[0].equals("mortier") || p[0].equals("opera") || p[0].equals("parcoeur") || p[0].equals("ombres") || p[0].equals("secte") || p[0].equals("camps") || p[0].equals("essai") || p[0].equals("gardesort"); // Hautaccord n'existe que dans un monde neuf qui la demande
 			if (open == null || blast || city || story || open.equals("blast")) {
 				com.tsukanix.arcanum.city.Hautaccord.wanted = story;
 				SEED = (city || story) && p.length > 1 ? Long.parseLong(p[1]) : HOME_SEED;
@@ -204,6 +210,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "armor" -> SpellLab.armor();
 				case "folk" -> SpellLab.folk();
 				case "ville" -> StoryLab.city();
+				case "passants" -> StoryLab.citizens();
 				case "essai" -> StoryLab.testMap();
 				case "gardesort" -> StoryLab.keepers();
 				case "foyer" -> StoryLab.hearth();
@@ -244,7 +251,12 @@ public final class BlastLab implements ClientModInitializer {
 				case "monstres" -> StoryLab.creatures();
 				case "journal" -> StoryLab.journal();
 				case "armes" -> ArmsLab.run();
+				case "fleches" -> ArmsLab.arrows();
 				case "arbres" -> ArmsLab.trees();
+				case "coups" -> ArmsLab.strokes(p.length > 1 ? p[1] : "");
+				case "arcs" -> ArmsLab.bows();
+				case "lanternes" -> LanternLab.run();
+				case "oeufs" -> EggLab.run();
 				case "city" -> SpellLab.city(String.valueOf(SEED));
 				case "air" -> SpellLab.air(p[1]);
 				case "raid" -> SpellLab.raid(p[1]);

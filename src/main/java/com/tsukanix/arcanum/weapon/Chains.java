@@ -42,7 +42,7 @@ public final class Chains {
 	private static final int RANGED_WINDOW = 70;
 	private static final int WAND_WINDOW = 25;
 	/** Un clic trop pressé, avant que l'arme soit prête, casse la suite. */
-	private static final float READY = 0.8F;
+	public static final float READY = 0.8F;
 	private static final int MAX_FLOW = 3;
 	private static final float FLOW = 0.1F;
 
@@ -176,6 +176,11 @@ public final class Chains {
 		};
 	}
 
+	/** Le prochain coup de cette arme suivrait-il encore les autres ? */
+	static boolean follows(ServerPlayer p, ArmsState s, Tree tree) {
+		return s.tree == tree && s.step > 0 && ArmsState.now() - s.hitAt <= window(p, tree);
+	}
+
 	/** Un coup de plus. Rend vrai si c'est le dernier de la suite. */
 	static boolean advance(ServerPlayer p, ArmsState s, Tree tree, boolean ready) {
 		if (!Skills.has(p, tree, Node.TRUNK1)) {
@@ -248,7 +253,7 @@ public final class Chains {
 			s.momentum = Math.min(MOMENTUM_MAX, s.momentum + 1);
 			s.momentumUntil = ArmsState.now() + MOMENTUM_TICKS + (Skills.has(p, tree, Node.LEFT1) ? MOMENTUM_TICKS : 0);
 		}
-		float bonus = extra;
+		float bonus = extra * Twin.part(p);
 		// Le coup du jeu n'est pas encore réglé : la suite du geste attend la fin du tick.
 		Arms.later(p, 0, () -> {
 			if (bonus > 0 && target.isAlive()) {
@@ -396,7 +401,8 @@ public final class Chains {
 		return switch (tree) {
 			case GREATSWORD -> Skills.has(p, tree, Node.LEFT2) ? 0.35F : usual;
 			case GREATAXE -> usual;
-			case BOW, CROSSBOW, SHORTBOW, LONGBOW, KATANA, DAGGER -> 0.75F;
+			case BOW, CROSSBOW, SHORTBOW, LONGBOW, KATANA -> 0.75F;
+			case DAGGER -> Twin.daggers(p) ? Twin.GUARD : 0.75F;
 			default -> 0.65F;
 		};
 	}
@@ -441,6 +447,7 @@ public final class Chains {
 		}
 		if (ArmsState.now() % SYNC_EVERY == 0) {
 			momentum(p, s, tree);
+			Twin.tick(p);
 			sync(p, s, up ? Tree.SHIELD : tree);
 		}
 	}
@@ -484,7 +491,7 @@ public final class Chains {
 			now = ArmsPayload.NOTHING;
 		} else {
 			int length = length(p, tree);
-			boolean on = s.tree == tree && s.step > 0 && ArmsState.now() - s.hitAt <= window(p, tree);
+			boolean on = follows(p, s, tree);
 			boolean runic = on && s.step == length - 1 && Skills.has(p, tree, Node.RIGHT1) && Infusion.of(p.getMainHandItem()) != null;
 			now = new ArmsPayload(on ? s.step : 0, length, s.flow, runic, ArmsState.left(s.specialReady.getOrDefault(tree, 0L)), ArmsState.left(s.spellReady.getOrDefault(tree, 0L)));
 		}

@@ -55,6 +55,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -167,7 +168,7 @@ public final class Townsfolk {
 			}
 			BlockPos at = Hautaccord.spot(w.id());
 			List<ServerPlayer> near = level.players().stream().filter(p -> p.distanceToSqr(Vec3.atBottomCenterOf(at)) < NEAR * NEAR).toList();
-			if (near.isEmpty() || !level.isLoaded(at)) {
+			if (near.isEmpty() || !level.isLoaded(at) || !level.areEntitiesLoaded(ChunkPos.pack(at))) { // le tronçon peut être là avant ses habitants
 				continue;
 			}
 			List<Mannequin> here = level.getEntitiesOfClass(Mannequin.class, new AABB(at).inflate(4), m -> who(m) == w);

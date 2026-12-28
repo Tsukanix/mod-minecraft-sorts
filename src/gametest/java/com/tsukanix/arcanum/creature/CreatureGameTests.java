@@ -1,5 +1,9 @@
 package com.tsukanix.arcanum.creature;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
 import com.tsukanix.arcanum.Guests;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.Mark;
@@ -29,6 +33,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** La crue et les monstres de Braséane : leur force, leur faiblesse, leurs annonces, et les limites du petit boss. */
@@ -1133,5 +1145,48 @@ public class CreatureGameTests {
 		helper.assertTrue(n.isAlive() && n.beaten(), "Il devrait se rendre, pas mourir");
 		n.hurtServer(helper.getLevel(), n.damageSources().generic(), 1000);
 		helper.succeedWhen(() -> helper.assertTrue(n.isRemoved() && n.getHealth() > 0, "Il s'en va"));
+	}
+
+	/** Chaque monstre et chaque Héritier a son œuf, et l'œuf posé au sol fait vraiment naître celui qu'il annonce. */
+	@GameTest
+	public void eggsHatch(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer p = player(helper, 1, 1);
+		ServerLevel level = helper.getLevel();
+		BlockPos ground = helper.absolutePos(new BlockPos(4, 0, 4));
+		List<EntityType<?>> types = Stream.<EntityType<?>>concat(CreatureSpawns.all().stream(), Heirs.all().stream()).toList();
+		helper.assertTrue(List.copyOf(SpawnEggs.all().keySet()).equals(types), "Un œuf par créature, dans l'ordre");
+		for (EntityType<?> type : types) {
+			ItemStack egg = new ItemStack(SpawnEggs.all().get(type), 2);
+			helper.assertTrue(SpawnEggItem.byId(type).orElseThrow().value() == egg.getItem(), "Le clic du milieu rend l'œuf de " + type);
+			p.setItemInHand(InteractionHand.MAIN_HAND, egg);
+			egg.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(ground).add(0, 0.5, 0), Direction.UP, ground, false)));
+			var born = level.getEntities(type, new AABB(ground).inflate(6), e -> true);
+			helper.assertTrue(born.size() == 1 && egg.getCount() == 1, type + " : " + born.size() + " né, il reste " + egg.getCount() + " œuf");
+			born.getFirst().discard();
+		}
+		for (EntityType<?> part : List.of(CreatureSpawns.RACINE, CreatureSpawns.CIERGE, CreatureSpawns.ROCHER, CreatureSpawns.BOULET)) {
+			helper.assertTrue(SpawnEggItem.byId(part).isEmpty(), part + " disparaît sans son maître : pas d'œuf");
+		}
+		helper.succeed();
+	}
+
+	/** Né d'un œuf, il reste là : aucun n'a besoin d'un camp, d'un pays ou du mode aventure pour vivre. */
+	@GameTest(maxTicks = 120)
+	public void hatchedStay(GameTestHelper helper) {
+		floor(helper);
+		List<Entity> born = new ArrayList<>();
+		for (EntityType<?> type : SpawnEggs.all().keySet()) {
+			Entity e = type.spawn(helper.getLevel(), new ItemStack(SpawnEggs.all().get(type)), null, helper.absolutePos(new BlockPos(4, 1, 4)), EntitySpawnReason.SPAWN_ITEM_USE, false, false);
+			e.setPermanentlyInvulnerable(true); // serrés, ils se gênent : on ne regarde que ceux qui partiraient d'eux-mêmes
+			born.add(e);
+		}
+		helper.runAfterDelay(80, () -> {
+			for (Entity e : born) {
+				helper.assertTrue(!e.isRemoved(), e.getType() + " a disparu tout seul");
+			}
+			born.forEach(Entity::discard);
+			helper.succeed();
+		});
 	}
 }

@@ -190,6 +190,11 @@ public final class CreatureSpawns {
 			SANS_VISAGE, BRUME_OUBLI, GRAND_BLANC);
 	}
 
+	/** Est-ce le petit boss d'un monde ? */
+	static boolean great(EntityType<?> type) {
+		return LANDS.stream().anyMatch(land -> land.great == type);
+	}
+
 	/** Un monstre du jeu vient d'apparaître ici : un monstre d'un monde vient-il avec lui ? */
 	static void beside(Mob mob, ServerLevel level) {
 		BlockPos p = mob.blockPosition();

@@ -82,7 +82,8 @@ public final class InfusionScreen extends AbstractContainerScreen<InfusionMenu> 
 		Spell spell = menu.spell();
 		infuse.active = problem == InfusionMenu.Problem.NONE;
 		infuse.setMessage(switch (problem) {
-			case NONE -> Component.translatable("screen.arcanum.infusion.go", menu.cost(spell));
+			case NONE -> menu.arrow() != null ? Component.translatable("screen.arcanum.infusion.arrow") : Component.translatable("screen.arcanum.infusion.go", menu.cost(spell));
+			case SAME -> Component.translatable("screen.arcanum.infusion.same");
 			case SHELVES -> Component.translatable("screen.arcanum.infusion.shelves", menu.shelves(), WorldShelf.needed(SpellTiers.of(spell)));
 			case WAND -> Component.translatable("screen.arcanum.infusion.wand");
 			case ORE -> Component.translatable("screen.arcanum.infusion.ore", InfusionMenu.ores(spell));

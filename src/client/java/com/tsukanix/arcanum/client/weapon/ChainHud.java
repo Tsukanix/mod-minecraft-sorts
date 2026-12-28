@@ -47,6 +47,16 @@ public final class ChainHud {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> state = ArmsPayload.NOTHING));
 	}
 
+	/** Coups déjà donnés dans la suite en cours. */
+	static int step() {
+		return state.step();
+	}
+
+	/** Longueur de la suite de l'arme tenue, ou 0 si elle n'est pas apprise. */
+	static int length() {
+		return state.length();
+	}
+
 	private static int left(int ticks) {
 		return Math.max(0, ticks - (clock - at));
 	}

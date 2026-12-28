@@ -54,6 +54,13 @@ final class ArmsState {
 	int momentum;
 	long momentumUntil;
 
+	// Deux dagues
+	/** Le prochain coup revient à l'autre main, si elle ne tarde pas. */
+	boolean offNext;
+	long twinAt = -1000;
+	/** Le coup en cours est celui de l'autre main. */
+	boolean offBlow;
+
 	// Trident planté, carreaux plantés
 	@Nullable Vec3 planted;
 	long plantedUntil;
@@ -68,6 +75,11 @@ final class ArmsState {
 
 	// Baguette
 	long shotAt = -1000;
+	/** Traits tirés : leurs mouvements alternent, même quand rien n'est touché. */
+	int shots;
+
+	/** Le dernier mouvement montré aux autres. */
+	long strokeAt = -1000;
 
 	/** Ce que le client sait déjà : on n'envoie que ce qui change. */
 	@Nullable ArmsPayload sent;

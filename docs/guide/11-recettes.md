@@ -319,6 +319,7 @@ Le plan doit toujours rendre la même réponse pour la même position. Pas de `M
 2. Son modèle et son animation : `tools/creatures/modeles.py`, puis `CreatureRenderer` et `CreatureAnimator`.
 3. Une ligne dans `CreatureSpawns` : son pays et sa fréquence. Il n'apparaît qu'en mode aventure.
 4. Son butin, son nom dans les trois langues, un test dans `CreatureGameTests`.
+5. Son œuf d'apparition : il se crée tout seul dès que le monstre est dans `CreatureSpawns.all()`. Il reste à le dessiner (une ligne dans `tools/textures/oeufs.py`, puis le lancer) et à le nommer dans les trois langues (`item.arcanum.<nom>_spawn_egg`).
 
 ## Ajouter un test
 

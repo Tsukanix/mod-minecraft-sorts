@@ -82,6 +82,7 @@ Un monde déjà commencé ne reçoit jamais la ville ni les ruines.
 | Classe | Rôle |
 |---|---|
 | [`Hautaccord`](../../src/main/java/com/tsukanix/arcanum/city/Hautaccord.java) | où est la ville, ses lieux nommés, ses interdits |
+| [`Citizens`](../../src/main/java/com/tsukanix/arcanum/city/Citizens.java), [`Citizen`](../../src/main/java/com/tsukanix/arcanum/city/Citizen.java) | les villageois qui se promènent dans la ville |
 | [`Ruin`](../../src/main/java/com/tsukanix/arcanum/city/Ruin.java) | la place de chaque ruine |
 | [`Ruins`](../../src/main/java/com/tsukanix/arcanum/ruin/Ruins.java) | ce que chaque ruine garde (`gift`), donné une fois par joueur (`open`) |
 | [`SpellKeeper`](../../src/main/java/com/tsukanix/arcanum/ruin/SpellKeeper.java) | le Garde-sort, le bloc en haut de la tour. [`KeeperRenderer`](../../src/client/java/com/tsukanix/arcanum/client/ruin/KeeperRenderer.java) y montre la récompense tant que ce joueur ne l'a pas prise |
@@ -101,6 +102,25 @@ Un monde déjà commencé ne reçoit jamais la ville ni les ruines.
 | Cendreval | [`GardenMortar`](../../src/main/java/com/tsukanix/arcanum/quest/GardenMortar.java) | Maîtres de chœur | [`OldTune`](../../src/main/java/com/tsukanix/arcanum/ruin/OldTune.java) | Tempest Organ |
 | Le monde sans nom | [`ByHeart`](../../src/main/java/com/tsukanix/arcanum/quest/ByHeart.java) | Porte-lumière | [`TurningShadows`](../../src/main/java/com/tsukanix/arcanum/ruin/TurningShadows.java) | Zenith Column |
 
+### Les villageois de Hautaccord
+
+```mermaid
+flowchart TD
+    a["Citizens, une fois par seconde"] --> b{"Mode aventure et ville ?"}
+    b -->|"non"| z["Personne"]
+    b -->|"oui"| c["Retirer ceux à plus de 64 blocs de tout joueur"]
+    c --> d{"Tick moyen au-dessus de 38 ms ?"}
+    d -->|"oui"| y["N'en poser aucun"]
+    d -->|"non"| e["Compléter autour de chaque joueur : 14 le jour, 4 la nuit, 48 en tout"]
+    e --> f["Dans une rue, hors de sa vue, habillé selon le quartier"]
+    f --> g["Citizen : choisir une direction, vérifier la ligne une fois, marcher, s'arrêter"]
+    g --> g
+```
+
+Un villageois du jeu coûte cher parce qu'il réfléchit : lit, métier, recherche de chemin. `Citizen` en garde le modèle et la voix, et coupe tout le reste. Il n'est jamais sauvegardé, rien ne le blesse, il ne vend rien, et il laisse quatre blocs autour des personnages et des objets de quête. Un clic droit lui fait dire une des trois phrases de son quartier.
+
+Pour ajouter une phrase : `citizen.arcanum.<quartier>.<n>` dans les trois langues, pour chaque quartier, et `Citizens.WORDS`. Les nombres sont en haut de `Citizens`. `ARCANUM_LAB=passants` montre chaque quartier et mesure la ville avec et sans eux.
+
 Les camps des Héritiers sont dans [`Camp`](../../src/main/java/com/tsukanix/arcanum/city/Camp.java) (sept avant-postes et le quartier général, toujours aux mêmes endroits) et [`Camps`](../../src/main/java/com/tsukanix/arcanum/ruin/Camps.java) (garnison qui ne revient pas, un coffre par joueur). Leurs membres : `Ramasseur`, `Recitant`, `PorteCage` et `Notaire`, dans `creature`. Détails : [`secte.md`](../histoire/secte.md).
 
 [`LastSeed`](../../src/main/java/com/tsukanix/arcanum/quest/LastSeed.java) termine l'histoire : la graine posée dans la plaine noire fait pousser l'Arbre du monde.
@@ -119,6 +139,8 @@ flowchart LR
     f --> b
 ```
 
+Une flèche et un bâton font autre chose à la même table : une [flèche élémentaire](14-armes-metiers-et-carte.md#les-flèches-élémentaires), qui ne s'épuise jamais.
+
 ## La crue et les monstres des mondes
 
 ```mermaid
@@ -136,6 +158,8 @@ flowchart TD
 Les douze pays (terrain, hauteur, lumière) sont dans la liste `LANDS` de [`CreatureSpawns`](../../src/main/java/com/tsukanix/arcanum/creature/CreatureSpawns.java). Exemple : près de la lave et sous 0, 16 % de chances d'amener un Scorion ou un Souffleur.
 
 Une arme fait moitié moins de dégâts à un monstre des mondes. Le premier sort qui touche un petit boss lui enlève au plus 80 % de sa vie ([`MiniBoss`](../../src/main/java/com/tsukanix/arcanum/creature/MiniBoss.java)).
+
+En créatif, chaque monstre et chaque Héritier a son œuf d'apparition ([`SpawnEggs`](../../src/main/java/com/tsukanix/arcanum/creature/SpawnEggs.java)), dans l'onglet Arcanum et dans celui des œufs du jeu. Le nom d'un petit boss y est en bleu. La racine, le cierge, le rocher et le boulet n'en ont pas : ils disparaissent sans leur maître. Les gardiens de raid non plus : ils n'existent que pendant un raid.
 
 ## Commencer un raid depuis le monde
 

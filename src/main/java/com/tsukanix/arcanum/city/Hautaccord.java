@@ -78,6 +78,7 @@ public final class Hautaccord {
 	/** Branche la création, le point d'apparition et les interdits. */
 	public static void init() {
 		Vault.init();
+		Citizens.init();
 		ServerLevelEvents.LOAD.register((server, level) -> {
 			if (level.dimension() == Level.OVERWORLD) {
 				load(server, level);
@@ -241,11 +242,20 @@ public final class Hautaccord {
 
 	/** Le quartier où se trouve ce joueur, ou null : hors de la ville, au centre, sous terre. */
 	public static @Nullable String quarter(Player p) {
-		if (!guards(p.level(), p.blockPosition())) {
+		return quarter(p.level(), p.getX(), p.getZ(), p.blockPosition());
+	}
+
+	/** Le quartier de cet endroit, ou null. */
+	static @Nullable String quarter(Level level, BlockPos at) {
+		return quarter(level, at.getX() + 0.5, at.getZ() + 0.5, at);
+	}
+
+	private static @Nullable String quarter(Level level, double atX, double atZ, BlockPos at) {
+		if (!guards(level, at)) {
 			return null;
 		}
-		double x = p.getX() - 0.5;
-		double z = p.getZ() - 0.5;
+		double x = atX - 0.5;
+		double z = atZ - 0.5;
 		return x * x + z * z < CENTRE * CENTRE ? null : QUARTERS.get(Math.floorMod((int) Math.round(Math.atan2(x, -z) / (Math.PI * 2) * QUARTERS.size()), QUARTERS.size()));
 	}
 

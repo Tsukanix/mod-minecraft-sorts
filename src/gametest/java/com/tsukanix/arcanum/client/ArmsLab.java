@@ -7,6 +7,12 @@ import static com.tsukanix.arcanum.client.BlastLab.shot;
 
 import java.util.Locale;
 
+import com.tsukanix.arcanum.combat.Element;
+import com.tsukanix.arcanum.infusion.InfusionMenu;
+import com.tsukanix.arcanum.infusion.InfusionTable;
+import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.spell.SpellRegistry;
+import com.tsukanix.arcanum.weapon.ElementArrowItem;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.map.Markers;
@@ -16,6 +22,8 @@ import com.tsukanix.arcanum.skill.Skills;
 import com.tsukanix.arcanum.skill.Tree;
 import com.tsukanix.arcanum.weapon.ModWeapons;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -128,6 +136,277 @@ final class ArmsLab {
 			MC.gui.setScreen(null);
 			return null;
 		});
+	}
+
+	private static final float[] MOMENTS = {0.13F, 0.28F, 0.42F, 0.58F};
+
+	/** Chaque coup arrêté à quatre instants, dans la vue puis de face ; enfin une vraie suite de clics, pour vérifier le bon ordre. */
+	static void strokes(String only) throws Exception {
+		stage();
+		java.util.List<String> wanted = only.isEmpty() ? java.util.List.of() : java.util.List.of(only.split("\\+"));
+		for (Tree tree : Tree.values()) {
+			var kit = com.tsukanix.arcanum.weapon.Strokes.of(tree);
+			if (kit == null || !wanted.isEmpty() && !wanted.contains(tree.id())) {
+				continue;
+			}
+			hold(tree);
+			var all = new java.util.LinkedHashSet<>(kit.steps());
+			all.add(kit.last());
+			all.add(kit.special());
+			all.remove(com.tsukanix.arcanum.weapon.Stroke.REST);
+			if (tree == Tree.SWORD) {
+				all.add(com.tsukanix.arcanum.weapon.Stroke.INVOKE);
+			} else if (tree == Tree.TRIDENT) {
+				all.add(com.tsukanix.arcanum.weapon.Stroke.TRIDENT_RECALL);
+			}
+			for (var view : new net.minecraft.client.CameraType[] {net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_FRONT}) {
+				camera(view);
+				String side = view.isFirstPerson() ? "vue" : "corps";
+				still(null, -1);
+				shot("coups_" + tree.id() + "_" + side + "_repos");
+				for (var stroke : all) {
+					for (int i = 0; i < MOMENTS.length; i++) {
+						still(stroke, MOMENTS[i]);
+						shot("coups_" + stroke.name().toLowerCase(Locale.ROOT) + "_" + side + "_" + i);
+					}
+				}
+				still(null, -1);
+			}
+			camera(net.minecraft.client.CameraType.FIRST_PERSON);
+		}
+		if (wanted.contains("twin")) {
+			twin();
+		}
+		if (wanted.isEmpty() || wanted.contains("sword")) {
+			order();
+		}
+	}
+
+	/** Un golem immobile, à portée de main. */
+	private static void golem() throws Exception {
+		server(s -> {
+			ServerPlayer p = player(s);
+			Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+			var golem = EntityTypes.IRON_GOLEM.spawn(p.level(), p.blockPosition().offset((int) Math.round(look.x * 2), 0, (int) Math.round(look.z * 2)), EntitySpawnReason.COMMAND);
+			if (golem != null) {
+				golem.setNoAi(true);
+			}
+			return null;
+		});
+		Thread.sleep(1500);
+	}
+
+	/** Deux dagues : la suite passe d'une main à l'autre, et le dernier coup se donne des deux. Puis de vrais clics sur un golem. */
+	private static void twin() throws Exception {
+		hold(Tree.DAGGER);
+		server(s -> {
+			player(s).setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModWeapons.all().stream().filter(i -> i.toString().contains("golden_dagger")).findFirst().orElseThrow()));
+			return null;
+		});
+		Thread.sleep(1300);
+		for (var view : new net.minecraft.client.CameraType[] {net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_FRONT}) {
+			camera(view);
+			String side = view.isFirstPerson() ? "vue" : "corps";
+			still(null, -1);
+			shot("deux_dagues_" + side + "_repos");
+			for (int step = 0; step < 6; step++) {
+				for (int i = 0; i < MOMENTS.length; i++) {
+					var stroke = com.tsukanix.arcanum.weapon.Strokes.next(Tree.DAGGER, step, 6);
+					boolean off = step % 2 == 1;
+					float at = MOMENTS[i];
+					client(() -> {
+						com.tsukanix.arcanum.client.weapon.StrokePlayer.freeze(MC.player, stroke, off, at);
+						return null;
+					});
+					Thread.sleep(80);
+					shot("deux_dagues_" + side + "_" + step + "_" + i);
+				}
+			}
+			still(null, -1);
+		}
+		camera(net.minecraft.client.CameraType.FIRST_PERSON);
+		golem();
+		var seen = new java.util.ArrayList<String>();
+		for (int i = 0; i < 7; i++) {
+			press("key.attack", 60);
+			seen.add(client(() -> com.tsukanix.arcanum.client.weapon.StrokePlayer.current(MC.player, false) + "/" + com.tsukanix.arcanum.client.weapon.StrokePlayer.current(MC.player, true)));
+			Thread.sleep(500);
+		}
+		Arcanum.LOGGER.info("[labo] deux dagues, sept coups sur un golem (main/autre main) : {}", seen);
+		String wear = server(s -> player(s).getMainHandItem().getDamageValue() + " et " + player(s).getOffhandItem().getDamageValue());
+		Arcanum.LOGGER.info("[labo] usure des deux dagues : {}", wear);
+		shot("deux_dagues_golem");
+	}
+
+	private static void stage() throws Exception {
+		BlastLab.command("time set noon");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			Adventure.set(s, true);
+			for (Tree t : Tree.values()) {
+				Skills.setLevel(p, t, Tree.MAX_LEVEL);
+				for (Node n : LEFT) {
+					Skills.take(p, t, n);
+				}
+			}
+			p.setXRot(0);
+			return null;
+		});
+		client(() -> {
+			MC.getWindow().setWindowed(960, 540);
+			if (MC.gui.hud.isHidden()) {
+				MC.gui.hud.toggle(); // sans lui, la main n'est pas dessinée
+			}
+			return null;
+		});
+		for (int i = 0; i < 60 && client(() -> MC.gui.screen() != null); i++) {
+			Thread.sleep(1000);
+		}
+		Thread.sleep(3000);
+	}
+
+	private static void hold(Tree tree) throws Exception {
+		ItemStack stack = new ItemStack(switch (tree) {
+			case SWORD -> Items.IRON_SWORD;
+			case AXE -> Items.IRON_AXE;
+			case SPEAR -> Items.IRON_SPEAR;
+			case MACE -> Items.MACE;
+			case TRIDENT -> Items.TRIDENT;
+			case BOW -> Items.BOW;
+			case CROSSBOW -> Items.CROSSBOW;
+			case SHIELD -> Items.SHIELD;
+			default -> ModWeapons.all().stream().filter(i -> ModWeapons.tree(i) == tree && (tree.kind != Tree.Kind.MELEE && tree.kind != Tree.Kind.TWO_HANDED || i.toString().contains("iron"))).findFirst().orElseThrow();
+		});
+		server(s -> {
+			player(s).setItemInHand(InteractionHand.MAIN_HAND, stack);
+			return null;
+		});
+		client(() -> {
+			MC.options.keyUse.setDown(tree == Tree.SHIELD); // le bouclier se lève
+			return null;
+		});
+		Thread.sleep(1300);
+	}
+
+	private static void camera(net.minecraft.client.CameraType view) throws Exception {
+		client(() -> {
+			MC.options.setCameraType(view);
+			return null;
+		});
+	}
+
+	private static void still(com.tsukanix.arcanum.weapon.Stroke stroke, float at) throws Exception {
+		client(() -> {
+			com.tsukanix.arcanum.client.weapon.StrokePlayer.freeze(MC.player, stroke, false, at);
+			return null;
+		});
+		Thread.sleep(80); // au moins une image de plus
+	}
+
+	/** De vrais clics d'épée sur un golem : gauche, droite, remontée, pointe ; puis dans le vide, la pointe ne vient jamais. */
+	private static void order() throws Exception {
+		hold(Tree.SWORD);
+		golem();
+		var seen = new java.util.ArrayList<String>();
+		for (int i = 0; i < 9; i++) {
+			if (i == 5) {
+				server(s -> {
+					player(s).level().getEntities(player(s), player(s).getBoundingBox().inflate(40), e -> e.getType() == EntityTypes.IRON_GOLEM).forEach(e -> e.discard());
+					return null;
+				});
+				Thread.sleep(3000);
+			}
+			press("key.attack", 60);
+			seen.add(String.valueOf(client(() -> com.tsukanix.arcanum.client.weapon.StrokePlayer.current(MC.player, false))));
+			Thread.sleep(700);
+		}
+		Arcanum.LOGGER.info("[labo] suite d'épée, cinq coups sur un golem puis quatre dans le vide : {}", seen);
+	}
+
+	/** Nos arcs à côté de celui de Minecraft : au repos, puis bandés à moitié, presque et tout à fait, dans la vue et de face. */
+	static void bows() throws Exception {
+		stage();
+		server(s -> {
+			player(s).getInventory().setItem(20, new ItemStack(Items.ARROW, 64));
+			return null;
+		});
+		for (Tree tree : new Tree[] {Tree.BOW, Tree.SHORTBOW, Tree.LONGBOW}) {
+			for (var view : new net.minecraft.client.CameraType[] {net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_FRONT}) {
+				camera(view);
+				hold(tree);
+				String name = "arcs_" + tree.id() + "_" + (view.isFirstPerson() ? "vue" : "corps");
+				shot(name + "_0");
+				client(() -> {
+					MC.options.keyUse.setDown(true);
+					return null;
+				});
+				float full = com.tsukanix.arcanum.weapon.LightBowItem.drawTicks(new ItemStack(tree == Tree.BOW ? Items.BOW : tree == Tree.SHORTBOW ? ModWeapons.SHORTBOW : ModWeapons.LONGBOW), 20);
+				float[] parts = {0.4F, 0.75F, 1.15F};
+				for (int i = 0; i < parts.length; i++) {
+					int ticks = Math.round(full * parts[i]);
+					for (int w = 0; w < 400 && client(() -> MC.player.getTicksUsingItem()) < ticks; w++) {
+						Thread.sleep(10);
+					}
+					shot(name + "_" + (i + 1));
+				}
+				client(() -> {
+					MC.options.keyUse.setDown(false);
+					return null;
+				});
+				Thread.sleep(500);
+			}
+		}
+		camera(net.minecraft.client.CameraType.FIRST_PERSON);
+	}
+
+	/** Les flèches élémentaires : la fusion à la table, l'inventaire, puis les dix en vol, vues de côté. */
+	static void arrows() throws Exception {
+		BlastLab.command("time set noon");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			var at = p.blockPosition().offset(0, 0, 2);
+			p.level().setBlockAndUpdate(at, InfusionTable.BLOCK.defaultBlockState());
+			p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+			p.containerMenu.getSlot(InfusionMenu.OBJECT).set(new ItemStack(Items.ARROW));
+			p.containerMenu.getSlot(InfusionMenu.SOURCE).set(ModItems.staff(SpellRegistry.get(Arcanum.id("ember"))));
+			return null;
+		});
+		Thread.sleep(1500);
+		shot("fleches_1_table_avant");
+		client(() -> {
+			MC.gameMode.handleInventoryButtonClick(MC.player.containerMenu.containerId, InfusionMenu.INFUSE);
+			return null;
+		});
+		Thread.sleep(1500);
+		shot("fleches_2_table_apres");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.closeContainer();
+			p.getInventory().clearContent();
+			int slot = 0;
+			for (Item arrow : ElementArrowItem.all()) {
+				p.getInventory().setItem(slot++ + (slot > 8 ? 1 : 0), new ItemStack(arrow));
+			}
+			p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ElementArrowItem.of(Element.FIRE)));
+			p.setXRot(0);
+			Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+			Vec3 side = new Vec3(-look.z, 0, look.x);
+			int i = 0;
+			for (Item item : ElementArrowItem.all()) {
+				var arrow = ((ElementArrowItem) item).createArrow(p.level(), new ItemStack(item), p, null);
+				Vec3 from = p.getEyePosition().add(look.scale(3.2)).add(side.scale(i % 2 * 1.6 - 1.8)).add(0, 1 - i / 2 * 0.5, 0);
+				arrow.setPos(from);
+				arrow.setNoGravity(true);
+				arrow.shoot(side.x, 0, side.z, 0.04F, 0);
+				p.level().addFreshEntity(arrow);
+				i++;
+			}
+			return null;
+		});
+		Thread.sleep(1200);
+		shot("fleches_3_en_vol");
 	}
 
 	/** Pose la souris à cet endroit de l'interface. */

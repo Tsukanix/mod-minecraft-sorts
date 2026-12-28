@@ -63,12 +63,25 @@ Un exemple : Rift vient de Marge, donc il faut de l'Encre dure. Pour un sort de 
 - Si l'objet est détruit, le sort n'est pas oublié : il reste dans le Bassin des souvenirs, et on peut l'infuser de nouveau.
 - Au Colisée, les objets infusés sont désactivés, comme les reliques.
 
+### Les lanternes
+
+- **[Tsukanix]** Une lanterne ordinaire peut être portée, et elle éclaire autour du joueur.
+- **[Tsukanix]** N'importe quel sort peut être infusé dans une lanterne. Elle donne alors une lumière selon l'élément du sort, et un bienfait.
+- **[Proposé]** On la tient en main ou on l'accroche à la ceinture. Les bienfaits et les couleurs sont dans le [guide](../guide/14-armes-metiers-et-carte.md#les-lanternes).
+- **[Proposé]** Une lanterne infusée ne se pose pas, pour ne pas perdre son sort.
+
 ### Passer un sort d'un objet à un autre
 
 - **[Tsukanix]** Le bâton est consommé par l'infusion.
 - **[Tsukanix]** L'objet créé peut servir à son tour à infuser un nouvel objet.
 - **[Proposé]** Dans ce cas, l'ancien objet perd son sort mais n'est pas détruit : l'épée redevient une épée normale.
 - **[Proposé]** Il faut un nouveau minerai à chaque passage, et c'est lui qui choisit le nouvel effet.
+
+### Une flèche et un bâton
+
+- **[Tsukanix]** À une table déjà créée, une flèche se combine à un bâton. Le bâton est détruit, et la flèche prend son élément. Elle devient infinie.
+- **[Proposé]** C'est la table d'infusion. Le bâton est tout le prix : ni minerai, ni niveaux, ni bibliothèques. Son sort reste appris, comme après une infusion.
+- **[Proposé]** Chaque élément a son effet : le feu enflamme, le givre ralentit, le vent repousse, l'orage saute sur le voisin, l'eau mouille, la vie soigne le tireur, l'étoile révèle, le vide attire, l'acier blesse plus, la force soulève.
 
 ## Les bibliothèques enchantées
 

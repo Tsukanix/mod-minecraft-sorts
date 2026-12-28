@@ -87,21 +87,38 @@ def hache(m):
     g.forme([(48.5, -3), (61.5, -3), (61.5, 3), (48.5, 3)], k[1]); g.trait([(49.5, 2.2), (60.5, 2.2)], k[3], .8); g.rond(55, 0, 1.6, OR[2])
     g.fin(f'{m}_greataxe')
 
-def arc(nom, haut, creux, tons, orne, etape):
-    """Un arc bandé jusqu'à l'étape 0 à 2, ou au repos (None). La corde est du côté du tireur, en bas à droite."""
-    g = Dessin(); c = 34; tire = 0 if etape is None else (5, 10, 14)[etape]; plie = tire * .28
-    # l'axe de la flèche est la diagonale : on dessine en échangeant s et t
-    q = np.linspace(-1, 1, 25); dos = [(c + 10 + creux * (1 - v * v) - plie * v * v * .9, v * (haut - plie * .6)) for v in q]
-    bouts = [(dos[0][0] - 1, dos[0][1]), (dos[-1][0] - 1, dos[-1][1])]
-    g.trait([bouts[0], (bouts[0][0] - tire * 1.6, 0), bouts[1]] if tire else bouts, 0xE8E4D8, .9)
-    g.trait(dos, tons[0], 4.4); g.trait(dos, tons[1], 2.8); g.trait([(a + .8, b) for a, b in dos[2:-2]], tons[2], .9)
-    for v in (dos[0], dos[-1]): g.rond(*v, 1.9, orne[1])
-    m = [p for p in dos if abs(p[1]) < haut * .2]; g.trait(m, CUIR[1], 5); g.trait(m, CUIR[2], 1.4)
-    for i in (6, -7): g.rond(*dos[i], 1.7, orne[2])
-    if tire:
-        a = bouts[0][0] - tire * 1.6; b = a + 36
-        g.trait([(a, 0), (b, 0)], BOIS[2], 1.3); g.forme([(b - 1, -2.6), (b + 5, 0), (b - 1, 2.6)], 0xD2D9E0); g.forme([(a, -2.4), (a + 6, -1), (a + 6, 1), (a, 2.4)], 0xEDEDED)
-    g.fin(nom if etape is None else f'{nom}_pulling_{etape}')
+def arc(nom, bout, coude, tons, orne, etape):
+    """Un arc de 16 x 16, tenu comme celui de Minecraft : la flèche part vers le haut à gauche, la corde est du côté du tireur, en bas à droite.
+    L'étape va de 0 à 2, ou None au repos. `bout` est le haut de l'arc ; le bas est son reflet, x et y échangés."""
+    G = 16; im = np.zeros((G, G, 4), np.uint8); e = -1 if etape is None else etape
+    (bx, by), plie = bout, (0, .5, .9, 1.4)[e + 1]
+    a, z = np.array([bx, by + plie]), np.array([by + plie, bx]); c = np.array([coude - plie * .45] * 2)
+    def px(x, y, h):
+        if 0 <= x < G and 0 <= y < G: im[y, x] = rvb(h)
+    def ligne(p, q, h):
+        n = int(max(abs(q[0] - p[0]), abs(q[1] - p[1])))
+        for i in range(n + 1): px(int(p[0] + (q[0] - p[0]) * i / max(n, 1) + .5), int(p[1] + (q[1] - p[1]) * i / max(n, 1) + .5), h)
+    main = None if etape is None else (10, 11, 12)[etape]                   # où la main tire la corde
+    if main: ligne(a, (main, main), 0x4A4A4A); ligne(z, (main, main), 0x3E3E3E)
+    else: ligne(a, z, 0x4A4A4A)
+    t = np.linspace(0, 1, 400)[:, None]; dos = (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t ** 2 * z
+    for y in range(G):
+        for x in range(G):
+            d = np.hypot(*(dos - (x, y)).T); i = d.argmin()
+            if d[i] > 1.12: continue
+            dehors = (dos[i] - (x, y)).sum()                                # vers la cible : le dos de l'arc prend la lumière
+            bas = i > 200
+            px(x, y, tons[0] if dehors < -.5 else tons[1] if dehors < .55 or bas else tons[2])
+    for i in (0, 399): px(*np.rint(dos[i]).astype(int), orne[1])
+    m = np.rint(dos[200]).astype(int)                                       # la poignée, au milieu
+    for (dx, dy), h in (((0, 0), orne[1]), ((1, 0), orne[0]), ((0, 1), orne[0]), ((-1, 1), orne[1]), ((1, -1), orne[2]), ((-1, 0), orne[2]), ((0, -1), orne[2])):
+        if im[m[1] + dy, m[0] + dx, 3]: px(m[0] + dx, m[1] + dy, h)
+    if main:
+        tete = e
+        for i in range(tete + 2, main + 1): px(i, i, BOIS[2]); px(i, i - 1, BOIS[1])
+        for x, y, h in ((0, 0, 0xFFFFFF), (1, 1, 0xD8D8D8), (1, 0, 0xB4B4B4), (0, 1, 0xB4B4B4)): px(tete + x, tete + y, h)
+        px(main, main, 0xEDEDED)
+    Image.fromarray(im, 'RGBA').save(f'{A}/textures/item/{nom if etape is None else f"{nom}_pulling_{etape}"}.png', optimize=True)
 
 def baguette():
     g = Dessin(); z = 9
@@ -122,8 +139,15 @@ def tenue(taille):
     return {'thirdperson_righthand': main(55, -90, [0, 7.5, 1.5], taille), 'thirdperson_lefthand': main(-55, 90, [0, 7.5, 1.5], taille),
         'firstperson_righthand': main(25, -90, [1.13, 4.6, 1.13], taille * .8), 'firstperson_lefthand': main(-25, 90, [1.13, 4.6, 1.13], taille * .8)}
 
-def modele(nom, parent='minecraft:item/handheld', taille=None):
+def tenue_arc(taille):
+    """La tenue de l'arc de Minecraft, en plus petit ou en plus grand."""
+    main = lambda r, t, s: {'rotation': r, 'translation': t, 'scale': [round(s * taille, 3)] * 3}
+    return {'thirdperson_righthand': main([-80, 260, -40], [-1, -2, 2.5], .9), 'thirdperson_lefthand': main([-80, -280, 40], [-1, -2, 2.5], .9),
+        'firstperson_righthand': main([0, -90, 25], [1.13, 3.2, 1.13], .68), 'firstperson_lefthand': main([0, 90, -25], [1.13, 3.2, 1.13], .68)}
+
+def modele(nom, parent='minecraft:item/handheld', taille=None, arc=None):
     o = {'parent': parent, 'textures': {'layer0': f'arcanum:item/{nom}'}}
+    if arc: o['display'] = tenue_arc(arc)
     if taille: o['display'] = tenue(taille)
     j(f'{A}/models/item/{nom}.json', o)
     return {'type': 'minecraft:model', 'model': f'arcanum:item/{nom}'}
@@ -133,6 +157,16 @@ def recette(nom, motif, cles, rangement='equipment'):
 
 MOTIFS = {'greatsword': ['XXX', 'XXX', ' # '], 'katana': ['  X', ' X ', '#S '], 'dagger': ['X', '#'], 'greataxe': ['XXX', 'X#X', ' # ']}
 MOTIFS['dagger'] = ['X ', ' #']                      # en biais : la colonne droite est déjà celle de la pelle
+
+def arcs_du_mod():
+    for nom, bout, coude, tons, orne, vitesse, taille in (('shortbow', (12.6, 3), 2.8, (0x2F3D1C, 0x5E7A34, 0x9FC25C), OR, 1.7, .9),
+            ('longbow', (14.6, 1), 1.6, (0x1E2A3E, 0x3F5C82, 0x86AEDC), (0x5E6672, 0x9AA3AE, 0xE6ECF2), .65, 1.2)):
+        for e in (None, 0, 1, 2): arc(nom, bout, coude, tons, orne, e)
+        tenu = lambda n: modele(n, 'minecraft:item/bow', arc=taille)
+        tire = [tenu(f'{nom}_pulling_{e}') for e in range(3)]
+        j(f'{A}/items/{nom}.json', {'model': {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_false': tenu(nom),
+            'on_true': {'type': 'minecraft:range_dispatch', 'property': 'minecraft:use_duration', 'scale': round(.05 * vitesse, 4), 'fallback': tire[0],
+                'entries': [{'threshold': .65, 'model': tire[1]}, {'threshold': .9, 'model': tire[2]}]}}})
 
 def tout():
     for m, (_, matiere) in MATIERES.items():
@@ -147,12 +181,7 @@ def tout():
             else:
                 j(f'{D}/arcanum/recipe/{nom}_smithing.json', {'type': 'minecraft:smithing_transform', 'addition': '#minecraft:netherite_tool_materials', 'base': f'arcanum:diamond_{arme}',
                     'result': {'id': f'arcanum:{nom}'}, 'template': 'minecraft:netherite_upgrade_smithing_template'})
-    for nom, haut, creux, tons, orne, vitesse in (('shortbow', 18, 9, (0x2F3D1C, 0x5E7A34, 0x9FC25C), OR, 1.7), ('longbow', 30, 9, (0x1E2A3E, 0x3F5C82, 0x86AEDC), ((0x5E6672), 0x9AA3AE, 0xE6ECF2), .65)):
-        for e in (None, 0, 1, 2): arc(nom, haut, creux, tons, orne, e)
-        tire = [modele(f'{nom}_pulling_{e}', 'minecraft:item/bow') for e in range(3)]
-        j(f'{A}/items/{nom}.json', {'model': {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_false': modele(nom, 'minecraft:item/bow'),
-            'on_true': {'type': 'minecraft:range_dispatch', 'property': 'minecraft:use_duration', 'scale': round(.05 * vitesse, 4), 'fallback': tire[0],
-                'entries': [{'threshold': .65, 'model': tire[1]}, {'threshold': .9, 'model': tire[2]}]}}})
+    arcs_du_mod()
     baguette(); j(f'{A}/items/wand.json', {'model': modele('wand')})
     recette('shortbow', [' #', '#S', ' #'], {'#': 'minecraft:stick', 'S': 'minecraft:string'})
     recette('longbow', [' #S', 'I S', ' #S'], {'#': 'minecraft:stick', 'S': 'minecraft:string', 'I': 'minecraft:iron_ingot'})

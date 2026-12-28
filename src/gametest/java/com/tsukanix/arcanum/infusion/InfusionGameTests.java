@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.infusion;
 
 import com.tsukanix.arcanum.Guests;
 import com.tsukanix.arcanum.mana.Mana;
+import com.tsukanix.arcanum.combat.Element;
 import com.tsukanix.arcanum.combat.Mark;
 import com.tsukanix.arcanum.combat.CombatRules;
 import com.tsukanix.arcanum.combat.Combat;
@@ -13,6 +14,7 @@ import com.tsukanix.arcanum.spell.Loadout;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.SpellTiers;
+import com.tsukanix.arcanum.weapon.ElementArrowItem;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -244,6 +246,31 @@ public class InfusionGameTests {
 		few.clickMenuButton(p, Memories.spells(p).indexOf(big()));
 		want(helper, few, InfusionMenu.Problem.SHELVES);
 		helper.assertTrue(!few.clickMenuButton(p, InfusionMenu.INFUSE), "Le serveur refuse sans assez de bibliothèques");
+		helper.succeed();
+	}
+
+	/** Une flèche et un bâton : le bâton est détruit, la flèche prend son élément, et rien d'autre n'est demandé. */
+	@GameTest
+	public void arrowTakesTheElement(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		InfusionMenu m = menu(p, 0);
+		m.getSlot(InfusionMenu.OBJECT).set(new ItemStack(Items.ARROW));
+		want(helper, m, InfusionMenu.Problem.SPELL);
+		m.getSlot(InfusionMenu.SOURCE).set(ModItems.staff(big()));
+		want(helper, m, InfusionMenu.Problem.NONE);
+		helper.assertTrue(m.clickMenuButton(p, InfusionMenu.INFUSE), "La fusion devrait réussir");
+		ItemStack arrow = m.getSlot(InfusionMenu.OBJECT).getItem();
+		helper.assertTrue(arrow.is(ElementArrowItem.of(Element.of(big()))) && arrow.getCount() == 1 && Infusion.of(arrow) == null, "Mauvaise flèche : " + arrow);
+		helper.assertTrue(!m.getSlot(InfusionMenu.SOURCE).hasItem(), "Le bâton doit être détruit");
+		helper.assertTrue(Memories.spells(p).contains(big()), "Le sort du bâton reste appris");
+		// le même élément gâcherait un bâton ; un autre le remplace
+		m.getSlot(InfusionMenu.SOURCE).set(ModItems.staff(big()));
+		want(helper, m, InfusionMenu.Problem.SAME);
+		helper.assertTrue(!m.clickMenuButton(p, InfusionMenu.INFUSE) && m.getSlot(InfusionMenu.SOURCE).hasItem(), "Un bâton gâché");
+		Spell rime = SpellRegistry.all().stream().filter(s -> s.id().getPath().equals("rime")).findFirst().orElseThrow();
+		m.getSlot(InfusionMenu.SOURCE).set(ModItems.staff(rime));
+		helper.assertTrue(m.clickMenuButton(p, InfusionMenu.INFUSE), "Un autre élément devrait la changer");
+		helper.assertTrue(m.getSlot(InfusionMenu.OBJECT).getItem().is(ElementArrowItem.of(Element.FROST)), "Elle devrait être de givre");
 		helper.succeed();
 	}
 

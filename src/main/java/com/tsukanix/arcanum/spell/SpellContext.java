@@ -84,7 +84,7 @@ public final class SpellContext {
 	 * Le sort a-t-il le droit d'agir sur cette entité (dégâts, poussée, aspiration, gel…) ?
 	 * Refuse : le lanceur lui-même, les entités mortes ou retirées, les spectateurs,
 	 * les joueurs quand le JcJ est désactivé (règle « pvp ») ou que les équipes l'interdisent,
-	 * un combattant du Colisée encore protégé, les entités d'un autre monde. À appeler dans chaque boucle sur des entités.
+	 * les villageois de Hautaccord, un combattant du Colisée encore protégé, les entités d'un autre monde. À appeler dans chaque boucle sur des entités.
 	 */
 	public boolean canAffect(Entity entity) {
 		if (entity == null || entity == caster || !entity.isAlive() || entity.isRemoved() || entity.isSpectator()
@@ -96,6 +96,9 @@ public final class SpellContext {
 		}
 		if (entity instanceof com.tsukanix.arcanum.summon.Summon summon) {
 			return summon.hostileTo(caster); // ni la sienne, ni celle d'un allié
+		}
+		if (entity instanceof com.tsukanix.arcanum.city.Citizen) {
+			return false; // un villageois de Hautaccord : on ne se bat pas dans sa rue
 		}
 		if (entity instanceof com.tsukanix.arcanum.summon.InkDouble copy) {
 			return copy.hostileTo(caster);

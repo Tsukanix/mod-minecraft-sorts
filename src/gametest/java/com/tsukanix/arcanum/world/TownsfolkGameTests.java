@@ -135,15 +135,19 @@ public class TownsfolkGameTests {
 		return s.getFluidState().isEmpty() && (s.getBlock() instanceof DoorBlock || s.getBlock() instanceof FenceGateBlock || s.getCollisionShape(level, p).max(Direction.Axis.Y) < 0.2);
 	}
 
-	@GameTest(maxTicks = 60)
+	@GameTest(maxTicks = 400)
 	public void townsfolkSettleAndTalk(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos home = helper.absolutePos(BlockPos.ZERO).above(60);
+		// Un tronçon à peine chargé accepte un personnage mais ne le montre pas encore : on les garde tous chargés, et on attend.
+		List<ChunkPos> around = ChunkPos.rangeClosed(ChunkPos.containing(home), 2)
+			.filter(c -> !level.getForceLoadedChunks().contains(c.pack())).toList(); // ceux des essais voisins sont déjà gardés : les relâcher les figerait
+		around.forEach(c -> level.setChunkForced(c.x(), c.z(), true));
 		for (BlockPos q : BlockPos.betweenClosed(home.offset(-8, -1, -19), home.offset(8, -1, 8))) {
 			level.setBlockAndUpdate(q, Blocks.STONE.defaultBlockState());
 		}
 		ServerPlayer p = Guests.invite(helper);
-		helper.runAfterDelay(2, () -> {
+		helper.startSequence().thenIdle(2).thenWaitUntil(() -> around.forEach(c -> helper.assertTrue(level.areEntitiesLoaded(c.pack()), "Tronçon pas prêt : " + c))).thenExecute(() -> {
 			helper.assertTrue(Townsfolk.settle(level, home) == 4, "Il manque quelqu'un");
 			helper.assertTrue(Townsfolk.settle(level, home) == 4 && Townsfolk.all(level, home).size() == 4, "Des doubles : " + Townsfolk.all(level, home).size());
 			Townsfolk.all(level, home).forEach(m -> helper.assertTrue(m.isInvulnerable() && m.getProfile().skinPatch().body().isPresent(), "Texture ou protection absente"));
@@ -161,7 +165,7 @@ public class TownsfolkGameTests {
 				level.setBlockAndUpdate(q, Blocks.AIR.defaultBlockState());
 			}
 			level.getServer().getPlayerList().remove(p);
-			helper.succeed();
-		});
+			around.forEach(c -> level.setChunkForced(c.x(), c.z(), false));
+		}).thenSucceed();
 	}
 }

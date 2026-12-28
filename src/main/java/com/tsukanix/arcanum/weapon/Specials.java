@@ -25,7 +25,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 /** L'attaque spéciale de chaque arme, les coups de bouclier et les traits de la baguette. */
@@ -86,7 +85,7 @@ public final class Specials {
 		s.specialAt = ArmsState.now();
 		s.specialTree = tree;
 		s.held = true;
-		p.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		Strokes.play(p, Strokes.of(tree).special());
 		go(Gesture.infused(p, tree), s, !again);
 	}
 
@@ -114,7 +113,7 @@ public final class Specials {
 			return;
 		}
 		s.spellReady.put(tree, ArmsState.now() + WeaponSpells.COOLDOWN);
-		p.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		Strokes.play(p, Stroke.INVOKE);
 		WeaponSpell spell = WeaponSpells.of(tree);
 		p.sendOverlayMessage(spell.displayName().withStyle(ChatFormatting.GOLD));
 		spell.cast(p);
@@ -258,6 +257,7 @@ public final class Specials {
 				}
 				return true;
 			}
+			Strokes.play(p, Stroke.MACE_SLAM); // la masse retombe avec son porteur
 			Finishers.shock(g, p.position(), 4, 1.2F);
 			allowAgain(g, first);
 			return false;
@@ -267,6 +267,7 @@ public final class Specials {
 	/** Le trident revient, et ramène ce qu'il a touché. */
 	private static void recall(ServerPlayer p, ArmsState s) {
 		Gesture g = Gesture.infused(p, Tree.TRIDENT);
+		Strokes.play(p, Stroke.TRIDENT_RECALL);
 		Vec3 at = s.planted;
 		s.planted = null;
 		s.specialAt = ArmsState.now();
@@ -316,6 +317,7 @@ public final class Specials {
 		Arms.run(p, age -> {
 			boolean go = age < SPIN_TICKS && (s.held || age < SPIN_EVERY) && Arms.held(p) == Tree.GREATAXE && canHold(p);
 			if (go && age % SPIN_EVERY == 0) {
+				Strokes.play(p, Stroke.GREATAXE_WHIRL);
 				Look.sweep(p, g.color, SPIN_RADIUS, 180);
 				Look.sound(g.level, p.position(), "entity.player.attack.sweep", 0.8F, 0.7F + age * 0.008F);
 				blows.around(p.position(), SPIN_RADIUS).forEach(e -> blows.strike(e, 0.5F));
@@ -325,6 +327,9 @@ public final class Specials {
 			}
 			if (!go && speed != null) {
 				speed.removeModifier(SPIN_SLOW);
+			}
+			if (!go) {
+				Strokes.play(p, Stroke.REST);
 			}
 			return go;
 		});
@@ -372,6 +377,7 @@ public final class Specials {
 		Arms.later(p, 0, () -> {
 			Gesture g = Gesture.infused(p, Tree.GREATSWORD);
 			float part = 1.1F + Math.min(1, damage / 20);
+			Strokes.play(p, Stroke.GREATSWORD_LEFT);
 			Look.sweep(p, g.color, 4.5, 70);
 			Look.sound(g.level, p.position(), "block.anvil.land", 0.6F, 1.5F);
 			List<LivingEntity> front = g.cone(4.5, 70);
@@ -393,9 +399,10 @@ public final class Specials {
 			return;
 		}
 		Gesture plain = Gesture.plain(p, Tree.SHIELD);
-		p.swing(p.getUsedItemHand(), SwingAnimation.DEFAULT, true);
 		Look.sound(plain.level, p.position(), "item.shield.block", 0.8F, 0.7F);
 		LivingEntity t = plain.cone(BASH_RANGE, 45).stream().min(Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
+		boolean chain = s.tree == Tree.SHIELD && Chains.follows(p, s, Tree.SHIELD);
+		Strokes.play(p, Strokes.next(Tree.SHIELD, chain ? s.step : 0, Chains.length(p, Tree.SHIELD)));
 		if (t == null) {
 			s.hitAt = s.tree == Tree.SHIELD ? ArmsState.now() - 5 : s.hitAt; // dans le vide : la suite attend un peu, puis se perd
 			return;
@@ -423,9 +430,9 @@ public final class Specials {
 			return;
 		}
 		s.shotAt = ArmsState.now();
-		p.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		boolean last = s.tree == Tree.WAND && s.step == Chains.length(p, Tree.WAND) - 1;
 		Gesture g = last ? Gesture.infused(p, Tree.WAND) : Gesture.plain(p, Tree.WAND);
+		Strokes.play(p, last ? Strokes.of(Tree.WAND).last() : Strokes.free(Tree.WAND, s.shots++));
 		Look.sound(g.level, p.position(), "block.amethyst_block.hit", 0.6F, last ? 1.2F : 1.8F);
 		Shot.from(g, 0, 2.4, WAND_RANGE, last ? 1.5F : 0.8F + s.flow * 0.08F).onHit((e, shot) -> {
 			if (Chains.advance(p, s, Tree.WAND, true)) {
