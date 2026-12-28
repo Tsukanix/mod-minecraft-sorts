@@ -12,6 +12,7 @@
 		],
 		"fabric-gametest": [
 			"com.tsukanix.arcanum.city.HautaccordGameTests",
+			"com.tsukanix.arcanum.city.CitizenGameTests",
 			"com.tsukanix.arcanum.spell.EngineGameTests",
 			"com.tsukanix.arcanum.spell.CombatGameTests",
 			"com.tsukanix.arcanum.spell.SpellSmokeGameTests",

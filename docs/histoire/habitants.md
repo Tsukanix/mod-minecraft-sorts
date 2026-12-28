@@ -171,6 +171,17 @@ Maud, Anselme, Tibalt et la passante viennent de [`recit.md`](recit.md). Les aut
 - *Après la ruine* : « Alors il y en a eu un qui a eu peur. Un seul, sur toute la ville. Je suis content pour lui. »
 - *À la fin* : « J'ai fait un deuxième nœud. Celui-là, je sais pour quoi : c'est toi. »
 
+## Les passants
+
+**[Tsukanix]** a demandé des villageois dans la ville ; leurs habits et leurs phrases sont **[Proposé]**. Ils n'ont pas de nom, ne donnent pas de quête et ne vendent rien. Ils portent l'habit de leur monde et disent, en une ligne, ce que tout le monde sait dans leur quartier. La nuit, presque tous sont rentrés.
+
+- *Braséane* : « Ferme bien les portes. Un feu, ça s'enrhume. »
+- *Hautes-Brises* : « Garde ton chapeau. Le mien est parti jeudi. Il va bien, il m'écrit. »
+- *Midi* : « Tu as grandi. Non, pardon, tu t'es approché. »
+- *Au centre* : « Ici, on ne casse rien. Enfin, on a essayé. Ça ne casse pas. »
+
+Toutes les phrases sont dans les fichiers de langue, sous `citizen.arcanum`.
+
 ## Les autres quartiers
 
 Un ou deux habitants chacun, écrits avec leur monde.
