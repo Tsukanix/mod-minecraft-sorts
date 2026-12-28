@@ -1,0 +1,380 @@
+{
+  "mana": ["*mana_well"],
+  "trees": {
+    "sword": {
+      "item": "minecraft:iron_sword",
+      "background": "minecraft:textures/block/stone_bricks.png",
+      "nodes": {
+        "trunk1": ["*slash3", "minecraft:iron_sword"],
+        "trunk2": ["minecraft:iron_sword", "+element"],
+        "trunk3": ["*thrust", "minecraft:iron_sword", "+shield"],
+        "left1": ["minecraft:iron_sword", "+plus"],
+        "left2": ["minecraft:iron_sword", "+shield@tl", "+crack"],
+        "left3": ["*thrust", "minecraft:iron_sword", "+two"],
+        "left4": ["minecraft:iron_sword", "+loop"],
+        "right1": ["minecraft:iron_sword", "+rune"],
+        "right2": ["minecraft:iron_sword", "+element@tl", "+clock"],
+        "right3": ["minecraft:iron_sword", "+spark@tl", "+mana"],
+        "right4": ["*trail", "minecraft:iron_sword", "+element"],
+        "summit": ["*returning_edge"]
+      }
+    },
+    "axe": {
+      "item": "minecraft:iron_axe",
+      "background": "minecraft:textures/block/spruce_planks.png",
+      "nodes": {
+        "trunk1": ["*slash2", "minecraft:iron_axe", "+crack"],
+        "trunk2": ["minecraft:iron_axe", "+element"],
+        "trunk3": ["*spin", "minecraft:iron_axe", "+back"],
+        "left1": ["minecraft:iron_axe", "+plus@tl", "+push"],
+        "left2": ["minecraft:iron_axe", "+shield@tl", "+push"],
+        "left3": ["*spin", "minecraft:iron_axe", "+foes"],
+        "left4": ["minecraft:iron_axe", "+crack@tl", "+loop"],
+        "right1": ["minecraft:iron_axe", "+rune"],
+        "right2": ["minecraft:iron_axe", "+element@tl", "+clock"],
+        "right3": ["minecraft:iron_axe", "+crack@tl", "+mana"],
+        "right4": ["*comet", "minecraft:iron_axe", "+element"],
+        "summit": ["*split_echo", "minecraft:iron_axe@bl", "+clock"]
+      }
+    },
+    "spear": {
+      "item": "minecraft:iron_spear",
+      "background": "minecraft:textures/block/polished_andesite.png",
+      "nodes": {
+        "trunk1": ["*thrust3", "minecraft:iron_spear"],
+        "trunk2": ["minecraft:iron_spear", "+element"],
+        "trunk3": ["*rush", "minecraft:iron_spear", "+boot"],
+        "left1": ["minecraft:iron_spear", "+plus@tl", "+far"],
+        "left2": ["minecraft:iron_spear", "+shield@tl", "+push"],
+        "left3": ["*rush", "minecraft:iron_spear", "+turn"],
+        "left4": ["minecraft:iron_spear", "+far@tl", "+loop"],
+        "right1": ["minecraft:iron_spear", "+rune"],
+        "right2": ["minecraft:iron_spear", "+element@tl", "+clock"],
+        "right3": ["minecraft:iron_spear", "+target@tl", "+mana"],
+        "right4": ["*trail", "minecraft:iron_spear", "+element"],
+        "summit": ["*far_point"]
+      }
+    },
+    "mace": {
+      "item": "minecraft:mace",
+      "background": "minecraft:textures/block/deepslate_tiles.png",
+      "nodes": {
+        "trunk1": ["*shock", "minecraft:mace"],
+        "trunk2": ["minecraft:mace", "+element"],
+        "trunk3": ["*shock", "minecraft:mace", "+up@tl"],
+        "left1": ["*shock", "minecraft:mace", "+two"],
+        "left2": ["minecraft:mace", "+shield@tl", "+push"],
+        "left3": ["minecraft:mace", "+up@tl", "+two"],
+        "left4": ["*shock", "minecraft:mace", "+loop"],
+        "right1": ["minecraft:mace", "+rune"],
+        "right2": ["*zone", "minecraft:mace@c", "+clock"],
+        "right3": ["minecraft:mace", "+down@tl", "+mana"],
+        "right4": ["*meteor", "minecraft:mace@c", "+element"],
+        "summit": ["*heavy_sky"]
+      }
+    },
+    "trident": {
+      "item": "minecraft:trident",
+      "background": "minecraft:textures/block/prismarine_bricks.png",
+      "nodes": {
+        "trunk1": ["*thrust3", "minecraft:trident", "+far"],
+        "trunk2": ["minecraft:trident", "+element"],
+        "trunk3": ["minecraft:trident", "+pin@tl", "+back"],
+        "left1": ["minecraft:trident", "+far"],
+        "left2": ["minecraft:trident", "+shield@tl", "+weak"],
+        "left3": ["minecraft:trident", "+back@tl", "+two"],
+        "left4": ["minecraft:trident", "+back@tl", "+loop"],
+        "right1": ["minecraft:trident", "+rune"],
+        "right2": ["minecraft:trident", "+element@tl", "+clock"],
+        "right3": ["minecraft:trident", "+back@tl", "+mana"],
+        "right4": ["minecraft:trident", "+pin@tl", "+element"],
+        "summit": ["*drowned_anchor"]
+      }
+    },
+    "bow": {
+      "item": "minecraft:bow",
+      "background": "minecraft:textures/block/oak_planks.png",
+      "nodes": {
+        "trunk1": ["*arrows3"],
+        "trunk2": ["minecraft:bow", "+element"],
+        "trunk3": ["*ground_arrow"],
+        "left1": ["minecraft:arrow", "+plus"],
+        "left2": ["minecraft:leather_boots", "minecraft:arrow@tr", "+speed"],
+        "left3": ["*ground_arrow", "+wide"],
+        "left4": ["minecraft:bow", "+loop"],
+        "right1": ["minecraft:arrow", "+rune"],
+        "right2": ["minecraft:arrow", "+element@tl", "+clock"],
+        "right3": ["minecraft:arrow", "+spark@tl", "+mana"],
+        "right4": ["*rain"],
+        "summit": ["*echo_arrow"]
+      }
+    },
+    "crossbow": {
+      "item": "minecraft:crossbow",
+      "background": "minecraft:textures/block/dark_oak_planks.png",
+      "nodes": {
+        "trunk1": ["minecraft:crossbow", "+push"],
+        "trunk2": ["minecraft:crossbow", "+element"],
+        "trunk3": ["minecraft:arrow", "+boom"],
+        "left1": ["minecraft:crossbow", "+plus"],
+        "left2": ["minecraft:crossbow", "+stun"],
+        "left3": ["minecraft:arrow", "+two@tl", "+boom"],
+        "left4": ["minecraft:crossbow", "+boom@tl", "+loop"],
+        "right1": ["minecraft:arrow", "+rune"],
+        "right2": ["minecraft:arrow", "+element@tl", "+clock"],
+        "right3": ["minecraft:crossbow", "+clock@tl", "+mana"],
+        "right4": ["minecraft:arrow", "+boom@tl", "+element"],
+        "summit": ["*buried_star"]
+      }
+    },
+    "greatsword": {
+      "item": "arcanum:iron_greatsword",
+      "background": "minecraft:textures/block/polished_blackstone_bricks.png",
+      "nodes": {
+        "trunk1": ["*sweep", "arcanum:iron_greatsword"],
+        "trunk2": ["arcanum:iron_greatsword", "+element"],
+        "trunk3": ["arcanum:iron_greatsword", "+shield@tl", "+back"],
+        "left1": ["*sweep", "arcanum:iron_greatsword", "+plus"],
+        "left2": ["arcanum:iron_greatsword", "+shield"],
+        "left3": ["arcanum:iron_greatsword", "+shield@tl", "+two"],
+        "left4": ["arcanum:iron_greatsword", "+foes@tl", "+loop"],
+        "right1": ["arcanum:iron_greatsword", "+rune"],
+        "right2": ["arcanum:iron_greatsword", "+foes@tl", "+element"],
+        "right3": ["arcanum:iron_greatsword", "+back@tl", "+mana"],
+        "right4": ["*cone", "arcanum:iron_greatsword", "+element"],
+        "summit": ["*falling_gate"]
+      }
+    },
+    "katana": {
+      "item": "arcanum:iron_katana",
+      "background": "minecraft:textures/block/cherry_planks.png",
+      "nodes": {
+        "trunk1": ["*slash4", "arcanum:iron_katana"],
+        "trunk2": ["arcanum:iron_katana", "+element"],
+        "trunk3": ["*dash", "arcanum:iron_katana"],
+        "left1": ["arcanum:iron_katana", "+plus"],
+        "left2": ["arcanum:iron_katana", "+shield@tl", "+might"],
+        "left3": ["*dash", "arcanum:iron_katana", "+two"],
+        "left4": ["arcanum:iron_katana", "+loop"],
+        "right1": ["arcanum:iron_katana", "+rune"],
+        "right2": ["arcanum:iron_katana", "+element@tl", "+clock"],
+        "right3": ["arcanum:iron_katana", "+spark@tl", "+mana"],
+        "right4": ["*dash", "arcanum:iron_katana", "+element"],
+        "summit": ["*silent_draw"]
+      }
+    },
+    "dagger": {
+      "item": "arcanum:iron_dagger",
+      "background": "minecraft:textures/block/black_terracotta.png",
+      "nodes": {
+        "trunk1": ["*stab5", "arcanum:iron_dagger"],
+        "trunk2": ["arcanum:iron_dagger", "+element"],
+        "trunk3": ["arcanum:iron_dagger", "+foe@tl", "+behind"],
+        "left1": ["arcanum:iron_dagger", "+plus"],
+        "left2": ["arcanum:iron_dagger", "+boot@tl", "+behind"],
+        "left3": ["arcanum:iron_dagger", "+shadow@tl", "+two"],
+        "left4": ["arcanum:iron_dagger", "+behind@tl", "+loop"],
+        "right1": ["arcanum:iron_dagger", "+rune"],
+        "right2": ["arcanum:iron_dagger", "+element@tl", "+clock"],
+        "right3": ["arcanum:iron_dagger", "+behind@tl", "+mana"],
+        "right4": ["arcanum:iron_dagger", "+shadow@tl", "+element"],
+        "summit": ["*pinned_shadow"]
+      }
+    },
+    "greataxe": {
+      "item": "arcanum:iron_greataxe",
+      "background": "minecraft:textures/block/red_nether_bricks.png",
+      "nodes": {
+        "trunk1": ["*slash3", "arcanum:iron_greataxe", "+speed"],
+        "trunk2": ["arcanum:iron_greataxe", "+element"],
+        "trunk3": ["*ring", "arcanum:iron_greataxe"],
+        "left1": ["arcanum:iron_greataxe", "+foes@tl", "+speed"],
+        "left2": ["arcanum:iron_greataxe", "+shield@tl", "+speed"],
+        "left3": ["*ring", "arcanum:iron_greataxe", "+boot"],
+        "left4": ["arcanum:iron_greataxe", "+skull@tl", "+speed"],
+        "right1": ["arcanum:iron_greataxe", "+rune"],
+        "right2": ["*ring", "arcanum:iron_greataxe", "+foes@tl", "+element"],
+        "right3": ["*ring", "arcanum:iron_greataxe", "+mana"],
+        "right4": ["*tornado", "arcanum:iron_greataxe@c", "+element"],
+        "summit": ["*quake_line"]
+      }
+    },
+    "shortbow": {
+      "item": "arcanum:shortbow",
+      "background": "minecraft:textures/block/birch_planks.png",
+      "nodes": {
+        "trunk1": ["*arrows5"],
+        "trunk2": ["arcanum:shortbow", "+element"],
+        "trunk3": ["*fan3"],
+        "left1": ["minecraft:arrow", "+plus"],
+        "left2": ["minecraft:leather_boots", "minecraft:arrow@tr", "+speed"],
+        "left3": ["*fan5", "+wide"],
+        "left4": ["arcanum:shortbow", "+wing@tl", "+loop"],
+        "right1": ["minecraft:arrow", "+rune"],
+        "right2": ["minecraft:arrow", "+element@tl", "+clock"],
+        "right3": ["minecraft:arrow", "+boot@tl", "+mana"],
+        "right4": ["*fan3", "+element"],
+        "summit": ["*swallow_flight"]
+      }
+    },
+    "longbow": {
+      "item": "arcanum:longbow",
+      "background": "minecraft:textures/block/stripped_dark_oak_log.png",
+      "nodes": {
+        "trunk1": ["arcanum:longbow", "+target@tl", "+might"],
+        "trunk2": ["arcanum:longbow", "+element"],
+        "trunk3": ["*pierce"],
+        "left1": ["arcanum:longbow", "+clock"],
+        "left2": ["minecraft:iron_boots", "+pin"],
+        "left3": ["*pierce", "+far"],
+        "left4": ["arcanum:longbow", "+eye@tl", "+clock"],
+        "right1": ["minecraft:arrow", "+rune"],
+        "right2": ["minecraft:arrow", "+element@tl", "+clock"],
+        "right3": ["minecraft:arrow", "+target@tl", "+mana"],
+        "right4": ["*pierce", "+element"],
+        "summit": ["*star_road"]
+      }
+    },
+    "wand": {
+      "item": "arcanum:wand",
+      "background": "minecraft:textures/block/amethyst_block.png",
+      "nodes": {
+        "trunk1": ["*bolts5", "arcanum:wand"],
+        "trunk2": ["arcanum:wand", "+element"],
+        "trunk3": ["*bolts3", "+target"],
+        "left1": ["arcanum:wand", "+four"],
+        "left2": ["arcanum:wand", "+shield@tl", "+back"],
+        "left3": ["*bolts5", "+plus"],
+        "left4": ["arcanum:wand", "+target@tl", "+loop"],
+        "right1": ["arcanum:wand", "+rune"],
+        "right2": ["arcanum:wand", "+element@tl", "+clock"],
+        "right3": ["arcanum:wand", "+five@tl", "+mana"],
+        "right4": ["*bolts3", "+element"],
+        "summit": ["*skipping_spark"]
+      }
+    },
+    "shield": {
+      "item": "minecraft:shield",
+      "background": "minecraft:textures/block/cobbled_deepslate.png",
+      "nodes": {
+        "trunk1": ["minecraft:shield", "+push"],
+        "trunk2": ["minecraft:shield", "+element"],
+        "trunk3": ["*rush", "minecraft:shield", "+boot"],
+        "left1": ["minecraft:shield", "+push@tl", "+wide"],
+        "left2": ["minecraft:shield", "+stun"],
+        "left3": ["*rush", "minecraft:shield", "+far"],
+        "left4": ["minecraft:shield", "+loop"],
+        "right1": ["minecraft:shield", "+rune"],
+        "right2": ["minecraft:shield", "+target@tl", "+element"],
+        "right3": ["minecraft:shield", "+spark@tl", "+mana"],
+        "right4": ["*wall", "minecraft:shield@tl"],
+        "summit": ["*full_return"]
+      }
+    },
+    "miner": {
+      "item": "minecraft:iron_pickaxe",
+      "background": "minecraft:textures/block/deepslate.png",
+      "nodes": {
+        "trunk1": ["minecraft:iron_pickaxe", "+speed"],
+        "trunk2": ["minecraft:iron_ore", "+note"],
+        "trunk3": ["*vein"],
+        "left1": ["*grid_stone", "minecraft:iron_pickaxe@c"],
+        "left2": ["minecraft:iron_pickaxe", "+shield"],
+        "left3": ["minecraft:lava_bucket", "+stop"],
+        "left4": ["*tunnel", "+far"],
+        "right1": ["*sonar", "minecraft:iron_ore@c"],
+        "right2": ["*sonar", "minecraft:diamond@c", "+eye"],
+        "right3": ["arcanum:cinder_iron", "+chance@tl", "+plus"],
+        "right4": ["*sonar", "arcanum:cinder_iron@c", "+world"],
+        "summit": ["minecraft:diamond_ore", "+sun@tl", "+loop"]
+      }
+    },
+    "lumberjack": {
+      "item": "minecraft:oak_log",
+      "background": "minecraft:textures/block/podzol_top.png",
+      "nodes": {
+        "trunk1": ["minecraft:iron_axe", "+speed"],
+        "trunk2": ["minecraft:oak_log", "+down"],
+        "trunk3": ["*tree", "minecraft:iron_axe@br"],
+        "left1": ["*tree_fall", "+turn@tl"],
+        "left2": ["*tree_fall", "+skull@tl"],
+        "left3": ["*trunks", "minecraft:iron_axe@br"],
+        "left4": ["minecraft:oak_planks", "+chance@tl", "+plus"],
+        "right1": ["minecraft:oak_sapling", "+loop"],
+        "right2": ["minecraft:oak_sapling", "+speed"],
+        "right3": ["minecraft:apple", "+plus"],
+        "right4": ["minecraft:cherry_log", "+chance@tl", "+world"],
+        "summit": ["*tree", "+sun@tl", "+pin"]
+      }
+    },
+    "digger": {
+      "item": "minecraft:iron_shovel",
+      "background": "minecraft:textures/block/dirt.png",
+      "nodes": {
+        "trunk1": ["minecraft:iron_shovel", "+speed"],
+        "trunk2": ["minecraft:soul_sand", "minecraft:leather_boots@tl", "+speed"],
+        "trunk3": ["*grid_dirt", "minecraft:iron_shovel@c"],
+        "left1": ["*flat"],
+        "left2": ["*trench"],
+        "left3": ["minecraft:sand", "+stop"],
+        "left4": ["minecraft:dirt_path", "minecraft:leather_boots@tl", "+speed"],
+        "right1": ["minecraft:dirt", "+chance@tl", "+gem"],
+        "right2": ["minecraft:mossy_stone_bricks", "+plus@tl", "+gem"],
+        "right3": ["minecraft:amethyst_shard", "+chance"],
+        "right4": ["minecraft:filled_map", "+pin"],
+        "summit": ["*sonar", "minecraft:chest@c", "+sun@tl"]
+      }
+    },
+    "farmer": {
+      "item": "minecraft:iron_hoe",
+      "background": "minecraft:textures/block/hay_block_side.png",
+      "nodes": {
+        "trunk1": ["minecraft:farmland", "minecraft:water_bucket@br"],
+        "trunk2": ["minecraft:wheat", "+wide"],
+        "trunk3": ["minecraft:wheat_seeds", "+loop"],
+        "left1": ["minecraft:wheat_seeds", "+speed"],
+        "left2": ["minecraft:carved_pumpkin", "+shield"],
+        "left3": ["minecraft:wheat", "+chance@tl", "+two"],
+        "left4": ["minecraft:torchflower_seeds", "+world"],
+        "right1": ["minecraft:bread", "+mana"],
+        "right2": ["minecraft:mushroom_stew", "+friends"],
+        "right3": ["minecraft:cooked_beef", "+flame@tl", "+shield"],
+        "right4": ["minecraft:cake", "+sun@tl", "+friends"],
+        "summit": ["minecraft:hay_block", "+sun@tl", "+up"]
+      }
+    },
+    "fisher": {
+      "item": "minecraft:fishing_rod",
+      "background": "minecraft:textures/block/dark_prismarine.png",
+      "nodes": {
+        "trunk1": ["minecraft:bell", "+note"],
+        "trunk2": ["minecraft:fishing_rod", "+far"],
+        "trunk3": ["minecraft:cod", "+chance@tl", "+two"],
+        "left1": ["minecraft:cod", "minecraft:fishing_rod@br"],
+        "left2": ["minecraft:water_bucket", "minecraft:cod@tl", "+eye"],
+        "left3": ["minecraft:tropical_fish", "+world"],
+        "left4": ["minecraft:lava_bucket", "minecraft:fishing_rod@tl"],
+        "right1": ["minecraft:chest", "+plus"],
+        "right2": ["*old_ring"],
+        "right3": ["arcanum:tide_pearl"],
+        "right4": ["minecraft:glass_bottle", "minecraft:paper@c", "+pin"],
+        "summit": ["minecraft:salmon", "+sun@tl", "+crown"]
+      }
+    },
+    "smith": {
+      "item": "minecraft:anvil",
+      "background": "minecraft:textures/block/polished_basalt_side.png",
+      "nodes": {
+        "trunk1": ["minecraft:coal", "+flame@tl", "+back"],
+        "trunk2": ["minecraft:crafting_table", "+chance@tl", "+back"],
+        "trunk3": ["minecraft:anvil", "+less"],
+        "left1": ["minecraft:iron_ingot", "+chance@tl", "+plus"],
+        "left2": ["minecraft:iron_chestplate", "+clock"],
+        "left3": ["minecraft:name_tag"],
+        "right1": ["arcanum:infusion_table", "+less"],
+        "right2": ["arcanum:cinder_iron", "+chance@tl", "+back"],
+        "summit": ["minecraft:diamond_sword", "+sun@tl", "+crown"]
+      }
+    }
+  }
+}

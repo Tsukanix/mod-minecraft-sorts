@@ -2773,6 +2773,8 @@
   "key.arcanum.journal": "Journal des quêtes",
   "screen.arcanum.skills": "Arbres de compétences",
   "screen.arcanum.skills.global": "Niveau global %s",
+  "screen.arcanum.skills.weapons": "Armes",
+  "screen.arcanum.skills.jobs": "Métiers",
   "screen.arcanum.skills.mana": "Mana %s",
   "screen.arcanum.skills.points": "Points : %s",
   "screen.arcanum.skills.level": "Niveau %s   %s / %s",
