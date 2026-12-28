@@ -72,6 +72,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code faiblesses} : chaque gardien avec son point faible, puis sa boîte de coups ;</li>
  * <li>{@code creature:jailer} : une créature de raid seule, de côté, de près et pendant un coup ;</li>
  * <li>{@code essai} : la map de test, sa place d'arrivée, ses panneaux et ses lieux vus du ciel ;</li>
+ * <li>{@code fleches} : fusion à la table, puis les flèches élémentaires en inventaire et en vol ;</li>
  * <li>{@code armes} : arbres, carte, barre du haut et chaque arme en main ({@link ArmsLab}) ;</li>
  * <li>{@code coups} ou {@code coups:katana+wand} : le mouvement de chaque coup, arrêté à quatre instants, dans la vue puis sur le corps ;</li>
  * <li>{@code arcs} : nos arcs et celui de Minecraft, au repos puis de plus en plus bandés ;</li>
@@ -248,6 +249,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "monstres" -> StoryLab.creatures();
 				case "journal" -> StoryLab.journal();
 				case "armes" -> ArmsLab.run();
+				case "fleches" -> ArmsLab.arrows();
 				case "arbres" -> ArmsLab.trees();
 				case "coups" -> ArmsLab.strokes(p.length > 1 ? p[1] : "");
 				case "arcs" -> ArmsLab.bows();

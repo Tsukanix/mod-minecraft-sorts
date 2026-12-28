@@ -138,6 +138,29 @@ Un `Gesture` décrit un geste : qui, quel arbre, quel sort infusé. `strike` fra
 | ce que fait un élément | `Elements` |
 | un sortilège d'arme | `WeaponSpells` |
 
+## Les flèches élémentaires
+
+À la table d'infusion, une flèche et un bâton donnent une flèche élémentaire. Le bâton est détruit, et c'est tout le prix : ni minerai, ni niveaux, ni bibliothèques.
+
+```mermaid
+flowchart TD
+  a(["Table : flèche et bâton de sort"]) --> b{"Même élément qu'avant ?"}
+  b -->|"oui"| z(["Refusé : le bâton serait gâché"])
+  b -->|"non"| c["InfusionMenu.fletch : bâton détruit, sort appris"]
+  c --> d["ElementArrowItem de cet élément"]
+  d --> e["Tir : ProjectileWeaponItemMixin, aucune flèche dépensée"]
+  e --> f["ElementArrow vole : sa copie ne se ramasse pas"]
+  f --> g{"Touche une créature ?"}
+  g -->|"oui"| h["Dégâts d'une flèche, puis Elements.touch et la marque de l'élément"]
+  g -->|"non"| i(["Elle reste plantée, puis disparaît"])
+```
+
+- Une flèche par [`Element`](../../src/main/java/com/tsukanix/arcanum/combat/Element.java), donc dix. Le tier du bâton ne change rien.
+- Avec l'arc, l'arc court, l'arc long et l'arbalète. Le jeu prend d'abord la flèche de l'autre main, puis la première de l'inventaire.
+- Avec un autre bâton, une flèche élémentaire change d'élément.
+- L'effet est celui des armes (`Elements`) : un changement là change aussi les flèches.
+- Textures et modèles : [`tools/textures/fleches.py`](../../tools/textures/fleches.py).
+
 ## La mana
 
 `Skills.mana()` : 60 au départ, +1 par niveau jusqu'à 40, puis +1 tous les 4 niveaux, +3 par option, 200 au plus. Un ancien monde garde la mana gagnée par ses raids

@@ -59,19 +59,24 @@ final class Gesture {
 	/** Combien de cibles différentes il a touchées. */
 	int touched;
 
-	private Gesture(ServerPlayer player, Tree tree, @Nullable Spell spell, int color) {
+	private Gesture(ServerPlayer player, Tree tree, @Nullable Spell spell, @Nullable Element element, int color) {
 		this.player = player;
 		this.tree = tree;
 		this.level = player.level();
 		this.spell = spell;
+		this.element = element;
 		this.color = color;
-		element = spell == null ? null : Element.of(spell);
 		ctx = spell == null ? null : new SpellContext(spell, player);
 	}
 
 	/** Un simple geste de l'arme. */
 	static Gesture plain(ServerPlayer p, Tree tree) {
-		return new Gesture(p, tree, null, tree.color);
+		return new Gesture(p, tree, null, null, tree.color);
+	}
+
+	/** Un coup qui porte un élément sans porter de sort : une flèche élémentaire. */
+	static Gesture elemental(ServerPlayer p, Tree tree, Element element) {
+		return new Gesture(p, tree, null, element, element.color);
 	}
 
 	/** Le geste porte l'élément du sort infusé dans l'arme, si le joueur a appris à s'en servir ; sinon c'est un simple geste. */
@@ -85,12 +90,12 @@ final class Gesture {
 		if (Infusion.spellOf(p.getMainHandItem()) == spell) {
 			Infusion.casting(p, p.getMainHandItem(), spell); // le cadeau du minerai suit
 		}
-		return new Gesture(p, tree, spell, SpellColors.of(spell.id().getPath()));
+		return new Gesture(p, tree, spell, Element.of(spell), SpellColors.of(spell.id().getPath()));
 	}
 
 	/** Le sortilège de l'arme. */
 	static Gesture art(ServerPlayer p, WeaponSpell spell) {
-		return new Gesture(p, spell.tree(), spell, spell.color());
+		return new Gesture(p, spell.tree(), spell, Element.of(spell), spell.color());
 	}
 
 	/** La force de l'arme en main. */

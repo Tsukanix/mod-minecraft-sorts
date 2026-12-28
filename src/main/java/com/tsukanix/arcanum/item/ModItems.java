@@ -17,6 +17,7 @@ import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
+import com.tsukanix.arcanum.weapon.ElementArrowItem;
 import com.tsukanix.arcanum.weapon.ModWeapons;
 
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
@@ -74,6 +75,7 @@ public final class ModItems {
 		Infusion.init();
 		Relics.registerItems();
 		ModWeapons.registerItems(); // 1.0 : les armes
+		ElementArrowItem.registerItems(); // flèches élémentaires
 		Colosseum.registerItems(); // vague 13 : bâtons vierges
 
 		ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Arcanum.id("arcanum"));
@@ -98,6 +100,7 @@ public final class ModItems {
 				output.accept(RechargeTable.ITEM);
 				Relics.items().forEach(output::accept);
 				ModWeapons.all().forEach(output::accept);
+				ElementArrowItem.all().forEach(output::accept);
 				Colosseum.items().forEach(output::accept);
 			})
 			.build());

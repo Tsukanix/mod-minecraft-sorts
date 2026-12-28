@@ -139,6 +139,8 @@ flowchart LR
     f --> b
 ```
 
+Une flèche et un bâton font autre chose à la même table : une [flèche élémentaire](14-armes-metiers-et-carte.md#les-flèches-élémentaires), qui ne s'épuise jamais.
+
 ## La crue et les monstres des mondes
 
 ```mermaid

@@ -7,6 +7,12 @@ import static com.tsukanix.arcanum.client.BlastLab.shot;
 
 import java.util.Locale;
 
+import com.tsukanix.arcanum.combat.Element;
+import com.tsukanix.arcanum.infusion.InfusionMenu;
+import com.tsukanix.arcanum.infusion.InfusionTable;
+import com.tsukanix.arcanum.item.ModItems;
+import com.tsukanix.arcanum.spell.SpellRegistry;
+import com.tsukanix.arcanum.weapon.ElementArrowItem;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.map.Markers;
@@ -16,6 +22,8 @@ import com.tsukanix.arcanum.skill.Skills;
 import com.tsukanix.arcanum.skill.Tree;
 import com.tsukanix.arcanum.weapon.ModWeapons;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -300,6 +308,55 @@ final class ArmsLab {
 			}
 		}
 		camera(net.minecraft.client.CameraType.FIRST_PERSON);
+	}
+
+	/** Les flèches élémentaires : la fusion à la table, l'inventaire, puis les dix en vol, vues de côté. */
+	static void arrows() throws Exception {
+		BlastLab.command("time set noon");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			var at = p.blockPosition().offset(0, 0, 2);
+			p.level().setBlockAndUpdate(at, InfusionTable.BLOCK.defaultBlockState());
+			p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+			p.containerMenu.getSlot(InfusionMenu.OBJECT).set(new ItemStack(Items.ARROW));
+			p.containerMenu.getSlot(InfusionMenu.SOURCE).set(ModItems.staff(SpellRegistry.get(Arcanum.id("ember"))));
+			return null;
+		});
+		Thread.sleep(1500);
+		shot("fleches_1_table_avant");
+		client(() -> {
+			MC.gameMode.handleInventoryButtonClick(MC.player.containerMenu.containerId, InfusionMenu.INFUSE);
+			return null;
+		});
+		Thread.sleep(1500);
+		shot("fleches_2_table_apres");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.closeContainer();
+			p.getInventory().clearContent();
+			int slot = 0;
+			for (Item arrow : ElementArrowItem.all()) {
+				p.getInventory().setItem(slot++ + (slot > 8 ? 1 : 0), new ItemStack(arrow));
+			}
+			p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ElementArrowItem.of(Element.FIRE)));
+			p.setXRot(0);
+			Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+			Vec3 side = new Vec3(-look.z, 0, look.x);
+			int i = 0;
+			for (Item item : ElementArrowItem.all()) {
+				var arrow = ((ElementArrowItem) item).createArrow(p.level(), new ItemStack(item), p, null);
+				Vec3 from = p.getEyePosition().add(look.scale(3.2)).add(side.scale(i % 2 * 1.6 - 1.8)).add(0, 1 - i / 2 * 0.5, 0);
+				arrow.setPos(from);
+				arrow.setNoGravity(true);
+				arrow.shoot(side.x, 0, side.z, 0.04F, 0);
+				p.level().addFreshEntity(arrow);
+				i++;
+			}
+			return null;
+		});
+		Thread.sleep(1200);
+		shot("fleches_3_en_vol");
 	}
 
 	/** Pose la souris à cet endroit de l'interface. */

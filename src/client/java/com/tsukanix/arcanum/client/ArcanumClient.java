@@ -20,6 +20,7 @@ import com.tsukanix.arcanum.client.screen.SpellSelectScreen;
 import com.tsukanix.arcanum.client.summon.SummonRenderer;
 import com.tsukanix.arcanum.client.weapon.ChainHud;
 import com.tsukanix.arcanum.client.weapon.StrokePlayer;
+import com.tsukanix.arcanum.client.weapon.ElementArrowRenderer;
 import com.tsukanix.arcanum.network.TickPayload;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -50,6 +51,7 @@ public class ArcanumClient implements ClientModInitializer {
 		SpellSelectScreen.register();
 		ChainHud.init(); // 1.0 : la suite de l'arme en main
 		StrokePlayer.init(); // le mouvement de chaque coup d'arme
+		ElementArrowRenderer.init();
 		CombatHud.init(); // grand chantier : combat
 		DangerRenderer.init();
 		RaidCreatureRenderer.init(); // mode Raid
