@@ -7,7 +7,7 @@
   },
   "display": {
     "icon": {
-      "id": "arcanum:staff"
+      "id": "arcanum:memory_staff"
     },
     "title": {
       "translate": "advancement.arcanum.master_staff"

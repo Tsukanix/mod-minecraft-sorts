@@ -203,8 +203,25 @@ flowchart TD
 
 ## Les bâtons et leurs lancements
 
-- Le **bâton maître** ([`StaffItem`](../../src/main/java/com/tsukanix/arcanum/item/StaffItem.java)) lance le sort choisi ([`Loadout`](../../src/main/java/com/tsukanix/arcanum/spell/Loadout.java)), sans limite.
+- Le **bâton maître** ([`StaffItem`](../../src/main/java/com/tsukanix/arcanum/item/StaffItem.java)) lance le sort choisi ([`Loadout`](../../src/main/java/com/tsukanix/arcanum/spell/Loadout.java)), sans limite. Il est réservé au créatif : aucune recette ne le donne.
+- Le **bâton des souvenirs** ([`MemoryStaffItem`](../../src/main/java/com/tsukanix/arcanum/item/MemoryStaffItem.java)) est celui de la fin de l'aventure : même recette, même usage, mais seulement les sorts que le Bassin a appris à celui qui le tient.
 - Un **bâton de sort** ([`SpellStaffItem`](../../src/main/java/com/tsukanix/arcanum/item/SpellStaffItem.java)) lance toujours le même, avec un nombre de lancements qui dépend du tier ([`StaffCharges`](../../src/main/java/com/tsukanix/arcanum/item/StaffCharges.java), [`SpellTiers`](../../src/main/java/com/tsukanix/arcanum/spell/SpellTiers.java)).
+
+Quelle liste lit un bâton à plusieurs sorts ([`Loadout.held`](../../src/main/java/com/tsukanix/arcanum/spell/Loadout.java)) :
+
+```mermaid
+flowchart TD
+    a(["Bâton en main"]) --> b{"Bâton des souvenirs ?"}
+    b -->|"non"| c["Loadout.DATA : tous les sorts, ou ceux de la partie de Colisée"]
+    b -->|"oui"| d["Loadout.MEMORY : les sorts du Bassin de ce joueur"]
+    e["Memories.learn : un sort appris"] --> f["Memories.share"]
+    g["Connexion, réapparition, changement de dimension"] --> f
+    f --> d
+    d --> h{"Liste vide ?"}
+    h -->|"oui"| i(["Message : le Bassin est vide"])
+    h -->|"non"| j(["Le sort choisi part"])
+    c --> j
+```
 
 | Tier | Sorts | Lancements |
 |---|---|---|

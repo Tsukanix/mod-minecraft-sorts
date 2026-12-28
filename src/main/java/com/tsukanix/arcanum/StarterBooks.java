@@ -10,9 +10,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * À la première connexion dans un monde, le joueur reçoit le bâton (demande de Tommy-Jean : plus de pile de livres ;
+ * À la première connexion en créatif dans un monde, le joueur reçoit le bâton maître (demande de Tommy-Jean : plus de pile de livres ;
  * le sort se choisit dans l'écran des sorts, touche R). Un tag sur le joueur évite de le redonner à chaque connexion.
- * Rien en mode aventure : le premier bâton se fabrique. Tous les bâtons restent disponibles avec /arcanum staffs.
+ * Rien en survie (demande de Tsukanix : ce bâton est réservé au créatif) ni en mode aventure : le premier bâton se fabrique. Tous les bâtons restent disponibles avec /arcanum staffs.
  * (Le nom de la classe date des livres de sorts, remplacés par les bâtons en vague 11.)
  */
 public final class StarterBooks {
@@ -44,8 +44,10 @@ public final class StarterBooks {
 			}
 			return;
 		}
-		player.getInventory().add(new ItemStack(ModItems.STAFF));
-		player.addTag(GIVEN_TAG);
+		if (player.isCreative()) {
+			player.getInventory().add(new ItemStack(ModItems.STAFF));
+			player.addTag(GIVEN_TAG);
+		}
 	}
 
 	/** Vague 11 : donne le bâton maître et un bâton par sort (aussi utilisé par /arcanum staffs et /arcanum books). */

@@ -122,6 +122,12 @@ Pour un sort de l'histoire principale, il faut aussi la bibliothèque du monde d
 - **[Proposé]** Tiers 1 et 2 : on peut infuser autant d'objets qu'on veut.
 - **[Tsukanix]** Tiers 3 et 4 : un seul objet à la fois par sort et par joueur, grâce au numéro unique.
 
+### Le bâton des souvenirs
+
+- **[Tsukanix]** À la fin de l'aventure, un bâton permet d'utiliser tout ce que contient le Bassin du joueur. Il a la recette de l'ancien bâton d'arcaniste, qui n'existe plus qu'en créatif.
+- **[Proposé]** Il s'appelle **le bâton des souvenirs**. Il ne garde rien lui-même : dans d'autres mains, il suit la mémoire de l'autre joueur.
+- **[Proposé]** Un grand souvenir déjà placé dans un objet reste utilisable avec ce bâton.
+
 ### Quand un objet est détruit
 
 - **[Tsukanix]** Chaque objet qui porte un sort de tier 3 ou 4 a un numéro unique.

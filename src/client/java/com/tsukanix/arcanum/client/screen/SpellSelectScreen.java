@@ -13,6 +13,7 @@ import com.tsukanix.arcanum.client.pvp.PvpClient;
 import com.tsukanix.arcanum.client.pvp.SpellChoiceScreen;
 import com.tsukanix.arcanum.client.skill.SkillScreen;
 import com.tsukanix.arcanum.client.weapon.WeaponInput;
+import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.network.SelectSpellPayload;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.Loadout;
@@ -97,11 +98,12 @@ public final class SpellSelectScreen extends Screen {
 		shown.clear();
 		spells.clear();
 		Player player = Minecraft.getInstance().player;
-		Loadout loadout = player == null ? null : player.getAttached(Loadout.DATA);
+		boolean memory = player != null && player.getMainHandItem().is(ModItems.MEMORY_STAFF);
+		Loadout loadout = player == null ? null : player.getAttached(Loadout.source(player.getMainHandItem()));
 		if (loadout != null && !loadout.slots().isEmpty()) {
 			spells.addAll(loadout.slots());
 			selected = loadout.selectedId();
-		} else {
+		} else if (!memory) { // le bâton des souvenirs, lui, peut être vraiment vide
 			// Équipement pas (encore) reçu du serveur (après une mort, un changement de monde…) :
 			// on affiche quand même tous les sorts, le serveur applique le choix.
 			spells.addAll(Loadout.defaultLoadout().slots());
@@ -190,6 +192,9 @@ public final class SpellSelectScreen extends Screen {
 		super.extractRenderState(g);
 		int top = buttons.isEmpty() ? height / 2 : buttons.get(0).getY();
 		g.centeredText(font, title, width / 2, top - 16, 0xFFFFFFFF);
+		if (spells.isEmpty()) {
+			g.centeredText(font, Component.translatable("item.arcanum.memory_staff.empty"), width / 2, top + 4, 0xFFB8B8C8);
+		}
 		if (pages > 1) {
 			g.centeredText(font, Component.translatable("screen.arcanum.page", page + 1, pages), width / 2, gridBottom + 6, 0xFFB8B8C8);
 		}
