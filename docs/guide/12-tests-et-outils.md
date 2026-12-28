@@ -53,6 +53,7 @@ Un carré noir et violet signale une texture ou un modèle introuvable. Un texte
 | Valeur | Ce qu'on voit |
 |---|---|
 | `ville`, `garde` | la ville ; tout essayer de casser |
+| `pose` | cliquer avec un bloc ou un seau en ville : rien ne se pose, l'objet reste en main |
 | `foyer`, `ruine` | Braséane : la quête, le nid des Fauconniers |
 | `manche`, `lames` | Liesse : la quête, le cercle des Lames jurées |
 | `niches`, `macons` | Murval : la quête, la ville des Rois-maçons |
