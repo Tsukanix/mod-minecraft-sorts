@@ -57,7 +57,7 @@ public final class QuestPlaces {
 			case BASIN -> Hautaccord.exists() ? new Place(new BlockPos(0, Hautaccord.ground() + 1, 0), 12) : null;
 			case TIBALT, PAGE -> who(p, Who.TIBALT);
 			case FIRST_GUARDIAN, THREE_MORE, VOICE, LAST_THREE, GENERAL, PLANT -> raid(p);
-			case DEAD_TOWER -> Arrays.stream(Ruin.values()).filter(Ruin::exists).min(Comparator.comparingDouble(r -> p.distanceToSqr(r.x(), p.getY(), r.z()))).map(QuestPlaces::ruin).orElse(null);
+			case DEAD_TOWER -> ruinOf(p, step) == null ? null : ruin(ruinOf(p, step));
 			case HEADQUARTERS -> Camp.SIEGE.exists() ? new Place(new BlockPos(Camp.SIEGE.x(), Hautaccord.ground(), Camp.SIEGE.z()), Camp.SIEGE.radius()) : null;
 
 			case ORSANE, TELL -> who(p, Who.ORSANE);
@@ -86,21 +86,30 @@ public final class QuestPlaces {
 			case MORTAR -> near(p, Who.URSULE, TRIAL);
 			case BY_HEART -> near(p, Who.ODILON, TRIAL);
 
-			case NEST -> ruin(Ruin.FAUCONNIERS);
-			case OATH -> ruin(Ruin.LAMES);
-			case ORDER -> ruin(Ruin.MACONS);
-			case WELL -> ruin(Ruin.PUISATIERS);
-			case RELAY -> ruin(Ruin.CAVALIERS);
-			case SLOW_TOWN -> ruin(Ruin.HORLOGERS);
-			case HARBOUR -> ruin(Ruin.ECLUSIERS);
-			case VIGIES -> ruin(Ruin.VIGIES);
-			case SLICED_FORT -> ruin(Ruin.GEOMETRES);
-			case COURT -> ruin(Ruin.JUGES);
-			case OPERA -> ruin(Ruin.CHORISTES);
-			case WHITE_TOWN -> ruin(Ruin.PORTEURS);
+			case NEST, OATH, ORDER, WELL, RELAY, SLOW_TOWN, HARBOUR, VIGIES, SLICED_FORT, COURT, OPERA, WHITE_TOWN -> ruin(ruinOf(p, step));
 
 			// Choisir un quartier, ou chercher un minerai : le texte de l'étape dit où regarder.
 			case DISTRICT, HEART, AMBER, WATCHSTONE, SAPSTONE, PLUMESTONE, VIGIL_TEAR, TIDE_PEARL, NOON_GLASS, GIANT_BONE, HARD_INK, CINDER_IRON, AMETHYST -> null;
+		};
+	}
+
+	/** La ruine de cette étape, ou null. Pour la première tour, la plus proche de ce joueur. */
+	public static @Nullable Ruin ruinOf(ServerPlayer p, QuestStep step) {
+		return switch (step) {
+			case DEAD_TOWER -> Arrays.stream(Ruin.values()).filter(Ruin::exists).min(Comparator.comparingDouble(r -> p.distanceToSqr(r.x(), p.getY(), r.z()))).orElse(null);
+			case NEST -> Ruin.FAUCONNIERS;
+			case OATH -> Ruin.LAMES;
+			case ORDER -> Ruin.MACONS;
+			case WELL -> Ruin.PUISATIERS;
+			case RELAY -> Ruin.CAVALIERS;
+			case SLOW_TOWN -> Ruin.HORLOGERS;
+			case HARBOUR -> Ruin.ECLUSIERS;
+			case VIGIES -> Ruin.VIGIES;
+			case SLICED_FORT -> Ruin.GEOMETRES;
+			case COURT -> Ruin.JUGES;
+			case OPERA -> Ruin.CHORISTES;
+			case WHITE_TOWN -> Ruin.PORTEURS;
+			default -> null;
 		};
 	}
 

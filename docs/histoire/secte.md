@@ -68,11 +68,11 @@ Seulement en mode aventure, et seulement dans un monde créé après cet ajout.
 
 ![La garnison d'un avant-poste](../images/histoire/heritiers-avant-poste.jpg)
 
-**Les sept avant-postes.** (976, -176), (800, 640), (400, 1040), (-720, 752), (-1008, 208), (-832, -592), (-96, -1040). Trois dessins, tournés vers la ville : une tour de Murval, une tour ronde de Midi, un bout de nef de Blancveille. Six Héritiers dans chacun. Ils ne reviennent jamais.
+**Les sept avant-postes.** Leur place est tirée au sort dans chaque nouvelle partie, entre 600 et 2600 blocs de la ville. Trois dessins, tournés vers la ville : une tour de Murval, une tour ronde de Midi, un bout de nef de Blancveille. Six Héritiers dans chacun. Ils ne reviennent jamais.
 
 ![La cathédrale occupée](../images/histoire/heritiers-quartier-general.jpg)
 
-**Le quartier général.** En (704, -832) : une cathédrale d'Ondelune, un clocher cassé, dix Héritiers dont Alaric Sansterre. Battu, il parle, s'en va, et chacun autour reçoit sa liste. Son coffre ne s'ouvre qu'après. La mer d'Ondelune y a laissé du corail blanchi, des éponges et une dernière cuvette vivante, contre le mur ouest.
+**Le quartier général.** Lui aussi change de place à chaque partie. Une cathédrale d'Ondelune, un clocher cassé, dix Héritiers dont Alaric Sansterre. Battu, il parle, s'en va, et chacun autour reçoit sa liste. Son coffre ne s'ouvre qu'après. La mer d'Ondelune y a laissé du corail blanchi, des éponges et une dernière cuvette vivante, contre le mur ouest.
 
 **Les coffres.** Une fois par joueur, un sort au hasard, plutôt un qu'il ne connaît pas. Avant-poste : tier 1 (50 %), 2 (35 %), 3 (15 %). Quartier général : tier 2, 3, 4, mêmes chances. Jamais un des douze grands rêves. Le premier coffre donne aussi le livre des trois règles.
 

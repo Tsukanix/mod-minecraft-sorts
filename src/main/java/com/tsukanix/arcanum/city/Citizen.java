@@ -52,7 +52,9 @@ public final class Citizen extends Villager {
 	private static final double GREET = 5;
 	/** De combien il peut s'éloigner, en hauteur, du sol où il est né. */
 	private static final int CLIMB = 3;
-	private static final double HALF = 0.3;
+	/** Demi-largeur vérifiée sur la ligne : son corps fait 0,3, le reste évite qu'une épaule morde un coin de mur entre deux points. */
+	private static final double HALF = 0.4;
+	private static final double POINT = 0.25;
 	private static final int NONE = Integer.MIN_VALUE;
 
 	private String quarter = Citizens.CENTRE;
@@ -163,7 +165,7 @@ public final class Citizen extends Villager {
 	/** Jusqu'où l'on marche dans cette direction, sans rien toucher ni descendre d'un quai. */
 	private double clear(ServerLevel level, Vec3 to, int most) {
 		int y = getBlockY();
-		for (double d = 0.5; d <= most; d += 0.5) {
+		for (double d = POINT; d <= most; d += POINT) {
 			double x = getX() + to.x * d;
 			double z = getZ() + to.z * d;
 			y = step(level, Mth.floor(x), y, Mth.floor(z));

@@ -21,7 +21,8 @@ La Tour de l'Accord est au centre, entourée du Quartier sans nom. Les onze autr
 ### La nouvelle ville remplace l'ancienne
 
 - **[Tsukanix]** L'ancien concept de génération de ville est abandonné. La nouvelle ville suit l'histoire.
-- **[Tsukanix]** Hautaccord est la même ville dans chaque partie. Son plan est dessiné une fois pour toutes, et les personnages, les quêtes et les lieux sont toujours au même endroit.
+- **[Tsukanix]** Hautaccord est la même ville dans chaque partie. Son plan est dessiné une fois pour toutes, et les personnages et les lieux de la ville sont toujours au même endroit.
+- **[Tsukanix]** Les ruines et les camps, eux, changent de place dans chaque nouvelle partie, dans un biome qui ressemble à leur monde.
 - **[Proposé]** Chaque quartier a une grande place, un monument qui raconte son monde et des maisons dans son seul style.
 - **[Proposé]** Onze rues droites partent de la Tour de l'Accord, une par quartier. On voit donc la tour de partout, et on ne se perd pas.
 - **[Proposé]** Là où deux quartiers se touchent, les styles se mélangent sur quelques maisons, comme les familles.

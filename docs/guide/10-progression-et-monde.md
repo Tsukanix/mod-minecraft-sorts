@@ -79,11 +79,30 @@ flowchart TD
 
 Un monde déjà commencé ne reçoit jamais la ville ni les ruines.
 
+### Où se posent les ruines et les camps
+
+```mermaid
+flowchart TD
+    a(["Nouveau monde"]) --> b["Tirer une place, selon la graine du monde"]
+    b --> c{"À 320 blocs ou plus des autres lieux ?"}
+    c -->|"non"| b
+    c -->|"oui"| d{"Sol sec et pas trop raide ?"}
+    d -->|"non"| b
+    d -->|"oui"| e{"Biome demandé ?"}
+    e -->|"oui"| f["Place gardée dans la sauvegarde"]
+    e -->|"non, après 600 essais"| g["Le premier sol sec trouvé"] --> f
+```
+
+Les 300 premiers essais restent entre 600 et 1800 blocs de la ville, les suivants vont jusqu'à 2600. Les Rois-maçons restent au nord-est, car leur flèche vise la ville. La même graine donne toujours les mêmes places, et un monde créé avant le tirage garde les siennes. Dans la map de test, rien n'est tiré.
+
+Pour changer un biome : une ligne dans `tools/hautaccord/lieux.py`, puis lancer ce fichier. Il écrit l'étiquette `arcanum:has_structure/<lieu>`, qu'un pack de données peut aussi remplacer.
+
 | Classe | Rôle |
 |---|---|
 | [`Hautaccord`](../../src/main/java/com/tsukanix/arcanum/city/Hautaccord.java) | où est la ville, ses lieux nommés, ses interdits |
 | [`Citizens`](../../src/main/java/com/tsukanix/arcanum/city/Citizens.java), [`Citizen`](../../src/main/java/com/tsukanix/arcanum/city/Citizen.java) | les villageois qui se promènent dans la ville |
-| [`Ruin`](../../src/main/java/com/tsukanix/arcanum/city/Ruin.java) | la place de chaque ruine |
+| [`Ruin`](../../src/main/java/com/tsukanix/arcanum/city/Ruin.java) | le dessin de chaque ruine, et sa place dans ce monde |
+| [`Places`](../../src/main/java/com/tsukanix/arcanum/city/Places.java) | tire au sort les places d'un monde neuf |
 | [`Ruins`](../../src/main/java/com/tsukanix/arcanum/ruin/Ruins.java) | ce que chaque ruine garde (`gift`), donné une fois par joueur (`open`) |
 | [`SpellKeeper`](../../src/main/java/com/tsukanix/arcanum/ruin/SpellKeeper.java) | le Garde-sort, le bloc en haut de la tour. [`KeeperRenderer`](../../src/client/java/com/tsukanix/arcanum/client/ruin/KeeperRenderer.java) y montre la récompense tant que ce joueur ne l'a pas prise |
 
@@ -121,11 +140,11 @@ Un villageois du jeu coûte cher parce qu'il réfléchit : lit, métier, recherc
 
 Pour ajouter une phrase : `citizen.arcanum.<quartier>.<n>` dans les trois langues, pour chaque quartier, et `Citizens.WORDS`. Les nombres sont en haut de `Citizens`. `ARCANUM_LAB=passants` montre chaque quartier et mesure la ville avec et sans eux.
 
-Les camps des Héritiers sont dans [`Camp`](../../src/main/java/com/tsukanix/arcanum/city/Camp.java) (sept avant-postes et le quartier général, toujours aux mêmes endroits) et [`Camps`](../../src/main/java/com/tsukanix/arcanum/ruin/Camps.java) (garnison qui ne revient pas, un coffre par joueur). Leurs membres : `Ramasseur`, `Recitant`, `PorteCage` et `Notaire`, dans `creature`. Détails : [`secte.md`](../histoire/secte.md).
+Les camps des Héritiers sont dans [`Camp`](../../src/main/java/com/tsukanix/arcanum/city/Camp.java) (sept avant-postes et le quartier général, tournés vers la ville) et [`Camps`](../../src/main/java/com/tsukanix/arcanum/ruin/Camps.java) (garnison qui ne revient pas, un coffre par joueur). Leurs membres : `Ramasseur`, `Recitant`, `PorteCage` et `Notaire`, dans `creature`. Détails : [`secte.md`](../histoire/secte.md).
 
 [`LastSeed`](../../src/main/java/com/tsukanix/arcanum/quest/LastSeed.java) termine l'histoire : la graine posée dans la plaine noire fait pousser l'Arbre du monde.
 
-Pour ajouter une ruine : un dessin comme `tools/hautaccord/fauconniers.js`, une ligne dans `Ruin`, une classe dans `ruin`.
+Pour ajouter une ruine : un dessin comme `tools/hautaccord/fauconniers.js`, une ligne dans `Ruin`, ses biomes dans `tools/hautaccord/lieux.py`, une classe dans `ruin`.
 
 ## L'infusion
 
@@ -172,6 +191,8 @@ flowchart LR
 ```
 
 Le sceau du Champ de bataille ne s'ouvre qu'à un joueur qui a déjà gagné les dix autres raids. La forme de chaque lieu est dans [`RaidSites`](../../src/main/java/com/tsukanix/arcanum/world/RaidSites.java) ; ses fichiers de données sont écrits par `tools/raid/lieux.py`.
+
+Chaque lieu de raid est déjà semé au hasard, dans ses biomes. La Forge existe aussi dans le Nether (`raid_forge_nether`), en plus du monde de départ : avec `cave`, `RaidSite` cherche un sol presque plat sous une voûte, au-dessus de la lave. La boussole des gardiens l'y montre quand Ildric est le prochain gardien. Pour un autre raid dans le Nether : une ligne dans `NETHER`.
 
 ## Les sanctuaires
 

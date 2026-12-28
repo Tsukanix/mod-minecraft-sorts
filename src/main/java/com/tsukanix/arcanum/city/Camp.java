@@ -8,8 +8,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Rotation;
 
 /**
- * Les camps des Héritiers (docs/histoire/secte.md), au même endroit dans chaque partie, comme les {@link Ruin} : sept avant-postes, trois
- * dessins tournés, et un quartier général. Très loin de la ville, hors du chemin des ruines.
+ * Les camps des Héritiers (docs/histoire/secte.md) : sept avant-postes, trois dessins, et un quartier général. Leur place est tirée au sort
+ * dans chaque monde neuf, comme celle des {@link Ruin}, et leur entrée regarde vers la ville. Les noms disent leur place d'avant le tirage,
+ * que les mondes plus anciens gardent.
  */
 public enum Camp {
 	EST(976, -176, "avant_poste_0", Rotation.CLOCKWISE_90, -368, 368),
@@ -32,7 +33,11 @@ public enum Camp {
 	private final int nearX;
 	private final int nearZ;
 	private volatile int ground = NONE;
+	/** Sa place tirée au sort, ou null dans un monde d'avant le tirage. */
+	private volatile Places.@Nullable Place place;
 	private @Nullable CityBlocks blocks;
+	/** Le sens de {@link #blocks}. */
+	private @Nullable Rotation turned;
 
 	/** Le centre tombe au coin d'un tronçon : des multiples de 16. {@code nearX}, {@code nearZ} : sa place dans la map de test. */
 	Camp(int x, int z, String drawing, Rotation turn, int nearX, int nearZ) {
@@ -55,15 +60,21 @@ public enum Camp {
 	}
 
 	public int x() {
-		return Hautaccord.compact() ? nearX : x;
+		Places.Place at = place;
+		return Hautaccord.compact() ? nearX : at == null ? x : at.x();
 	}
 
 	public int z() {
-		return Hautaccord.compact() ? nearZ : z;
+		Places.Place at = place;
+		return Hautaccord.compact() ? nearZ : at == null ? z : at.z();
 	}
 
 	public int radius() {
 		return headquarters() ? 54 : 36;
+	}
+
+	void place(Places.@Nullable Place at) {
+		place = at;
 	}
 
 	void ground(@Nullable Integer height) {
@@ -76,10 +87,22 @@ public enum Camp {
 	}
 
 	synchronized CityBlocks blocks() {
-		if (blocks == null) {
-			blocks = new CityBlocks(drawing, turn);
+		Rotation now = turn();
+		if (blocks == null || turned != now) {
+			blocks = new CityBlocks(drawing, now);
+			turned = now;
 		}
 		return blocks;
+	}
+
+	/** L'entrée regarde vers la ville, au quart de tour près. */
+	private Rotation turn() {
+		Places.Place at = place;
+		if (at == null || Hautaccord.compact()) {
+			return turn;
+		}
+		Rotation in = Math.abs(at.x()) > Math.abs(at.z()) ? at.x() > 0 ? Rotation.CLOCKWISE_90 : Rotation.COUNTERCLOCKWISE_90 : at.z() > 0 ? Rotation.CLOCKWISE_180 : Rotation.NONE;
+		return headquarters() ? in.getRotated(Rotation.CLOCKWISE_180) : in; // la cathédrale est dessinée dans l'autre sens
 	}
 
 	CityGen.Site site() {

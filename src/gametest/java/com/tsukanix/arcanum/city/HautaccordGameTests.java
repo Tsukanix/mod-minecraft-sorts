@@ -8,6 +8,7 @@ import com.tsukanix.arcanum.quest.GiantSeesaw;
 import com.tsukanix.arcanum.ruin.SlidingCut;
 import com.tsukanix.arcanum.quest.LastVigil;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -21,9 +22,17 @@ import com.tsukanix.arcanum.world.TestMap;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -665,6 +674,70 @@ public class HautaccordGameTests {
 		helper.succeed();
 	}
 
+	/** Dans un monde neuf, chaque lieu a sa place au hasard : la même pour la même graine, à l'écart des autres, et presque toujours dans son biome. */
+	@GameTest(maxTicks = 400)
+	public void placesAreDrawn(GameTestHelper helper) {
+		var access = helper.getLevel().registryAccess();
+		var settings = access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+		var generator = new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.createFromPreset(access.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)), settings);
+		int liked = 0;
+		int all = 0;
+		java.util.Map<String, Places.Place> before = java.util.Map.of();
+		for (long seed = 1; seed <= 6; seed++) {
+			var land = Places.land(generator, RandomState.createForGenerator(access.lookupOrThrow(Registries.NOISE), seed, generator, helper.getLevel()), helper.getLevel());
+			long start = System.nanoTime();
+			var places = Places.draw(seed, land);
+			long ms = (System.nanoTime() - start) / 1_000_000;
+			helper.assertTrue(places.size() == Ruin.values().length + Camp.values().length && !places.equals(before), "Mêmes places pour deux graines");
+			before = places;
+			List<String> lost = new ArrayList<>();
+			for (var e : places.entrySet()) {
+				var p = e.getValue();
+				helper.assertTrue((p.x() & 15) == 0 && (p.z() & 15) == 0 && Math.hypot(p.x(), p.z()) > Places.NEAREST - 16, e.getKey() + " est mal placé");
+				for (var o : places.entrySet()) {
+					helper.assertTrue(o == e || o.getKey().equals(e.getKey()) || Math.hypot(p.x() - o.getValue().x(), p.z() - o.getValue().z()) >= Places.GAP, e.getKey() + " est trop près de " + o.getKey());
+				}
+				all++;
+				if (land.likes(e.getKey(), p.x(), p.z())) {
+					liked++;
+				} else {
+					lost.add(e.getKey());
+				}
+			}
+			com.tsukanix.arcanum.Arcanum.LOGGER.info("Places, graine {} : {} ms, hors de leur biome : {}, {}", seed, ms, lost, places);
+			if (seed == 1) {
+				helper.assertTrue(places.equals(Places.draw(seed, land)), "La même graine doit donner les mêmes places");
+			}
+		}
+		helper.assertTrue(liked > all * 0.7, "Trop de lieux hors de leur biome : " + (all - liked) + " sur " + all);
+		helper.succeed();
+	}
+
+	/** La Forge trouve assez souvent un sol dans le Nether. */
+	@GameTest(maxTicks = 400)
+	public void forgeStandsInTheNether(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var access = level.registryAccess();
+		var settings = access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.NETHER);
+		var source = MultiNoiseBiomeSource.createFromPreset(access.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.NETHER));
+		var generator = new NoiseBasedChunkGenerator(source, settings);
+		var forge = access.lookupOrThrow(Registries.STRUCTURE).getValue(com.tsukanix.arcanum.Arcanum.id("raid_forge_nether"));
+		var state = RandomState.createForGenerator(access.lookupOrThrow(Registries.NOISE), 1, generator, LevelHeightAccessor.create(0, 128));
+		int found = 0;
+		for (int i = 0; i < 100; i++) {
+			var at = forge.findValidGenerationPoint(new Structure.GenerationContext(access, generator, source, state.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), state, level.getServer().getStructureTemplateManager(), 1,
+				new net.minecraft.world.level.ChunkPos(i % 10 * 18, i / 10 * 18), LevelHeightAccessor.create(0, 128), b -> forge.biomes().contains(b)));
+			if (at.isPresent()) {
+				found++;
+				int y = at.get().position().getY();
+				helper.assertTrue(y > 32 && y < 116, "La Forge est à la hauteur " + y);
+			}
+		}
+		com.tsukanix.arcanum.Arcanum.LOGGER.info("Forge du Nether : {} places sur 100", found);
+		helper.assertTrue(found >= 5, "Presque aucune place pour la Forge : " + found);
+		helper.succeed();
+	}
+
 	/** Dans la map de test, la ville, les ruines et les camps sont serrés, mais aucun tronçon n'appartient à deux lieux, et tout est à moins de 520 blocs. */
 	@GameTest(environment = "arcanum:test_map")
 	public void testMapStandsApart(GameTestHelper helper) {
@@ -690,7 +763,7 @@ public class HautaccordGameTests {
 		} finally {
 			Hautaccord.compact(false);
 		}
-		helper.assertTrue(Ruin.LAMES.x() == 496 && Ruin.LAMES.z() == 432 && Camp.EST.x() == 976, "Une vraie partie garde ses places");
+		helper.assertTrue(Ruin.LAMES.x() == 496 && Ruin.LAMES.z() == 432 && Camp.EST.x() == 976, "Un monde d'avant le tirage garde ses places");
 		helper.succeed();
 	}
 
