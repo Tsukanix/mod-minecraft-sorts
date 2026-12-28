@@ -289,6 +289,59 @@ final class StoryLab {
 		}
 	}
 
+	/** Un monde neuf : chaque ruine et chaque camp est bien bâti à sa place tirée au sort, puis la Forge du Nether. */
+	static void places() throws Exception {
+		BlastLab.command("time set noon");
+		BlastLab.command("gamemode spectator " + server(s -> player(s).getScoreboardName()));
+		Map<String, BlockPos> chests = new LinkedHashMap<>();
+		Map<String, BlockPos> middles = new LinkedHashMap<>();
+		for (Ruin r : Ruin.values()) {
+			chests.put(r.id(), r.spot("coffre"));
+			middles.put(r.id(), new BlockPos(r.x(), r.spot("entree").getY(), r.z()));
+		}
+		for (com.tsukanix.arcanum.city.Camp c : com.tsukanix.arcanum.city.Camp.values()) {
+			chests.put(c.id(), c.spot("coffre"));
+			middles.put(c.id(), new BlockPos(c.x(), c.spot("entree").getY(), c.z()));
+		}
+		int good = 0;
+		for (String id : chests.keySet()) {
+			BlockPos at = chests.get(id);
+			String found = server(s -> s.overworld().getBlockState(at) + " ; " + s.overworld().getBiome(middles.get(id)).getRegisteredName());
+			boolean ok = found.contains("chest") || found.contains("barrel") || found.contains("spell_keeper");
+			good += ok ? 1 : 0;
+			Arcanum.LOGGER.info("[labo] {} {} en {} : {}", ok ? "bon" : "ERROR", id, at.toShortString(), found);
+		}
+		Arcanum.LOGGER.info("[labo] {} lieux à leur place sur {}", good, chests.size());
+		for (String id : List.of("fauconniers", "macons", "eclusiers", "camp_est", "camp_siege")) {
+			BlockPos c = middles.get(id);
+			BlastLab.look(c.getX() * 1.0 - Math.signum(c.getX()) * 110, c.getZ() * 1.0 - Math.signum(c.getZ()) * 110, c.getY() + 60, c.getX(), c.getZ(), c.getY() + 10); // vu du côté de la ville
+			BlastLab.settle();
+			shot("places_" + id);
+		}
+		BlockPos forge = server(s -> com.tsukanix.arcanum.world.RaidSite.nearest(s.getLevel(Level.NETHER), "forge", BlockPos.ZERO));
+		if (forge == null) {
+			Arcanum.LOGGER.error("[labo] ERROR pas de Forge dans le Nether");
+			return;
+		}
+		BlockPos seal = server(s -> {
+			var nether = s.getLevel(Level.NETHER);
+			for (BlockPos p : BlockPos.betweenClosed(forge.getX() - 4, 30, forge.getZ() - 4, forge.getX() + 20, 126, forge.getZ() + 20)) {
+				if ("forge".equals(com.tsukanix.arcanum.world.RaidSeal.at(nether.getBlockState(p)))) {
+					return p.immutable();
+				}
+			}
+			return null;
+		});
+		Arcanum.LOGGER.info("[labo] Forge du Nether près de {} : sceau en {}", forge.toShortString(), seal);
+		if (seal != null) {
+			BlastLab.dimension = "minecraft:the_nether";
+			BlastLab.look(seal.getX() + 3, seal.getZ() + 26, seal.getY() + 9, seal.getX(), seal.getZ(), seal.getY() + 3);
+			BlastLab.settle();
+			shot("places_forge_nether");
+			BlastLab.dimension = "minecraft:overworld";
+		}
+	}
+
 	static void testMap() throws Exception {
 		int g = com.tsukanix.arcanum.world.TestMap.GROUND;
 		int x = com.tsukanix.arcanum.world.TestMap.X;

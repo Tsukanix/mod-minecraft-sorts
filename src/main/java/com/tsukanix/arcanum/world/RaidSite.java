@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -41,19 +42,28 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 /**
  * Le lieu d'un raid dans le monde survie : une ruine à découvrir, avec un sceau au milieu ({@link RaidSeal}) qui ouvre le raid.
  * Une structure par raid ({@code arcanum:raid_<raid>}), écrite par tools/raid/lieux.py ; son dessin est dans {@link RaidSites}.
+ * Un lieu {@code cave} cherche un sol sous une voûte : la Forge existe aussi dans le Nether ({@code raid_forge_nether}).
  * Seulement dans les tronçons neufs : un monde déjà exploré n'est pas modifié.
  */
 public final class RaidSite extends Structure {
-	public static final MapCodec<RaidSite> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i), Codec.STRING.fieldOf("raid").forGetter(s -> s.raid))
+	public static final MapCodec<RaidSite> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i), Codec.STRING.fieldOf("raid").forGetter(s -> s.raid),
+		Codec.BOOL.optionalFieldOf("cave", false).forGetter(s -> s.cave))
 		.apply(i, RaidSite::new));
 	private static StructureType<RaidSite> type;
 	private static StructurePieceType piece;
 
-	private final String raid;
+	/** Sous une voûte, comme dans le Nether : le vide au-dessus du sol, et ce que les bords peuvent monter ou descendre. */
+	private static final int ROOM = 14;
+	private static final int UNEVEN = 9;
 
-	RaidSite(StructureSettings settings, String raid) {
+	private final String raid;
+	/** Ce lieu cherche son sol sous un plafond, et non à la surface. */
+	private final boolean cave;
+
+	RaidSite(StructureSettings settings, String raid, boolean cave) {
 		super(settings);
 		this.raid = raid;
+		this.cave = cave;
 	}
 
 	static void init() {
@@ -66,7 +76,8 @@ public final class RaidSite extends Structure {
 		if (Hautaccord.compact() && level.dimension() == Level.OVERWORLD) {
 			return TestMap.raid(raid);
 		}
-		return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, Arcanum.id("raid_" + raid)))
+		String name = "raid_" + raid + (level.dimension() == Level.NETHER ? "_nether" : "");
+		return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, Arcanum.id(name)))
 			.map(s -> level.findNearestMapStructure(HolderSet.direct(List.of(s)), from, 8, false)).orElse(null);
 	}
 
@@ -80,13 +91,62 @@ public final class RaidSite extends Structure {
 		if (shape == null || Hautaccord.reserved(chunk.x(), chunk.z())) {
 			return Optional.empty();
 		}
+		if (cave) {
+			int floor = floor(context, x, z, r - 6);
+			return floor < 0 ? Optional.empty() : Optional.of(stub(x, floor, z, shape));
+		}
 		int mean = getMeanFirstOccupiedHeight(context, x - r, 2 * r, z - r, 2 * r);
 		int low = getLowestY(context, x - r, z - r, 2 * r, 2 * r);
 		if (low < context.chunkGenerator().getSeaLevel() || mean - low > shape.slope()) {
 			return Optional.empty(); // dans l'eau, ou terrain trop raide
 		}
-		return Optional.of(new GenerationStub(new BlockPos(x, mean, z), (Consumer<StructurePiecesBuilder>)
-			b -> b.addPiece(new Piece(raid, x, mean, z, r, shape.height()))));
+		return Optional.of(stub(x, mean, z, shape));
+	}
+
+	private GenerationStub stub(int x, int y, int z, RaidSites.Shape shape) {
+		return new GenerationStub(new BlockPos(x, y, z), (Consumer<StructurePiecesBuilder>) b -> b.addPiece(new Piece(raid, x, y, z, shape.radius(), shape.height())));
+	}
+
+	/** Un sol sous une voûte, au-dessus de la mer de lave et presque plat à {@code r} blocs à la ronde ; -1 s'il n'y en a pas ici. */
+	private static int floor(GenerationContext context, int x, int z, int r) {
+		int lowest = context.chunkGenerator().getSeaLevel() + 1;
+		NoiseColumn middle = column(context, x, z);
+		for (int y = context.chunkGenerator().getGenDepth() - ROOM; y >= lowest; y--) {
+			if (open(middle, y, ROOM)) {
+				int sum = y;
+				boolean flat = true;
+				for (int i = 0; i < 8 && flat; i++) {
+					NoiseColumn side = column(context, x + (int) (Math.cos(i * Math.PI / 4) * r), z + (int) (Math.sin(i * Math.PI / 4) * r));
+					int at = Math.min(y + UNEVEN, context.chunkGenerator().getGenDepth() - ROOM);
+					while (at >= Math.max(lowest, y - UNEVEN) && !open(side, at, ROOM / 2)) {
+						at--;
+					}
+					flat = at >= Math.max(lowest, y - UNEVEN);
+					sum += at;
+				}
+				if (flat) {
+					return Math.round(sum / 9F);
+				}
+			}
+		}
+		return -1;
+	}
+
+	private static NoiseColumn column(GenerationContext context, int x, int z) {
+		return context.chunkGenerator().getBaseColumn(x, z, context.heightAccessor(), context.randomState());
+	}
+
+	/** Le bloc {@code y} porte-t-il, avec {@code room} blocs d'air au-dessus ? */
+	private static boolean open(NoiseColumn column, int y, int room) {
+		if (!column.isSolid(y)) {
+			return false;
+		}
+		for (int h = 1; h <= room; h++) {
+			if (!column.isEmpty(y + h)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	@Override

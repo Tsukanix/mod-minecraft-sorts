@@ -198,7 +198,7 @@ Dans le jeu : l'étape du chapitre 4 accepte n'importe quelle ruine, et celle du
 | Parler à Isarde | en haut de la porte du Guet, rue de Midi | lui parler |
 | Trouver un Verre de Midi | déserts et terres rouges | l'avoir sur soi |
 | Tenir le guet | la longue-vue de la porte | attendre les trois visiteurs |
-| Monter à la tour des Vigies | la ruine, au bout de la rue | arriver au sommet |
+| Monter à la tour des Vigies | la ruine, en plein soleil | arriver au sommet |
 | Raconter la charrette | Isarde | lui parler |
 
 **Le jeu.** Trois silhouettes viennent du bout de la rue, l'une après l'autre, vingt secondes chacune. De loin : une bête à quatre cornes, un géant aux bras immenses, un cerf dressé. La cloche d'alarme est à portée de main, et Isarde s'inquiète de plus en plus. Qui sonne les fait fuir, et ils reviennent. Qui attend voit une chaise, une échelle, un fagot : ce sont des voisins des autres quartiers. La longue-vue montre de plus près.
@@ -240,7 +240,7 @@ Dans le jeu : l'étape du chapitre 4 accepte n'importe quelle ruine, et celle du
 | Parler à Colombe | la cour de la Grande Presse, rue de la Marge | lui parler |
 | Trouver une Encre dure | forêts sombres, jardins pâles et marais | l'avoir sur soi |
 | Retenir la page | le registre, les six pupitres et la casse | réécrire tout ce qui s'est effacé |
-| Monter au tribunal des Juges | la ruine, au bout de la rue | arriver à la salle d'audience |
+| Monter au tribunal des Juges | la ruine, dans les bois | arriver à la salle d'audience |
 | Dire ce qui restait sur le banc | Colombe | lui parler |
 
 **Le jeu.** Six pupitres, une chose sur chacun, tirées au hasard. On les regarde, la page tourne, on ne voit plus rien pendant deux secondes, et des choses ont disparu : une, puis deux, puis trois. Dans la casse, dix caractères, dont quatre de choses qui n'ont jamais été là. On touche le caractère de ce qui manque, la presse tombe, la chose revient, et Colombe la note. Une erreur, ou quarante-cinq secondes sans trouver : on remontre la page. Personne ne reste coincé, et l'encre ne se paie qu'une fois.
@@ -286,7 +286,7 @@ Dans le jeu : l'étape du chapitre 4 accepte n'importe quelle ruine, et celle du
 | Parler à Odilon | rues blanches, tout droit au sud de la Tour de l'Accord | lui parler |
 | Trouver un éclat d'améthyste | géodes, sous terre | l'avoir sur soi |
 | Traverser la maison par cœur | la maison d'Odilon | poser l'éclat sur la borne, puis réussir trois traversées |
-| Monter à la ville des Porte-lumière | la ruine, tout droit au sud, derrière le mur au clou | arriver en haut de la tour |
+| Monter à la ville des Porte-lumière | la ruine, dans un pays clair | arriver en haut de la tour |
 | Raconter les lunettes | Odilon | lui parler |
 
 **Le jeu.** Il ne reste de la maison qu'un pignon et un sol blanc. Odilon la traverse sans y penser, et ses pas s'allument en violet. Puis tout s'éteint, et on refait son chemin de mémoire. À côté du chemin, on se cogne à un meuble qui n'est plus là : il apparaît un instant et nous repousse, sans blesser. Au troisième meuble, Odilon refait le chemin dans sa tête ; on peut aussi le lui demander en touchant la borne. Trois traversées, de huit à seize carreaux environ, jamais les mêmes. À plusieurs, les pas de chacun comptent.

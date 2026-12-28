@@ -104,12 +104,12 @@ public final class GuardianCompass extends Item {
 	}
 
 	private static void point(ServerLevel level, ServerPlayer p) {
-		if (level.dimension() != Level.OVERWORLD) {
+		Vec3 way = way(level, p);
+		if (level.dimension() != Level.OVERWORLD && way == null) { // dans le Nether, elle ne connaît que la Forge
 			p.sendSystemMessage(Component.translatable("message.arcanum.compass.lost").withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
 		p.sendSystemMessage(next(level, p));
-		Vec3 way = way(level, p);
 		if (way == null) {
 			return;
 		}

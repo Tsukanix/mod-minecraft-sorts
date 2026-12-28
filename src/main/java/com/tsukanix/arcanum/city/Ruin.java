@@ -9,8 +9,9 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Les ruines des factions (docs/histoire/ruines.md) : au même endroit dans chaque partie, comme la ville. Pour en ajouter une : son dessin
- * dans tools/hautaccord, une ligne ici, et son épreuve dans le paquet {@code ruin}.
+ * Les ruines des factions (docs/histoire/ruines.md). Leur place est tirée au sort dans chaque monde neuf ({@link Places}). Les deux premiers
+ * nombres sont leur place d'avant le tirage : les mondes plus anciens la gardent, et elle donne le sens du dessin. Pour en ajouter une : son
+ * dessin dans tools/hautaccord, une ligne ici, ses biomes dans tools/hautaccord/lieux.py, et son épreuve dans le paquet {@code ruin}.
  */
 public enum Ruin implements StringRepresentable {
 	/** Le nid des Fauconniers, au bout de la rue de Braséane. */
@@ -47,6 +48,8 @@ public enum Ruin implements StringRepresentable {
 	private final int nearX;
 	private final int nearZ;
 	private volatile int ground = NONE;
+	/** Sa place tirée au sort, ou null dans un monde d'avant le tirage. */
+	private volatile Places.@Nullable Place place;
 	private @Nullable CityBlocks blocks;
 
 	/** Le centre tombe au coin d'un tronçon : des multiples de 16. {@code nearX}, {@code nearZ} : sa place dans la map de test. */
@@ -71,20 +74,26 @@ public enum Ruin implements StringRepresentable {
 	}
 
 	public int x() {
-		return Hautaccord.compact() ? nearX : x;
+		Places.Place at = place;
+		return Hautaccord.compact() ? nearX : at == null ? x : at.x();
 	}
 
 	public int z() {
-		return Hautaccord.compact() ? nearZ : z;
+		Places.Place at = place;
+		return Hautaccord.compact() ? nearZ : at == null ? z : at.z();
 	}
 
-	/** Le sens de son dessin : d'elle vers la ville, à plat. Il reste le même dans la map de test, où elle est ailleurs. */
+	/** Le sens de son dessin, à plat. Il ne dépend pas de sa place : le dessin n'est jamais tourné. */
 	public Vec3 ahead() {
 		return new Vec3(-x, 0, -z).normalize();
 	}
 
 	public int radius() {
 		return radius;
+	}
+
+	void place(Places.@Nullable Place at) {
+		place = at;
 	}
 
 	void ground(@Nullable Integer height) {

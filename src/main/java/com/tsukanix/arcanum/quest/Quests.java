@@ -11,7 +11,9 @@ import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.ArenaMaps;
 import com.tsukanix.arcanum.city.Camp;
 import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.city.Ruin;
 import com.tsukanix.arcanum.map.Followed;
+import com.tsukanix.arcanum.map.QuestPlaces;
 import com.tsukanix.arcanum.ore.WorldOre;
 import com.tsukanix.arcanum.progress.Adventure;
 import com.tsukanix.arcanum.progress.GuardianCompass;
@@ -36,6 +38,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -299,6 +302,14 @@ public final class Quests {
 
 	// ------------------------------------------------------------------ le journal
 
+	/** Sa place change dans chaque monde : le journal dit où est la ruine de cette étape, vue d'ici. */
+	private static void ruin(MutableComponent text, ServerPlayer p, QuestStep step) {
+		Ruin r = p.level().dimension() == Level.OVERWORLD ? QuestPlaces.ruinOf(p, step) : null;
+		if (r != null && r.exists()) {
+			text.append("\n").append(GuardianCompass.toward(p, Component.translatable("ruin.arcanum." + r.id()), r.x(), r.z()));
+		}
+	}
+
 	/** Le journal de ce joueur : son chapitre, son étape, les quêtes à suivre, et ce qu’il a déjà appris. */
 	public static Dialog journal(ServerPlayer p) {
 		QuestStep now = current(p);
@@ -316,11 +327,13 @@ public final class Quests {
 			if (now == QuestStep.HEADQUARTERS) {
 				text.append("\n\n").append(GuardianCompass.toward(p, Component.translatable("entity.arcanum.notaire.siege"), Camp.SIEGE.x(), Camp.SIEGE.z()));
 			}
+			ruin(text, p, now);
 		}
 		for (QuestStep.Line line : QuestStep.Line.values()) {
 			QuestStep side = line == QuestStep.Line.MAIN || !open(p, line) ? null : current(p, line);
 			if (side != null) {
 				text.append("\n\n").append(Component.translatable("quest.arcanum.line." + line.id()).withStyle(ChatFormatting.LIGHT_PURPLE)).append("\n").append(side.title().copy().withStyle(ChatFormatting.GOLD)).append("\n").append(side.text());
+				ruin(text, p, side);
 				QuestStep ore = side.ore();
 				if (ore != null && !ore.met(p)) { // perdu, ou trouvé par un autre
 					text.append("\n").append(Component.translatable("quest.arcanum.lost", ore.text()).withStyle(ChatFormatting.GRAY));

@@ -61,6 +61,8 @@ public final class Hautaccord {
 	private static final AttachmentType<Integer> GROUND = AttachmentRegistry.create(Arcanum.id("hautaccord"), b -> b.persistent(Codec.INT));
 
 	private static final AttachmentType<Map<String, Integer>> RUINS = AttachmentRegistry.create(Arcanum.id("ruins"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
+	/** La place tirée au sort de chaque ruine et de chaque camp ({@link Places}). Vide dans un monde d'avant le tirage : ils restent où ils sont. */
+	private static final AttachmentType<Map<String, Places.Place>> PLACES = AttachmentRegistry.create(Arcanum.id("places"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, Places.Place.CODEC)));
 	private static volatile List<CityGen.Site> sites = List.of();
 
 	/** Pour le laboratoire et les tests : force la ville (vrai) dans les mondes neufs même en mode test. */
@@ -116,7 +118,20 @@ public final class Hautaccord {
 	private static List<CityGen.Site> sites(ServerLevel level, int city) {
 		List<CityGen.Site> out = new ArrayList<>(List.of(new CityGen.Site(CityBlocks.get(), 0, 0, RADIUS, compact ? 0 : SLOPE, city, true)));
 		Map<String, Integer> known = level.getAttachedOrElse(RUINS, Map.of());
-		if (known.isEmpty() && !level.getServer().getWorldData().overworldData().isInitialized()) {
+		boolean fresh = known.isEmpty() && !level.getServer().getWorldData().overworldData().isInitialized();
+		if (fresh && !compact) {
+			long start = System.nanoTime();
+			level.setAttached(PLACES, Places.draw(level.getSeed(), Places.land(level.getChunkSource().getGenerator(), level.getChunkSource().randomState(), level)));
+			Arcanum.LOGGER.info("Hautaccord : places des ruines et des camps tirées en {} ms", (System.nanoTime() - start) / 1_000_000);
+		}
+		Map<String, Places.Place> places = level.getAttachedOrElse(PLACES, Map.of());
+		for (Ruin r : Ruin.values()) {
+			r.place(places.get(r.id()));
+		}
+		for (Camp c : Camp.values()) {
+			c.place(places.get(c.id()));
+		}
+		if (fresh) {
 			known = new HashMap<>();
 			for (Ruin r : Ruin.values()) {
 				known.put(r.id(), compact ? city : measure(level, r.x(), r.z(), r.radius()));
