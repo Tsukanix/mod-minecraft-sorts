@@ -102,7 +102,7 @@ Modèles à copier : `quest/SmallWall` + `murval.js` pour la quête, `ruin/Stone
 ## À trancher par Tsukanix
 
 - Raids d'Odon et de Sébille : récompense ajoutée par défaut, ou sorts renforcés ? En attendant, ils donnent Stasis et Cyclone, tels quels (tier 3).
-- Fabrication : dans une partie d'aventure qui a ses douze ruines, un bâton de tier 3 ou 4 ne se fabrique plus. Les éclats de serment servent encore au bâton maître, à l'armure du serment et à la table.
+- Fabrication : dans une partie d'aventure qui a ses douze ruines, un bâton de tier 3 ou 4 ne se fabrique plus. Les éclats de serment servent encore au bâton des souvenirs (l'ancienne recette du bâton maître), à l'armure du serment et à la table.
 
 - World Tree : confirmer qu'il est officiel.
 - Au-delà de 49 joueurs dans un match JcJ, la loge est trop petite : l'arène est à Thom, rien n'a été changé.

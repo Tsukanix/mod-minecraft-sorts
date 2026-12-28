@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import com.tsukanix.arcanum.network.SelectSpellPayload;
 import com.tsukanix.arcanum.infusion.WorldShelf;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Hautaccord;
@@ -57,6 +58,8 @@ import com.tsukanix.arcanum.spell.SpellTiers;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.resources.ResourceKey;
@@ -549,6 +552,60 @@ final class StoryLab {
 		if (!cast) {
 			Arcanum.LOGGER.error("[labo] ERROR le sort n'est pas parti");
 		}
+	}
+
+	/** Le bâton des souvenirs : Bassin vide, puis cinq sorts appris, l'écran de choix, et un sort lancé avec les vraies touches. */
+	static void memoryStaff() throws Exception {
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MEMORY_STAFF));
+			return null;
+		});
+		BlastLab.settle(); // sinon l'écran de chargement cache tout
+		KeyMapping wheel = Arrays.stream(MC.options.keyMappings).filter(k -> k.getName().equals("key.arcanum.spell_wheel")).findFirst().orElseThrow();
+		press(wheel);
+		shot("souvenirs_1_vide");
+		client(() -> { MC.gui.setScreen(null); return null; });
+		client(() -> { MC.options.keyUse.setDown(true); return null; });
+		Thread.sleep(400);
+		boolean nothing = server(s -> SpellCaster.active(player(s)) == null);
+		client(() -> { MC.options.keyUse.setDown(false); return null; });
+		server(s -> {
+			for (String id : List.of("ember", "gust", "thunder_lance", "rift", "stolen_moon")) {
+				Memories.learn(player(s), SpellRegistry.get(Arcanum.id(id)));
+			}
+			return null;
+		});
+		Thread.sleep(600);
+		press(wheel);
+		shot("souvenirs_2_choix");
+		client(() -> {
+			MC.gui.setScreen(null);
+			ClientPlayNetworking.send(new SelectSpellPayload(Arcanum.id("void_maw"))); // jamais appris : le serveur doit l'ignorer
+			ClientPlayNetworking.send(new SelectSpellPayload(Arcanum.id("thunder_lance")));
+			return null;
+		});
+		Thread.sleep(500);
+		client(() -> { MC.options.keyUse.setDown(true); return null; });
+		Thread.sleep(500);
+		String cast = server(s -> SpellCaster.active(player(s)) == null ? "rien" : SpellCaster.active(player(s)).spell().id().getPath());
+		shot("souvenirs_3_sort");
+		client(() -> { MC.options.keyUse.setDown(false); return null; });
+		Thread.sleep(500);
+		client(() -> { MC.gui.setScreen(new InventoryScreen(MC.player)); return null; });
+		Thread.sleep(500);
+		shot("souvenirs_4_inventaire");
+		client(() -> { MC.gui.setScreen(null); return null; });
+		Arcanum.LOGGER.info("[labo] bâton des souvenirs : Bassin vide sans effet {}, sort lancé {}", nothing, cast);
+		if (!nothing || !cast.equals("thunder_lance")) {
+			Arcanum.LOGGER.error("[labo] ERROR le bâton des souvenirs ne suit pas le Bassin");
+		}
+	}
+
+	private static void press(KeyMapping key) throws Exception {
+		client(() -> { KeyMapping.click(InputConstants.getKey(key.saveString())); return null; });
+		Thread.sleep(900);
 	}
 
 	/** Les trois monstres d'un monde, dans une salle claire : côte à côte, puis chacun attaque un mouton. Le premier de la liste : son numéro. */

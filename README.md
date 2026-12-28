@@ -48,7 +48,8 @@ Les images viennent du jeu, prises par le laboratoire du projet.
 | **PVP** | Colisée et nouvelles cartes : chacun pour soi, duel, équipes, drapeau, colline, dernière équipe debout. Menu : touche **N**. |
 | **Combat** | Parade et garde (**V**), esquive (**C**), réactions entre éléments, suites de coups, zones de danger au sol. Règles : [`docs/COMBAT.md`](docs/COMBAT.md). |
 | **Histoire** | Douze livres à trouver, en français et en anglais. |
-| **Bâton maître** | Donné à la première connexion hors du mode aventure ; il se fabrique ensuite avec des éclats de serment. Lance n'importe quel sort, sans limite de lancements ni recharge. **R** ouvre l'écran des sorts. |
+| **Bâton maître** | Créatif seulement. Lance n'importe quel sort, sans limite de lancements ni recharge. **R** ouvre l'écran des sorts. |
+| **Bâton des souvenirs** | L'objet de fin d'aventure : il se fabrique avec des éclats de serment et lance tous les sorts appris dans ton Bassin des souvenirs, sans limite de lancements ni recharge. **R** ouvre l'écran des sorts. |
 | **Bâtons de sort** | Un par sort, avec sa propre texture. Lancements limités selon le tier (tier 1 illimité), recharge visible dans la barre d'objets. |
 | **Mana** | Barre collée à celle d'expérience. Toujours pleine en créatif. |
 | **Tiers** | 4 tiers selon la zone d'effet et les dégâts. Lancements : illimité / 14 / 8 / 3. |
@@ -80,7 +81,7 @@ ingrédients de recharge. Fiches détaillées : [`docs/PROMPT-SORTS.md`](docs/PR
 | **V** · **C** | Parade et garde · esquive |
 | **G** | Lancer le sort de l'objet infusé en main |
 | **Q** | Capacité du sort actif (souffle du colosse, pilier de glace de la Lune volée) |
-| **R** | Écran des sorts du bâton maître |
+| **R** | Écran des sorts du bâton maître ou du bâton des souvenirs |
 
 | Commande (opérateur) | Effet |
 |---|---|

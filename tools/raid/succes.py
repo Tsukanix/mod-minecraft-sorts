@@ -28,7 +28,7 @@ FEATS = {
     "mythic": ("heroic", "minecraft:netherite_sword", "challenge", ("Digne de l'Accord", "Gagne un raid en mythique."), ("Worthy of the Accord", "Win a raid on mythic.")),
     "all_guardians": ("raid_battlefield", "arcanum:oath_shard", "challenge", ("Le dernier silence", "Bats les onze gardiens."), ("The Last Silence", "Defeat all eleven guardians.")),
     "archmage": ("tier_3", "arcanum:archmage_robe", "goal", ("Habillé pour ça", "Porte les quatre pièces de l'archimage."), ("Dressed for It", "Carry all four archmage pieces.")),
-    "master_staff": ("tier_4", "arcanum:staff", "challenge", ("Tous les gestes", "Fabrique le bâton maître."), ("Every Gesture", "Craft the master staff.")),
+    "master_staff": ("tier_4", "arcanum:memory_staff", "challenge", ("Tous les gestes", "Fabrique le bâton des souvenirs."), ("Every Gesture", "Craft the Staff of Memories.")),
     "parry": ("tier_1", "minecraft:shield", "task", ("Pas cette fois", "Pare un coup au bon moment."), ("Not This Time", "Parry a blow at the right moment.")),
     "rescue": ("compass", "minecraft:golden_apple", "task", ("Debout !", "Relève un allié tombé pendant un raid."), ("On Your Feet!", "Raise a fallen ally during a raid.")),
 }

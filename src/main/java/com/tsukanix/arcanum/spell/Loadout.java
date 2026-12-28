@@ -3,6 +3,7 @@ package com.tsukanix.arcanum.spell;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.item.ModItems;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -12,6 +13,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Équipement de sorts du joueur (docs/DESIGN-SORTS.md §4) : les sorts choisissables + le sort choisi.
@@ -31,6 +33,17 @@ public record Loadout(List<Identifier> slots, int selected) {
 		.copyOnDeath() // sinon, après une mort, le client n'a plus la liste des sorts (écran R vide)
 		.syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
+	private static final Loadout EMPTY = new Loadout(List.of(), 0);
+
+	/**
+	 * Les sorts du bâton des souvenirs : ceux que le Bassin a appris à ce joueur. Recopiés de la mémoire du monde, qui fait foi
+	 * ({@code Memories.share}), pour que le client les connaisse aussi.
+	 */
+	public static final AttachmentType<Loadout> MEMORY = AttachmentRegistry.create(Arcanum.id("memory_loadout"), builder -> builder
+		.initializer(() -> EMPTY)
+		.copyOnDeath()
+		.syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+
 	/**
 	 * Tous les sorts enregistrés, sauf le sort de debug (demande de Tommy-Jean : tous choisissables dans l'écran des sorts).
 	 * La molette (accroupi) les parcourt tous.
@@ -47,6 +60,16 @@ public record Loadout(List<Identifier> slots, int selected) {
 	/** Sorts équipés de ce joueur, connus aussi de son client. */
 	public static Loadout of(Player player) {
 		return player.getAttachedOrCreate(DATA);
+	}
+
+	/** La liste où puise ce bâton : {@link #MEMORY} pour le bâton des souvenirs, {@link #DATA} pour les autres. */
+	public static AttachmentType<Loadout> source(ItemStack staff) {
+		return staff.is(ModItems.MEMORY_STAFF) ? MEMORY : DATA;
+	}
+
+	/** Les sorts du bâton que ce joueur tient en main principale. */
+	public static Loadout held(Player player) {
+		return player.getAttachedOrCreate(source(player.getMainHandItem()));
 	}
 
 	/** Identifiant du sort choisi, ou null s'il n'y en a aucun. */

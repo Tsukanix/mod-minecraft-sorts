@@ -41,7 +41,7 @@ Unités : 1 seconde = **20 ticks**. Dégâts en **points de vie** (2 PV = 1 cœu
 ## 2. Modèle de lancement
 
 ### 2.1 Le bâton
-- Objet `arcanum:staff` (« Bâton d'arcaniste » / « Arcanist's Staff »). Non empilable, sans durabilité.
+- Objet `arcanum:staff` (« Bâton d'arcaniste » / « Arcanist's Staff »). Non empilable, sans durabilité. Créatif seulement depuis le 2026-12-28 ; en survie, `arcanum:memory_staff` (« Bâton des souvenirs ») le remplace, avec la même recette.
 - Recette (provisoire) : 1 éclat d'améthyste en haut, 2 bâtons en dessous (colonne).
 - On lance **uniquement** avec le bâton en main principale.
 
