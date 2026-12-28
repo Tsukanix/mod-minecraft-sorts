@@ -845,6 +845,64 @@ final class SpellLab {
 
 	// ------------------------------------------------------------------ les sorts
 
+	/** Chaque gardien et ses points faibles : cristal rose, cristal doré, puis sa boîte de coups tracée en vert. Tous ramenés à 5 blocs environ. */
+	static void weakPoints() throws Exception {
+		enter();
+		hour(3000);
+		hud(false);
+		for (String model : new java.util.TreeSet<>(com.tsukanix.arcanum.raid.WeakPoint.models())) {
+			var body = server(s -> {
+				player(s).setGameMode(GameType.SPECTATOR);
+				ServerLevel level = player(s).level();
+				var c = new com.tsukanix.arcanum.raid.RaidCreature(com.tsukanix.arcanum.raid.RaidCreature.TYPE, level);
+				c.shape(model, 1);
+				c.shape(model, model.equals("leviathan") ? 1 : 5 / Math.max(c.getBbHeight(), c.getBbWidth()));
+				c.setNoAi(true); // sans raid, elle disparaîtrait au premier tick de pensée
+				// le trébucheur et sa faille sont dans le dos
+				float yaw = com.tsukanix.arcanum.raid.WeakPoint.of(model).getFirst().z() > 0 && !model.equals("titan_hand") ? 180 : 0;
+				c.snapTo(X, 64, 33, yaw, 0);
+				c.setYBodyRot(yaw);
+				c.setYHeadRot(yaw);
+				c.weak(com.tsukanix.arcanum.raid.WeakPoint.SHOWN);
+				level.addFreshEntity(c);
+				return c;
+			});
+			look(X + 3.5, 41, 67.5, X, 33, 66.3);
+			ticks(30);
+			shot("faible_" + model + "_rose");
+			server(s -> {
+				body.weak(com.tsukanix.arcanum.raid.WeakPoint.CUT);
+				edges(body);
+				return null;
+			});
+			ticks(12);
+			shot("faible_" + model + "_dore_boite");
+			server(s -> {
+				body.discard();
+				return null;
+			});
+			ticks(20);
+		}
+	}
+
+	private static void edges(com.tsukanix.arcanum.raid.RaidCreature c) {
+		var box = c.getBoundingBox();
+		double[] x = {box.minX, box.maxX};
+		double[] y = {box.minY, box.maxY};
+		double[] z = {box.minZ, box.maxZ};
+		var dust = new net.minecraft.core.particles.DustParticleOptions(0x30FF60, 0.6F);
+		for (int i = 0; i < 4; i++) {
+			int a = i & 1;
+			int b = i >> 1;
+			for (double t = 0; t <= 1; t += 0.03) {
+				double[][] at = {{net.minecraft.util.Mth.lerp(t, x[0], x[1]), y[a], z[b]}, {x[a], net.minecraft.util.Mth.lerp(t, y[0], y[1]), z[b]}, {x[a], y[b], net.minecraft.util.Mth.lerp(t, z[0], z[1])}};
+				for (double[] q : at) {
+					((ServerLevel) c.level()).sendParticles(dust, true, true, q[0], q[1], q[2], 1, 0, 0, 0, 0);
+				}
+			}
+		}
+	}
+
 	/** Une créature de raid seule dans la salle, sans son cerveau : de côté, de près, et pendant ses coups. */
 	static void creature(String model) throws Exception {
 		enter();

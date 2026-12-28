@@ -23,6 +23,16 @@ final class RaidAnimator {
 			turn(m, "root", s.gesture == RaidPose.STUNNED ? Mth.sin(s.gestureTime * 1.3F) * 0.06F : 0, 0, s.death > 0 ? ease(s.death / 15) * 1.2F : 0);
 			return;
 		}
+		if (rig.equals("crystal")) {
+			// Rose : il bat lentement. Doré : il clignote, vite, le temps de couper l'attaque.
+			float k = s.form == 1 ? 1.15F + 0.25F * Mth.sin(s.ageInTicks * 0.9F) : 1 + 0.08F * Mth.sin(s.ageInTicks * 0.2F);
+			ModelPart root = m.bone("root");
+			root.xScale = k;
+			root.yScale = k;
+			root.zScale = k;
+			root.zRot = s.ageInTicks * (s.form == 1 ? 0.12F : 0.03F);
+			return;
+		}
 		if (rig.equals("plant")) {
 			plant(m, s);
 			return;

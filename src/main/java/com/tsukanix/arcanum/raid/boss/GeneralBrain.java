@@ -97,6 +97,17 @@ public final class GeneralBrain extends RaidBrain {
 		};
 	}
 
+	/** Le point faible dit quand frapper : jamais pendant que son armée ou l'oubli le protège. */
+	@Override
+	protected boolean exposed() {
+		return switch (phase) {
+			case 0 -> bearers() == 0;
+			case 1 -> true;
+			case 2 -> memories >= MEMORIES || age < weakUntil;
+			default -> false;
+		};
+	}
+
 	private void remember() {
 		memories++;
 		weakUntil = age + WEAK;

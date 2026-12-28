@@ -25,6 +25,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -503,6 +504,18 @@ public final class KingBrain extends RaidBrain {
 	@Override
 	protected void struck(Element element) {
 		shoved = element == Element.FORCE || element == Element.STORM || element == Element.WIND;
+	}
+
+	/** Un coup d'arme au point faible le pousse autant qu'un sort de FORCE. */
+	@Override
+	protected void blow(Entity by, boolean weak) {
+		shoved |= weak;
+	}
+
+	/** Au bord de sa fosse, il garde sa vie de palier, mais il faut encore le pousser. */
+	@Override
+	protected boolean usefulAtFloor() {
+		return phase == 2 && pits < 3;
 	}
 
 	/** Un coup de FORCE, de FOUDRE ou de VENT le fait glisser ; les autres coups le font reculer un peu. */

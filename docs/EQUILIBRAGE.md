@@ -1,7 +1,7 @@
 # Équilibrage
 
 Chiffres tirés de la suite d'essais, pas à la main. Pour les refaire : `BalanceGameTests` (les sorts) et `RaidBotGameTests` (les raids,
-avec `ARCANUM_BOT=tout` ou une liste de raids, et `ARCANUM_BOT_N=<joueurs>`).
+avec `ARCANUM_BOT=tout` ou une liste de raids, `ARCANUM_BOT_N=<joueurs>`, `ARCANUM_BOT_KIT=<baton, epee ou mixte>` et `ARCANUM_BOT_LIMIT=<minutes>`).
 
 ## Les sorts
 
@@ -113,6 +113,37 @@ Temps total jusqu'à la victoire, et entre parenthèses les essais perdus avant 
 - **Héroïque, à quatre faux joueurs** : Champion, Maître des engins, Forgeron et Cœur-racine sont battus ; les sept suivants sont perdus. Cela ne
   prouve pas qu'ils sont trop durs pour de vrais joueurs, qui ont les ultimes et la parade, mais rien ne prouve non plus qu'ils sont bien réglés.
 - **Mythique** : pas essayé.
+
+### Épée ou bâton (28 décembre 2026)
+
+Un faux joueur seul, en Normal, boss seulement. `ARCANUM_BOT_KIT=epee` : une épée de fer puis de diamant, sans enchantement ni infusion, jamais un
+sort. `baton` : les sorts simples des tiers 1 et 2, le Moulin runique et la mana de l'aventure. `mixte` : un joueur sur deux. Quand le cristal du point faible se montre,
+sept coups ou sorts sur dix le visent.
+
+| Boss | Épée seule | Bâton seul |
+|---|---|---|
+| Champion sans couronne | 1 min 14 | 1 min 27 |
+| Maître des engins | 2 min 29 | 3 min 11 |
+| Forgeron de magma | 8 min 00 | 10 min 47 |
+| Cœur-racine | 2 min 57 | 5 min 32 |
+| Chantre des abysses | 2 min 09 | 6 min 21 |
+| Léviathan des nuées | 6 min 05 | 7 min 44 |
+| Roi sans tombe | 2 min 04 à 2 min 11 (trois combats) | 4 min 11 |
+| Gardien aux mille yeux | 5 min 12 | 8 min 19 |
+| Titan enchaîné | 3 min 56 | 6 min 31 |
+| Archiviste | 3 min 30 | 4 min 26 |
+| Général des cendres | 4 min 12 | 6 min 54 |
+
+Aucun essai perdu. Équipe mixte de quatre : Chantre 2 min 50, Léviathan 5 min 49, Général 4 min 41, sans essai perdu non plus.
+
+- **Tous les raids se gagnent sans un seul sort**, et l'épée n'y est pas désavantagée. Elle reçoit plus de coups sur plusieurs boss, car elle reste au contact.
+- L'épée finit même plus vite que ce bâton-là. Il n'a ni tier 3 ni tier 4, qui frappent plus fort ; et le faux joueur ne perd presque jamais le contact, ce
+  qu'une vraie personne ne fait pas. À régler après de vraies parties : `WeakPoint.WEAPON` (1,4) et `WeakPoint.SPELL` (1,15).
+- Le gain d'une arme sur le cristal a d'abord été de 60 %, puis ramené à 40 % après une première série : l'épée prenait trop d'avance.
+- **Ces temps ne se comparent pas au tableau du dessus** : avant, l'armure et l'arme que porte un faux joueur ne comptaient pas (sans client, le jeu ne les
+  regarde pas). Corrigé ici.
+- Avec les anciennes règles et le même faux joueur, l'épée gagnait déjà le Champion, le Chantre, le Léviathan et le Titan. Ce qui lui manquait : couper une
+  attaque, briser vite l'armure du Forgeron, pousser le Roi, toucher les yeux et les raies en l'air.
 
 ### Les règles qui en sortent
 

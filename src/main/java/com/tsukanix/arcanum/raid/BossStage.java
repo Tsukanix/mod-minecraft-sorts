@@ -18,6 +18,8 @@ public final class BossStage extends RaidStage {
 	private static final double LEASH = 40;
 
 	private int lost;
+	/** La consigne du point faible, une seule fois. */
+	private boolean told;
 	private final Function<Raid, RaidCreature> spawn;
 	private final Component name;
 	private final @Nullable Component lastWords;
@@ -42,6 +44,10 @@ public final class BossStage extends RaidStage {
 	@Override
 	public void start() {
 		boss = spawn.apply(raid);
+		if (boss != null && !told && !WeakPoint.of(boss.model()).isEmpty()) {
+			told = true;
+			raid.tell(Component.translatable("message.arcanum.raid.weak").withStyle(ChatFormatting.LIGHT_PURPLE));
+		}
 	}
 
 	@Override

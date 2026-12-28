@@ -53,6 +53,8 @@ public final class LeviathanBrain extends RaidBrain {
 	/** Essoufflé après une plongée : cinq secondes tout près de l'île, plus sensible. */
 	private static final int WINDED = 100;
 	private static final float OPEN = 1.6F;
+	/** Essoufflé, il pose presque la tête sur l'île : son front est à portée d'une épée. */
+	private static final double LOW = -0.4;
 
 	private final List<RaidCreature> chains = new ArrayList<>();
 	private final Set<UUID> struck = new HashSet<>();
@@ -310,7 +312,7 @@ public final class LeviathanBrain extends RaidBrain {
 			}
 			level.sendParticles(ParticleTypes.CLOUD, true, true, body.getX(), body.getY() + 1, body.getZ(), 16, 4, 1, 4, 0.05);
 		} else if (t == 96) { // il plane au bord de l'île, à bout de souffle
-			post = center().add(dir.scale(isle.radius() + 6)).add(0, 1.5, 0);
+			post = center().add(dir.scale(isle.radius() + 6)).add(0, LOW, 0);
 			openUntil = age + WINDED;
 			body.gesture(RaidPose.STUNNED, WINDED);
 			body.setGlowingTag(true);
@@ -410,7 +412,7 @@ public final class LeviathanBrain extends RaidBrain {
 		Vec3 c = center();
 		if (t == 0) {
 			Vec3 away = body.position().subtract(c).multiply(1, 0, 1).normalize();
-			post = c.add(away.scale(isle.radius() + 3)).add(0, 1, 0);
+			post = c.add(away.scale(isle.radius() + 3)).add(0, LOW, 0);
 			raid.tell(Component.translatable("raid.arcanum.leviathan.suction").withStyle(ChatFormatting.YELLOW));
 			body.gesture(RaidPose.CALL, 92);
 		}

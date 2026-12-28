@@ -1527,6 +1527,27 @@ def ashen_general():
     m.save()
 
 
-ALL = {f.__name__: f for f in (ash_soldier, banner_bearer, ash_lieutenant, war_banner, ashen_general, copyist, index_swarm, archivist, chain_guard, jailer, chained_titan, titan_hand, body_seal, last_chain, sand_watcher, sand_beast, thousand_eyed, watch_eye, sun_mirror, stone_lid, trap_idol, frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
+def weak_point():
+    """Le cristal d'un point faible, le même sur tous les gardiens (WeakPoint.java) : rose, puis doré quand l'attaque peut être coupée. 8 unités de côté, centré."""
+    m = Model("weak_point", rig="crystal", size=64, seed=130)
+    m.bone("root")
+
+    def facets(edge, middle):
+        def paint(side, x, y, w, h):
+            d = max(abs(x - (w - 1) / 2) / w, abs(y - (h - 1) / 2) / h) * 2     # 0 au milieu, 1 au bord
+            if d > 0.8:
+                return rgb(edge), True
+            return (rgb("#ffffff") if d < 0.3 else rgb(middle)), True
+        return paint
+    for form, dark, edge, middle in ((0, "#8a0f4f", "#ff2f9c", "#ff9bd2"), (1, "#9a5a00", "#ffb300", "#ffe680")):
+        body = m.bone(f"form_{form}_heart", "root")
+        m.box(body, (-3, -3, -3), (6, 6, 6), Material(edge, glow=True), 0, facets(edge, middle))
+        for name, turn in (("a", (45, 0, 0)), ("b", (0, 45, 0)), ("c", (0, 0, 45))):
+            b = m.bone(f"form_{form}_{name}", body, (0, 0, 0), turn)
+            m.box(b, (-2, -2, -2), (4, 4, 4), Material(edge, glow=True), 0.6, facets(dark, edge))
+    m.save()
+
+
+ALL = {f.__name__: f for f in (weak_point, ash_soldier, banner_bearer, ash_lieutenant, war_banner, ashen_general, copyist, index_swarm, archivist, chain_guard, jailer, chained_titan, titan_hand, body_seal, last_chain, sand_watcher, sand_beast, thousand_eyed, watch_eye, sun_mirror, stone_lid, trap_idol, frozen_dead, gravedigger, tombless_king, brazier, tomb, leviathan, cloud_ray, storm_nest, corvin, sleep_chain, drowned_singer, cantor, stained_glass, drown_bubble, thornling, root, seed_pod, rootheart, statue, champion, defender, siegewright, siege_tower, wheel, winch, slag_worker, magma_smith, living_anvil, ice_cart)}
 for name in sys.argv[1:] or ALL:
     ALL[name]()

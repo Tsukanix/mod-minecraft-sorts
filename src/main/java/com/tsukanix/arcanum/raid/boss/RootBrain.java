@@ -72,6 +72,11 @@ public final class RootBrain extends RaidBrain {
 		return body.form() == CLOSED ? 0.12F : body.form() == OPEN ? 2 : 1;
 	}
 
+	@Override
+	protected boolean exposed() {
+		return body.form() != CLOSED;
+	}
+
 	/** Une racine : elle fouette ceux qui l'approchent. */
 	private static final class Root extends RaidBrain {
 		private float yaw;

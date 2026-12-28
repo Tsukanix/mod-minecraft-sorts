@@ -17,6 +17,7 @@ import com.tsukanix.arcanum.raid.Raid;
 import com.tsukanix.arcanum.raid.RaidCreature;
 import com.tsukanix.arcanum.raid.RaidOptions;
 import com.tsukanix.arcanum.raid.Raids;
+import com.tsukanix.arcanum.raid.WeakPoint;
 import com.tsukanix.arcanum.spell.CastMode;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellCaster;
@@ -37,12 +38,19 @@ import net.minecraft.world.phys.Vec3;
  * Un faux joueur, seul ou à plusieurs, affronte chaque boss pour de vrai : mana comptée, il vise, réagit aux zones rouges avec un temps
  * de retard, esquive. Il ne connaît pas les énigmes des boss. Long : seulement avec {@code ARCANUM_BOT=<raids séparés par des virgules, ou tout>}
  * et {@code ARCANUM_BOT_N=<joueurs>}, {@code ARCANUM_BOT_LEVEL=<normal, heroic, mythic>} ; résultats dans le journal ([bot]).
+ * {@code ARCANUM_BOT_KIT=epee} : il se bat à l'épée, sans un seul sort ; {@code mixte} : un sur deux.
  */
 public class RaidBotGameTests {
-	private static final int LIMIT = 20 * 60 * 40;
+	/** Temps de combat au plus, en ticks ; {@code ARCANUM_BOT_LIMIT} le donne en minutes. */
+	private static final int LIMIT = 20 * 60 * Integer.parseInt(java.util.Objects.requireNonNullElse(System.getenv("ARCANUM_BOT_LIMIT"), "40"));
+	private static final java.lang.reflect.Field TICKER = ticker();
 	private static final int REACTION = 9;
+	/** Recharge d'une épée, en ticks. */
+	private static final int SWING = 13;
 	/** Part des zones qu'il ne remarque pas, comme un vrai joueur dans l'action. */
 	private static final double MISSED = 0.3;
+	/** Part des coups et des sorts qui visent le point faible quand il se montre. */
+	private static final double SHARP = 0.7;
 	private static final double SPEED = 0.27;
 	private static final Item[][] ARMOUR = {
 		{ Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS },
@@ -84,6 +92,13 @@ public class RaidBotGameTests {
 		/** Sort choisi pour une raison précise (soin, coup d'arrêt), et son temps d'appui. */
 		Map.Entry<String, Integer> urgent;
 		int healAt;
+		/** À l'épée : jamais un sort. */
+		boolean sword;
+		int blows;
+		/** Vise-t-il le cristal avec ce sort ? */
+		boolean sharp;
+		/** Fois où on a dû le poser près de sa cible. */
+		int lifts;
 		final Map<String, Float> by = new java.util.TreeMap<>();
 		final Map<String, Float> dealt = new java.util.TreeMap<>();
 
@@ -109,6 +124,8 @@ public class RaidBotGameTests {
 		List<String> order = List.copyOf(Raids.ids());
 		List<String> todo = wanted.equals("tout") ? order : Arrays.asList(wanted.split(","));
 		List<Bot> bots = IntStream.range(0, n).mapToObj(i -> new Bot(ArenaGameTests.player(helper), i)).toList();
+		String kit = java.util.Objects.requireNonNullElse(System.getenv("ARCANUM_BOT_KIT"), "baton");
+		bots.forEach(b -> b.sword = kit.equals("epee") || kit.equals("mixte") && b.turn % 2 == 0);
 		int[] at = { 0, 0 }; // raid, ticks de combat
 		int[] tries = { 0, 0 }; // au départ, et ce qu'il en reste avant la victoire (le raid les rend toutes à la fin)
 		Danger.watcher = (p, d) -> bots.stream().filter(b -> b.p == p && d.hostile() && p.getRandom().nextDouble() > MISSED).forEach(b -> b.zones.add(new Zone(d, at[1], at[1] + d.ticks())));
@@ -158,7 +175,11 @@ public class RaidBotGameTests {
 					raid.result() == null ? "PAS FINI" : raid.result(), at[1] / 20, tries[0] - tries[1], taken * 1200 / Math.max(1, at[1]), bots.stream().mapToInt(b -> b.casts).sum(),
 					boss == null ? "-" : boss.model() + " " + Math.round(boss.left() * 100) + " %",
 					boss == null ? 0 : boss.distanceTo(bots.getFirst().p)));
-				Arcanum.LOGGER.info("[bot]   coups : {} ; donnés : {}", bots.getFirst().by, bots.getFirst().dealt);
+				for (Bot b : bots) {
+					double given = b.dealt.values().stream().mapToDouble(Float::doubleValue).sum();
+					Arcanum.LOGGER.info(String.format(Locale.ROOT, "[bot]   %s : %.1f dégâts par seconde, %d coups, posé %d fois ; reçus %s ; donnés %s", b.sword ? "épée" : "bâton",
+						given * 20 / Math.max(1, at[1]), b.blows, b.lifts, b.by, b.dealt));
+				}
 				bots.forEach(b -> SpellCaster.interrupt(b.p));
 				Raids.stop(server);
 				at[0]++;
@@ -181,7 +202,21 @@ public class RaidBotGameTests {
 		for (int i = 0; i < 4; i++) {
 			p.setItemSlot(SLOTS[i], new ItemStack(ARMOUR[rank < 2 ? 0 : 1][i]));
 		}
+		p.setItemSlot(EquipmentSlot.MAINHAND, b.sword ? new ItemStack(rank < 2 ? Items.IRON_SWORD : Items.DIAMOND_SWORD) : ItemStack.EMPTY);
+		// Sans client, le jeu ne regarde pas ce qu'il porte : ni la force de l'épée ni l'armure ne compteraient.
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			p.getItemBySlot(slot).forEachModifier(slot, (attribute, modifier) -> {
+				var value = p.getAttribute(attribute);
+				if (value != null) {
+					value.addOrUpdateTransientModifier(modifier);
+				}
+			});
+		}
+		Arcanum.LOGGER.info("[bot]   {} : force {}, armure {}", b.sword ? "épée" : "bâton", p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE), p.getArmorValue());
 		Mana.setInfinite(p, false);
+		b.wait = 0;
+		b.blows = 0;
+		b.lifts = 0;
 		b.zones.clear();
 		b.held = -1;
 		b.taken = 0;
@@ -244,6 +279,9 @@ public class RaidBotGameTests {
 		} else if (!open.contains(b.aim) || b.aim.distanceTo(p) > 45) {
 			b.aim = null;
 		}
+		if (b.sword && b.aim != chief && (b.aim == null || !b.aim.hasGlowingTag())) { // à l'épée, on court à ce qui brille : la main posée, pas celle au-dessus du vide
+			b.aim = open.stream().filter(net.minecraft.world.entity.Entity::hasGlowingTag).min(Comparator.comparingDouble(c -> c.distanceToSqr(p))).orElse(b.aim);
+		}
 		RaidCreature target = b.aim != null ? b.aim : open.stream()
 			.min(Comparator.comparingDouble(c -> c.distanceTo(p) + (c.hasGlowingTag() ? 0 : 60))).orElse(raid.creatures().stream().filter(c -> !c.isDeadOrDying()).findFirst().orElse(null));
 		b.aim = target;
@@ -251,39 +289,114 @@ public class RaidBotGameTests {
 			walk(b, Vec3.ZERO);
 			return;
 		}
-		Vec3 aim = target.getBoundingBox().getCenter().subtract(p.getEyePosition()).normalize();
+		Vec3 weak = b.sharp ? weak(b, target) : null;
+		Vec3 aim = (weak != null ? weak : target.getBoundingBox().getCenter()).subtract(p.getEyePosition()).normalize();
 		p.setYRot((float) Math.toDegrees(Math.atan2(-aim.x, aim.z)));
 		p.setYHeadRot(p.getYRot());
 		p.setXRot((float) -Math.toDegrees(Math.asin(aim.y)));
-		b.goal = goal(raid, p, chief);
+		b.goal = goal(raid, p, chief, b.sword);
 		if (b.held < 0 && b.wait <= 0) {
 			boolean cut = rank >= 2 && chief != null && chief.brain() != null && chief.brain().interruptible() && open.contains(chief);
-			b.urgent = p.getHealth() < 9 && now >= b.healAt ? Map.entry("bloom", 50) : cut ? Map.entry("watchers", 40) : null;
+			b.urgent = b.sword ? null : p.getHealth() < 9 && now >= b.healAt ? Map.entry("bloom", 50) : cut ? Map.entry("watchers", 40) : null;
 			if (b.urgent != null && b.urgent.getKey().equals("bloom")) {
 				b.healAt = now + 200;
 			}
 		}
 		walk(b, choose(b, target, now));
 		// Il ne sait pas contourner un mur : après 4 s trop loin ou sans vue, on le pose près de sa cible, comme s'il avait fait le tour.
-		b.far = b.goal != null ? 0 : Math.hypot(p.getX() - target.getX(), p.getZ() - target.getZ()) > 20 + target.getBbWidth() / 2 || !p.hasLineOfSight(target) ? b.far + 1 : 0;
+		boolean pit = chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain && p.getY() < chief.getY() - 1.5; // tombé dans la fosse : ses marches se sautent, il ne saute pas
+		b.far = pit ? b.far + 1 : b.goal != null || b.sword && !open.contains(target) ? 0 : Math.hypot(p.getX() - target.getX(), p.getZ() - target.getZ()) > (b.sword ? 8 : 20) + target.getBbWidth() / 2 || !p.hasLineOfSight(target) ? b.far + 1 : 0;
 		if (b.far > 80) {
 			b.far = 0;
-			Vec3 spot = place(raid, p, target);
+			Vec3 spot = place(raid, p, target, b.sword ? 1 : 7);
 			if (spot != null) {
+				b.lifts++;
 				p.teleportTo(raid.level(), spot.x, spot.y, spot.z, java.util.Set.of(), 0, 0, true);
 			}
 		}
 		if (b.zones.stream().anyMatch(z -> z.from + REACTION <= now && z.until - now <= 3 && z.until >= now && z.holds(p.position()))) {
 			Defense.dodge(p);
 		}
-		cast(b, rank < 2 ? EARLY : LATE);
+		if (b.sword) {
+			strike(b, target, now);
+		} else {
+			cast(b, rank < 2 ? EARLY : LATE);
+		}
 	}
 
-	private static @org.jspecify.annotations.Nullable Vec3 place(Raid raid, ServerPlayer p, RaidCreature target) {
+	private static java.lang.reflect.Field ticker() {
+		try {
+			java.lang.reflect.Field f = net.minecraft.world.entity.LivingEntity.class.getDeclaredField("attackStrengthTicker");
+			f.setAccessible(true);
+			return f;
+		} catch (NoSuchFieldException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** Un coup d'épée, comme un vrai clic : à portée de main, sans mur entre les deux, l'arme prête. */
+	private static void strike(Bot b, RaidCreature target, int now) {
+		ServerPlayer p = b.p;
+		if (now < b.wait || !target.isAlive()) {
+			return;
+		}
+		RaidCreature near = target;
+		if (!reaches(p, target)) { // comme un joueur : ce qui l'embête et qu'il peut toucher
+			near = p.level().getEntitiesOfClass(RaidCreature.class, p.getBoundingBox().inflate(4), c -> c.isAlive() && !c.untouchable() && reaches(p, c)).stream()
+				.min(Comparator.comparingDouble(c -> c.distanceToSqr(p))).orElse(null);
+		}
+		if (near == null) {
+			return;
+		}
+		Vec3 weak = weak(b, near);
+		Vec3 at = weak != null && p.getRandom().nextDouble() < SHARP ? weak : aim(p, near);
+		Vec3 look = at.subtract(p.getEyePosition()).normalize();
+		p.setYRot((float) Math.toDegrees(Math.atan2(-look.x, look.z)));
+		p.setYHeadRot(p.getYRot());
+		p.setXRot((float) -Math.toDegrees(Math.asin(look.y)));
+		try { // un joueur d'essai n'a pas de client pour faire remonter son bras
+			TICKER.setInt(p, 100);
+		} catch (IllegalAccessException e) {
+			throw new IllegalStateException(e);
+		}
+		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, near, null);
+		p.attack(near);
+		b.blows++;
+		b.wait = now + SWING + p.getRandom().nextInt(4); // personne ne clique pile au bon tick
+	}
+
+	/** Le cristal qu'il voit et, à l'épée, qu'il peut toucher d'ici ; sinon null. */
+	private static @org.jspecify.annotations.Nullable Vec3 weak(Bot b, RaidCreature c) {
+		if (c.weak() == WeakPoint.HIDDEN) {
+			return null;
+		}
+		Vec3 eye = b.p.getEyePosition();
+		return WeakPoint.of(c.model()).stream().map(w -> w.at(c.position(), c.yBodyRot, c.getScale())).filter(at -> {
+			if (!b.sword) {
+				return true;
+			}
+			double reach = b.p.entityInteractionRange();
+			return c.getBoundingBox().contains(eye) || c.getBoundingBox().clip(eye, eye.add(at.subtract(eye).normalize().scale(reach))).isPresent();
+		}).min(Comparator.comparingDouble(eye::distanceToSqr)).orElse(null);
+	}
+
+	private static Vec3 aim(ServerPlayer p, RaidCreature c) {
+		AABB box = c.getBoundingBox();
+		Vec3 eye = p.getEyePosition();
+		return new Vec3(Math.clamp(eye.x, box.minX, box.maxX), Math.clamp(eye.y, box.minY, box.maxY), Math.clamp(eye.z, box.minZ, box.maxZ)).lerp(box.getCenter(), 0.05);
+	}
+
+	private static boolean reaches(ServerPlayer p, RaidCreature c) {
+		return c.getBoundingBox().distanceToSqr(p.getEyePosition()) <= p.entityInteractionRange() * p.entityInteractionRange()
+			&& p.level().clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(), aim(p, c), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+				net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+	}
+
+	private static @org.jspecify.annotations.Nullable Vec3 place(Raid raid, ServerPlayer p, RaidCreature target, double off) {
 		double floor = raid.map().plan.stage().getY();
 		for (int i = 0; i < 48; i++) {
 			double a = p.getRandom().nextDouble() * Math.PI * 2;
-			double r = target.getBbWidth() / 2 + 7 + i % 8;
+			double r = target.getBbWidth() / 2 + off + i % 8;
 			for (double y : new double[] { floor, target.getY(), floor + 1 }) {
 				Vec3 q = new Vec3(target.getX() + Math.cos(a) * r, y, target.getZ() + Math.sin(a) * r);
 				AABB box = p.getBoundingBox().move(q.subtract(p.position()));
@@ -297,7 +410,7 @@ public class RaidBotGameTests {
 		return null;
 	}
 
-	private static @org.jspecify.annotations.Nullable Vec3 goal(Raid raid, ServerPlayer p, @org.jspecify.annotations.Nullable RaidCreature chief) {
+	private static @org.jspecify.annotations.Nullable Vec3 goal(Raid raid, ServerPlayer p, @org.jspecify.annotations.Nullable RaidCreature chief, boolean sword) {
 		if (chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.WardenBrain w && "gaze".equals(w.current())) {
 			Vec3 best = null;
 			for (net.minecraft.core.BlockPos at : SandTemplePlan.PILLARS) {
@@ -323,7 +436,8 @@ public class RaidBotGameTests {
 		// Le Roi, à la fin : se mettre derrière lui pour le pousser dans sa tombe.
 		if (chief != null && chief.brain() instanceof com.tsukanix.arcanum.raid.boss.KingBrain k && k.phase() == 2) {
 			Vec3 out = chief.position().subtract(Vec3.atBottomCenterOf(raid.map().plan.stage())).multiply(1, 0, 1);
-			return chief.position().add(out.length() < 0.5 ? new Vec3(6, 0, 0) : out.normalize().scale(6));
+			double off = sword ? 1.8 : 6; // à l'épée, il doit rester à portée de bras
+			return chief.position().add(out.length() < 0.5 ? new Vec3(off, 0, 0) : out.normalize().scale(off));
 		}
 		List<ServerPlayer> up = raid.standing();
 		for (ServerPlayer o : raid.players()) {
@@ -361,6 +475,7 @@ public class RaidBotGameTests {
 		b.spell = (b.spell + 1) % kit.size();
 		if (SpellCaster.press(p, ArenaGameTests.spell(kit.get(b.spell).getKey()))) {
 			b.held = 0;
+			b.sharp = p.getRandom().nextDouble() < SHARP;
 			b.casts++;
 		}
 	}
@@ -397,7 +512,7 @@ public class RaidBotGameTests {
 				s += 6 * Math.hypot(near.x - b.goal.x, near.z - b.goal.z);
 			}
 			double d = b.goal != null ? 10 : Math.hypot(near.x - target.getX(), near.z - target.getZ()) - target.getBbWidth() / 2;
-			s += Math.max(0, 8 - d) * 3 + Math.max(0, d - 13) * 3;
+			s += b.sword ? Math.max(0, 0.6 - d) * 3 + Math.max(0, d - 1.4) * 3 : Math.max(0, 8 - d) * 3 + Math.max(0, d - 13) * 3;
 			s += i < 0 ? 0 : 0.4 * Math.cos(a - b.turn - now / 60.0); // tourne un peu, chacun à sa façon
 			if (s < score) {
 				score = s;

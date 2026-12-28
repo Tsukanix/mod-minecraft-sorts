@@ -9,8 +9,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.tsukanix.arcanum.Arcanum;
 
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.model.EntityModel;
@@ -34,6 +36,8 @@ public final class RaidModel extends EntityModel<RaidRenderState> {
 	/** Ce qui brille dans le noir, ou null. */
 	public final @Nullable Identifier glow;
 	private final Map<String, ModelPart> bones = new HashMap<>();
+	/** L'os qui porte chaque os ; vide pour ceux du premier rang. */
+	private final Map<String, String> parents = new HashMap<>();
 	private final Map<ModelPart, Integer> forms = new HashMap<>();
 	private final String rig;
 
@@ -48,6 +52,7 @@ public final class RaidModel extends EntityModel<RaidRenderState> {
 			String parent = b.get("parent").getAsString();
 			ModelPart part = (parent.isEmpty() ? root : bones.get(parent)).getChild(name);
 			bones.put(name, part);
+			parents.put(name, parent);
 			if (name.startsWith("form_")) {
 				forms.put(part, Integer.parseInt(name.substring(5, name.indexOf('_', 5))));
 			}
@@ -102,6 +107,25 @@ public final class RaidModel extends EntityModel<RaidRenderState> {
 	/** Un os, ou null si ce modèle ne l'a pas. */
 	public @Nullable ModelPart bone(String name) {
 		return bones.get(name);
+	}
+
+	/** Place le dessin à ce point du corps, donné au repos ({@code WeakPoint}) : il suit l'os dans tous ses gestes. */
+	void attach(PoseStack pose, String bone, float x, float y, float z) {
+		Vector3f rest = new Vector3f();
+		root().translateAndRotate(pose);
+		follow(pose, bone, rest);
+		pose.translate((x - rest.x) / 16, (y - rest.y) / 16, (z - rest.z) / 16);
+	}
+
+	private void follow(PoseStack pose, String bone, Vector3f rest) {
+		ModelPart part = bones.get(bone);
+		if (part == null) {
+			return;
+		}
+		follow(pose, parents.get(bone), rest);
+		part.translateAndRotate(pose);
+		PartPose at = part.getInitialPose();
+		rest.add(at.x(), at.y(), at.z());
 	}
 
 	@Override
