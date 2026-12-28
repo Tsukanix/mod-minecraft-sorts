@@ -174,9 +174,68 @@ final class ArmsLab {
 			}
 			camera(net.minecraft.client.CameraType.FIRST_PERSON);
 		}
+		if (wanted.contains("twin")) {
+			twin();
+		}
 		if (wanted.isEmpty() || wanted.contains("sword")) {
 			order();
 		}
+	}
+
+	/** Un golem immobile, à portée de main. */
+	private static void golem() throws Exception {
+		server(s -> {
+			ServerPlayer p = player(s);
+			Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+			var golem = EntityTypes.IRON_GOLEM.spawn(p.level(), p.blockPosition().offset((int) Math.round(look.x * 2), 0, (int) Math.round(look.z * 2)), EntitySpawnReason.COMMAND);
+			if (golem != null) {
+				golem.setNoAi(true);
+			}
+			return null;
+		});
+		Thread.sleep(1500);
+	}
+
+	/** Deux dagues : la suite passe d'une main à l'autre, et le dernier coup se donne des deux. Puis de vrais clics sur un golem. */
+	private static void twin() throws Exception {
+		hold(Tree.DAGGER);
+		server(s -> {
+			player(s).setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModWeapons.all().stream().filter(i -> i.toString().contains("golden_dagger")).findFirst().orElseThrow()));
+			return null;
+		});
+		Thread.sleep(1300);
+		for (var view : new net.minecraft.client.CameraType[] {net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_FRONT}) {
+			camera(view);
+			String side = view.isFirstPerson() ? "vue" : "corps";
+			still(null, -1);
+			shot("deux_dagues_" + side + "_repos");
+			for (int step = 0; step < 6; step++) {
+				for (int i = 0; i < MOMENTS.length; i++) {
+					var stroke = com.tsukanix.arcanum.weapon.Strokes.next(Tree.DAGGER, step, 6);
+					boolean off = step % 2 == 1;
+					float at = MOMENTS[i];
+					client(() -> {
+						com.tsukanix.arcanum.client.weapon.StrokePlayer.freeze(MC.player, stroke, off, at);
+						return null;
+					});
+					Thread.sleep(80);
+					shot("deux_dagues_" + side + "_" + step + "_" + i);
+				}
+			}
+			still(null, -1);
+		}
+		camera(net.minecraft.client.CameraType.FIRST_PERSON);
+		golem();
+		var seen = new java.util.ArrayList<String>();
+		for (int i = 0; i < 7; i++) {
+			press("key.attack", 60);
+			seen.add(client(() -> com.tsukanix.arcanum.client.weapon.StrokePlayer.current(MC.player, false) + "/" + com.tsukanix.arcanum.client.weapon.StrokePlayer.current(MC.player, true)));
+			Thread.sleep(500);
+		}
+		Arcanum.LOGGER.info("[labo] deux dagues, sept coups sur un golem (main/autre main) : {}", seen);
+		String wear = server(s -> player(s).getMainHandItem().getDamageValue() + " et " + player(s).getOffhandItem().getDamageValue());
+		Arcanum.LOGGER.info("[labo] usure des deux dagues : {}", wear);
+		shot("deux_dagues_golem");
 	}
 
 	private static void stage() throws Exception {
@@ -239,7 +298,7 @@ final class ArmsLab {
 
 	private static void still(com.tsukanix.arcanum.weapon.Stroke stroke, float at) throws Exception {
 		client(() -> {
-			com.tsukanix.arcanum.client.weapon.StrokePlayer.freeze(MC.player, stroke, at);
+			com.tsukanix.arcanum.client.weapon.StrokePlayer.freeze(MC.player, stroke, false, at);
 			return null;
 		});
 		Thread.sleep(80); // au moins une image de plus
@@ -248,16 +307,7 @@ final class ArmsLab {
 	/** De vrais clics d'épée sur un golem : gauche, droite, remontée, pointe ; puis dans le vide, la pointe ne vient jamais. */
 	private static void order() throws Exception {
 		hold(Tree.SWORD);
-		server(s -> {
-			ServerPlayer p = player(s);
-			Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
-			var golem = EntityTypes.IRON_GOLEM.spawn(p.level(), p.blockPosition().offset((int) Math.round(look.x * 2), 0, (int) Math.round(look.z * 2)), EntitySpawnReason.COMMAND);
-			if (golem != null) {
-				golem.setNoAi(true);
-			}
-			return null;
-		});
-		Thread.sleep(1500);
+		golem();
 		var seen = new java.util.ArrayList<String>();
 		for (int i = 0; i < 9; i++) {
 			if (i == 5) {
@@ -268,7 +318,7 @@ final class ArmsLab {
 				Thread.sleep(3000);
 			}
 			press("key.attack", 60);
-			seen.add(String.valueOf(client(() -> com.tsukanix.arcanum.client.weapon.StrokePlayer.current(MC.player))));
+			seen.add(String.valueOf(client(() -> com.tsukanix.arcanum.client.weapon.StrokePlayer.current(MC.player, false))));
 			Thread.sleep(700);
 		}
 		Arcanum.LOGGER.info("[labo] suite d'épée, cinq coups sur un golem puis quatre dans le vide : {}", seen);

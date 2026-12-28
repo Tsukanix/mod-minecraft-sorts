@@ -78,33 +78,38 @@ public final class Strokes {
 		return kit != null && !kit.steps.isEmpty() && (kit.steps.contains(stroke) || kit.last == stroke);
 	}
 
+	/** Avec deux dagues, ces coups se donnent des deux mains à la fois. */
+	public static boolean both(Stroke stroke) {
+		return stroke == Stroke.DAGGER_PLUNGE || stroke == Stroke.DAGGER_STEP;
+	}
+
 	/** Montre ce mouvement à tous, joueur compris. */
 	static void play(ServerPlayer p, Stroke stroke) {
-		send(p, p, stroke);
-		show(p, stroke);
+		send(p, p, stroke, false);
+		show(p, stroke, false);
 	}
 
 	/** Un clic d'attaque : son auteur voit déjà le mouvement, on le montre aux autres. */
-	static void click(ServerPlayer p, Stroke stroke) {
+	static void click(ServerPlayer p, Stroke stroke, boolean off) {
 		ArmsState s = ArmsState.of(p);
 		if (p.isSpectator() || !p.isAlive() || !clicked(Arms.held(p), stroke) || ArmsState.now() - s.strokeAt < CLICK_EVERY) {
 			return;
 		}
 		s.strokeAt = ArmsState.now();
-		show(p, stroke);
+		show(p, stroke, off && Twin.daggers(p));
 	}
 
-	private static void show(ServerPlayer p, Stroke stroke) {
+	private static void show(ServerPlayer p, Stroke stroke, boolean off) {
 		for (ServerPlayer near : PlayerLookup.tracking(p)) {
 			if (near != p) {
-				send(near, p, stroke);
+				send(near, p, stroke, off);
 			}
 		}
 	}
 
-	private static void send(ServerPlayer to, ServerPlayer who, Stroke stroke) {
+	private static void send(ServerPlayer to, ServerPlayer who, Stroke stroke, boolean off) {
 		if (ServerPlayNetworking.canSend(to, StrokePayload.TYPE)) {
-			ServerPlayNetworking.send(to, new StrokePayload(who.getId(), stroke));
+			ServerPlayNetworking.send(to, new StrokePayload(who.getId(), stroke, off));
 		}
 	}
 }

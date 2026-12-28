@@ -74,7 +74,7 @@ Sept armes existent dans Minecraft et sept sont nouvelles. Le bouclier a aussi s
 | --- | --- | --- | --- | --- |
 | Épée à deux mains | lente et large | deux balayages, puis un coup vertical | garde haute : encaisser un coup, puis le rendre | **Falling Gate** : une lame géante tombe devant soi |
 | Katana | rapide et précis | quatre coupes, la dernière dans le mouvement | rengainer, puis trancher en traversant | **Silent Draw** : la ligne est coupée, les dégâts arrivent une seconde après |
-| Dague | très rapide, courte portée | cinq piqûres ; plus fort dans le dos | passer derrière la cible | **Pinned Shadow** : l’ombre est clouée, son maître aussi |
+| Dague | très rapide, courte portée ; **[Tsukanix]** une dans chaque main si on veut | cinq piqûres ; plus fort dans le dos | passer derrière la cible | **Pinned Shadow** : l’ombre est clouée, son maître aussi |
 | Hache à deux mains | dévastatrice | grands coups qui accélèrent | tournoiement que l’on maintient | **Quake Line** : une fissure court au sol et soulève les ennemis |
 | Arc court | tirer en bougeant | flèches rapides, une de plus après une esquive | trois flèches en éventail | **Swallow Flight** : les flèches tournent et cherchent leur cible |
 | Arc long | immobile et puissant | chaque tir réussi de suite porte plus fort | tir perçant, bandé à fond | **Star Road** : la flèche laisse un chemin qui accélère les alliés |

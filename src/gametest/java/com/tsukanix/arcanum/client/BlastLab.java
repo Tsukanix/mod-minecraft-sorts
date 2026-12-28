@@ -74,6 +74,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code essai} : la map de test, sa place d'arrivée, ses panneaux et ses lieux vus du ciel ;</li>
  * <li>{@code fleches} : fusion à la table, puis les flèches élémentaires en inventaire et en vol ;</li>
  * <li>{@code armes} : arbres, carte, barre du haut et chaque arme en main ({@link ArmsLab}) ;</li>
+ * <li>{@code coups:twin} : la suite à deux dagues, puis de vrais clics ;</li>
  * <li>{@code coups} ou {@code coups:katana+wand} : le mouvement de chaque coup, arrêté à quatre instants, dans la vue puis sur le corps ;</li>
  * <li>{@code arcs} : nos arcs et celui de Minecraft, au repos puis de plus en plus bandés ;</li>
  * <li>{@code arbres} : l'écran des compétences, arbre par arbre, puis dans une petite fenêtre ;</li>

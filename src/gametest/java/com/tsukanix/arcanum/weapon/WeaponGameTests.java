@@ -16,6 +16,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -199,6 +200,100 @@ public class WeaponGameTests {
 		uses(helper, Tree.DAGGER);
 	}
 
+	private static ItemStack dagger(String matter) {
+		return new ItemStack(ModWeapons.all().stream().filter(i -> BuiltInRegistries.ITEM.getKey(i).getPath().equals(matter + "_dagger")).findFirst().orElseThrow());
+	}
+
+	/** Un joueur sans compétence, ces dagues en main, et une cible qui ne meurt pas. */
+	private static ServerPlayer duelist(GameTestHelper helper, ItemStack main, ItemStack off) {
+		ServerPlayer p = Guests.invite(helper);
+		p.getInventory().clearContent();
+		p.setGameMode(GameType.SURVIVAL);
+		p.snapTo(helper.absoluteVec(new Vec3(1.5, 2, 1.5)), 0, 0);
+		p.setItemInHand(InteractionHand.MAIN_HAND, main);
+		p.setItemInHand(InteractionHand.OFF_HAND, off);
+		helper.onEachTick(p::doTick);
+		return p;
+	}
+
+	private static Zombie sturdy(GameTestHelper helper) {
+		Zombie z = target(helper, new Vec3(1.5, 2, 3));
+		z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+		z.getAttribute(Attributes.ARMOR).setBaseValue(0);
+		z.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+		z.setHealth(200);
+		return z;
+	}
+
+	/** Deux dagues : les mains alternent, chacune avec sa force et son usure, et aucun coup ne se perd dans l'immunité de la cible. */
+	@GameTest(maxTicks = LONG)
+	public void twoDaggersTakeTurns(GameTestHelper helper) {
+		ServerPlayer p = duelist(helper, dagger("iron"), dagger("diamond"));
+		Zombie z = sturdy(helper);
+		float[] lost = new float[4];
+		for (int i = 0; i < 4; i++) {
+			int blow = i;
+			helper.runAfterDelay(30 + 6 * i, () -> {
+				float before = z.getHealth();
+				p.attack(z);
+				lost[blow] = before - z.getHealth();
+			});
+		}
+		helper.runAfterDelay(60, () -> {
+			String all = java.util.Arrays.toString(lost);
+			helper.assertTrue(Math.abs(p.getAttributeValue(Attributes.ATTACK_SPEED) - 2.8 * 1.35) < 0.01, "Vitesse : " + p.getAttributeValue(Attributes.ATTACK_SPEED));
+			// Fer : 1 + 1 + 2 = 4. Diamant dans l'autre main : la moitié de 1 + 1 + 3 = 5.
+			helper.assertTrue(Math.abs(lost[0] - 4) < 0.01 && Math.abs(lost[1] - 2.5) < 0.01 && Math.abs(lost[2] - 4) < 0.01 && Math.abs(lost[3] - 2.5) < 0.01, "Coups : " + all);
+			helper.assertTrue(p.getMainHandItem().getDamageValue() == 2 && p.getOffhandItem().getDamageValue() == 2, "Usure : " + p.getMainHandItem() + ", " + p.getOffhandItem());
+			helper.assertTrue(p.getMainHandItem().is(dagger("iron").getItem()) && p.getOffhandItem().is(dagger("diamond").getItem()), "Les dagues ont changé de main");
+			helper.assertTrue(p.getAttributeValue(Attributes.ATTACK_DAMAGE) == 4, "Force restée : " + p.getAttributeValue(Attributes.ATTACK_DAMAGE));
+			helper.succeed();
+		});
+	}
+
+	/** Une seule dague, ou une dague avec un bouclier : comme avant. */
+	@GameTest(maxTicks = LONG)
+	public void oneDaggerIsUnchanged(GameTestHelper helper) {
+		ServerPlayer p = duelist(helper, dagger("iron"), new ItemStack(Items.SHIELD));
+		Zombie z = sturdy(helper);
+		float[] lost = new float[3];
+		for (int i = 0; i < 3; i++) {
+			int blow = i;
+			helper.runAfterDelay(30 + 15 * i, () -> {
+				float before = z.getHealth();
+				z.damageCooldownTime = 0; // le soleil le brûle peut-être
+				p.attack(z);
+				lost[blow] = before - z.getHealth();
+			});
+		}
+		helper.runAfterDelay(70, () -> {
+			helper.assertTrue(lost[0] == 4 && lost[1] == 4 && lost[2] == 4, "Coups : " + java.util.Arrays.toString(lost));
+			helper.assertTrue(Math.abs(p.getAttributeValue(Attributes.ATTACK_SPEED) - 2.8) < 0.01, "Vitesse : " + p.getAttributeValue(Attributes.ATTACK_SPEED));
+			helper.assertTrue(p.getMainHandItem().getDamageValue() == 3 && p.getOffhandItem().getDamageValue() == 0, "Usure");
+			helper.assertTrue(Chains.guardTaken(p, 0.5F) == 0.75F, "Garde : " + Chains.guardTaken(p, 0.5F));
+			p.setItemInHand(InteractionHand.OFF_HAND, dagger("iron"));
+			helper.assertTrue(Chains.guardTaken(p, 0.5F) == Twin.GUARD, "Garde à deux dagues : " + Chains.guardTaken(p, 0.5F));
+			helper.succeed();
+		});
+	}
+
+	/** Une dague qui casse dans l'autre main disparaît, et celle de la main principale reste. */
+	@GameTest(maxTicks = LONG)
+	public void offDaggerBreaksAlone(GameTestHelper helper) {
+		ItemStack old = dagger("diamond");
+		old.setDamageValue(old.getMaxDamage() - 1);
+		ServerPlayer p = duelist(helper, dagger("iron"), old);
+		Zombie z = sturdy(helper);
+		helper.runAfterDelay(30, () -> p.attack(z));
+		helper.runAfterDelay(36, () -> p.attack(z));
+		helper.runAfterDelay(45, () -> {
+			helper.assertTrue(p.getOffhandItem().isEmpty(), "Elle devrait être cassée : " + p.getOffhandItem());
+			helper.assertTrue(p.getMainHandItem().is(dagger("iron").getItem()) && p.getMainHandItem().getCount() == 1, "Main principale : " + p.getMainHandItem());
+			helper.assertTrue(Math.abs(p.getAttributeValue(Attributes.ATTACK_SPEED) - 2.8) < 0.01, "Vitesse : " + p.getAttributeValue(Attributes.ATTACK_SPEED));
+			helper.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = LONG)
 	public void greataxe(GameTestHelper helper) {
 		uses(helper, Tree.GREATAXE);
@@ -268,9 +363,9 @@ public class WeaponGameTests {
 		}
 		helper.assertTrue(!Strokes.clicked(null, Stroke.SWORD_LEFT) && !Strokes.clicked(Tree.WAND, Stroke.WAND_FLICK) && !Strokes.clicked(Tree.BOW, Stroke.REST), "Accepté sans arme de mêlée");
 		ServerPlayer p = master(helper, Tree.SWORD);
-		Strokes.click(p, Stroke.KATANA_LEFT);
+		Strokes.click(p, Stroke.KATANA_LEFT, false);
 		helper.assertTrue(ArmsState.of(p).strokeAt < 0, "Un coup de katana montré avec une épée");
-		Strokes.click(p, Stroke.SWORD_LEFT);
+		Strokes.click(p, Stroke.SWORD_LEFT, false);
 		helper.assertTrue(ArmsState.of(p).strokeAt == ArmsState.now(), "Un coup d'épée refusé");
 		helper.succeed();
 	}

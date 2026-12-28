@@ -10,6 +10,7 @@ import com.tsukanix.arcanum.weapon.Chains;
 import com.tsukanix.arcanum.weapon.Stroke;
 import com.tsukanix.arcanum.weapon.StrokePayload;
 import com.tsukanix.arcanum.weapon.Strokes;
+import com.tsukanix.arcanum.weapon.Twin;
 
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -60,11 +61,14 @@ public final class StrokePlayer {
 	private static final int VANILLA = 8;
 	/** Après un coup, l'arme descend moins que dans Minecraft pendant sa recharge : on voit la fin du geste. */
 	private static final float DIP = 0.35F;
+	/** Avec deux dagues, chaque main a le temps du coup de l'autre pour finir son geste. */
+	private static final int RELAY = 2;
 	/** Un coup dans le vide après cette pause reprend au premier. */
 	private static final int PAUSE = 30;
 
 	/** Un mouvement en cours. */
 	private static final class Playing {
+		final boolean off;
 		final Stroke stroke;
 		final Motion motion;
 		final Tree tree;
@@ -77,7 +81,8 @@ public final class StrokePlayer {
 		/** Laboratoire : arrêté à cet instant. */
 		float frozen = -1;
 
-		Playing(Stroke stroke, Tree tree, int ticks, int settle, Pose from, float fromWeight) {
+		Playing(boolean off, Stroke stroke, Tree tree, int ticks, int settle, Pose from, float fromWeight) {
+			this.off = off;
 			this.stroke = stroke;
 			this.tree = tree;
 			this.ticks = ticks;
@@ -108,11 +113,20 @@ public final class StrokePlayer {
 	private record Shown(Pose pose, Tree tree, float weight, boolean twoHands, HumanoidArm arm) {
 	}
 
+	/** Un mouvement par joueur et par main. */
+	private record Key(int entity, boolean off) {
+	}
+
 	private static final RenderStateDataKey<Shown> SHOWN = RenderStateDataKey.create(() -> "arcanum:stroke");
-	private static final Map<Integer, Playing> PLAYING = new HashMap<>();
+	private static final RenderStateDataKey<Shown> SHOWN_OFF = RenderStateDataKey.create(() -> "arcanum:stroke_off");
+	private static final Map<Key, Playing> PLAYING = new HashMap<>();
 	private static int clock;
 	private static int count;
 	private static int lastClick = -1000;
+	/** Deux dagues : la main du dernier coup vu, puis celle du dernier coup porté, que le serveur compte de la même façon. */
+	private static boolean lastOff;
+	private static boolean hitOff;
+	private static int lastHit = -1000;
 
 	private StrokePlayer() {
 	}
@@ -121,7 +135,7 @@ public final class StrokePlayer {
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(StrokePayload.TYPE, (payload, context) -> {
 			if (context.player().level().getEntity(payload.entity()) instanceof Player p) {
-				start(p, payload.stroke());
+				start(p, payload.stroke(), payload.off());
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(StrokePlayer::tick);
@@ -136,7 +150,7 @@ public final class StrokePlayer {
 		PLAYING.entrySet().removeIf(e -> {
 			Playing p = e.getValue();
 			p.age++;
-			return p.frozen < 0 && p.age >= Math.max(p.settle, Math.max(p.ticks, VANILLA)) || mc.level == null || !(mc.level.getEntity(e.getKey()) instanceof Player who) || tree(who) != p.tree;
+			return p.frozen < 0 && p.age >= Math.max(p.settle, Math.max(p.ticks, VANILLA)) || mc.level == null || !(mc.level.getEntity(e.getKey().entity) instanceof Player who) || tree(who) != p.tree || p.off && !Twin.daggers(who);
 		});
 	}
 
@@ -157,13 +171,25 @@ public final class StrokePlayer {
 		return new Pose(0, 0, 0, 0, pitch, 0);
 	}
 
-	/** Montre ce mouvement sur ce joueur. Il part de là où l'arme se trouve déjà. */
-	private static void start(Player p, Stroke stroke) {
+	/** Montre ce mouvement sur ce joueur, avec cette main, ou avec les deux si le coup le veut. */
+	private static void start(Player p, Stroke stroke, boolean off) {
 		Tree tree = tree(p);
 		if (tree == null) {
 			return;
 		}
-		Playing old = PLAYING.get(p.getId());
+		boolean twin = tree == Tree.DAGGER && Twin.daggers(p);
+		if (twin && Strokes.both(stroke)) {
+			start(p, tree, stroke, false, true);
+			start(p, tree, stroke, true, true);
+		} else {
+			start(p, tree, stroke, twin && off, twin);
+		}
+	}
+
+	/** Le mouvement part de là où l'arme de cette main se trouve déjà. */
+	private static void start(Player p, Tree tree, Stroke stroke, boolean off, boolean twin) {
+		Key key = new Key(p.getId(), off);
+		Playing old = PLAYING.get(key);
 		boolean chained = old != null && old.tree == tree && old.moving(0);
 		if (stroke == Stroke.REST && !chained) {
 			return;
@@ -171,26 +197,27 @@ public final class StrokePlayer {
 		Motion motion = Motions.of(stroke);
 		int delay = Math.round(p.getCurrentItemAttackStrengthDelay());
 		boolean blow = tree.kind == Tree.Kind.MELEE || tree.kind == Tree.Kind.TWO_HANDED;
-		int ticks = motion.isHeld() || !blow ? motion.ticks : Math.clamp(delay, SHORTEST, motion.ticks);
+		int ticks = motion.isHeld() || !blow ? motion.ticks : Math.clamp(twin ? delay * RELAY : delay, SHORTEST, motion.ticks);
 		Pose from = chained ? old.pose(0, true).turned(0) : rest(tree, true);
-		PLAYING.put(p.getId(), new Playing(stroke, tree, ticks, blow ? delay : 0, from, chained ? old.weight(0) : 0));
+		PLAYING.put(key, new Playing(off, stroke, tree, ticks, blow ? delay : 0, from, chained ? old.weight(0) : 0));
 	}
 
 	/** Laboratoire : arrête ce mouvement à cet instant (0 à 1) sur ce joueur, ou le retire si l'instant est négatif. */
-	public static void freeze(Player p, Stroke stroke, float at) {
-		PLAYING.remove(p.getId());
+	public static void freeze(Player p, Stroke stroke, boolean off, float at) {
+		PLAYING.keySet().removeIf(k -> k.entity == p.getId());
 		if (at >= 0) {
-			start(p, stroke);
-			Playing now = PLAYING.get(p.getId());
-			if (now != null) {
-				now.frozen = at;
-			}
+			start(p, stroke, off);
+			PLAYING.forEach((k, now) -> {
+				if (k.entity == p.getId()) {
+					now.frozen = at;
+				}
+			});
 		}
 	}
 
-	/** Le mouvement en cours de ce joueur (laboratoire). */
-	public static @Nullable Stroke current(Player p) {
-		Playing now = PLAYING.get(p.getId());
+	/** Le mouvement en cours de cette main (laboratoire). */
+	public static @Nullable Stroke current(Player p, boolean off) {
+		Playing now = PLAYING.get(new Key(p.getId(), off));
 		return now == null ? null : now.stroke;
 	}
 
@@ -213,18 +240,35 @@ public final class StrokePlayer {
 		if (stroke == null) {
 			return;
 		}
+		boolean off = Twin.daggers(p) && turn(hits);
 		lastClick = clock;
-		start(p, stroke);
+		start(p, stroke, off);
 		if (ClientPlayNetworking.canSend(StrokePayload.TYPE)) {
-			ClientPlayNetworking.send(new StrokePayload(p.getId(), stroke));
+			ClientPlayNetworking.send(new StrokePayload(p.getId(), stroke, off));
 		}
+	}
+
+	/** Deux dagues : est-ce à l'autre main ? Un coup dans le vide alterne aussi, mais ne compte pas pour le serveur. */
+	private static boolean turn(boolean hits) {
+		if (hits) {
+			lastOff = clock - lastHit <= Twin.PAUSE && !hitOff;
+			hitOff = lastOff;
+			lastHit = clock;
+		} else {
+			lastOff = clock - lastClick <= Twin.PAUSE && !lastOff;
+		}
+		return lastOff;
 	}
 
 	// ------------------------------------------------------------------ première personne
 
 	private static @Nullable Playing mine() {
+		return mine(InteractionHand.MAIN_HAND);
+	}
+
+	private static @Nullable Playing mine(InteractionHand hand) {
 		LocalPlayer p = Minecraft.getInstance().player;
-		return p == null ? null : PLAYING.get(p.getId());
+		return p == null ? null : PLAYING.get(new Key(p.getId(), hand == InteractionHand.OFF_HAND));
 	}
 
 	private static float partial() {
@@ -233,13 +277,19 @@ public final class StrokePlayer {
 
 	/** De combien l'arme descend pendant sa recharge. */
 	public static float lower(InteractionHand hand, float usual) {
-		Playing p = hand == InteractionHand.MAIN_HAND ? mine() : null;
+		Playing p = mine(hand);
+		if (p == null && hand == InteractionHand.MAIN_HAND && mine(InteractionHand.OFF_HAND) != null) {
+			return usual * DIP;
+		}
 		return p == null || p.tree == Tree.SHIELD ? usual : usual * DIP * (p.moving(partial()) ? 1 - p.weight(partial()) : 1);
 	}
 
 	/** Place l'arme dans la vue, au lieu du balancement de Minecraft. Vrai si c'est fait. */
 	public static boolean firstPerson(PoseStack stack, InteractionHand hand, int side) {
-		Playing p = hand == InteractionHand.MAIN_HAND ? mine() : null;
+		Playing p = mine(hand);
+		if (p == null && hand == InteractionHand.MAIN_HAND && mine(InteractionHand.OFF_HAND) != null) {
+			return true; // l'autre main frappe : celle-ci ne bouge pas
+		}
 		if (p == null || p.tree == Tree.SHIELD) {
 			return false;
 		}
@@ -276,46 +326,75 @@ public final class StrokePlayer {
 
 	// ------------------------------------------------------------------ le corps des joueurs
 
-	/** Note le mouvement de ce joueur pour son dessin, et cache le balancement de Minecraft. */
+	/** Note le mouvement de ce joueur pour son dessin, main par main, et cache le balancement de Minecraft. */
 	public static void extract(LivingEntity e, LivingEntityRenderState state, float partial) {
-		Playing p = e instanceof Player && state instanceof HumanoidRenderState ? PLAYING.get(e.getId()) : null;
+		note(e, state, SHOWN, false, partial);
+		note(e, state, SHOWN_OFF, true, partial);
+	}
+
+	private static void note(LivingEntity e, LivingEntityRenderState state, RenderStateDataKey<Shown> key, boolean off, float partial) {
+		Playing p = e instanceof Player && state instanceof HumanoidRenderState ? PLAYING.get(new Key(e.getId(), off)) : null;
 		if (p == null) {
-			state.setData(SHOWN, null);
+			state.setData(key, null);
 			return;
 		}
 		HumanoidRenderState body = (HumanoidRenderState) state;
-		HumanoidArm arm = p.tree == Tree.SHIELD ? e.getUsedItemHand().asArm(e.getMainArm()) : e.getMainArm();
+		HumanoidArm arm = p.tree == Tree.SHIELD ? e.getUsedItemHand().asArm(e.getMainArm()) : off ? e.getMainArm().getOpposite() : e.getMainArm();
 		if (!p.moving(partial)) {
-			state.setData(SHOWN, null);
+			state.setData(key, null);
 			body.currentSwing = null;
 			return;
 		}
 		Pose pose = p.pose(partial, false);
-		state.setData(SHOWN, new Shown(pose, p.tree, p.weight(partial), p.motion.isTwoHands(), arm));
+		state.setData(key, new Shown(pose, p.tree, p.weight(partial), p.motion.isTwoHands(), arm));
 		body.bodyRot -= (arm == HumanoidArm.RIGHT ? 1 : -1) * pose.turn();
 	}
 
 	/** Le bras va vers la main, l'épaule suit, et l'autre main aussi quand l'arme en demande deux. Vrai si c'est fait. */
 	public static boolean pose(HumanoidModel<?> model, HumanoidRenderState state) {
-		Shown s = state.getData(SHOWN);
-		if (s == null) {
+		Shown main = state.getData(SHOWN);
+		Shown off = state.getData(SHOWN_OFF);
+		if (main == null && off == null) {
 			return false;
 		}
-		int side = s.arm == HumanoidArm.RIGHT ? 1 : -1;
-		Vector3f hand = look(model).transform(new Vector3f(side * (BODY_HAND.x + s.pose.x() * BODY_SIDE), BODY_HAND.y + s.pose.y() * BODY_REACH, BODY_HAND.z + s.pose.z() * BODY_REACH));
-		float aside = (float) Math.atan2(hand.x - side * SHOULDER.x, -hand.z + 0.4F);
-		float twist = Math.clamp(aside * TWIST, -MAX_TWIST, MAX_TWIST) * s.weight;
+		float twist = Math.clamp((main == null ? 0 : twist(model, main)) + (off == null ? 0 : twist(model, off)), -MAX_TWIST, MAX_TWIST);
 		model.body.yRot = twist;
 		float scale = 5 * state.ageScale;
 		model.rightArm.z = Mth.sin(twist) * scale;
 		model.rightArm.x = -Mth.cos(twist) * scale;
 		model.leftArm.z = -Mth.sin(twist) * scale;
 		model.leftArm.x = Mth.cos(twist) * scale;
+		if (main != null) {
+			reach(model, main);
+		}
+		if (off != null) {
+			reach(model, off);
+		}
+		return true;
+	}
+
+	private static int side(Shown s) {
+		return s.arm == HumanoidArm.RIGHT ? 1 : -1;
+	}
+
+	/** Où va la main, depuis le corps. */
+	private static Vector3f hand(HumanoidModel<?> model, Shown s) {
+		return look(model).transform(new Vector3f(side(s) * (BODY_HAND.x + s.pose.x() * BODY_SIDE), BODY_HAND.y + s.pose.y() * BODY_REACH, BODY_HAND.z + s.pose.z() * BODY_REACH));
+	}
+
+	private static float twist(HumanoidModel<?> model, Shown s) {
+		Vector3f hand = hand(model, s);
+		float aside = (float) Math.atan2(hand.x - side(s) * SHOULDER.x, -hand.z + 0.4F);
+		return Math.clamp(aside * TWIST, -MAX_TWIST, MAX_TWIST) * s.weight;
+	}
+
+	private static void reach(HumanoidModel<?> model, Shown s) {
+		Vector3f hand = hand(model, s);
+		int side = side(s);
 		reach(model.getArm(s.arm), hand, side, s.weight);
 		if (s.twoHands) {
 			reach(model.getArm(s.arm.getOpposite()), hand, -side, s.weight);
 		}
-		return true;
 	}
 
 	/** Le regard du joueur, depuis son corps. */
@@ -333,7 +412,8 @@ public final class StrokePlayer {
 
 	/** Tourne l'arme dans la main pour qu'elle pointe où le mouvement le dit, quel que soit l'angle du bras. */
 	public static void inHand(HumanoidModel<?> model, ArmedEntityRenderState state, HumanoidArm arm, PoseStack stack) {
-		Shown s = state.getData(SHOWN);
+		Shown main = state.getData(SHOWN);
+		Shown s = main != null && main.arm == arm ? main : state.getData(SHOWN_OFF);
 		if (s == null || s.arm != arm || s.tree == Tree.SHIELD || s.tree == Tree.CROSSBOW) {
 			return;
 		}
