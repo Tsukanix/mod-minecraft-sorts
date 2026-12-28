@@ -255,6 +255,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "coups" -> ArmsLab.strokes(p.length > 1 ? p[1] : "");
 				case "arcs" -> ArmsLab.bows();
 				case "lanternes" -> LanternLab.run();
+				case "oeufs" -> EggLab.run();
 				case "city" -> SpellLab.city(String.valueOf(SEED));
 				case "air" -> SpellLab.air(p[1]);
 				case "raid" -> SpellLab.raid(p[1]);

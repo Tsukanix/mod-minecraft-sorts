@@ -159,6 +159,8 @@ Les douze pays (terrain, hauteur, lumière) sont dans la liste `LANDS` de [`Crea
 
 Une arme fait moitié moins de dégâts à un monstre des mondes. Le premier sort qui touche un petit boss lui enlève au plus 80 % de sa vie ([`MiniBoss`](../../src/main/java/com/tsukanix/arcanum/creature/MiniBoss.java)).
 
+En créatif, chaque monstre et chaque Héritier a son œuf d'apparition ([`SpawnEggs`](../../src/main/java/com/tsukanix/arcanum/creature/SpawnEggs.java)), dans l'onglet Arcanum et dans celui des œufs du jeu. Le nom d'un petit boss y est en bleu. La racine, le cierge, le rocher et le boulet n'en ont pas : ils disparaissent sans leur maître. Les gardiens de raid non plus : ils n'existent que pendant un raid.
+
 ## Commencer un raid depuis le monde
 
 ```mermaid
