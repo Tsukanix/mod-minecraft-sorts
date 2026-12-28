@@ -224,6 +224,67 @@ public class WeaponGameTests {
 		uses(helper, Tree.SHIELD);
 	}
 
+	/** Chaque type de coup a son mouvement, et deux armes n'en partagent aucun. La suite la plus longue a un mouvement par coup. */
+	@GameTest
+	public void everyBlowHasItsOwnMove(GameTestHelper helper) {
+		var seen = new java.util.HashSet<Stroke>();
+		for (Tree t : Tree.values()) {
+			Strokes.Kit kit = Strokes.of(t);
+			helper.assertTrue((kit == null) == t.job(), "Coups de " + t + " : " + kit);
+			if (kit == null) {
+				continue;
+			}
+			helper.assertTrue(seen.add(kit.special()), "Attaque spéciale déjà vue : " + kit.special());
+			if (t.kind == Tree.Kind.RANGED) {
+				helper.assertTrue(Strokes.next(t, 0, 3) == null && Strokes.free(t, 0) == null, t + " ne frappe pas de près");
+				continue;
+			}
+			for (Stroke s : kit.steps()) {
+				helper.assertTrue(seen.add(s), "Coup déjà vu : " + s);
+			}
+			helper.assertTrue(seen.add(kit.last()), "Dernier coup déjà vu : " + kit.last());
+			if (t != Tree.WAND) {
+				int length = Chains.length(master(helper, t), t);
+				helper.assertTrue(kit.steps().size() == length - 1, t + " : " + kit.steps().size() + " mouvements pour une suite de " + length);
+				for (int i = 0; i < length; i++) {
+					Stroke wanted = i == length - 1 ? kit.last() : kit.steps().get(i);
+					helper.assertTrue(Strokes.next(t, i, length) == wanted, t + ", coup " + i + " : " + Strokes.next(t, i, length));
+				}
+			}
+			for (int i = 0; i < 12; i++) {
+				Stroke free = Strokes.free(t, i);
+				helper.assertTrue(free != kit.last() && free != Stroke.GREATSWORD_TURN && free != Strokes.free(t, i + 1), t + ", coup libre " + i + " : " + free);
+			}
+		}
+		helper.succeed();
+	}
+
+	/** Un client ne peut montrer aux autres que les coups simples de l'arme qu'il tient. */
+	@GameTest
+	public void clientsOnlyShowTheirOwnBlows(GameTestHelper helper) {
+		helper.assertTrue(Strokes.clicked(Tree.SWORD, Stroke.SWORD_LEFT) && Strokes.clicked(Tree.SWORD, Stroke.SWORD_THRUST), "Coups d'épée refusés");
+		for (Stroke s : new Stroke[] {Stroke.SWORD_LUNGE, Stroke.INVOKE, Stroke.REST, Stroke.KATANA_LEFT}) {
+			helper.assertTrue(!Strokes.clicked(Tree.SWORD, s), "Accepté avec une épée : " + s);
+		}
+		helper.assertTrue(!Strokes.clicked(null, Stroke.SWORD_LEFT) && !Strokes.clicked(Tree.WAND, Stroke.WAND_FLICK) && !Strokes.clicked(Tree.BOW, Stroke.REST), "Accepté sans arme de mêlée");
+		ServerPlayer p = master(helper, Tree.SWORD);
+		Strokes.click(p, Stroke.KATANA_LEFT);
+		helper.assertTrue(ArmsState.of(p).strokeAt < 0, "Un coup de katana montré avec une épée");
+		Strokes.click(p, Stroke.SWORD_LEFT);
+		helper.assertTrue(ArmsState.of(p).strokeAt == ArmsState.now(), "Un coup d'épée refusé");
+		helper.succeed();
+	}
+
+	/** Nos arcs se bandent à leur rythme, et l'écran le sait. */
+	@GameTest
+	public void bowsDrawAtTheirPace(GameTestHelper helper) {
+		float quick = LightBowItem.drawTicks(new ItemStack(ModWeapons.SHORTBOW), 20);
+		float slow = LightBowItem.drawTicks(new ItemStack(ModWeapons.LONGBOW), 20);
+		helper.assertTrue(quick < 13 && slow > 30 && LightBowItem.drawTicks(new ItemStack(Items.BOW), 20) == 20, "Temps de tir : " + quick + ", " + slow);
+		helper.assertTrue(LightBowItem.is(new ItemStack(ModWeapons.LONGBOW)) && !LightBowItem.is(new ItemStack(Items.BOW)), "Mauvais arc");
+		helper.succeed();
+	}
+
 	/** La baguette ne porte que les petits sorts ; une épée les porte tous. */
 	@GameTest
 	public void wandBearsSmallSpells(GameTestHelper helper) {

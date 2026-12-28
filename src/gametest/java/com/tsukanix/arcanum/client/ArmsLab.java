@@ -130,6 +130,178 @@ final class ArmsLab {
 		});
 	}
 
+	private static final float[] MOMENTS = {0.13F, 0.28F, 0.42F, 0.58F};
+
+	/** Chaque coup arrêté à quatre instants, dans la vue puis de face ; enfin une vraie suite de clics, pour vérifier le bon ordre. */
+	static void strokes(String only) throws Exception {
+		stage();
+		java.util.List<String> wanted = only.isEmpty() ? java.util.List.of() : java.util.List.of(only.split("\\+"));
+		for (Tree tree : Tree.values()) {
+			var kit = com.tsukanix.arcanum.weapon.Strokes.of(tree);
+			if (kit == null || !wanted.isEmpty() && !wanted.contains(tree.id())) {
+				continue;
+			}
+			hold(tree);
+			var all = new java.util.LinkedHashSet<>(kit.steps());
+			all.add(kit.last());
+			all.add(kit.special());
+			all.remove(com.tsukanix.arcanum.weapon.Stroke.REST);
+			if (tree == Tree.SWORD) {
+				all.add(com.tsukanix.arcanum.weapon.Stroke.INVOKE);
+			} else if (tree == Tree.TRIDENT) {
+				all.add(com.tsukanix.arcanum.weapon.Stroke.TRIDENT_RECALL);
+			}
+			for (var view : new net.minecraft.client.CameraType[] {net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_FRONT}) {
+				camera(view);
+				String side = view.isFirstPerson() ? "vue" : "corps";
+				still(null, -1);
+				shot("coups_" + tree.id() + "_" + side + "_repos");
+				for (var stroke : all) {
+					for (int i = 0; i < MOMENTS.length; i++) {
+						still(stroke, MOMENTS[i]);
+						shot("coups_" + stroke.name().toLowerCase(Locale.ROOT) + "_" + side + "_" + i);
+					}
+				}
+				still(null, -1);
+			}
+			camera(net.minecraft.client.CameraType.FIRST_PERSON);
+		}
+		if (wanted.isEmpty() || wanted.contains("sword")) {
+			order();
+		}
+	}
+
+	private static void stage() throws Exception {
+		BlastLab.command("time set noon");
+		server(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			Adventure.set(s, true);
+			for (Tree t : Tree.values()) {
+				Skills.setLevel(p, t, Tree.MAX_LEVEL);
+				for (Node n : LEFT) {
+					Skills.take(p, t, n);
+				}
+			}
+			p.setXRot(0);
+			return null;
+		});
+		client(() -> {
+			MC.getWindow().setWindowed(960, 540);
+			if (MC.gui.hud.isHidden()) {
+				MC.gui.hud.toggle(); // sans lui, la main n'est pas dessinée
+			}
+			return null;
+		});
+		for (int i = 0; i < 60 && client(() -> MC.gui.screen() != null); i++) {
+			Thread.sleep(1000);
+		}
+		Thread.sleep(3000);
+	}
+
+	private static void hold(Tree tree) throws Exception {
+		ItemStack stack = new ItemStack(switch (tree) {
+			case SWORD -> Items.IRON_SWORD;
+			case AXE -> Items.IRON_AXE;
+			case SPEAR -> Items.IRON_SPEAR;
+			case MACE -> Items.MACE;
+			case TRIDENT -> Items.TRIDENT;
+			case BOW -> Items.BOW;
+			case CROSSBOW -> Items.CROSSBOW;
+			case SHIELD -> Items.SHIELD;
+			default -> ModWeapons.all().stream().filter(i -> ModWeapons.tree(i) == tree && (tree.kind != Tree.Kind.MELEE && tree.kind != Tree.Kind.TWO_HANDED || i.toString().contains("iron"))).findFirst().orElseThrow();
+		});
+		server(s -> {
+			player(s).setItemInHand(InteractionHand.MAIN_HAND, stack);
+			return null;
+		});
+		client(() -> {
+			MC.options.keyUse.setDown(tree == Tree.SHIELD); // le bouclier se lève
+			return null;
+		});
+		Thread.sleep(1300);
+	}
+
+	private static void camera(net.minecraft.client.CameraType view) throws Exception {
+		client(() -> {
+			MC.options.setCameraType(view);
+			return null;
+		});
+	}
+
+	private static void still(com.tsukanix.arcanum.weapon.Stroke stroke, float at) throws Exception {
+		client(() -> {
+			com.tsukanix.arcanum.client.weapon.StrokePlayer.freeze(MC.player, stroke, at);
+			return null;
+		});
+		Thread.sleep(80); // au moins une image de plus
+	}
+
+	/** De vrais clics d'épée sur un golem : gauche, droite, remontée, pointe ; puis dans le vide, la pointe ne vient jamais. */
+	private static void order() throws Exception {
+		hold(Tree.SWORD);
+		server(s -> {
+			ServerPlayer p = player(s);
+			Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+			var golem = EntityTypes.IRON_GOLEM.spawn(p.level(), p.blockPosition().offset((int) Math.round(look.x * 2), 0, (int) Math.round(look.z * 2)), EntitySpawnReason.COMMAND);
+			if (golem != null) {
+				golem.setNoAi(true);
+			}
+			return null;
+		});
+		Thread.sleep(1500);
+		var seen = new java.util.ArrayList<String>();
+		for (int i = 0; i < 9; i++) {
+			if (i == 5) {
+				server(s -> {
+					player(s).level().getEntities(player(s), player(s).getBoundingBox().inflate(40), e -> e.getType() == EntityTypes.IRON_GOLEM).forEach(e -> e.discard());
+					return null;
+				});
+				Thread.sleep(3000);
+			}
+			press("key.attack", 60);
+			seen.add(String.valueOf(client(() -> com.tsukanix.arcanum.client.weapon.StrokePlayer.current(MC.player))));
+			Thread.sleep(700);
+		}
+		Arcanum.LOGGER.info("[labo] suite d'épée, cinq coups sur un golem puis quatre dans le vide : {}", seen);
+	}
+
+	/** Nos arcs à côté de celui de Minecraft : au repos, puis bandés à moitié, presque et tout à fait, dans la vue et de face. */
+	static void bows() throws Exception {
+		stage();
+		server(s -> {
+			player(s).getInventory().setItem(20, new ItemStack(Items.ARROW, 64));
+			return null;
+		});
+		for (Tree tree : new Tree[] {Tree.BOW, Tree.SHORTBOW, Tree.LONGBOW}) {
+			for (var view : new net.minecraft.client.CameraType[] {net.minecraft.client.CameraType.FIRST_PERSON, net.minecraft.client.CameraType.THIRD_PERSON_FRONT}) {
+				camera(view);
+				hold(tree);
+				String name = "arcs_" + tree.id() + "_" + (view.isFirstPerson() ? "vue" : "corps");
+				shot(name + "_0");
+				client(() -> {
+					MC.options.keyUse.setDown(true);
+					return null;
+				});
+				float full = com.tsukanix.arcanum.weapon.LightBowItem.drawTicks(new ItemStack(tree == Tree.BOW ? Items.BOW : tree == Tree.SHORTBOW ? ModWeapons.SHORTBOW : ModWeapons.LONGBOW), 20);
+				float[] parts = {0.4F, 0.75F, 1.15F};
+				for (int i = 0; i < parts.length; i++) {
+					int ticks = Math.round(full * parts[i]);
+					for (int w = 0; w < 400 && client(() -> MC.player.getTicksUsingItem()) < ticks; w++) {
+						Thread.sleep(10);
+					}
+					shot(name + "_" + (i + 1));
+				}
+				client(() -> {
+					MC.options.keyUse.setDown(false);
+					return null;
+				});
+				Thread.sleep(500);
+			}
+		}
+		camera(net.minecraft.client.CameraType.FIRST_PERSON);
+	}
+
 	/** Pose la souris à cet endroit de l'interface. */
 	private static void mouse(double x, double y) throws Exception {
 		var fx = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");

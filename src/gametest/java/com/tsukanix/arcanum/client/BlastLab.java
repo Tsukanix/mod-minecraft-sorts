@@ -73,6 +73,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code creature:jailer} : une créature de raid seule, de côté, de près et pendant un coup ;</li>
  * <li>{@code essai} : la map de test, sa place d'arrivée, ses panneaux et ses lieux vus du ciel ;</li>
  * <li>{@code armes} : arbres, carte, barre du haut et chaque arme en main ({@link ArmsLab}) ;</li>
+ * <li>{@code coups} ou {@code coups:katana+wand} : le mouvement de chaque coup, arrêté à quatre instants, dans la vue puis sur le corps ;</li>
+ * <li>{@code arcs} : nos arcs et celui de Minecraft, au repos puis de plus en plus bandés ;</li>
  * <li>{@code arbres} : l'écran des compétences, arbre par arbre, puis dans une petite fenêtre ;</li>
  * <li>{@code passants} : les villageois de Hautaccord, quartier par quartier, puis images par seconde et durée des ticks avec et sans eux ;</li>
  * <li>{@code souvenirs} : le bâton des souvenirs, Bassin vide puis plein, écran de choix et vrai clic droit ;</li>
@@ -247,6 +249,8 @@ public final class BlastLab implements ClientModInitializer {
 				case "journal" -> StoryLab.journal();
 				case "armes" -> ArmsLab.run();
 				case "arbres" -> ArmsLab.trees();
+				case "coups" -> ArmsLab.strokes(p.length > 1 ? p[1] : "");
+				case "arcs" -> ArmsLab.bows();
 				case "city" -> SpellLab.city(String.valueOf(SEED));
 				case "air" -> SpellLab.air(p[1]);
 				case "raid" -> SpellLab.raid(p[1]);
