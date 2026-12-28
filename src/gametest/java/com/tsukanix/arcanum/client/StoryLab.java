@@ -411,6 +411,46 @@ final class StoryLab {
 		}
 	}
 
+	/** Un vrai clic avec un bloc ou un seau dans la ville : rien n'est posé, et le joueur voit toujours l'objet dans sa main. */
+	static void placing() throws Exception {
+		BlockPos floor = server(s -> Hautaccord.spot("orsane")).below();
+		BlastLab.look(floor.getX() + 2.5, floor.getZ() + 0.5, floor.getY() + 1, floor.getX() + 0.5, floor.getZ() + 0.5, floor.getY() + 1);
+		BlastLab.settle();
+		server(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			return null;
+		});
+		for (InteractionHand hand : InteractionHand.values()) {
+			for (ItemStack given : List.of(new ItemStack(Items.DIRT, 9), new ItemStack(Items.DIRT), new ItemStack(Items.OAK_DOOR), new ItemStack(Items.WATER_BUCKET))) {
+				server(s -> {
+					player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+					player(s).setItemInHand(hand, given.copy());
+					return null;
+				});
+				BlastLab.await(() -> client(() -> ItemStack.matches(MC.player.getItemInHand(hand), given)), 5);
+				boolean guessed = client(() -> {
+					MC.gameMode.useItemOn(MC.player, hand, new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false));
+					if (given.is(Items.WATER_BUCKET)) {
+						MC.gameMode.useItem(MC.player, hand);
+					}
+					return !ItemStack.matches(MC.player.getItemInHand(hand), given);
+				});
+				Thread.sleep(1000);
+				ItemStack seen = client(() -> MC.player.getItemInHand(hand).copy());
+				ItemStack kept = server(s -> player(s).getItemInHand(hand).copy());
+				boolean placed = server(s -> !s.overworld().getBlockState(floor.above()).isAir());
+				Arcanum.LOGGER.info("[labo] pose {} {} : retiré à l'écran au clic {}, puis vu {}, serveur {}", hand, given, guessed, seen, kept);
+				if (placed || !ItemStack.matches(seen, given) || !ItemStack.matches(kept, given)) {
+					Arcanum.LOGGER.error("[labo] ERROR pose {} {} : posé {}, vu {}, serveur {}", hand, given, placed, seen, kept);
+				}
+			}
+		}
+		server(s -> {
+			player(s).setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+			return null;
+		});
+	}
+
 	/** On essaie de tout casser dans Hautaccord : la main, le seau, la poudre, le feu, le piston, puis chaque sort du mod. */
 	static void guard() throws Exception {
 		BlockPos c = server(s -> Hautaccord.spot("orsane"));
