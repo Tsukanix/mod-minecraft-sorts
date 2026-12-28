@@ -771,7 +771,7 @@ public final class RaidGameTests {
 		int shards = 0;
 		for (var recipe : server.getRecipeManager().getRecipes()) {
 			String name = recipe.id().identifier().getPath();
-			if (!recipe.id().identifier().getNamespace().equals("arcanum") || !name.endsWith("_staff")) {
+			if (!recipe.id().identifier().getNamespace().equals("arcanum") || !name.endsWith("_staff") || name.equals("memory_staff")) { // seulement les bâtons d'un sort
 				continue;
 			}
 			var spell = com.tsukanix.arcanum.item.ModItems.spellStaffs().stream().filter(s -> (s.spell().id().getPath() + "_staff").equals(name)).findFirst().orElseThrow().spell();
