@@ -103,7 +103,7 @@ Certaines cartes bougent : [`ArenaTide`](../../src/main/java/com/tsukanix/arcanu
 | Citadelle | [`CitadelPlan`](../../src/main/java/com/tsukanix/arcanum/arena/CitadelPlan.java) | remparts, brèche, trébuchets |
 | Forge | [`ForgePlan`](../../src/main/java/com/tsukanix/arcanum/arena/ForgePlan.java) | lave qui monte, quatre bassins, trois soufflets |
 | Forêt | [`WorldTreesPlan`](../../src/main/java/com/tsukanix/arcanum/arena/WorldTreesPlan.java) | trois étages dans les arbres |
-| Cathédrale | [`CathedralPlan`](../../src/main/java/com/tsukanix/arcanum/arena/CathedralPlan.java) | eau qui monte, bulles pour respirer, galeries toujours sèches |
+| Cathédrale | [`CathedralPlan`](../../src/main/java/com/tsukanix/arcanum/arena/CathedralPlan.java) | eau qui monte, bulles pour respirer, galeries toujours sèches, corail et éponges mouillées dans les nefs |
 | Îles célestes | [`SkyIslesPlan`](../../src/main/java/com/tsukanix/arcanum/arena/SkyIslesPlan.java) | 24 vents entre sept îles, chutes d'îles, dos du Léviathan en raid |
 | Nécropole | [`NecropolisPlan`](../../src/main/java/com/tsukanix/arcanum/arena/NecropolisPlan.java) | catacombes, ville et terrasses, lac gelé, fosse qui s'ouvre au centre |
 | Temple des sables | [`SandTemplePlan`](../../src/main/java/com/tsukanix/arcanum/arena/SandTemplePlan.java) | galerie, souterrains, six piliers qui s'effondrent en raid |

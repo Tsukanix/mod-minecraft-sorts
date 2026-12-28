@@ -78,7 +78,7 @@ La Tour de l'Accord est au centre, entourée du Quartier sans nom. Les onze autr
 - **Histoire** : la mer y montait chaque soir jusqu'aux toits. On vivait en haut la nuit, en bas le jour, et on se parlait de clocher en clocher en chantant. Le soir de la collision, la mer n'est pas revenue.
 - **Architecture** : hautes voûtes, clochers, vitraux bleus et verts. Chaque maison a un bas fait pour être inondé. Prismarine, tuf et cuivre vert.
 - **Quartier** : le port, les canaux et les musiciens.
-- **Lieu de raid** : la Cathédrale engloutie.
+- **Lieu de raid** : la Cathédrale engloutie. La mer y a laissé du corail et des éponges jusque dans les nefs : blanchis au sec, encore vivants au bord des bassins.
 
 ### Hautes-Brises, le monde de Corvin
 

@@ -148,6 +148,12 @@ public final class CathedralPlan extends ArenaCanvas {
 	private final byte pickles = add(Blocks.SEA_PICKLE.defaultBlockState().setValue(SeaPickleBlock.PICKLES, 4));
 	private final byte[] coral = { add(Blocks.TUBE_CORAL_BLOCK), add(Blocks.BRAIN_CORAL_BLOCK), add(Blocks.BUBBLE_CORAL_BLOCK), add(Blocks.FIRE_CORAL_BLOCK), add(Blocks.HORN_CORAL_BLOCK) };
 	private final byte[] fans = { add(Blocks.TUBE_CORAL_FAN), add(Blocks.BRAIN_CORAL), add(Blocks.BUBBLE_CORAL_FAN), add(Blocks.FIRE_CORAL), add(Blocks.HORN_CORAL_FAN) };
+	/** Ce que la mer a laissé dans les nefs : les deux mêmes coraux que les ruines d'Ondelune, blanchis hors de l'eau. */
+	private final byte[] bleached = { add(Blocks.DEAD_TUBE_CORAL_BLOCK), add(Blocks.DEAD_BRAIN_CORAL_BLOCK) };
+	private final byte[] bleachedFans = { add(Blocks.DEAD_TUBE_CORAL_FAN.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false)),
+		add(Blocks.DEAD_BRAIN_CORAL_FAN.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false)) };
+	/** Déjà gorgée d'eau : une éponge sèche boirait la marée. */
+	private final byte sponge = add(Blocks.WET_SPONGE);
 	private final byte soul = add(Blocks.SOUL_SAND);
 	private final byte bubbles = add(Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(BubbleColumnBlock.DRAG_DOWN, false));
 	private final byte clay = add(Blocks.CLAY);
@@ -285,6 +291,7 @@ public final class CathedralPlan extends ArenaCanvas {
 		reef();
 		fillPits();
 		clearPlaces();
+		seabed();
 		settleReef();
 	}
 
@@ -1827,7 +1834,7 @@ public final class CathedralPlan extends ArenaCanvas {
 
 	// ------------------------------------------------------------------ finitions
 
-	/** Coraux, algues et concombres de mer sur le fond des cryptes ; mousse sur le dallage. */
+	/** Coraux, algues et concombres de mer sur le fond des cryptes ; mousse et coraux blanchis sur le dallage. */
 	private void reef() {
 		for (int x = -X; x <= X; x++) {
 			for (int z = 1 - Z; z < Z; z++) {
@@ -1857,11 +1864,76 @@ public final class CathedralPlan extends ArenaCanvas {
 				}
 				for (int h : new int[] { 0, GALLERY, TERRACE }) {
 					if (air(x, h, z) && full[get(x, h - 1, z)] && !kept(x, h, z) && noise(x, z, 5, 105 + h) > 0.68 && speck(x, h, z) < 0.45) {
-						set(x, h, z, carpet);
+						set(x, h, z, h == 0 && speck(x, 107, z) < 0.6 ? bleachedFans[coralKind(x, z)] : carpet);
+					}
+				}
+				if (nook(x, z) && noise(Math.abs(x), z, 5, 108) > 0.4) {
+					set(x, 0, z, speck(Math.abs(x), 109, z) < 0.4 ? sponge : bleached[coralKind(x, z)]);
+				}
+			}
+		}
+	}
+
+	/** Lequel des deux coraux pousse ici : le bleu en tubes ou le rose en cerveau, par grandes plaques. */
+	private static int coralKind(int x, int z) {
+		return noise(Math.abs(x), z, 9, 106) < 0.5 ? 0 : 1;
+	}
+
+	/** Un recoin des nefs, contre deux murs : la mer y a poussé ce qu'elle portait, et personne n'y passe. */
+	private boolean nook(int x, int z) {
+		if (get(x, 0, z) != AIR && get(x, 0, z) != carpet || !full[get(x, -1, z)] || !air(x, 1, z) || !air(x, 2, z) || kept(x, 0, z)) {
+			return false;
+		}
+		int alongX = (stands(x - 1, z) ? 1 : 0) + (stands(x + 1, z) ? 1 : 0);
+		int alongZ = (stands(x, z - 1) ? 1 : 0) + (stands(x, z + 1) ? 1 : 0);
+		return alongX == 1 && alongZ == 1;
+	}
+
+	private boolean stands(int x, int z) {
+		return full[get(x, 0, z)] && full[get(x, 1, z)] && full[get(x, 2, z)];
+	}
+
+	/**
+	 * La mer est passée par là : des plaques de corail et d'éponge dans la pierre, du dallage à la marque des eaux, de moins en moins
+	 * nombreuses en montant ; dans les cryptes, où le corail pousse déjà, seulement des éponges. On échange un bloc plein contre un
+	 * bloc plein : ni les murs, ni les passages, ni les cachettes ne changent. Le sol du cœur reste net, pour lire les attaques.
+	 */
+	private void seabed() {
+		boolean[] stone = new boolean[128];
+		for (byte b : new byte[] { brick, mossy, cracked, andesite, paleBrick, slate, sand, redSand, mudBrick, mud, prismBrick, tuffBrick, tuff, prism, darkPrism, moss }) {
+			stone[b] = true;
+		}
+		for (int x = 1 - X; x < X; x++) {
+			int ax = Math.abs(x);
+			for (int z = 2 - Z; z < Z - 1; z++) {
+				boolean heart = Math.max(ax, Math.abs(z)) <= STAGE + 1;
+				for (int h = CRYPT - 1; h < LAKE + 2; h++) {
+					boolean crypt = h < -1;
+					if (!stone[get(x, h, z)] || heart && h == -1 || !bare(x, h, z)) {
+						continue;
+					}
+					double patch = noise(ax, h, z, 5, 110) - Math.max(h, 0) * 0.015;
+					if (patch < 0.6 || speck(x, h, z) > (patch - 0.6) * 5 + 0.35) {
+						continue;
+					}
+					if (noise(ax, h, z, 3, 111) > 0.6 && speck(ax, h + 40, z) < 0.65) { // l'accent : par touches, jamais une pile entière
+						set(x, h, z, sponge);
+					} else if (!crypt) {
+						set(x, h, z, (soaked(x, h, z) ? coral : bleached)[coralKind(x, z)]);
 					}
 				}
 			}
 		}
+	}
+
+	/** Une face au moins de ce bloc se voit. */
+	private boolean bare(int x, int h, int z) {
+		return !full[get(x, h + 1, z)] || !full[get(x - 1, h, z)] || !full[get(x + 1, h, z)] || !full[get(x, h, z - 1)] || !full[get(x, h, z + 1)] || !full[get(x, h - 1, z)];
+	}
+
+	/** Touche l'eau même quand la marée est basse : le corail y reste vivant. */
+	private boolean soaked(int x, int h, int z) {
+		return wet(x - 1, h, z) || wet(x + 1, h, z) || wet(x, h, z - 1) || wet(x, h, z + 1) || wet(x, h + 1, z);
 	}
 
 	/** Un corail enfermé mourrait au premier choc : de la pierre à la place. Et les lumières invisibles tiennent toutes seules. */
@@ -1870,7 +1942,7 @@ public final class CathedralPlan extends ArenaCanvas {
 			for (int z = 1 - Z; z < Z; z++) {
 				for (int h = CRYPT; h < UP; h++) {
 					byte c = get(x, h, z);
-					if (c >= coral[0] && c <= coral[4] && !wet(x - 1, h, z) && !wet(x + 1, h, z) && !wet(x, h, z - 1) && !wet(x, h, z + 1) && !wet(x, h + 1, z)) {
+					if (c >= coral[0] && c <= coral[4] && !soaked(x, h, z)) {
 						set(x, h, z, prism);
 					} else if (c == glow) {
 						lights.add(feet(x, h, z));
