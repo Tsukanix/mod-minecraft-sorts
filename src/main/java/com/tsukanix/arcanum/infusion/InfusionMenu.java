@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.infusion;
 
 import java.util.List;
 
+import com.tsukanix.arcanum.combat.Element;
 import com.tsukanix.arcanum.item.StaffItem;
 import com.tsukanix.arcanum.item.SpellStaffItem;
 import com.tsukanix.arcanum.job.Smith;
@@ -11,6 +12,7 @@ import com.tsukanix.arcanum.quest.Quests;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.SpellTiers;
+import com.tsukanix.arcanum.weapon.ElementArrowItem;
 import com.tsukanix.arcanum.weapon.WandItem;
 
 import org.jspecify.annotations.Nullable;
@@ -50,7 +52,7 @@ public final class InfusionMenu extends AbstractContainerMenu {
 
 	/** Ce qui manque pour infuser, dans l'ordre où on le demande. */
 	public enum Problem {
-		NONE, OBJECT, SPELL, WAND, SHELVES, ORE, WRONG_ORE, LEVELS
+		NONE, OBJECT, SPELL, SAME, WAND, SHELVES, ORE, WRONG_ORE, LEVELS
 	}
 
 	private final Container inputs = new SimpleContainer(INPUTS) {
@@ -138,8 +140,22 @@ public final class InfusionMenu extends AbstractContainerMenu {
 		return Smith.infusion(player, levels(spell));
 	}
 
+	/**
+	 * Une flèche et un bâton : l'élément que prendra la flèche, ou null si la table fait une infusion ordinaire. Le bâton est tout le
+	 * prix : ni minerai, ni niveaux, ni bibliothèques.
+	 */
+	public @Nullable Element arrow() {
+		ItemStack object = inputs.getItem(OBJECT);
+		boolean plain = object.is(Items.ARROW) || object.getItem() instanceof ElementArrowItem;
+		return plain && Infusion.of(object) == null && inputs.getItem(SOURCE).getItem() instanceof SpellStaffItem staff ? Element.of(staff.spell()) : null;
+	}
+
 	/** Ce qui manque encore ; calculé pareil des deux côtés. */
 	public Problem problem() {
+		Element arrow = arrow();
+		if (arrow != null) {
+			return inputs.getItem(OBJECT).is(ElementArrowItem.of(arrow)) ? Problem.SAME : Problem.NONE;
+		}
 		Spell spell = spell();
 		ItemStack ore = inputs.getItem(ORE);
 		if (inputs.getItem(OBJECT).isEmpty()) {
@@ -176,9 +192,22 @@ public final class InfusionMenu extends AbstractContainerMenu {
 			return false;
 		}
 		if (who instanceof ServerPlayer p) {
-			infuse(p);
+			if (arrow() != null) {
+				fletch(p, arrow());
+			} else {
+				infuse(p);
+			}
 		}
 		return true;
+	}
+
+	/** Le bâton est détruit, et la flèche prend son élément. Le sort, lui, reste appris, comme après toute infusion. */
+	private void fletch(ServerPlayer p, Element element) {
+		Memories.learn(p, spell());
+		inputs.setItem(SOURCE, ItemStack.EMPTY);
+		inputs.setItem(OBJECT, new ItemStack(ElementArrowItem.of(element)));
+		flourish();
+		broadcastChanges();
 	}
 
 	private void infuse(ServerPlayer p) {
@@ -200,14 +229,19 @@ public final class InfusionMenu extends AbstractContainerMenu {
 			inputs.removeItem(ORE, ores(spell));
 		}
 		inputs.setItem(OBJECT, object);
+		flourish();
+		Quests.infused(p);
+		broadcastChanges();
+	}
+
+	/** Les lueurs et le son de la table quand elle a réussi. */
+	private void flourish() {
 		access.execute((level, pos) -> {
 			((ServerLevel) level).sendParticles(SoftParticles.ENCHANT, pos.getX() + 0.5, pos.getY() + 1.4, pos.getZ() + 0.5, 80, 0.4, 0.5, 0.4, 0.8);
 			((ServerLevel) level).sendParticles(SoftParticles.END_ROD, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 14, 0.2, 0.2, 0.2, 0.06);
 			level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1, 0.8F);
 			level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.2F, 1.1F);
 		});
-		Quests.infused(p);
-		broadcastChanges();
 	}
 
 	@Override

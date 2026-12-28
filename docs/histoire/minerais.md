@@ -70,6 +70,12 @@ Un exemple : Rift vient de Marge, donc il faut de l'Encre dure. Pour un sort de 
 - **[Proposé]** Dans ce cas, l'ancien objet perd son sort mais n'est pas détruit : l'épée redevient une épée normale.
 - **[Proposé]** Il faut un nouveau minerai à chaque passage, et c'est lui qui choisit le nouvel effet.
 
+### Une flèche et un bâton
+
+- **[Tsukanix]** À une table déjà créée, une flèche se combine à un bâton. Le bâton est détruit, et la flèche prend son élément. Elle devient infinie.
+- **[Proposé]** C'est la table d'infusion. Le bâton est tout le prix : ni minerai, ni niveaux, ni bibliothèques. Son sort reste appris, comme après une infusion.
+- **[Proposé]** Chaque élément a son effet : le feu enflamme, le givre ralentit, le vent repousse, l'orage saute sur le voisin, l'eau mouille, la vie soigne le tireur, l'étoile révèle, le vide attire, l'acier blesse plus, la force soulève.
+
 ## Les bibliothèques enchantées
 
 **[Tsukanix]** La table s'améliore avec des bibliothèques enchantées, qui permettent d'infuser des sorts plus puissants. On peut aussi infuser les sorts de l'histoire principale.

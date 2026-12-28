@@ -34,6 +34,7 @@ push, mais on ne l'attend pas (elle a déjà mis plus de 20 minutes).
 | `src/gametest/java/.../world/TestMapGameTests.java` | Map de test : type de monde, place d'arrivée, panneaux, textes. L'écart entre les lieux est dans `HautaccordGameTests` |
 | `src/gametest/java/.../creature/CreatureGameTests.java` | La crue, les 36 monstres des mondes |
 | `src/gametest/java/.../infusion/InfusionGameTests.java` | Table d'infusion, Bassin des souvenirs, bibliothèques, cadeaux des minerais |
+| `src/gametest/java/.../weapon/ElementArrowGameTests.java` | Flèches élémentaires : jamais épuisées avec les quatre arcs, copies impossibles à ramasser, effet de chaque élément |
 | `src/gametest/java/.../spell/WorldTreeGameTests.java` | Arbre du monde : dessin, soins, protection et sa fin, réparations, cultures, constructions épargnées, un seul arbre par endroit, retrait, ciel ouvert, petit arbre provisoire, temps par tick |
 
 - **Effets** (#37) : chaque test fumée vérifie que le sort affiche son cercle de lancement et qu'aucune entité d'effet (`arcanum.fx`) ne reste 60 ticks après sa fin. `fxScopeCleansUp` vérifie les plafonds et la fermeture ; `orphanFxEntityIsRemoved` vérifie le nettoyage après un arrêt brutal.

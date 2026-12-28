@@ -29,6 +29,7 @@
 		"PlayerListMixin",
 		"PlayerPoseMixin",
 		"ProjectileMixin",
+		"ProjectileWeaponItemMixin",
 		"PvpStaffDropMixin",
 		"ServerExplosionMixin",
 		"ServerLevelMixin",
