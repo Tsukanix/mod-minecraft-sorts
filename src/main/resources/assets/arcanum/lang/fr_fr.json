@@ -2839,5 +2839,11 @@
   "item.arcanum.netherite_greatsword": "Épée à deux mains en Netherite",
   "item.arcanum.netherite_katana": "Katana en Netherite",
   "item.arcanum.netherite_dagger": "Dague en Netherite",
-  "item.arcanum.netherite_greataxe": "Hache à deux mains en Netherite"
+  "item.arcanum.netherite_greataxe": "Hache à deux mains en Netherite",
+  "key.arcanum.lantern": "Lanterne : accrocher à la ceinture, reprendre",
+  "item.arcanum.lantern.gift": "À porter, elle donne : %s",
+  "item.arcanum.lantern.key": "%s : l'accrocher à la ceinture",
+  "message.arcanum.lantern.none": "Prends une lanterne en main pour l'accrocher à ta ceinture.",
+  "message.arcanum.lantern.arena": "Pas de lanterne à la ceinture ici.",
+  "message.arcanum.lantern.carried": "Cette lanterne garde un sort : elle se porte, elle ne se pose pas."
 }

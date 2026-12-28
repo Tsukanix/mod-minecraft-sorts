@@ -74,6 +74,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <li>{@code essai} : la map de test, sa place d'arrivée, ses panneaux et ses lieux vus du ciel ;</li>
  * <li>{@code armes} : arbres, carte, barre du haut et chaque arme en main ({@link ArmsLab}) ;</li>
  * <li>{@code arbres} : l'écran des compétences, arbre par arbre, puis dans une petite fenêtre ;</li>
+ * <li>{@code lanternes} : une galerie noire, la lumière de chaque élément, la lanterne à la ceinture ({@link LanternLab}) ;</li>
  * <li>{@code journal} : le journal de quêtes au départ, au milieu et à la fin ({@link StoryLab}).</li>
  * <li>{@code spell:id+id} ou {@code spell:tier1} : ces sorts, vus par le lanceur, la cible et de loin, jour et nuit ({@link SpellLab}).</li>
  * </ul>
@@ -242,6 +243,7 @@ public final class BlastLab implements ClientModInitializer {
 				case "journal" -> StoryLab.journal();
 				case "armes" -> ArmsLab.run();
 				case "arbres" -> ArmsLab.trees();
+				case "lanternes" -> LanternLab.run();
 				case "city" -> SpellLab.city(String.valueOf(SEED));
 				case "air" -> SpellLab.air(p[1]);
 				case "raid" -> SpellLab.raid(p[1]);

@@ -13,6 +13,7 @@ import com.tsukanix.arcanum.gear.ArchmageArmor;
 import com.tsukanix.arcanum.gear.MageArmor;
 import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.job.Jobs;
+import com.tsukanix.arcanum.lantern.Lanterns;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.map.Maps;
 import com.tsukanix.arcanum.network.ArcanumNetwork;
@@ -118,6 +119,7 @@ public class Arcanum implements ModInitializer {
 		Arms.init(); // 1.0 : suites, attaques spéciales et sortilèges d'arme
 		Jobs.init(); // 1.0 : métiers des outils
 		Maps.init(); // 1.0 : carte, repères et quêtes suivies
+		Lanterns.init(); // lanternes portées et leurs bienfaits
 		CreatureSpawns.init(); // monstres des mondes, et la crue
 		Heirs.init(); // les gens de la secte
 		Ruins.init(); // ruines des factions

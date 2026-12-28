@@ -11,6 +11,7 @@ Le plan d'origine est dans [`futur/`](../futur/README.md). Tous les chiffres son
 | [`weapon`](../../src/main/java/com/tsukanix/arcanum/weapon) | les armes, les suites de coups, les attaques spéciales, les fusions, les sortilèges |
 | [`job`](../../src/main/java/com/tsukanix/arcanum/job) | les six métiers, et la mémoire des blocs posés |
 | [`map`](../../src/main/java/com/tsukanix/arcanum/map) | les repères et les quêtes suivies |
+| [`lantern`](../../src/main/java/com/tsukanix/arcanum/lantern) | les lanternes portées, leur lumière et leur bienfait |
 
 ## Les touches
 
@@ -22,6 +23,7 @@ Le plan d'origine est dans [`futur/`](../futur/README.md). Tous les chiffres son
 | attaque, baguette en main | trait gratuit | `client/weapon/WeaponInput` |
 | **G** | sort infusé, comme avant ; au bon moment, dernier coup ou fusion | `client/input/StaffInput` |
 | **M**, **J** | carte, journal des quêtes | `client/map/MapScreen` |
+| **B** | lanterne : l'accrocher à la ceinture, la reprendre | `client/lantern/LanternClient` |
 
 Le client n'envoie que l'intention (`ArmsInputPayload`, `SkillPayload`, `MapActionPayload`). Le serveur revérifie l'arme, la compétence, la mana et la recharge.
 
@@ -137,6 +139,44 @@ Un arbre dont une bûche a été posée par un joueur ne tombe pas : c'est peut-
 - **La barre du haut** (`GoalBar`) montre les quêtes suivies, trois au plus, et les repères qui guident. Un losange plein est un lieu exact, un losange creux une zone.
   Jamais un joueur, jamais dans une arène. Elle fait descendre la barre des boss.
 - Une nouvelle étape de quête déclare son lieu dans `QuestPlaces`.
+
+## Les lanternes
+
+Toute lanterne du jeu éclaire celui qui la porte : en main, dans l'autre main ou à la ceinture (**B**). Un sort infusé change la couleur de la lumière et
+donne un bienfait. Une seule lanterne compte à la fois ; l'infusée passe avant l'ordinaire.
+
+```mermaid
+flowchart TD
+  a(["Une fois par seconde, pour chaque joueur"]) --> b{"Lanterne infusée portée ?"}
+  b -->|"non"| z["Retirer le bienfait de la lanterne d'avant"]
+  b -->|"oui"| c{"Infusion.ready : hors PVP, souvenir encore vivant ?"}
+  c -->|"non"| z
+  c -->|"oui"| d["Glow.of : l'élément du sort choisit la couleur et le bienfait"]
+  d --> e["Redonner l'effet, s'il est l'heure"]
+```
+
+| Élément | Lumière | Bienfait, toujours au premier niveau |
+|---|---|---|
+| Feu | orange | résistance au feu |
+| Givre | bleu pâle | deux cœurs de protection, refaits toutes les 30 secondes |
+| Vent | vert d'eau | vitesse |
+| Foudre | jaune | célérité |
+| Eau | bleu | respiration sous l'eau |
+| Vie | verte | un demi-cœur toutes les 8 secondes |
+| Étoile | blanc bleuté | vision nocturne |
+| Vide | violette | chute lente |
+| Acier | blanche | résistance |
+| Force | dorée | force |
+
+La portée est de 13 blocs, 10 pour la lanterne des âmes, et monte jusqu'à 19 avec un grand sort. Tout se règle dans `Glow` et en haut de `Lanterns`.
+
+**Pourquoi c'est léger.** La lumière n'existe que chez le client : aucun bloc ne change, aucun tronçon n'est reconstruit, les monstres apparaissent comme avant.
+`LanternLights` écrit huit lanternes au plus à la suite des réglages que le jeu envoie déjà à la carte graphique à chaque image, et complète le nuanceur du
+terrain au chargement. Deux limites : cette lumière traverse les murs, et un pack de ressources ou un mod qui remplace le nuanceur du terrain peut l'éteindre au
+sol (le journal le dit). Les créatures, les coffres et la main restent éclairés, sans la couleur.
+
+Une lanterne infusée ne se pose pas : posée, elle perdrait son sort. Celle de la ceinture tombe à la mort, sauf avec `keepInventory`. La touche **B** ne fait rien
+sur une carte de raid ou du Colisée, où l'équipement est prêté.
 
 ## Ajouter une arme
 

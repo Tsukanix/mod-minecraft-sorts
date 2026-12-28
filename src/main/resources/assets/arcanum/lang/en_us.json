@@ -2839,5 +2839,11 @@
   "item.arcanum.netherite_greatsword": "Netherite Greatsword",
   "item.arcanum.netherite_katana": "Netherite Katana",
   "item.arcanum.netherite_dagger": "Netherite Dagger",
-  "item.arcanum.netherite_greataxe": "Netherite Greataxe"
+  "item.arcanum.netherite_greataxe": "Netherite Greataxe",
+  "key.arcanum.lantern": "Lantern: hang on belt, take back",
+  "item.arcanum.lantern.gift": "When carried, it gives: %s",
+  "item.arcanum.lantern.key": "%s: hang it on your belt",
+  "message.arcanum.lantern.none": "Hold a lantern to hang it on your belt.",
+  "message.arcanum.lantern.arena": "No lantern on your belt here.",
+  "message.arcanum.lantern.carried": "This lantern holds a spell: it is carried, not placed."
 }
