@@ -513,7 +513,7 @@ public class LotThreeGameTests {
 		});
 	}
 
-	/** Une flèche fait partir une mine ; une bête paisible passe ; à t400 il ne reste rien ; un lanceur parti non plus. */
+	/** Une flèche fait partir une mine ; une bête qui porte un nom passe, une bête sauvage non ; à t400 il ne reste rien ; un lanceur parti non plus. */
 	@GameTest(maxTicks = 2600, environment = "arcanum:lot3_9")
 	public void minesMelt(GameTestHelper helper) {
 		Stage s = new Stage(helper, 30);
@@ -528,18 +528,26 @@ public class LotThreeGameTests {
 					var pig = EntityTypes.PIG.create(s.level, EntitySpawnReason.TRIGGERED);
 					s.put(pig, 0.5, 0, 8.5);
 					pig.setNoAi(true);
+					pig.setCustomName(net.minecraft.network.chat.Component.literal("Rose"));
 					s.level.addFreshEntity(pig);
 					s.spawned.add(pig);
 				}
 				case 90 -> {
-					helper.assertTrue(FrostMinesSpell.count(s.caster) == 5, "Une bête paisible ne fait rien partir");
+					helper.assertTrue(FrostMinesSpell.count(s.caster) == 5, "Une bête qui porte un nom ne fait rien partir");
 					arrow(s, s.caster, 3.8, 3, 8.5, 0).setDeltaMovement(0, -1.5, 0);
 				}
 				case 115 -> {
 					helper.assertTrue(FrostMinesSpell.count(s.caster) == 4, "La flèche fait partir une mine : " + FrostMinesSpell.count(s.caster));
-					near(helper, lost((LivingEntity) s.spawned.getFirst()), 0, 0, "La bête paisible n'est pas blessée");
+					near(helper, lost((LivingEntity) s.spawned.getFirst()), 0, 0, "La bête nommée n'est pas blessée");
 				}
-				case 435 -> helper.assertTrue(FrostMinesSpell.count(s.caster) == 4, "Encore là avant 400 ticks");
+				case 395 -> {
+					helper.assertTrue(FrostMinesSpell.count(s.caster) == 4, "Encore là, et la bête nommée n'y a pas touché");
+					s.spawned.getFirst().setCustomName(null);
+				}
+				case 435 -> {
+					int left = FrostMinesSpell.count(s.caster);
+					helper.assertTrue(left > 0 && left < 4, "Sans nom, elle fait partir une mine comme un monstre, et les autres durent 400 ticks : " + left);
+				}
 				case 446 -> helper.assertTrue(FrostMinesSpell.count(s.caster) == 0, "Fondues à 400 ticks");
 				case 470 -> {
 					clean(s);
