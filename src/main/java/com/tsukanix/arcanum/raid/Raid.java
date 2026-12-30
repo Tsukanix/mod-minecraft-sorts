@@ -47,6 +47,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -80,6 +81,12 @@ public final class Raid {
 	private static final float FULL_CREW = 0.8F;
 	/** En Normal, ce que le gardien perd de vie et de force à chaque essai perdu : qui insiste finit par passer. */
 	private static final float WORN = 0.1F;
+	/** On cherche les créatures prises dans le sol tous les tant de ticks. */
+	private static final int UNBURY_TICKS = 5;
+	/** Le cœur d'un corps, en blocs : demi-largeur, bas et haut. Des pieds dans une dalle ou une épaule contre un mur ne comptent pas. */
+	private static final double CORE_HALF = 0.3;
+	private static final double CORE_LOW = 0.6;
+	private static final double CORE_HIGH = 1.4;
 	/** La mana revient plus vite en raid : un boss dure des minutes. */
 	public static final float MANA = 2;
 
@@ -596,6 +603,9 @@ public final class Raid {
 		}
 		ticks++;
 		creatures.removeIf(RaidCreature::isRemoved);
+		if (ticks % UNBURY_TICKS == 0) {
+			creatures.forEach(this::unbury);
+		}
 		if (players().isEmpty()) {
 			end(Result.STOPPED);
 			finish();
@@ -649,6 +659,31 @@ public final class Raid {
 		if (ticks % 5 == 0) {
 			bar.setName(stage.title());
 			bar.setProgress(pause >= 0 ? 1 : Math.clamp(stage.progress(), 0F, 1F));
+		}
+	}
+
+	/**
+	 * Le décor s'est réparé sur une créature descendue dans un cratère : elle revient là où elle se tenait avant d'y entrer. Celles qui
+	 * volent, traversent les murs ou s'enterrent exprès (intouchables) ne bougent pas, ni celles posées dès le départ dans le décor.
+	 */
+	private void unbury(RaidCreature c) {
+		if (c.noPhysics || c.isNoGravity() || c.untouchable() || c.isDeadOrDying()) {
+			return;
+		}
+		Vec3 at = c.position();
+		AABB core = new AABB(at.x - CORE_HALF, at.y + CORE_LOW, at.z - CORE_HALF, at.x + CORE_HALF, at.y + CORE_HIGH, at.z + CORE_HALF);
+		if (map.plan.free(core)) {
+			if (c.onGround()) {
+				c.ground = at;
+			}
+		} else if (c.ground != null && !level.noCollision(c, core)) {
+			Vec3 from = c.ground;
+			Vec3 to = map.falls == null || map.falls.solid(from) ? from
+				: grounds().stream().map(Vec3::atBottomCenterOf).min(Comparator.comparingDouble(v -> v.distanceToSqr(from))).orElse(from);
+			c.getNavigation().stop();
+			c.teleportTo(to.x, to.y, to.z);
+			c.launch(Vec3.ZERO);
+			c.resetFallDistance();
 		}
 	}
 

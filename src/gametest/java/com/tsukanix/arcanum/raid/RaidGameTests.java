@@ -13,12 +13,14 @@ import com.tsukanix.arcanum.raid.boss.ChampionBrain;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** Le mode Raid : étapes, boss, joueurs à terre, défaite, course, et un raid pendant une partie PVP. */
@@ -74,6 +76,40 @@ public final class RaidGameTests {
 				helper.assertTrue(r.fighting() && r.standing().contains(maker), "Les créatures le visent, l'essai n'est pas perdu");
 				Raids.leave(maker);
 				helper.assertTrue(maker.gameMode.getGameModeForPlayer() == GameType.CREATIVE, "Rentré chez lui en créatif");
+				end(helper.getLevel().getServer(), all);
+			})
+			.thenSucceed();
+	}
+
+	/** Un cratère s'ouvre sous une créature, puis le décor se répare : elle ne reste pas enfermée dessous. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:raid_19")
+	public void craterFreesCreatures(GameTestHelper helper) {
+		List<ServerPlayer> all = players(helper, 1);
+		ServerPlayer p = all.getFirst();
+		start(helper, all, RaidOptions.Variant.BOSS, RaidOptions.Difficulty.NORMAL);
+		RaidCreature[] c = new RaidCreature[1];
+		Vec3[] at = new Vec3[1];
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(p) != null))
+			.thenExecuteAfter(BEGIN, () -> {
+				Raid r = Raids.of(p);
+				at[0] = Vec3.atBottomCenterOf(r.map().plan.stage()).add(12, 0, 0);
+				c[0] = r.spawn("statue", at[0], 100, false, 1, (b, raid) -> new RaidBrain(b, raid) {
+					@Override
+					protected void idle() {
+					}
+				});
+			})
+			.thenExecuteAfter(20, () -> {
+				at[0] = c[0].position();
+				BlockPos feet = BlockPos.containing(at[0]);
+				BlockPos.betweenClosed(feet.offset(-2, -4, -2), feet.offset(2, -1, 2)).forEach(b -> Raids.of(p).level().setBlockAndUpdate(b, Blocks.AIR.defaultBlockState()));
+			})
+			.thenExecuteAfter(40, () -> helper.assertTrue(c[0].getY() < at[0].y - 2, "Elle est au fond du cratère : " + c[0].position()))
+			.thenWaitUntil(() -> helper.assertFalse(Raids.of(p).level().getBlockState(BlockPos.containing(at[0]).below(2)).isAir(), "Le sol se répare"))
+			.thenExecuteAfter(20, () -> {
+				helper.assertTrue(c[0].isAlive() && c[0].getY() > at[0].y - 0.5, "Elle est de nouveau sur le sol : " + c[0].position() + " au lieu de " + at[0]);
+				helper.assertTrue(c[0].level().noCollision(c[0]), "Et rien ne l'enferme");
 				end(helper.getLevel().getServer(), all);
 			})
 			.thenSucceed();

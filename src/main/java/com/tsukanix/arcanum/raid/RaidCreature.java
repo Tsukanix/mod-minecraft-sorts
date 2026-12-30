@@ -109,6 +109,8 @@ public final class RaidCreature extends Monster {
 	private float bonus = 1;
 	private int interrupts;
 	private Vec3 kept = Vec3.ZERO;
+	/** Dernier endroit où elle se tenait à l'air libre ; null : jamais encore ({@link Raid}). */
+	@Nullable Vec3 ground;
 	private int slowUntil;
 	private int chimeAt;
 	private final Map<SpellContext, Float> casts = new WeakHashMap<>();
