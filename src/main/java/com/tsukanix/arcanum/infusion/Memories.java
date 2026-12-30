@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -80,6 +81,14 @@ public record Memories(Set<Identifier> learned, Map<Identifier, Long> bound) {
 		share(p);
 		p.sendSystemMessage(Component.translatable("message.arcanum.basin.learned", spell.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
 		return true;
+	}
+
+	/** Le Bassin connaît tous les sorts, ou plus aucun (commande d'essai). Les objets déjà infusés gardent le leur. */
+	public static void all(ServerPlayer p, boolean known) {
+		MinecraftServer server = p.level().getServer();
+		Set<Identifier> learned = known ? SpellRegistry.all().stream().filter(s -> SpellTiers.of(s) > 0).map(Spell::id).collect(Collectors.toUnmodifiableSet()) : Set.of();
+		save(server, p.getUUID(), new Memories(learned, of(server, p.getUUID()).bound));
+		share(p);
 	}
 
 	/** Donne un nouveau numéro à ce souvenir : l'objet qui portait l'ancien s'éteint. */

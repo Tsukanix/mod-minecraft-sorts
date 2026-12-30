@@ -14,6 +14,7 @@ import com.tsukanix.arcanum.raid.RaidOptions;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -143,12 +144,21 @@ public final class ArcanumMenuScreen extends Screen {
 		if (!state.raids().contains(raid)) {
 			raid = state.raids().getFirst();
 		}
-		cycle(0, "raid_name", CycleButton.<String>builder(r -> Component.translatable("raid.arcanum.name." + r), raid).withValues(state.raids()), r -> raid = r);
+		cycle(0, "raid_name", CycleButton.<String>builder(this::raidName, raid).withValues(state.raids()), r -> {
+			raid = r;
+			rebuildWidgets(); // le bouton « Lancer » suit le raid montré
+		});
 		cycle(1, "variant", CycleButton.<RaidOptions.Variant>builder(v -> Component.translatable("raid.arcanum.variant." + v.id()), variant)
 			.withValues(RaidOptions.Variant.values()), v -> variant = v);
 		cycle(2, "difficulty", CycleButton.<RaidOptions.Difficulty>builder(d -> Component.translatable("raid.arcanum.difficulty." + d.id()), difficulty)
 			.withValues(RaidOptions.Difficulty.values()), d -> difficulty = d);
-		startRow(() -> send(new MenuActionPayload(MenuActionPayload.RAID_START, variant.id(), raid, difficulty.ordinal(), 0, false))).active = state.host();
+		startRow(() -> send(new MenuActionPayload(MenuActionPayload.RAID_START, variant.id(), raid, difficulty.ordinal(), 0, false))).active = state.host() && state.won().contains(raid);
+	}
+
+	/** Un raid jamais gagné se lit en gris. */
+	private Component raidName(String id) {
+		Component name = Component.translatable("raid.arcanum.name." + id);
+		return state.won().contains(id) ? name : name.copy().withStyle(ChatFormatting.DARK_GRAY);
 	}
 
 	/** Dernière ligne d'une page de réglages : retour, et lancer. */
@@ -205,7 +215,7 @@ public final class ArcanumMenuScreen extends Screen {
 	}
 
 	private String raidNote() {
-		return state.raids().isEmpty() ? "screen.arcanum.menu.no_raid" : state.raidRunning() ? "screen.arcanum.menu.raid_running" : state.host() ? null : "screen.arcanum.menu.host_only";
+		return state.raids().isEmpty() ? "screen.arcanum.menu.no_raid" : state.raidRunning() ? "screen.arcanum.menu.raid_running" : !state.host() ? "screen.arcanum.menu.host_only" : state.won().contains(raid) ? null : "screen.arcanum.menu.raid_locked";
 	}
 
 	@Override

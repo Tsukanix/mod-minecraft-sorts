@@ -43,7 +43,7 @@
 			"com.tsukanix.arcanum.creature.CreatureGameTests",
 			"com.tsukanix.arcanum.infusion.InfusionGameTests", "com.tsukanix.arcanum.ruin.CampGameTests", "com.tsukanix.arcanum.ruin.KeeperGameTests",
 			"com.tsukanix.arcanum.world.SoftSaveGameTests", "com.tsukanix.arcanum.world.TestMapGameTests",
-			"com.tsukanix.arcanum.skill.SkillGameTests", "com.tsukanix.arcanum.weapon.WeaponGameTests", "com.tsukanix.arcanum.weapon.ElementArrowGameTests", "com.tsukanix.arcanum.job.JobGameTests", "com.tsukanix.arcanum.map.MapGameTests", "com.tsukanix.arcanum.lantern.LanternGameTests",
+			"com.tsukanix.arcanum.progress.EverythingGameTests", "com.tsukanix.arcanum.skill.SkillGameTests", "com.tsukanix.arcanum.weapon.WeaponGameTests", "com.tsukanix.arcanum.weapon.ElementArrowGameTests", "com.tsukanix.arcanum.job.JobGameTests", "com.tsukanix.arcanum.map.MapGameTests", "com.tsukanix.arcanum.lantern.LanternGameTests",
 			"com.tsukanix.arcanum.network.TickPayloadGameTests",
 			"com.tsukanix.arcanum.world.MedievalRealmGameTests",
 			"com.tsukanix.arcanum.world.CityGenBench"

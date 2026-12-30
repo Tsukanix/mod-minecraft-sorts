@@ -261,6 +261,23 @@ public final class Quests {
 		event(p, QuestStep.INFUSE);
 	}
 
+	/** Toute l'histoire est vécue, quartiers compris (commande d'essai) : ni message, ni récompense. */
+	public static void all(ServerPlayer p) {
+		Set<String> done = new HashSet<>(done(p));
+		for (QuestStep s : QuestStep.values()) {
+			done.add(s.id());
+			if (s.line() != QuestStep.Line.MAIN) {
+				done.add(VISITED + s.line().id());
+			}
+		}
+		p.setAttached(DONE, Set.copyOf(done));
+	}
+
+	/** L'histoire recommence au premier chapitre (commande d'essai). */
+	public static void clear(ServerPlayer p) {
+		p.removeAttached(DONE);
+	}
+
 	/** Un événement ne compte que si c'est l'étape en cours : on ne saute rien. */
 	static void event(ServerPlayer p, QuestStep step) {
 		if (Adventure.on(p.level().getServer()) && current(p, step.line()) == step) {

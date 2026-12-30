@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.skill;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -152,7 +154,7 @@ public record Skills(Map<String, Integer> xp, Map<String, Set<String>> taken, fl
 
 	/** Points à dépenser dans cet arbre. */
 	public int points(Tree tree) {
-		return level(tree) - taken(tree).size();
+		return Math.max(0, level(tree) - taken(tree).size()); // la commande d'essai en donne plus que de niveaux
 	}
 
 	/** Peut-on prendre cette compétence maintenant ? */
@@ -276,6 +278,26 @@ public record Skills(Map<String, Integer> xp, Map<String, Set<String>> taken, fl
 		Map<String, Set<String>> taken = new HashMap<>(now.taken);
 		taken.remove(tree.id());
 		p.setAttached(DATA, new Skills(Map.copyOf(xp), Map.copyOf(taken), now.kept, now.days));
+		Mana.refreshMax(p);
+	}
+
+	/** Tous les arbres au plus haut, toutes les compétences prises (commande d'essai). */
+	public static void all(ServerPlayer p) {
+		Map<String, Integer> xp = new HashMap<>();
+		Map<String, Set<String>> taken = new HashMap<>();
+		for (Tree t : Tree.values()) {
+			xp.put(t.id(), Tree.total(Tree.MAX_LEVEL));
+			taken.put(t.id(), Arrays.stream(Node.values()).filter(t::offers).map(Node::id).collect(Collectors.toUnmodifiableSet()));
+		}
+		Skills now = of(p);
+		p.setAttached(DATA, new Skills(Map.copyOf(xp), Map.copyOf(taken), now.kept, now.days));
+		Mana.refreshMax(p);
+	}
+
+	/** Comme s'il n'avait encore rien appris (commande d'essai). */
+	public static void clear(ServerPlayer p) {
+		PENDING.remove(p.getUUID());
+		p.setAttached(DATA, NEW);
 		Mana.refreshMax(p);
 	}
 

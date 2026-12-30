@@ -194,6 +194,11 @@ public final class Camps {
 		return p.getAttachedOrElse(OPENED, Set.of()).contains(RAIDED);
 	}
 
+	/** Les coffres de la secte lui redonnent un sort (commande d'essai). Les garnisons, elles, sont au monde. */
+	public static void clear(ServerPlayer p) {
+		p.removeAttached(OPENED);
+	}
+
 	private static void raid(ServerPlayer p) {
 		Set<String> now = new HashSet<>(p.getAttachedOrElse(OPENED, Set.of()));
 		now.add(RAIDED);

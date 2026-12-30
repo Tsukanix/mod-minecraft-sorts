@@ -141,6 +141,11 @@ public final class Ruins {
 		return !p.getAttachedOrElse(OPENED, Set.of()).isEmpty();
 	}
 
+	/** Les ruines lui redonnent leur sort (commande d'essai). */
+	public static void clear(ServerPlayer p) {
+		p.removeAttached(OPENED);
+	}
+
 	/** Ce joueur a-t-il déjà pris ce que cette ruine garde ? Son propre client peut le demander aussi. */
 	public static boolean taken(Player p, Ruin ruin) {
 		return p.getAttachedOrElse(OPENED, Set.of()).contains(ruin.id());
