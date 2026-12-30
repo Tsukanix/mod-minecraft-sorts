@@ -21,7 +21,7 @@ public class RaidRaiseGameTests {
 	@GameTest(maxTicks = 6000, environment = "arcanum:raid_ultimes_1")
 	public void dawnRaisesTwo(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
-		List<ServerPlayer> all = java.util.stream.Stream.generate(() -> Guests.leaving(helper, ArenaGameTests.player(helper))).limit(4).toList();
+		List<ServerPlayer> all = java.util.stream.Stream.generate(() -> Guests.survival(Guests.leaving(helper, ArenaGameTests.player(helper)))).limit(4).toList();
 		ServerPlayer a = all.getFirst();
 		List<ServerPlayer> others = all.subList(1, 4);
 		Raids.stop(server);

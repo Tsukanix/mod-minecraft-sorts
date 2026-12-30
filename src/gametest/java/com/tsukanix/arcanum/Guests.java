@@ -37,6 +37,12 @@ public final class Guests {
 		return leaving(helper, p);
 	}
 
+	/** Celui du jeu commence en créatif, et le garderait dans un raid : en survie, il est blessé comme un vrai joueur. */
+	public static ServerPlayer survival(ServerPlayer p) {
+		p.setGameMode(GameType.SURVIVAL);
+		return p;
+	}
+
 	/** Un joueur déjà créé, qui partira lui aussi à la fin, que l'essai soit réussi ou raté. */
 	public static ServerPlayer leaving(GameTestHelper helper, ServerPlayer p) {
 		info(helper).addListener(new GameTestListener() {

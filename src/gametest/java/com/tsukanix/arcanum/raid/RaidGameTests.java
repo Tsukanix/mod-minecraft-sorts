@@ -18,6 +18,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 /** Le mode Raid : étapes, boss, joueurs à terre, défaite, course, et un raid pendant une partie PVP. */
@@ -25,7 +26,7 @@ public final class RaidGameTests {
 	private static final int BEGIN = Raid.PAUSE_TICKS + 25;
 
 	private static List<ServerPlayer> players(GameTestHelper helper, int n) {
-		return IntStream.range(0, n).mapToObj(i -> Guests.leaving(helper, ArenaGameTests.player(helper))).toList();
+		return IntStream.range(0, n).mapToObj(i -> Guests.survival(Guests.leaving(helper, ArenaGameTests.player(helper)))).toList();
 	}
 
 	private static void start(GameTestHelper helper, List<ServerPlayer> all, RaidOptions.Variant variant, RaidOptions.Difficulty difficulty) {
@@ -49,6 +50,33 @@ public final class RaidGameTests {
 
 	private static void to(ServerPlayer p, Vec3 at) {
 		p.teleportTo(p.level(), at.x, at.y, at.z, Set.of(), 0F, 0F, true);
+	}
+
+	/** Entré en créatif, il y reste, les créatures le visent et l'étape ne se perd pas ; entré en survie, il passe en aventure. Chacun retrouve son mode. */
+	@GameTest(maxTicks = 6000, environment = "arcanum:raid_18")
+	public void creativeStays(GameTestHelper helper) {
+		List<ServerPlayer> all = players(helper, 2);
+		ServerPlayer maker = all.getFirst();
+		ServerPlayer other = all.get(1);
+		maker.setGameMode(GameType.CREATIVE);
+		start(helper, all, RaidOptions.Variant.FULL, RaidOptions.Difficulty.NORMAL);
+		helper.startSequence()
+			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(maker) != null))
+			.thenExecute(() -> {
+				helper.assertTrue(maker.gameMode.getGameModeForPlayer() == GameType.CREATIVE, "Il reste en créatif");
+				helper.assertTrue(other.gameMode.getGameModeForPlayer() == GameType.ADVENTURE, "L'autre passe en aventure");
+				Raids.leave(other); // seul en créatif : l'équipe compte quand même quelqu'un debout
+				helper.assertTrue(other.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "L'autre retrouve la survie");
+			})
+			.thenWaitUntil(() -> helper.assertTrue(Raids.of(maker).fighting(), "Le combat commence"))
+			.thenExecuteAfter(20, () -> {
+				Raid r = Raids.of(maker);
+				helper.assertTrue(r.fighting() && r.standing().contains(maker), "Les créatures le visent, l'essai n'est pas perdu");
+				Raids.leave(maker);
+				helper.assertTrue(maker.gameMode.getGameModeForPlayer() == GameType.CREATIVE, "Rentré chez lui en créatif");
+				end(helper.getLevel().getServer(), all);
+			})
+			.thenSucceed();
 	}
 
 	/** Du premier sbire à la victoire : toutes les étapes, les quatre phases, les plafonds, et chacun rentre avec ses affaires. */

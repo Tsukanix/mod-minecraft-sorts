@@ -21,6 +21,8 @@ flowchart TD
 
 Source : [`Raids`](../../src/main/java/com/tsukanix/arcanum/raid/Raids.java) (démarrage), [`Raid`](../../src/main/java/com/tsukanix/arcanum/raid/Raid.java) (déroulement), [`RaidReturn`](../../src/main/java/com/tsukanix/arcanum/raid/RaidReturn.java) (retour), [`RaidRewards`](../../src/main/java/com/tsukanix/arcanum/raid/RaidRewards.java).
 
+Un joueur entre en mode aventure, et retrouve son mode de jeu à la sortie. S'il était en **créatif**, il y reste pendant tout le raid : les gardiens le visent, mais ne le blessent pas. C'est la façon rapide d'essayer un raid (`/arcanum raid skip` passe une étape).
+
 ## Un tick de raid
 
 ```mermaid

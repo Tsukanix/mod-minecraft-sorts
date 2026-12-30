@@ -123,7 +123,7 @@ public class RaidBotGameTests {
 		Raids.stop(server);
 		List<String> order = List.copyOf(Raids.ids());
 		List<String> todo = wanted.equals("tout") ? order : Arrays.asList(wanted.split(","));
-		List<Bot> bots = IntStream.range(0, n).mapToObj(i -> new Bot(ArenaGameTests.player(helper), i)).toList();
+		List<Bot> bots = IntStream.range(0, n).mapToObj(i -> new Bot(com.tsukanix.arcanum.Guests.survival(ArenaGameTests.player(helper)), i)).toList();
 		String kit = java.util.Objects.requireNonNullElse(System.getenv("ARCANUM_BOT_KIT"), "baton");
 		bots.forEach(b -> b.sword = kit.equals("epee") || kit.equals("mixte") && b.turn % 2 == 0);
 		int[] at = { 0, 0 }; // raid, ticks de combat
