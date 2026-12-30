@@ -2,12 +2,17 @@ package com.tsukanix.arcanum.job;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
+import com.tsukanix.arcanum.combat.Beasts;
+import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.map.Markers;
 import com.tsukanix.arcanum.skill.Node;
@@ -15,6 +20,7 @@ import com.tsukanix.arcanum.skill.Skills;
 import com.tsukanix.arcanum.skill.Tree;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
@@ -43,6 +49,10 @@ final class Lumberjack {
 	private static final int TREE = 64;
 	private static final int GIANT = 256;
 	private static final int BATCH = 64;
+	/** Aussi loin qu'une feuille du jeu tient à son tronc, combien de feuilles au plus, et combien par tick. */
+	private static final int LEAF_REACH = 6;
+	private static final int LEAVES = 1200;
+	private static final int LEAF_BATCH = 48;
 	private static final int FALL_TICKS = 26;
 	private static final int FLYING = 24;
 	private static final double MAX_LINE = 14;
@@ -90,7 +100,7 @@ final class Lumberjack {
 			BlockPos at = next.poll();
 			for (BlockPos b : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 1, 1))) {
 				BlockState s = level.getBlockState(b);
-				leaves |= s.getBlock() instanceof LeavesBlock && !s.getValue(LeavesBlock.PERSISTENT) || s.is(BlockTags.WART_BLOCKS);
+				leaves |= leaf(level, b, s);
 				if (logs.size() < max && s.is(state.getBlock()) && seen.add(b.immutable())) {
 					if (Placed.is(level, b)) {
 						return; // une maison touche l'arbre : on ne prend qu'une bûche à la fois
@@ -111,6 +121,7 @@ final class Lumberjack {
 		Vec3 land = chooses ? base.add(dir.scale(Math.min(3, top / 2.0))) : p.position();
 		show(p, logs, state, base, dir);
 		Jobs.sound(p, base, "block.wood.break", 1.4F, 0.5F);
+		strip(p, level, crown(level, logs), logs.size() / BATCH + 1, land);
 		for (int i = 0; i < logs.size(); i += BATCH) {
 			List<BlockPos> some = List.copyOf(logs.subList(i, Math.min(logs.size(), i + BATCH)));
 			Runnable cut = () -> {
@@ -136,6 +147,66 @@ final class Lumberjack {
 		extras(p, state, land, start);
 	}
 
+	/** Une feuille qui a poussé là : celles que quelqu'un a posées restent. */
+	private static boolean leaf(ServerLevel level, BlockPos b, BlockState s) {
+		return s.getBlock() instanceof LeavesBlock ? !s.getValue(LeavesBlock.PERSISTENT) : s.is(BlockTags.WART_BLOCKS) && !Placed.is(level, b);
+	}
+
+	/** Les feuilles de cet arbre, du tronc vers le bord. Une feuille plus proche d'un autre tronc est à lui. */
+	private static List<BlockPos> crown(ServerLevel level, List<BlockPos> logs) {
+		Set<BlockPos> trunk = new HashSet<>(logs);
+		Set<BlockPos> others = new HashSet<>();
+		Map<BlockPos, Integer> mine = spread(logs, b -> {
+			BlockState s = level.getBlockState(b);
+			if (s.is(BlockTags.LOGS) && !trunk.contains(b)) {
+				others.add(b);
+			}
+			return leaf(level, b, s);
+		});
+		Map<BlockPos, Integer> theirs = spread(others, mine::containsKey);
+		return mine.entrySet().stream().filter(e -> e.getValue() <= theirs.getOrDefault(e.getKey(), Integer.MAX_VALUE)).map(Map.Entry::getKey).toList();
+	}
+
+	/** De proche en proche depuis ces blocs : la distance de chaque bloc accepté. */
+	private static Map<BlockPos, Integer> spread(Collection<BlockPos> from, Predicate<BlockPos> accepts) {
+		Map<BlockPos, Integer> far = new LinkedHashMap<>();
+		List<BlockPos> edge = List.copyOf(from);
+		for (int step = 1; step <= LEAF_REACH && !edge.isEmpty(); step++) {
+			List<BlockPos> next = new ArrayList<>();
+			for (BlockPos at : edge) {
+				for (Direction d : Direction.values()) {
+					BlockPos b = at.relative(d);
+					if (far.size() < LEAVES && !far.containsKey(b) && accepts.test(b)) {
+						far.put(b, step);
+						next.add(b);
+					}
+				}
+			}
+			edge = next;
+		}
+		return far;
+	}
+
+	/** Les feuilles tombent après les bûches, avec leur butin habituel. La hache ne s'use pas sur elles. */
+	private static void strip(ServerPlayer p, ServerLevel level, List<BlockPos> crown, int wait, Vec3 land) {
+		for (int i = 0; i < crown.size(); i += LEAF_BATCH) {
+			List<BlockPos> some = List.copyOf(crown.subList(i, Math.min(crown.size(), i + LEAF_BATCH)));
+			Jobs.later(wait + i / LEAF_BATCH, () -> {
+				if (p.level() != level) {
+					return;
+				}
+				AABB box = new AABB(some.getFirst());
+				for (BlockPos b : some) {
+					if (level.isLoaded(b) && leaf(level, b, level.getBlockState(b)) && level.mayInteract(p, b) && !Hautaccord.guards(level, b)) {
+						level.destroyBlock(b, true, p);
+						box = box.minmax(new AABB(b));
+					}
+				}
+				Jobs.gather(p, box.inflate(0.5), land);
+			});
+		}
+	}
+
 	/** Les bûches volent du côté de la chute : seulement un dessin. */
 	private static void show(ServerPlayer p, List<BlockPos> logs, BlockState state, Vec3 base, Vec3 dir) {
 		FxScope fx = new FxScope(p.level(), p.getUUID());
@@ -151,9 +222,9 @@ final class Lumberjack {
 	private static void crush(ServerPlayer p, ServerLevel level, Vec3 base, Vec3 dir, double length) {
 		Vec3 end = base.add(dir.scale(length));
 		Jobs.sound(p, end, "entity.generic.big_fall", 1.2F, 0.6F);
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(base, end).inflate(1.5, 2, 1.5), e -> e instanceof Enemy && e.isAlive())) {
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(base, end).inflate(1.5, 2, 1.5), e -> (e instanceof Enemy || Beasts.game(e)) && e.isAlive())) {
 			double along = Math.clamp(e.position().subtract(base).dot(dir), 0, length);
-			if (e.position().distanceTo(base.add(dir.scale(along)).with(net.minecraft.core.Direction.Axis.Y, e.getY())) < 1.6) {
+			if (e.position().distanceTo(base.add(dir.scale(along)).with(Direction.Axis.Y, e.getY())) < 1.6) {
 				e.hurtServer(level, level.damageSources().playerAttack(p), FALL_DAMAGE);
 			}
 		}
@@ -213,7 +284,7 @@ final class Lumberjack {
 		ServerLevel level = p.level();
 		BlockPos at = hit.getBlockPos().above();
 		var oak = level.registryAccess().lookupOrThrow(Registries.FEATURE).getOrThrow(TreeFeatures.FANCY_OAK_BEES_005);
-		if (!level.getBlockState(at).canBeReplaced() || !level.mayInteract(p, at) || com.tsukanix.arcanum.city.Hautaccord.guards(level, at)) {
+		if (!level.getBlockState(at).canBeReplaced() || !level.mayInteract(p, at) || Hautaccord.guards(level, at)) {
 			Jobs.say(p, Component.translatable("message.arcanum.job.oak.no"));
 			return true;
 		}

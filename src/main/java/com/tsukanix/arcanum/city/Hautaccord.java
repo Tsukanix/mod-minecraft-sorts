@@ -80,6 +80,7 @@ public final class Hautaccord {
 	/** Branche la création, le point d'apparition et les interdits. */
 	public static void init() {
 		Vault.init();
+		Outpost.init();
 		Citizens.init();
 		ServerLevelEvents.LOAD.register((server, level) -> {
 			if (level.dimension() == Level.OVERWORLD) {

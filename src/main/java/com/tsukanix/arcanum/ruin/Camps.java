@@ -10,7 +10,8 @@ import java.util.Set;
 import com.mojang.serialization.Codec;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.city.Camp;
-import com.tsukanix.arcanum.city.Hautaccord;
+import com.tsukanix.arcanum.city.Lair;
+import com.tsukanix.arcanum.city.Outpost;
 import com.tsukanix.arcanum.creature.Heir;
 import com.tsukanix.arcanum.creature.Heirs;
 import com.tsukanix.arcanum.creature.Notaire;
@@ -80,7 +81,7 @@ public final class Camps {
 	/** Branche les garnisons et les coffres. */
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			if (server.getTickCount() % EVERY == 7 && Hautaccord.exists() && Adventure.on(server)) {
+			if (server.getTickCount() % EVERY == 7 && Adventure.on(server)) {
 				ServerLevel level = server.overworld();
 				for (ServerPlayer p : level.players()) {
 					if (!p.isSpectator()) {
@@ -89,12 +90,12 @@ public final class Camps {
 				}
 			}
 		});
-		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> player.isCreative() || level.isClientSide() || level.dimension() != Level.OVERWORLD || chest(pos) == null);
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> player.isCreative() || level.isClientSide() || level.dimension() != Level.OVERWORLD || chest((ServerLevel) level, pos) == null);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || player.isSpectator() || level.dimension() != Level.OVERWORLD || !(player instanceof ServerPlayer p)) {
 				return InteractionResult.PASS;
 			}
-			Camp camp = chest(hit.getBlockPos());
+			Lair camp = chest(p.level(), hit.getBlockPos());
 			if (camp == null) {
 				return InteractionResult.PASS;
 			}
@@ -105,31 +106,43 @@ public final class Camps {
 		});
 	}
 
-	private static @org.jspecify.annotations.Nullable Camp chest(BlockPos pos) {
+	private static @org.jspecify.annotations.Nullable Lair chest(ServerLevel level, BlockPos pos) {
 		for (Camp c : Camp.values()) {
 			if (c.holds(pos) && pos.equals(c.spot("coffre"))) {
 				return c;
 			}
 		}
-		return null;
+		Outpost.Found far = Outpost.at(level, pos);
+		return far != null && pos.equals(far.spot("coffre")) ? far : null;
 	}
 
 	// ------------------------------------------------------------------ la garnison
 
 	private static void near(ServerLevel level, ServerPlayer p) {
 		for (Camp c : Camp.values()) {
-			if (c.exists() && Math.hypot(p.getX() - c.x(), p.getZ() - c.z()) < c.radius() + NEAR && !posted(level, c.id())) {
-				Map<BlockPos, EntityType<? extends Heir>> posts = new HashMap<>();
-				for (EntityType<? extends Heir> type : Heirs.all()) {
-					String rank = EntityType.getKey(type).getPath() + "_";
-					for (int i = 0; i < c.count(rank); i++) {
-						posts.put(c.spot(rank + i), type);
-					}
-				}
-				if (posts.keySet().stream().allMatch(level::isPositionEntityTicking)) {
-					post(level, c.id(), new BlockPos(c.x(), c.spot("entree").getY(), c.z()), c.radius(), posts);
-				}
+			if (c.exists()) {
+				near(level, p, c);
 			}
+		}
+		Outpost.Found far = Outpost.at(level, p.blockPosition());
+		if (far != null) {
+			near(level, p, far);
+		}
+	}
+
+	private static void near(ServerLevel level, ServerPlayer p, Lair c) {
+		if (Math.hypot(p.getX() - c.x(), p.getZ() - c.z()) >= c.radius() + NEAR || posted(level, c.id())) {
+			return;
+		}
+		Map<BlockPos, EntityType<? extends Heir>> posts = new HashMap<>();
+		for (EntityType<? extends Heir> type : Heirs.all()) {
+			String rank = EntityType.getKey(type).getPath() + "_";
+			for (int i = 0; i < c.count(rank); i++) {
+				posts.put(c.spot(rank + i), type);
+			}
+		}
+		if (posts.keySet().stream().allMatch(level::isPositionEntityTicking)) {
+			post(level, c.id(), new BlockPos(c.x(), c.spot("entree").getY(), c.z()), c.radius(), posts);
 		}
 	}
 
@@ -194,6 +207,11 @@ public final class Camps {
 		return p.getAttachedOrElse(OPENED, Set.of()).contains(RAIDED);
 	}
 
+	/** Les coffres de la secte lui redonnent un sort (commande d'essai). Les garnisons, elles, sont au monde. */
+	public static void clear(ServerPlayer p) {
+		p.removeAttached(OPENED);
+	}
+
 	private static void raid(ServerPlayer p) {
 		Set<String> now = new HashSet<>(p.getAttachedOrElse(OPENED, Set.of()));
 		now.add(RAIDED);
@@ -221,11 +239,11 @@ public final class Camps {
 	}
 
 	/** Le plus petit tier que ce camp garde. */
-	static int least(Camp camp) {
+	static int least(Lair camp) {
 		return camp.headquarters() ? 2 : 1;
 	}
 
-	private static void open(ServerPlayer p, Camp camp) {
+	private static void open(ServerPlayer p, Lair camp) {
 		Set<String> done = p.getAttachedOrElse(OPENED, Set.of());
 		if (done.contains(camp.id())) {
 			p.sendOverlayMessage(Component.translatable("message.arcanum.heirs.taken").withStyle(ChatFormatting.GRAY));

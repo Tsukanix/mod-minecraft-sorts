@@ -93,6 +93,7 @@ public final class Ruins {
 			return done;
 		});
 		SpellKeeper.init();
+		Infestation.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 == 0) {
 				replaceChests(server.overworld());
@@ -139,6 +140,11 @@ public final class Ruins {
 	/** Ce joueur a-t-il pris la récompense d'une tour, n'importe laquelle ? */
 	public static boolean climbed(ServerPlayer p) {
 		return !p.getAttachedOrElse(OPENED, Set.of()).isEmpty();
+	}
+
+	/** Les ruines lui redonnent leur sort (commande d'essai). */
+	public static void clear(ServerPlayer p) {
+		p.removeAttached(OPENED);
 	}
 
 	/** Ce joueur a-t-il déjà pris ce que cette ruine garde ? Son propre client peut le demander aussi. */

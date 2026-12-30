@@ -2,6 +2,7 @@ package com.tsukanix.arcanum.world;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 
@@ -45,6 +46,11 @@ public final class RaidSites {
 
 	public static @Nullable Shape of(String raid) {
 		return ALL.get(raid);
+	}
+
+	/** Les raids qui ont un lieu. */
+	public static Set<String> names() {
+		return ALL.keySet();
 	}
 
 	/** Enregistre les onze lieux de raid et le bloc du sceau. */

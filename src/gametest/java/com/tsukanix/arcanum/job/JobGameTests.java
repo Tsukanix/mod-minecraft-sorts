@@ -17,6 +17,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** Les métiers : le geste appris, l'expérience, et rien pour un bloc que l'on a posé soi-même. */
@@ -87,13 +88,24 @@ public class JobGameTests {
 		for (int i = 0; i < 4; i++) {
 			helper.setBlock(AT.above(i), Blocks.OAK_LOG);
 		}
-		helper.setBlock(AT.above(4), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, false));
+		BlockState leaf = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, false);
+		helper.setBlock(AT.above(4), leaf);
+		helper.setBlock(AT.above(3).east(), leaf);
+		helper.setBlock(AT.above(3).east(2), leaf); // plus proche du tronc voisin : elle reste
+		helper.setBlock(AT.above(3).east(3), Blocks.OAK_LOG);
+		helper.setBlock(AT.above(3).west(), leaf.setValue(LeavesBlock.PERSISTENT, true)); // posée par quelqu'un : elle reste
 		ServerPlayer p = worker(helper, Tree.LUMBERJACK, Items.IRON_AXE, Node.TRUNK1, Node.TRUNK2, Node.TRUNK3, Node.RIGHT1);
 		dig(helper, p, AT);
 		for (int i = 1; i < 4; i++) {
 			helper.assertBlockPresent(Blocks.AIR, AT.above(i));
 		}
-		helper.succeedWhen(() -> helper.assertBlockPresent(Blocks.OAK_SAPLING, AT));
+		helper.succeedWhen(() -> {
+			helper.assertBlockPresent(Blocks.OAK_SAPLING, AT);
+			helper.assertBlockPresent(Blocks.AIR, AT.above(4));
+			helper.assertBlockPresent(Blocks.AIR, AT.above(3).east());
+			helper.assertBlockPresent(Blocks.OAK_LEAVES, AT.above(3).east(2));
+			helper.assertBlockPresent(Blocks.OAK_LEAVES, AT.above(3).west());
+		});
 	}
 
 	/** Un mur de bûches n'est pas un arbre. */

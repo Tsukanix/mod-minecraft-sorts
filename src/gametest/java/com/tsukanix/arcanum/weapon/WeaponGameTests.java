@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.weapon;
 
+import com.tsukanix.arcanum.mixin.AbstractArrowAccessor;
 import com.tsukanix.arcanum.Guests;
 import com.tsukanix.arcanum.infusion.Infusion;
 import com.tsukanix.arcanum.mana.Mana;
@@ -10,6 +11,7 @@ import com.tsukanix.arcanum.skill.Tree;
 import com.tsukanix.arcanum.spell.SpellRegistry;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -368,6 +370,50 @@ public class WeaponGameTests {
 		Strokes.click(p, Stroke.SWORD_LEFT, false);
 		helper.assertTrue(ArmsState.of(p).strokeAt == ArmsState.now(), "Un coup d'épée refusé");
 		helper.succeed();
+	}
+
+	/** Une bête sauvage se chasse comme un monstre ; une bête apprivoisée, sellée ou nommée est à l'abri. */
+	@GameTest
+	public void beastsAreHit(GameTestHelper helper) {
+		ServerPlayer p = duelist(helper, new ItemStack(Items.IRON_SWORD), ItemStack.EMPTY);
+		Gesture g = Gesture.infused(p, Tree.SWORD);
+		var cow = helper.spawn(EntityTypes.COW, new Vec3(3, 2, 3));
+		var wolf = helper.spawn(EntityTypes.WOLF, new Vec3(3, 2, 4));
+		var villager = helper.spawn(EntityTypes.VILLAGER, new Vec3(4, 2, 3));
+		helper.assertTrue(g.foe(cow) && g.foe(wolf), "Une bête sauvage devrait être touchée");
+		helper.assertTrue(!g.foe(villager), "Un villageois ne se chasse pas");
+		wolf.tame(p);
+		helper.assertTrue(!g.foe(wolf), "Un loup apprivoisé est à l'abri");
+		helper.succeed();
+	}
+
+	/** Chaque arc a sa portée : vitesse, chute et dégâts se comparent à l'arc de Minecraft. */
+	@GameTest
+	public void bowRanges(GameTestHelper helper) {
+		ServerPlayer p = duelist(helper, new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 9));
+		AbstractArrow usual = shoot(helper, p, Items.BOW);
+		range(helper, usual, shoot(helper, p, ModWeapons.SHORTBOW), 0.75, 1.3, 0.9);
+		range(helper, usual, shoot(helper, p, ModWeapons.LONGBOW), 1.35, 0.6, 1.35);
+		helper.succeed();
+	}
+
+	private static AbstractArrow shoot(GameTestHelper helper, ServerPlayer p, Item bow) {
+		ItemStack stack = new ItemStack(bow);
+		p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+		p.startUsingItem(InteractionHand.MAIN_HAND);
+		helper.assertTrue(stack.getItem().releaseUsing(stack, p.level(), p, stack.getUseDuration(p) - 60), "Le tir devrait partir");
+		p.stopUsingItem();
+		AbstractArrow arrow = helper.getLevel().getEntitiesOfClass(AbstractArrow.class, p.getBoundingBox().inflate(6)).getFirst();
+		arrow.discard();
+		return arrow;
+	}
+
+	private static void range(GameTestHelper helper, AbstractArrow usual, AbstractArrow ours, double speed, double fall, double power) {
+		double v = ours.getDeltaMovement().length() / usual.getDeltaMovement().length();
+		double hit = v * ((AbstractArrowAccessor) ours).arcanum$baseDamage() / ((AbstractArrowAccessor) usual).arcanum$baseDamage();
+		helper.assertTrue(Math.abs(v - speed) < 0.05, "Vitesse " + v + " au lieu de " + speed); // le jeu disperse un peu chaque tir
+		helper.assertTrue(Math.abs(hit - power) < 0.05, "Dégâts " + hit + " au lieu de " + power);
+		helper.assertTrue(Math.abs(ours.getGravity() / usual.getGravity() - fall) < 0.001, "Chute " + ours.getGravity());
 	}
 
 	/** Nos arcs se bandent à leur rythme, et l'écran le sait. */

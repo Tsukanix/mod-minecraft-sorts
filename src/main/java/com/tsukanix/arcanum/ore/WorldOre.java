@@ -6,6 +6,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import com.tsukanix.arcanum.combat.Beasts;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.CombatRules;
 import com.tsukanix.arcanum.combat.Mark;
@@ -128,10 +129,10 @@ public enum WorldOre {
 		t.damageCooldownTime = cooldown;
 	}
 
-	/** Jamais sur un joueur ni sur une bête paisible. */
+	/** Jamais sur un joueur ni sur une bête apprivoisée. */
 	private static void spill(ServerPlayer p, LivingEntity t) {
 		if (t.level() instanceof ServerLevel level) {
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, t.getBoundingBox().inflate(SPILL), e -> e != t && e instanceof Enemy && e.isAlive())) {
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, t.getBoundingBox().inflate(SPILL), e -> e != t && (e instanceof Enemy || Beasts.game(e)) && e.isAlive())) {
 				extra(level, p, e, 2);
 			}
 		}

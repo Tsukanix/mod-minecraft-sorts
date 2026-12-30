@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.progress;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -54,6 +55,18 @@ public record Progress(Set<String> raids, Set<String> relics) {
 		}
 		p.setAttached(DATA, new Progress(now.raids, with(now.relics, key)));
 		return true;
+	}
+
+	/** Tous ces raids sont gagnés, dans toutes ces difficultés (commande d'essai). */
+	static void all(ServerPlayer p, Collection<String> raids, Collection<String> difficulties) {
+		Set<String> relics = new HashSet<>();
+		raids.forEach(r -> difficulties.forEach(d -> relics.add(r + ":" + d)));
+		p.setAttached(DATA, new Progress(Set.copyOf(raids), Set.copyOf(relics)));
+	}
+
+	/** Comme s'il n'avait encore rien fait (commande d'essai). */
+	static void clear(ServerPlayer p) {
+		p.removeAttached(DATA);
 	}
 
 	private static Set<String> with(Set<String> set, String more) {

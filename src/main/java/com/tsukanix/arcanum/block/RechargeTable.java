@@ -10,19 +10,26 @@ import com.tsukanix.arcanum.particle.SoftParticles;
 import com.tsukanix.arcanum.progress.Relics;
 import com.tsukanix.arcanum.spell.SpellTiers;
 
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,7 +49,7 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * Vague 13 : table de rechargement (docs/PROMPT-EQUILIBRAGE.md §2).
  *
- * <p>Un bloc à 9 cases (l'écran 3 × 3 du distributeur de Minecraft). On y pose un bâton de sort et les ingrédients de son
+ * <p>Un bloc à 9 cases, avec un écran qui montre la recette ({@link RechargeMenu}). On y pose un bâton de sort et les ingrédients de son
  * tier (8 sortes d'objets au plus) : dès que tout y est, les ingrédients sont consommés et le bâton est <b>rechargé à
  * plein</b>. Recharge totale et illimitée (décision de la vague 13, notée dans le journal du prompt). La recette de la
  * table elle-même : 1 catalyseur de sculk, 4 étoiles du Nether, 1 totem d'immortalité.
@@ -60,8 +67,9 @@ public final class RechargeTable {
 	/** Petite table du début de partie : tiers 1 et 2 seulement. */
 	public static Block SMALL;
 	public static Item SMALL_ITEM;
-	private static final int SMALL_TIER = 2;
+	static final int SMALL_TIER = 2;
 	public static BlockEntityType<TableEntity> ENTITY;
+	public static MenuType<RechargeMenu> MENU;
 
 	private RechargeTable() {
 	}
@@ -81,6 +89,7 @@ public final class RechargeTable {
 		SMALL_ITEM = Registry.register(BuiltInRegistries.ITEM, smallItem, new BlockItem(SMALL, new Item.Properties().setId(smallItem).useBlockDescriptionPrefix()));
 		ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Arcanum.id("recharge_table"),
 			new BlockEntityType<>(TableEntity::new, Set.of(BLOCK, SMALL)));
+		MENU = Registry.register(BuiltInRegistries.MENU, Arcanum.id("recharge_table"), new ExtendedMenuType<>(RechargeMenu::new, ByteBufCodecs.BOOL.cast()));
 		needs = List.of(List.of(),
 			List.of(new Need(Items.AMETHYST_SHARD, 2), new Need(Items.LAPIS_LAZULI, 2)),
 			List.of(new Need(Items.AMETHYST_SHARD, 4), new Need(Items.GLOWSTONE_DUST, 4), new Need(Items.GOLD_INGOT, 1)),
@@ -196,7 +205,7 @@ public final class RechargeTable {
 		return n;
 	}
 
-	/** Le bloc : clic droit = ouvre la table (écran 3 × 3). */
+	/** Le bloc : clic droit = ouvre la table. */
 	public static final class TableBlock extends BaseEntityBlock {
 		TableBlock(BlockBehaviour.Properties properties) {
 			super(properties);
@@ -222,11 +231,25 @@ public final class RechargeTable {
 	}
 
 	/** Contenu de la table : 9 cases, comme un distributeur ; recharge dès que le contenu change. */
-	public static final class TableEntity extends DispenserBlockEntity {
+	public static final class TableEntity extends DispenserBlockEntity implements ExtendedMenuProvider<Boolean> {
 		private boolean recharging;
 
 		public TableEntity(BlockPos pos, BlockState state) {
 			super(ENTITY, pos, state);
+		}
+
+		@Override
+		protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+			return new RechargeMenu(id, inventory, this, small());
+		}
+
+		@Override
+		public Boolean getScreenOpeningData(ServerPlayer player) {
+			return small();
+		}
+
+		private boolean small() {
+			return getBlockState().is(SMALL);
 		}
 
 		@Override

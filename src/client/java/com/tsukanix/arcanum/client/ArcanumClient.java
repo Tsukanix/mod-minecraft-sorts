@@ -60,6 +60,7 @@ public class ArcanumClient implements ClientModInitializer {
 		CreatureRenderer.init(); // monstres des mondes
 		InfusionScreen.register(); // chantier de l'histoire
 		LanternClient.init(); // lanternes portées
+		com.tsukanix.arcanum.client.bar.BarClient.init(); // deuxième barre d'objets
 		KeeperRenderer.init(); // le Garde-sort des ruines
 	}
 }

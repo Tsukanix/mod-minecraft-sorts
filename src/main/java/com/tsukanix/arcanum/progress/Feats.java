@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /** Les succès du mod (onglet « Arcanum »), donnés par le code. Leurs fichiers sont écrits par tools/raid/succes.py. */
 public final class Feats {
@@ -75,6 +76,32 @@ public final class Feats {
 		AdvancementHolder a = p.level().getServer().getAdvancements().get(Arcanum.id(id));
 		if (a != null && !p.getAdvancements().getOrStartProgress(a).isDone()) {
 			p.getAdvancements().award(a, "done");
+		}
+	}
+
+	/** Donne tous les succès du mod, ou les reprend tous (commande d'essai). Ceux de Minecraft ne changent pas. */
+	static void all(ServerPlayer p, boolean have) {
+		GameRules rules = p.level().getGameRules();
+		boolean loud = rules.get(GameRules.SHOW_ADVANCEMENT_MESSAGES);
+		rules.set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, null); // pas trente annonces d'affilée
+		try {
+			each(p, have);
+		} finally {
+			rules.set(GameRules.SHOW_ADVANCEMENT_MESSAGES, loud, null);
+		}
+	}
+
+	private static void each(ServerPlayer p, boolean have) {
+		for (AdvancementHolder a : p.level().getServer().getAdvancements().getAllAdvancements()) {
+			if (a.id().getNamespace().equals(Arcanum.MOD_ID)) {
+				for (String criterion : a.value().criteria().keySet()) {
+					if (have) {
+						p.getAdvancements().award(a, criterion);
+					} else {
+						p.getAdvancements().revoke(a, criterion);
+					}
+				}
+			}
 		}
 	}
 

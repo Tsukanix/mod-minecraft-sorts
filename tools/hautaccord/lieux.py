@@ -27,3 +27,16 @@ SITES = {
 
 for name, biomes in SITES.items():
     (TAGS / f"{name}.json").write_text(json.dumps({"values": ["minecraft:" + b for b in biomes]}, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+# Les avant-postes sans fin (city/Outpost.java) : la même rareté que ceux des pillards. Une place sur vingt environ est bonne.
+def write(path, value):
+    f = pathlib.Path("src/main/resources/data/arcanum") / path
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+write("tags/worldgen/biome/has_structure/sect_outpost.json", {"values": ["minecraft:" + b for b in OUTPOST]})
+write("worldgen/structure/sect_outpost.json", {"type": "arcanum:sect_outpost", "biomes": "#arcanum:has_structure/sect_outpost", "spawn_overrides": {}, "step": "surface_structures", "terrain_adaptation": "none"})
+write("worldgen/structure_set/sect_outpost.json", {"placement": {"type": "minecraft:random_spread", "salt": 73190417, "spacing": 28, "separation": 12,
+      "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 10}}, "structures": [{"structure": "arcanum:sect_outpost", "weight": 1}]})

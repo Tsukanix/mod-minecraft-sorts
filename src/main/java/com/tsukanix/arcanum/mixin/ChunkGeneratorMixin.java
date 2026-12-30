@@ -29,7 +29,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 public abstract class ChunkGeneratorMixin {
 	@Inject(method = "applyBiomeDecoration", at = @At("HEAD"), cancellable = true)
 	private void arcanum$city(WorldGenLevel level, ChunkAccess chunk, StructureManager structures, CallbackInfo ci) {
-		if (CityGen.before(level, chunk)) {
+		if (CityGen.before(level, chunk, structures)) {
 			OreVeins.fill(level, chunk);
 			ci.cancel();
 		}
@@ -37,7 +37,7 @@ public abstract class ChunkGeneratorMixin {
 
 	@Inject(method = "applyBiomeDecoration", at = @At("TAIL"))
 	private void arcanum$walls(WorldGenLevel level, ChunkAccess chunk, StructureManager structures, CallbackInfo ci) {
-		CityGen.after(level, chunk);
+		CityGen.after(level, chunk, structures);
 		OreVeins.fill(level, chunk);
 	}
 

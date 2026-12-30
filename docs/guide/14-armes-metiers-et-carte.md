@@ -24,6 +24,7 @@ Le plan d'origine est dans [`futur/`](../futur/README.md). Tous les chiffres son
 | **G** | sort infusé, comme avant ; au bon moment, dernier coup ou fusion | `client/input/StaffInput` |
 | **M**, **J** | carte, journal des quêtes | `client/map/MapScreen` |
 | **B** | lanterne : l'accrocher à la ceinture, la reprendre | `client/lantern/LanternClient` |
+| **ALT gauche** | échanger les deux barres d'objets | `client/bar/BarClient` |
 
 Le client n'envoie que l'intention (`ArmsInputPayload`, `SkillPayload`, `MapActionPayload`). Le serveur revérifie l'arme, la compétence, la mana et la recharge.
 
@@ -152,6 +153,18 @@ flowchart TD
 L'arc court et l'arc long reprennent la tenue, la corde, le tremblement et le zoom de l'arc de Minecraft, au rythme où ils se bandent (`LightBowItem.drawTicks`).
 Une image d'arc vise **en haut à gauche**, la corde en bas à droite. Dans l'autre sens, l'arc est tenu à l'envers.
 
+L'arc du jeu sert de référence et ne change pas. Portées calculées, à pleine charge :
+
+| | Arc court | Arc | Arc long |
+|---|---|---|---|
+| Vitesse de la flèche | 75 % | 100 % | 135 % |
+| Chute | 130 % | 100 % | 60 % |
+| Dégâts par flèche | 90 % | 100 % | 135 % |
+| Tir à plat | 17 blocs | 26 | 42 |
+| Portée la plus longue | 61 blocs | 115 | 226 |
+
+Les chiffres sont dans `ModWeapons`, et l'infobulle de chaque arc les résume.
+
 ## L'arme donne la forme, l'élément donne l'effet
 
 Un `Gesture` décrit un geste : qui, quel arbre, quel sort infusé. `strike` frappe, puis `Elements` ajoute l'effet de l'élément. On n'écrit donc jamais un mélange à la main.
@@ -212,6 +225,12 @@ flowchart TD
 Chaque bloc de plus passe par `gameMode.destroyBlock` : usure, butin et protections restent ceux du jeu. **Accroupi, on casse un seul bloc.**
 Un arbre dont une bûche a été posée par un joueur ne tombe pas : c'est peut-être une maison.
 
+Le bûcheron fait aussi tomber les feuilles de l'arbre, avec leur butin, 48 par tick. Celles qu'un joueur a posées et celles d'un arbre voisin restent.
+
+## Les animaux
+
+Les coups larges, les compétences, les éléments et les sorts touchent les animaux comme les monstres ([`Beasts`](../../src/main/java/com/tsukanix/arcanum/combat/Beasts.java)). Restent à l'abri : un animal apprivoisé, monté, nommé ou tenu en laisse, et les villageois. Un animal ne donne pas d'expérience d'arme.
+
 ## La carte et la barre
 
 - **Le terrain est dessiné par le client** (`MapTiles`), à partir des tronçons qu'il a reçus : deux par tick, en carreaux de 256 blocs gardés dans
@@ -259,6 +278,25 @@ sol (le journal le dit). Les créatures, les coffres et la main restent éclair�
 Une lanterne infusée ne se pose pas : posée, elle perdrait son sort. Celle de la ceinture tombe à la mort, sauf avec `keepInventory`. La touche **B** ne fait rien
 sur une carte de raid ou du Colisée, où l'équipement est prêté.
 
+Dans l'inventaire, la lanterne de la ceinture a sa propre case, au-dessus du bouclier.
+
+## La deuxième barre
+
+![La deuxième barre sous l'inventaire, et la case de la lanterne](../images/nuit-de-crue/inventaire.jpg)
+
+Neuf cases de plus, sous l'inventaire. **ALT gauche** les échange d'un coup avec la barre du jeu : une pour le combat, une pour les outils. Un petit « 1 / 2 » à gauche de la barre dit laquelle est en main.
+
+```mermaid
+flowchart LR
+  a(["ALT gauche"]) --> b["SwapPayload"]
+  b --> c{"Vivant, hors arène et raid, aucun coffre ouvert ?"}
+  c -->|"non"| z(["Rien"])
+  c -->|"oui"| d["SecondBar.swap : le serveur échange les neuf objets"]
+  d --> e(["Le client les reçoit comme tout objet de l'inventaire"])
+```
+
+Les objets vivent sur le joueur ([`SecondBar`](../../src/main/java/com/tsukanix/arcanum/bar/SecondBar.java)) et tombent à la mort, sauf avec `keepInventory`. Les cases sont ajoutées à la fin du menu du jeu ([`ExtraSlots`](../../src/main/java/com/tsukanix/arcanum/bar/ExtraSlots.java)) : les numéros des autres ne changent pas.
+
 ## Ajouter une arme
 
 1. Une ligne dans `Tree`, avec sa façon de se jouer et sa couleur.
@@ -269,6 +307,8 @@ sur une carte de raid ou du Colisée, où l'équipement est prêté.
 6. Une ligne dans `WeaponGameTests`.
 
 ## Essayer
+
+`/arcanum tout` met tout au maximum d'un coup : histoire, succès, sorts, raids et arbres (opérateur). `/arcanum tout annuler` remet à zéro.
 
 `/arcanum skills set <arbre> <niveau>` donne un niveau (opérateur). `/arcanum skills forget` rend les points, chez Odilon.
 

@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +32,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 
 /**
  * La crue s'est enfoncée dans la roche : les monstres qui apparaissent en bas la respirent. Des fissures brillent sur eux ({@code FloodLayer}),
- * leur cri est plus grave, ils sont plus forts, et ils laissent un peu plus. Seulement en mode aventure.
+ * leur cri est plus grave, ils sont plus forts, et ils laissent un peu plus. Un joueur caché
+ * ne leur échappe pas ({@link BreachGoal}). Certaines nuits, la crue remonte en surface ({@link FloodNight}). Seulement en mode aventure.
  */
 public final class Flood {
 	/** Pas touché ; violet ; rouge vif, sous la couche {@link #DEEP}. */
@@ -55,6 +57,12 @@ public final class Flood {
 	}
 
 	static void init() {
+		BreachGoal.init();
+		ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
+			if (e instanceof Mob mob && of(mob) > NONE) {
+				BreachGoal.teach(mob);
+			}
+		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> {
 			int force = of(dead);
 			if (force > NONE && source.getEntity() instanceof ServerPlayer && dead.level() instanceof ServerLevel level) {
@@ -84,7 +92,7 @@ public final class Flood {
 			return;
 		}
 		double y = mob.getY();
-		int force = y < DEEP ? RED : y < SHALLOW || mob.getRandom().nextFloat() < SURFACE_CHANCE ? VIOLET : NONE;
+		int force = y < DEEP ? RED : y < SHALLOW || FloodNight.on(level.getLevel()) || mob.getRandom().nextFloat() < SURFACE_CHANCE ? VIOLET : NONE;
 		if (force != NONE) {
 			touch(mob, force);
 		}
@@ -102,6 +110,7 @@ public final class Flood {
 		mob.setAttached(TOUCHED, force);
 		health.addOrReplacePermanentModifier(new AttributeModifier(Arcanum.id("flood"), HEALTH[force], AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		mob.setHealth(mob.getMaxHealth());
+		BreachGoal.teach(mob);
 	}
 
 	/** Ce que ses coups, ses flèches et ses explosions font en plus. */

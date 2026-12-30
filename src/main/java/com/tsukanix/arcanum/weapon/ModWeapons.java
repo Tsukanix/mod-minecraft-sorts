@@ -58,9 +58,10 @@ public final class ModWeapons {
 			melee(Tree.GREATAXE, m, 7.5F, -3.3F);
 		}
 		// L'arc court ne ralentit pas son tireur et le laisse courir ; l'arc long le cloue sur place.
-		SHORTBOW = ranged("shortbow", Tree.SHORTBOW, p -> new LightBowItem(p, 1.7F, 0.9F), new Item.Properties().durability(SHORTBOW_DURABILITY).enchantable(1)
+		// Dans l'ordre, comparés à l'arc de Minecraft : bander, vitesse des flèches, chute, dégâts.
+		SHORTBOW = ranged("shortbow", Tree.SHORTBOW, p -> new LightBowItem(p, 1.7F, 0.75F, 1.3F, 0.9F), new Item.Properties().durability(SHORTBOW_DURABILITY).enchantable(1)
 			.component(DataComponents.USE_EFFECTS, new UseEffects(true, true, 1)));
-		LONGBOW = ranged("longbow", Tree.LONGBOW, p -> new LightBowItem(p, 0.65F, 1.35F), new Item.Properties().durability(LONGBOW_DURABILITY).enchantable(1)
+		LONGBOW = ranged("longbow", Tree.LONGBOW, p -> new LightBowItem(p, 0.65F, 1.35F, 0.6F, 1.35F), new Item.Properties().durability(LONGBOW_DURABILITY).enchantable(1)
 			.component(DataComponents.USE_EFFECTS, new UseEffects(false, true, 0.05F)));
 		WAND = ranged("wand", Tree.WAND, WandItem::new, new Item.Properties().durability(WAND_DURABILITY).enchantable(10));
 	}

@@ -71,8 +71,8 @@ public final class TestMapSource extends ChunkGenerator {
 	/** Pas d'arbre, de village ni de grotte : seulement la ville, les ruines, les camps, les lieux de raid et les minerais du mod. */
 	@Override
 	public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
-		if (!CityGen.before(level, chunk)) {
-			CityGen.after(level, chunk);
+		if (!CityGen.before(level, chunk, structures)) {
+			CityGen.after(level, chunk, structures);
 			TestMap.raids(level, chunk.getPos());
 		}
 		OreVeins.fill(level, chunk);

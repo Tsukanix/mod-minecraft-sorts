@@ -390,7 +390,7 @@ public class LotTwoGameTests {
 
 	private static final int RUNE_LIFE = 600;
 
-	/** Une vache passe, un saut passe, une flèche la déclenche à vide, et tout s'efface quand le lanceur s'en va. */
+	/** Une vache qui porte un nom passe, un saut passe, une flèche la déclenche à vide, et tout s'efface quand le lanceur s'en va. */
 	@GameTest(maxTicks = 2200, environment = "arcanum:lot2_7")
 	public void snareCountered(GameTestHelper helper) {
 		Stage s = new Stage(helper, 30);
@@ -403,12 +403,13 @@ public class LotTwoGameTests {
 				s.press(Spells.SNARE_RUNE);
 				var cow = EntityTypes.COW.create(s.level, EntitySpawnReason.TRIGGERED);
 				cow.setNoAi(true);
+				cow.setCustomName(net.minecraft.network.chat.Component.literal("Rose"));
 				s.put(cow, 0.5, 0, 6.5);
 				s.level.addFreshEntity(cow);
 				s.spawned.add(cow);
 			}
 			if (k == 30) {
-				helper.assertTrue(SnareRuneSpell.count(s.caster) == 1, "Une vache ne la déclenche pas");
+				helper.assertTrue(SnareRuneSpell.count(s.caster) == 1, "Une vache qui porte un nom ne la déclenche pas");
 				s.spawned.removeLast().discard();
 				e[0] = s.dummy(0.5, 1.4, 6.5);
 				e[0].setNoGravity(true);

@@ -1,5 +1,7 @@
 package com.tsukanix.arcanum.arena;
 
+import com.tsukanix.arcanum.progress.Adventure;
+import com.tsukanix.arcanum.progress.Progress;
 import com.tsukanix.arcanum.raid.RaidOptions;
 import com.tsukanix.arcanum.raid.Raids;
 
@@ -23,7 +25,13 @@ public final class ArcanumMenu {
 
 	static MenuPayload state(ServerPlayer p) {
 		boolean host = PvpCommands.HOST.test(p.createCommandSourceStack());
-		return new MenuPayload(host, Colosseum.busy(), Colosseum.fights(p), ArenaMaps.pvp().stream().map(m -> m.id).toList(), Raids.ids(), Raids.busy(), Raids.of(p) != null);
+		return new MenuPayload(host, Colosseum.busy(), Colosseum.fights(p), ArenaMaps.pvp().stream().map(m -> m.id).toList(), Raids.ids(), Raids.busy(), Raids.of(p) != null,
+			Raids.ids().stream().filter(r -> open(p, r)).toList());
+	}
+
+	/** Le menu ne relance que les raids que ce joueur a déjà gagnés : le premier combat se trouve dans le monde. Sans l'aventure, tout est ouvert. */
+	static boolean open(ServerPlayer p, String raid) {
+		return !Adventure.on(p.level().getServer()) || Progress.of(p).raids().contains(raid);
 	}
 
 	static void act(ServerPlayer p, MenuActionPayload a) {
@@ -34,7 +42,7 @@ public final class ArcanumMenu {
 			case MenuActionPayload.RAID_STOP -> "arcanum raid stop";
 			case MenuActionPayload.RAID_JOIN -> "arcanum raid join";
 			case MenuActionPayload.RAID_LEAVE -> "arcanum raid leave";
-			case MenuActionPayload.RAID_START -> Raids.def(a.map()) == null ? null
+			case MenuActionPayload.RAID_START -> Raids.def(a.map()) == null || !open(p, a.map()) ? null
 				: "arcanum raid start " + a.map() + " " + RaidOptions.Variant.byId(a.variant()).id() + " " + RaidOptions.Difficulty.values()[Math.clamp(a.goal(), 0, 2)].id();
 			case MenuActionPayload.TRAINING -> "arcanum training";
 			default -> null;

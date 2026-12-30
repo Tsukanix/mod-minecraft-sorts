@@ -106,6 +106,13 @@ Personne n’a encore joué la quête entière, ni un raid complet à plusieurs.
 
 - Le monde sans nom, le combat contre Celui qui écoute, et la vraie fin.
 
+## Gardé pour le chapitre 2
+
+**[Tsukanix, 28 décembre 2026]** Deux idées acceptées, à ne pas coder avant l'arrivée du chapitre 2 et du nouveau monde.
+
+- **Les rêves du joueur.** Dormir peut mener dans un petit rêve, fait de ce que le joueur a vécu. Selon la nuit, une récompense ou un cauchemar.
+- **Les sorts à deux.** Deux joueurs lancent chacun leur sort en même temps, et un troisième sort, secret, en naît.
+
 ## Gardé pour plus tard
 
 Ces idées sont bonnes mais n’ont pas leur place avant la 1.0. Tsukanix peut remonter celle qu’il faut.

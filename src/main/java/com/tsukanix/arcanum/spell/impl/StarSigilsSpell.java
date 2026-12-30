@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.spell.impl;
 
+import com.tsukanix.arcanum.combat.Beasts;
 import com.tsukanix.arcanum.particle.SoftParticles;
 import java.util.ArrayList;
 import java.util.List;
@@ -269,7 +270,7 @@ public class StarSigilsSpell extends Spell {
 		double bestDot = cosMax;
 		double range = STATS.range();
 		for (LivingEntity e : ctx.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range),
-				e -> ctx.canAffect(e) && (e instanceof Enemy || e instanceof Player))) {
+				e -> ctx.canAffect(e) && (e instanceof Enemy || e instanceof Player || Beasts.game(e)))) {
 			Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
 			double d = to.length();
 			if (d > range || d < 1.0E-3) {

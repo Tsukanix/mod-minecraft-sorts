@@ -26,6 +26,11 @@ Un clic droit sur un panneau suffit, même sans les triches.
 
 Pour revenir à la place : `/arcanum essai` (ou `/arcanum testmap`).
 
+## Aller vite
+
+- `/arcanum tout` : histoire finie, tous les succès, tous les sorts, tous les raids gagnés, tous les arbres au maximum. `/arcanum tout annuler` remet à zéro.
+- `/arcanum crue` : la nuit de crue commence. `/arcanum crue stop` : elle finit. Le temps de cette map ne bouge pas, donc elle dure jusque-là.
+
 ## Où sont les lieux
 
 La ville reste en 0, 0 et la place est en 8, 408, au sud de son rempart. Les raids sont à moins de 110 blocs de la place, les ruines entre 180 et 475, les camps entre 375 et 505.
