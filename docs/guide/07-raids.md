@@ -29,7 +29,8 @@ Un joueur entre en mode aventure, et retrouve son mode de jeu à la sortie. S'il
 flowchart TD
     a(["Raid.tick"]) --> b{"Fini ?"}
     b -->|"oui"| z(["Rien"])
-    b -->|"non"| c{"Encore des joueurs ?"}
+    b -->|"non"| u["Tous les 5 ticks : une créature prise dans le décor réparé revient où elle se tenait"]
+    u --> c{"Encore des joueurs ?"}
     c -->|"non"| stop(["Arrêté"])
     c -->|"oui"| d["Chaque joueur : à terre, tombé dans le vide, hors limites"]
     d --> e{"Fin déjà annoncée ?"}
