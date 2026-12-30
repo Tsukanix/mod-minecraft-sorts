@@ -72,6 +72,11 @@ public final class SecondBar {
 		return p.getAttachedOrCreate(ROW).items;
 	}
 
+	/** Les objets rangés dans la deuxième barre de ce joueur. */
+	public static List<ItemStack> stacks(ServerPlayer p) {
+		return items(p);
+	}
+
 	/** Est-ce la deuxième barre qui est en main ? Marche des deux côtés. */
 	public static boolean flipped(Player p) {
 		return p.getAttachedOrElse(FLIPPED, false);

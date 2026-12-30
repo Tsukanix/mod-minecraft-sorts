@@ -1,5 +1,6 @@
 package com.tsukanix.arcanum.infusion;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.arena.ArenaMaps;
+import com.tsukanix.arcanum.bar.SecondBar;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.item.SpellStaffItem;
 import com.tsukanix.arcanum.item.StaffCharges;
@@ -125,6 +127,9 @@ public record Infusion(Identifier spell, String ore, UUID owner, long serial) im
 			strip(object);
 		}
 		Memories.learn(p, spell);
+		if (unique(spell)) {
+			leave(p, spell, object, source);
+		}
 		object.set(TYPE, new Infusion(spell.id(), ore == null ? "" : ore.id(), p.getUUID(), unique(spell) ? Memories.bind(p.level().getServer(), p.getUUID(), spell.id()) : 0));
 		object.set(DataComponents.MAX_STACK_SIZE, 1);
 		object.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
@@ -135,6 +140,22 @@ public record Infusion(Identifier spell, String ore, UUID owner, long serial) im
 		}
 		// un grand souvenir sorti du Bassin est vide : il faut le recharger
 		object.set(StaffCharges.LEFT, !source.isEmpty() ? StaffCharges.left(source) : unique(spell) ? 0 : StaffCharges.max(object));
+	}
+
+	/**
+	 * Ce grand sort change d'objet : celui que le joueur porte encore s'éteint tout de suite, et on le lui dit. Sinon il ne le verrait
+	 * qu'en plein combat. Un objet rangé ailleurs s'éteint quand on s'en sert ({@link #ready}).
+	 */
+	private static void leave(ServerPlayer p, Spell spell, ItemStack object, ItemStack source) {
+		List<ItemStack> carried = new ArrayList<>(SecondBar.stacks(p));
+		p.getInventory().forEach(carried::add);
+		for (ItemStack stack : carried) {
+			Infusion i = of(stack);
+			if (stack != object && stack != source && i != null && i.serial != 0 && i.spell.equals(spell.id()) && i.owner.equals(p.getUUID())) {
+				strip(stack);
+				p.sendSystemMessage(Component.translatable("message.arcanum.infusion.moved", spell.displayName(), stack.getHoverName()).withStyle(ChatFormatting.GOLD));
+			}
+		}
 	}
 
 	/** Retire le sort : l'objet redevient ordinaire. */
@@ -163,7 +184,8 @@ public record Infusion(Identifier spell, String ore, UUID owner, long serial) im
 		}
 		if (i.serial != 0 && !Memories.alive(p.level().getServer(), i)) {
 			strip(stack);
-			p.sendOverlayMessage(Component.translatable("message.arcanum.infusion.faded").withStyle(ChatFormatting.GRAY));
+			boolean elsewhere = Memories.of(p.level().getServer(), i.owner).bound().containsKey(i.spell);
+			p.sendOverlayMessage(Component.translatable("message.arcanum.infusion." + (elsewhere ? "elsewhere" : "faded")).withStyle(ChatFormatting.GRAY));
 			return false;
 		}
 		return true;

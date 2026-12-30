@@ -1,6 +1,7 @@
 package com.tsukanix.arcanum.infusion;
 
 import com.tsukanix.arcanum.Guests;
+import com.tsukanix.arcanum.bar.SecondBar;
 import com.tsukanix.arcanum.mana.Mana;
 import com.tsukanix.arcanum.combat.Element;
 import com.tsukanix.arcanum.combat.Mark;
@@ -197,6 +198,22 @@ public class InfusionGameTests {
 		// détruire un objet déjà éteint ne rend pas le souvenir de l'objet vivant
 		Memories.lost(p.level().getServer(), new Infusion(big().id(), "", p.getUUID(), 42));
 		helper.assertTrue(Infusion.ready(p, second), "Une vieille copie détruite ne doit rien changer");
+		helper.succeed();
+	}
+
+	/** Infuser ailleurs un grand sort éteint tout de suite l'arme que l'on porte, dans la main comme dans la deuxième barre. */
+	@GameTest
+	public void movingTheSpellShowsAtOnce(GameTestHelper helper) {
+		ServerPlayer p = player(helper);
+		ItemStack bow = infused(p, new ItemStack(Items.BOW));
+		p.getInventory().setItem(4, bow);
+		ItemStack sword = infused(p, new ItemStack(Items.IRON_SWORD));
+		helper.assertTrue(Infusion.of(p.getInventory().getItem(4)) == null, "L'arc porté aurait dû s'éteindre tout de suite");
+		p.getInventory().setItem(4, sword);
+		helper.assertTrue(SecondBar.swap(p), "Les barres auraient dû s'échanger");
+		ItemStack axe = infused(p, new ItemStack(Items.IRON_AXE));
+		helper.assertTrue(SecondBar.stacks(p).stream().allMatch(s -> Infusion.of(s) == null), "L'épée de la deuxième barre aurait dû s'éteindre");
+		helper.assertTrue(Infusion.ready(p, axe), "Le nouvel objet doit garder le sort");
 		helper.succeed();
 	}
 
