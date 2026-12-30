@@ -120,7 +120,7 @@ flowchart TD
 - Dans un `Pose` : `yaw` 0 pointe devant et 90 à droite, `pitch` 90 vers le ciel, `roll` donne le côté du tranchant. `arc` oriente le tranchant tout seul.
 - Un coup se presse si l'arme frappe plus vite. Un geste `held()` garde sa durée.
 - Casser un bloc garde le geste de Minecraft.
-- Pour les regarder un par un : `ARCANUM_LAB=coups:katana`, et `ARCANUM_LAB=arcs` pour les arcs.
+- Pour les regarder un par un : `ARCANUM_LAB=coups:katana`, et `ARCANUM_LAB=arcs` pour les arcs. `ARCANUM_LAB=coups:whirl` fait le tournoiement de la hache à deux mains avec la vraie touche.
 
 ### Deux dagues
 

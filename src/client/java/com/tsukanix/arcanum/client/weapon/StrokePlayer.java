@@ -197,7 +197,7 @@ public final class StrokePlayer {
 		Motion motion = Motions.of(stroke);
 		int delay = Math.round(p.getCurrentItemAttackStrengthDelay());
 		boolean blow = tree.kind == Tree.Kind.MELEE || tree.kind == Tree.Kind.TWO_HANDED;
-		int ticks = motion.isHeld() || !blow ? motion.ticks : Math.clamp(twin ? delay * RELAY : delay, SHORTEST, motion.ticks);
+		int ticks = motion.isHeld() || !blow ? motion.ticks : Math.clamp(twin ? delay * RELAY : delay, Math.min(SHORTEST, motion.ticks), motion.ticks); // REST est plus court que SHORTEST
 		Pose from = chained ? old.pose(0, true).turned(0) : rest(tree, true);
 		PLAYING.put(key, new Playing(off, stroke, tree, ticks, blow ? delay : 0, from, chained ? old.weight(0) : 0));
 	}

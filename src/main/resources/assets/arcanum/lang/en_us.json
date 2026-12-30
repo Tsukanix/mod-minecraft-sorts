@@ -1402,6 +1402,8 @@
   "item.arcanum.infused.key": "Press %s to cast the spell",
   "ore.arcanum.forge_heart.gift": "Forge Heart: the target burns for a while",
   "message.arcanum.infusion.faded": "This memory has already left. It waits for you in the Basin.",
+  "message.arcanum.infusion.elsewhere": "This spell moved to another item: a great spell lives in only one at a time.",
+  "message.arcanum.infusion.moved": "%1$s leaves your %2$s: a great spell lives in only one item at a time.",
   "message.arcanum.basin.learned": "The Basin remembers %s.",
   "message.arcanum.basin.back": "The memory of %s has returned to the Basin.",
   "message.arcanum.basin.known": "The Basin already knows this spell.",

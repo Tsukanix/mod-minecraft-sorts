@@ -1402,6 +1402,8 @@
   "item.arcanum.infused.key": "Touche %s pour lancer le sort",
   "ore.arcanum.forge_heart.gift": "Cœur de forge : la cible brûle un moment",
   "message.arcanum.infusion.faded": "Ce souvenir est déjà reparti. Il t'attend dans le Bassin.",
+  "message.arcanum.infusion.elsewhere": "Ce sort est passé dans un autre objet : un grand sort n'en habite qu'un à la fois.",
+  "message.arcanum.infusion.moved": "%1$s quitte ton objet « %2$s » : un grand sort n'habite qu'un seul objet à la fois.",
   "message.arcanum.basin.learned": "Le Bassin se souvient de %s.",
   "message.arcanum.basin.back": "Le souvenir de %s est revenu dans le Bassin.",
   "message.arcanum.basin.known": "Le Bassin connaît déjà ce sort.",

@@ -177,8 +177,23 @@ final class ArmsLab {
 		if (wanted.contains("twin")) {
 			twin();
 		}
+		if (wanted.contains("whirl")) {
+			whirl();
+		}
 		if (wanted.isEmpty() || wanted.contains("sword")) {
 			order();
+		}
+	}
+
+	/** Le tournoiement de la hache à deux mains, avec la vraie touche : lâchée tôt, puis tenue jusqu'au bout. La partie doit continuer. */
+	private static void whirl() throws Exception {
+		hold(Tree.GREATAXE);
+		for (int held : new int[] {500, 3500}) {
+			press("key.arcanum.special", held);
+			shot("tournoiement_" + held);
+			Thread.sleep(6500); // la recharge
+			boolean alive = client(() -> MC.player != null && MC.level != null);
+			Arcanum.LOGGER.info("[labo] tournoiement de {} ms, toujours en jeu : {} (attendu true)", held, alive);
 		}
 	}
 

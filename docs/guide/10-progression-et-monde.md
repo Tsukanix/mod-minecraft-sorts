@@ -181,6 +181,8 @@ flowchart LR
     f --> b
 ```
 
+Un sort de tier 3 ou 4 n'habite qu'un seul objet à la fois par joueur. L'infuser ailleurs éteint l'ancien objet : tout de suite, avec un message, s'il est dans l'inventaire ou la deuxième barre (`Infusion.leave`) ; sinon au moment où il sert (`Infusion.ready`).
+
 Une flèche et un bâton font autre chose à la même table : une [flèche élémentaire](14-armes-metiers-et-carte.md#les-flèches-élémentaires), qui ne s'épuise jamais.
 
 ## La crue et les monstres des mondes
