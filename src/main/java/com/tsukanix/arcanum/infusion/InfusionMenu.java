@@ -44,7 +44,7 @@ public final class InfusionMenu extends AbstractContainerMenu {
 	public static final int SLOT_X = 15;
 	public static final int[] SLOT_Y = {22, 44, 66};
 	public static final int INVENTORY_X = 20;
-	public static final int INVENTORY_Y = 110;
+	public static final int INVENTORY_Y = 130;
 
 	/** Minerais et niveaux d'expérience demandés, par tier (1 à 4). */
 	private static final int[] ORES = {0, 1, 2, 3, 4};
@@ -148,6 +148,28 @@ public final class InfusionMenu extends AbstractContainerMenu {
 		ItemStack object = inputs.getItem(OBJECT);
 		boolean plain = object.is(Items.ARROW) || object.getItem() instanceof ElementArrowItem;
 		return plain && Infusion.of(object) == null && inputs.getItem(SOURCE).getItem() instanceof SpellStaffItem staff ? Element.of(staff.spell()) : null;
+	}
+
+	/** Un minerai que ce sort accepte, pour le montrer. */
+	public static ItemStack oreFor(Spell spell) {
+		String world = Infusion.unique(spell) ? SpellWorlds.of(spell) : SpellWorlds.NAMELESS;
+		for (WorldOre o : WorldOre.values()) {
+			if (o.world.equals(world)) {
+				return new ItemStack(o.gem());
+			}
+		}
+		return new ItemStack(Items.AMETHYST_SHARD);
+	}
+
+	/** Les minerais posés, plus ceux que le joueur a sur lui. */
+	public int oresHeld(Spell spell) {
+		String world = Infusion.unique(spell) ? SpellWorlds.of(spell) : null;
+		return slots.stream().map(Slot::getItem).filter(s -> isOre(s) && (world == null || worldOf(s).equals(world))).mapToInt(ItemStack::getCount).sum();
+	}
+
+	/** Les niveaux du joueur ; en créatif, toujours assez. */
+	public int levelsHeld(Spell spell) {
+		return player.hasInfiniteMaterials() ? Math.max(player.experienceLevel, cost(spell)) : player.experienceLevel;
 	}
 
 	/** Ce qui manque encore ; calculé pareil des deux côtés. */

@@ -372,6 +372,21 @@ public class WeaponGameTests {
 		helper.succeed();
 	}
 
+	/** Une bête sauvage se chasse comme un monstre ; une bête apprivoisée, sellée ou nommée est à l'abri. */
+	@GameTest
+	public void beastsAreHit(GameTestHelper helper) {
+		ServerPlayer p = duelist(helper, new ItemStack(Items.IRON_SWORD), ItemStack.EMPTY);
+		Gesture g = Gesture.infused(p, Tree.SWORD);
+		var cow = helper.spawn(EntityTypes.COW, new Vec3(3, 2, 3));
+		var wolf = helper.spawn(EntityTypes.WOLF, new Vec3(3, 2, 4));
+		var villager = helper.spawn(EntityTypes.VILLAGER, new Vec3(4, 2, 3));
+		helper.assertTrue(g.foe(cow) && g.foe(wolf), "Une bête sauvage devrait être touchée");
+		helper.assertTrue(!g.foe(villager), "Un villageois ne se chasse pas");
+		wolf.tame(p);
+		helper.assertTrue(!g.foe(wolf), "Un loup apprivoisé est à l'abri");
+		helper.succeed();
+	}
+
 	/** Chaque arc a sa portée : vitesse, chute et dégâts se comparent à l'arc de Minecraft. */
 	@GameTest
 	public void bowRanges(GameTestHelper helper) {

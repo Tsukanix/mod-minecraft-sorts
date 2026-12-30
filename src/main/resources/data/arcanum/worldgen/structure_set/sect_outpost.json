@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 73190417,
+    "spacing": 28,
+    "separation": 12,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    }
+  },
+  "structures": [
+    {
+      "structure": "arcanum:sect_outpost",
+      "weight": 1
+    }
+  ]
+}

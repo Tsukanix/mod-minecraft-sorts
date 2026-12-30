@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
+import com.tsukanix.arcanum.combat.Beasts;
 import com.tsukanix.arcanum.city.Hautaccord;
 import com.tsukanix.arcanum.fx.FxScope;
 import com.tsukanix.arcanum.map.Markers;
@@ -221,7 +222,7 @@ final class Lumberjack {
 	private static void crush(ServerPlayer p, ServerLevel level, Vec3 base, Vec3 dir, double length) {
 		Vec3 end = base.add(dir.scale(length));
 		Jobs.sound(p, end, "entity.generic.big_fall", 1.2F, 0.6F);
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(base, end).inflate(1.5, 2, 1.5), e -> e instanceof Enemy && e.isAlive())) {
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(base, end).inflate(1.5, 2, 1.5), e -> (e instanceof Enemy || Beasts.game(e)) && e.isAlive())) {
 			double along = Math.clamp(e.position().subtract(base).dot(dir), 0, length);
 			if (e.position().distanceTo(base.add(dir.scale(along)).with(Direction.Axis.Y, e.getY())) < 1.6) {
 				e.hurtServer(level, level.damageSources().playerAttack(p), FALL_DAMAGE);

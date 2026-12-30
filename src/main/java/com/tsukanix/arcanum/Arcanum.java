@@ -120,6 +120,7 @@ public class Arcanum implements ModInitializer {
 		Jobs.init(); // 1.0 : métiers des outils
 		Maps.init(); // 1.0 : carte, repères et quêtes suivies
 		Lanterns.init(); // lanternes portées et leurs bienfaits
+		com.tsukanix.arcanum.bar.SecondBar.init(); // deuxième barre d'objets
 		CreatureSpawns.init(); // monstres des mondes, et la crue
 		Heirs.init(); // les gens de la secte
 		Ruins.init(); // ruines des factions

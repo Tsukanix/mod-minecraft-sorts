@@ -674,6 +674,45 @@ public class HautaccordGameTests {
 		helper.succeed();
 	}
 
+	/** Loin de la ville, la secte s'installe sans fin : des places sûres, jamais près de la ville, les mêmes pour la même graine, et qui survivent à la sauvegarde. */
+	@GameTest(maxTicks = 400)
+	public void outpostsNeverEnd(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var access = level.registryAccess();
+		var generator = new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.createFromPreset(access.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)),
+			access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD));
+		var id = com.tsukanix.arcanum.Arcanum.id("sect_outpost");
+		var structure = access.lookupOrThrow(Registries.STRUCTURE).getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE, id));
+		var spread = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) access.lookupOrThrow(Registries.STRUCTURE_SET)
+			.getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE_SET, id)).value().placement();
+		long seed = 7;
+		var state = RandomState.createForGenerator(access.lookupOrThrow(Registries.NOISE), seed, generator, level);
+		int asked = 0;
+		int built = 0;
+		java.util.Set<String> drawings = new java.util.HashSet<>();
+		for (int gx = -12; gx < 12; gx++) {
+			for (int gz = -12; gz < 12; gz++) {
+				var chunk = spread.getPotentialStructureChunk(seed, gx * spread.spacing(), gz * spread.spacing());
+				var start = structure.value().generate(structure, level.dimension(), access, generator, generator.getBiomeSource(), state.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), state, level.getStructureTemplateManager(), seed, chunk, level,
+					structure.value().biomes()::contains);
+				asked++;
+				if (start == null || start.getPieces().isEmpty()) {
+					continue;
+				}
+				built++;
+				Outpost.Found found = ((Outpost.Piece) start.getPieces().getFirst()).found;
+				drawings.add(found.drawing() + " " + found.turn());
+				helper.assertTrue(Math.hypot(found.x(), found.z()) > 2600, "Trop près de la ville : " + found);
+				var tag = start.getPieces().getFirst().createTag(net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext.fromLevel(level));
+				helper.assertTrue(new Outpost.Piece(tag).found.equals(found), "La sauvegarde a changé " + found);
+				helper.assertTrue(found.count("ramasseur_") == 3 && found.spot("coffre").getY() > found.ground(), "Dessin incomplet : " + found);
+			}
+		}
+		com.tsukanix.arcanum.Arcanum.LOGGER.info("Avant-postes : {} places bonnes sur {}, dessins {}", built, asked, drawings);
+		helper.assertTrue(built > 20 && drawings.size() > 6, "Trop peu d'avant-postes : " + built + " sur " + asked);
+		helper.succeed();
+	}
+
 	/** Dans un monde neuf, chaque lieu a sa place au hasard : la même pour la même graine, à l'écart des autres, et presque toujours dans son biome. */
 	@GameTest(maxTicks = 400)
 	public void placesAreDrawn(GameTestHelper helper) {

@@ -1,11 +1,20 @@
 package com.tsukanix.arcanum;
 
 import java.lang.reflect.Field;
+import java.util.UUID;
+
+import com.mojang.authlib.GameProfile;
+
+import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestListener;
 import net.minecraft.gametest.framework.GameTestRunner;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.level.GameType;
 import net.minecraft.server.players.PlayerList;
 
 /** Les joueurs d'un essai : ils repartent avec lui. Oubliés, ils entrent tous dans la partie du Colisée suivante, et la loge déborde. */
@@ -15,6 +24,17 @@ public final class Guests {
 
 	public static ServerPlayer invite(GameTestHelper helper) {
 		return leaving(helper, helper.makeMockServerPlayerInLevel());
+	}
+
+	/** Un joueur en survie. Celui du jeu se dit toujours en créatif : les monstres l'ignorent. */
+	public static ServerPlayer survivor(GameTestHelper helper) {
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-survivor"), false);
+		ServerPlayer p = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
+		p.setGameMode(GameType.SURVIVAL);
+		return leaving(helper, p);
 	}
 
 	/** Un joueur déjà créé, qui partira lui aussi à la fin, que l'essai soit réussi ou raté. */

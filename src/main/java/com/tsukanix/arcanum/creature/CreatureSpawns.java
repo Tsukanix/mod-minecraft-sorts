@@ -175,6 +175,7 @@ public final class CreatureSpawns {
 		FabricDefaultAttributeRegistry.register(BRUME_OUBLI, BrumeOubli.attributes());
 		FabricDefaultAttributeRegistry.register(GRAND_BLANC, GrandBlanc.attributes());
 		Flood.init();
+		FloodNight.init();
 	}
 
 	/** Tous les monstres des mondes, trois par monde ; la racine n'y est pas, elle fait partie de sa souche. */
@@ -188,6 +189,15 @@ public final class CreatureSpawns {
 			FEUILLE_FOLLE, CORRECTEUR, CHAPITRE_MANQUANT,
 			CASQUE_VIDE, GUEULE_DE_TRANCHEE, CANON_SOURD,
 			SANS_VISAGE, BRUME_OUBLI, GRAND_BLANC);
+	}
+
+	/** Les mondes, dans l'ordre de {@link #LANDS}. */
+	private static final List<String> WORLDS = List.of("braseane", "liesse", "murval", "seve", "ondelune", "brises", "blancveille", "midi", "colossie", "marge", "cendreval", "nom");
+
+	/** Les deux monstres ordinaires de ce monde ; aucun si le monde n'existe pas. */
+	public static List<EntityType<? extends WorldCreature>> commons(String world) {
+		int i = WORLDS.indexOf(world);
+		return i < 0 ? List.of() : List.of(LANDS.get(i).first, LANDS.get(i).second);
 	}
 
 	/** Est-ce le petit boss d'un monde ? */

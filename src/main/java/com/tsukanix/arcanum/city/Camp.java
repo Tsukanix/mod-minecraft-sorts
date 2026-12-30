@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.Rotation;
  * dans chaque monde neuf, comme celle des {@link Ruin}, et leur entrée regarde vers la ville. Les noms disent leur place d'avant le tirage,
  * que les mondes plus anciens gardent.
  */
-public enum Camp {
+public enum Camp implements Lair {
 	EST(976, -176, "avant_poste_0", Rotation.CLOCKWISE_90, -368, 368),
 	SUD_EST(800, 640, "avant_poste_1", Rotation.CLOCKWISE_90, -80, 832),
 	SUD(400, 1040, "avant_poste_2", Rotation.CLOCKWISE_180, -432, 432),
@@ -49,26 +49,29 @@ public enum Camp {
 		this.nearZ = nearZ;
 	}
 
-	/** Son nom dans la sauvegarde. */
+	@Override
 	public String id() {
 		return "camp_" + name().toLowerCase(Locale.ROOT);
 	}
 
-	/** Est-ce un quartier général, avec son chef ? */
+	@Override
 	public boolean headquarters() {
 		return this == SIEGE;
 	}
 
+	@Override
 	public int x() {
 		Places.Place at = place;
 		return Hautaccord.compact() ? nearX : at == null ? x : at.x();
 	}
 
+	@Override
 	public int z() {
 		Places.Place at = place;
 		return Hautaccord.compact() ? nearZ : at == null ? z : at.z();
 	}
 
+	@Override
 	public int radius() {
 		return headquarters() ? 54 : 36;
 	}
@@ -109,7 +112,7 @@ public enum Camp {
 		return new CityGen.Site(blocks(), x(), z(), radius(), Hautaccord.compact() ? 0 : SLOPE, ground, false);
 	}
 
-	/** Un lieu nommé de ce camp, dans ce monde. */
+	@Override
 	public BlockPos spot(String name) {
 		return blocks().spots.get(name).at().offset(x(), ground, z());
 	}
@@ -119,7 +122,7 @@ public enum Camp {
 		return blocks().spots.get(name).yaw();
 	}
 
-	/** Combien de lieux de ce camp commencent ainsi. */
+	@Override
 	public int count(String prefix) {
 		return (int) blocks().spots.keySet().stream().filter(n -> n.startsWith(prefix)).count();
 	}

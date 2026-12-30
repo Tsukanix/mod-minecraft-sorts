@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
+import com.tsukanix.arcanum.combat.Beasts;
 import com.tsukanix.arcanum.combat.Combat;
 import com.tsukanix.arcanum.combat.CombatRules;
 import com.tsukanix.arcanum.combat.Element;
@@ -117,13 +118,13 @@ final class Gesture {
 
 	// ------------------------------------------------------------------ les cibles
 
-	/** Un geste large n'atteint que ce qui se bat : ni villageois, ni bête paisible, ni allié. */
+	/** Un geste large n'atteint que ce qui se bat : ni villageois, ni bête apprivoisée, ni allié. Les autres bêtes comptent comme des monstres. */
 	boolean foe(LivingEntity e) {
 		if (e == player || !e.isAlive() || e.isSpectator() || e.level() != level || e instanceof Player other && !player.canHarmPlayer(other) || ctx != null && !ctx.canAffect(e)) {
 			return false;
 		}
-		return e instanceof Player || e instanceof Enemy || e instanceof Mannequin && e.entityTags().contains(CombatRules.PVP_TAG) || e.entityTags().contains(CombatRules.RAID_TAG)
-			|| e instanceof Mob m && m.getTarget() != null;
+		return e instanceof Player || e instanceof Enemy || Beasts.game(e) || e instanceof Mannequin && e.entityTags().contains(CombatRules.PVP_TAG) || e.entityTags().contains(CombatRules.RAID_TAG)
+			|| e instanceof Mob m && m.getTarget() != null && !Beasts.kept(e);
 	}
 
 	/** Un joueur du même camp, lui compris. */

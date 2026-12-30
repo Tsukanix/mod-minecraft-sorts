@@ -82,6 +82,7 @@ public final class SpellSelectScreen extends Screen {
 		SkillScreen.register(category);
 		MapScreen.register(category);
 		LanternClient.register(category);
+		com.tsukanix.arcanum.client.bar.BarClient.register(category);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (openKey.consumeClick()) {
 				if (mc.gui.screen() == null && PvpClient.choosing()) {

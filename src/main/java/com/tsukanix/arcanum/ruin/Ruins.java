@@ -93,6 +93,7 @@ public final class Ruins {
 			return done;
 		});
 		SpellKeeper.init();
+		Infestation.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 == 0) {
 				replaceChests(server.overworld());

@@ -4,13 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tsukanix.arcanum.Arcanum;
+import com.tsukanix.arcanum.combat.Element;
 import com.tsukanix.arcanum.infusion.InfusionMenu;
 import com.tsukanix.arcanum.infusion.InfusionTable;
 import com.tsukanix.arcanum.infusion.SpellWorlds;
 import com.tsukanix.arcanum.infusion.WorldShelf;
+import com.tsukanix.arcanum.item.ModItems;
 import com.tsukanix.arcanum.particle.SpellColors;
 import com.tsukanix.arcanum.spell.Spell;
 import com.tsukanix.arcanum.spell.SpellTiers;
+import com.tsukanix.arcanum.weapon.ElementArrowItem;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -26,12 +29,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** L'écran de la table : trois places à gauche, les sorts du Bassin à droite, et un bouton qui dit ce qui manque. */
 public final class InfusionScreen extends AbstractContainerScreen<InfusionMenu> {
 	private static final Identifier BACKGROUND = Arcanum.id("textures/gui/infusion_table.png");
 	private static final int WIDTH = 200;
-	private static final int HEIGHT = 192;
+	private static final int HEIGHT = 212;
+	/** Une bande de plus que l'image, pour la recette : l'image se coupe en deux ici. */
+	private static final int STRIP_Y = 98;
+	private static final int STRIP = 20;
 	private static final int LIST_X = 41;
 	private static final int LIST_Y = 22;
 	private static final int LIST_W = 144;
@@ -52,6 +60,7 @@ public final class InfusionScreen extends AbstractContainerScreen<InfusionMenu> 
 	/** Associe la table à son écran et à sa rune. */
 	public static void register() {
 		Identifier id = Arcanum.id("infusion_table"); // ces registres suivent les noms des menus et des blocs
+		RechargeScreen.register();
 		MenuScreens.ScreenConstructor<InfusionMenu, InfusionScreen> screen = InfusionScreen::new;
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, id, screen);
 		BlockEntityRendererProvider<InfusionTable.Rune, RuneRenderer.State> rune = context -> new RuneRenderer();
@@ -97,9 +106,36 @@ public final class InfusionScreen extends AbstractContainerScreen<InfusionMenu> 
 
 	@Override
 	public void extractContents(GuiGraphicsExtractor g) {
-		g.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0F, 0F, WIDTH, HEIGHT, 256, 256);
+		g.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0F, 0F, WIDTH, STRIP_Y, 256, 256);
+		for (int y = 0; y < STRIP; y++) {
+			g.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos + STRIP_Y + y, 0F, STRIP_Y - 1F, WIDTH, 1, 256, 256);
+		}
+		g.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos + STRIP_Y + STRIP, 0F, STRIP_Y, WIDTH, HEIGHT - STRIP_Y - STRIP, 256, 256);
 		list(g);
 		super.extractContents(g);
+		recipe(g);
+	}
+
+	/** Le prix du sort choisi, avec ce qu'on en a. Sans sort : la flèche élémentaire, qui se fait aussi ici. */
+	private void recipe(GuiGraphicsExtractor g) {
+		int x = leftPos + 14;
+		int y = topPos + STRIP_Y - 1;
+		Spell spell = menu.arrow() != null ? null : menu.spell();
+		if (spell != null) {
+			int tier = SpellTiers.of(spell);
+			Recipes.need(g, font, InfusionMenu.oreFor(spell), menu.oresHeld(spell), InfusionMenu.ores(spell), x, y, mouseX(), mouseY());
+			Recipes.need(g, font, new ItemStack(Items.EXPERIENCE_BOTTLE), menu.levelsHeld(spell), menu.cost(spell), x + 48, y, mouseX(), mouseY());
+			Recipes.need(g, font, new ItemStack(Items.BOOKSHELF), menu.shelves(), WorldShelf.needed(tier), x + 102, y, mouseX(), mouseY());
+			return;
+		}
+		ItemStack staff = menu.getSlot(InfusionMenu.SOURCE).getItem();
+		Element element = menu.arrow() != null ? menu.arrow() : Element.FIRE;
+		Recipes.icon(g, font, new ItemStack(Items.ARROW), "", x, y, mouseX(), mouseY());
+		g.text(font, "+", x + 19, y + 4, Recipes.DIM, false);
+		Recipes.icon(g, font, staff.isEmpty() ? new ItemStack(ModItems.spellStaffs().getFirst()) : staff, "", x + 28, y, mouseX(), mouseY(), Component.translatable("screen.arcanum.infusion.any_staff"));
+		g.text(font, "→", x + 47, y + 4, Recipes.DIM, false);
+		Recipes.icon(g, font, new ItemStack(ElementArrowItem.of(element)), "", x + 58, y, mouseX(), mouseY());
+		g.text(font, Component.translatable("screen.arcanum.infusion.arrow_recipe"), x + 78, y + 4, Recipes.DIM, false);
 	}
 
 	private void list(GuiGraphicsExtractor g) {

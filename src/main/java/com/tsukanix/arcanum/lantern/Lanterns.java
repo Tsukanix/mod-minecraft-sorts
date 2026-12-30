@@ -31,6 +31,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
@@ -127,6 +128,60 @@ public final class Lanterns {
 		} else {
 			p.setAttached(BELT, lantern);
 		}
+	}
+
+	/** La ceinture, vue par sa place dans l'inventaire. */
+	public static Container container(Player p) {
+		return new Container() {
+			@Override
+			public int getContainerSize() {
+				return 1;
+			}
+
+			@Override
+			public boolean isEmpty() {
+				return belt(p).isEmpty();
+			}
+
+			@Override
+			public ItemStack getItem(int slot) {
+				return belt(p);
+			}
+
+			@Override
+			public ItemStack removeItem(int slot, int count) {
+				return count > 0 ? removeItemNoUpdate(slot) : ItemStack.EMPTY;
+			}
+
+			@Override
+			public ItemStack removeItemNoUpdate(int slot) {
+				ItemStack old = belt(p).copy();
+				hang(p, ItemStack.EMPTY);
+				return old;
+			}
+
+			@Override
+			public void setItem(int slot, ItemStack stack) {
+				hang(p, stack);
+			}
+
+			@Override
+			public void setChanged() {
+				if (belt(p).isEmpty()) {
+					hang(p, ItemStack.EMPTY); // prise d'un coup par le jeu : les autres joueurs doivent la voir partir
+				}
+			}
+
+			@Override
+			public boolean stillValid(Player who) {
+				return who == p;
+			}
+
+			@Override
+			public void clearContent() {
+				hang(p, ItemStack.EMPTY);
+			}
+		};
 	}
 
 	/** La lanterne qui éclaire ce joueur, ou une pile vide. */

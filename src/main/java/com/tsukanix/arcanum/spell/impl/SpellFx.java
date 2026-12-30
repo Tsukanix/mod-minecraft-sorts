@@ -24,6 +24,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import com.tsukanix.arcanum.combat.Beasts;
 import com.tsukanix.arcanum.Arcanum;
 import com.tsukanix.arcanum.combat.CombatRules;
 import com.tsukanix.arcanum.spell.SpellContext;
@@ -123,9 +124,9 @@ final class SpellFx {
 		}
 	}
 
-	/** Pour un piège. Les bêtes paisibles passent : il attend un joueur adverse, un monstre, ou une bête qui attaque. */
+	/** Pour un piège. Il attend un joueur adverse, un monstre ou une bête sans maître. */
 	static boolean hostile(SpellContext ctx, LivingEntity e) {
-		return ctx.canAffect(e) && (e instanceof Player || e instanceof Enemy
+		return ctx.canAffect(e) && (e instanceof Player || e instanceof Enemy || Beasts.game(e)
 			|| e instanceof Mannequin || e.entityTags().contains(CombatRules.PVP_TAG)
 			|| e.entityTags().contains(CombatRules.RAID_TAG) || e instanceof Mob m && m.getTarget() != null);
 	}

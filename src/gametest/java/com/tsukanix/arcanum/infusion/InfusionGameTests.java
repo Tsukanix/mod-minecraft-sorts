@@ -346,4 +346,31 @@ public class InfusionGameTests {
 		helper.assertTrue(Infusion.reach(p, big()) == 1, "Pierre-plume : un bâton n'en profite pas");
 		helper.succeed();
 	}
+
+	/** L'écran de la table pose lui-même les ingrédients ; la petite table s'arrête au tier 2. */
+	@GameTest
+	public void rechargeFills(GameTestHelper helper) {
+		BlockPos at = new BlockPos(2, 2, 2);
+		helper.setBlock(at, com.tsukanix.arcanum.block.RechargeTable.SMALL);
+		var table = helper.getBlockEntity(at, com.tsukanix.arcanum.block.RechargeTable.TableEntity.class);
+		ServerPlayer p = com.tsukanix.arcanum.Guests.invite(helper);
+		p.getInventory().clearContent();
+		var staffs = com.tsukanix.arcanum.item.ModItems.spellStaffs();
+		ItemStack low = new ItemStack(staffs.stream().filter(i -> com.tsukanix.arcanum.spell.SpellTiers.of(i.spell()) == 2).findFirst().orElseThrow());
+		low.set(com.tsukanix.arcanum.item.StaffCharges.LEFT, 0);
+		var menu = (com.tsukanix.arcanum.block.RechargeMenu) table.createMenu(1, p.getInventory(), p);
+		table.setItem(0, low);
+		var needs = com.tsukanix.arcanum.block.RechargeTable.needs(2);
+		p.getInventory().add(new ItemStack(needs.getFirst().item(), needs.getFirst().count()));
+		helper.assertTrue(!menu.clickMenuButton(p, 0), "Il manque des ingrédients");
+		needs.forEach(n -> p.getInventory().add(new ItemStack(n.item(), n == needs.getFirst() ? 1 : n.count() + 1)));
+		helper.assertTrue(menu.clickMenuButton(p, 0), "Tout y est");
+		helper.assertTrue(com.tsukanix.arcanum.item.StaffCharges.left(table.getItem(0)) > 0, "Le bâton devrait être plein");
+		needs.forEach(n -> helper.assertTrue(menu.have(n.item()) == 1, "Le compte est faux : " + n.item()));
+		ItemStack high = new ItemStack(staffs.stream().filter(i -> com.tsukanix.arcanum.spell.SpellTiers.of(i.spell()) == 3).findFirst().orElseThrow());
+		high.set(com.tsukanix.arcanum.item.StaffCharges.LEFT, 0);
+		table.setItem(0, high);
+		helper.assertTrue(menu.asks(0).isEmpty(), "La petite table ne recharge pas un tier 3");
+		helper.succeed();
+	}
 }

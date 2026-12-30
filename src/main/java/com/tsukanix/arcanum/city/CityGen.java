@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -36,7 +37,7 @@ public final class CityGen {
 		}
 	}
 
-	/** Le lieu que ce tronçon touche, ou null. */
+	/** Le lieu de l'histoire que ce tronçon touche, ou null. */
 	private static @Nullable Site site(WorldGenLevel level, ChunkAccess chunk, boolean slope) {
 		if (!Hautaccord.exists() || level.getLevel().dimension() != Level.OVERWORLD) {
 			return null;
@@ -49,14 +50,29 @@ public final class CityGen {
 		return null;
 	}
 
+	/** L'avant-poste lointain que ce tronçon touche, ou null. */
+	private static @Nullable Site outpost(WorldGenLevel level, ChunkAccess chunk, StructureManager structures, boolean slope) {
+		Outpost.Found found = level.getLevel().dimension() == Level.OVERWORLD ? Outpost.at(structures, chunk.getPos()) : null;
+		if (found == null) {
+			return null;
+		}
+		Site s = found.site();
+		return s.near(chunk.getPos(), s.radius + (slope ? s.slope : 0)) ? s : null;
+	}
+
 	private CityGen() {
 	}
 
 	/** Avant la décoration. Rend vrai si ce tronçon est tout entier dans la ville : le jeu n'a plus rien à y ajouter. */
-	public static boolean before(WorldGenLevel level, ChunkAccess chunk) {
+	public static boolean before(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		ChunkPos pos = chunk.getPos();
 		Site site = site(level, chunk, true);
 		if (site == null) {
+			Site outpost = outpost(level, chunk, structures, true);
+			if (outpost != null) { // le jeu continue dessous : minerais, grottes et forteresses restent
+				ground(level, chunk, outpost);
+				build(level, chunk, outpost);
+			}
 			return false;
 		}
 		ground(level, chunk, site);
@@ -68,8 +84,11 @@ public final class CityGen {
 	}
 
 	/** Après la décoration d'un tronçon du bord : l'arbre qui a poussé dans la muraille disparaît. */
-	public static void after(WorldGenLevel level, ChunkAccess chunk) {
+	public static void after(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		Site site = site(level, chunk, false);
+		if (site == null) {
+			site = outpost(level, chunk, structures, false);
+		}
 		if (site != null) {
 			build(level, chunk, site);
 		}
