@@ -121,6 +121,29 @@ Pour changer un biome : une ligne dans `tools/hautaccord/lieux.py`, puis lancer 
 | Cendreval | [`GardenMortar`](../../src/main/java/com/tsukanix/arcanum/quest/GardenMortar.java) | Maîtres de chœur | [`OldTune`](../../src/main/java/com/tsukanix/arcanum/ruin/OldTune.java) | Tempest Organ |
 | Le monde sans nom | [`ByHeart`](../../src/main/java/com/tsukanix/arcanum/quest/ByHeart.java) | Porte-lumière | [`TurningShadows`](../../src/main/java/com/tsukanix/arcanum/ruin/TurningShadows.java) | Zenith Column |
 
+### Les avant-postes sans fin
+
+![Un avant-poste de la secte dans un désert, loin de la ville](../images/nuit-de-crue/avant-poste-loin.jpg)
+
+À plus de 2700 blocs de la ville, la secte a d'autres avant-postes, à peu près aussi rares que ceux des pillards. Ils reprennent les trois dessins des camps de la quête, qui ne bougent pas.
+
+```mermaid
+flowchart TD
+    a(["Nouveau tronçon"]) --> b["Outpost : une structure du jeu, semée par random_spread"]
+    b --> c{"Assez loin, sol sec et plat, pas de village ni de raid à côté ?"}
+    c -->|"non"| z(["Rien"])
+    c -->|"oui"| d["Dessin et sens tirés au sort, gardés avec la structure"]
+    d --> e["CityGen pose le sol et les murs avant les arbres"]
+    e --> f["Camps poste six Héritiers à l'arrivée du premier joueur"]
+    f --> g(["Vaincu, il le reste ; un coffre par joueur"])
+```
+
+[`Outpost`](../../src/main/java/com/tsukanix/arcanum/city/Outpost.java) est aussi un [`Lair`](../../src/main/java/com/tsukanix/arcanum/city/Lair.java), comme [`Camp`](../../src/main/java/com/tsukanix/arcanum/city/Camp.java) : la garnison et le coffre marchent pareil. Le jeu se souvient de chacun par sa place (`outpost_x_z`). La rareté et les biomes sont à la fin de `tools/hautaccord/lieux.py`. Pour en trouver un : `/locate structure arcanum:sect_outpost`.
+
+### Une ruine n'est jamais vide
+
+[`Infestation`](../../src/main/java/com/tsukanix/arcanum/ruin/Infestation.java) garde jusqu'à 14 monstres dans une ruine, plus 4 par joueur en plus, de jour comme de nuit. Six sur dix viennent du monde du sort gardé, les autres sont des monstres du jeu touchés par la crue, que le soleil ne brûle pas tant qu'ils restent là. Ils apparaissent hors de vue, à 14 blocs ou plus d'un joueur, et jamais à moins de 7 blocs du Garde-sort.
+
 ### Les villageois de Hautaccord
 
 ```mermaid
@@ -176,6 +199,25 @@ flowchart TD
 
 Les douze pays (terrain, hauteur, lumière) sont dans la liste `LANDS` de [`CreatureSpawns`](../../src/main/java/com/tsukanix/arcanum/creature/CreatureSpawns.java). Exemple : près de la lave et sous 0, 16 % de chances d'amener un Scorion ou un Souffleur.
 
+### La nuit de crue
+
+![Hautaccord pendant la nuit de crue](../images/nuit-de-crue/nuit-ville.jpg)
+
+```mermaid
+flowchart TD
+    a(["Crépuscule"]) --> b{"Cinq jours depuis la dernière ?"}
+    b -->|"non"| z(["Nuit ordinaire"])
+    b -->|"oui"| c{"Une chance sur trois"}
+    c -->|"non"| z
+    c -->|"oui"| d["FloodNight.begin : message, son, ciel et lune rouges"]
+    d --> e["Tout monstre qui apparaît dehors est touché ; le lit refuse, mais retient le point de retour"]
+    e --> f(["Aube : FloodNight.end"])
+```
+
+[`FloodNight`](../../src/main/java/com/tsukanix/arcanum/creature/FloodNight.java) teinte le ciel, le brouillard et la lumière par les attributs d'environnement du jeu : aucun tronçon n'est reconstruit. `/arcanum crue` la lance tout de suite, `/arcanum crue stop` l'arrête (hôte).
+
+**Un monstre touché n'oublie pas un joueur caché**, même une autre nuit ([`BreachGoal`](../../src/main/java/com/tsukanix/arcanum/creature/BreachGoal.java)). Il ouvre les portes de bois. Sans chemin, il casse au plus deux blocs dans toute sa vie. Une porte de fer entière compte pour un bloc, tient 12 secondes et s'entend de loin. Il ne touche ni à un bloc qui contient quelque chose, ni à l'obsidienne, ni aux lieux du mod, et la règle `mobGriefing` l'arrête.
+
 Une arme fait moitié moins de dégâts à un monstre des mondes. Le premier sort qui touche un petit boss lui enlève au plus 80 % de sa vie ([`MiniBoss`](../../src/main/java/com/tsukanix/arcanum/creature/MiniBoss.java)).
 
 En créatif, chaque monstre et chaque Héritier a son œuf d'apparition ([`SpawnEggs`](../../src/main/java/com/tsukanix/arcanum/creature/SpawnEggs.java)), dans l'onglet Arcanum et dans celui des œufs du jeu. Le nom d'un petit boss y est en bleu. La racine, le cierge, le rocher et le boulet n'en ont pas : ils disparaissent sans leur maître. Les gardiens de raid non plus : ils n'existent que pendant un raid.
@@ -222,13 +264,15 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    a["Bâton et ingrédients dans la grille"] --> b{"Tous les ingrédients de son tier ?"}
-    b -->|"non"| c(["Rien ne se passe"])
-    b -->|"oui"| d["Ingrédients consommés aussitôt"]
-    d --> e(["Bâton rechargé à plein"])
+    a["Clic sur la table"] --> b["L'écran montre la recette de chaque tier"]
+    b --> c["Poser un bâton : sa recette, et ce qu'on en a"]
+    c --> d{"Tout y est ?"}
+    d -->|"non"| c
+    d -->|"oui"| e["Un bouton remplit la grille et recharge"]
+    e --> f(["Bâton plein"])
 ```
 
-Source : [`RechargeTable`](../../src/main/java/com/tsukanix/arcanum/block/RechargeTable.java).
+Source : [`RechargeTable`](../../src/main/java/com/tsukanix/arcanum/block/RechargeTable.java), [`RechargeMenu`](../../src/main/java/com/tsukanix/arcanum/block/RechargeMenu.java) et [`RechargeScreen`](../../src/client/java/com/tsukanix/arcanum/client/infusion/RechargeScreen.java). La table d'infusion montre aussi ses prix, avec ce qu'on a en poche. Tout se lit sur place : aucune recette n'est à chercher ailleurs.
 
 ## La métropole du Royaume médiéval
 
@@ -283,4 +327,7 @@ Un mixin modifie une classe de Minecraft. C'est le code le plus fragile à chaqu
 | [`ShapedRecipeMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ShapedRecipeMixin.java) | un bâton de tier 3 ou 4 ne se fabrique pas en aventure |
 | [`ItemStackMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ItemStackMixin.java), [`ConsumableMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/ConsumableMixin.java), [`BlockItemMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/BlockItemMixin.java) | un objet infusé cassé, mangé ou posé rend son souvenir |
 | [`MobSpawnMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/MobSpawnMixin.java), [`FloodMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/FloodMixin.java) | la crue : monstres plus forts |
+| [`MobAccessor`](../../src/main/java/com/tsukanix/arcanum/mixin/MobAccessor.java), [`FloodSkyMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/FloodSkyMixin.java), [`SunburnMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/SunburnMixin.java) | nuit de crue : gestes des monstres, couleurs du ciel ; une ruine protège ses monstres du soleil |
+| [`InventoryMenuMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/InventoryMenuMixin.java), [`CreativeSlotMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/CreativeSlotMixin.java) | places de la lanterne et de la deuxième barre |
+| [`AbstractArrowMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/AbstractArrowMixin.java) | la chute de la flèche change avec l'arc |
 | [`PvpStaffDropMixin`](../../src/main/java/com/tsukanix/arcanum/mixin/PvpStaffDropMixin.java) | bâton du Colisée impossible à jeter |

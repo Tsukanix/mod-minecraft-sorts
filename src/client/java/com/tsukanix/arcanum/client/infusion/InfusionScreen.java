@@ -27,7 +27,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -120,6 +119,7 @@ public final class InfusionScreen extends AbstractContainerScreen<InfusionMenu> 
 	private void recipe(GuiGraphicsExtractor g) {
 		int x = leftPos + 14;
 		int y = topPos + STRIP_Y - 1;
+		g.fill(x - 4, y - 1, leftPos + LIST_X + LIST_W + 7, y + 17, 0xFF1A1230);
 		Spell spell = menu.arrow() != null ? null : menu.spell();
 		if (spell != null) {
 			int tier = SpellTiers.of(spell);
@@ -142,11 +142,7 @@ public final class InfusionScreen extends AbstractContainerScreen<InfusionMenu> 
 		List<Spell> spells = shown();
 		int x = leftPos + LIST_X;
 		if (spells.isEmpty()) {
-			int y = topPos + LIST_Y + 6;
-			for (FormattedCharSequence line : font.split(Component.translatable(menu.basin() ? "screen.arcanum.infusion.empty" : "screen.arcanum.infusion.no_basin"), LIST_W - 8)) {
-				g.text(font, line, x + 4, y, 0xFF9A8CC0, false);
-				y += 10;
-			}
+			tiers(g, x);
 			return;
 		}
 		for (int i = 0; i < ROWS && top + i < spells.size(); i++) {
@@ -167,6 +163,29 @@ public final class InfusionScreen extends AbstractContainerScreen<InfusionMenu> 
 			int size = Math.max(8, track * ROWS / spells.size());
 			int y = topPos + LIST_Y + (track - size) * top / (spells.size() - ROWS);
 			g.fill(x + LIST_W + 2, y, x + LIST_W + 5, y + size, 0xFF8A6AE0);
+		}
+	}
+
+	/** Aucun sort à montrer : le prix de chaque tier, et sous la souris, d'où vient un sort. */
+	private void tiers(GuiGraphicsExtractor g, int x) {
+		boolean icon = false;
+		for (int tier = SpellTiers.MIN; tier <= SpellTiers.MAX; tier++) {
+			Spell any = SpellTiers.spells(tier).getFirst();
+			int y = topPos + LIST_Y - 2 + (tier - SpellTiers.MIN) * (ROW + 1);
+			g.text(font, ROMAN[tier], x + 4, y + 4, 0xFFB8A8E0, false);
+			ItemStack[] icons = {InfusionMenu.oreFor(any), new ItemStack(Items.EXPERIENCE_BOTTLE), new ItemStack(Items.BOOKSHELF)};
+			int[] counts = {InfusionMenu.ores(any), menu.cost(any), WorldShelf.needed(tier)};
+			for (int i = 0; i < icons.length; i++) {
+				if (counts[i] > 0) {
+					int at = x + 24 + i * 40;
+					Recipes.icon(g, font, icons[i], "", at, y, mouseX(), mouseY());
+					g.text(font, "×" + counts[i], at + 17, y + 4, 0xFFD8CCFF, false);
+					icon |= mouseX() >= at && mouseX() < at + 16;
+				}
+			}
+		}
+		if (!icon && mouseX() >= x && mouseX() < x + LIST_W && mouseY() >= topPos + LIST_Y && mouseY() < topPos + LIST_Y + ROWS * ROW) {
+			g.setTooltipForNextFrame(font, Component.translatable(menu.basin() ? "screen.arcanum.infusion.empty" : "screen.arcanum.infusion.no_basin"), mouseX(), mouseY());
 		}
 	}
 

@@ -12,6 +12,10 @@ La crue rend les monstres du jeu plus forts en profondeur, et chaque monde a lai
 - **[Tsukanix]** On le voit sur eux.
 - **[Tsukanix]** Il en apparaît aussi en surface, mais beaucoup moins.
 
+- **[Tsukanix, 28 décembre]** Certaines nuits, au plus une fois tous les cinq jours, la crue remonte : lumière et lune rouges et mauves, et personne ne peut dormir.
+- **[Tsukanix, 28 décembre]** Un monstre touché ouvre les portes et casse jusqu'à deux blocs pour atteindre un joueur caché. Les portes de fer ne l'arrêtent pas.
+- **[Tsukanix, 28 décembre]** Les ruines en sont pleines jour et nuit, avec beaucoup de monstres du monde du sort gardé.
+
 **[Proposé]** Dans l'histoire, la crue est retombée après la seconde fois, comme de l'eau, et elle s'est enfoncée dans la roche. C'est en bas qu'elle a durci en minerais, et c'est en bas que les monstres la respirent.
 
 ### Ce qu'on voit [Proposé]

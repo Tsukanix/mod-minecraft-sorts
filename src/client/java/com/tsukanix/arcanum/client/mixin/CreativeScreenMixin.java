@@ -24,12 +24,12 @@ public abstract class CreativeScreenMixin {
 	@Shadow
 	private static CreativeModeTab selectedTab;
 
-	@ModifyArg(method = "selectTab", at = @At(value = "INVOKE", target = WRAP), index = 2)
+	@ModifyArg(method = "showTab", at = @At(value = "INVOKE", target = WRAP), index = 2)
 	private int arcanum$x(Slot slot, int index, int x, int y) {
 		return index == ExtraSlots.LANTERN ? BarClient.CREATIVE_LANTERN_X : index >= ExtraSlots.BAR && index <= ExtraSlots.LAST ? BarClient.CREATIVE_BAR_X : x;
 	}
 
-	@ModifyArg(method = "selectTab", at = @At(value = "INVOKE", target = WRAP), index = 3)
+	@ModifyArg(method = "showTab", at = @At(value = "INVOKE", target = WRAP), index = 3)
 	private int arcanum$y(Slot slot, int index, int x, int y) {
 		return index == ExtraSlots.LANTERN ? BarClient.CREATIVE_LANTERN_Y
 			: index >= ExtraSlots.BAR && index <= ExtraSlots.LAST ? BarClient.CREATIVE_BAR_Y + (index - ExtraSlots.BAR) * 18 : y;

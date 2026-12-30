@@ -110,12 +110,19 @@ public final class RechargeScreen extends AbstractContainerScreen<RechargeMenu> 
 				g.text(font, line, x, y, full ? Recipes.ENOUGH : Recipes.MISSING, false);
 				y += 10;
 			}
+			if (full && !StaffCharges.unlimited(staff)) { // la recette reste à lire, pour la prochaine fois
+				needs(g, RechargeTable.needs(tier), x, y + 3);
+			}
 			return;
 		}
 		g.text(font, Component.translatable("screen.arcanum.recharge.recipe", ROMAN[tier]), x, y, 0xFFD8CCFF, false);
+		needs(g, asks, x, y + 11);
+	}
+
+	private void needs(GuiGraphicsExtractor g, List<RechargeTable.Need> asks, int x, int y) {
 		for (int i = 0; i < asks.size(); i++) {
 			RechargeTable.Need n = asks.get(i);
-			Recipes.need(g, font, new ItemStack(n.item()), menu.have(n.item()), n.count(), x + i % 3 * COLUMN, y + 11 + i / 3 * 18, mouseX(), mouseY());
+			Recipes.need(g, font, new ItemStack(n.item()), menu.have(n.item()), n.count(), x + i % 3 * COLUMN, y + i / 3 * 18, mouseX(), mouseY());
 		}
 	}
 

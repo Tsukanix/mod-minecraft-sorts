@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-    a(["Sceau du lieu, menu N, ou /arcanum raid start"]) --> b{"Permis ? (lieu connu, pas déjà en raid ou en PVP)"}
+    a(["Sceau du lieu, menu N (raid déjà gagné), ou /arcanum raid start"]) --> b{"Permis ? (lieu connu, pas déjà en raid ou en PVP)"}
     b -->|"non"| no(["Message"])
     b -->|"oui"| c["Copie de la carte : lieu_raid, et lieu_raid_2 pour la course"]
     c --> d["Préparation : remise à neuf et tronçons chargés"]

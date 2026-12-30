@@ -12,6 +12,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -132,7 +133,7 @@ public final class CityGen {
 					// le dessus garde la terre du pays ; ce qui sort de l'eau devient de l'herbe
 					BlockState s = y < want - 3 ? Blocks.STONE.defaultBlockState() : y < want ? Blocks.DIRT.defaultBlockState()
 						: road ? ((x * 7 + z * 13 & 3) == 0 ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState()
-						: wild(skin) && want == floor ? skin : skin.is(Blocks.SAND) || skin.is(Blocks.RED_SAND) ? skin : want < sea ? Blocks.SAND.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+						: wild(skin) && want == floor ? skin : sand(skin) ? skin : want < sea ? Blocks.SAND.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
 					set(level, p.set(x, y, z), s);
 				}
 				for (int y = floor; y < want - 3 - (city ? BED : 0); y++) { // remblai jusqu'au fond de l'eau ou du ravin
@@ -140,6 +141,10 @@ public final class CityGen {
 				}
 			}
 		}
+	}
+
+	private static boolean sand(BlockState skin) {
+		return skin.is(Blocks.SAND) || skin.is(Blocks.RED_SAND);
 	}
 
 	private static boolean wild(BlockState skin) {
@@ -160,6 +165,7 @@ public final class CityGen {
 			return false;
 		}
 		int base = site.ground - city.ground;
+		boolean sect = city.spots.containsKey("cage"); // la secte ne plante rien : dans un désert, le sable du pays reste
 		boolean deep = city.spots.containsKey("fond"); // ce dessin-là a aussi un dessous
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		int i = 0;
@@ -171,9 +177,16 @@ public final class CityGen {
 					i += city.height; // le dessin des ruines finit par un anneau d'air : le poser creuserait un fossé autour d'elles
 					continue;
 				}
+				boolean bare = false; // ce sable-là est resté : l'herbe du dessin n'y pousse pas
 				for (int y = 0; y < city.height; y++, i++) {
+					if (sect && y == city.ground && city.states[cells[i]] != null && city.states[cells[i]].is(Blocks.GRASS_BLOCK)
+							&& sand(level.getBlockState(p.set(chunk.getPos().getMinBlockX() + x, base + y, chunk.getPos().getMinBlockZ() + z)))) {
+						bare = true;
+						continue;
+					}
 					if (cells[i] != CityBlocks.OUTSIDE && (y >= city.ground - 3 || deep || !city.states[cells[i]].is(Blocks.AIR))) { // plus bas, ce sont les fondations
-						set(level, p.set(chunk.getPos().getMinBlockX() + x, base + y, chunk.getPos().getMinBlockZ() + z), city.states[cells[i]]);
+						BlockState s = city.states[cells[i]];
+						set(level, p.set(chunk.getPos().getMinBlockX() + x, base + y, chunk.getPos().getMinBlockZ() + z), bare && s.getBlock() instanceof VegetationBlock ? Blocks.AIR.defaultBlockState() : s);
 					}
 				}
 			}

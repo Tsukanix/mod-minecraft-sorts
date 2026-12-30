@@ -70,6 +70,8 @@ Seulement en mode aventure, et seulement dans un monde créé après cet ajout.
 
 **Les sept avant-postes.** Leur place est tirée au sort dans chaque nouvelle partie, entre 600 et 2600 blocs de la ville. Trois dessins, tournés vers la ville : une tour de Murval, une tour ronde de Midi, un bout de nef de Blancveille. Six Héritiers dans chacun. Ils ne reviennent jamais.
 
+**[Tsukanix, 28 décembre]** **Les autres, sans fin.** Plus loin que 2700 blocs de la ville, d'autres avant-postes apparaissent partout, comme ceux des pillards. **[Proposé]** Mêmes dessins, même garnison, même coffre, et un avant-poste vaincu le reste.
+
 ![La cathédrale occupée](../images/histoire/heritiers-quartier-general.jpg)
 
 **Le quartier général.** Lui aussi change de place à chaque partie. Une cathédrale d'Ondelune, un clocher cassé, dix Héritiers dont Alaric Sansterre. Battu, il parle, s'en va, et chacun autour reçoit sa liste. Son coffre ne s'ouvre qu'après. La mer d'Ondelune y a laissé du corail blanchi, des éponges et une dernière cuvette vivante, contre le mur ouest.
