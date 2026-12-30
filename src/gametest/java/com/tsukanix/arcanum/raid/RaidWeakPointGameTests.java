@@ -76,7 +76,7 @@ public final class RaidWeakPointGameTests {
 	/** Le cristal rapporte plus à une arme qu'à la magie, seulement s'il est visé, par son bon côté, et quand il se montre. */
 	@GameTest(maxTicks = 6000, environment = "arcanum:raid_weak_1")
 	public void crystalPaysAndCuts(GameTestHelper helper) {
-		ServerPlayer p = Guests.leaving(helper, ArenaGameTests.player(helper));
+		ServerPlayer p = Guests.survival(Guests.leaving(helper, ArenaGameTests.player(helper)));
 		raid(helper, p, "colosseum");
 		RaidCreature[] c = new RaidCreature[1];
 		Still[] brain = new Still[1];
@@ -164,7 +164,7 @@ public final class RaidWeakPointGameTests {
 	/** L'armure froide du Forgeron cède à l'arme seule, et sa boîte ne dépasse plus de son corps. */
 	@GameTest(maxTicks = 6000, environment = "arcanum:raid_weak_2")
 	public void coldArmourBreaksToWeapons(GameTestHelper helper) {
-		ServerPlayer p = Guests.leaving(helper, ArenaGameTests.player(helper));
+		ServerPlayer p = Guests.survival(Guests.leaving(helper, ArenaGameTests.player(helper)));
 		raid(helper, p, "forge");
 		helper.startSequence()
 			.thenWaitUntil(() -> ArenaGameTests.built(helper, () -> Raids.of(p) != null))

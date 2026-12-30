@@ -291,7 +291,7 @@ public final class Raid {
 		List<ServerPlayer> out = new ArrayList<>();
 		for (Member m : members.values()) {
 			ServerPlayer p = m.down ? null : player(m);
-			if (p != null && p.level() == level && p.gameMode.isSurvival()) {
+			if (p != null && p.level() == level && p.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
 				out.add(p);
 			}
 		}
@@ -460,7 +460,9 @@ public final class Raid {
 		}
 		m.away = false;
 		m.down = false;
-		p.setGameMode(GameType.ADVENTURE); // le décor se répare : casser ou poser des blocs n'y sert à rien
+		if (p.gameMode.getGameModeForPlayer() != GameType.CREATIVE) { // en créatif, il le reste : c'est ainsi qu'on essaie un raid vite
+			p.setGameMode(GameType.ADVENTURE); // le décor se répare : casser ou poser des blocs n'y sert à rien
+		}
 		place(p, m);
 		bar.addPlayer(p);
 		return true;

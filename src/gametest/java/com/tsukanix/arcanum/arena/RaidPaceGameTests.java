@@ -53,7 +53,7 @@ public class RaidPaceGameTests {
 	public void eightPlayersInEveryRaid(GameTestHelper helper) {
 		listen();
 		MinecraftServer server = helper.getLevel().getServer();
-		List<ServerPlayer> all = IntStream.range(0, 8).mapToObj(i -> ArenaGameTests.player(helper)).toList();
+		List<ServerPlayer> all = IntStream.range(0, 8).mapToObj(i -> com.tsukanix.arcanum.Guests.survival(ArenaGameTests.player(helper))).toList();
 		List<RaidOptions> plan = new ArrayList<>();
 		for (String id : Raids.ids()) {
 			plan.add(new RaidOptions(id, RaidOptions.Variant.BOSS, RaidOptions.Difficulty.NORMAL));

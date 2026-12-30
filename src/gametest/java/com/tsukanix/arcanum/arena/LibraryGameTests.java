@@ -378,7 +378,7 @@ public final class LibraryGameTests {
 	@GameTest(maxTicks = 6000, environment = "arcanum:library_raid")
 	public void march(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
-		List<ServerPlayer> all = IntStream.range(0, 8).mapToObj(i -> ArenaGameTests.player(helper)).toList();
+		List<ServerPlayer> all = IntStream.range(0, 8).mapToObj(i -> com.tsukanix.arcanum.Guests.survival(ArenaGameTests.player(helper))).toList();
 		Raids.stop(server);
 		String error = Raids.start(server, new RaidOptions("library", RaidOptions.Variant.WAVES, RaidOptions.Difficulty.NORMAL), all);
 		helper.assertTrue(error == null, "Le raid doit se préparer : " + error);
